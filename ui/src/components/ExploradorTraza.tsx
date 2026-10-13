@@ -43,7 +43,7 @@ export default function ExploradorTraza({
   const [agrupar, setAgrupar] = useState<Agrupar>("norma");
   const [todoAbierto, setTodoAbierto] = useState<boolean | null>(null);
 
-  const entradas = fuente?.entradas ?? [];
+  const entradas = useMemo(() => fuente?.entradas ?? [], [fuente]);
   const scopes = useMemo(
     () => [...new Set(entradas.map((e) => e.scope).filter((s): s is string => !!s))],
     [entradas],

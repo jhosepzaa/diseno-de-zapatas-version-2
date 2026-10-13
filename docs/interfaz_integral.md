@@ -164,3 +164,46 @@ del cortante longitudinal en conciliación, ver UI-D8); índice en las cuatro vi
 de desfase al editar y al deshacer; 375 px sin desplazamiento horizontal. La apertura real
 de la pestaña con un clic de usuario no pudo comprobarse con la ventana oculta: se probó
 sustituyendo `window.open` por un iframe y, con clic sintético, que el bloqueo se informa.
+
+## 9. Pruebas de interfaz y lint (2026-10-13)
+
+Autorizado por el usuario. Dependencias de desarrollo nuevas (npm, `ui/package.json`):
+`vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`,
+`@testing-library/jest-dom`, `@testing-library/user-event`, `eslint`, `@eslint/js`,
+`typescript-eslint`, `eslint-plugin-react-hooks`, `globals`. Scripts: `npm test`
+(`vitest run`), `npm run test:watch`, `npm run lint` (`eslint .`). Configuración en
+`ui/vitest.config.ts` (aparte de `vite.config.ts`, que no se tocó), `ui/eslint.config.js`
+y `ui/src/test/setup.ts`.
+
+**Datos de prueba reales.** `ui/scripts/capturar_fixtures.py` llama a la API en proceso
+y guarda en `ui/src/test/fixtures/` las respuestas del motor a peticiones de ejemplo, cada
+una con su procedencia (commit, versión de la API, fecha, endpoint, origen de la
+petición). Ningún resultado de ingeniería se inventa en las pruebas. Las pruebas de
+transporte (errores, apertura de la memoria) usan cuerpos con la forma exacta observada en
+la API y lo dicen.
+
+| Archivo | Qué vigila |
+|---|---|
+| `lib/errores.test.ts` | las tres formas de `detail` y cuerpos no JSON |
+| `lib/recientes.test.ts` | los resúmenes copian campos del motor; «desactualizado»; almacenamiento corrupto |
+| `lib/memoria.test.ts` | la pestaña se abre antes de esperar; bloqueo informado; error escrito y lanzado; la viga no envía `alternative_id` |
+| `components/ComparadorAlternativas.test.tsx` | no deriva CONFORME en la aislada; rótulo, estado crudo, TBD e «implementado» separados en la conectada; columnas propias de cada tipología; límite de tres; memoria por id; entradas en su unidad |
+| `components/ExploradorTraza.test.tsx` | recuentos y filtros por estado, búsqueda, `open_tbd` |
+| `components/IndiceSecciones.test.tsx` | secciones leídas del formulario, avisos, actualización |
+| `components/Inicio.test.tsx` | tarjetas del catálogo real, viga como módulo auxiliar, motor caído, recientes |
+| `viewer3d/model.test.ts` | rótulos de cota con las cotas reales de la combinada |
+
+Comprobación por mutación (CLAUDE.md §12): reintroducir el defecto de la regex hace fallar
+2 pruebas de `textoCota`; hacer que el comparador derive «CONFORME» en la aislada hace
+fallar «no deriva un rótulo de conformidad». Ambas mutaciones revertidas.
+
+**Defecto encontrado por el lint y corregido** (presentación, sin efecto en el motor):
+`viewer3d/model.ts`, `textoCota`, la expresión regular llevaba un carácter de retroceso
+(0x08) donde iba `\b`; los rótulos de cota del tipo «1.40 m al eje de C1» no se
+reconocían y se mostraban sin sustituir el número por el medido en la unidad del usuario.
+
+**Limitaciones.** `npm audit`: 0 vulnerabilidades en dependencias de producción; las
+advertencias son de desarrollo (esbuild de Vite 5, preexistente, y la cadena de Vitest 2)
+y su corrección exige saltos de versión mayor (Vite 6+/Vitest 3+), que no se hicieron. Las
+capturas pesan ~1 MB y no entran en el paquete de la aplicación. No hay pruebas de
+extremo a extremo con navegador: el recorrido se verificó manualmente contra la API real.
