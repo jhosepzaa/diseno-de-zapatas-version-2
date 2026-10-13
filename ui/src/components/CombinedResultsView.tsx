@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import type { Formateador } from "../lib/units";
 import type {
   CombinedDesignRequest,
@@ -7,7 +8,8 @@ import type {
 } from "../lib/api";
 import { openCombinedReport } from "../lib/api";
 import CombinedFootingDiagram from "./CombinedFootingDiagram";
-import CombinedScene3D from "./CombinedScene3D";
+// Carga diferida: three y @react-three se descargan solo al dibujar.
+const CombinedScene3D = lazy(() => import("./CombinedScene3D"));
 
 interface Props {
   data: CombinedDesignResponse;
@@ -361,7 +363,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
         <div className="panel">
           <h2>Vista 3D de la alternativa {data.scene.alternative_id}</h2>
           <div className="panel-body">
-            <CombinedScene3D scene={data.scene} />
+            <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><CombinedScene3D scene={data.scene} /></Suspense>
           </div>
         </div>
       )}

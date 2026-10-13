@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type { Formateador } from "../lib/units";
 import type {
   ConnectedDesignRequest,
@@ -6,8 +6,9 @@ import type {
   ConnectedStatusLabel,
 } from "../lib/api";
 import { openConnectedReport } from "../lib/api";
-import ConnectedScene3D from "./ConnectedScene3D";
 import ConnectedSystemDiagram from "./ConnectedSystemDiagram";
+// Carga diferida: three y @react-three se descargan solo al dibujar.
+const ConnectedScene3D = lazy(() => import("./ConnectedScene3D"));
 
 /**
  * Resultados de cimentación conectada.
@@ -243,7 +244,7 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
             <div className="eq-label" style={{ marginTop: 14 }}>
               Vista 3D
             </div>
-            <ConnectedScene3D scene={data.scene} />
+            <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><ConnectedScene3D scene={data.scene} /></Suspense>
           </div>
         </div>
       )}

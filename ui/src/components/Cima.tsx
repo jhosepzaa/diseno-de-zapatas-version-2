@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { Tipologia } from "../lib/api";
 import type { Propiedades } from "../viewer3d/datos";
+import IndiceSecciones from "./IndiceSecciones";
 
 /**
  * Armazón con el formato del handoff «Cimentación 3D» (CIMA): cabecera con el selector
@@ -69,6 +70,9 @@ export function CimaHeader({
   calculando,
   textoCalcular,
   conResultado,
+  salud,
+  ejemplo,
+  onInicio,
 }: {
   proyecto: string;
   tipologia: Tipologia;
@@ -83,14 +87,28 @@ export function CimaHeader({
   calculando: boolean;
   textoCalcular: string;
   conResultado: Record<Tipologia, boolean>;
+  /** Estado de GET /api/health. Opcional: sin él no se muestra el indicador. */
+  salud?: { estado: "comprobando" | "ok" | "error"; version?: string; detalle?: string };
+  /** true mientras la petición de la tipología activa sea la de ejemplo. */
+  ejemplo?: boolean;
+  onInicio?: () => void;
 }) {
   return (
     <header className="cima-header">
       <div className="brand">
         <div className="mark" aria-hidden="true" />
-        <b>CIMA</b>
+        {onInicio ? (
+          <button className="brand-btn" onClick={onInicio} title="Volver al inicio"><b>CIMA</b></button>
+        ) : (
+          <b>CIMA</b>
+        )}
         <div className="div" />
         <span className="sub" title={proyecto}>{proyecto || "Proyecto sin nombre"}</span>
+        {ejemplo && (
+          <span className="marca-ejemplo" title="La petición es la de ejemplo que trae el programa: no es un proyecto real">
+            Datos de ejemplo
+          </span>
+        )}
       </div>
 
       <div className="typo">
@@ -113,6 +131,14 @@ export function CimaHeader({
       </div>
 
       <div className="acciones">
+        {salud && (
+          <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
+            <span className="led" aria-hidden="true" />
+            <span className="salud-txt">
+              {salud.estado === "ok" ? "Motor" : salud.estado === "error" ? "Sin motor" : "…"}
+            </span>
+          </span>
+        )}
         <span className="units">{unidades}</span>
         <button className={`cima-btn datos ${datosAbiertos ? "on" : ""}`} onClick={onDatos} aria-pressed={datosAbiertos}>
           Datos
@@ -198,11 +224,14 @@ export function DockResultados({
   estado,
   onEstado,
   resumen,
+  pestanas,
   children,
 }: {
   estado: EstadoDock;
   onEstado: (e: EstadoDock) => void;
   resumen: ReactNode;
+  /** Pestañas del contenido del dock (resultados, alternativas, traza). Opcional. */
+  pestanas?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -216,6 +245,7 @@ export function DockResultados({
           <span className={`chev ${estado === "cerrado" ? "" : "abierto"}`} aria-hidden="true" />
           Resultados
         </button>
+        {pestanas}
         <div className="dock-resumen">{resumen}</div>
         <div className="seg sm">
           <button className={estado === "medio" ? "on" : ""} onClick={() => onEstado("medio")}>Mitad</button>
@@ -230,7 +260,21 @@ export function DockResultados({
 
 // --- Cajón de datos ------------------------------------------------------------------
 
-export function CajonDatos({ abierto, onCerrar, children }: { abierto: boolean; onCerrar: () => void; children: ReactNode }) {
+export function CajonDatos({
+  abierto,
+  onCerrar,
+  children,
+  listo,
+  onAvisos,
+}: {
+  abierto: boolean;
+  onCerrar: () => void;
+  children: ReactNode;
+  /** Si se da, se muestra el índice de secciones con este estado de «listo para calcular». */
+  listo?: boolean;
+  onAvisos?: (n: number) => void;
+}) {
+  const cuerpo = useRef<HTMLDivElement>(null);
   return (
     <aside className={`cajon ${abierto ? "abierto" : ""}`} aria-label="Datos del proyecto" aria-hidden={!abierto}>
       <div className="cajon-cab">
@@ -240,7 +284,8 @@ export function CajonDatos({ abierto, onCerrar, children }: { abierto: boolean; 
         </div>
         <button className="cima-btn ghost" onClick={onCerrar} aria-label="Cerrar datos">Cerrar</button>
       </div>
-      <div className="cajon-cuerpo">{children}</div>
+      {listo !== undefined && <IndiceSecciones raiz={cuerpo} listo={listo} onAvisos={onAvisos} />}
+      <div className="cajon-cuerpo" ref={cuerpo}>{children}</div>
     </aside>
   );
 }

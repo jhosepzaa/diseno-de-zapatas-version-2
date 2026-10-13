@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import InputPanel from "./components/InputPanel";
 import BeamInputPanel from "./components/BeamInputPanel";
 import BeamResultsView from "./components/BeamResultsView";
@@ -8,7 +8,12 @@ import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock } from "./components/Cima";
-import FoundationViewer from "./components/FoundationViewer";
+// Carga diferida: three y @react-three se descargan solo al dibujar.
+const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
+import Inicio, { type SaludUI } from "./components/Inicio";
+import RielTecnico, { type DestinoRiel } from "./components/RielTecnico";
+import ComparadorAlternativas from "./components/ComparadorAlternativas";
+import ExploradorTraza, { type FuenteTraza } from "./components/ExploradorTraza";
 import {
   modeloAislada,
   modeloCombinada,
@@ -41,6 +46,20 @@ import {
 import { crearFormateador } from "./lib/units";
 import { abrirProyecto, guardarProyecto, recordar, recuperar } from "./lib/project";
 import { normalizarColumnas } from "./lib/columna";
+import { coincideConEjemplo } from "./lib/ejemplos";
+import {
+  anotarCalculo,
+  anotarPeticion,
+  leerRecientes,
+  quitarReciente,
+  resumenAislada,
+  resumenCombinada,
+  resumenConectada,
+  resumenViga,
+  type ProyectoReciente,
+} from "./lib/recientes";
+import { fetchCatalogo, fetchSalud, type CatalogoTipologias } from "./lib/catalogo";
+import { abrirMemoria } from "./lib/memoria";
 
 /** Cómo se llama cada tipología en la pantalla. Un solo sitio. */
 const NOMBRE_TIPOLOGIA: Record<Tipologia, string> = {
@@ -261,6 +280,18 @@ const DEFAULT_REQUEST: DesignRequest = {
   min_depth_interpretation: "EFFECTIVE_DEPTH",
 };
 
+/**
+ * Datos de EJEMPLO de cada tipología: los que se cargan la primera vez o con «Cargar
+ * ejemplo». No son un proyecto real; la interfaz los rotula mientras no se modifiquen.
+ */
+const EJEMPLO: Record<Tipologia, unknown> = {
+  aislada: DEFAULT_REQUEST,
+  combinada: DEFAULT_COMBINED,
+  conectada: DEFAULT_CONNECTED,
+  viga: DEFAULT_BEAM,
+};
+const esEjemplo = (t: Tipologia, peticion: unknown) => coincideConEjemplo(EJEMPLO[t], peticion);
+
 export default function App() {
   const [request, setRequest] = useState<DesignRequest>(() => recuperar<DesignRequest>("aislada") ?? DEFAULT_REQUEST);
   const [result, setResult] = useState<DesignResponse | null>(null);
@@ -296,6 +327,25 @@ export default function App() {
   const [datosAbiertos, setDatosAbiertos] = useState(true);
   const [dock, setDock] = useState<EstadoDock>("cerrado");
   const [selAislada, setSelAislada] = useState(0);
+  // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
+  const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
+  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza">("resultados");
+  const [propsVisibles, setPropsVisibles] = useState(true);
+  const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
+  const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
+  const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null);
+  const [recientes, setRecientes] = useState<ProyectoReciente[]>(() => leerRecientes());
+  const [abriendo, setAbriendo] = useState<string | null>(null);
+  // Secciones del formulario activo que muestran un aviso o un error (índice del cajón).
+  const [avisosDatos, setAvisosDatos] = useState(0);
+  // Petición EXACTA con la que se obtuvo cada resultado (la que se envió al motor). Los
+  // resultados, el comparador y la memoria se refieren a ella, no a la que hay ahora en
+  // el formulario: si el usuario cambia un dato después de calcular, pedir la memoria con
+  // la petición vigente daría el cálculo de OTROS datos bajo la misma alternativa.
+  const [calculada, setCalculada] = useState<{
+    aislada?: DesignRequest; combinada?: CombinedDesignRequest;
+    conectada?: ConnectedDesignRequest; viga?: BeamDesignRequest;
+  }>({});
   // Cada panel dice si sus datos permiten calcular; el botón de la cabecera lo respeta.
   const [listo, setListo] = useState<Record<Tipologia, boolean>>({
     aislada: true, combinada: false, conectada: false, viga: true,
@@ -363,7 +413,12 @@ export default function App() {
     setRunning(true);
     setError(null);
     try {
-      setCombResult(await runCombinedDesign(normalizarColumnas(combRequest)));
+      // `combRequest` es el valor de este render: la instantánea coincide con lo enviado.
+      const enviada = normalizarColumnas(combRequest);
+      const r = await runCombinedDesign(normalizarColumnas(combRequest));
+      setCombResult(r);
+      setCalculada((c) => ({ ...c, combinada: enviada }));
+      setRecientes(anotarCalculo("combinada", combRequest, resumenCombinada(r)));
     } catch (e) {
       setCombResult(null);
       setError(e instanceof Error ? e.message : String(e));
@@ -379,7 +434,12 @@ export default function App() {
       // La respuesta se muestra SIEMPRE, aunque no haya ninguna alternativa aceptada
       // o todas esten NO VERIFICADAS: ese es justamente el estado que el usuario
       // necesita leer, y tratarlo como error lo ocultaria.
-      setConnResult(await runConnectedDesign(normalizarColumnas(connRequest)));
+      // `connRequest` es el valor de este render: la instantánea coincide con lo enviado.
+      const enviada = normalizarColumnas(connRequest);
+      const r = await runConnectedDesign(normalizarColumnas(connRequest));
+      setConnResult(r);
+      setCalculada((c) => ({ ...c, conectada: enviada }));
+      setRecientes(anotarCalculo("conectada", connRequest, resumenConectada(r)));
     } catch (e) {
       setConnResult(null);
       setError(e instanceof Error ? e.message : String(e));
@@ -392,7 +452,11 @@ export default function App() {
     setRunning(true);
     setError(null);
     try {
-      setBeamResult(await runBeamDesign(beamRequest));
+      const enviada = beamRequest;
+      const r = await runBeamDesign(enviada);
+      setBeamResult(r);
+      setCalculada((c) => ({ ...c, viga: enviada }));
+      setRecientes(anotarCalculo("viga", beamRequest, resumenViga(r)));
     } catch (e) {
       setBeamResult(null);
       setError(e instanceof Error ? e.message : String(e));
@@ -425,11 +489,45 @@ export default function App() {
   useEffect(() => { recordar("conectada", connRequest); }, [connRequest]);
   useEffect(() => { recordar("viga", beamRequest); }, [beamRequest]);
 
+  // Proyectos recientes: se anota la petición vigente con una pausa, para no escribir en
+  // cada tecla. Los datos de ejemplo intactos no se anotan: no son un proyecto.
+  useEffect(() => {
+    const peticion = peticionDe[tipologia];
+    if (esEjemplo(tipologia, peticion)) return;
+    const t = setTimeout(() => setRecientes(anotarPeticion(tipologia, peticion)), 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tipologia, request, combRequest, connRequest, beamRequest]);
+
+  // Conexión con el motor (GET /api/health), y de nuevo cada 20 s: si el servidor se cae
+  // o se levanta, la cabecera lo dice antes de que el usuario pulse Calcular.
+  useEffect(() => {
+    let vivo = true;
+    const comprobar = () =>
+      fetchSalud()
+        .then((h) => vivo && setSalud({ estado: h.status === "ok" ? "ok" : "error", version: h.version, detalle: h.status === "ok" ? undefined : `estado «${h.status}»` }))
+        .catch((e) => vivo && setSalud({ estado: "error", detalle: e instanceof Error ? e.message : String(e) }));
+    comprobar();
+    const id = setInterval(comprobar, 20000);
+    return () => { vivo = false; clearInterval(id); };
+  }, []);
+  useEffect(() => {
+    if (salud.estado !== "ok" || catalogo) return;
+    fetchCatalogo()
+      .then((c) => { setCatalogo(c); setErrorCatalogo(null); })
+      .catch((e) => setErrorCatalogo(e instanceof Error ? e.message : String(e)));
+  }, [salud.estado, catalogo]);
+
   const run = async () => {
     setRunning(true);
     setError(null);
     try {
-      setResult(await runDesign(normalizarColumnas(request)));
+      // `request` es el valor de este render: la instantánea coincide con lo enviado.
+      const enviada = normalizarColumnas(request);
+      const r = await runDesign(normalizarColumnas(request));
+      setResult(r);
+      setCalculada((c) => ({ ...c, aislada: enviada }));
+      setRecientes(anotarCalculo("aislada", request, resumenAislada(r)));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setResult(null);
@@ -445,7 +543,9 @@ export default function App() {
   const proyectoActivo = proyectoDe(tipologia);
 
   // La pestaña del navegador dice qué tipología está abierta.
-  useEffect(() => { document.title = `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`; }, [tipologia]);
+  useEffect(() => {
+    document.title = vista === "inicio" ? "CIMA · Inicio" : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
+  }, [tipologia, vista]);
 
   // Cada resultado nuevo abre el dock a media altura; en la aislada, además, se vuelve a
   // la alternativa recomendada.
@@ -453,6 +553,7 @@ export default function App() {
   // el modelo recién calculado quede a la vista.
   const alLlegarResultado = useCallback(() => {
     setDock("medio");
+    setPanelDock("resultados");
     if (window.matchMedia("(max-width: 1500px) and (min-width: 901px)").matches) setDatosAbiertos(false);
   }, []);
   useEffect(() => { if (result) { setSelAislada(0); alLlegarResultado(); } }, [result, alLlegarResultado]);
@@ -497,24 +598,32 @@ export default function App() {
     if (tipologia === "aislada" && result) {
       return (
         <span>
-          <b>{result.summary.n_evaluated}</b> geometrías · <b>{result.summary.n_valid}</b> alternativas ·
-          mejor <b>{result.top[0]?.id ?? "—"}</b>
+          <b>{result.summary.n_evaluated}</b> geometrías · <b>{result.summary.n_valid}</b> alternativas
+          {Object.keys(result.summary.status_histogram ?? {}).length > 0 && (
+            <span title="Estado crudo (CheckStatus) de las aceptadas, tal como lo cuenta el motor">
+              {" "}({Object.entries(result.summary.status_histogram).map(([k, v]) => `${k} ${v}`).join(" · ")})
+            </span>
+          )} · mejor <b>{result.top[0]?.id ?? "—"}</b>
         </span>
       );
     }
     if (tipologia === "combinada" && combResult) {
       return (
         <span>
-          <b>{combResult.evaluated_count}</b> evaluadas · <b>{combResult.accepted_count ?? combResult.top.length}</b> aceptadas ·
+          <b>{combResult.evaluated_count}</b> evaluadas · <b>{combResult.accepted_count ?? combResult.top.length}</b> aceptadas,
+          de ellas <b>{combResult.accepted_and_compliant_count ?? "—"}</b> conformes ·
           mejor <b>{combResult.top[0]?.id ?? "—"}</b>
+          {combResult.can_claim_compliance === false && <span className="est nv resumen-chip" title="can_claim_compliance = false">sin conformidad demostrada</span>}
         </span>
       );
     }
     if (tipologia === "conectada" && connResult) {
       return (
         <span>
-          <b>{connResult.evaluated_count}</b> ternas · <b>{connResult.accepted_count}</b> aceptadas
+          <b>{connResult.evaluated_count}</b> ternas · <b>{connResult.accepted_count}</b> aceptadas,
+          de ellas <b>{connResult.accepted_and_compliant_count}</b> conformes
           {connResult.truncated ? " · búsqueda truncada" : ""}
+          {!connResult.can_claim_compliance && <span className="est nv resumen-chip" title="can_claim_compliance = false">sin conformidad demostrada</span>}
         </span>
       );
     }
@@ -529,8 +638,182 @@ export default function App() {
       .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "_").slice(0, 60)
     + "_" + tipologia;
 
+  // --- Inicio: abrir, empezar y cargar ejemplo ---------------------------------
+  const limpiarResultado: Record<Tipologia, () => void> = {
+    aislada: () => { setResult(null); setCalculada((c) => ({ ...c, aislada: undefined })); },
+    combinada: () => { setCombResult(null); setCalculada((c) => ({ ...c, combinada: undefined })); },
+    conectada: () => { setConnResult(null); setCalculada((c) => ({ ...c, conectada: undefined })); },
+    viga: () => { setBeamResult(null); setCalculada((c) => ({ ...c, viga: undefined })); },
+  };
+  const entrarEnDiseno = (t: Tipologia) => {
+    setTipologia(t);
+    setVista("diseno");
+    setDatosAbiertos(true);
+  };
+  const cargarEjemplo = (t: Tipologia) => {
+    // Reemplaza datos del usuario: se pide confirmación salvo que ya fueran el ejemplo.
+    if (!esEjemplo(t, peticionDe[t]) &&
+      !window.confirm(`Se reemplazarán los datos actuales de «${NOMBRE_TIPOLOGIA[t]}» por los de ejemplo. Si quiere conservarlos, guárdelos antes en un archivo. ¿Continuar?`)) {
+      return;
+    }
+    aplicarPeticion[t](structuredClone(EJEMPLO[t]) as never);
+    limpiarResultado[t]();
+    setError(null);
+  };
+  // Un reciente es un dato guardado en el navegador: se valida contra el contrato de la
+  // API igual que un archivo, reescribiéndolo a sus propias unidades (`project.ts`).
+  const abrirReciente = async (p: ProyectoReciente) => {
+    setAbriendo(p.id);
+    setAvisoProyecto(null);
+    try {
+      const peticion = normalizarColumnas(p.peticion) as { units: UnitsInput };
+      const validada = await rewriteUnits(p.tipologia, peticion, peticion.units);
+      aplicarPeticion[p.tipologia](validada as never);
+      limpiarResultado[p.tipologia]();
+      setError(null);
+      entrarEnDiseno(p.tipologia);
+    } catch (e) {
+      setAvisoProyecto(
+        `«${p.nombre || "(sin nombre)"}» no pasó la validación del motor` +
+          (salud.estado === "error" ? " (el motor no está conectado)." : ". Si el formato cambió, ábralo desde su archivo.") +
+          (e instanceof Error ? ` ${e.message}` : ""),
+      );
+    } finally {
+      setAbriendo(null);
+    }
+  };
+  const abrirArchivoDesdeInicio = async (archivo: File) => {
+    setAvisoProyecto(null);
+    try {
+      const { tipologia: leida, peticion } = await abrirProyecto(archivo);
+      aplicarPeticion[leida](peticion as never);
+      limpiarResultado[leida]();
+      entrarEnDiseno(leida);
+    } catch (e) {
+      setAvisoProyecto(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  // --- Riel técnico ------------------------------------------------------------
+  const irA = (d: DestinoRiel) => {
+    switch (d) {
+      case "inicio": setVista("inicio"); break;
+      case "datos": setDatosAbiertos((v) => !v); break;
+      case "modelo": setDock("cerrado"); break;
+      case "propiedades": setPropsVisibles((v) => !v); break;
+      case "resultados":
+        setPanelDock("resultados");
+        setDock((e) => (e === "cerrado" ? "medio" : e));
+        break;
+      default:
+        setPanelDock(d);
+        setDock("completo");
+    }
+  };
+  const activosRiel: Partial<Record<DestinoRiel, boolean>> = {
+    datos: datosAbiertos,
+    modelo: dock === "cerrado",
+    resultados: dock !== "cerrado" && panelDock === "resultados",
+    alternativas: dock !== "cerrado" && panelDock === "alternativas",
+    traza: dock !== "cerrado" && panelDock === "traza",
+    propiedades: propsVisibles,
+  };
+
+  // --- Traza para el explorador: la que entrega cada contrato, sin más ---------------
+  const fuenteTraza: FuenteTraza | null = (() => {
+    if (tipologia === "aislada" && result?.top[selAislada]) {
+      const a = result.top[selAislada];
+      return { titulo: `Alternativa ${a.id} (posición ${selAislada + 1} del Top-${result.top.length})`, entradas: a.trace };
+    }
+    if (tipologia === "conectada" && connResult) {
+      return { titulo: `Mejor alternativa por costo${connResult.accepted[0] ? ` (${connResult.accepted[0].id})` : ""} y sistema`, entradas: connResult.trace };
+    }
+    if (tipologia === "viga" && beamResult) return { titulo: `Viga ${beamResult.project_name}`, entradas: beamResult.trace };
+    return null;
+  })();
+  const sinTraza =
+    tipologia === "combinada"
+      ? combResult
+        ? "El contrato de /api/design-combined no entrega la traza de cálculo. Está en la memoria HTML de cada alternativa (pestaña Resultados → memoria)."
+        : "Calcule primero. Además, el contrato de la combinada no entrega hoy la traza por la API: solo en la memoria HTML."
+      : "Calcule para que el motor entregue la traza.";
+
+  const idsConEscena =
+    tipologia === "aislada" ? (result?.top.map((a) => a.id) ?? [])
+      : tipologia === "combinada" ? (combResult?.scene ? [combResult.scene.alternative_id] : [])
+        : tipologia === "conectada" ? (connResult?.scene ? [connResult.scene.alternative_id] : [])
+          : [];
+  const verEnModelo = (id: string) => {
+    if (tipologia === "aislada" && result) {
+      const i = result.top.findIndex((a) => a.id === id);
+      if (i >= 0) setSelAislada(i);
+    }
+    setDock("medio");
+    setPanelDock("resultados");
+  };
+
+  // ¿La petición del formulario se apartó de la calculada? Comparación literal, con la
+  // misma normalización que se aplica al enviar. Cambiar de unidades también cuenta:
+  // el valor físico no cambia, pero la petición sí, y el aviso lo dice.
+  const enviable: Record<Tipologia, unknown> = {
+    aislada: normalizarColumnas(request), combinada: normalizarColumnas(combRequest),
+    conectada: normalizarColumnas(connRequest), viga: beamRequest,
+  };
+  const datosCambiados = (t: Tipologia) =>
+    resultadoDe[t] != null && calculada[t] !== undefined &&
+    JSON.stringify(calculada[t]) !== JSON.stringify(enviable[t]);
+
+  // Memoria de una alternativa, siempre con la petición CALCULADA (ver `calculada`).
+  const memoriaDe = async (id: string) => {
+    const enviada = calculada[tipologia];
+    if (!enviada) throw new Error("No hay una petición calculada para esta tipología: calcule primero.");
+    return abrirMemoria(tipologia, enviada, id);
+  };
+
+  const estadoTipo = (t: Tipologia) => ({
+    nombre: peticionDe[t].project_name,
+    ejemplo: esEjemplo(t, peticionDe[t]),
+    conResultado: resultadoDe[t] != null,
+  });
+
+  if (vista === "inicio") {
+    return (
+      <Inicio
+        salud={salud}
+        catalogo={catalogo}
+        errorCatalogo={errorCatalogo}
+        recientes={recientes}
+        actual={{ aislada: estadoTipo("aislada"), combinada: estadoTipo("combinada"), conectada: estadoTipo("conectada"), viga: estadoTipo("viga") }}
+        onDisenar={entrarEnDiseno}
+        onCargarEjemplo={cargarEjemplo}
+        onAbrirReciente={abrirReciente}
+        onQuitarReciente={(id) => setRecientes(quitarReciente(id))}
+        onAbrirArchivo={abrirArchivoDesdeInicio}
+        aviso={avisoProyecto}
+        abriendo={abriendo}
+        esEjemplo={esEjemplo}
+      />
+    );
+  }
+
+  const pestanasDock = (
+    <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
+      {(["resultados", "alternativas", "traza"] as const).map((p) => (
+        <button
+          key={p}
+          role="tab"
+          aria-selected={panelDock === p}
+          className={panelDock === p ? "on" : ""}
+          onClick={() => { setPanelDock(p); if (dock === "cerrado") setDock("medio"); }}
+        >
+          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : "Traza"}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div className={`cima ${datosAbiertos ? "con-datos" : ""}`}>
+    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"}`}>
       <CimaHeader
         proyecto={peticionDe[tipologia].project_name}
         tipologia={tipologia}
@@ -548,9 +831,23 @@ export default function App() {
           aislada: resultadoDe.aislada != null, combinada: resultadoDe.combinada != null,
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
+        salud={salud}
+        ejemplo={esEjemplo(tipologia, peticionDe[tipologia])}
+        onInicio={() => setVista("inicio")}
       />
 
-      <CajonDatos abierto={datosAbiertos} onCerrar={() => setDatosAbiertos(false)}>
+      <RielTecnico
+        activos={activosRiel}
+        onIr={irA}
+        insignias={{ datos: avisosDatos > 0 ? String(avisosDatos) : listo[tipologia] ? undefined : "!" }}
+      />
+
+      <CajonDatos
+        abierto={datosAbiertos}
+        onCerrar={() => setDatosAbiertos(false)}
+        listo={listo[tipologia]}
+        onAvisos={setAvisosDatos}
+      >
 
           {tipologia === "aislada" && (
             <InputPanel
@@ -607,9 +904,31 @@ export default function App() {
       </CajonDatos>
 
       <main className="cima-centro">
-        <FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} />
+        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} /></Suspense>
 
-        <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock}>
+        <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock} pestanas={pestanasDock}>
+          {panelDock === "alternativas" && (
+            <ComparadorAlternativas
+              tipologia={tipologia}
+              aislada={result && calculada.aislada ? { data: result, req: calculada.aislada } : null}
+              combinada={combResult && calculada.combinada ? { data: combResult, req: calculada.combinada } : null}
+              conectada={connResult && calculada.conectada ? { data: connResult, req: calculada.conectada } : null}
+              fmt={tipologia === "aislada" ? fmtAislada : tipologia === "combinada" ? fmtCombinada : fmtConectada}
+              idsConEscena={idsConEscena}
+              onVerEnModelo={verEnModelo}
+              onMemoria={memoriaDe}
+            />
+          )}
+          {datosCambiados(tipologia) && (
+            <div className="note warn aviso-desfase" role="status">
+              <strong>Los datos cambiaron después del cálculo</strong>
+              Resultados, alternativas, traza y memoria corresponden a la petición CALCULADA, no a la
+              que hay ahora en el formulario (datos o unidades). Vuelva a calcular para actualizarlos.
+              El visor dibuja las entradas vigentes.
+            </div>
+          )}
+          {panelDock === "traza" && <ExploradorTraza fuente={fuenteTraza} sinTraza={sinTraza} />}
+          {panelDock === "resultados" && <>
           {error && (
             <div className="note fail">
               <strong>No se pudo completar el cálculo</strong>
@@ -778,23 +1097,24 @@ export default function App() {
 
           {tipologia === "aislada" && result && (
             <ResultsView
-              data={result} request={request} fmt={fmtAislada}
+              data={result} request={calculada.aislada ?? request} fmt={fmtAislada}
               seleccion={selAislada} onSeleccion={setSelAislada}
             />
           )}
           {tipologia === "combinada" && combResult && (
-            <CombinedResultsView data={combResult} request={combRequest} fmt={fmtCombinada} />
+            <CombinedResultsView data={combResult} request={calculada.combinada ?? combRequest} fmt={fmtCombinada} />
           )}
           {tipologia === "conectada" && connResult && (
-            <ConnectedResultsView data={connResult} request={connRequest} fmt={fmtConectada} />
+            <ConnectedResultsView data={connResult} request={calculada.conectada ?? connRequest} fmt={fmtConectada} />
           )}
           {tipologia === "viga" && beamResult && (
-            <BeamResultsView data={beamResult} request={beamRequest} fmt={fmtViga} />
+            <BeamResultsView data={beamResult} request={calculada.viga ?? beamRequest} fmt={fmtViga} />
           )}
+          </>}
         </DockResultados>
       </main>
 
-      <PanelPropiedades p={propiedades} onEditar={() => setDatosAbiertos(true)} />
+      {propsVisibles && <PanelPropiedades p={propiedades} onEditar={() => setDatosAbiertos(true)} />}
     </div>
   );
 }
