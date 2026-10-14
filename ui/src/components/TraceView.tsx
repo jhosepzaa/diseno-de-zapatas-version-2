@@ -14,7 +14,7 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${status}`}>{status}</span>;
 }
 
-function EquationBlock({ entry, defaultOpen }: { entry: TraceEntry; defaultOpen: boolean }) {
+export function EquationBlock({ entry, defaultOpen }: { entry: TraceEntry; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className={`eq ${entry.status}`}>
@@ -28,7 +28,14 @@ function EquationBlock({ entry, defaultOpen }: { entry: TraceEntry; defaultOpen:
             {entry.governing_combo && ` · gobierna ${entry.governing_combo}`}
           </div>
         </div>
-        <StatusBadge status={entry.status} />
+        <div className="eq-estado">
+          {entry.open_tbd && (
+            <code className="tbd" title="Pendiente abierto del motor o de la norma que impide verificar esta entrada">
+              {entry.open_tbd}
+            </code>
+          )}
+          <StatusBadge status={entry.status} />
+        </div>
       </div>
 
       {open && (

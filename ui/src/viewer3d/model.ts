@@ -148,11 +148,11 @@ const NOMBRE_COTA: Record<string, string> = {
  *   «B = 2.50 m»            → «B = <valor>»
  *   «0.25 m al eje de C1»   → «<valor> al eje de C1»
  */
-function textoCota(d: DimensionOut, valor: string, nombres: Record<string, string>): string {
+export function textoCota(d: DimensionOut, valor: string, nombres: Record<string, string>): string {
   const nombre = nombres[d.id] ?? NOMBRE_COTA[d.id];
   if (nombre) return `${nombre} = ${valor}`;
   if (d.label.includes("=")) return `${d.label.split("=")[0].trim()} = ${valor}`;
-  const m = /^\s*[\d.,]+\s*m\s*(.*)$/.exec(d.label);
+  const m = /^\s*[\d.,]+\s*m\b\s*(.*)$/.exec(d.label);
   if (m) return m[1] ? `${valor} ${m[1]}` : valor;
   return d.label;
 }

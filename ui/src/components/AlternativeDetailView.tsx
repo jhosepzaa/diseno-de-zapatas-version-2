@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import type { Formateador } from "../lib/units";
 import type { AlternativeDetail, RebarOption } from "../lib/api";
 import TraceView from "./TraceView";
 import FootingDiagram from "./FootingDiagram";
-import FootingScene3D from "./FootingScene3D";
+// Carga diferida: three y @react-three se descargan solo al dibujar.
+const FootingScene3D = lazy(() => import("./FootingScene3D"));
 
 /**
  * Ficha completa de una alternativa: resumen, armado, estabilidad y memoria.
@@ -254,7 +255,7 @@ export default function AlternativeDetailView({
         <div className="panel">
           <h2>Modelo 3D interactivo</h2>
           <div className="panel-body">
-            <FootingScene3D scene={alt.scene} />
+            <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FootingScene3D scene={alt.scene} /></Suspense>
           </div>
         </div>
       )}

@@ -44,5 +44,18 @@ integración no autoriza ninguna actualización adicional. Los criterios de
 aceptación, vocabulario y tolerancias no tienen diff local pendiente; la rama de
 Claude no modifica `engine/`, `api/` ni `tests/` de Python.
 
-El hash del candidato registrado se captura antes de ejecutar el merge. Las
-conciliaciones y todos los resultados nuevos se añadirán al cerrar esta fase.
+El candidato de Codex se registró antes del merge como
+`4ffb6519b6b1f8a61ff92544bb829c582801831d`, con el worktree limpio. Se ejecutó
+`git merge --no-ff --no-commit claude/tarea`, contra el HEAD de Claude indicado.
+
+No hubo conflictos textuales. Se revisaron explícitamente las combinaciones
+automáticas de `estado_proyecto.md`, `AlternativeDetailView.tsx` y
+`CombinedResultsView.tsx`: se conservan las filas de ambos agentes, el ratio H2
+gobernante y lazy/Suspense de Claude. `project.ts`, las ayudas de `InputPanel.tsx`
+y el cliente/tipos de `api.ts` conservan los cambios de Codex. El normalizador
+idéntico de ambas ramas no se duplicó.
+
+El diff de merge no toca `api/`, `engine/` ni `tests/` de Python. Los tres hashes
+de referencias permanecen iguales después de combinar archivos. Se completa
+este único merge local y luego se validará y adaptará el consumo de los campos
+ya aprobados, sin introducir nueva ingeniería.
