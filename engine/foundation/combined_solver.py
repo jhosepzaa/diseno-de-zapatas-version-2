@@ -649,7 +649,7 @@ def solve_combined_footing(
     )
     nombre_pos, dia_pos = _gobernante(lambda d: d.M_max_positive_kNm)
     nombre_neg, dia_neg = _gobernante(lambda d: d.M_max_negative_kNm)
-    # Cortante a d de la cara (decisión del proyectista, 2026-09-29): E.060 §15.5.2 y
+    # Cortante a d de la cara (formalizado por C1, 2026-10-13): E.060 §15.5.2 y
     # §11.1.3.1. Hasta esta fecha se tomaba máx |V| de todo el diagrama, conservador y
     # distinto de la norma (docs/auditoria_cv_cortante_longitudinal_combinada.md). La
     # combinación gobernante es la de mayor cortante EN LAS SECCIONES CRÍTICAS.
@@ -808,7 +808,7 @@ def solve_combined_footing(
                 "varias columnas el cortante no es monótono.",
                 corte_V.note,
                 "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y "
-                "§11.1.3.1, decisión del proyectista 2026-09-29). Interpretación: la zapata es "
+                "§11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es "
                 "una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, "
                 "de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la "
                 "cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión "
@@ -1015,28 +1015,37 @@ def solve_combined_footing(
 
     punzonamientos: list[PunchingShearResult] = []
     for col in layout.columns:
-        combo = max((c for c in col.loads.factored), key=lambda c: c.P_kN, default=None)
-        if combo is None:
+        evaluadas_punzonamiento = []
+        for combo in col.loads.factored:
+            P_campo, ex_campo, ey_campo = resultantes_factorizadas.get(
+                combo.name, (combo.P_kN, 0.0, 0.0)
+            )
+            r = check_punching_shear(
+                P_u_column_kN=combo.P_kN, field_P_u_kN=P_campo, B_m=B, L_m=L,
+                bx_m=col.placement.column.bx_m, by_m=col.placement.column.by_m, d_m=d_bottom,
+                fc_MPa=concrete.fc_MPa, code=code,
+                Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
+                offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
+                ex_m=ex_campo, ey_m=ey_campo,
+            )
+            evaluadas_punzonamiento.append((combo, r))
+        if not evaluadas_punzonamiento:
             continue
-        P_campo, ex_campo, ey_campo = resultantes_factorizadas.get(
-            combo.name, (combo.P_kN, 0.0, 0.0)
-        )
-        r = check_punching_shear(
-            P_u_column_kN=combo.P_kN, field_P_u_kN=P_campo, B_m=B, L_m=L,
-            bx_m=col.placement.column.bx_m, by_m=col.placement.column.by_m, d_m=d_bottom,
-            fc_MPa=concrete.fc_MPa, code=code,
-            Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
-            offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
-            ex_m=ex_campo, ey_m=ey_campo,
+        combo, r = max(
+            evaluadas_punzonamiento,
+            key=lambda item: (item[1].status.severity,
+                              item[1].governing_ratio,
+                              item[0].P_kN),
         )
         punzonamientos.append(r)
         trace.add(
             CalculationTraceEntry(
                 id=f"punching_{col.label}",
                 description=f"Punzonamiento alrededor de la columna {col.label}",
-                equation_symbolic="Vu <= φVc, con Vc = mín(11-41, 11-42, 11-43)",
+                equation_symbolic=("v_max <= φvn, incluyendo el momento local M_S"
+                                   if r.moment_transfer else "Vu <= φVc, con Vc = mín(11-41, 11-42, 11-43)"),
                 equation_substituted=r.equation_substituted,
-                result_value=r.ratio, result_unit="—",
+                result_value=r.governing_ratio, result_unit="—",
                 hypotheses=[r.completeness_note, AXIS_CONVENTION_NOTE]
                 + (
                     [

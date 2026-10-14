@@ -5,7 +5,7 @@ FAIL de `shear_longitudinal`: no intervenía en ninguna decisión (la entrada de
 FAIL) y sugería que el motor contaba con Vs. Estos tests fijan:
 
 1. los estribos no intervienen en la aceptación actual;
-2. C-V conserva exactamente sus resultados (valores medidos ANTES del cambio);
+2. C1 usa las secciones críticas aprobadas, con reconstrucción independiente;
 3. no aparecen falsos PASS por Vs.
 
 `Vu > φVc → FAIL` es el criterio del programa, no una prohibición de E.060 (§11.12.1.1 remite a
@@ -30,18 +30,19 @@ from engine.optimization.combined_generator import (
 )
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import FullContactModel
+from docs.analisis.c1_cortante_longitudinal import Carga, reconstruir
 from tests.test_combined_footing_phase2 import CODE, TAPA, _specs
 
 FC = 21.0
 MAT = dict(concrete=MaterialConcrete(fc_MPa=FC), steel=MaterialSteel(fy_MPa=420.0))
 ACEPTA = (CheckStatus.PASS, CheckStatus.INFO)
 
-# Barridos de la auditoría y valores medidos con el motor ANTES de retirar los estribos.
+# Barridos revisados con C1 aprobado el 2026-10-13. Históricos en el dossier C1.
 BARRIDOS = {
     #      q [kPa], h_min, h_paso -> evaluadas, descartadas, con cortante FAIL, aceptadas (L, B, h)
-    "A": ((147.1, 0.40, 0.10), (118, 117, 94, [(7.2, 4.2, 0.70)])),
-    "B": ((147.1, 0.30, 0.05), (256, 255, 214, [(7.2, 4.2, 0.70)])),
-    "C": ((60.0, 0.15, 0.10), (160, 160, 140, [])),
+    "A": ((147.1, 0.40, 0.10), (118, 117, 57, [(7.2, 4.2, 0.70)])),
+    "B": ((147.1, 0.30, 0.05), (256, 255, 145, [(7.2, 4.2, 0.70)])),
+    "C": ((60.0, 0.15, 0.10), (160, 160, 108, [])),
 }
 
 
@@ -110,7 +111,7 @@ def test_el_fail_de_concreto_solo_queda_explicito_y_trazado(barridos):
 
 
 # =========================================================================
-# 2. C-V conserva exactamente sus resultados
+# 2. C-V conserva concreto solo; C1 cambia la ubicación de sección
 # =========================================================================
 
 
@@ -122,12 +123,15 @@ def test_la_verificacion_es_vu_contra_phi_vc_del_concreto_a_mano(barridos):
             b = r.L_m if r.longitudinal_direction == "X" else r.B_m
             phi_vc = 0.85 * 0.17 * math.sqrt(FC) * (b * 1000.0) * (r.d_bottom_m * 1000.0) / 1000.0
             assert s.phi_Vc_kN == pytest.approx(phi_vc, rel=1e-12)
-            assert s.Vu_kN == pytest.approx(r.diagram.V_max_abs_kN, rel=1e-12)
+            cargas = [Carga(c.label, c.position_m, c.width_m, c.P_kN, c.M_kNm)
+                      for c in r.diagram.loads]
+            independiente = reconstruir(r.diagram.length_m, r.d_bottom_m, cargas)
+            assert s.Vu_kN == pytest.approx(independiente["Vu_actual_reconstruido_kN"], rel=1e-12)
             assert (s.status is CheckStatus.FAIL) == (s.Vu_kN > s.phi_Vc_kN)
 
 
 @pytest.mark.parametrize("clave", sorted(BARRIDOS))
-def test_recuentos_y_aceptadas_iguales_a_los_previos(barridos, clave):
+def test_recuentos_y_aceptadas_del_criterio_c1_aprobado(barridos, clave):
     (q, h_min, h_paso), (evaluadas, descartadas, con_fail, aceptadas) = BARRIDOS[clave]
     assert sum(1 for _, r in barridos[clave] if r.shear_longitudinal.status is CheckStatus.FAIL) == con_fail
     g = generate_combined_alternatives(
@@ -147,17 +151,27 @@ def test_recuentos_y_aceptadas_iguales_a_los_previos(barridos, clave):
 # =========================================================================
 
 
-def test_la_geometria_que_solo_falla_por_cortante_sigue_descartada():
-    """Caso de la auditoría: L×B = 7,2 × 4,2 m, h = 0,65 m. Solo `shear_longitudinal` falla
-    (Vu = 1634,4 kN > φVc = 1576,9 kN) y un Vs de 67,6 kN «cumpliría». Con el criterio de
-    concreto solo sigue en FAIL, y la planta se acepta recién con h = 0,70 m."""
+def test_c1_cortante_065_pasa_pero_h2_punzonamiento_descarta():
+    """C1 reduce cortante a 1277,55 kN; H2 descarta por punzonamiento, sin incorporar Vs."""
     (q, _, _), _ = BARRIDOS["B"]
     r = solve_combined_footing(build_layout(_specs(), 7.2, 4.2, 0.25), 0.65, soil=_suelo(q),
                                code=CODE, contact_model=FullContactModel(), top_cover=TAPA, **MAT)
     degradadas = {e.id for e in r.trace.entries if e.status not in ACEPTA}
-    assert degradadas == {"shear_longitudinal"}
-    assert r.shear_longitudinal.Vu_kN == pytest.approx(1634.391660237, rel=1e-9)
+    assert degradadas == {"punching_C1"}
+    assert r.shear_longitudinal.Vu_kN == pytest.approx(1277.554822672, rel=1e-9)
     assert r.shear_longitudinal.phi_Vc_kN == pytest.approx(1576.920662315, rel=1e-9)
+    assert r.shear_longitudinal.status is CheckStatus.PASS
+    assert r.punching[0].moment_transfer.status is CheckStatus.FAIL
+    assert r.overall_status is CheckStatus.FAIL
+    assert r.shear_reinforcement is None
+
+
+def test_concreto_insuficiente_sigue_descartando_sin_rescate_por_vs():
+    r = solve_combined_footing(build_layout(_specs(), 7.2, 4.2, 0.25), 0.55,
+                               soil=_suelo(147.1), code=CODE,
+                               contact_model=FullContactModel(), top_cover=TAPA, **MAT)
+    assert r.shear_longitudinal.Vu_kN == pytest.approx(1340.482440502, rel=1e-9)
+    assert r.shear_longitudinal.status is CheckStatus.FAIL
     assert r.overall_status is CheckStatus.FAIL
     assert r.shear_reinforcement is None
 

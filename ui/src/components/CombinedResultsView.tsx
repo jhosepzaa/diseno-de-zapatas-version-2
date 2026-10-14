@@ -317,7 +317,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                     <th>Clasificación</th>
                     <th className="num">Lados</th>
                     <th className="num">α<sub>s</sub></th>
-                    <th className="num">Vu/φVc</th>
+                    <th className="num">Aprovechamiento</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
@@ -328,7 +328,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                       <td>{p.column_position}</td>
                       <td className="num">{p.critical_section_sides}</td>
                       <td className="num">{p.alpha_s.toFixed(0)}</td>
-                      <td className="num">{p.ratio.toFixed(3)}</td>
+                      <td className="num">{(p.governing_ratio ?? p.ratio).toFixed(3)}</td>
                       <td className={CLASE_ESTADO[p.status] ?? "info"}>{p.status}</td>
                     </tr>
                   ))}

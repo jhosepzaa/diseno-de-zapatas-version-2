@@ -130,9 +130,14 @@ def test_la_longitud_de_centrado_es_la_del_libro(resultado):
     assert resultado["centering_length_m"] == pytest.approx(2 * 1188.5 / 330.0, rel=1e-9)
 
 
-def test_la_geometria_recomendada_esta_aceptada(resultado):
-    ids = {(a["length_m"], a["width_m"], a["h_m"]) for a in resultado["top"]}
-    assert (7.2, 4.2, 0.75) in ids
+def test_h2_rechaza_la_geometria_historica_y_el_top_conserva_estado(resultado):
+    # H2 evalúa todas las factorizadas respecto del centroide local: el ejemplo
+    # histórico puede fallar sin impedir que el barrido busque otra geometría.
+    historica = _geometria(7.2, 4.2, 0.75)
+    assert historica.punching[0].moment_transfer.ratio > 1
+    assert historica.overall_status.discards
+    assert resultado["top"]
+    assert all(a["status"] != "FAIL" for a in resultado["top"])
 
 
 # =========================================================================
@@ -210,21 +215,23 @@ def test_el_momento_superior_es_el_reconstruido_a_mano():
 
 
 def test_cada_efecto_lo_gobierna_su_propia_combinacion():
-    """El momento superior lo gobierna U3 y el cortante U1.
+    """C1: se envuelven SECCIONES CRÍTICAS, cuya demanda mayor pasa de U1 a U3.
 
-    Con el diagrama de una sola combinación —la de mayor |M|, U3— el cortante salía
-    173,92 t en vez de 176,43. Aquí sigue cumpliendo (176,43 ≤ 187,32), pero con otra
-    geometría podía no hacerlo."""
+    La presión de U3 se obtiene de ∫w=412.5 t y ∫x*w=1273.125 t*m.
+    Corte izquierdo C2: x=5.25-.25-.667=4.333 m; a la izquierda carga C1=150 t.
+    """
     r = _geometria(7.20, 4.20, 0.75)
     por_id = {e.id: e for e in r.trace.entries}
     assert por_id["flexure_top"].governing_combo == "U3"
-    assert por_id["shear_longitudinal"].governing_combo == "U1"
-
-    # A mano: U1 es casi uniforme, 489 t sobre 7,20 m = 67,92 t/m. En la cara izquierda
-    # de C2, x = 5,00: V = 67,92·5,00 − 163 = 176,6 t (la pendiente de q, e = 0,0017 m,
-    # la baja a 176,43).
-    assert r.shear_longitudinal.Vu_kN / T == pytest.approx(176.43, abs=0.05)
-    assert r.shear_longitudinal.Vu_kN / T > 173.92  # lo que daba sin envolvente
+    assert por_id["shear_longitudinal"].governing_combo == "U3"
+    # Equilibrio independiente: U3 P=412.5 t, Σ(P*x+M)=1273.125 t*m.
+    L, P, S = 7.2, 412.5, 1273.125
+    pendiente = 12 * (S - P * L / 2) / L**3
+    origen = P / L - pendiente * L / 2
+    x = 5.0 - r.d_bottom_m
+    esperado = origen * x + pendiente * x * x / 2 - 150
+    assert r.shear_longitudinal.Vu_kN / T == pytest.approx(esperado, rel=1e-9)
+    assert esperado == pytest.approx(140.555457386912, rel=1e-9)
 
 
 # =========================================================================

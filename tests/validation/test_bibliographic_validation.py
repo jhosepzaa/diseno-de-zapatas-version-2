@@ -15,6 +15,7 @@ from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.soil import PressureBasis, SoilProfile
 from engine.foundation.depth_solver import evaluate_candidate
+from engine.foundation.punching_shear import punching_demand
 from tests.golden_cases.common import CODE, CONTACT_MODEL
 from tests.validation.reference_cases import REFERENCE_CASES, BibliographicCase
 
@@ -73,6 +74,13 @@ def run_case(case: BibliographicCase) -> dict[str, tuple[float | None, float]]:
         ),
     )
 
+    # El libro reporta Vu directo, no el Vu de la combinación que maximiza el
+    # esfuerzo combinado. H2 separa esas envolventes; los datos/tolerancias del
+    # benchmark permanecen intactos. Con columna centrada ex=Mx/P, ey=My/P.
+    vu_directo_maximo = max(punching_demand(
+        c.P_kN, expected.B_m, expected.L_m, i.column_bx_m, i.column_by_m, candidate.d_m,
+        ex_m=c.Mx_kNm/c.P_kN, ey_m=c.My_kNm/c.P_kN,
+    ) for c in loads.factored)
     comparisons: dict[str, tuple[float | None, float]] = {
         "d (m)": (expected.d_m, candidate.d_m),
         "q max (kPa)": (expected.qmax_kPa, candidate.contact_pressure.qmax_kPa),
@@ -83,7 +91,7 @@ def run_case(case: BibliographicCase) -> dict[str, tuple[float | None, float]]:
         "As Y (cm²)": (expected.As_y_cm2, candidate.flexure_y.As_design_m2 * 1e4),
         "Vu cortante (kN)": (expected.Vu_oneway_kN, candidate.shear_x.Vu_kN),
         "φVc cortante (kN)": (expected.phiVc_oneway_kN, candidate.shear_x.phi_Vc_kN),
-        "Vu punzonamiento (kN)": (expected.Vu_punching_kN, candidate.punching.Vu_kN),
+        "Vu punzonamiento (kN)": (expected.Vu_punching_kN, vu_directo_maximo),
         "φVc punzonamiento (kN)": (expected.phiVc_punching_kN, candidate.punching.phi_Vc_kN),
     }
     return {k: v for k, v in comparisons.items() if v[0] is not None}

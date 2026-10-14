@@ -83,17 +83,17 @@ class ColumnInput(BaseModel):
 
 
 class MaterialsInput(BaseModel):
-    fc_MPa: float = 21.0
-    fy_MPa: float = 420.0
+    fc_MPa: float = Field(..., description="Resistencia del concreto declarada en las unidades de entrada.")
+    fy_MPa: float = Field(..., description="Fluencia del acero declarada en las unidades de entrada.")
     bar_type: str = "corrugada"
     concrete_unit_weight_kNm3: float = 24.0
 
 
 class SoilInput(BaseModel):
-    qadm_kPa: float = 150.0
+    qadm_kPa: float = Field(..., description="Presión admisible declarada por el proyectista.")
     pressure_basis: PressureBasis = PressureBasis.BRUTA
-    gamma_kNm3: float = 18.0
-    Df_m: float = 1.20
+    gamma_kNm3: float = Field(..., description="Peso unitario del suelo declarado por el proyectista.")
+    Df_m: float = Field(..., description="Profundidad de cimentación declarada por el proyectista.")
     mu_friction_soil_concrete: float | None = None
     cohesion_kPa: float | None = None
     FS_sliding_required: float | None = None
@@ -192,8 +192,8 @@ class WeightsInput(BaseModel):
 class DesignRequest(BaseModel):
     project_name: str = "Proyecto sin nombre"
     column: ColumnInput = Field(default_factory=ColumnInput)
-    materials: MaterialsInput = Field(default_factory=MaterialsInput)
-    soil: SoilInput = Field(default_factory=SoilInput)
+    materials: MaterialsInput
+    soil: SoilInput
     search: SearchInput = Field(default_factory=SearchInput)
     weights: WeightsInput = Field(default_factory=WeightsInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
@@ -390,6 +390,7 @@ class AlternativeDetailOut(BaseModel):
     rank: int
     score: float
     status: str
+    status_label: str = Field(default="", description="Rótulo del vocabulario único del motor.")
 
     B_m: float
     L_m: float
@@ -424,6 +425,9 @@ class AlternativeDetailOut(BaseModel):
     shear_x_ratio: float
     shear_y_ratio: float
     punching_ratio: float
+    punching_governing_ratio: float | None = Field(
+        default=None, description="Aprovechamiento gobernante; punching_ratio conserva el cortante directo.",
+    )
     punching_governing_equation: str
     punching_bo_m: float
     punching_has_moment_transfer: bool
@@ -459,6 +463,7 @@ class ComparisonRowOut(BaseModel):
     complexity: float
     score: float | None
     status: str
+    status_label: str = Field(default="", description="Rótulo del vocabulario único del motor.")
     in_pareto: bool
 
 
@@ -603,8 +608,8 @@ class CombinedDesignRequest(BaseModel):
     columns: list[CombinedColumnInput]
     # Fase 10B: definiciones comunes a todas las columnas (coherencia por construcción).
     combination_definitions: list[CombinationDefinitionInput] | None = None
-    materials: MaterialsInput = Field(default_factory=MaterialsInput)
-    soil: SoilInput = Field(default_factory=SoilInput)
+    materials: MaterialsInput
+    soil: SoilInput
     search: CombinedSearchInput
     top_cover: TopCoverInput = Field(default_factory=TopCoverInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
@@ -634,6 +639,7 @@ class CombinedPunchingOut(BaseModel):
     critical_section_sides: int
     alpha_s: float
     ratio: float
+    governing_ratio: float | None = Field(default=None, description="Incluye transferencia de momento cuando aplica.")
     status: str
 
 
@@ -686,6 +692,10 @@ class CombinedAlternativeOut(BaseModel):
     bottom_face: CombinedFaceOut
     top_face: CombinedFaceOut | None
     punching: list[CombinedPunchingOut]
+    trace: list[TraceEntryOut] = Field(
+        default_factory=list,
+        description="Traza SI de esta alternativa del Top-N, identificada por id; claves (scope, id).",
+    )
     stability: CombinedStabilityOut | None = Field(
         default=None,
         description=(
@@ -829,8 +839,8 @@ class CombinedDesignResponse(BaseModel):
     not_verified: list[str] = Field(
         default_factory=list,
         description=(
-            "Ids de las aceptadas NO VERIFICADAS. En la combinada la causa hoy es la "
-            "estabilidad no implementada con fuerzas horizontales (D4)."
+            "Ids de las aceptadas NO VERIFICADAS. La estabilidad está implementada; "
+            "puede quedar NO VERIFICADA cuando faltan datos necesarios para demostrarla."
         ),
     )
     accepted_with_findings: list[str] = Field(
@@ -921,8 +931,8 @@ class BeamDesignRequest(BaseModel):
         default=None, description="Si se omite, se toma min(fy, 420) por §11.5.2"
     )
 
-    materials: MaterialsInput = Field(default_factory=MaterialsInput)
-    soil: SoilInput = Field(default_factory=SoilInput)
+    materials: MaterialsInput
+    soil: SoilInput
     seismic: BeamSeismicInput = Field(default_factory=BeamSeismicInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
 
@@ -1200,8 +1210,8 @@ class ConnectedDesignRequest(BaseModel):
     axis_distance_m: float = Field(..., gt=0)
     longitudinal_axis: str = "X"
 
-    materials: MaterialsInput = Field(default_factory=MaterialsInput)
-    soil: SoilInput = Field(default_factory=SoilInput)
+    materials: MaterialsInput
+    soil: SoilInput
     search: ConnectedSearchInput
     units: UnitsInput = Field(default_factory=UnitsInput)
     top_n: int = 5

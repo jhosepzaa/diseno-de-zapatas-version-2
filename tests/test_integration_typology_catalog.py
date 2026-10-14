@@ -106,10 +106,13 @@ def test_el_vocabulario_de_la_conectada_es_el_cerrado():
     }
 
 
-def test_los_pendientes_de_la_conectada_son_los_que_describe_el_informe():
+def test_el_catalogo_distingue_pendientes_de_declaraciones_y_modelos_rechazados():
     from engine.reports.connected_report import TBD_DESCRIPTIONS
 
-    assert set(POR_ID["conectada"].open_tbds) == set(TBD_DESCRIPTIONS)
+    assert POR_ID["conectada"].open_tbds == ["TBD-C11"]
+    assert set(POR_ID["conectada"].open_tbds) <= set(TBD_DESCRIPTIONS)
+    assert "E.060 §15.2.6" in POR_ID["conectada"].acceptance_note
+    assert "APOYA_EN_SUELO" in POR_ID["conectada"].acceptance_note
 
 
 # --- Capacidades contra los DTO reales ---------------------------------------

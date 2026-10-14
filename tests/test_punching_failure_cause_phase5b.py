@@ -108,7 +108,7 @@ def test_columna_de_borde_con_fits_false_es_utilizable_y_puede_pasar():
 
 
 @pytest.mark.parametrize("P, M, causa", [
-    (1500, 0.0, CAUSAS.CAPACIDAD_CORTANTE_DIRECTO),
+    (1500, 0.0, CAUSAS.CAPACIDAD_TRANSFERENCIA_MOMENTO),
     (350, 300.0, CAUSAS.CAPACIDAD_TRANSFERENCIA_MOMENTO),
 ])
 def test_columna_de_borde_que_falla_lo_hace_por_capacidad_no_por_geometria(P, M, causa):
@@ -132,7 +132,7 @@ def test_columna_de_esquina_con_fits_false_es_utilizable_y_puede_pasar():
 
 
 @pytest.mark.parametrize("P, M, causa", [
-    (900, 0.0, CAUSAS.CAPACIDAD_CORTANTE_DIRECTO),
+    (900, 0.0, CAUSAS.CAPACIDAD_TRANSFERENCIA_MOMENTO),
     (200, 250.0, CAUSAS.CAPACIDAD_TRANSFERENCIA_MOMENTO),
 ])
 def test_columna_de_esquina_que_falla_lo_hace_por_capacidad(P, M, causa):
@@ -218,29 +218,42 @@ def _conectada(nombre):
     return _solve_conectada(c)
 
 
-def test_aragon_p1_se_explica_como_capacidad_con_transferencia_de_momento():
+def test_aragon_p1_usa_el_centroide_local_y_conserva_el_fallo_de_presion():
     r = _conectada("Z11_aragon_p1_articulado")
     p = r.exterior.punching
 
     assert p.column_position == "borde" and p.critical_section_fits is False
     assert p.critical_section_usable
-    assert p.failure_cause is CAUSAS.CAPACIDAD_TRANSFERENCIA_MOMENTO
-    # Fase 10A (A1): con el recubrimiento de 75 mm de §7.7.1 a) el peralte baja 5 mm y el
-    # esfuerzo máximo pasa de 1.8225 a 1.8550 MPa; φvn no depende de d en este caso.
-    assert p.moment_transfer.v_max_MPa == pytest.approx(1.8550, abs=5e-4)
+    assert p.failure_cause is None and p.status is CheckStatus.PASS
+    # H2: el par de la viga cancela P*offset respecto del centro de la zapata;
+    # con presión uniforme, reconstruir el momento local de las tres caras.
+    import math
+    B, L, b, d = r.exterior.B_m, r.exterior.L_m, .5, r.exterior.d_m
+    P = p.Vu_kN + p.soil_relief_kN
+    lo, hi = -B/2, -B/2+b+d/2
+    largo, ancho = hi-lo, b+d
+    medio = (lo+hi)/2
+    sx = (2*largo*medio+ancho*hi)/(2*largo+ancho)
+    M = -P*sx-p.soil_relief_kN*(medio-sx)
+    jc = 2*(d*largo**3/12+largo*d**3/12+largo*d*(medio-sx)**2)
+    jc += ancho*d*(hi-sx)**2
+    gv = 1-1/(1+(2/3)*math.sqrt(largo/ancho))
+    maximo = p.Vu_kN/(p.bo_m*d)/1000+gv*abs(M)*max(sx-lo,hi-sx)/jc/1000
+    assert p.moment_transfer.v_max_MPa == pytest.approx(maximo, rel=1e-9)
     assert p.moment_transfer.phi_vn_MPa == pytest.approx(1.2854, abs=5e-4)
-    assert p.moment_transfer.v_max_MPa > p.moment_transfer.phi_vn_MPa
+    assert p.moment_transfer.v_max_MPa < p.moment_transfer.phi_vn_MPa
 
     assert PUNCHING_DISCARD_DEGENERATE not in r.exterior.discard_reasons
-    assert PUNCHING_DISCARD_CAPACITY in r.exterior.discard_reasons
-    assert f"[Z1] {PUNCHING_DISCARD_CAPACITY}" in r.discard_reasons
+    assert PUNCHING_DISCARD_CAPACITY not in r.exterior.discard_reasons
+    assert f"[Z1] {PUNCHING_DISCARD_CAPACITY}" not in r.discard_reasons
+    assert r.overall_status is CheckStatus.FAIL  # presión de servicio sigue fallando
     assert not any("no cabe en la zapata" in m for m in r.discard_reasons)
 
     # La explicación con valores está en la traza, junto a la causa explícita.
     entrada = r.trace.by_id("punching", scope="zap_ext")
     texto = " ".join(entrada.hypotheses)
-    assert "Causa del fallo: CAPACIDAD_TRANSFERENCIA_MOMENTO" in texto
-    assert "1.8550" in texto and "1.2854" in texto
+    assert "CENTROIDE DE LAS CARAS RESISTENTES" in texto
+    assert "Causa del fallo" not in texto
 
 
 def test_aragon_p2_zapata_de_lindero_tampoco_se_reporta_como_no_cabe():

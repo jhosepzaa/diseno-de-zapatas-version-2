@@ -245,6 +245,11 @@ class PunchingShearResult(BaseModel):
     )
 
     @property
+    def governing_ratio(self) -> float:
+        """Aprovechamiento que determina el estado; `ratio` conserva el cortante directo."""
+        return self.moment_transfer.ratio if self.moment_transfer is not None else self.ratio
+
+    @property
     def critical_section_usable(self) -> bool:
         """¿Existe una sección crítica sobre la que se pueda verificar?
 
@@ -515,7 +520,16 @@ def check_punching_shear(
     soil_relief = P_u_column_kN - vu
     ratio = vu / phi_vc_kN if phi_vc_kN > 0 else float("inf")
 
-    has_moment = abs(Mux_kNm) > 1e-9 or abs(Muy_kNm) > 1e-9
+    from engine.foundation.punching_equilibrium import local_punching_equilibrium
+
+    local = local_punching_equilibrium(
+        section=section, P_column_kN=P_u_column_kN,
+        P_field_kN=P_u_column_kN if field_P_u_kN is None else field_P_u_kN,
+        B_m=B_m, L_m=L_m, ex_m=ex_m, ey_m=ey_m,
+        column_x_m=offset_x_m, column_y_m=offset_y_m,
+        M_column_x_kNm=Mux_kNm, M_column_y_kNm=Muy_kNm,
+    )
+    has_moment = abs(local.Mx_kNm) > 1e-9 or abs(local.My_kNm) > 1e-9
 
     # L1 IMPLEMENTADO: si hay momento no balanceado, la verificación gobernante
     # es la de §11.12.7 (esfuerzo combinado), no la de la resultante sola.
@@ -524,7 +538,7 @@ def check_punching_shear(
     moment_transfer: MomentTransferResult | None = None
     if has_moment:
         moment_transfer = check_punching_with_moment_transfer(
-            Vu_kN=vu, Mux_kNm=Mux_kNm, Muy_kNm=Muy_kNm,
+            Vu_kN=vu, Mux_kNm=local.Mx_kNm, Muy_kNm=local.My_kNm,
             bx_m=bx_m, by_m=by_m, d_m=d_m, Vc_kN=vc.vc_kN, phi=phi,
             section=section,
         )
@@ -555,9 +569,14 @@ def check_punching_shear(
     else:
         status = CheckStatus.PASS
         completeness = (
-            "Verificación completa: la combinación gobernante no transmite momento a la columna, "
-            "por lo que §11.12.7 no es aplicable."
+            "El cuerpo libre local tiene momento nulo respecto del centroide resistente; "
+            "no hay aporte de transferencia de momento en esta combinación."
         )
+
+    if status is not CheckStatus.FAIL and (not local.field_available or local.upward_local_resultant):
+        status = CheckStatus.NOT_VERIFIED
+        completeness = "NO VERIFICADO: el cuerpo libre local no queda demostrado en este alcance."
+    completeness += " " + local.equation_substituted
 
     if truncada:
         completeness = (

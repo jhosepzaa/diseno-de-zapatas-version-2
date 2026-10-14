@@ -1,0 +1,2267 @@
+{
+  "nota": "Diff de prototipo H2 aprobado; freeze NO autorizado ni aplicado.",
+  "archivos": {
+    "baseline.json": {
+      "sha256_sin_modificar": "ae9825bdc5ec578ed4c4f3a37886dbb56ecbb4920bc82555966d4aed63aeb9b2",
+      "casos_afectados": 15,
+      "claves_por_seccion": {
+        "numeros": 214,
+        "estados": 5,
+        "referencias": 5
+      },
+      "casos": {
+        "02_momento_uniaxial": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 610.229487,
+            "actual": 607.460382
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.2602357,
+            "actual": 1.25451699
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 90.0,
+            "actual": 88.0222396
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0962869989,
+            "actual": 0.094171081
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.362752187,
+            "actual": 0.361106087
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.466286189,
+            "actual": 0.464170272
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.287844716,
+            "actual": 0.361106087
+          }
+        ],
+        "03_momento_biaxial": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 867.557167,
+            "actual": 864.917739
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.38428378,
+            "actual": 1.38007228
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 84.0,
+            "actual": 83.0794146
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0562958547,
+            "actual": 0.0556788888
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 112.0,
+            "actual": 110.772553
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0750611396,
+            "actual": 0.0742385184
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.368115215,
+            "actual": 0.366995273
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.473179892,
+            "actual": 0.471740305
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.265924676,
+            "actual": 0.366995273
+          }
+        ],
+        "04_limite_nucleo_central": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1663.8622,
+            "actual": 1636.34593
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.52269212,
+            "actual": 1.49751046
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 350.0,
+            "actual": 333.138103
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.67112932,
+            "actual": 0.638796424
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 1.52100221,
+            "actual": 1.4958485
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.95511523,
+            "actual": 1.92278233
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.998890183,
+            "actual": 1.4958485
+          }
+        ],
+        "09_rectangular_reparto_direccion_corta": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1080.22481,
+            "actual": 1079.18326
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.0720901,
+            "actual": 1.07105639
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 56.0,
+            "actual": 55.1970104
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0465299821,
+            "actual": 0.045862784
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.538326834,
+            "actual": 0.537807781
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.691972032,
+            "actual": 0.691304834
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.502128351,
+            "actual": 0.537807781
+          }
+        ],
+        "10_fuerzas_horizontales": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 824.027459,
+            "actual": 822.759543
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.11654737,
+            "actual": 1.11482935
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 70.0,
+            "actual": 68.9681381
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0469132123,
+            "actual": 0.0462216701
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.349645022,
+            "actual": 0.34910703
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.449438076,
+            "actual": 0.448746534
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.313148401,
+            "actual": 0.34910703
+          }
+        ],
+        "11_sismica_con_horizontales": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1060.21802,
+            "actual": 1057.57614
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.22459554,
+            "actual": 1.22154406
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 168.0,
+            "actual": 165.717463
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0914687456,
+            "actual": 0.0902260027
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.3879911,
+            "actual": 0.387024295
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.498728602,
+            "actual": 0.497485859
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.316832038,
+            "actual": 0.387024295
+          }
+        ],
+        "13_descentrada_un_eje": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1289.23086,
+            "actual": 1279.57308
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.19348804,
+            "actual": 1.18454748
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 196.0,
+            "actual": 186.943367
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.089795125,
+            "actual": 0.0856459338
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.430897711,
+            "actual": 0.427669804
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.553881296,
+            "actual": 0.549732105
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.36104066,
+            "actual": 0.427669804
+          }
+        ],
+        "14_descentrada_dos_ejes": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1339.0259,
+            "actual": 1334.18442
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.28048856,
+            "actual": 1.27585873
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 168.0,
+            "actual": 161.899102
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0767593529,
+            "actual": 0.0739718472
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 98.0,
+            "actual": 99.80489
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0435377723,
+            "actual": 0.0443396181
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.427241358,
+            "actual": 0.425696594
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.549181375,
+            "actual": 0.547195715
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.33365496,
+            "actual": 0.425696594
+          }
+        ],
+        "15_descentrada_voladizo_largo_gobierna": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1242.95781,
+            "actual": 1231.5916
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.16840591,
+            "actual": 1.15772144
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 168.0,
+            "actual": 157.341283
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.07696725,
+            "actual": 0.0720840825
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.415431938,
+            "actual": 0.411633027
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.534001398,
+            "actual": 0.529118231
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.355554465,
+            "actual": 0.411633027
+          }
+        ],
+        "16_columna_de_borde": [
+          {
+            "clave": "estados.punching.moment_transfer.status",
+            "tipo": "añadida",
+            "actual": "PASS"
+          },
+          {
+            "clave": "numeros.punching.moment_transfer",
+            "tipo": "retirada",
+            "anterior": null
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "añadida",
+            "actual": 1112.81277
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "añadida",
+            "actual": 1.72477719
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.applicable",
+            "tipo": "añadida",
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Jc_m4",
+            "tipo": "añadida",
+            "actual": 0.138731651
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 200.269353
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.b1_m",
+            "tipo": "añadida",
+            "actual": 0.796625
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.b2_m",
+            "tipo": "añadida",
+            "actual": 1.09325
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.c_m",
+            "tipo": "añadida",
+            "actual": 0.560402632
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.637314729
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.362685271
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 0.293406025
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y",
+            "tipo": "añadida",
+            "actual": null
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.bo_m",
+            "tipo": "añadida",
+            "actual": 2.6865
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.d_m",
+            "tipo": "añadida",
+            "actual": 0.59325
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.phi_Vc_kN",
+            "tipo": "añadida",
+            "actual": 2048.64687
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.phi_vn_MPa",
+            "tipo": "añadida",
+            "actual": 1.28541248
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "añadida",
+            "actual": 0.54319404
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_direct_MPa",
+            "tipo": "añadida",
+            "actual": 0.404822375
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "añadida",
+            "actual": 0.698228399
+          },
+          {
+            "clave": "numeros.punching.unbalanced_moment_present",
+            "tipo": "modificada",
+            "anterior": false,
+            "actual": true
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.314935774,
+            "actual": 0.54319404
+          },
+          {
+            "clave": "referencias.punching",
+            "tipo": "modificada",
+            "anterior": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+            "actual": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)"
+          }
+        ],
+        "17_columna_de_esquina": [
+          {
+            "clave": "estados.punching.moment_transfer.status",
+            "tipo": "añadida",
+            "actual": "PASS"
+          },
+          {
+            "clave": "numeros.punching.moment_transfer",
+            "tipo": "retirada",
+            "anterior": null
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "añadida",
+            "actual": 27.7414249
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "añadida",
+            "actual": 1.8738891
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.applicable",
+            "tipo": "añadida",
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Jc_m4",
+            "tipo": "añadida",
+            "actual": 0.0744444424
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 2.17214593
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.b1_m",
+            "tipo": "añadida",
+            "actual": 0.79345
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.b2_m",
+            "tipo": "añadida",
+            "actual": 0.79345
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.c_m",
+            "tipo": "añadida",
+            "actual": 0.5950875
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.6
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.4
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 0.00694540436
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Jc_m4",
+            "tipo": "añadida",
+            "actual": 0.0744444424
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 2.17214593
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.b1_m",
+            "tipo": "añadida",
+            "actual": 0.79345
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.b2_m",
+            "tipo": "añadida",
+            "actual": 0.79345
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.c_m",
+            "tipo": "añadida",
+            "actual": 0.5950875
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.6
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.4
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 0.00694540436
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.bo_m",
+            "tipo": "añadida",
+            "actual": 1.5869
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.d_m",
+            "tipo": "añadida",
+            "actual": 0.5869
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.phi_Vc_kN",
+            "tipo": "añadida",
+            "actual": 1197.17099
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.phi_vn_MPa",
+            "tipo": "añadida",
+            "actual": 1.28541248
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "añadida",
+            "actual": 0.0231724835
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_direct_MPa",
+            "tipo": "añadida",
+            "actual": 0.0158953908
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "añadida",
+            "actual": 0.0297861995
+          },
+          {
+            "clave": "numeros.punching.unbalanced_moment_present",
+            "tipo": "modificada",
+            "anterior": false,
+            "actual": true
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.0123659845,
+            "actual": 0.0231724835
+          },
+          {
+            "clave": "referencias.punching",
+            "tipo": "modificada",
+            "anterior": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+            "actual": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)"
+          }
+        ],
+        "18_borde_con_momento": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 989.579266,
+            "actual": 1272.77353
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.69059644,
+            "actual": 2.17440529
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 182.0,
+            "actual": 309.503134
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.226348048,
+            "actual": 0.384919947
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.431072042,
+            "actual": 0.554434698
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.554105383,
+            "actual": 0.712677282
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.254982225,
+            "actual": 0.554434698
+          }
+        ],
+        "K2_columna_en_limite_de_propiedad": [
+          {
+            "clave": "numeros.punching[0].moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1578.51301,
+            "actual": 2149.62624
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.17890919,
+            "actual": 1.60544393
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 116.2,
+            "actual": 393.230702
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.113873111,
+            "actual": 0.385356312
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.583749318,
+            "actual": 0.794952496
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.75035866,
+            "actual": 1.02184186
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2809.44116,
+            "actual": 2809.45
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.01120115,
+            "actual": 1.01120433
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 34.3,
+            "actual": 34.3097437
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.00891610594,
+            "actual": 0.00891863876
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.626192271,
+            "actual": 0.626194241
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.804915361,
+            "actual": 0.804917894
+          },
+          {
+            "clave": "numeros.traza[punching_C1].result_value",
+            "tipo": "modificada",
+            "anterior": 0.495160548,
+            "actual": 0.794952496
+          },
+          {
+            "clave": "numeros.traza[punching_C2].result_value",
+            "tipo": "modificada",
+            "anterior": 0.619255893,
+            "actual": 0.626194241
+          }
+        ],
+        "K3_tres_columnas_desiguales": [
+          {
+            "clave": "estados.punching[0].moment_transfer.status",
+            "tipo": "añadida",
+            "actual": "PASS"
+          },
+          {
+            "clave": "estados.punching[1].moment_transfer.status",
+            "tipo": "añadida",
+            "actual": "PASS"
+          },
+          {
+            "clave": "estados.punching[2].moment_transfer.status",
+            "tipo": "añadida",
+            "actual": "PASS"
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer",
+            "tipo": "retirada",
+            "anterior": null
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.Vu_effective_kN",
+            "tipo": "añadida",
+            "actual": 828.602736
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.amplification_factor",
+            "tipo": "añadida",
+            "actual": 1.0003417
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.applicable",
+            "tipo": "añadida",
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.Jc_m4",
+            "tipo": "añadida",
+            "actual": 1.13528359
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 0.32622015
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.b1_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.b2_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.c_m",
+            "tipo": "añadida",
+            "actual": 0.6335
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.6
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.4
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 7.28136887e-05
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.axis_y",
+            "tipo": "añadida",
+            "actual": null
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.bo_m",
+            "tipo": "añadida",
+            "actual": 5.068
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.d_m",
+            "tipo": "añadida",
+            "actual": 0.767
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.phi_Vc_kN",
+            "tipo": "añadida",
+            "actual": 4996.59884
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.phi_vn_MPa",
+            "tipo": "añadida",
+            "actual": 1.28541248
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.ratio",
+            "tipo": "añadida",
+            "actual": 0.165833352
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.v_direct_MPa",
+            "tipo": "añadida",
+            "actual": 0.213091447
+          },
+          {
+            "clave": "numeros.punching[0].moment_transfer.v_max_MPa",
+            "tipo": "añadida",
+            "actual": 0.213164261
+          },
+          {
+            "clave": "numeros.punching[0].unbalanced_moment_present",
+            "tipo": "modificada",
+            "anterior": false,
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer",
+            "tipo": "retirada",
+            "anterior": null
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.Vu_effective_kN",
+            "tipo": "añadida",
+            "actual": 1656.40979
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.amplification_factor",
+            "tipo": "añadida",
+            "actual": 1.0001709
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.applicable",
+            "tipo": "añadida",
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.Jc_m4",
+            "tipo": "añadida",
+            "actual": 1.13528359
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 0.32622015
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.b1_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.b2_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.c_m",
+            "tipo": "añadida",
+            "actual": 0.6335
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.6
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.4
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 7.28136887e-05
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.axis_y",
+            "tipo": "añadida",
+            "actual": null
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.bo_m",
+            "tipo": "añadida",
+            "actual": 5.068
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.d_m",
+            "tipo": "añadida",
+            "actual": 0.767
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.phi_Vc_kN",
+            "tipo": "añadida",
+            "actual": 4996.59884
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.phi_vn_MPa",
+            "tipo": "añadida",
+            "actual": 1.28541248
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.ratio",
+            "tipo": "añadida",
+            "actual": 0.331507459
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.v_direct_MPa",
+            "tipo": "añadida",
+            "actual": 0.426051012
+          },
+          {
+            "clave": "numeros.punching[1].moment_transfer.v_max_MPa",
+            "tipo": "añadida",
+            "actual": 0.426123826
+          },
+          {
+            "clave": "numeros.punching[1].unbalanced_moment_present",
+            "tipo": "modificada",
+            "anterior": false,
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer",
+            "tipo": "retirada",
+            "anterior": null
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.Vu_effective_kN",
+            "tipo": "añadida",
+            "actual": 944.216836
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.amplification_factor",
+            "tipo": "añadida",
+            "actual": 1.00029985
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.applicable",
+            "tipo": "añadida",
+            "actual": true
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.Jc_m4",
+            "tipo": "añadida",
+            "actual": 1.13528359
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.Mu_kNm",
+            "tipo": "añadida",
+            "actual": 0.32622015
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.b1_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.b2_m",
+            "tipo": "añadida",
+            "actual": 1.267
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.c_m",
+            "tipo": "añadida",
+            "actual": 0.6335
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.gamma_f",
+            "tipo": "añadida",
+            "actual": 0.6
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.gamma_v",
+            "tipo": "añadida",
+            "actual": 0.4
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "añadida",
+            "actual": 7.28136887e-05
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.axis_y",
+            "tipo": "añadida",
+            "actual": null
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.bo_m",
+            "tipo": "añadida",
+            "actual": 5.068
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.d_m",
+            "tipo": "añadida",
+            "actual": 0.767
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.phi_Vc_kN",
+            "tipo": "añadida",
+            "actual": 4996.59884
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.phi_vn_MPa",
+            "tipo": "añadida",
+            "actual": 1.28541248
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.ratio",
+            "tipo": "añadida",
+            "actual": 0.188971912
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.v_direct_MPa",
+            "tipo": "añadida",
+            "actual": 0.242834041
+          },
+          {
+            "clave": "numeros.punching[2].moment_transfer.v_max_MPa",
+            "tipo": "añadida",
+            "actual": 0.242906854
+          },
+          {
+            "clave": "numeros.punching[2].unbalanced_moment_present",
+            "tipo": "modificada",
+            "anterior": false,
+            "actual": true
+          },
+          {
+            "clave": "numeros.traza[punching_C1].result_value",
+            "tipo": "modificada",
+            "anterior": 0.165776706,
+            "actual": 0.165833352
+          },
+          {
+            "clave": "numeros.traza[punching_C2].result_value",
+            "tipo": "modificada",
+            "anterior": 0.331450813,
+            "actual": 0.331507459
+          },
+          {
+            "clave": "numeros.traza[punching_C3].result_value",
+            "tipo": "modificada",
+            "anterior": 0.188915266,
+            "actual": 0.188971912
+          },
+          {
+            "clave": "referencias.punching_C1",
+            "tipo": "modificada",
+            "anterior": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+            "actual": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)"
+          },
+          {
+            "clave": "referencias.punching_C2",
+            "tipo": "modificada",
+            "anterior": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+            "actual": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)"
+          },
+          {
+            "clave": "referencias.punching_C3",
+            "tipo": "modificada",
+            "anterior": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+            "actual": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)"
+          }
+        ],
+        "S2_barrido_con_momento": [
+          {
+            "clave": "numeros.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 1395.54218,
+            "actual": 1394.65802
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.39365723,
+            "actual": 1.39277427
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 77.0,
+            "actual": 76.8567532
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.30912707,
+            "actual": 0.308551986
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 126.0,
+            "actual": 125.687924
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.505844296,
+            "actual": 0.504591424
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 2.24459284,
+            "actual": 2.24317076
+          },
+          {
+            "clave": "numeros.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 2.88522766,
+            "actual": 2.8833997
+          },
+          {
+            "clave": "numeros.traza[punching].result_value",
+            "tipo": "modificada",
+            "anterior": 1.6105774,
+            "actual": 2.24317076
+          }
+        ]
+      }
+    },
+    "baseline_connected.json": {
+      "sha256_sin_modificar": "d1e856b7d412c1f320ee64c5769f391033e60740b505a71042efb8fbb01e10c5",
+      "casos_afectados": 14,
+      "claves_por_seccion": {
+        "estados": 3,
+        "n_descartes": 1,
+        "numeros": 105,
+        "trazas_en_fallo": 1,
+        "barrido": 4
+      },
+      "casos": {
+        "Z11_aragon_p1_articulado": [
+          {
+            "clave": "estados.exterior.punching.moment_transfer.status",
+            "tipo": "modificada",
+            "anterior": "FAIL",
+            "actual": "PASS"
+          },
+          {
+            "clave": "estados.exterior.punching.status",
+            "tipo": "modificada",
+            "anterior": "FAIL",
+            "actual": "PASS"
+          },
+          {
+            "clave": "estados.traza[zap_ext/punching].status",
+            "tipo": "modificada",
+            "anterior": "FAIL",
+            "actual": "PASS"
+          },
+          {
+            "clave": "n_descartes",
+            "tipo": "modificada",
+            "anterior": 3,
+            "actual": 2
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2347.03357,
+            "actual": 1582.81664
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.35457223,
+            "actual": 1.58790065
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 525.146107,
+            "actual": 227.919728
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 1.06715793,
+            "actual": 0.463159381
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 1.44309869,
+            "actual": 0.973211742
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.85497707,
+            "actual": 1.25097852
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.612892088,
+            "actual": 0.973211742
+          },
+          {
+            "clave": "trazas_en_fallo",
+            "tipo": "modificada",
+            "anterior": [
+              "zap_ext/contact_pressure",
+              "zap_ext/punching"
+            ],
+            "actual": [
+              "zap_ext/contact_pressure"
+            ]
+          }
+        ],
+        "Z12_aragon_p2_cuerpo_rigido": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 3698.20993,
+            "actual": 3067.62313
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.90858894,
+            "actual": 2.41264149
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1063.69328,
+            "actual": 787.292235
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 1.713106,
+            "actual": 1.26795485
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 2.03100816,
+            "actual": 1.6846982
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 2.61068324,
+            "actual": 2.16553209
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2711.72041,
+            "actual": 2711.29594
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.18995151,
+            "actual": 1.18976524
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 380.380709,
+            "actual": 380.007704
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.220888314,
+            "actual": 0.220671709
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 1.0765067,
+            "actual": 1.07633819
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.38375515,
+            "actual": 1.38353855
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.698279544,
+            "actual": 1.6846982
+          },
+          {
+            "clave": "numeros.traza[zap_int/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.904664344,
+            "actual": 1.07633819
+          }
+        ],
+        "Z13_articulado_con_momento_de_columna": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2796.78745,
+            "actual": 1960.10557
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 960.0,
+            "actual": 520.908068
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.736001178,
+            "actual": 0.399363492
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.875425754,
+            "actual": 0.613534967
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.12528319,
+            "actual": 0.788645505
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.302845988,
+            "actual": 0.613534967
+          }
+        ],
+        "Z14_cuerpo_rigido_con_momento_de_columna": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2783.60596,
+            "actual": 1946.56962
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.87939026,
+            "actual": 2.01355137
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 953.496914,
+            "actual": 514.218961
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.731015471,
+            "actual": 0.394235168
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.871299802,
+            "actual": 0.609298065
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.11997964,
+            "actual": 0.783199338
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 949.972096,
+            "actual": 948.774438
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.01041121,
+            "actual": 1.00913736
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 11.6194801,
+            "actual": 10.1977884
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.0023475392,
+            "actual": 0.00206030801
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.177242204,
+            "actual": 0.177018749
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.227829341,
+            "actual": 0.22754211
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.302598719,
+            "actual": 0.609298065
+          },
+          {
+            "clave": "numeros.traza[zap_int/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.175415911,
+            "actual": 0.177018749
+          }
+        ],
+        "Z15_par_puro_con_peso_propio_de_viga_explicito": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2633.13408,
+            "actual": 1845.41045
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 903.825825,
+            "actual": 490.427255
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.692934242,
+            "actual": 0.375994831
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.824200421,
+            "actual": 0.577634112
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.05943751,
+            "actual": 0.742498098
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.285125026,
+            "actual": 0.577634112
+          }
+        ],
+        "Z1_articulado_equilibrio": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2971.58666,
+            "actual": 2082.61216
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1020.0,
+            "actual": 553.464823
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.782001252,
+            "actual": 0.42432371
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.930139863,
+            "actual": 0.651880902
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.19561339,
+            "actual": 0.837935849
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.321773862,
+            "actual": 0.651880902
+          }
+        ],
+        "Z1b_articulado_sin_FS_de_volcamiento": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2971.58666,
+            "actual": 2082.61216
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1020.0,
+            "actual": 553.464823
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.782001252,
+            "actual": 0.42432371
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.930139863,
+            "actual": 0.651880902
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.19561339,
+            "actual": 0.837935849
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.321773862,
+            "actual": 0.651880902
+          }
+        ],
+        "Z2_articulado_par_puro": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2600.13833,
+            "actual": 1822.28564
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 892.5,
+            "actual": 484.28172
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.684251096,
+            "actual": 0.371283246
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.81387238,
+            "actual": 0.570395789
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.04616172,
+            "actual": 0.733193867
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.281552129,
+            "actual": 0.570395789
+          }
+        ],
+        "Z3_cuerpo_rigido_equilibrio": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2971.69697,
+            "actual": 2082.72544
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89075192,
+            "actual": 2.02599478
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1020.05442,
+            "actual": 553.520798
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.782042973,
+            "actual": 0.424366625
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.93017439,
+            "actual": 0.651916357
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.19565777,
+            "actual": 0.837981423
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 890.889338,
+            "actual": 890.879316
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 1.00009195,
+            "actual": 1.0000807
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 0.0972341434,
+            "actual": 0.0853371414
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 1.96446795e-05,
+            "actual": 1.72410712e-05
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.166218766,
+            "actual": 0.166216896
+          },
+          {
+            "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.213659677,
+            "actual": 0.213657273
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.321775931,
+            "actual": 0.651916357
+          },
+          {
+            "clave": "numeros.traza[zap_int/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.166203483,
+            "actual": 0.166216896
+          }
+        ],
+        "Z5_eje_longitudinal_Y": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2971.58666,
+            "actual": 2082.61216
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_y.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1020.0,
+            "actual": 553.464823
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_y.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.782001252,
+            "actual": 0.42432371
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.930139863,
+            "actual": 0.651880902
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.19561339,
+            "actual": 0.837935849
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.321773862,
+            "actual": 0.651880902
+          }
+        ],
+        "Z6_holgura_al_lindero_no_nula": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 2338.06759,
+            "actual": 1713.89255
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.47237552,
+            "actual": 1.81234538
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 793.333333,
+            "actual": 437.701291
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.510828094,
+            "actual": 0.281836281
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.667310729,
+            "actual": 0.489164168
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 0.85776954,
+            "actual": 0.628777727
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.269906704,
+            "actual": 0.489164168
+          }
+        ],
+        "Z8_peso_propio_de_viga_explicito": [
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+            "tipo": "modificada",
+            "anterior": 3008.9028,
+            "actual": 2108.76487
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+            "tipo": "modificada",
+            "anterior": 2.89066321,
+            "actual": 2.02589762
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+            "tipo": "modificada",
+            "anterior": 1032.8088,
+            "actual": 560.415039
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+            "tipo": "modificada",
+            "anterior": 0.791821348,
+            "actual": 0.429652218
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.ratio",
+            "tipo": "modificada",
+            "anterior": 0.941820231,
+            "actual": 0.660066992
+          },
+          {
+            "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+            "tipo": "modificada",
+            "anterior": 1.21062748,
+            "actual": 0.848458351
+          },
+          {
+            "clave": "numeros.traza[zap_ext/punching].result_value",
+            "tipo": "modificada",
+            "anterior": 0.325814584,
+            "actual": 0.660066992
+          }
+        ],
+        "ZB1_micro_barrido_peralte_compartido": [
+          {
+            "clave": "barrido.evaluated_count",
+            "tipo": "modificada",
+            "anterior": 24,
+            "actual": 20
+          },
+          {
+            "clave": "barrido.rejections_by_reason.NO_CUMPLE",
+            "tipo": "modificada",
+            "anterior": 16,
+            "actual": 12
+          }
+        ],
+        "ZB2_micro_barrido_peraltes_independientes": [
+          {
+            "clave": "barrido.evaluated_count",
+            "tipo": "modificada",
+            "anterior": 48,
+            "actual": 36
+          },
+          {
+            "clave": "barrido.rejections_by_reason.NO_CUMPLE",
+            "tipo": "modificada",
+            "anterior": 40,
+            "actual": 28
+          }
+        ]
+      }
+    }
+  },
+  "referencia_historica": {
+    "sha256_sin_modificar": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
+    "nota": "Requiere aprobar dispensa exacta posterior a D3; el archivo histórico no se regenera.",
+    "casos": {
+      "Z3_cuerpo_rigido_equilibrio": [
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 2971.69697,
+          "actual": 2082.72544
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+          "anterior": 2.89075192,
+          "actual": 2.02599478
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 1020.05442,
+          "actual": 553.520798
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 0.782042973,
+          "actual": 0.424366625
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.ratio",
+          "anterior": 0.93017439,
+          "actual": 0.651916357
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+          "anterior": 1.19565777,
+          "actual": 0.837981423
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 890.889338,
+          "actual": 890.879316
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+          "anterior": 1.00009195,
+          "actual": 1.0000807
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 0.0972341434,
+          "actual": 0.0853371414
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 1.96446795e-05,
+          "actual": 1.72410712e-05
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.ratio",
+          "anterior": 0.166218766,
+          "actual": 0.166216896
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+          "anterior": 0.213659677,
+          "actual": 0.213657273
+        },
+        {
+          "clave": "numeros.traza[zap_ext/punching].result_value",
+          "anterior": 0.321775931,
+          "actual": 0.651916357
+        },
+        {
+          "clave": "numeros.traza[zap_int/punching].result_value",
+          "anterior": 0.166203483,
+          "actual": 0.166216896
+        }
+      ],
+      "Z12_aragon_p2_cuerpo_rigido": [
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 3698.20993,
+          "actual": 3067.62313
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+          "anterior": 2.90858894,
+          "actual": 2.41264149
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 1063.69328,
+          "actual": 787.292235
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 1.713106,
+          "actual": 1.26795485
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.ratio",
+          "anterior": 2.03100816,
+          "actual": 1.6846982
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+          "anterior": 2.61068324,
+          "actual": 2.16553209
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 2711.72041,
+          "actual": 2711.29594
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+          "anterior": 1.18995151,
+          "actual": 1.18976524
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 380.380709,
+          "actual": 380.007704
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 0.220888314,
+          "actual": 0.220671709
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.ratio",
+          "anterior": 1.0765067,
+          "actual": 1.07633819
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+          "anterior": 1.38375515,
+          "actual": 1.38353855
+        },
+        {
+          "clave": "numeros.traza[zap_ext/punching].result_value",
+          "anterior": 0.698279544,
+          "actual": 1.6846982
+        },
+        {
+          "clave": "numeros.traza[zap_int/punching].result_value",
+          "anterior": 0.904664344,
+          "actual": 1.07633819
+        }
+      ],
+      "Z14_cuerpo_rigido_con_momento_de_columna": [
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 2783.60596,
+          "actual": 1946.56962
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+          "anterior": 2.87939026,
+          "actual": 2.01355137
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 953.496914,
+          "actual": 514.218961
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 0.731015471,
+          "actual": 0.394235168
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.ratio",
+          "anterior": 0.871299802,
+          "actual": 0.609298065
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+          "anterior": 1.11997964,
+          "actual": 0.783199338
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 949.972096,
+          "actual": 948.774438
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.amplification_factor",
+          "anterior": 1.01041121,
+          "actual": 1.00913736
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 11.6194801,
+          "actual": 10.1977884
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 0.0023475392,
+          "actual": 0.00206030801
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.ratio",
+          "anterior": 0.177242204,
+          "actual": 0.177018749
+        },
+        {
+          "clave": "numeros.interior.punching.moment_transfer.v_max_MPa",
+          "anterior": 0.227829341,
+          "actual": 0.22754211
+        },
+        {
+          "clave": "numeros.traza[zap_ext/punching].result_value",
+          "anterior": 0.302598719,
+          "actual": 0.609298065
+        },
+        {
+          "clave": "numeros.traza[zap_int/punching].result_value",
+          "anterior": 0.175415911,
+          "actual": 0.177018749
+        }
+      ],
+      "Z13_articulado_con_momento_de_columna": [
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN",
+          "anterior": 2796.78745,
+          "actual": 1960.10557
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.amplification_factor",
+          "anterior": 2.89066321,
+          "actual": 2.02589762
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm",
+          "anterior": 960.0,
+          "actual": 520.908068
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+          "anterior": 0.736001178,
+          "actual": 0.399363492
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.ratio",
+          "anterior": 0.875425754,
+          "actual": 0.613534967
+        },
+        {
+          "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa",
+          "anterior": 1.12528319,
+          "actual": 0.788645505
+        },
+        {
+          "clave": "numeros.traza[zap_ext/punching].result_value",
+          "anterior": 0.302845988,
+          "actual": 0.613534967
+        }
+      ]
+    }
+  }
+}

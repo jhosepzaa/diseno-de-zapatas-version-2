@@ -63,6 +63,8 @@ def test_la_nota_dice_cuantas_y_que_el_limite_no_es_normativo():
 
 def test_la_api_informa_de_la_poda():
     peticion = schemas.DesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
+        soil=schemas.SoilInput(qadm_kPa=150.0, gamma_kNm3=18.0, Df_m=1.20),
         search=schemas.SearchInput(
             B_min_m=1.0, B_max_m=6.0, B_step_m=0.5,
             L_min_m=1.0, L_max_m=6.0, L_step_m=0.5,
@@ -96,6 +98,8 @@ def _columna(label: str, distancia: float, P_grav: float, P_sismo: float):
 @pytest.fixture(scope="module")
 def respuesta() -> dict:
     peticion = schemas.CombinedDesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
+        soil=schemas.SoilInput(qadm_kPa=150.0, gamma_kNm3=18.0, Df_m=1.20),
         columns=[_columna("C1", 0.0, 800, 400), _columna("C2", 5.0, 800, 1400)],
         search=schemas.CombinedSearchInput(
             length_min_m=6.0, length_max_m=8.0, length_step_m=0.2,

@@ -178,7 +178,7 @@ def render_combined_report_html(
         f"<td class='num'>{p.critical_section_sides}</td>"
         f"<td class='num'>{p.alpha_s:.0f}</td>"
         f"<td class='num'>{u.fmt(p.bo_m, 'length', 3)}</td>"
-        f"<td class='num'>{p.ratio:.3f}</td>"
+        f"<td class='num'>{p.governing_ratio:.3f}</td>"
         f"<td class='{_ESTADO_CLASE.get(p.status, 'info')}'>{_e(p.status.value)}</td></tr>"
         for p in result.punching
     )
@@ -193,7 +193,8 @@ def render_combined_report_html(
         for f in result.transverse_strips
     )
     filas_traza = "".join(
-        f"<tr><td>{_e(e.id)}</td><td>{_e(e.description)}</td>"
+        f"<tr data-scope='{_e(e.scope or '')}' data-check-id='{_e(e.id)}'>"
+        f"<td>{_e(e.id)}</td><td>{_e(e.description)}</td>"
         f"<td class='eq'>{_e(e.equation_substituted)}</td>"
         f"<td>{_e(e.code_name)} {_e(e.code_reference)}</td>"
         f"<td class='{_ESTADO_CLASE.get(e.status, 'info')}'>{_e(e.status.value)}</td></tr>"
@@ -339,7 +340,7 @@ varias columnas, y §15.4.4 solo cubre el reparto en la dirección corta de una 
 <h2>5. Punzonamiento por columna</h2>
 <table>
 <thead><tr><th>Clasificación</th><th>Lados</th><th>α<sub>s</sub></th><th>b<sub>o</sub> ({_e(u.label('length'))})</th>
-<th>Vu/φVc</th><th>Estado</th></tr></thead>
+<th>Aprovechamiento gobernante</th><th>Estado</th></tr></thead>
 <tbody>{filas_punz}</tbody></table>
 <p class="nota">La clasificación de la columna —interior, de borde o de esquina— la decide el
 número de lados de la sección crítica recortados contra el borde. <b>E.060 §11.12.2.1(b) da los

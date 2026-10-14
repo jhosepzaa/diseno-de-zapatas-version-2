@@ -113,6 +113,7 @@ def test_kgf_cm2_steel_grade_60_is_not_rejected():
 
 def test_unknown_unit_is_rejected_with_a_clear_message():
     response = client.post("/api/design", json={
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "units": {"force": "quintales", "moment": "kN·m", "pressure": "kPa",
                   "strength": "MPa", "length": "m", "unit_weight": "kN/m³"},
         "combinations": _combos(450.0, 40.0, 630.0, 56.0),
@@ -127,6 +128,7 @@ def test_unknown_unit_is_rejected_with_a_clear_message():
 
 def test_omitting_all_limits_triggers_the_automatic_range():
     data = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 40.0, 630.0, 56.0),
         "soil": _soil(150.0, 18.0),
         "search": SEARCH_AUTO,
@@ -147,6 +149,7 @@ def test_omitting_all_limits_triggers_the_automatic_range():
 
 def test_declaring_all_limits_does_not_trigger_the_automatic_range():
     data = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 40.0, 630.0, 56.0),
         "soil": _soil(150.0, 18.0),
         "search": SEARCH_MANUAL,
@@ -160,6 +163,7 @@ def test_declaring_all_limits_does_not_trigger_the_automatic_range():
 def test_partial_limits_are_completed_automatically():
     """Se declara solo B_min: el resto lo estima el motor."""
     data = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 40.0, 630.0, 56.0),
         "soil": _soil(150.0, 18.0),
         "search": {**SEARCH_AUTO, "B_min_m": 2.0},
@@ -172,10 +176,12 @@ def test_partial_limits_are_completed_automatically():
 
 def test_automatic_range_scales_with_the_load():
     light = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(200.0, 0.0, 280.0, 0.0),
         "soil": _soil(150.0, 18.0), "search": SEARCH_AUTO,
     })["summary"]["effective_search_range"]
     heavy = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(2000.0, 0.0, 2800.0, 0.0),
         "soil": _soil(150.0, 18.0), "search": SEARCH_AUTO,
     })["summary"]["effective_search_range"]
@@ -184,10 +190,12 @@ def test_automatic_range_scales_with_the_load():
 
 def test_automatic_range_scales_with_the_soil_capacity():
     weak = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 0.0, 630.0, 0.0),
         "soil": _soil(80.0, 18.0), "search": SEARCH_AUTO,
     })["summary"]["effective_search_range"]
     strong = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 0.0, 630.0, 0.0),
         "soil": _soil(400.0, 18.0), "search": SEARCH_AUTO,
     })["summary"]["effective_search_range"]
@@ -196,6 +204,7 @@ def test_automatic_range_scales_with_the_soil_capacity():
 
 def test_automatic_range_always_fits_the_column():
     data = _design({
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "combinations": _combos(450.0, 0.0, 630.0, 0.0),
         "column": {"shape": "cuadrada", "bx_m": 1.20, "by_m": 1.20},
         "soil": _soil(400.0, 18.0), "search": SEARCH_AUTO,

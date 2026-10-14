@@ -32,8 +32,8 @@ perpendicular.
 
 PROPIEDAD DE SECCIÓN Jc — ALCANCE DECLARADO
 ===========================================
-E.060 §11.12.7.2 exige que el esfuerzo "varíe linealmente alrededor del
-centroide", pero NO da la expresión de la propiedad de sección Jc. La fórmula
+E.060 §11.12.7.2 exige variación lineal alrededor del centroide; la figura
+11.12.7 da expresiones de Jc para interior y borde. La fórmula
 empleada aquí es la propiedad geométrica estándar de la sección crítica de cuatro
 lados de una COLUMNA INTERIOR:
 
@@ -41,8 +41,8 @@ lados de una COLUMNA INTERIOR:
 
 Es una DERIVACIÓN GEOMÉTRICA (momento polar de inercia de las cuatro caras del
 perímetro crítico respecto a su eje centroidal), no una ecuación citada de E.060.
-Se marca explícitamente como tal. Vale para columna interior con sección crítica
-cerrada por los cuatro lados — el único caso del MVP (columna concéntrica).
+Se marca como propiedad geométrica, coincidente con la figura en esos casos.
+Las secciones truncadas aportan sus propias propiedades mediante `CriticalSection`.
 
 ESFUERZO COMBINADO
 ==================
@@ -68,7 +68,8 @@ from engine.results.status import CheckStatus
 
 JC_REFERENCE = (
     "Propiedad geométrica de la sección crítica (momento polar de inercia de las cuatro caras). "
-    "DERIVACIÓN estándar, no una ecuación numerada de E.060; §11.12.7.2 solo exige variación lineal."
+    "DERIVACIÓN geométrica; la figura 11.12.7 de E.060 ilustra Jc para interior y borde; "
+    "§11.12.7.2 exige variación lineal alrededor del centroide."
 )
 
 
@@ -172,7 +173,7 @@ def check_punching_with_moment_transfer(
     """Verificación completa de §11.12.7.
 
     Vu_kN: cortante directo de punzonamiento (Pu − qu·A_crit).
-    Mux/Muy: momentos no balanceados transmitidos a la columna.
+    Mux/Muy: momentos del cuerpo libre local referidos al centroide resistente.
     bx/by: dimensiones de la COLUMNA. La sección crítica es (bx+d) x (by+d).
     Vc_kN: resistencia nominal del concreto por §11.12.2.1 (mínimo de las tres ec.).
     """

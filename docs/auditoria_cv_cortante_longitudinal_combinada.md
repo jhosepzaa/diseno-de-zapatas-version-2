@@ -2,6 +2,11 @@
 
 Fecha: 2026-09-17. Tipo: auditoría (CLAUDE.md §17), con resolución aplicada el mismo día (ver al final). Baselines sin cambios.
 
+**Actualización 2026-10-13:** el criterio de concreto solo permanece. La sección
+crítica se formalizó mediante C1 y freeze dirigido aprobado de 12 claves K1–K4;
+el máximo de diagrama que se describe aquí es histórico. Ver
+[`decision_c1_cortante_longitudinal.md`](decision_c1_cortante_longitudinal.md).
+
 ## Hallazgo
 
 `shear_longitudinal` (Vu ≤ φVc con Vc = 0,17·√f'c·bw·d) queda en FAIL cuando el concreto solo no

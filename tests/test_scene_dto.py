@@ -228,6 +228,8 @@ def test_layer_summary_reports_the_real_effective_depth_per_layer():
 def test_scene_reaches_the_ui_through_the_api_with_the_same_numbers():
     client = TestClient(app)
     response = client.post("/api/design", json={
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
+        "soil": {"qadm_kPa": 150.0, "gamma_kNm3": 18.0, "Df_m": 1.20},
         "combinations": [
             {"name": "S1", "type": "SERVICIO", "P_kN": 450, "Mx_kNm": 0, "My_kNm": 0,
              "Hx_kN": 0, "Hy_kN": 0, "includes_seismic_loads": False, "includes_wind_loads": False},

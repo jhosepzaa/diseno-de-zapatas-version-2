@@ -116,6 +116,7 @@ def test_con_excentricidad_el_optimo_ya_no_queda_contra_el_borde():
     que es donde está la corrección; repetirlo entero aquí costaba 87 s de suite para
     volver a demostrar lo mismo."""
     peticion = schemas.DesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
         soil=schemas.SoilInput(qadm_kPa=250, pressure_basis="BRUTA", gamma_kNm3=18, Df_m=1.5),
         combinations=[
             schemas.LoadCombinationInput(name="S1", type="SERVICIO", P_kN=500, Mx_kNm=250),

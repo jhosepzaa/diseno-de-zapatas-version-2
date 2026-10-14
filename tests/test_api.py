@@ -31,7 +31,10 @@ COARSE_SEARCH = {
 
 
 def _request(**overrides) -> dict:
-    payload = {"combinations": BASE_COMBOS, "search": COARSE_SEARCH}
+    # Datos sintéticos antes implícitos en el DTO; D9 exige declararlos.
+    payload = {"combinations": BASE_COMBOS, "search": COARSE_SEARCH,
+               "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
+               "soil": {"qadm_kPa": 150.0, "gamma_kNm3": 18.0, "Df_m": 1.20}}
     payload.update(overrides)
     return payload
 
@@ -186,7 +189,7 @@ def test_normative_validation_error_reaches_the_client_with_its_article():
 
 
 def test_empty_combinations_rejected():
-    response = client.post("/api/design", json={"combinations": []})
+    response = client.post("/api/design", json=_request(combinations=[]))
     assert response.status_code == 422
 
 

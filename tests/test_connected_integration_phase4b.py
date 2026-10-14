@@ -315,8 +315,8 @@ def test_by_id_con_ambito_devuelve_la_entrada_correcta():
     interior = r.trace.by_id("punching", scope=SCOPE_INTERIOR)
     assert ext is not None and interior is not None
     assert ext is not interior
-    assert ext.result_value == pytest.approx(r.exterior.punching.ratio)
-    assert interior.result_value == pytest.approx(r.interior.punching.ratio)
+    assert ext.result_value == pytest.approx(r.exterior.punching.governing_ratio)
+    assert interior.result_value == pytest.approx(r.interior.punching.governing_ratio)
 
 
 def test_las_entradas_del_sistema_llevan_lo_que_no_es_de_ningun_componente():

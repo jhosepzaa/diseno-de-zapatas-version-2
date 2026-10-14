@@ -1,5 +1,6 @@
 import { rewriteUnits, type Tipologia, type UnitsInput } from "./api";
 import { normalizarColumnas } from "./columna";
+import { ErrorDeApi } from "./errores";
 
 /**
  * Guardar y abrir un proyecto.
@@ -126,7 +127,8 @@ export async function abrirProyecto(
       units,
     );
     return { tipologia, peticion: validada as Record<string, unknown> };
-  } catch {
+  } catch (error) {
+    if (error instanceof ErrorDeApi) throw error;
     throw new Error(
       `El archivo no es un proyecto válido de ${NOMBRE_TIPOLOGIA[tipologia]}: el motor lo ` +
         "rechazó. Si lo editó a mano, compruebe que no falte ningún dato.",

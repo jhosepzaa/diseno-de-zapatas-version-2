@@ -316,7 +316,9 @@ def test_la_traza_de_la_franja_declara_que_el_ancho_no_es_normativo():
 
 def test_el_cortante_sale_del_diagrama_y_no_de_una_formula_de_voladizo():
     r = _resolver()
-    assert r.shear_longitudinal.Vu_kN == pytest.approx(r.diagram.V_max_abs_kN)
+    # C1 (2026-10-13): w=2520/8=315; corte a d de la cara derecha de C1.
+    # V=315*(1.25+d)-1260; misma magnitud a la izquierda de C2.
+    assert r.shear_longitudinal.Vu_kN == pytest.approx(1260 - 315 * (1.25 + r.d_bottom_m))
     entrada = r.trace.by_id("shear_longitudinal")
     assert "no es monótono" in " ".join(entrada.hypotheses)
 

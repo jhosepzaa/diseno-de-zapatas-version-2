@@ -6,6 +6,8 @@
  * normativas llegan ya resueltas desde el motor y aquí solo se tipan y muestran.
  */
 
+import { errorDeRespuesta } from "./errores";
+
 export type CheckStatus = "PASS" | "INFO" | "WARNING" | "NO VERIFICADO" | "FAIL";
 
 export interface TraceEntry {
@@ -154,6 +156,7 @@ export interface AlternativeDetail {
   rank: number;
   score: number;
   status: CheckStatus;
+  status_label?: string;
   B_m: number;
   L_m: number;
   h_m: number;
@@ -181,6 +184,8 @@ export interface AlternativeDetail {
   shear_x_ratio: number;
   shear_y_ratio: number;
   punching_ratio: number;
+  /** Incluye transferencia de momento; punching_ratio conserva el cortante directo. */
+  punching_governing_ratio?: number | null;
   punching_governing_equation: string;
   punching_bo_m: number;
   punching_has_moment_transfer: boolean;
@@ -213,6 +218,7 @@ export interface ComparisonRow {
   complexity: number;
   score: number | null;
   status: CheckStatus;
+  status_label?: string;
   in_pareto: boolean;
 }
 
@@ -406,7 +412,7 @@ const BASE = "/api";
 
 export async function fetchReference(): Promise<ReferenceData> {
   const res = await fetch(`${BASE}/reference`);
-  if (!res.ok) throw new Error("No se pudo cargar la información de referencia.");
+  if (!res.ok) throw await errorDeRespuesta(res);
   return res.json();
 }
 
@@ -429,9 +435,7 @@ export async function rewriteUnits<T extends { units: UnitsInput }>(
     body: JSON.stringify({ typology, units, request }),
   });
   if (!res.ok) {
-    throw new Error(
-      "No se pudieron convertir los datos a las nuevas unidades. Se mantienen las anteriores.",
-    );
+    throw await errorDeRespuesta(res);
   }
   const data = await res.json();
   return data.request as T;
@@ -444,15 +448,7 @@ export async function runDesign(request: DesignRequest): Promise<DesignResponse>
     body: JSON.stringify(request),
   });
   if (!res.ok) {
-    let message = `Error ${res.status}`;
-    try {
-      const body = await res.json();
-      const d = body.detail;
-      message = typeof d === "string" ? d : d?.detail ?? JSON.stringify(d);
-    } catch {
-      /* respuesta sin cuerpo JSON */
-    }
-    throw new Error(message);
+    throw await errorDeRespuesta(res);
   }
   return res.json();
 }
@@ -468,15 +464,7 @@ export async function openReport(request: DesignRequest, alternativeId?: string)
     body: JSON.stringify({ ...request, alternative_id: alternativeId ?? null }),
   });
   if (!res.ok) {
-    let message = `Error ${res.status}`;
-    try {
-      const body = await res.json();
-      const d = body.detail;
-      message = typeof d === "string" ? d : d?.detail ?? JSON.stringify(d);
-    } catch {
-      /* respuesta sin cuerpo JSON */
-    }
-    throw new Error(message);
+    throw await errorDeRespuesta(res);
   }
   const html = await res.text();
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -572,6 +560,7 @@ export interface CombinedPunchingOut {
   critical_section_sides: number;
   alpha_s: number;
   ratio: number;
+  governing_ratio?: number | null;
   status: string;
 }
 
@@ -580,6 +569,8 @@ export interface CombinedAlternativeOut {
   length_m: number;
   width_m: number;
   h_m: number;
+  first_column_edge_distance_m?: number | null;
+  transverse_shift_m?: number;
   concrete_volume_m3: number;
   longitudinal_direction: string;
   M_positive_kNm: number;
@@ -588,8 +579,11 @@ export interface CombinedAlternativeOut {
   bottom_face: CombinedFaceOut;
   top_face: CombinedFaceOut | null;
   punching: CombinedPunchingOut[];
+  /** Traza SI de esta alternativa del Top-N, con claves (scope, id). */
+  trace?: TraceEntry[];
   stability?: CombinedStabilityOut | null;
   status: string;
+  status_label?: string;
 }
 
 export interface CombinedStabilityCheckOut {
@@ -616,12 +610,15 @@ export interface CombinedComparisonRowOut {
   length_m: number;
   width_m: number;
   h_m: number;
+  first_column_edge_distance_m?: number | null;
+  transverse_shift_m?: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
   footing_area_m2: number;
   max_plan_dimension_m: number;
   score: number;
   status: CheckStatus;
+  status_label?: string;
   /** Frente no dominado por costo; no cambia el estado. */
   in_pareto: boolean;
 }
@@ -723,8 +720,7 @@ export async function runCombinedDesign(
     body: JSON.stringify(request),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   return res.json();
 }
@@ -739,8 +735,7 @@ export async function openCombinedReport(
     body: JSON.stringify({ ...request, alternative_id: alternativeId ?? null }),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   const html = await res.text();
   const win = window.open("", "_blank");
@@ -900,8 +895,7 @@ export async function runBeamDesign(
     body: JSON.stringify(request),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? body?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   return res.json();
 }
@@ -913,8 +907,7 @@ export async function openBeamReport(request: BeamDesignRequest): Promise<void> 
     body: JSON.stringify(request),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   const html = await res.text();
   const win = window.open("", "_blank");
@@ -1069,7 +1062,7 @@ export interface ConnectedAlternativeOut {
   beam_span_m: number;
   delta_P_kN: number;
   score: number;
-  /** Estado que llega al informe. Hoy, siempre NO VERIFICADO. */
+  /** Estado real que llega al informe, incluidos los pendientes de la alternativa. */
   overall_status: CheckStatus;
   /** De lo IMPLEMENTADO, el peor resultado. NO significa «cumple». */
   implemented_checks_status: CheckStatus;
@@ -1078,7 +1071,7 @@ export interface ConnectedAlternativeOut {
   // --- Fase 4G ---
   footing_area_m2?: number;
   max_plan_dimension_m?: number;
-  /** Frente no dominado por COSTO. No es conformidad: sigue NO VERIFICADA. */
+  /** Frente no dominado por costo; no determina la conformidad de la alternativa. */
   in_pareto?: boolean;
 }
 
@@ -1164,8 +1157,7 @@ export async function runConnectedDesign(
     body: JSON.stringify(request),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   return res.json();
 }
@@ -1180,8 +1172,7 @@ export async function openConnectedReport(
     body: JSON.stringify({ ...request, alternative_id: alternativeId ?? null }),
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.detail?.detail ?? `Error ${res.status}`);
+    throw await errorDeRespuesta(res);
   }
   const html = await res.text();
   const win = window.open("", "_blank");

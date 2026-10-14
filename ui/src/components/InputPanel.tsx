@@ -218,11 +218,10 @@ export default function InputPanel({
             durante la búsqueda B y L varían, y una coordenada absoluta describiría una
             posición distinta en cada alternativa.
             <br />
-            La columna debe conservar una holgura al borde de al menos <code>d/2</code> para
-            que la sección crítica de punzonamiento se cierre por los cuatro lados
-            (E.060 §11.12.1.2). Por debajo de esa holgura el perímetro se trunca y la
-            alternativa se descarta indicándolo: ese caso —columna de borde o de esquina—
-            corresponde a una fase posterior.
+            El motor determina el perímetro resistente con la geometría real de la columna:
+            interior, borde o esquina. Comprueba el cortante directo y la transferencia
+            del momento local; una sección truncada no se descarta por ese hecho solo.
+            El resultado y las condiciones de la verificación se muestran en la traza.
           </div>
         </div>
       </div>
@@ -341,7 +340,7 @@ export default function InputPanel({
           <div className="grid2" style={{ marginTop: 12 }}>
             <Num label="Relación L/B máxima" value={value.search.max_LB_ratio}
               onChange={(v) => setSearch({ max_LB_ratio: v ?? 1 })} step={0.1} />
-            <Num label="Recubrimiento (mm)" hint="por defecto 70 (§7.7)"
+            <Num label="Recubrimiento (mm)" hint={reference?.code_notes.cover ?? "según el motor"}
               value={value.search.cover_override_mm} onChange={(v) => setSearch({ cover_override_mm: v })} step={5} />
           </div>
           <div className="grid2">

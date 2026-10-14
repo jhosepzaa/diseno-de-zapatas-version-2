@@ -198,7 +198,7 @@ export default function AlternativeDetailView({
                       )}
                     </td>
                     <td className="num">b<sub>o</sub> = {fmt.con(alt.punching_bo_m, "length", 3)}</td>
-                    <td className="num"><RatioCell value={alt.punching_ratio} /></td>
+                    <td className="num"><RatioCell value={alt.punching_governing_ratio ?? alt.punching_ratio} /></td>
                     <td>{alt.governing_combos.punching}</td>
                     <td className="muted">ec. {alt.punching_governing_equation}</td>
                   </tr>

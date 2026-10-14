@@ -75,6 +75,7 @@ def test_el_aviso_nombra_la_dimension_y_el_limite():
 
 def _peticion(**busqueda):
     return schemas.DesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
         soil=schemas.SoilInput(qadm_kPa=150, pressure_basis="BRUTA", gamma_kNm3=18, Df_m=1.5),
         search=schemas.SearchInput(**busqueda),
         combinations=[

@@ -383,6 +383,7 @@ def _peticion_api(beam: dict) -> dict:
                         {"name": "U1", "type": "FACTORIZADA", "P_kN": P * 1.4}]
     return {
         "project_name": "9a", "analysis_model": "ARTICULADO",
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "couple_transfer_mode": "PAR_PURO_EN_ZAPATA",
         "exterior": {"label": "Z1", "bx_m": 0.50, "by_m": 0.50, "combinations": combos(850.0)},
         "interior": {"label": "Z2", "bx_m": 0.50, "by_m": 0.50, "combinations": combos(1100.0)},

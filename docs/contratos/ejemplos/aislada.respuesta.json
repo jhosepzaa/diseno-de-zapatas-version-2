@@ -1,0 +1,1865 @@
+{
+  "summary": {
+    "project_name": "Demostración de contrato - aislada",
+    "n_evaluated": 1,
+    "n_valid": 1,
+    "n_discarded": 0,
+    "pareto_size": 1,
+    "elapsed_seconds": 0.0011639999866019934,
+    "code_name": "E.060",
+    "min_depth_interpretation": "EFFECTIVE_DEPTH",
+    "status_histogram": {
+      "NO VERIFICADO": 1
+    },
+    "search_range_note": "",
+    "pruned_by_LB_ratio": 0,
+    "pruned_note": "",
+    "search_boundary_note": "La alternativa recomendada está en el LÍMITE SUPERIOR del rango explorado: B = 2.00 m (máximo explorado), L = 2.60 m (máximo explorado), el peralte h = 0.40 m (máximo explorado). El barrido no miró más allá, de modo que no puede afirmarse que sea la mejor posible: amplíe el rango para comprobarlo.",
+    "effective_search_range": {
+      "B_min_m": 2.0,
+      "B_max_m": 2.0,
+      "L_min_m": 2.6,
+      "L_max_m": 2.6,
+      "h_min_m": 0.4,
+      "h_max_m": 0.4
+    }
+  },
+  "top": [
+    {
+      "id": "ALT-001",
+      "rank": 1,
+      "score": 0.0,
+      "status": "NO VERIFICADO",
+      "status_label": "NO VERIFICADA",
+      "B_m": 2.0,
+      "L_m": 2.6,
+      "h_m": 0.4,
+      "d_m": 0.31075,
+      "cover_mm": 75.0,
+      "concrete_volume_m3": 2.08,
+      "steel_mass_kg": 56.515290000000014,
+      "footing_area_m2": 5.2,
+      "excavation_volume_m3": 6.24,
+      "constructive_complexity": 1.4,
+      "score_breakdown": {
+        "volumen_concreto": {
+          "raw": 2.08,
+          "normalized": 0.0,
+          "weight": 0.35000000000000003,
+          "contribution": 0.0
+        },
+        "masa_acero": {
+          "raw": 56.515290000000014,
+          "normalized": 0.0,
+          "weight": 0.30000000000000004,
+          "contribution": 0.0
+        },
+        "dimension_maxima": {
+          "raw": 2.6,
+          "normalized": 0.0,
+          "weight": 0.20000000000000004,
+          "contribution": 0.0
+        },
+        "complejidad_constructiva": {
+          "raw": 1.4,
+          "normalized": 0.0,
+          "weight": 0.15000000000000002,
+          "contribution": 0.0
+        }
+      },
+      "self_weight_kN": 124.80000000000001,
+      "qmax_kPa": 144.71005917159763,
+      "qmin_kPa": 76.36686390532543,
+      "qavg_kPa": 110.53846153846153,
+      "within_kern": true,
+      "ex_m": 0.06958942240779402,
+      "ey_m": 0.043493389004871263,
+      "Mu_x_kNm": 120.512,
+      "Mu_y_kNm": 160.08955393718708,
+      "As_req_x_cm2": 10.41755324555073,
+      "As_req_y_cm2": 13.999889568339457,
+      "As_min_x_cm2": 18.720000000000002,
+      "As_min_y_cm2": 14.4,
+      "shear_x_ratio": 0.34608205866435754,
+      "shear_y_ratio": 0.5061808080183998,
+      "punching_ratio": 0.5008722574074398,
+      "punching_governing_ratio": 0.6286591846825182,
+      "punching_governing_equation": "11-43",
+      "punching_bo_m": 2.843,
+      "punching_has_moment_transfer": true,
+      "punching_amplification": 1.2551287786161591,
+      "rebar_x_label": "3/8\" @ 10.0 cm",
+      "rebar_y_label": "3/8\" @ 10.0 cm",
+      "rebar_options_x": [
+        {
+          "label": "3/8\" @ 7.5 cm",
+          "bar_designation": "3/8\"",
+          "diameter_mm": 9.5,
+          "spacing_cm": 7.5,
+          "n_bars": 35,
+          "As_provided_cm2": 24.85,
+          "As_required_cm2": 10.41755324555073,
+          "As_min_cm2": 18.720000000000002,
+          "utilization": 0.7533199195171026,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 334.8805315544652,
+          "ld_available_mm": 725.0000000000001,
+          "development_ok": true
+        },
+        {
+          "label": "1/2\" @ 17.5 cm",
+          "bar_designation": "1/2\"",
+          "diameter_mm": 12.7,
+          "spacing_cm": 17.5,
+          "n_bars": 15,
+          "As_provided_cm2": 19.349999999999998,
+          "As_required_cm2": 10.41755324555073,
+          "As_min_cm2": 18.720000000000002,
+          "utilization": 0.9674418604651165,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 447.6823948149167,
+          "ld_available_mm": 725.0000000000001,
+          "development_ok": true
+        },
+        {
+          "label": "5/8\" @ 25.0 cm",
+          "bar_designation": "5/8\"",
+          "diameter_mm": 15.9,
+          "spacing_cm": 25.0,
+          "n_bars": 11,
+          "As_provided_cm2": 21.89,
+          "As_required_cm2": 10.41755324555073,
+          "As_min_cm2": 18.720000000000002,
+          "utilization": 0.8551850159890362,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 560.4842580753682,
+          "ld_available_mm": 725.0000000000001,
+          "development_ok": true
+        }
+      ],
+      "rebar_options_y": [
+        {
+          "label": "3/8\" @ 7.5 cm",
+          "bar_designation": "3/8\"",
+          "diameter_mm": 9.5,
+          "spacing_cm": 7.5,
+          "n_bars": 27,
+          "As_provided_cm2": 19.17,
+          "As_required_cm2": 13.999889568339457,
+          "As_min_cm2": 14.4,
+          "utilization": 0.7511737089201878,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 334.8805315544652,
+          "ld_available_mm": 1025.0000000000002,
+          "development_ok": true
+        },
+        {
+          "label": "1/2\" @ 17.5 cm",
+          "bar_designation": "1/2\"",
+          "diameter_mm": 12.7,
+          "spacing_cm": 17.5,
+          "n_bars": 12,
+          "As_provided_cm2": 15.479999999999999,
+          "As_required_cm2": 13.999889568339457,
+          "As_min_cm2": 14.4,
+          "utilization": 0.930232558139535,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 447.6823948149167,
+          "ld_available_mm": 1025.0000000000002,
+          "development_ok": true
+        },
+        {
+          "label": "5/8\" @ 25.0 cm",
+          "bar_designation": "5/8\"",
+          "diameter_mm": 15.9,
+          "spacing_cm": 25.0,
+          "n_bars": 9,
+          "As_provided_cm2": 17.91,
+          "As_required_cm2": 13.999889568339457,
+          "As_min_cm2": 14.4,
+          "utilization": 0.8040201005025126,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 560.4842580753682,
+          "ld_available_mm": 1025.0000000000002,
+          "development_ok": true
+        },
+        {
+          "label": "3/4\" @ 35.0 cm",
+          "bar_designation": "3/4\"",
+          "diameter_mm": 19.1,
+          "spacing_cm": 35.0,
+          "n_bars": 6,
+          "As_provided_cm2": 17.040000000000003,
+          "As_required_cm2": 13.999889568339457,
+          "As_min_cm2": 14.4,
+          "utilization": 0.8450704225352113,
+          "governed_by": "cuantía mínima §9.7",
+          "ld_required_mm": 833.5923407014909,
+          "ld_available_mm": 1025.0000000000002,
+          "development_ok": true
+        }
+      ],
+      "short_direction": {
+        "is_square": false,
+        "beta": 1.3,
+        "gamma_s": 0.8695652173913044,
+        "bands": [
+          {
+            "name": "franja central (ancho = lado corto)",
+            "width_m": 2.0,
+            "As_required_cm2": 16.27826086956522,
+            "As_min_cm2": 14.4,
+            "topped_up": false
+          },
+          {
+            "name": "franjas exteriores (suma de ambos lados)",
+            "width_m": 0.6000000000000001,
+            "As_required_cm2": 4.320000000000001,
+            "As_min_cm2": 4.320000000000001,
+            "topped_up": true
+          }
+        ],
+        "note": "Reparto §15.4.4: gamma_s=0.8696 del acero en la franja central de 2.00 m; el resto en 0.60 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+        "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+      },
+      "stability": {
+        "sliding_status": "PASS",
+        "sliding_FS": null,
+        "sliding_FS_required": null,
+        "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+        "sliding_governing_combo": null,
+        "overturning_x_status": "NO VERIFICADO",
+        "overturning_x_FS": 14.37,
+        "overturning_y_status": "NO VERIFICADO",
+        "overturning_y_FS": 29.8896,
+        "overturning_message_x": "VOLCAMIENTO EJE X NO VERIFICADO: FS = 14.37 >= 1.50 (criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21)) con la carga total de la combinación S1. E.020 art. 20.1: la estabilidad la suministran SOLO las cargas muertas. Con combinaciones directas no se conoce qué parte de P es carga muerta; el FS se calculó con la carga total de servicio, que es una cota superior de la estabilizante. Un FAIL así calculado es válido; un cumplimiento no puede afirmarse y queda NO VERIFICADO. Use el modo de cargas por casos.",
+        "overturning_message_y": "VOLCAMIENTO EJE Y NO VERIFICADO: FS = 29.89 >= 1.50 (criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21)) con la carga total de la combinación S1. E.020 art. 20.1: la estabilidad la suministran SOLO las cargas muertas. Con combinaciones directas no se conoce qué parte de P es carga muerta; el FS se calculó con la carga total de servicio, que es una cota superior de la estabilizante. Un FAIL así calculado es válido; un cumplimiento no puede afirmarse y queda NO VERIFICADO. Use el modo de cargas por casos.",
+        "pivot_description": "Arista inferior de la zapata perpendicular al eje X, a 1.000 m del centro (borde de la base). Empuje pasivo no considerado.",
+        "missing_parameters": [],
+        "overturning_x_FS_required": 1.5,
+        "overturning_y_FS_required": 1.5,
+        "overturning_x_governing_combo": "S1",
+        "overturning_y_governing_combo": "S1",
+        "overturning_x_envelope_reading": "TOTAL",
+        "overturning_y_envelope_reading": "TOTAL",
+        "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+      },
+      "scene": {
+        "alternative_id": "ALT-001",
+        "status": "NO VERIFICADO",
+        "B_m": 2.0,
+        "L_m": 2.6,
+        "h_m": 0.4,
+        "d_m": 0.31075,
+        "cover_m": 0.075,
+        "footing": {
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.2
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.6,
+            "z": 0.4
+          }
+        },
+        "column": {
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.7
+          },
+          "size": {
+            "x": 0.4,
+            "y": 0.4,
+            "z": 0.6
+          }
+        },
+        "column_bx_m": 0.4,
+        "column_by_m": 0.4,
+        "cover_box": {
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.2
+          },
+          "size": {
+            "x": 1.85,
+            "y": 2.45,
+            "z": 0.25
+          }
+        },
+        "bars": [
+          {
+            "index": 0,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -1.225,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -1.225,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 1,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -1.1307692307692307,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -1.1307692307692307,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 2,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -1.0365384615384616,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -1.0365384615384616,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 3,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.9423076923076923,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.9423076923076923,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 4,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.8480769230769232,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.8480769230769232,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 5,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.7538461538461538,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.7538461538461538,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 6,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.6596153846153846,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.6596153846153846,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 7,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.5653846153846154,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.5653846153846154,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 8,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.47115384615384615,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.47115384615384615,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 9,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.3769230769230769,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.3769230769230769,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 10,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.2826923076923077,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.2826923076923077,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 11,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.18846153846153846,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.18846153846153846,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 12,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": -0.09423076923076912,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": -0.09423076923076912,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 13,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.0,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.0,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 14,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.09423076923076934,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.09423076923076934,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 15,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.18846153846153846,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.18846153846153846,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 16,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.2826923076923078,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.2826923076923078,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 17,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.37692307692307714,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.37692307692307714,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 18,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.47115384615384626,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.47115384615384626,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 19,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.5653846153846156,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.5653846153846156,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 20,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.6596153846153847,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.6596153846153847,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 21,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.753846153846154,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.753846153846154,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 22,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.8480769230769232,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.8480769230769232,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 23,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 0.9423076923076925,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 0.9423076923076925,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 24,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 1.0365384615384619,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 1.0365384615384619,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 25,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 1.1307692307692312,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 1.1307692307692312,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 26,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0095,
+            "length_m": 1.85,
+            "start": {
+              "x": -0.925,
+              "y": 1.225,
+              "z": 0.08925
+            },
+            "end": {
+              "x": 0.925,
+              "y": 1.225,
+              "z": 0.08925
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 0,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.925,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.925,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 1,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.8325,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.8325,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 2,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.74,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.74,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 3,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.6475000000000001,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.6475000000000001,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 4,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.555,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.555,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 5,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.4625,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.4625,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 6,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.3700000000000001,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.3700000000000001,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 7,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.2775000000000001,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.2775000000000001,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 8,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.18500000000000005,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.18500000000000005,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 9,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": -0.09250000000000003,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": -0.09250000000000003,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 10,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.0,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.0,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 11,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.09250000000000003,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.09250000000000003,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 12,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.18499999999999983,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.18499999999999983,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 13,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.27749999999999986,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.27749999999999986,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 14,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.3699999999999999,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.3699999999999999,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 15,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.4624999999999999,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.4624999999999999,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 16,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.5549999999999999,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.5549999999999999,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 17,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.6475,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.6475,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 18,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.74,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.74,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 19,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.8325,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.8325,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          },
+          {
+            "index": 20,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0095,
+            "length_m": 2.45,
+            "start": {
+              "x": 0.925,
+              "y": -1.225,
+              "z": 0.07975
+            },
+            "end": {
+              "x": 0.925,
+              "y": 1.225,
+              "z": 0.07975
+            },
+            "has_hook": false,
+            "hook_type": "ninguno"
+          }
+        ],
+        "layers": [
+          {
+            "direction": "X",
+            "layer": "superior",
+            "bar_designation": "3/8\"",
+            "diameter_mm": 9.5,
+            "spacing_cm": 10.0,
+            "n_bars": 27,
+            "bar_length_m": 1.85,
+            "d_m": 0.31075,
+            "label": "3/8\" @ 10.0 cm"
+          },
+          {
+            "direction": "Y",
+            "layer": "inferior",
+            "bar_designation": "3/8\"",
+            "diameter_mm": 9.5,
+            "spacing_cm": 10.0,
+            "n_bars": 21,
+            "bar_length_m": 2.45,
+            "d_m": 0.32025000000000003,
+            "label": "3/8\" @ 10.0 cm"
+          }
+        ],
+        "dimensions": [
+          {
+            "id": "B",
+            "label": "B = 2.00 m",
+            "start": {
+              "x": -1.0,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "end": {
+              "x": 1.0,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "L",
+            "label": "L = 2.60 m",
+            "start": {
+              "x": -1.3,
+              "y": -1.3,
+              "z": 0.0
+            },
+            "end": {
+              "x": -1.3,
+              "y": 1.3,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "h",
+            "label": "h = 0.40 m",
+            "start": {
+              "x": 1.3,
+              "y": -1.3,
+              "z": 0.0
+            },
+            "end": {
+              "x": 1.3,
+              "y": -1.3,
+              "z": 0.4
+            },
+            "plane": "XZ"
+          },
+          {
+            "id": "col_bx",
+            "label": "bx = 0.40 m",
+            "start": {
+              "x": -0.2,
+              "y": 0.30000000000000004,
+              "z": 0.4
+            },
+            "end": {
+              "x": 0.2,
+              "y": 0.30000000000000004,
+              "z": 0.4
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "col_by",
+            "label": "by = 0.40 m",
+            "start": {
+              "x": 0.30000000000000004,
+              "y": -0.2,
+              "z": 0.4
+            },
+            "end": {
+              "x": 0.30000000000000004,
+              "y": 0.2,
+              "z": 0.4
+            },
+            "plane": "XY"
+          }
+        ],
+        "scope_note": "Modelo de visualización. Las barras se dibujan rectas: los ganchos, dobleces y traslapes no se representan."
+      },
+      "governing_combos": {
+        "contact_pressure": "S1",
+        "flexure_x": "U1",
+        "flexure_y": "U1",
+        "shear_x": "U1",
+        "shear_y": "U1",
+        "punching": "U1"
+      },
+      "trace": [
+        {
+          "id": "self_weight",
+          "scope": null,
+          "description": "Peso propio de la zapata y del relleno de suelo sobre ella",
+          "equation_symbolic": "W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+          "equation_substituted": "W = 24.0*2.0*2.6*0.4 + 18.0*2.0*2.6*max(1.2-0.4,0) = 124.80 kN",
+          "result_value": 124.80000000000001,
+          "result_unit": "kN",
+          "hypotheses": [
+            "Peso propio recalculado para este h específico (no reutilizado de otra iteración)."
+          ],
+          "governing_combo": null,
+          "code_name": "N/A",
+          "code_reference": "N/A (geometría + peso unitario, no es una ecuación normativa numerada)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "contact_pressure",
+          "scope": null,
+          "description": "Presión de contacto máxima suelo-zapata (modelo KernCheck)",
+          "equation_symbolic": "q = P/A · (1 ± 6ex/B ± 6ey/L), válido solo si la resultante cae en el núcleo central",
+          "equation_substituted": "q_avg=P/A=574.8/5.200=110.54 kPa | q=q_avg*(1 ± 6ex/B ± 6ey/L) = 110.54*(1 ± 0.2088 ± 0.1004) -> qmax=144.71 kPa, qmin=76.37 kPa",
+          "result_value": 144.71005917159763,
+          "result_unit": "kPa",
+          "hypotheses": [
+            "within_kern=True",
+            "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+          ],
+          "governing_combo": "S1",
+          "code_name": "E.060",
+          "code_reference": "Mecánica de materiales estándar (no es un artículo numerado); prohibición de tracciones: E.060 §15.2.3",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "column_placement",
+          "scope": null,
+          "description": "Posición de la columna sobre la zapata",
+          "equation_symbolic": "voladizo = dim/2 ± offset − b/2 ; holgura_mín ≥ d/2 para perímetro cerrado",
+          "equation_substituted": "offset = (+0.0000, +0.0000) m | voladizos X = (0.8000, 0.8000) m, Y = (1.1000, 1.1000) m | holgura mínima = 0.8000 m frente a d/2 = 0.1554 m",
+          "result_value": 0.8,
+          "result_unit": "m",
+          "hypotheses": [
+            "Columna concéntrica: los dos voladizos de cada dirección son iguales."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§11.12.1.2 (sección crítica a d/2 de las caras de la columna)",
+          "status": "INFO",
+          "open_tbd": null
+        },
+        {
+          "id": "foundation_depth",
+          "scope": null,
+          "description": "Profundidad mínima de cimentación",
+          "equation_symbolic": "Df >= 0,80 m (salvo cimentación sobre roca)",
+          "equation_substituted": "Df = 1.200 m >= Df_min = 0.80 m",
+          "result_value": 1.2,
+          "result_unit": "m",
+          "hypotheses": [
+            "E.050 art. 26.2 condiciona además la profundidad a la estratigrafía del suelo, a los cambios de volumen por humedecimiento-secado o hielo-deshielo y a las condiciones particulares de uso. Eso es juicio del profesional responsable sobre datos que el motor no posee: aquí solo se comprueba el mínimo numérico de 0,80 m.",
+            "Df es un DATO DE ENTRADA: ninguna combinación de B, L o h puede corregirlo."
+          ],
+          "governing_combo": null,
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 26.2",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "min_depth",
+          "scope": null,
+          "description": "Peralte mínimo de zapatas apoyadas sobre el suelo",
+          "equation_symbolic": "d >= 0.300 m",
+          "equation_substituted": "h_total=0.400 m, d=0.311 m, umbral=0.300 m ; magnitud gobernante=0.311 m -- interpretación EFFECTIVE_DEPTH: 'altura medida sobre el refuerzo inferior' = peralte efectivo d",
+          "result_value": 0.31075,
+          "result_unit": "m",
+          "hypotheses": [
+            "Interpretación de §15.7 documentada en docs/normativa/peralte_minimo_zapatas.md (razonada, no una certeza normativa; configurable en E060ConcreteCode)."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "E.060 §15.7 (EFFECTIVE_DEPTH, interpretación documentada)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "shallow_foundation",
+          "scope": null,
+          "description": "Cimentación superficial: relación profundidad / ancho",
+          "equation_symbolic": "Df / B <= 5",
+          "equation_substituted": "Df/B = 1.200 / 2.000 = 0.600 <= 5",
+          "result_value": 0.6,
+          "result_unit": "—",
+          "hypotheses": [
+            "CONDICIÓN DE APLICABILIDAD del programa, decidida el 2026-09-20. E.050 art. 23.1 DEFINE la cimentación superficial por Df/B <= 5, y el art. 23.2 enumera como tales las tipologías que este motor resuelve. Por encima de esa relación el elemento es una cimentación PROFUNDA, gobernada por otros mecanismos —fricción lateral, capacidad de punta, asentamientos de otra naturaleza— que este motor no modela y cuyo capítulo no aplica. No es que la norma lo prohíba: es que el modelo deja de describir el problema."
+          ],
+          "governing_combo": null,
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 23.1 (cimentación superficial: Df/B <= 5)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "shape_ratio",
+          "scope": null,
+          "description": "Proporción en planta de la zapata",
+          "equation_symbolic": "lado mayor / lado menor <= 10",
+          "equation_substituted": "2.600 / 2.000 = 1.300 <= 10",
+          "result_value": 1.3,
+          "result_unit": "—",
+          "hypotheses": [
+            "LECTURA ADOPTADA de E.050 art. 23.3: su tabla de formas no prohíbe nada, CLASIFICA. Por encima de L = 10·B el elemento deja de ser una zapata rectangular y pasa a ser una cimentación continua, que es otra tipología con sus propios requisitos y que este motor no modela. Por eso se trata como límite de alcance y no como una exigencia numérica de la norma."
+          ],
+          "governing_combo": null,
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 23.3 (tabla de formas: L <= 10 B)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "flexure_x",
+          "scope": null,
+          "description": "Diseño a flexión, dirección X (cara de columna)",
+          "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+          "equation_substituted": "Mu=120.51 kN*m -> As_req=10.42 cm2, As_min=18.72 cm2 -> As_diseño=18.72 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+          "result_value": 0.0018720000000000002,
+          "result_unit": "m2",
+          "hypotheses": [
+            "As gobernado por cuantía mínima (E.060 §9.7)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "flexure_y",
+          "scope": null,
+          "description": "Diseño a flexión, dirección Y (cara de columna)",
+          "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+          "equation_substituted": "Mu=160.09 kN*m -> As_req=14.00 cm2, As_min=14.40 cm2 -> As_diseño=14.40 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+          "result_value": 0.00144,
+          "result_unit": "m2",
+          "hypotheses": [
+            "As gobernado por cuantía mínima (E.060 §9.7)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "shear_x",
+          "scope": null,
+          "description": "Cortante unidireccional, dirección X (a d de la cara de columna)",
+          "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+          "equation_substituted": "phi*Vc = 0.85 * 629.42 = 535.01 kN ; Vu = 185.16 kN",
+          "result_value": 0.34608205866435754,
+          "result_unit": "adimensional (Vu/phiVc)",
+          "hypotheses": [
+            "Sección crítica a d = 0.311 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 0.800 m por el lado mayor coordenada, con la combinación U1.",
+            "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "shear_y",
+          "scope": null,
+          "description": "Cortante unidireccional, dirección Y (a d de la cara de columna)",
+          "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+          "equation_substituted": "phi*Vc = 0.85 * 484.17 = 411.55 kN ; Vu = 208.32 kN",
+          "result_value": 0.5061808080183998,
+          "result_unit": "adimensional (Vu/phiVc)",
+          "hypotheses": [
+            "Sección crítica a d = 0.311 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 1.100 m por el lado mayor coordenada, con la combinación U1.",
+            "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "punching",
+          "scope": null,
+          "description": "Punzonamiento alrededor de la columna",
+          "equation_symbolic": "v_max = Vu/(bo*d) + aportes de M_S ; v_max <= phi*vn",
+          "equation_substituted": "Sección crítica a d/2=0.155 m de las caras: (0.711 x 0.711) m, bo=2.843 m, A_crit=0.5052 m2 | qu_avg=121.15 kPa, alivio del suelo=61.20 kN | Vu=630.00-61.20=568.80 kN | beta=1.00, alpha_s=40 | (a) ec.11-41 = 0.17*(1+2/1.00)*sqrt(21.0)*2843*311 = 2064.75 kN | (b) ec.11-42 = 0.083*(40*311/2843+2)*sqrt(21.0)*2843*311 = 2141.22 kN | (c) ec.11-43 = 0.33*sqrt(21.0)*2843*311 = 1336.02 kN | GOBIERNA 11-43: Vc = 1336.02 kN | phi*Vc=0.85*1336.02=1135.61 kN | ratio=0.501 || §11.12.7: Sección crítica 0.7107 x 0.7107 m, bo=2.8430 m, d=0.3108 m | v_directo = Vu/(bo·d) = 568.80kN/(2843·311) = 0.6438 MPa | eje X: b1=0.7107 m, b2=0.7107 m -> γf = 1/(1+(2/3)·sqrt(1.0000)) = 0.6000, γv = 0.4000 | Jc = 7.793712e-02 m⁴, c = 0.3554 m | v = γv·Mu·c/Jc = 0.4000·55.31·0.3554/7.793712e-02 = 0.1009 MPa | eje Y: b1=0.7107 m, b2=0.7107 m -> γf = 1/(1+(2/3)·sqrt(1.0000)) = 0.6000, γv = 0.4000 | Jc = 7.793712e-02 m⁴, c = 0.3554 m | v = γv·Mu·c/Jc = 0.4000·34.75·0.3554/7.793712e-02 = 0.0634 MPa | vu_max = 0.6438 + 0.1643 = 0.8081 MPa | φvn = φ·Vc/(bo·d) = 0.85·1336.02kN/(2843·311) = 1.2854 MPa | ratio = 0.629 | Verificación COMPLETA incluyendo transferencia de momento (E.060 §11.12.7). Punzonamiento con transferencia de momento CUMPLE: vu = 0.8081 MPa <= φvn = 1.2854 MPa (ratio 0.629). La transferencia de momento amplifica el esfuerzo un 25.5%. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=630 kN; P_campo=630 kN; C=(0,0) m; S=(0,0) m; F_suelo=61.2028 kN; primeros momentos suelo=(0.687056,0.254089) kN*m; M_col=(56,35) kN*m; M_S=(55.3129,34.7459) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral.",
+          "result_value": 0.6286591846825182,
+          "result_unit": "adimensional (vu/phivn)",
+          "hypotheses": [
+            "alpha_s=40 (columna interior: la sección crítica se cierra por los cuatro lados).",
+            "Verificación COMPLETA incluyendo transferencia de momento (E.060 §11.12.7). Punzonamiento con transferencia de momento CUMPLE: vu = 0.8081 MPa <= φvn = 1.2854 MPa (ratio 0.629). La transferencia de momento amplifica el esfuerzo un 25.5%. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=630 kN; P_campo=630 kN; C=(0,0) m; S=(0,0) m; F_suelo=61.2028 kN; primeros momentos suelo=(0.687056,0.254089) kN*m; M_col=(56,35) kN*m; M_S=(55.3129,34.7459) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral.",
+            "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "short_direction_distribution",
+          "scope": null,
+          "description": "Distribución del refuerzo en la dirección corta (X)",
+          "equation_symbolic": "gamma_s = 2/(beta+1) ; As_franja_central = gamma_s*As_total",
+          "equation_substituted": "beta=1.3000 -> gamma_s=0.8696 | franja central (ancho = lado corto): ancho=2.00 m, As=16.28 cm2 | franjas exteriores (suma de ambos lados): ancho=0.60 m, As=4.32 cm2 (elevado al mínimo §9.7)",
+          "result_value": 0.8695652173913044,
+          "result_unit": "adimensional",
+          "hypotheses": [
+            "Reparto §15.4.4: gamma_s=0.8696 del acero en la franja central de 2.00 m; el resto en 0.60 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo)."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "rebar_x",
+          "scope": null,
+          "description": "Selección preliminar de acero, dirección X",
+          "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+          "equation_substituted": "3/8\" @ 10.0 cm -> 27 barras, As_prov=19.17 cm2 (req 18.72 cm2)",
+          "result_value": 0.001917,
+          "result_unit": "m2",
+          "hypotheses": [
+            "Cumple As requerido con separación constructiva."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "rebar_y",
+          "scope": null,
+          "description": "Selección preliminar de acero, dirección Y",
+          "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+          "equation_substituted": "3/8\" @ 10.0 cm -> 21 barras, As_prov=14.91 cm2 (req 14.40 cm2)",
+          "result_value": 0.0014910000000000001,
+          "result_unit": "m2",
+          "hypotheses": [
+            "Cumple As requerido con separación constructiva."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "rebar_options_development_x",
+          "scope": null,
+          "description": "Desarrollo verificado en cada opción de armado, dirección X",
+          "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+          "equation_substituted": "aceptadas: 3/8\" @ 7.5 cm (ld=335 mm), 1/2\" @ 17.5 cm (ld=448 mm), 5/8\" @ 25.0 cm (ld=560 mm) | descartadas por desarrollo: 3/4\" @ 35.0 cm (ld=834 mm > 725 mm)",
+          "result_value": 3.0,
+          "result_unit": "opciones desarrollables",
+          "hypotheses": [
+            "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.6 → Cap. 12",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "rebar_options_development_y",
+          "scope": null,
+          "description": "Desarrollo verificado en cada opción de armado, dirección Y",
+          "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+          "equation_substituted": "aceptadas: 3/8\" @ 7.5 cm (ld=335 mm), 1/2\" @ 17.5 cm (ld=448 mm), 5/8\" @ 25.0 cm (ld=560 mm), 3/4\" @ 35.0 cm (ld=834 mm) | descartadas por desarrollo: ninguna",
+          "result_value": 4.0,
+          "result_unit": "opciones desarrollables",
+          "hypotheses": [
+            "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.6 → Cap. 12",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "development_x",
+          "scope": null,
+          "description": "Longitud de desarrollo del refuerzo, dirección X (capa superior)",
+          "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+          "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 9.5 mm = 334.9 mm || disponible = voladizo 800 − recubrimiento 75 = 725 mm || requerida 335 mm, déficit -390 mm",
+          "result_value": 0.46190418145443474,
+          "result_unit": "adimensional (ld_req/ld_disp)",
+          "hypotheses": [
+            "Desarrollo suficiente: ld requerida 335 mm <= disponible 725 mm (barra recta sin gancho (no se asume ningún gancho)). Holgura 390 mm.",
+            "Ganchos: NO se asume ningún gancho.",
+            "El d usado coincide con el d real de la capa más desfavorable."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "development_y",
+          "scope": null,
+          "description": "Longitud de desarrollo del refuerzo, dirección Y (capa inferior)",
+          "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+          "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 9.5 mm = 334.9 mm || disponible = voladizo 1100 − recubrimiento 75 = 1025 mm || requerida 335 mm, déficit -690 mm",
+          "result_value": 0.3267127137116734,
+          "result_unit": "adimensional (ld_req/ld_disp)",
+          "hypotheses": [
+            "Desarrollo suficiente: ld requerida 335 mm <= disponible 1025 mm (barra recta sin gancho (no se asume ningún gancho)). Holgura 690 mm.",
+            "Ganchos: NO se asume ningún gancho.",
+            "El d usado coincide con el d real de la capa más desfavorable."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "sliding",
+          "scope": null,
+          "description": "Estabilidad — Deslizamiento",
+          "equation_symbolic": "FS = (μ·N + c·A) / H",
+          "equation_substituted": "Hx = Hy = 0 en todas las combinaciones de servicio.",
+          "result_value": 0.0,
+          "result_unit": "FS",
+          "hypotheses": [
+            "No aplicable: ninguna combinación de servicio declara fuerzas horizontales."
+          ],
+          "governing_combo": null,
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 17.1 (cargas de servicio)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "overturning_x",
+          "scope": null,
+          "description": "Estabilidad — Volcamiento eje X",
+          "equation_symbolic": "FS = M_estabilizador / M_volcador",
+          "equation_substituted": "Punto de giro: Arista inferior de la zapata perpendicular al eje X, a 1.000 m del centro (borde de la base). Empuje pasivo no considerado. | M_estab = N·dim/2 = 574.8·1.000 = 574.80 kN·m (N = 450.0+124.8, cota superior) | columna centrada en este eje: P·offset = 0 | envolvente |M|: total 40.00 / estabilizante 40.00 → 40.00 kN·m (TOTAL) | M_volc = |M| + |H|·h = 40.00 + 0.00·0.400 = 40.00 kN·m | FS = 14.370 (requerido 1.50, criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21))",
+          "result_value": 14.37,
+          "result_unit": "FS",
+          "hypotheses": [
+            "VOLCAMIENTO EJE X NO VERIFICADO: FS = 14.37 >= 1.50 (criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21)) con la carga total de la combinación S1. E.020 art. 20.1: la estabilidad la suministran SOLO las cargas muertas. Con combinaciones directas no se conoce qué parte de P es carga muerta; el FS se calculó con la carga total de servicio, que es una cota superior de la estabilizante. Un FAIL así calculado es válido; un cumplimiento no puede afirmarse y queda NO VERIFICADO. Use el modo de cargas por casos.",
+            "Arista inferior de la zapata perpendicular al eje X, a 1.000 m del centro (borde de la base). Empuje pasivo no considerado.",
+            "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+            "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+          ],
+          "governing_combo": "S1",
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 17.1 (cargas de servicio); E.020 art. 20.1 (solo carga muerta); FS 1,50: criterio del programa (D10-2b), coincide con E.020 art. 21",
+          "status": "NO VERIFICADO",
+          "open_tbd": null
+        },
+        {
+          "id": "overturning_y",
+          "scope": null,
+          "description": "Estabilidad — Volcamiento eje Y",
+          "equation_symbolic": "FS = M_estabilizador / M_volcador",
+          "equation_substituted": "Punto de giro: Arista inferior de la zapata perpendicular al eje Y, a 1.300 m del centro (borde de la base). Empuje pasivo no considerado. | M_estab = N·dim/2 = 574.8·1.300 = 747.24 kN·m (N = 450.0+124.8, cota superior) | columna centrada en este eje: P·offset = 0 | envolvente |M|: total 25.00 / estabilizante 25.00 → 25.00 kN·m (TOTAL) | M_volc = |M| + |H|·h = 25.00 + 0.00·0.400 = 25.00 kN·m | FS = 29.890 (requerido 1.50, criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21))",
+          "result_value": 29.8896,
+          "result_unit": "FS",
+          "hypotheses": [
+            "VOLCAMIENTO EJE Y NO VERIFICADO: FS = 29.89 >= 1.50 (criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21)) con la carga total de la combinación S1. E.020 art. 20.1: la estabilidad la suministran SOLO las cargas muertas. Con combinaciones directas no se conoce qué parte de P es carga muerta; el FS se calculó con la carga total de servicio, que es una cota superior de la estabilizante. Un FAIL así calculado es válido; un cumplimiento no puede afirmarse y queda NO VERIFICADO. Use el modo de cargas por casos.",
+            "Arista inferior de la zapata perpendicular al eje Y, a 1.300 m del centro (borde de la base). Empuje pasivo no considerado.",
+            "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+            "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+          ],
+          "governing_combo": "S1",
+          "code_name": "E.050",
+          "code_reference": "E.050 art. 17.1 (cargas de servicio); E.020 art. 20.1 (solo carga muerta); FS 1,50: criterio del programa (D10-2b), coincide con E.020 art. 21",
+          "status": "NO VERIFICADO",
+          "open_tbd": null
+        }
+      ],
+      "discard_reasons": []
+    }
+  ],
+  "table": [
+    {
+      "id": "ALT-001",
+      "rank": 1,
+      "B_m": 2.0,
+      "L_m": 2.6,
+      "h_m": 0.4,
+      "d_m": 0.31075,
+      "steel_x": "3/8\" @ 10.0 cm",
+      "steel_y": "3/8\" @ 10.0 cm",
+      "qmax_kPa": 144.71005917159763,
+      "concrete_volume_m3": 2.08,
+      "steel_mass_kg": 56.515290000000014,
+      "max_dimension_m": 2.6,
+      "complexity": 1.4,
+      "score": 0.0,
+      "status": "NO VERIFICADO",
+      "status_label": "NO VERIFICADA",
+      "in_pareto": true
+    }
+  ],
+  "discarded": [],
+  "limitations": [
+    {
+      "id": "punching_moment_transfer",
+      "title": "Transferencia de momento en punzonamiento",
+      "kind": "IMPLEMENTADO",
+      "code_reference": "E.060 §11.12.7 (ec. 11-45, 11-46) y ec. 13-1 para γf",
+      "description": "IMPLEMENTADO en engine/foundation/punching_moment_transfer.py: γf (ec. 13-1), γv = 1 − γf (ec. 11-45), Jc del perímetro crítico y esfuerzo combinado vu = Vu/(bo·d) + γv·Mu·c/Jc, contrastado contra φ·Vc/(bo·d) (ec. 11-46).",
+      "impact": "Con momento no balanceado, el criterio de §11.12.7 SUSTITUYE al de la resultante sola. Residual declarado: la expresión de Jc es una derivación geométrica estándar, no una ecuación numerada de E.060.",
+      "can_cause_false_pass": false,
+      "enforced_by": "punching"
+    },
+    {
+      "id": "horizontal_forces",
+      "title": "Fuerzas horizontales: deslizamiento y volcamiento",
+      "kind": "IMPLEMENTADO",
+      "code_reference": "E.050 art. 17.1 (cargas de servicio); E.020 arts. 20.1, 21 y 22; E.030 art. 64.2",
+      "description": "IMPLEMENTADO en engine/soil/stability.py: resultante horizontal, fricción disponible, FS al deslizamiento, momento volcador/estabilizador y FS al volcamiento en ambos ejes, para las TRES tipologías. FS EXIGIDOS: los adopta el programa (D10-2b) y son 1,50 al volteo —también con sismo— y 1,50 al deslizamiento. NO son los valores de la norma: E.020 art. 21 pide 1,50 al volteo (coincide), E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento; en esos dos el criterio adoptado es MÁS ESTRICTO. Un FS declarado por el proyectista sustituye siempre al adoptado. μ sigue siendo dato del proyectista (E.020 art. 22.2). La fuerza estabilizante es solo la carga muerta (E.020 art. 20.1), que exige el modo de cargas por casos. El momento volcador incluye el término P·offset de la columna descentrada y se toma como envolvente de las lecturas con carga total y con solo la estabilizante (FORMULACION_VOLTEO).",
+      "impact": "Sin μ el deslizamiento queda NO VERIFICADO. Con combinaciones directas un cumplimiento de estabilidad queda NO VERIFICADO (la carga total es cota superior de la estabilizante); un incumplimiento sí es válido. Nunca PASS sin demostrarlo.",
+      "can_cause_false_pass": false,
+      "enforced_by": "stability"
+    },
+    {
+      "id": "development_length",
+      "title": "Longitud de desarrollo y anclaje del refuerzo",
+      "kind": "IMPLEMENTADO",
+      "code_reference": "E.060 §15.6 → Cap. 12; §12.2.2 Tabla 12.1, §12.2.3 ec. 12-1, §12.5 ganchos",
+      "description": "IMPLEMENTADO en engine/reinforcement/development_check.py: ld por Tabla 12.1 o por ec. 12-1 según se cumplan las condiciones simplificadas, con factores ψt, ψe, ψs, λ y mínimo de 300 mm; longitud disponible = voladizo − recubrimiento; ganchos §12.5 SOLO si el usuario los declara.",
+      "impact": "Si ld requerida > disponible, la alternativa es FAIL con el déficit exacto en mm. Los ganchos nunca se asumen.",
+      "can_cause_false_pass": false,
+      "enforced_by": "development"
+    },
+    {
+      "id": "seismic_reduction_80pct",
+      "title": "Reducción sísmica al 80% para esfuerzos en el suelo",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "E.060 §15.2.5 (disposición opcional: 'podrán reducirse al 80%'); E.030 art. 29 y 62.2",
+      "description": "IMPLEMENTADA con el modo de cargas por casos, sobre la componente CS declarada a nivel de resistencia (opción del usuario, apagada por defecto), en las TRES tipologías: zapata aislada (Fase 10B), presiones de suelo de cada zapata de la conectada (D10C-2) y presiones de suelo de la combinada (docs/reduccion_sismica_combinada.md). Una sola implementación: `depth_solver.soil_actions`. NO se aplica con combinaciones directas —no se conoce la componente sísmica—, ni a la estabilidad (E.030 art. 64.2 lo prohíbe expresamente), ni al despegue del sistema conectado, ni al diseño factorizado. El rótulo NO IMPLEMENTADO se conserva porque la limitación que se declara es justamente ese resto, el de los casos en que la reducción permitida no puede aplicarse.",
+      "impact": "Donde no se aplica, se procede SIN la reducción permitida: resultado más conservador que el mínimo normativo; no puede producir un diseño inseguro.",
+      "can_cause_false_pass": false,
+      "enforced_by": null
+    },
+    {
+      "id": "min_depth_interpretation",
+      "title": "Interpretación de §15.7 (peralte mínimo)",
+      "kind": "INTERPRETACIÓN ADOPTADA",
+      "code_reference": "E.060 §15.7",
+      "description": "'Altura medida sobre el refuerzo inferior' se interpreta como el peralte efectivo d (d >= 300 mm). Es una lectura razonada y documentada, NO una certeza normativa. Parametrizada en E060ConcreteCode(min_depth_interpretation=...).",
+      "impact": "Es la lectura MÁS EXIGENTE de las posibles: exige h total ~0.38 m en vez de 0.30 m. Puede rechazar zapatas que otra interpretación aceptaría, nunca al revés. Rige en las TRES tipologías: §15.7 habla de «las zapatas» sin distinguir y §15.10.1 remite a los requisitos de esta Norma para las que soportan más de una columna (auditoría de paridad, 2026-09-19).",
+      "can_cause_false_pass": false,
+      "enforced_by": "min_depth"
+    },
+    {
+      "id": "connected_uniform_pressure_premise",
+      "title": "Presión uniforme bajo la zapata de lindero de una zapata conectada",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "E.060 §15.2.6 (exige evaluar el comportamiento de las vigas de conexión según su rigidez y la del conjunto suelo-cimentación, SIN prescribir método ni umbral); §21.12.3.2 fija una dimensión transversal mínima de la viga, no una comprobación de rigidez del conjunto; §15.10.3 cubre zapatas combinadas y losas, no la conectada",
+      "description": "El modelo ARTICULADO supone que la viga de conexión impide el giro de la zapata de lindero, de modo que su presión de contacto resulta uniforme. La PREGUNTA sí es normativa —E.060 §15.2.6 manda evaluar la rigidez de las vigas de conexión y la del conjunto suelo-cimentación—, pero NO existe en las fuentes del proyecto un criterio con que responderla, y el motor no lo inventa: la premisa se declara y la verificación queda NO VERIFICADO. La regla h ≈ L/7 de los apuntes es práctica profesional, no norma, y no puede producir PASS ni FAIL.",
+      "impact": "Si la viga no fuera lo bastante rígida, la presión dejaría de ser uniforme y el qmax real superaría al calculado: PUEDE PRODUCIR UN FALSO PASS. Por eso la entrada mantiene el estado del sistema fuera de PASS mientras siga sin resolverse.",
+      "can_cause_false_pass": true,
+      "enforced_by": "uniform_pressure_premise"
+    },
+    {
+      "id": "connected_uplift_partial_contact",
+      "title": "Contacto unilateral (despegue) en el modelo de cuerpo rígido",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "E.060 §15.2.3 — «En el cálculo de las presiones de contacto entre las zapatas y el suelo solo se aceptará que ocurran compresiones sobre el suelo.»",
+      "description": "El modelo de cuerpo rígido distribuye la presión linealmente sobre las dos huellas. Si el resultado sale negativo en algún punto, parte del apoyo se levanta y ese campo deja de describir el problema. El motor DETECTA esa condición y se DETIENE; no redistribuye sobre el área realmente comprimida, que es un modelo distinto y no está implementado.",
+      "impact": "No puede producir un falso PASS: el cálculo se interrumpe con un mensaje explícito en vez de entregar resultados que el propio modelo ya sabe inválidos. Lo que sí impide es resolver esas geometrías.",
+      "can_cause_false_pass": false,
+      "enforced_by": "rigid_pressure"
+    },
+    {
+      "id": "connected_beam_bearing_on_soil",
+      "title": "Reacción del terreno bajo la viga de conexión",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "Sin respaldo normativo: es una decisión de modelación (TBD-C4)",
+      "description": "Cuando el usuario declara que la viga APOYA sobre el terreno, el motor no modela esa reacción. La alternativa se declara de forma explícita y obligatoria, nunca por defecto.",
+      "impact": "Ignorar el apoyo SOBRESTIMA la transferencia. Como la carga corregida de la zapata interior es P_int menos la transferencia, la deja menos cargada de lo que estaría en realidad: la zapata exterior queda del lado seguro, la interior NO. Puede producir un falso PASS de la zapata interior, y por eso declarar APOYA_EN_SUELO produce NO VERIFICADO.",
+      "can_cause_false_pass": true,
+      "enforced_by": "beam_support_mode"
+    },
+    {
+      "id": "connected_footing_stability_composition",
+      "title": "Estabilidad de las zapatas de la conectada con solo carga muerta",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "E.020 art. 20.1",
+      "description": "Las zapatas de la conectada se verifican con cargas CORREGIDAS por el reparto. Fase 10C: en el modo por casos la carga corregida conserva su composición por superposición, y la estabilidad cuenta solo la carga muerta (E.020 art. 20.1). En el modo directo no hay composición y no se infiere.",
+      "impact": "Solo en el modo directo: un cumplimiento de estabilidad de esas zapatas queda NO VERIFICADO; un incumplimiento sí es válido. No puede producir un falso PASS.",
+      "can_cause_false_pass": false,
+      "enforced_by": "stability"
+    },
+    {
+      "id": "connected_beam_fill_over_span",
+      "title": "Relleno sobre la viga de conexión en el vano libre",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "Sin respaldo normativo: es una carga derivada de la geometría declarada",
+      "description": "Con peso propio de viga EXPLICITO, el motor calcula el peso de la viga por geometría física (Fase 9a) pero NO incluye el relleno que queda sobre ella en el vano libre cuando su cara superior está por debajo del nivel de desplante. Es un pendiente declarado, no un peso propio de la viga.",
+      "impact": "Omitir esa carga subestima las cargas corregidas de las dos zapatas y los esfuerzos de la viga. Puede producir un falso PASS, y por eso la entrada `beam_self_weight_mode` queda NO VERIFICADA cuando la geometría declarada deja relleno sobre la viga.",
+      "can_cause_false_pass": true,
+      "enforced_by": "beam_self_weight_mode"
+    },
+    {
+      "id": "connected_beam_weight_factoring",
+      "title": "Factor de carga muerta del peso propio de la viga en modo directo",
+      "kind": "NO IMPLEMENTADO",
+      "code_reference": "E.060 §9.2 (el factor de CM cambia entre combinaciones); E.020 art. 2 (el peso propio es carga muerta)",
+      "description": "Con peso propio de viga EXPLICITO y combinaciones FACTORIZADAS escritas a mano (modo directo), el motor no puede inferir con qué factor de carga muerta se formaron y no aplica ninguno al peso de la viga. Es TBD-C13. El proyectista puede declararlo en `beam.self_weight_dead_load_factor`, o usar el modo de cargas por casos, donde el factor sale de la composición.",
+      "impact": "Sin factor, el peso de la viga queda subestimado frente a un factor 1,4 y sobrestimado frente a 0,9 —esto último es lo desfavorable para despegue y volcamiento—. Puede producir un falso PASS en las verificaciones factorizadas de las dos zapatas y de la viga, y por eso la entrada `beam_self_weight_mode` queda NO VERIFICADA mientras el dato no se declare.",
+      "can_cause_false_pass": true,
+      "enforced_by": "beam_self_weight_mode"
+    },
+    {
+      "id": "circular_columns",
+      "title": "Columnas circulares o de polígono regular",
+      "kind": "FUERA DE ALCANCE",
+      "code_reference": "E.060 §15.3 (permite tratarlas como cuadradas de área equivalente)",
+      "description": "El modelo Column solo admite secciones rectangular o cuadrada.",
+      "impact": "No puede producir un falso PASS: una columna circular es rechazada por validación de entrada antes de calcular nada.",
+      "can_cause_false_pass": false,
+      "enforced_by": null
+    }
+  ],
+  "input_warnings": [],
+  "pass_conditions": [
+    "Todas las verificaciones de resistencia cumplen: presión de contacto dentro del núcleo y ≤ qadm, flexión, cortante unidireccional, punzonamiento (incluyendo transferencia de momento §11.12.7) y peralte mínimo §15.7.",
+    "La longitud de desarrollo (§15.6 → Cap. 12) es suficiente para la barra seleccionada y existe al menos una opción de armado desarrollable en cada dirección.",
+    "Si hay fuerzas horizontales o momentos, el usuario declaró μ, FS de deslizamiento y FS de volcamiento. Sin ellos el resultado es NO VERIFICADO, nunca PASS.",
+    "Deslizamiento y volcamiento cumplen los factores de seguridad declarados.",
+    "Ninguna limitación relevante con capacidad de producir un falso PASS sigue pendiente."
+  ]
+}

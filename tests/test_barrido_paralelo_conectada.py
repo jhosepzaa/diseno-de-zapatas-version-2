@@ -41,6 +41,7 @@ def _columna(label: str, P: float, gancho: str = "ninguno") -> schemas.Connected
 def _montaje(tope: int, paso: float = 0.4):
     """Un problema pequeño pero con aceptaciones y rechazos mezclados."""
     peticion = schemas.ConnectedDesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
         analysis_model="ARTICULADO",
         couple_transfer_mode="EQUILIBRIO_EN_CIMENTACION",
         # Gancho de 90° en la zapata de lindero (2026-09-28, E.060 §15.6.2).

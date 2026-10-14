@@ -1,0 +1,1383 @@
+{
+  "overall_status": "NO VERIFICADO",
+  "headline": "1 alternativa(s) aceptada(s): 1 NO VERIFICADA(s) y 0 ACEPTADA(s) CON OBSERVACIONES. Este informe NO declara que ninguna cumpla. Quedan pendientes de evaluación o de implementación (TBD-C1). El resultado es un predimensionamiento trazable, no una verificación normativa completa.",
+  "can_claim_compliance": false,
+  "open_tbds": [
+    {
+      "id": "TBD-C1",
+      "description": "E.060 §15.2.6 exige evaluar la rigidez compatible con la presión uniforme. El motor no realiza esa evaluación; requiere la declaración del proyectista sobre la premisa de rigidez del conjunto. Sin ella queda NO VERIFICADO.",
+      "affected_alternatives": 1
+    }
+  ],
+  "accepted": [
+    {
+      "id": "CONN-001",
+      "exterior_B_m": 2.0,
+      "exterior_L_m": 2.4,
+      "exterior_h_m": 0.8,
+      "interior_B_m": 2.2,
+      "interior_L_m": 2.2,
+      "interior_h_m": 0.8,
+      "concrete_volume_m3": 9.364,
+      "steel_mass_kg": 352.23282086278175,
+      "system_length_m": 7.35,
+      "beam_span_m": 3.1500000000000004,
+      "delta_P_kN": 121.42857142857143,
+      "score": 0.0,
+      "overall_status": "NO VERIFICADO",
+      "implemented_checks_status": "PASS",
+      "open_tbds": [
+        "TBD-C1"
+      ],
+      "status_label": "NO VERIFICADA",
+      "footing_area_m2": 9.64,
+      "max_plan_dimension_m": 7.35,
+      "in_pareto": true
+    }
+  ],
+  "not_verified": [
+    "CONN-001"
+  ],
+  "accepted_and_compliant": [],
+  "rejected": [],
+  "evaluated_count": 1,
+  "accepted_count": 1,
+  "not_verified_count": 1,
+  "accepted_and_compliant_count": 0,
+  "accepted_with_findings_count": 0,
+  "rejected_count": 0,
+  "rejections_by_reason": {},
+  "truncated": false,
+  "search_note": "",
+  "search_boundary_note": "La alternativa recomendada está en el LÍMITE SUPERIOR del rango explorado: el largo de la zapata de lindero = 2.00 m (máximo explorado), el ancho de la zapata de lindero = 2.40 m (máximo explorado), el largo de la zapata interior = 2.20 m (máximo explorado), el ancho de la zapata interior = 2.20 m (máximo explorado), el peralte de la zapata de lindero = 0.80 m (máximo explorado), el peralte de la zapata interior = 0.80 m (máximo explorado). El barrido no miró más allá, de modo que no puede afirmarse que sea la mejor posible: amplíe el rango para comprobarlo.",
+  "trace": [
+    {
+      "id": "analysis_model",
+      "scope": "sistema",
+      "description": "Modelo de análisis de la zapata conectada, declarado por el usuario.",
+      "equation_symbolic": "ARTICULADO | CUERPO_RIGIDO",
+      "equation_substituted": "Modelo adoptado: ARTICULADO",
+      "result_value": 0.0,
+      "result_unit": "—",
+      "hypotheses": [
+        "Ni E.050, ni E.060, ni E.030 dicen cuál de los dos modelos corresponde. La elección depende de la magnitud de los momentos de la columna interior, y «momentos considerables» no está definido en ninguna de las tres. El programa NO lo elige: lo declara el ingeniero y queda registrado aquí."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio de modelación)",
+      "code_reference": "Sin respaldo normativo: es una decisión del proyectista",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "foundation_depth",
+      "scope": "sistema",
+      "description": "Profundidad mínima de cimentación, común a las dos zapatas",
+      "equation_symbolic": "Df >= 0,80 m (salvo cimentación sobre roca)",
+      "equation_substituted": "Df = 1.500 m >= Df_min = 0.80 m",
+      "result_value": 1.5,
+      "result_unit": "m",
+      "hypotheses": [
+        "E.050 art. 26.2 condiciona además la profundidad a la estratigrafía del suelo, a los cambios de volumen por humedecimiento-secado o hielo-deshielo y a las condiciones particulares de uso. Eso es juicio del profesional responsable sobre datos que el motor no posee: aquí solo se comprueba el mínimo numérico de 0,80 m.",
+        "Df es un DATO DE ENTRADA: ninguna combinación de B, L o h puede corregirlo."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 26.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "couple_S1",
+      "scope": "sistema",
+      "description": "Reparto del par en la combinación «S1»: equilibrio del cuerpo libre {zapata exterior + viga} cortado en el eje de la columna interior.",
+      "equation_symbolic": "ΣF_v = 0 y ΣM = 0 sobre el cuerpo libre; en el corte hay rótula, de modo que el momento interno allí es nulo",
+      "equation_substituted": "a = 0.2500 m · L1 = 2.0000 m · e1 = L1/2 − a = 0.7500 m · S = 6.0000 m | ΣM en s = 6.2500 m (rótula, M interno = 0) y ΣFv = 0 -> R_ext = 971.429 kN, V_corte = -121.429 kN | par transmitido a la zapata exterior = 728.571 kN·m (centra la resultante: offset = -0.7500 m) | ΔP = −V_corte = 121.429 kN (la exterior recibe más reacción y la interior queda aliviada) | residuos ΣFv = 1.421e-14 kN, ΣM = 0.000e+00 kN·m",
+      "result_value": 121.42857142857143,
+      "result_unit": "kN",
+      "hypotheses": [
+        "TBD-C11: la rama cercana del par la toma la propia zapata de lindero, de modo que el equilibrio vertical CIERRA sobre la cimentación sola y la suma de las cargas corregidas iguala la de las aplicadas. La reacción de esa zapata resulta amplificada sobre la carga de su columna: es la lectura más exigente para ella.",
+        "El peso propio de cada ZAPATA no entra en este reparto, y no por descuido: lo calcula `foundation/self_weight.py` dentro de cada solver de zapata. Incluirlo aquí lo contaría DOS VECES. Y no hace falta incluirlo: con espesor uniforme actúa en el mismo centroide que la resultante del suelo, de modo que sus términos se agrupan en la ecuación de momentos y el reparto queda planteado sobre cargas netas en la base de la columna, que es justo lo que el solver de zapata espera recibir.",
+        "TBD-C1 — HIPÓTESIS DE MODELACIÓN NO VERIFICADA. El modelo articulado supone que la viga impide el giro de la zapata de lindero; de ahí que su resultante pase por el centroide y su presión resulte uniforme. E.060 §15.2.6 EXIGE evaluar el comportamiento de las vigas de conexión «de acuerdo a su rigidez y la del conjunto suelo-cimentación», pero no prescribe método ni umbral: la pregunta es normativa y el criterio para responderla no está en ninguna fuente del proyecto. §21.12.3.2 fija una dimensión transversal mínima de la viga —requisito dimensional que el motor sí verifica— pero no una comprobación de rigidez del conjunto, y §15.10.3 está escrito para zapatas combinadas y losas, no para la conectada. La regla h ≈ L/7 de los apuntes es práctica profesional, nivel C. Si la viga no fuera lo bastante rígida, la presión bajo la zapata de lindero dejaría de ser uniforme, su qmax sería mayor que el calculado y el resultado dejaría de ser conservador: por eso esta entrada puede producir un falso PASS y se mantiene en NO VERIFICADO.",
+        "La viga transmite a la zapata exterior un par de 728.57 kN·m. No es un artificio de cálculo: es la acción que impide el giro y, con ella, la excentricidad de la resultante resulta nula y la presión uniforme.",
+        "TBD-C5: peso propio de la viga DESPRECIADO por decisión declarada del proyectista. No está en el equilibrio ni en ninguna otra parte del cálculo. Es una omisión consciente, no una cobertura: ni E.060 ni E.050 dicen cómo contabilizarlo.",
+        "TBD-C4: la viga NO apoya sobre el terreno (decisión de modelación declarada). Es la hipótesis que este reparto sabe resolver."
+      ],
+      "governing_combo": "S1",
+      "code_name": "N/A (estática)",
+      "code_reference": "Sin artículo: E.060 §15.10 cubre zapatas que soportan MÁS DE UNA columna, y aquí hay dos zapatas de una columna cada una. Derivación declarada.",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "couple_U1",
+      "scope": "sistema",
+      "description": "Reparto del par en la combinación «U1»: equilibrio del cuerpo libre {zapata exterior + viga} cortado en el eje de la columna interior.",
+      "equation_symbolic": "ΣF_v = 0 y ΣM = 0 sobre el cuerpo libre; en el corte hay rótula, de modo que el momento interno allí es nulo",
+      "equation_substituted": "a = 0.2500 m · L1 = 2.0000 m · e1 = L1/2 − a = 0.7500 m · S = 6.0000 m | ΣM en s = 6.2500 m (rótula, M interno = 0) y ΣFv = 0 -> R_ext = 1360.000 kN, V_corte = -170.000 kN | par transmitido a la zapata exterior = 1020.000 kN·m (centra la resultante: offset = -0.7500 m) | ΔP = −V_corte = 170.000 kN (la exterior recibe más reacción y la interior queda aliviada) | residuos ΣFv = 0.000e+00 kN, ΣM = 0.000e+00 kN·m",
+      "result_value": 170.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "TBD-C11: la rama cercana del par la toma la propia zapata de lindero, de modo que el equilibrio vertical CIERRA sobre la cimentación sola y la suma de las cargas corregidas iguala la de las aplicadas. La reacción de esa zapata resulta amplificada sobre la carga de su columna: es la lectura más exigente para ella.",
+        "El peso propio de cada ZAPATA no entra en este reparto, y no por descuido: lo calcula `foundation/self_weight.py` dentro de cada solver de zapata. Incluirlo aquí lo contaría DOS VECES. Y no hace falta incluirlo: con espesor uniforme actúa en el mismo centroide que la resultante del suelo, de modo que sus términos se agrupan en la ecuación de momentos y el reparto queda planteado sobre cargas netas en la base de la columna, que es justo lo que el solver de zapata espera recibir.",
+        "TBD-C1 — HIPÓTESIS DE MODELACIÓN NO VERIFICADA. El modelo articulado supone que la viga impide el giro de la zapata de lindero; de ahí que su resultante pase por el centroide y su presión resulte uniforme. E.060 §15.2.6 EXIGE evaluar el comportamiento de las vigas de conexión «de acuerdo a su rigidez y la del conjunto suelo-cimentación», pero no prescribe método ni umbral: la pregunta es normativa y el criterio para responderla no está en ninguna fuente del proyecto. §21.12.3.2 fija una dimensión transversal mínima de la viga —requisito dimensional que el motor sí verifica— pero no una comprobación de rigidez del conjunto, y §15.10.3 está escrito para zapatas combinadas y losas, no para la conectada. La regla h ≈ L/7 de los apuntes es práctica profesional, nivel C. Si la viga no fuera lo bastante rígida, la presión bajo la zapata de lindero dejaría de ser uniforme, su qmax sería mayor que el calculado y el resultado dejaría de ser conservador: por eso esta entrada puede producir un falso PASS y se mantiene en NO VERIFICADO.",
+        "La viga transmite a la zapata exterior un par de 1020.00 kN·m. No es un artificio de cálculo: es la acción que impide el giro y, con ella, la excentricidad de la resultante resulta nula y la presión uniforme.",
+        "TBD-C5: peso propio de la viga DESPRECIADO por decisión declarada del proyectista. No está en el equilibrio ni en ninguna otra parte del cálculo. Es una omisión consciente, no una cobertura: ni E.060 ni E.050 dicen cómo contabilizarlo.",
+        "TBD-C4: la viga NO apoya sobre el terreno (decisión de modelación declarada). Es la hipótesis que este reparto sabe resolver."
+      ],
+      "governing_combo": "U1",
+      "code_name": "N/A (estática)",
+      "code_reference": "Sin artículo: E.060 §15.10 cubre zapatas que soportan MÁS DE UNA columna, y aquí hay dos zapatas de una columna cada una. Derivación declarada.",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "uniform_pressure_premise",
+      "scope": "sistema",
+      "description": "Premisa de presión uniforme bajo la zapata exterior, sostenida por la rigidez de la viga de conexión.",
+      "equation_symbolic": "E.060 §15.2.6 exige evaluar la rigidez; no prescribe criterio con que hacerlo",
+      "equation_substituted": "Supuesto: la viga impide el giro de la zapata de lindero -> la resultante pasa por su centroide -> la presión es uniforme. Lo verificable de esa cadena es la geometría; la RIGIDEZ no la cuantifica ninguna norma. Sin declaración del proyectista.",
+      "result_value": 0.0,
+      "result_unit": "—",
+      "hypotheses": [
+        "TBD-C1 — HIPÓTESIS DE MODELACIÓN NO VERIFICADA. El modelo articulado supone que la viga impide el giro de la zapata de lindero; de ahí que su resultante pase por el centroide y su presión resulte uniforme. E.060 §15.2.6 EXIGE evaluar el comportamiento de las vigas de conexión «de acuerdo a su rigidez y la del conjunto suelo-cimentación», pero no prescribe método ni umbral: la pregunta es normativa y el criterio para responderla no está en ninguna fuente del proyecto. §21.12.3.2 fija una dimensión transversal mínima de la viga —requisito dimensional que el motor sí verifica— pero no una comprobación de rigidez del conjunto, y §15.10.3 está escrito para zapatas combinadas y losas, no para la conectada. La regla h ≈ L/7 de los apuntes es práctica profesional, nivel C. Si la viga no fuera lo bastante rígida, la presión bajo la zapata de lindero dejaría de ser uniforme, su qmax sería mayor que el calculado y el resultado dejaría de ser conservador: por eso esta entrada puede producir un falso PASS y se mantiene en NO VERIFICADO.",
+        "TBD-C1 — NO DECLARADA. El proyectista no se ha pronunciado sobre §15.2.6, de modo que la premisa sigue siendo una hipótesis de modelación sin respaldo y la alternativa no puede presentarse como conforme. Para pronunciarse, declare `stiffness_declaration = DECLARADA_POR_PROYECTISTA` en la viga.",
+        "Cumplir §21.12.3.2 NO verifica esta premisa. Son cosas distintas: aquél es un mínimo de dimensión transversal; ésta es una condición de rigidez que ninguna norma cuantifica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (hipótesis de modelación)",
+      "code_reference": "E.060 §15.2.6 (manda evaluar la rigidez de las vigas de conexión y la del conjunto suelo-cimentación, sin prescribir método ni umbral); §21.12.3.2 verifica la DIMENSIÓN mínima de la viga y figura aparte, en la traza de la viga, con su propio PASS/FAIL",
+      "status": "NO VERIFICADO",
+      "open_tbd": "TBD-C1"
+    },
+    {
+      "id": "couple_transfer_mode",
+      "scope": "sistema",
+      "description": "¿Dónde va la rama cercana del par que reparte la viga?",
+      "equation_symbolic": "EQUILIBRIO_EN_CIMENTACION | PAR_PURO_EN_ZAPATA",
+      "equation_substituted": "Modo declarado: EQUILIBRIO_EN_CIMENTACION",
+      "result_value": 0.0,
+      "result_unit": "kN que no llegan al suelo",
+      "hypotheses": [
+        "TBD-C11: la rama cercana del par la toma la propia zapata de lindero, de modo que el equilibrio vertical CIERRA sobre la cimentación sola y la suma de las cargas corregidas iguala la de las aplicadas. La reacción de esa zapata resulta amplificada sobre la carga de su columna: es la lectura más exigente para ella."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio de modelación)",
+      "code_reference": "Sin respaldo normativo: E.060 no tiene artículo para la conectada",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_self_weight_mode",
+      "scope": "sistema",
+      "description": "Tratamiento del peso propio de la viga de conexión",
+      "equation_symbolic": "EXPLICITO | EN_CARGAS_DE_COLUMNA | DESPRECIADO; con EXPLICITO W = ΔW_e + W_V + ΔW_i por geometría física",
+      "equation_substituted": "Modo declarado: DESPRECIADO -> W = 0 en el equilibrio",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "TBD-C5: peso propio de la viga DESPRECIADO por decisión declarada del proyectista. No está en el equilibrio ni en ninguna otra parte del cálculo. Es una omisión consciente, no una cobertura: ni E.060 ni E.050 dicen cómo contabilizarlo.",
+        "El motor de zapata calcula el peso propio de cada ZAPATA por su cuenta; el de la VIGA no lo calcula nadie más. Por eso el modo es una declaración obligatoria: sin ella, el peso quedaría fuera del cálculo sin constancia."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio de modelación)",
+      "code_reference": "Sin respaldo normativo: ni E.060 ni E.050 lo prescriben",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_support_mode",
+      "scope": "sistema",
+      "description": "¿Transmite la viga de conexión presión al terreno?",
+      "equation_symbolic": "SIN_APOYO | APOYA_EN_SUELO",
+      "equation_substituted": "Modo declarado: SIN_APOYO -> el tramo entre zapatas salva el vano sin apoyo",
+      "result_value": 0.0,
+      "result_unit": "—",
+      "hypotheses": [
+        "TBD-C4: la viga NO apoya sobre el terreno (decisión de modelación declarada). Es la hipótesis que este reparto sabe resolver."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio de modelación)",
+      "code_reference": "Sin respaldo normativo: depende de cómo se construya",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_statics_U1",
+      "scope": "sistema",
+      "description": "Diagramas V(s) y M(s) de la viga de conexión en la combinación «U1», contrastados con el momento del reparto.",
+      "equation_symbolic": "V(s) = Σ F_up a la izquierda; M(s) = Σ F_up·(s − s_i) a la izquierda; M(s_corte) del diagrama = M_corte del reparto",
+      "equation_substituted": "w = R_ext/L1 = 1360.000/2.0000 = 680.000 kN/m en 0 ≤ s ≤ 2.0000 m; sin reacción del terreno entre 2.0000 y 6.2500 m | M⁻ = 722.50 kN·m en s = 2.000 m · M⁺ = 0.00 kN·m en s = 6.250 m · V = 170.00 kN en s = 2.000 m | contraste: diagrama 0.000 kN·m frente a reparto 0.000 kN·m -> coinciden",
+      "result_value": 722.5,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "El momento en la junta se CONTRASTA contra el que declaró el reparto, en vez de suponerlo nulo: así este módulo no queda atado al modelo articulado y la condición de rótula pasa a estar verificada, no supuesta.",
+        "El momento de columna de E.050 art. 28.1 entra en el diagrama como +M_col para s > a. Hasta la Fase 5A faltaba, y la rótula no cerraba cuando la columna transmitía momento (defecto D3, mecanismo M2).",
+        "Los valores de DISEÑO de la viga se toman sobre el tramo 2.000 ≤ s ≤ 6.250 m. El tramo 0 ≤ s ≤ 2.000 m es la ZAPATA exterior y sus esfuerzos los verifica el motor de zapata con §15.4, §15.5 y §11.12.",
+        "La reacción del terreno existe solo bajo la zapata exterior. El tramo entre el borde de esa zapata y el eje de la columna interior salva un vano sin apoyo.",
+        "No se reutiliza `analysis/beam_diagram.py`: ese módulo supone un elemento apoyado sobre el suelo en toda su longitud y aquí eso es falso.",
+        "El cortante de diseño NO se reduce a «d de la cara»: E.060 §11.1.3.1 condiciona esa reducción a que la reacción introduzca compresión en la zona de apoyo, y el tramo central de esta viga no está apoyado."
+      ],
+      "governing_combo": "U1",
+      "code_name": "N/A (estática)",
+      "code_reference": "Derivación declarada; el diseño de la sección sigue §21.12.3",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "self_weight",
+      "scope": "zap_ext",
+      "description": "Peso propio de la zapata y del relleno de suelo sobre ella",
+      "equation_symbolic": "W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+      "equation_substituted": "W = 24.0*2.0*2.4*0.8 + 18.0*2.0*2.4*max(1.5-0.8,0) = 152.64 kN",
+      "result_value": 152.64,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Peso propio recalculado para este h específico (no reutilizado de otra iteración)."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A",
+      "code_reference": "N/A (geometría + peso unitario, no es una ecuación normativa numerada)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contact_pressure",
+      "scope": "zap_ext",
+      "description": "Presión de contacto máxima suelo-zapata (modelo KernCheck)",
+      "equation_symbolic": "q = P/A · (1 ± 6ex/B ± 6ey/L), válido solo si la resultante cae en el núcleo central",
+      "equation_substituted": "q_avg=P/A=1124.1/4.800=234.18 kPa | q=q_avg*(1 ± 6ex/B ± 6ey/L) = 234.18*(1 ± 0.0000 ± 0.0000) -> qmax=234.18 kPa, qmin=234.18 kPa",
+      "result_value": 234.1809523809524,
+      "result_unit": "kPa",
+      "hypotheses": [
+        "within_kern=True",
+        "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+      ],
+      "governing_combo": "S1",
+      "code_name": "E.060",
+      "code_reference": "Mecánica de materiales estándar (no es un artículo numerado); prohibición de tracciones: E.060 §15.2.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "column_placement",
+      "scope": "zap_ext",
+      "description": "Posición de la columna sobre la zapata",
+      "equation_symbolic": "voladizo = dim/2 ± offset − b/2 ; holgura_mín ≥ d/2 para perímetro cerrado",
+      "equation_substituted": "offset = (-0.7500, +0.0000) m | voladizos X = (0.0000, 1.5000) m, Y = (0.9500, 0.9500) m | holgura mínima = 0.0000 m frente a d/2 = 0.3506 m",
+      "result_value": 0.0,
+      "result_unit": "m",
+      "hypotheses": [
+        "Columna DESCENTRADA: la excentricidad geométrica se suma a la de carga (ex = (Mx + P·offset_x)/(P+W)) y los voladizos de cada dirección son distintos, por lo que ambos lados se evalúan y gobierna el peor.",
+        "Holgura menor que d/2: el perímetro se truncaría, caso fuera del alcance de esta fase (ver punzonamiento)."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§11.12.1.2 (sección crítica a d/2 de las caras de la columna)",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "min_depth",
+      "scope": "zap_ext",
+      "description": "Peralte mínimo de zapatas apoyadas sobre el suelo",
+      "equation_symbolic": "d >= 0.300 m",
+      "equation_substituted": "h_total=0.800 m, d=0.701 m, umbral=0.300 m ; magnitud gobernante=0.701 m -- interpretación EFFECTIVE_DEPTH: 'altura medida sobre el refuerzo inferior' = peralte efectivo d",
+      "result_value": 0.70115,
+      "result_unit": "m",
+      "hypotheses": [
+        "Interpretación de §15.7 documentada en docs/normativa/peralte_minimo_zapatas.md (razonada, no una certeza normativa; configurable en E060ConcreteCode)."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.7 (EFFECTIVE_DEPTH, interpretación documentada)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shallow_foundation",
+      "scope": "zap_ext",
+      "description": "Cimentación superficial: relación profundidad / ancho",
+      "equation_symbolic": "Df / B <= 5",
+      "equation_substituted": "Df/B = 1.500 / 2.000 = 0.750 <= 5",
+      "result_value": 0.75,
+      "result_unit": "—",
+      "hypotheses": [
+        "CONDICIÓN DE APLICABILIDAD del programa, decidida el 2026-09-20. E.050 art. 23.1 DEFINE la cimentación superficial por Df/B <= 5, y el art. 23.2 enumera como tales las tipologías que este motor resuelve. Por encima de esa relación el elemento es una cimentación PROFUNDA, gobernada por otros mecanismos —fricción lateral, capacidad de punta, asentamientos de otra naturaleza— que este motor no modela y cuyo capítulo no aplica. No es que la norma lo prohíba: es que el modelo deja de describir el problema."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 23.1 (cimentación superficial: Df/B <= 5)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shape_ratio",
+      "scope": "zap_ext",
+      "description": "Proporción en planta de la zapata",
+      "equation_symbolic": "lado mayor / lado menor <= 10",
+      "equation_substituted": "2.400 / 2.000 = 1.200 <= 10",
+      "result_value": 1.2,
+      "result_unit": "—",
+      "hypotheses": [
+        "LECTURA ADOPTADA de E.050 art. 23.3: su tabla de formas no prohíbe nada, CLASIFICA. Por encima de L = 10·B el elemento deja de ser una zapata rectangular y pasa a ser una cimentación continua, que es otra tipología con sus propios requisitos y que este motor no modela. Por eso se trata como límite de alcance y no como una exigencia numérica de la norma."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 23.3 (tabla de formas: L <= 10 B)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "flexure_x",
+      "scope": "zap_ext",
+      "description": "Diseño a flexión, dirección X (cara de columna)",
+      "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+      "equation_substituted": "Mu=765.00 kN*m -> As_req=29.47 cm2, As_min=34.56 cm2 -> As_diseño=34.56 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+      "result_value": 0.0034560000000000003,
+      "result_unit": "m2",
+      "hypotheses": [
+        "As gobernado por cuantía mínima (E.060 §9.7)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "flexure_y",
+      "scope": "zap_ext",
+      "description": "Diseño a flexión, dirección Y (cara de columna)",
+      "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+      "equation_substituted": "Mu=255.71 kN*m -> As_req=9.73 cm2, As_min=28.80 cm2 -> As_diseño=28.80 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+      "result_value": 0.00288,
+      "result_unit": "m2",
+      "hypotheses": [
+        "As gobernado por cuantía mínima (E.060 §9.7)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shear_x",
+      "scope": "zap_ext",
+      "description": "Cortante unidireccional, dirección X (a d de la cara de columna)",
+      "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+      "equation_substituted": "phi*Vc = 0.85 * 1310.93 = 1114.29 kN ; Vu = 543.22 kN",
+      "result_value": 0.487499840220541,
+      "result_unit": "adimensional (Vu/phiVc)",
+      "hypotheses": [
+        "Sección crítica a d = 0.701 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 1.500 m por el lado mayor coordenada, con la combinación U1.",
+        "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shear_y",
+      "scope": "zap_ext",
+      "description": "Cortante unidireccional, dirección Y (a d de la cara de columna)",
+      "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+      "equation_substituted": "phi*Vc = 0.85 * 1092.44 = 928.58 kN ; Vu = 141.02 kN",
+      "result_value": 0.15186121955170762,
+      "result_unit": "adimensional (Vu/phiVc)",
+      "hypotheses": [
+        "Sección crítica a d = 0.701 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 0.950 m por el lado menor coordenada, con la combinación U1.",
+        "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "punching",
+      "scope": "zap_ext",
+      "description": "Punzonamiento alrededor de la columna",
+      "equation_symbolic": "v_max = Vu/(bo*d) + aportes de M_S ; v_max <= phi*vn",
+      "equation_substituted": "Sección crítica a d/2=0.351 m de las caras: (1.201 x 1.201) m, bo=2.902 m, A_crit=1.0217 m2 | qu_avg=283.33 kPa, alivio del suelo=289.47 kN | Vu=1360.00-289.47=1070.53 kN | beta=1.00, alpha_s=30 | (a) ec.11-41 = 0.17*(1+2/1.00)*sqrt(21.0)*2902*701 = 4755.90 kN | (b) ec.11-42 = 0.083*(30*701/2902+2)*sqrt(21.0)*2902*701 = 7157.59 kN | (c) ec.11-43 = 0.33*sqrt(21.0)*2902*701 = 3077.35 kN | GOBIERNA 11-43: Vc = 3077.35 kN | phi*Vc=0.85*3077.35=2615.75 kN | ratio=0.409 || §11.12.7: Sección crítica 0.8506 x 1.2012 m, bo=2.9023 m, d=0.7012 m | v_directo = Vu/(bo·d) = 1070.53kN/(2902·701) = 0.5261 MPa | eje X: b1=0.8506 m, b2=1.2012 m -> γf = 1/(1+(2/3)·sqrt(0.7081)) = 0.6406, γv = 0.3594 | Jc = 2.100600e-01 m⁴, c = 0.6013 m | v = γv·Mu·c/Jc = 0.3594·593.19·0.6013/2.100600e-01 = 0.6102 MPa | vu_max = 0.5261 + 0.6102 = 1.1363 MPa | φvn = φ·Vc/(bo·d) = 0.85·3077.35kN/(2902·701) = 1.2854 MPa | ratio = 0.884 | Verificación COMPLETA incluyendo transferencia de momento (E.060 §11.12.7). Punzonamiento con transferencia de momento CUMPLE: vu = 1.1363 MPa <= φvn = 1.2854 MPa (ratio 0.884). La transferencia de momento amplifica el esfuerzo un 116.0%. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=1360 kN; P_campo=1360 kN; C=(-0.75,0) m; S=(-0.398702,0) m; F_suelo=289.473 kN; primeros momentos suelo=(-166.364,0) kN*m; M_col=(1020,0) kN*m; M_S=(593.185,0) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral. SECCIÓN CRÍTICA TRUNCADA: Sección crítica de 3 lado(s), columna clasificada «borde». x ∈ [-1.0000, -0.1494], y ∈ [-0.6006, 0.6006] m respecto del centroide de la zapata. Lados recortados contra el borde (no resisten): x−. alpha_s = 30 por clasificación «borde». E.060 §11.12.2.1(b) da los valores de alpha_s (40 interior / 30 borde / 20 esquina) pero NO define qué hace que una columna sea de borde o de esquina. Este motor lo clasifica por el número de lados de la sección crítica recortados contra el borde de la zapata (0 / 1 / 2). Es una INTERPRETACIÓN declarada, no una cita: alpha_s aparece en la ec. 11-42 junto a bo, y hacer que ambos respondan a la misma geometría es la lectura coherente.",
+      "result_value": 0.884003129238919,
+      "result_unit": "adimensional (vu/phivn)",
+      "hypotheses": [
+        "alpha_s=30 (columna de borde: la sección crítica queda recortada por 1 lado(s) y conserva 3; clasificación declarada, E.060 §11.12.2.1(b)).",
+        "Verificación COMPLETA incluyendo transferencia de momento (E.060 §11.12.7). Punzonamiento con transferencia de momento CUMPLE: vu = 1.1363 MPa <= φvn = 1.2854 MPa (ratio 0.884). La transferencia de momento amplifica el esfuerzo un 116.0%. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=1360 kN; P_campo=1360 kN; C=(-0.75,0) m; S=(-0.398702,0) m; F_suelo=289.473 kN; primeros momentos suelo=(-166.364,0) kN*m; M_col=(1020,0) kN*m; M_S=(593.185,0) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral. SECCIÓN CRÍTICA TRUNCADA: Sección crítica de 3 lado(s), columna clasificada «borde». x ∈ [-1.0000, -0.1494], y ∈ [-0.6006, 0.6006] m respecto del centroide de la zapata. Lados recortados contra el borde (no resisten): x−. alpha_s = 30 por clasificación «borde». E.060 §11.12.2.1(b) da los valores de alpha_s (40 interior / 30 borde / 20 esquina) pero NO define qué hace que una columna sea de borde o de esquina. Este motor lo clasifica por el número de lados de la sección crítica recortados contra el borde de la zapata (0 / 1 / 2). Es una INTERPRETACIÓN declarada, no una cita: alpha_s aparece en la ec. 11-42 junto a bo, y hacer que ambos respondan a la misma geometría es la lectura coherente.",
+        "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "short_direction_distribution",
+      "scope": "zap_ext",
+      "description": "Distribución del refuerzo en la dirección corta (X)",
+      "equation_symbolic": "gamma_s = 2/(beta+1) ; As_franja_central = gamma_s*As_total",
+      "equation_substituted": "beta=1.2000 -> gamma_s=0.9091 | franja central (ancho = lado corto): ancho=2.00 m, As=31.42 cm2 | franjas exteriores (suma de ambos lados): ancho=0.40 m, As=5.76 cm2 (elevado al mínimo §9.7)",
+      "result_value": 0.9090909090909091,
+      "result_unit": "adimensional",
+      "hypotheses": [
+        "Reparto §15.4.4: gamma_s=0.9091 del acero en la franja central de 2.00 m; el resto en 0.40 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo)."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_x",
+      "scope": "zap_ext",
+      "description": "Selección preliminar de acero, dirección X",
+      "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+      "equation_substituted": "5/8\" @ 12.5 cm -> 20 barras, As_prov=39.80 cm2 (req 34.56 cm2)",
+      "result_value": 0.00398,
+      "result_unit": "m2",
+      "hypotheses": [
+        "Cumple As requerido con separación constructiva."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_y",
+      "scope": "zap_ext",
+      "description": "Selección preliminar de acero, dirección Y",
+      "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+      "equation_substituted": "5/8\" @ 12.5 cm -> 17 barras, As_prov=33.83 cm2 (req 28.80 cm2)",
+      "result_value": 0.003383,
+      "result_unit": "m2",
+      "hypotheses": [
+        "Cumple As requerido con separación constructiva."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_options_development_x",
+      "scope": "zap_ext",
+      "description": "Desarrollo verificado en cada opción de armado, dirección X",
+      "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+      "equation_substituted": "aceptadas: 1/2\" @ 7.5 cm (ld=279 mm), 5/8\" @ 12.5 cm (ld=350 mm), 3/4\" @ 17.5 cm (ld=420 mm) | descartadas por desarrollo: 1\" @ 35.0 cm (ld=559 mm > 425 mm)",
+      "result_value": 3.0,
+      "result_unit": "opciones desarrollables",
+      "hypotheses": [
+        "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§15.6 → Cap. 12",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_options_development_y",
+      "scope": "zap_ext",
+      "description": "Desarrollo verificado en cada opción de armado, dirección Y",
+      "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+      "equation_substituted": "aceptadas: 1/2\" @ 7.5 cm (ld=279 mm), 5/8\" @ 12.5 cm (ld=350 mm), 3/4\" @ 17.5 cm (ld=420 mm), 1\" @ 35.0 cm (ld=559 mm) | descartadas por desarrollo: ninguna",
+      "result_value": 4.0,
+      "result_unit": "opciones desarrollables",
+      "hypotheses": [
+        "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§15.6 → Cap. 12",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "development_x",
+      "scope": "zap_ext",
+      "description": "Longitud de desarrollo del refuerzo, dirección X (capa superior)",
+      "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+      "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm || GANCHO: ldg = 0.24·1.0·1.0·420/4.5826·15.9 = 349.7 mm | mínimo max(8db,150)=150.0 mm -> ldg = 349.7 mm || disponible = min(hacia el borde libre: voladizo 1500 − recubrimiento 75; hacia el otro lado, a través de la columna: 425) = 425 mm (§15.6.2: a cada lado de la sección crítica; gobierna el tramo a través de la columna) || requerida 350 mm, déficit -75 mm",
+      "result_value": 0.8229227695035993,
+      "result_unit": "adimensional (ld_req/ld_disp)",
+      "hypotheses": [
+        "Desarrollo suficiente: ld requerida 350 mm <= disponible 425 mm (gancho de 90° declarado por el usuario). Holgura 75 mm.",
+        "Ganchos: declarados por el usuario (90°).",
+        "El d usado coincide con el d real de la capa más desfavorable."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2; gancho §12.5",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "development_y",
+      "scope": "zap_ext",
+      "description": "Longitud de desarrollo del refuerzo, dirección Y (capa inferior)",
+      "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+      "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm || GANCHO: ldg = 0.24·1.0·1.0·420/4.5826·15.9 = 349.7 mm | mínimo max(8db,150)=150.0 mm -> ldg = 349.7 mm || disponible = voladizo 950 − recubrimiento 75 = 875 mm || requerida 350 mm, déficit -525 mm",
+      "result_value": 0.39970534518746254,
+      "result_unit": "adimensional (ld_req/ld_disp)",
+      "hypotheses": [
+        "Desarrollo suficiente: ld requerida 350 mm <= disponible 875 mm (gancho de 90° declarado por el usuario). Holgura 525 mm.",
+        "Ganchos: declarados por el usuario (90°).",
+        "El d usado coincide con el d real de la capa más desfavorable."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2; gancho §12.5",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "sliding",
+      "scope": "zap_ext",
+      "description": "Estabilidad — Deslizamiento",
+      "equation_symbolic": "FS = (μ·N + c·A) / H",
+      "equation_substituted": "Hx = Hy = 0 en todas las combinaciones de servicio.",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable: ninguna combinación de servicio declara fuerzas horizontales."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1 (cargas de servicio)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "overturning_x",
+      "scope": "zap_ext",
+      "description": "Estabilidad — Volcamiento eje X",
+      "equation_symbolic": "FS = M_estabilizador / M_volcador",
+      "equation_substituted": "M + P·offset = 0 y H = 0 en todas las combinaciones de servicio (offset_x = -0.7500 m).",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+        "No aplicable",
+        "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+        "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "overturning_y",
+      "scope": "zap_ext",
+      "description": "Estabilidad — Volcamiento eje Y",
+      "equation_symbolic": "FS = M_estabilizador / M_volcador",
+      "equation_substituted": "M + P·offset = 0 y H = 0 en todas las combinaciones de servicio (offset_y = +0.0000 m).",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+        "No aplicable",
+        "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+        "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "self_weight",
+      "scope": "zap_int",
+      "description": "Peso propio de la zapata y del relleno de suelo sobre ella",
+      "equation_symbolic": "W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+      "equation_substituted": "W = 24.0*2.2*2.2*0.8 + 18.0*2.2*2.2*max(1.5-0.8,0) = 153.91 kN",
+      "result_value": 153.91200000000003,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Peso propio recalculado para este h específico (no reutilizado de otra iteración)."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A",
+      "code_reference": "N/A (geometría + peso unitario, no es una ecuación normativa numerada)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contact_pressure",
+      "scope": "zap_int",
+      "description": "Presión de contacto máxima suelo-zapata (modelo KernCheck)",
+      "equation_symbolic": "q = P/A · (1 ± 6ex/B ± 6ey/L), válido solo si la resultante cae en el núcleo central",
+      "equation_substituted": "q_avg=P/A=1132.5/4.840=233.98 kPa | q=q_avg*(1 ± 6ex/B ± 6ey/L) = 233.98*(1 ± 0.0000 ± 0.0000) -> qmax=233.98 kPa, qmin=233.98 kPa",
+      "result_value": 233.98417945690673,
+      "result_unit": "kPa",
+      "hypotheses": [
+        "within_kern=True",
+        "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+      ],
+      "governing_combo": "S1",
+      "code_name": "E.060",
+      "code_reference": "Mecánica de materiales estándar (no es un artículo numerado); prohibición de tracciones: E.060 §15.2.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "column_placement",
+      "scope": "zap_int",
+      "description": "Posición de la columna sobre la zapata",
+      "equation_symbolic": "voladizo = dim/2 ± offset − b/2 ; holgura_mín ≥ d/2 para perímetro cerrado",
+      "equation_substituted": "offset = (+0.0000, +0.0000) m | voladizos X = (0.8500, 0.8500) m, Y = (0.8500, 0.8500) m | holgura mínima = 0.8500 m frente a d/2 = 0.3506 m",
+      "result_value": 0.8500000000000001,
+      "result_unit": "m",
+      "hypotheses": [
+        "Columna concéntrica: los dos voladizos de cada dirección son iguales."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§11.12.1.2 (sección crítica a d/2 de las caras de la columna)",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "min_depth",
+      "scope": "zap_int",
+      "description": "Peralte mínimo de zapatas apoyadas sobre el suelo",
+      "equation_symbolic": "d >= 0.300 m",
+      "equation_substituted": "h_total=0.800 m, d=0.701 m, umbral=0.300 m ; magnitud gobernante=0.701 m -- interpretación EFFECTIVE_DEPTH: 'altura medida sobre el refuerzo inferior' = peralte efectivo d",
+      "result_value": 0.70115,
+      "result_unit": "m",
+      "hypotheses": [
+        "Interpretación de §15.7 documentada en docs/normativa/peralte_minimo_zapatas.md (razonada, no una certeza normativa; configurable en E060ConcreteCode)."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.7 (EFFECTIVE_DEPTH, interpretación documentada)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shallow_foundation",
+      "scope": "zap_int",
+      "description": "Cimentación superficial: relación profundidad / ancho",
+      "equation_symbolic": "Df / B <= 5",
+      "equation_substituted": "Df/B = 1.500 / 2.200 = 0.682 <= 5",
+      "result_value": 0.6818181818181818,
+      "result_unit": "—",
+      "hypotheses": [
+        "CONDICIÓN DE APLICABILIDAD del programa, decidida el 2026-09-20. E.050 art. 23.1 DEFINE la cimentación superficial por Df/B <= 5, y el art. 23.2 enumera como tales las tipologías que este motor resuelve. Por encima de esa relación el elemento es una cimentación PROFUNDA, gobernada por otros mecanismos —fricción lateral, capacidad de punta, asentamientos de otra naturaleza— que este motor no modela y cuyo capítulo no aplica. No es que la norma lo prohíba: es que el modelo deja de describir el problema."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 23.1 (cimentación superficial: Df/B <= 5)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shape_ratio",
+      "scope": "zap_int",
+      "description": "Proporción en planta de la zapata",
+      "equation_symbolic": "lado mayor / lado menor <= 10",
+      "equation_substituted": "2.200 / 2.200 = 1.000 <= 10",
+      "result_value": 1.0,
+      "result_unit": "—",
+      "hypotheses": [
+        "LECTURA ADOPTADA de E.050 art. 23.3: su tabla de formas no prohíbe nada, CLASIFICA. Por encima de L = 10·B el elemento deja de ser una zapata rectangular y pasa a ser una cimentación continua, que es otra tipología con sus propios requisitos y que este motor no modela. Por eso se trata como límite de alcance y no como una exigencia numérica de la norma."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 23.3 (tabla de formas: L <= 10 B)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "flexure_x",
+      "scope": "zap_int",
+      "description": "Diseño a flexión, dirección X (cara de columna)",
+      "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+      "equation_substituted": "Mu=224.96 kN*m -> As_req=8.54 cm2, As_min=31.68 cm2 -> As_diseño=31.68 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+      "result_value": 0.0031680000000000002,
+      "result_unit": "m2",
+      "hypotheses": [
+        "As gobernado por cuantía mínima (E.060 §9.7)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "flexure_y",
+      "scope": "zap_int",
+      "description": "Diseño a flexión, dirección Y (cara de columna)",
+      "equation_symbolic": "As = (0.85 f'c b / fy) * (d - sqrt(d^2 - 2*Mu/(phi*0.85*f'c*b)))",
+      "equation_substituted": "Mu=224.96 kN*m -> As_req=8.54 cm2, As_min=31.68 cm2 -> As_diseño=31.68 cm2 (As gobernado por cuantía mínima (E.060 §9.7).)",
+      "result_value": 0.0031680000000000002,
+      "result_unit": "m2",
+      "hypotheses": [
+        "As gobernado por cuantía mínima (E.060 §9.7)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "§15.4.2 sección crítica, §10.2 hipótesis de diseño, §9.3.2 phi=0.90, As_min: E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shear_x",
+      "scope": "zap_int",
+      "description": "Cortante unidireccional, dirección X (a d de la cara de columna)",
+      "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+      "equation_substituted": "phi*Vc = 0.85 * 1201.69 = 1021.44 kN ; Vu = 92.69 kN",
+      "result_value": 0.09074769686734635,
+      "result_unit": "adimensional (Vu/phiVc)",
+      "hypotheses": [
+        "Sección crítica a d = 0.701 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 0.850 m por el lado mayor coordenada, con la combinación U1.",
+        "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "shear_y",
+      "scope": "zap_int",
+      "description": "Cortante unidireccional, dirección Y (a d de la cara de columna)",
+      "equation_symbolic": "phi*Vc = phi*0.17*sqrt(f'c)*bw*d ; PASS si Vu <= phi*Vc",
+      "equation_substituted": "phi*Vc = 0.85 * 1201.69 = 1021.44 kN ; Vu = 92.69 kN",
+      "result_value": 0.09074769686734635,
+      "result_unit": "adimensional (Vu/phiVc)",
+      "hypotheses": [
+        "Sección crítica a d = 0.701 m de la cara de columna; la referencia normativa de esta entrada es la que gobierna. Voladizo de diseño 0.850 m por el lado mayor coordenada, con la combinación U1.",
+        "La resistencia es la del CONCRETO SOLO: en zapatas no se dimensiona refuerzo de cortante (E.060 §11.5.6.1(a) exime del mínimo)."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "punching",
+      "scope": "zap_int",
+      "description": "Punzonamiento alrededor de la columna",
+      "equation_symbolic": "Vu = Pu - qu*A_crit ; phi*Vc = phi*min(ec.11-41,11-42,11-43) ; PASS si Vu <= phi*Vc",
+      "equation_substituted": "Sección crítica a d/2=0.351 m de las caras: (1.201 x 1.201) m, bo=4.805 m, A_crit=1.4428 m2 | qu_avg=283.06 kPa, alivio del suelo=408.38 kN | Vu=1370.00-408.38=961.62 kN | beta=1.00, alpha_s=40 | (a) ec.11-41 = 0.17*(1+2/1.00)*sqrt(21.0)*4805*701 = 7873.14 kN | (b) ec.11-42 = 0.083*(40*701/4805+2)*sqrt(21.0)*4805*701 = 10042.08 kN | (c) ec.11-43 = 0.33*sqrt(21.0)*4805*701 = 5094.38 kN | GOBIERNA 11-43: Vc = 5094.38 kN | phi*Vc=0.85*5094.38=4330.23 kN | ratio=0.222 | El cuerpo libre local tiene momento nulo respecto del centroide resistente; no hay aporte de transferencia de momento en esta combinación. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=1370 kN; P_campo=1370 kN; C=(0,0) m; S=(0,0) m; F_suelo=408.385 kN; primeros momentos suelo=(0,0) kN*m; M_col=(0,0) kN*m; M_S=(0,0) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral.",
+      "result_value": 0.22207035002830472,
+      "result_unit": "adimensional (Vu/phiVc)",
+      "hypotheses": [
+        "alpha_s=40 (columna interior: la sección crítica se cierra por los cuatro lados).",
+        "El cuerpo libre local tiene momento nulo respecto del centroide resistente; no hay aporte de transferencia de momento en esta combinación. H2: cuerpo libre local referido al CENTROIDE DE LAS CARAS RESISTENTES; M_S = M_col + P_col*(C-S) - (integral(x*q)-S*integral(q)). P_col=1370 kN; P_campo=1370 kN; C=(0,0) m; S=(0,0) m; F_suelo=408.385 kN; primeros momentos suelo=(0,0) kN*m; M_col=(0,0) kN*m; M_S=(0,0) kN*m. Cambio de centro: M_S=M_C-V_neto*g (E.060 figura 11.12.7(b)); la descarga y sus momentos usan el mismo campo unilateral.",
+        "Convención de momentos (E.050 art. 28.1): Mx es el momento que desplaza la resultante a lo largo del eje X — el que flexiona en la dirección de B — de modo que ex = Mx/P; My hace lo propio a lo largo de Y, ey = My/P. NO es «momento alrededor del eje X»: mecánicamente Mx es el momento alrededor del eje Y."
+      ],
+      "governing_combo": "U1",
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "short_direction_distribution",
+      "scope": "zap_int",
+      "description": "Distribución del refuerzo en la dirección corta (Y)",
+      "equation_symbolic": "gamma_s = 2/(beta+1) ; As_franja_central = gamma_s*As_total",
+      "equation_substituted": "beta=1.0000 -> gamma_s=1.0000 | uniforme (zapata cuadrada, gamma_s = 1): ancho=2.20 m, As=31.68 cm2",
+      "result_value": 1.0,
+      "result_unit": "adimensional",
+      "hypotheses": [
+        "Zapata cuadrada: beta = 1 y gamma_s = 1, el reparto degrada al caso uniforme."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_x",
+      "scope": "zap_int",
+      "description": "Selección preliminar de acero, dirección X",
+      "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+      "equation_substituted": "5/8\" @ 12.5 cm -> 18 barras, As_prov=35.82 cm2 (req 31.68 cm2)",
+      "result_value": 0.003582,
+      "result_unit": "m2",
+      "hypotheses": [
+        "Cumple As requerido con separación constructiva."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_y",
+      "scope": "zap_int",
+      "description": "Selección preliminar de acero, dirección Y",
+      "equation_symbolic": "n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
+      "equation_substituted": "5/8\" @ 12.5 cm -> 18 barras, As_prov=35.82 cm2 (req 31.68 cm2)",
+      "result_value": 0.003582,
+      "result_unit": "m2",
+      "hypotheses": [
+        "Cumple As requerido con separación constructiva."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_options_development_x",
+      "scope": "zap_int",
+      "description": "Desarrollo verificado en cada opción de armado, dirección X",
+      "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+      "equation_substituted": "aceptadas: 1/2\" @ 7.5 cm (ld=448 mm), 5/8\" @ 12.5 cm (ld=560 mm) | descartadas por desarrollo: 3/4\" @ 17.5 cm (ld=834 mm > 775 mm), 1\" @ 35.0 cm (ld=1109 mm > 775 mm)",
+      "result_value": 2.0,
+      "result_unit": "opciones desarrollables",
+      "hypotheses": [
+        "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§15.6 → Cap. 12",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "rebar_options_development_y",
+      "scope": "zap_int",
+      "description": "Desarrollo verificado en cada opción de armado, dirección Y",
+      "equation_symbolic": "ld(db_i) <= ld_disponible para cada opción i",
+      "equation_substituted": "aceptadas: 1/2\" @ 7.5 cm (ld=448 mm), 5/8\" @ 12.5 cm (ld=560 mm) | descartadas por desarrollo: 3/4\" @ 17.5 cm (ld=834 mm > 775 mm), 1\" @ 35.0 cm (ld=1109 mm > 775 mm)",
+      "result_value": 2.0,
+      "result_unit": "opciones desarrollables",
+      "hypotheses": [
+        "Cada diámetro se verifica con su propia ld: no se extrapola desde la barra seleccionada por select_rebar."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§15.6 → Cap. 12",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "development_x",
+      "scope": "zap_int",
+      "description": "Longitud de desarrollo del refuerzo, dirección X (capa inferior)",
+      "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+      "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm || disponible = voladizo 850 − recubrimiento 75 = 775 mm || requerida 560 mm, déficit -215 mm",
+      "result_value": 0.7232054942907975,
+      "result_unit": "adimensional (ld_req/ld_disp)",
+      "hypotheses": [
+        "Desarrollo suficiente: ld requerida 560 mm <= disponible 775 mm (barra recta sin gancho (no se asume ningún gancho)). Holgura 215 mm.",
+        "Ganchos: NO se asume ningún gancho.",
+        "El d usado coincide con el d real de la capa más desfavorable."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "development_y",
+      "scope": "zap_int",
+      "description": "Longitud de desarrollo del refuerzo, dirección Y (capa superior)",
+      "equation_symbolic": "ld = fy·ψt·ψe / (2.6·λ·sqrt(f'c)) · db   [barras 3/4\" y menores]  ;  PASS si ld <= disponible",
+      "equation_substituted": "[Tabla 12.1] ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm || disponible = voladizo 850 − recubrimiento 75 = 775 mm || requerida 560 mm, déficit -215 mm",
+      "result_value": 0.7232054942907975,
+      "result_unit": "adimensional (ld_req/ld_disp)",
+      "hypotheses": [
+        "Desarrollo suficiente: ld requerida 560 mm <= disponible 775 mm (barra recta sin gancho (no se asume ningún gancho)). Holgura 215 mm.",
+        "Ganchos: NO se asume ningún gancho.",
+        "El d usado coincide con el d real de la capa más desfavorable."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "sliding",
+      "scope": "zap_int",
+      "description": "Estabilidad — Deslizamiento",
+      "equation_symbolic": "FS = (μ·N + c·A) / H",
+      "equation_substituted": "Hx = Hy = 0 en todas las combinaciones de servicio.",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable: ninguna combinación de servicio declara fuerzas horizontales."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1 (cargas de servicio)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "overturning_x",
+      "scope": "zap_int",
+      "description": "Estabilidad — Volcamiento eje X",
+      "equation_symbolic": "FS = M_estabilizador / M_volcador",
+      "equation_substituted": "M + P·offset = 0 y H = 0 en todas las combinaciones de servicio (offset_x = +0.0000 m).",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+        "No aplicable",
+        "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+        "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "overturning_y",
+      "scope": "zap_int",
+      "description": "Estabilidad — Volcamiento eje Y",
+      "equation_symbolic": "FS = M_estabilizador / M_volcador",
+      "equation_substituted": "M + P·offset = 0 y H = 0 en todas las combinaciones de servicio (offset_y = +0.0000 m).",
+      "result_value": 0.0,
+      "result_unit": "FS",
+      "hypotheses": [
+        "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+        "No aplicable",
+        "El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|.",
+        "CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+      ],
+      "governing_combo": null,
+      "code_name": "E.050",
+      "code_reference": "E.050 art. 17.1",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_dimension",
+      "scope": "viga",
+      "description": "Dimensión transversal mínima de la viga de conexión: la menor de las dos dimensiones debe alcanzar la luz libre entre columnas dividida entre 20, sin necesidad de pasar de 450 mm.",
+      "equation_symbolic": "b_min >= min(ln/20, 450 mm)",
+      "equation_substituted": "luz libre / 20 = 5.500/20 = 275 mm -> exigido 275 mm; menor dimensión de la sección = 350 mm",
+      "result_value": 275.0,
+      "result_unit": "mm",
+      "hypotheses": [
+        "La luz libre ln se mide entre caras de columna, que es la definición de §21.12.3.2. La sección de la viga es DATO del proyectista y no se optimiza: el motor comprueba el mínimo, no lo dimensiona."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §21.12.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_flexure_negativo",
+      "scope": "viga",
+      "description": "Acero de flexión para el momento negativo de diseño, antes de aplicar el mínimo.",
+      "equation_symbolic": "As = Mu / (φ·fy·(d − a/2)), con a = As·fy/(0,85·f'c·b)",
+      "equation_substituted": "Mu = 722.50 kN·m sobre b = 0.350 m y d = 1.100 m -> As de diseño = 18.41 cm²",
+      "result_value": 18.412059693678106,
+      "result_unit": "cm²",
+      "hypotheses": [
+        "φ = 0,90 por §9.3.2, flexión sin carga axial.",
+        "Bloque rectangular equivalente de 0,85·f'c según §10.2.7.",
+        "§10.5.3 (E.060, propuesta 2019) exime del mínimo solo a losas macizas y nervadas: en una viga rige siempre el mayor de §10.5.1 y §10.5.2."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§10.2, §9.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_min_steel_negativo",
+      "scope": "viga",
+      "description": "Acero mínimo de la cara con momento negativo. §10.5.1 exige Mn >= 1,2·Mcr y §10.5.2 la ec. 10-3; son SIMULTÁNEAS y gobierna la mayor. Una viga NO está entre las excepciones de §10.5.1, que solo exime a zapatas y losas macizas.",
+      "equation_symbolic": "As_min = max(As para Mn >= 1,2·Mcr ; (0,22·sqrt(f'c)/fy)·bw·d)",
+      "equation_substituted": "fr = 0,62·sqrt(21.0) = 2.841 MPa | Mcr = fr·Ig/Yt = 238.66 kN·m -> As(1,2·Mcr) = 6.32 cm² | ec. 10-3: (0,22·sqrt(21.0)/420)·0.350·1.100 = 9.24 cm² | gobierna 9.24 cm² (E.060 §10.5.2, ec. 10-3)",
+      "result_value": 9.241527651494279,
+      "result_unit": "cm²",
+      "hypotheses": [
+        "Mcr = 238.66 kN·m con fr = 0,62·sqrt(f'c) = 2.841 MPa sobre la sección bruta.",
+        "Gobierna: E.060 §10.5.2, ec. 10-3."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§10.5.1, §10.5.2 ec. 10-3, §10.5.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_flexure_positivo",
+      "scope": "viga",
+      "description": "Acero de flexión para el momento positivo de diseño, antes de aplicar el mínimo.",
+      "equation_symbolic": "As = Mu / (φ·fy·(d − a/2)), con a = As·fy/(0,85·f'c·b)",
+      "equation_substituted": "Mu = 0.00 kN·m sobre b = 0.350 m y d = 1.100 m -> As de diseño = 9.24 cm²",
+      "result_value": 9.241527651494279,
+      "result_unit": "cm²",
+      "hypotheses": [
+        "φ = 0,90 por §9.3.2, flexión sin carga axial.",
+        "Bloque rectangular equivalente de 0,85·f'c según §10.2.7.",
+        "§10.5.3 (E.060, propuesta 2019) exime del mínimo solo a losas macizas y nervadas: en una viga rige siempre el mayor de §10.5.1 y §10.5.2."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§10.2, §9.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_min_steel_positivo",
+      "scope": "viga",
+      "description": "Acero mínimo de la cara con momento positivo. §10.5.1 exige Mn >= 1,2·Mcr y §10.5.2 la ec. 10-3; son SIMULTÁNEAS y gobierna la mayor. Una viga NO está entre las excepciones de §10.5.1, que solo exime a zapatas y losas macizas.",
+      "equation_symbolic": "As_min = max(As para Mn >= 1,2·Mcr ; (0,22·sqrt(f'c)/fy)·bw·d)",
+      "equation_substituted": "fr = 0,62·sqrt(21.0) = 2.841 MPa | Mcr = fr·Ig/Yt = 238.66 kN·m -> As(1,2·Mcr) = 6.32 cm² | ec. 10-3: (0,22·sqrt(21.0)/420)·0.350·1.100 = 9.24 cm² | gobierna 9.24 cm² (E.060 §10.5.2, ec. 10-3)",
+      "result_value": 9.241527651494279,
+      "result_unit": "cm²",
+      "hypotheses": [
+        "Mcr = 238.66 kN·m con fr = 0,62·sqrt(f'c) = 2.841 MPa sobre la sección bruta.",
+        "Gobierna: E.060 §10.5.2, ec. 10-3."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§10.5.1, §10.5.2 ec. 10-3, §10.5.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_shear_concrete",
+      "scope": "viga",
+      "description": "Resistencia al cortante que aporta el concreto.",
+      "equation_symbolic": "Vc = 0,17·sqrt(f'c)·bw·d   (ec. 11-3)",
+      "equation_substituted": "Vc = 0,17·sqrt(21.0)·350·1100 = 299.9 kN | φVc = 254.9 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 1164.4 kN por §11.5.7.9) | Av/s = 291.7 mm²/m -> 2Ø9.5 @ 48 cm (límite 55 cm)",
+      "result_value": 254.94014234963075,
+      "result_unit": "kN",
+      "hypotheses": [
+        "φ = 0.85 por §9.3.2, cortante y torsión."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §11.5 (ec. 11-13, 11-15), §11.3.1.1 ec. 11-3, φ por §9.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_shear_steel",
+      "scope": "viga",
+      "description": "Cortante que deben tomar los estribos y su cota superior: si Vs supera 2,2·sqrt(f'c)·bw·d la sección es insuficiente y ningún estribo lo corrige.",
+      "equation_symbolic": "Vs = Vu/φ − Vc   (ec. 11-15);  Vs <= 2,2·sqrt(f'c)·bw·d",
+      "equation_substituted": "Vs requerido = 170.00/0.85 − 299.93 = 0.00 kN  frente a  Vs_max = 1164.43 kN",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Vs se obtiene de la ec. 11-15 con el Vu de la sección crítica y el Vc ya calculado: no se redistribuye cortante entre secciones.",
+        "El concreto por sí solo resiste el cortante: no se exigen estribos por resistencia."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§11.5.7.2 ec. 11-15, §11.5.7.9",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_shear_av_min",
+      "scope": "viga",
+      "description": "Refuerzo transversal mínimo: se exige donde Vu supera 0,5·φVc, salvo las excepciones de §11.5.6.1. Una viga de conexión no es losa ni zapata, de modo que la exención (a) no la alcanza.",
+      "equation_symbolic": "Av_min/s = 0,062·sqrt(f'c)·bw/fyt >= 0,35·bw/fyt   (ec. 11-13)",
+      "equation_substituted": "Av_min/s = 2.9167 cm²/m frente al (Av/s) que exige Vs = 0.0000 cm²/m; gobierna 2.9167 cm²/m",
+      "result_value": 2.9166666666666665,
+      "result_unit": "cm²/m",
+      "hypotheses": [
+        "La viga de conexión se trata como VIGA, no como losa ni zapata: la exención de §11.5.6.1(a) no la alcanza. Es una decisión de clasificación del elemento, declarada, no una lectura literal del artículo."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§11.5.6.1, §11.5.6.2 ec. 11-13",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_stirrup_spacing",
+      "scope": "viga",
+      "description": "Separación de estribos por resistencia, antes de aplicar el confinamiento de §21.12.3.2.",
+      "equation_symbolic": "s <= min(d/2, 600 mm), reducido a la mitad si Vs > 0,33·sqrt(f'c)·bw·d",
+      "equation_substituted": "2 ramas de Ø9.53 mm a s = 48.0 cm, con el límite de 55.0 cm (E.060 §11.5.5.1: s <= min(d/2, 600 mm))",
+      "result_value": 48.0,
+      "result_unit": "cm",
+      "hypotheses": [
+        "Separación por RESISTENCIA (§11.5.5). El confinamiento de §21.12.3.2 se aplica después y puede reducirla: esta entrada no es la separación final."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§11.5.5.1, §11.5.5.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_confinement",
+      "scope": "viga",
+      "description": "Estribos CERRADOS de confinamiento en toda la longitud de la viga. Es una exigencia propia de §21.12.3.2 y rige aunque el cortante no pida estribos.",
+      "equation_symbolic": "s <= min(12·db_longitudinal, 300 mm)",
+      "equation_substituted": "límite = 30.0 cm (gobierna «300 mm»); adoptado s = 30.0 cm",
+      "result_value": 30.0,
+      "result_unit": "cm",
+      "hypotheses": [
+        "Los estribos son CERRADOS: §21.12.3.2 no admite estribos abiertos aquí."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "E.060 §21.12.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_axial_trigger",
+      "scope": "viga",
+      "description": "Condición de disparo del requisito de fuerza axial en vigas de conexión.",
+      "equation_symbolic": "N >= 0,10 · SumaPu de la zapata conectada",
+      "equation_substituted": "No se dispara: N = 0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "No se han declarado el perfil de suelo ni la zona sísmica, de modo que no puede comprobarse la condición de (S3 o S4) Y (Zona 3 o 4) de E.030 art. 65.1. Solo se evaluó el criterio de qadm."
+      ],
+      "governing_combo": null,
+      "code_name": "E.030",
+      "code_reference": "art. 65.1",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_lateral_system",
+      "scope": "viga",
+      "description": "§21.12.3.3: las vigas de cimentación sometidas a flexión por columnas del sistema resistente a fuerzas laterales deben cumplir además §21.4 o §21.5, según el sistema. §21.2 determina a cuál de los dos remite.",
+      "equation_symbolic": "§21.12.3.3 -> §21.4 (muros estructurales) | §21.5 (pórticos y duales)",
+      "equation_substituted": "no resuelto",
+      "result_value": 0.0,
+      "result_unit": "M+ / M− exigido en la cara del nudo",
+      "hypotheses": [
+        "§21.12.3.3 NO aplica: no se ha declarado que la viga reciba flexión de columnas del sistema resistente a fuerzas laterales. Una viga que solo ata zapatas para repartir el par no está alcanzada por ese artículo."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§21.12.3.3 vía §21.2",
+      "status": "INFO",
+      "open_tbd": null
+    }
+  ],
+  "comparison": [
+    {
+      "id": "CONN-001",
+      "exterior_B_m": 2.0,
+      "exterior_L_m": 2.4,
+      "exterior_h_m": 0.8,
+      "interior_B_m": 2.2,
+      "interior_L_m": 2.2,
+      "interior_h_m": 0.8,
+      "concrete_volume_m3": 9.364,
+      "steel_mass_kg": 352.23282086278175,
+      "system_length_m": 7.35,
+      "beam_span_m": 3.1500000000000004,
+      "delta_P_kN": 121.42857142857143,
+      "score": 0.0,
+      "overall_status": "NO VERIFICADO",
+      "implemented_checks_status": "PASS",
+      "open_tbds": [
+        "TBD-C1"
+      ],
+      "status_label": "NO VERIFICADA",
+      "footing_area_m2": 9.64,
+      "max_plan_dimension_m": 7.35,
+      "in_pareto": true
+    }
+  ],
+  "pareto_objectives": [
+    "volumen_concreto",
+    "masa_acero",
+    "dimension_maxima"
+  ],
+  "pareto_size": 1,
+  "scene": {
+    "alternative_id": "CONN-001",
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "open_tbds": [
+      "TBD-C1"
+    ],
+    "longitudinal_axis": "X",
+    "exterior_footing": {
+      "center": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.4
+      },
+      "size": {
+        "x": 2.0,
+        "y": 2.4,
+        "z": 0.8
+      }
+    },
+    "interior_footing": {
+      "center": {
+        "x": 6.25,
+        "y": 0.0,
+        "z": 0.4
+      },
+      "size": {
+        "x": 2.2,
+        "y": 2.2,
+        "z": 0.8
+      }
+    },
+    "beam": {
+      "center": {
+        "x": 3.575,
+        "y": 0.0,
+        "z": 0.6
+      },
+      "size": {
+        "x": 3.1500000000000004,
+        "y": 0.35,
+        "z": 1.2
+      }
+    },
+    "exterior_column": {
+      "center": {
+        "x": 0.25,
+        "y": 0.0,
+        "z": 1.1
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5,
+        "z": 0.6
+      }
+    },
+    "interior_column": {
+      "center": {
+        "x": 6.25,
+        "y": 0.0,
+        "z": 1.1
+      },
+      "size": {
+        "x": 0.5,
+        "y": 0.5,
+        "z": 0.6
+      }
+    },
+    "property_line_x_m": 0.0,
+    "exterior_column_axis_x_m": 0.25,
+    "interior_column_axis_x_m": 6.25,
+    "free_span_start_x_m": 2.0,
+    "free_span_end_x_m": 5.15,
+    "system_length_m": 7.3500000000000005,
+    "dimensions": [
+      {
+        "id": "L1",
+        "label": "zapata de lindero = 2.00 m",
+        "start": {
+          "x": 0.0,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "end": {
+          "x": 2.0,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "plane": "XY"
+      },
+      {
+        "id": "S",
+        "label": "entre ejes = 6.00 m",
+        "start": {
+          "x": 0.25,
+          "y": -2.0,
+          "z": 0.0
+        },
+        "end": {
+          "x": 6.25,
+          "y": -2.0,
+          "z": 0.0
+        },
+        "plane": "XY"
+      },
+      {
+        "id": "vano",
+        "label": "vano libre = 3.15 m",
+        "start": {
+          "x": 2.0,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "end": {
+          "x": 5.15,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "plane": "XY"
+      },
+      {
+        "id": "L2",
+        "label": "zapata interior = 2.20 m",
+        "start": {
+          "x": 5.15,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "end": {
+          "x": 7.3500000000000005,
+          "y": -1.6,
+          "z": 0.0
+        },
+        "plane": "XY"
+      },
+      {
+        "id": "B1",
+        "label": "2.40 m",
+        "start": {
+          "x": -0.4,
+          "y": -1.2,
+          "z": 0.0
+        },
+        "end": {
+          "x": -0.4,
+          "y": 1.2,
+          "z": 0.0
+        },
+        "plane": "XY"
+      },
+      {
+        "id": "B2",
+        "label": "2.20 m",
+        "start": {
+          "x": 7.750000000000001,
+          "y": -1.1,
+          "z": 0.0
+        },
+        "end": {
+          "x": 7.750000000000001,
+          "y": 1.1,
+          "z": 0.0
+        },
+        "plane": "XY"
+      }
+    ],
+    "scope_note": "Esquema del sistema conectado dibujado con las huellas y distancias que usó el cálculo. No representa el armado. La posición vertical de la viga respecto de las zapatas es una convención de dibujo: el motor no la calcula."
+  }
+}

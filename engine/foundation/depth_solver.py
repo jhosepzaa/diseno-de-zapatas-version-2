@@ -573,24 +573,30 @@ def evaluate_candidate(
     shear_x = check_shear_oneway(demand_x.Vu_kN, concrete.fc_MPa, bw_m=L_m, d_m=d_m, code=code)
     shear_y = check_shear_oneway(demand_y.Vu_kN, concrete.fc_MPa, bw_m=B_m, d_m=d_m, code=code)
 
-    # Combinación gobernante de punzonamiento, determinada de forma independiente
-    # (punto 5 de la corrección de Fase 2). Vu = Pu*(1 - A_crit/A) es monótona
-    # creciente en Pu, así que la combinación de mayor Pu es la que gobierna la
-    # RESULTANTE. Los momentos de esa combinación se pasan al check para que
-    # pueda declarar si la verificación queda incompleta por §11.12.7.
-    governing_punching_combo = max(load_case_set.factored, key=lambda c: c.P_kN)
-    ecc_punching = compute_total_eccentricity(
-        governing_punching_combo.P_kN, 0.0,
-        governing_punching_combo.Mx_kNm, governing_punching_combo.My_kNm,
-        placement.offset_x_m, placement.offset_y_m,
-    )
-    punching_result = check_punching_shear(
-        P_u_column_kN=governing_punching_combo.P_kN,
-        B_m=B_m, L_m=L_m, bx_m=column.bx_m, by_m=column.by_m, d_m=d_m,
-        fc_MPa=concrete.fc_MPa, code=code,
-        Mux_kNm=governing_punching_combo.Mx_kNm, Muy_kNm=governing_punching_combo.My_kNm,
-        offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,
-        ex_m=ecc_punching.ex_m, ey_m=ecc_punching.ey_m,
+    # Punzonamiento: la demanda local depende también del campo y sus momentos.
+    # La combinación de mayor P solo bastaba para la resultante sin transferencia.
+    # H2: la transferencia local y el contacto pueden gobernar con menor P.
+    # Verificar todas las factorizadas; comparar estado y aprovechamiento gobernante.
+    punzonamientos = []
+    for combo in load_case_set.factored:
+        ecc_punching = compute_total_eccentricity(
+            combo.P_kN, 0.0, combo.Mx_kNm, combo.My_kNm,
+            placement.offset_x_m, placement.offset_y_m,
+        )
+        p = check_punching_shear(
+            P_u_column_kN=combo.P_kN,
+            B_m=B_m, L_m=L_m, bx_m=column.bx_m, by_m=column.by_m, d_m=d_m,
+            fc_MPa=concrete.fc_MPa, code=code,
+            Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
+            offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,
+            ex_m=ecc_punching.ex_m, ey_m=ecc_punching.ey_m,
+        )
+        punzonamientos.append((combo, p))
+    governing_punching_combo, punching_result = max(
+        punzonamientos,
+        key=lambda item: (item[1].status.severity,
+                          item[1].governing_ratio,
+                          item[0].P_kN),
     )
     punching_combo_name = governing_punching_combo.name
 
@@ -651,10 +657,14 @@ def evaluate_candidate(
         CalculationTraceEntry(
             id="punching",
             description="Punzonamiento alrededor de la columna",
-            equation_symbolic="Vu = Pu - qu*A_crit ; phi*Vc = phi*min(ec.11-41,11-42,11-43) ; PASS si Vu <= phi*Vc",
+            equation_symbolic=(
+                "v_max = Vu/(bo*d) + aportes de M_S ; v_max <= phi*vn"
+                if punching_result.moment_transfer is not None else
+                "Vu = Pu - qu*A_crit ; phi*Vc = phi*min(ec.11-41,11-42,11-43) ; PASS si Vu <= phi*Vc"
+            ),
             equation_substituted=punching_result.equation_substituted,
-            result_value=punching_result.ratio,
-            result_unit="adimensional (Vu/phiVc)",
+            result_value=punching_result.governing_ratio,
+            result_unit="adimensional (vu/phivn)" if punching_result.moment_transfer else "adimensional (Vu/phiVc)",
             hypotheses=[
                 _alpha_s_note(punching_result),
                 punching_result.completeness_note,

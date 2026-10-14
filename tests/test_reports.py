@@ -257,6 +257,8 @@ def test_soil_report_marks_undeclared_parameters():
 client = TestClient(app)
 
 REQUEST = {
+    "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
+    "soil": {"qadm_kPa": 150.0, "gamma_kNm3": 18.0, "Df_m": 1.20},
     "project_name": "Prueba API",
     "combinations": [
         {"name": "S1", "type": "SERVICIO", "P_kN": 450, "Mx_kNm": 40, "My_kNm": 25,

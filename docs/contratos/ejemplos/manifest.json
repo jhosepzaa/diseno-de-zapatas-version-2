@@ -1,0 +1,31 @@
+{
+  "fecha": "2026-10-13",
+  "version_api": "0.5.0",
+  "nota": "Datos sintéticos de fixtures; no son un EMS ni una memoria de proyecto real.",
+  "ejemplos": {
+    "aislada": {
+      "design_endpoint": "/api/design",
+      "report_endpoint": "/api/report",
+      "project_file": "aislada.zapata.json",
+      "response_example": "aislada.respuesta.json",
+      "input_schema": "DesignRequest",
+      "fixture_source": "tests/test_api.py"
+    },
+    "combinada": {
+      "design_endpoint": "/api/design-combined",
+      "report_endpoint": "/api/report-combined",
+      "project_file": "combinada.zapata.json",
+      "response_example": "combinada.respuesta.json",
+      "input_schema": "CombinedDesignRequest",
+      "fixture_source": "tests/test_api_combined_phase2.py"
+    },
+    "conectada": {
+      "design_endpoint": "/api/design-connected",
+      "report_endpoint": "/api/report-connected",
+      "project_file": "conectada.zapata.json",
+      "response_example": "conectada.respuesta.json",
+      "input_schema": "ConnectedDesignRequest",
+      "fixture_source": "tests/test_connected_presentation_phase4e.py"
+    }
+  }
+}

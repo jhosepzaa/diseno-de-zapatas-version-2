@@ -2,7 +2,49 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-09-25.
+Última actualización: 2026-10-13.
+
+## Primer entregable — ejecución actual de Codex
+
+- **C1 cerrado, opción A aprobada por el usuario:** cortante longitudinal en secciones
+  críticas, concreto solo conservado, pruebas independientes y freeze dirigido de
+  12 claves K1–K4. [Decisión y cierre](decision_c1_cortante_longitudinal.md).
+  Pruebas dirigidas: 85 pasan; freeze: 220 pasan, 2 omisiones de regeneración.
+- **C3/C5, transporte API preparado:** tres proyectos de demostración, respuestas
+  reales, OpenAPI exportado y 18 pruebas correctas. [Contratos y ejemplos](contratos/README.md).
+  La ruta de Claude fue contrastada por lectura; falta integrar y validar el recorrido visual.
+- **H2, implementación A y freeze aprobados y aplicados:** cuerpo libre local común,
+  envolvente de factorizadas, aprovechamiento gobernante en traza/API/memoria/UI.
+  10 pruebas independientes y 3 mutaciones detectadas. Expediente de 29 casos/338
+  claves y 49 dispensas históricas en [dossier H2](decision_h2_punzonamiento_centroides.md).
+  Los hashes aplicados coinciden con la propuesta; referencia pre-5A intacta.
+- **D9 A aprobada e implementada:** cinco datos técnicos y sus bloques obligatorios,
+  422 con campo al faltar. 88 pruebas y respuestas completas idénticas.
+  [Dossier D9](decision_d9_datos_tecnicos_omitidos.md).
+- **Regresión completa final:** 2292 pasan, 2 omisiones de regeneración, 0 fallos
+  (457,07 s). Cliente Node: 5 pasan. Tipos/build correctos.
+  [Acta técnica](acta_codex_primer_entregable.md).
+- **C6 pendiente:** contraste con `claude/tarea` HEAD `5c7cf75`, limpio; conciliaciones
+  y consumidores documentados en [paquete C6](integracion_codex_claude_c6.md).
+  No se realizó merge. El recorrido visual completo de la versión integrada sigue abierto.
+
+Referencias vigentes comprobadas después de C1 y H2 (SHA-256):
+`baseline.json` `3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270`;
+`baseline_connected.json` `9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e`;
+`reference_pre_5a_non_beam.json` `89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7`.
+
+## Documentos de coordinación
+
+Ruta propuesta de Codex para el primer entregable integrado:
+[`ruta_codex_primer_entregable.md`](ruta_codex_primer_entregable.md).
+Contrastada con el flujo propio de Claude; el cierre técnico está en el acta y
+la integración final queda pendiente del encargo correspondiente.
+
+Auditoría de arquitectura y contratos de las tres tipologías:
+[`auditoria_arquitectura_contratos_2026_10_13.md`](auditoria_arquitectura_contratos_2026_10_13.md).
+Conserva H1/H2 y los baselines; corrige únicamente descripciones obsoletas de C1/D4
+y documenta las dependencias de integración para Claude Code. Los resultados de
+validación de esta sesión se registran en ese documento.
 
 **ETAPA CONGELADA — FREEZE 2026-09-20.** Acta de cierre con la evidencia de cada
 comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
@@ -76,7 +118,8 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 | Práctica con ejercicios publicados | Wight 15-2 (aislada) y 15-5 (combinada) vía StructurePoint, y una conectada de Structville, pasados por el programa sin tocar el motor; mecánica coincidente, dos decisiones nuevas (H1, H2) | cerrada (`docs/practica/README.md`) |
 | **FREEZE 2026-09-20** | Cierre formal de la etapa: suite, freeze, tsc, build, hashes, ausencia de referencias al modelo retirado, alcance de C-V y semántica de C1 | **acta en `docs/freeze_2026_09_20_acta.md`** |
 
-Baselines vigentes (2026-09-28, freeze del desarrollo con columna descentrada):
+Hashes históricos registrados (2026-09-28, freeze del desarrollo con columna descentrada;
+para los bytes vigentes de este checkout, ver el apartado de ejecución de Codex):
 `baseline.json` `f83e15382c66…`, `baseline_connected.json` `30647a1e92c3…` y `reference_pre_5a_non_beam.json` `1e3c1ebf2f83…`
 (esta última **sin tocar desde 5A**, a propósito: ver §5 de
 `docs/freeze_formulacion_volteo.md` y §4 de `docs/auditoria_normativa_citas.md`; lleva dos

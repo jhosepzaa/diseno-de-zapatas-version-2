@@ -349,17 +349,18 @@ def test_los_campos_del_articulo_28_si_se_congelan_cuando_existen():
 def test_la_api_usa_el_nucleo_central_salvo_que_se_pida_lo_contrario():
     from api import mapping, schemas
 
-    por_defecto = mapping.contact_model_for(schemas.SoilInput())
+    por_defecto = mapping.contact_model_for(schemas.SoilInput(qadm_kPa=150.0, gamma_kNm3=18.0, Df_m=1.20))
     assert isinstance(por_defecto, KernCheckModel)
 
     pedido = mapping.contact_model_for(
-        schemas.SoilInput(use_effective_area_e050_art28=True)
+        schemas.SoilInput(qadm_kPa=150.0, gamma_kNm3=18.0, Df_m=1.20, use_effective_area_e050_art28=True)
     )
     assert isinstance(pedido, EffectiveAreaModel)
     assert pedido.qadm_declared_for_effective_area is False
 
     declarado = mapping.contact_model_for(
         schemas.SoilInput(
+            qadm_kPa=150.0, gamma_kNm3=18.0, Df_m=1.20,
             use_effective_area_e050_art28=True, qadm_declared_for_effective_area=True
         )
     )

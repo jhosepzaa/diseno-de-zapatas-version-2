@@ -282,7 +282,8 @@ _DEFS = [{"name": "S1", "type": "SERVICIO", "factors": {"CM": 1.0, "CV": 1.0}},
 
 def test_api_modo_por_casos_permite_demostrar_la_estabilidad():
     r = TestClient(app).post("/api/design", json={"load_cases": _CASOS, "combination_definitions": _DEFS,
-                                                  "search": _BUSQUEDA, "soil": _SUELO})
+                                                  "search": _BUSQUEDA, "soil": _SUELO,
+                                                  "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0}})
     assert r.status_code == 200, r.text
     alt = r.json()["top"][0]
     assert alt["stability"]["sliding_status"] == "PASS"
@@ -291,12 +292,14 @@ def test_api_modo_por_casos_permite_demostrar_la_estabilidad():
 def test_api_no_admite_los_dos_modos_a_la_vez():
     combos = [{"name": "S1", "type": "SERVICIO", "P_kN": 400.0}, {"name": "U1", "type": "FACTORIZADA", "P_kN": 600.0}]
     r = TestClient(app).post("/api/design", json={"combinations": combos, "load_cases": _CASOS,
-                                                  "combination_definitions": _DEFS, "search": _BUSQUEDA})
+                                                  "combination_definitions": _DEFS, "search": _BUSQUEDA,
+                                                  "soil": _SUELO, "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0}})
     assert r.status_code == 422
 
 
 def test_api_casos_sin_definiciones_se_rechazan():
-    r = TestClient(app).post("/api/design", json={"load_cases": _CASOS, "search": _BUSQUEDA})
+    r = TestClient(app).post("/api/design", json={"load_cases": _CASOS, "search": _BUSQUEDA,
+                                               "soil": _SUELO, "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0}})
     assert r.status_code == 422
 
 

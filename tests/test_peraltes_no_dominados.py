@@ -29,6 +29,7 @@ cliente = TestClient(app)
 
 def _peticion() -> dict:
     return schemas.DesignRequest(
+        materials=schemas.MaterialsInput(fc_MPa=21.0, fy_MPa=420.0),
         soil=schemas.SoilInput(qadm_kPa=150, pressure_basis="BRUTA", gamma_kNm3=18, Df_m=1.5),
         search=schemas.SearchInput(
             B_min_m=3.6, B_max_m=4.6, B_step_m=0.2,

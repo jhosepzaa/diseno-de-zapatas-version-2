@@ -1,0 +1,5581 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diseño de cimentaciones — E.060 / E.050 / E.030",
+    "description": "Motor de diseño, verificación y optimización de cimentaciones de concreto armado para el RNE peruano: zapata aislada, zapata combinada, cimentación conectada con viga y viga de conexión.",
+    "version": "0.5.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Api Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/typologies": {
+      "get": {
+        "summary": "Typologies",
+        "description": "Catálogo de tipologías: endpoints, criterio de aceptación, vocabulario, capacidades,\npendientes abiertos y diferencias conocidas entre ellas. Punto de partida de la\nintegración global; ver `engine/integration/typology_catalog.py`.",
+        "operationId": "typologies_api_typologies_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Typologies Api Typologies Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reference": {
+      "get": {
+        "summary": "Reference",
+        "description": "Catálogos y notas que la UI muestra pero no calcula.",
+        "operationId": "reference_api_reference_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Reference Api Reference Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/units/rewrite": {
+      "post": {
+        "summary": "Rewrite Units Endpoint",
+        "description": "Devuelve la misma petición con sus números expresados en otras unidades.",
+        "operationId": "rewrite_units_endpoint_api_units_rewrite_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitsRewriteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Rewrite Units Endpoint Api Units Rewrite Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/design": {
+      "post": {
+        "summary": "Design",
+        "operationId": "design_api_design_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report": {
+      "post": {
+        "summary": "Report",
+        "description": "Memoria de cálculo en HTML autocontenido y listo para imprimir.\n\nNo se genera PDF en el servidor: WeasyPrint requiere bibliotecas GTK/Pango\nausentes en este entorno. El HTML lleva CSS @media print y el usuario obtiene\nel PDF con Ctrl+P → «Guardar como PDF», sin dependencias nativas.",
+        "operationId": "report_api_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Serve Index",
+        "operationId": "serve_index__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/design-combined": {
+      "post": {
+        "summary": "Design Combined",
+        "description": "Diseño de zapata combinada (E.060 §15.10).\n\nEl recubrimiento de la cara superior es obligatorio: la tabla de §7.7.1 no da un\nvalor único para esa cara.",
+        "operationId": "design_combined_api_design_combined_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CombinedDesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CombinedDesignResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-combined": {
+      "post": {
+        "summary": "Report Combined",
+        "description": "Memoria de cálculo de zapata combinada, con los diagramas V(x) y M(x).",
+        "operationId": "report_combined_api_report_combined_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CombinedReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/design-beam": {
+      "post": {
+        "summary": "Design Beam",
+        "description": "Diseño de una viga de conexión (E.060 §21.12.3, §10.5, §11.5 y E.030 art. 65.1).\n\nLos momentos y el cortante son DATOS DE ENTRADA: provienen del análisis de la\nestructura. Este motor no los deriva.",
+        "operationId": "design_beam_api_design_beam_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeamDesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeamDesignResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-beam": {
+      "post": {
+        "summary": "Report Beam",
+        "description": "Memoria de cálculo de la viga de conexión, con la traza completa.",
+        "operationId": "report_beam_api_report_beam_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeamDesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/design-connected": {
+      "post": {
+        "summary": "Design Connected",
+        "description": "Búsqueda de cimentación conectada (zapata de lindero + viga + zapata interior).\n\nLa respuesta se emite aunque ninguna alternativa sea conforme. La declaración\nde rigidez puede levantar el bloqueo de C1, pero no los demás: se devuelve el\nestado real, `can_claim_compliance` y los pendientes que afecten al resultado.\n\nTodos los estados viajan como CAMPOS, no como `@property`: pydantic no serializa\npropiedades, y una `@property` olvidada es exactamente el modo en que un\nNO VERIFICADO llegaría al navegador convertido en «una alternativa más».",
+        "operationId": "design_connected_api_design_connected_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectedDesignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedDesignResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report-connected": {
+      "post": {
+        "summary": "Report Connected",
+        "description": "Memoria de cálculo de cimentación conectada.\n\nSe emite SIEMPRE, incluso sin alternativas aceptadas: a diferencia de la combinada,\naquí «no hay nada que reportar» no es cierto. Que el barrido entero se haya caído\npor despegue, o que todo esté NO VERIFICADO, es precisamente lo que el usuario\nnecesita leer.",
+        "operationId": "report_connected_api_report_connected_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectedReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlternativeDetailOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "description": "Rótulo del vocabulario único del motor.",
+            "default": ""
+          },
+          "B_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "L_m": {
+            "type": "number",
+            "title": "L M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "cover_mm": {
+            "type": "number",
+            "title": "Cover Mm"
+          },
+          "concrete_volume_m3": {
+            "type": "number",
+            "title": "Concrete Volume M3"
+          },
+          "steel_mass_kg": {
+            "type": "number",
+            "title": "Steel Mass Kg"
+          },
+          "footing_area_m2": {
+            "type": "number",
+            "title": "Footing Area M2"
+          },
+          "excavation_volume_m3": {
+            "type": "number",
+            "title": "Excavation Volume M3"
+          },
+          "constructive_complexity": {
+            "type": "number",
+            "title": "Constructive Complexity"
+          },
+          "score_breakdown": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "number"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Score Breakdown"
+          },
+          "self_weight_kN": {
+            "type": "number",
+            "title": "Self Weight Kn"
+          },
+          "qmax_kPa": {
+            "type": "number",
+            "title": "Qmax Kpa"
+          },
+          "qmin_kPa": {
+            "type": "number",
+            "title": "Qmin Kpa"
+          },
+          "qavg_kPa": {
+            "type": "number",
+            "title": "Qavg Kpa"
+          },
+          "within_kern": {
+            "type": "boolean",
+            "title": "Within Kern"
+          },
+          "ex_m": {
+            "type": "number",
+            "title": "Ex M"
+          },
+          "ey_m": {
+            "type": "number",
+            "title": "Ey M"
+          },
+          "Mu_x_kNm": {
+            "type": "number",
+            "title": "Mu X Knm"
+          },
+          "Mu_y_kNm": {
+            "type": "number",
+            "title": "Mu Y Knm"
+          },
+          "As_req_x_cm2": {
+            "type": "number",
+            "title": "As Req X Cm2"
+          },
+          "As_req_y_cm2": {
+            "type": "number",
+            "title": "As Req Y Cm2"
+          },
+          "As_min_x_cm2": {
+            "type": "number",
+            "title": "As Min X Cm2"
+          },
+          "As_min_y_cm2": {
+            "type": "number",
+            "title": "As Min Y Cm2"
+          },
+          "shear_x_ratio": {
+            "type": "number",
+            "title": "Shear X Ratio"
+          },
+          "shear_y_ratio": {
+            "type": "number",
+            "title": "Shear Y Ratio"
+          },
+          "punching_ratio": {
+            "type": "number",
+            "title": "Punching Ratio"
+          },
+          "punching_governing_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punching Governing Ratio",
+            "description": "Aprovechamiento gobernante; punching_ratio conserva el cortante directo."
+          },
+          "punching_governing_equation": {
+            "type": "string",
+            "title": "Punching Governing Equation"
+          },
+          "punching_bo_m": {
+            "type": "number",
+            "title": "Punching Bo M"
+          },
+          "punching_has_moment_transfer": {
+            "type": "boolean",
+            "title": "Punching Has Moment Transfer"
+          },
+          "punching_amplification": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Punching Amplification"
+          },
+          "rebar_x_label": {
+            "type": "string",
+            "title": "Rebar X Label"
+          },
+          "rebar_y_label": {
+            "type": "string",
+            "title": "Rebar Y Label"
+          },
+          "rebar_options_x": {
+            "items": {
+              "$ref": "#/components/schemas/RebarOptionOut"
+            },
+            "type": "array",
+            "title": "Rebar Options X"
+          },
+          "rebar_options_y": {
+            "items": {
+              "$ref": "#/components/schemas/RebarOptionOut"
+            },
+            "type": "array",
+            "title": "Rebar Options Y"
+          },
+          "short_direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShortDirectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StabilityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scene": {
+            "$ref": "#/components/schemas/FootingSceneOut"
+          },
+          "governing_combos": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Governing Combos"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEntryOut"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "discard_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Discard Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rank",
+          "score",
+          "status",
+          "B_m",
+          "L_m",
+          "h_m",
+          "d_m",
+          "cover_mm",
+          "concrete_volume_m3",
+          "steel_mass_kg",
+          "footing_area_m2",
+          "excavation_volume_m3",
+          "constructive_complexity",
+          "score_breakdown",
+          "self_weight_kN",
+          "qmax_kPa",
+          "qmin_kPa",
+          "qavg_kPa",
+          "within_kern",
+          "ex_m",
+          "ey_m",
+          "Mu_x_kNm",
+          "Mu_y_kNm",
+          "As_req_x_cm2",
+          "As_req_y_cm2",
+          "As_min_x_cm2",
+          "As_min_y_cm2",
+          "shear_x_ratio",
+          "shear_y_ratio",
+          "punching_ratio",
+          "punching_governing_equation",
+          "punching_bo_m",
+          "punching_has_moment_transfer",
+          "punching_amplification",
+          "rebar_x_label",
+          "rebar_y_label",
+          "rebar_options_x",
+          "rebar_options_y",
+          "short_direction",
+          "stability",
+          "scene",
+          "governing_combos",
+          "trace",
+          "discard_reasons"
+        ],
+        "title": "AlternativeDetailOut",
+        "description": "Alternativa del Top-N, con todo lo necesario para la vista académica."
+      },
+      "BandOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "As_required_cm2": {
+            "type": "number",
+            "title": "As Required Cm2"
+          },
+          "As_min_cm2": {
+            "type": "number",
+            "title": "As Min Cm2"
+          },
+          "topped_up": {
+            "type": "boolean",
+            "title": "Topped Up"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "width_m",
+          "As_required_cm2",
+          "As_min_cm2",
+          "topped_up"
+        ],
+        "title": "BandOut"
+      },
+      "BarOut": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "layer": {
+            "type": "string",
+            "title": "Layer"
+          },
+          "diameter_m": {
+            "type": "number",
+            "title": "Diameter M"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Vec3Out"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Vec3Out"
+          },
+          "has_hook": {
+            "type": "boolean",
+            "title": "Has Hook"
+          },
+          "hook_type": {
+            "type": "string",
+            "title": "Hook Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "direction",
+          "layer",
+          "diameter_m",
+          "length_m",
+          "start",
+          "end",
+          "has_hook",
+          "hook_type"
+        ],
+        "title": "BarOut"
+      },
+      "BeamAxialFlexureOut": {
+        "properties": {
+          "Pu_kN": {
+            "type": "number",
+            "title": "Pu Kn"
+          },
+          "Mu_kNm": {
+            "type": "number",
+            "title": "Mu Knm"
+          },
+          "Pn_max_kN": {
+            "type": "number",
+            "title": "Pn Max Kn"
+          },
+          "phi_Pn_max_kN": {
+            "type": "number",
+            "title": "Phi Pn Max Kn"
+          },
+          "P0_tension_kN": {
+            "type": "number",
+            "title": "P0 Tension Kn"
+          },
+          "phi_Mn_at_Pu_kNm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phi Mn At Pu Knm"
+          },
+          "phi_at_Pu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phi At Pu"
+          },
+          "demand_ratio": {
+            "type": "number",
+            "title": "Demand Ratio"
+          },
+          "inside_diagram": {
+            "type": "boolean",
+            "title": "Inside Diagram"
+          },
+          "axial_cap_ok": {
+            "type": "boolean",
+            "title": "Axial Cap Ok"
+          },
+          "status_ok": {
+            "type": "boolean",
+            "title": "Status Ok"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "equation_substituted": {
+            "type": "string",
+            "title": "Equation Substituted"
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference"
+          },
+          "diagram": {
+            "items": {
+              "$ref": "#/components/schemas/BeamInteractionPointOut"
+            },
+            "type": "array",
+            "title": "Diagram"
+          }
+        },
+        "type": "object",
+        "required": [
+          "Pu_kN",
+          "Mu_kNm",
+          "Pn_max_kN",
+          "phi_Pn_max_kN",
+          "P0_tension_kN",
+          "phi_Mn_at_Pu_kNm",
+          "phi_at_Pu",
+          "demand_ratio",
+          "inside_diagram",
+          "axial_cap_ok",
+          "status_ok",
+          "message",
+          "equation_substituted",
+          "code_reference"
+        ],
+        "title": "BeamAxialFlexureOut"
+      },
+      "BeamDesignRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Viga de conexión sin nombre"
+          },
+          "b_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "B M",
+            "description": "Ancho de la viga"
+          },
+          "h_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "H M",
+            "description": "Peralte total"
+          },
+          "d_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "D M",
+            "description": "Peralte efectivo"
+          },
+          "clear_span_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Clear Span M",
+            "description": "Luz LIBRE entre caras de columna"
+          },
+          "Mu_negative_kNm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mu Negative Knm",
+            "description": "Momento último negativo, magnitud"
+          },
+          "Mu_positive_kNm": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Mu Positive Knm",
+            "description": "Momento último positivo, magnitud"
+          },
+          "Vu_kN": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Vu Kn"
+          },
+          "sum_Pu_kN": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Sum Pu Kn",
+            "description": "Carga vertical amplificada de la zapata conectada; E.030 art. 65.1 mide sobre ella la fuerza axial mínima"
+          },
+          "longitudinal_db_mm": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Longitudinal Db Mm",
+            "description": "Diámetro de la barra longitudinal; §21.12.3.2 lo usa",
+            "default": 25.4
+          },
+          "stirrup_diameter_mm": {
+            "type": "number",
+            "title": "Stirrup Diameter Mm",
+            "default": 9.525
+          },
+          "n_legs": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "N Legs",
+            "default": 2
+          },
+          "fyt_MPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fyt Mpa",
+            "description": "Si se omite, se toma min(fy, 420) por §11.5.2"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "seismic": {
+            "$ref": "#/components/schemas/BeamSeismicInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "b_m",
+          "h_m",
+          "d_m",
+          "clear_span_m",
+          "Mu_negative_kNm",
+          "Mu_positive_kNm",
+          "Vu_kN",
+          "sum_Pu_kN",
+          "materials",
+          "soil"
+        ],
+        "title": "BeamDesignRequest",
+        "description": "Diseño de una viga de conexión. Los momentos y el cortante son de ENTRADA:\nprovienen del análisis de la estructura, no los inventa este motor."
+      },
+      "BeamDesignResponse": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "b_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "clear_span_m": {
+            "type": "number",
+            "title": "Clear Span M"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "messages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "dimension_required_mm": {
+            "type": "number",
+            "title": "Dimension Required Mm"
+          },
+          "dimension_provided_mm": {
+            "type": "number",
+            "title": "Dimension Provided Mm"
+          },
+          "dimension_ok": {
+            "type": "boolean",
+            "title": "Dimension Ok"
+          },
+          "dimension_equation": {
+            "type": "string",
+            "title": "Dimension Equation"
+          },
+          "Mu_negative_kNm": {
+            "type": "number",
+            "title": "Mu Negative Knm"
+          },
+          "Mu_positive_kNm": {
+            "type": "number",
+            "title": "Mu Positive Knm"
+          },
+          "As_negative_cm2": {
+            "type": "number",
+            "title": "As Negative Cm2"
+          },
+          "As_positive_cm2": {
+            "type": "number",
+            "title": "As Positive Cm2"
+          },
+          "min_steel_negative": {
+            "$ref": "#/components/schemas/BeamMinSteelOut"
+          },
+          "min_steel_positive": {
+            "$ref": "#/components/schemas/BeamMinSteelOut"
+          },
+          "shear": {
+            "$ref": "#/components/schemas/BeamShearOut"
+          },
+          "confinement_limit_cm": {
+            "type": "number",
+            "title": "Confinement Limit Cm"
+          },
+          "confinement_provided_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confinement Provided Cm"
+          },
+          "confinement_governed_by": {
+            "type": "string",
+            "title": "Confinement Governed By"
+          },
+          "confinement_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confinement Ok"
+          },
+          "axial_required": {
+            "type": "boolean",
+            "title": "Axial Required"
+          },
+          "axial_N_kN": {
+            "type": "number",
+            "title": "Axial N Kn"
+          },
+          "axial_trigger_note": {
+            "type": "string",
+            "title": "Axial Trigger Note"
+          },
+          "axial_flexure_negative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamAxialFlexureOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "axial_flexure_positive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamAxialFlexureOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lateral_requirements": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BeamLateralRequirementsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEntryOut"
+            },
+            "type": "array",
+            "title": "Trace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_name",
+          "b_m",
+          "h_m",
+          "d_m",
+          "clear_span_m",
+          "status",
+          "messages",
+          "dimension_required_mm",
+          "dimension_provided_mm",
+          "dimension_ok",
+          "dimension_equation",
+          "Mu_negative_kNm",
+          "Mu_positive_kNm",
+          "As_negative_cm2",
+          "As_positive_cm2",
+          "min_steel_negative",
+          "min_steel_positive",
+          "shear",
+          "confinement_limit_cm",
+          "confinement_provided_cm",
+          "confinement_governed_by",
+          "confinement_ok",
+          "axial_required",
+          "axial_N_kN",
+          "axial_trigger_note",
+          "trace"
+        ],
+        "title": "BeamDesignResponse"
+      },
+      "BeamInteractionPointOut": {
+        "properties": {
+          "Pn_kN": {
+            "type": "number",
+            "title": "Pn Kn"
+          },
+          "Mn_kNm": {
+            "type": "number",
+            "title": "Mn Knm"
+          },
+          "phi": {
+            "type": "number",
+            "title": "Phi"
+          },
+          "phi_Pn_kN": {
+            "type": "number",
+            "title": "Phi Pn Kn"
+          },
+          "phi_Mn_kNm": {
+            "type": "number",
+            "title": "Phi Mn Knm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "Pn_kN",
+          "Mn_kNm",
+          "phi",
+          "phi_Pn_kN",
+          "phi_Mn_kNm"
+        ],
+        "title": "BeamInteractionPointOut"
+      },
+      "BeamLateralRequirementsOut": {
+        "properties": {
+          "applies": {
+            "type": "boolean",
+            "title": "Applies"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "system_label": {
+            "type": "string",
+            "title": "System Label"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "disallows_10_5_3": {
+            "type": "boolean",
+            "title": "Disallows 10 5 3"
+          },
+          "positive_moment_ratio_at_joint": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Moment Ratio At Joint"
+          },
+          "max_tension_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Tension Ratio"
+          },
+          "min_clear_span_over_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Clear Span Over Depth"
+          },
+          "min_width_over_depth": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Width Over Depth"
+          },
+          "not_implemented": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Implemented"
+          }
+        },
+        "type": "object",
+        "required": [
+          "applies",
+          "section",
+          "system_label",
+          "reason",
+          "disallows_10_5_3",
+          "positive_moment_ratio_at_joint",
+          "max_tension_ratio",
+          "min_clear_span_over_depth",
+          "min_width_over_depth",
+          "not_implemented"
+        ],
+        "title": "BeamLateralRequirementsOut"
+      },
+      "BeamMinSteelOut": {
+        "properties": {
+          "As_min_10_5_1_cm2": {
+            "type": "number",
+            "title": "As Min 10 5 1 Cm2"
+          },
+          "As_min_10_5_2_cm2": {
+            "type": "number",
+            "title": "As Min 10 5 2 Cm2"
+          },
+          "As_min_governing_cm2": {
+            "type": "number",
+            "title": "As Min Governing Cm2"
+          },
+          "governed_by": {
+            "type": "string",
+            "title": "Governed By"
+          },
+          "Mcr_kNm": {
+            "type": "number",
+            "title": "Mcr Knm"
+          },
+          "fr_MPa": {
+            "type": "number",
+            "title": "Fr Mpa"
+          },
+          "exempt_by_10_5_3": {
+            "type": "boolean",
+            "title": "Exempt By 10 5 3"
+          },
+          "equation_substituted": {
+            "type": "string",
+            "title": "Equation Substituted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "As_min_10_5_1_cm2",
+          "As_min_10_5_2_cm2",
+          "As_min_governing_cm2",
+          "governed_by",
+          "Mcr_kNm",
+          "fr_MPa",
+          "exempt_by_10_5_3",
+          "equation_substituted"
+        ],
+        "title": "BeamMinSteelOut"
+      },
+      "BeamSeismicInput": {
+        "properties": {
+          "soil_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Profile",
+            "description": "Perfil de suelo de E.030 art. 14: S0, S1, S2, S3 o S4"
+          },
+          "seismic_zone": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seismic Zone"
+          },
+          "part_of_lateral_force_system": {
+            "type": "boolean",
+            "title": "Part Of Lateral Force System",
+            "description": "True solo si la viga recibe FLEXIÓN de columnas del sistema resistente a fuerzas laterales. Activa §21.12.3.3, que NO aplica siempre.",
+            "default": false
+          },
+          "lateral_system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lateral System",
+            "description": "muros_estructurales | dual_tipo_I | porticos | dual_tipo_II"
+          }
+        },
+        "type": "object",
+        "title": "BeamSeismicInput",
+        "description": "Datos que deciden si aplica E.030 art. 65.1 y si aplica §21.12.3.3.\n\nNinguno tiene valor por defecto que dispare requisitos: si el usuario no los\ndeclara, el motor lo dice en vez de suponerlos."
+      },
+      "BeamShearOut": {
+        "properties": {
+          "Vu_kN": {
+            "type": "number",
+            "title": "Vu Kn"
+          },
+          "phi": {
+            "type": "number",
+            "title": "Phi"
+          },
+          "Vc_kN": {
+            "type": "number",
+            "title": "Vc Kn"
+          },
+          "phi_Vc_kN": {
+            "type": "number",
+            "title": "Phi Vc Kn"
+          },
+          "Vs_required_kN": {
+            "type": "number",
+            "title": "Vs Required Kn"
+          },
+          "Vs_max_kN": {
+            "type": "number",
+            "title": "Vs Max Kn"
+          },
+          "Vs_exceeds_limit": {
+            "type": "boolean",
+            "title": "Vs Exceeds Limit"
+          },
+          "stirrups_required": {
+            "type": "boolean",
+            "title": "Stirrups Required"
+          },
+          "av_min_required": {
+            "type": "boolean",
+            "title": "Av Min Required"
+          },
+          "av_min_exemption": {
+            "type": "string",
+            "title": "Av Min Exemption"
+          },
+          "Av_over_s_governing_cm2_m": {
+            "type": "number",
+            "title": "Av Over S Governing Cm2 M"
+          },
+          "stirrup_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stirrup Label"
+          },
+          "spacing_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing Cm"
+          },
+          "spacing_limit_cm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing Limit Cm"
+          },
+          "spacing_limit_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing Limit Reference"
+          },
+          "status_ok": {
+            "type": "boolean",
+            "title": "Status Ok"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "Vu_kN",
+          "phi",
+          "Vc_kN",
+          "phi_Vc_kN",
+          "Vs_required_kN",
+          "Vs_max_kN",
+          "Vs_exceeds_limit",
+          "stirrups_required",
+          "av_min_required",
+          "av_min_exemption",
+          "Av_over_s_governing_cm2_m",
+          "status_ok",
+          "message",
+          "code_reference"
+        ],
+        "title": "BeamShearOut"
+      },
+      "BoxOut": {
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/Vec3Out"
+          },
+          "size": {
+            "$ref": "#/components/schemas/Vec3Out"
+          }
+        },
+        "type": "object",
+        "required": [
+          "center",
+          "size"
+        ],
+        "title": "BoxOut"
+      },
+      "ColumnInput": {
+        "properties": {
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rectangular",
+              "cuadrada"
+            ],
+            "title": "Shape",
+            "default": "cuadrada"
+          },
+          "bx_m": {
+            "type": "number",
+            "title": "Bx M",
+            "default": 0.4
+          },
+          "by_m": {
+            "type": "number",
+            "title": "By M",
+            "default": 0.4
+          },
+          "offset_x_m": {
+            "type": "number",
+            "title": "Offset X M",
+            "default": 0.0
+          },
+          "offset_y_m": {
+            "type": "number",
+            "title": "Offset Y M",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "ColumnInput"
+      },
+      "CombinationDefinitionInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "\"SERVICIO\" o \"FACTORIZADA\""
+          },
+          "factors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Factors",
+            "description": "nombre de caso -> factor con signo"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "factors"
+        ],
+        "title": "CombinationDefinitionInput",
+        "description": "Fase 10B — una combinación como factores declarados sobre casos, por nombre."
+      },
+      "CombinedAlternativeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "first_column_edge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Column Edge Distance M"
+          },
+          "transverse_shift_m": {
+            "type": "number",
+            "title": "Transverse Shift M",
+            "default": 0.0
+          },
+          "concrete_volume_m3": {
+            "type": "number",
+            "title": "Concrete Volume M3"
+          },
+          "longitudinal_direction": {
+            "type": "string",
+            "title": "Longitudinal Direction"
+          },
+          "M_positive_kNm": {
+            "type": "number",
+            "title": "M Positive Knm"
+          },
+          "M_negative_kNm": {
+            "type": "number",
+            "title": "M Negative Knm"
+          },
+          "has_top_steel": {
+            "type": "boolean",
+            "title": "Has Top Steel"
+          },
+          "bottom_face": {
+            "$ref": "#/components/schemas/CombinedFaceOut"
+          },
+          "top_face": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinedFaceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "punching": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedPunchingOut"
+            },
+            "type": "array",
+            "title": "Punching"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEntryOut"
+            },
+            "type": "array",
+            "title": "Trace",
+            "description": "Traza SI de esta alternativa del Top-N, identificada por id; claves (scope, id)."
+          },
+          "stability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinedStabilityOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None cuando ninguna combinación de servicio declara fuerza horizontal: entonces el momento de las columnas queda acotado por la exigencia de núcleo central."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "CheckStatus crudo: el que usan los criterios"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "description": "Rótulo del vocabulario único (pendiente 8): CONFORME | ACEPTADA CON OBSERVACIONES | NO VERIFICADA | RECHAZADA. Es presentación; el criterio va en `status`.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "length_m",
+          "width_m",
+          "h_m",
+          "concrete_volume_m3",
+          "longitudinal_direction",
+          "M_positive_kNm",
+          "M_negative_kNm",
+          "has_top_steel",
+          "bottom_face",
+          "top_face",
+          "punching",
+          "status"
+        ],
+        "title": "CombinedAlternativeOut"
+      },
+      "CombinedColumnInput": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "default": "C1"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rectangular",
+              "cuadrada"
+            ],
+            "title": "Shape",
+            "default": "cuadrada"
+          },
+          "bx_m": {
+            "type": "number",
+            "title": "Bx M",
+            "default": 0.5
+          },
+          "by_m": {
+            "type": "number",
+            "title": "By M",
+            "default": 0.5
+          },
+          "distance_from_first_m": {
+            "type": "number",
+            "title": "Distance From First M",
+            "default": 0.0
+          },
+          "transverse_offset_m": {
+            "type": "number",
+            "title": "Transverse Offset M",
+            "default": 0.0
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCombinationInput"
+            },
+            "type": "array",
+            "title": "Combinations"
+          },
+          "load_cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LoadCaseInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Cases",
+            "description": "Fase 10B, modo por casos"
+          }
+        },
+        "type": "object",
+        "title": "CombinedColumnInput",
+        "description": "Una columna del conjunto, situada por su distancia a la PRIMERA.\n\nSe parametriza así y no por desplazamiento respecto del centro porque durante\nel barrido la longitud varía: lo que está fijo en el problema real es la\nseparación entre ejes, no la distancia al centroide."
+      },
+      "CombinedColumnMarkOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "y_m": {
+            "type": "number",
+            "title": "Y M"
+          },
+          "box": {
+            "$ref": "#/components/schemas/BoxOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "x_m",
+          "y_m",
+          "box"
+        ],
+        "title": "CombinedColumnMarkOut"
+      },
+      "CombinedComparisonRowOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "first_column_edge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Column Edge Distance M"
+          },
+          "transverse_shift_m": {
+            "type": "number",
+            "title": "Transverse Shift M",
+            "default": 0.0
+          },
+          "concrete_volume_m3": {
+            "type": "number",
+            "title": "Concrete Volume M3"
+          },
+          "steel_mass_kg": {
+            "type": "number",
+            "title": "Steel Mass Kg"
+          },
+          "footing_area_m2": {
+            "type": "number",
+            "title": "Footing Area M2"
+          },
+          "max_plan_dimension_m": {
+            "type": "number",
+            "title": "Max Plan Dimension M"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "CheckStatus crudo: el que usan los criterios"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "description": "Rótulo del vocabulario único (pendiente 8): CONFORME | ACEPTADA CON OBSERVACIONES | NO VERIFICADA | RECHAZADA. Es presentación; el criterio va en `status`.",
+            "default": ""
+          },
+          "in_pareto": {
+            "type": "boolean",
+            "title": "In Pareto",
+            "description": "Frente no dominado por costo. No cambia el estado de la alternativa.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "length_m",
+          "width_m",
+          "h_m",
+          "concrete_volume_m3",
+          "steel_mass_kg",
+          "footing_area_m2",
+          "max_plan_dimension_m",
+          "score",
+          "status"
+        ],
+        "title": "CombinedComparisonRowOut",
+        "description": "Fila de la tabla comparativa de la combinada (integración global)."
+      },
+      "CombinedDesignRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Zapata combinada sin nombre"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedColumnInput"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/CombinedSearchInput"
+          },
+          "top_cover": {
+            "$ref": "#/components/schemas/TopCoverInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "site_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteLimitsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns",
+          "materials",
+          "soil",
+          "search"
+        ],
+        "title": "CombinedDesignRequest"
+      },
+      "CombinedDesignResponse": {
+        "properties": {
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedAlternativeOut"
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "evaluated_count": {
+            "type": "integer",
+            "title": "Evaluated Count"
+          },
+          "discarded_count": {
+            "type": "integer",
+            "title": "Discarded Count"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "search_note": {
+            "type": "string",
+            "title": "Search Note"
+          },
+          "search_boundary_note": {
+            "type": "string",
+            "title": "Search Boundary Note",
+            "description": "Aviso cuando la alternativa recomendada queda pegada al límite del rango explorado: el barrido no miró más allá y puede haber algo mejor fuera.",
+            "default": ""
+          },
+          "centering_length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centering Length M"
+          },
+          "centering_note": {
+            "type": "string",
+            "title": "Centering Note",
+            "default": ""
+          },
+          "axis_convention_note": {
+            "type": "string",
+            "title": "Axis Convention Note"
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedComparisonRowOut"
+            },
+            "type": "array",
+            "title": "Comparison",
+            "description": "Todas las alternativas aceptadas, en orden de costo, con marca de Pareto."
+          },
+          "pareto_objectives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pareto Objectives"
+          },
+          "pareto_size": {
+            "type": "integer",
+            "title": "Pareto Size",
+            "default": 0
+          },
+          "discard_groups": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedDiscardGroupOut"
+            },
+            "type": "array",
+            "title": "Discard Groups"
+          },
+          "discarded_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Discarded By Status"
+          },
+          "unresolved_count": {
+            "type": "integer",
+            "title": "Unresolved Count",
+            "default": 0
+          },
+          "unresolved_groups": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedUnresolvedGroupOut"
+            },
+            "type": "array",
+            "title": "Unresolved Groups"
+          },
+          "accepted_count": {
+            "type": "integer",
+            "title": "Accepted Count",
+            "description": "Alternativas que ninguna verificación implementada descarta.",
+            "default": 0
+          },
+          "status_summary": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Status Summary",
+            "description": "Cuántas aceptadas hay en cada estado."
+          },
+          "not_verified": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Verified",
+            "description": "Ids de las aceptadas NO VERIFICADAS. La estabilidad está implementada; puede quedar NO VERIFICADA cuando faltan datos necesarios para demostrarla."
+          },
+          "accepted_with_findings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepted With Findings",
+            "description": "Ids de las aceptadas con alguna observación (WARNING)."
+          },
+          "accepted_and_compliant": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepted And Compliant",
+            "description": "Ids de las aceptadas en estado PASS o INFO: las únicas presentables como conformes. Una lista vacía es información, no un fallo del barrido."
+          },
+          "not_verified_count": {
+            "type": "integer",
+            "title": "Not Verified Count",
+            "default": 0
+          },
+          "accepted_with_findings_count": {
+            "type": "integer",
+            "title": "Accepted With Findings Count",
+            "default": 0
+          },
+          "accepted_and_compliant_count": {
+            "type": "integer",
+            "title": "Accepted And Compliant Count",
+            "default": 0
+          },
+          "can_claim_compliance": {
+            "type": "boolean",
+            "title": "Can Claim Compliance",
+            "description": "False cuando ninguna alternativa aceptada está en PASS o INFO. La UI no debe presentar ningún resultado como conforme cuando esto es false.",
+            "default": false
+          },
+          "scene": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinedSceneOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Esquema de la PRIMERA alternativa del ordenamiento, la misma que encabeza `top`. None cuando el barrido no acepta ninguna."
+          }
+        },
+        "type": "object",
+        "required": [
+          "top",
+          "evaluated_count",
+          "discarded_count",
+          "truncated",
+          "search_note",
+          "axis_convention_note"
+        ],
+        "title": "CombinedDesignResponse"
+      },
+      "CombinedDiscardExampleOut": {
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "width_m": {
+            "type": "number",
+            "title": "Width M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Texts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "length_m",
+          "width_m",
+          "h_m"
+        ],
+        "title": "CombinedDiscardExampleOut"
+      },
+      "CombinedDiscardGroupOut": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "aspect": {
+            "type": "string",
+            "title": "Aspect"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Geometrías descartadas con esta causa (una puede tener varias)"
+          },
+          "primary_count": {
+            "type": "integer",
+            "title": "Primary Count",
+            "description": "Geometrías cuya causa principal es esta"
+          },
+          "check_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Check Ids",
+            "description": "Entradas de traza que la producen"
+          },
+          "elements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Elements"
+          },
+          "code_references": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Code References"
+          },
+          "has_written_reason": {
+            "type": "boolean",
+            "title": "Has Written Reason",
+            "description": "False si el solver degradó el estado sin escribir un motivo de descarte"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinedDiscardExampleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "label",
+          "aspect",
+          "status",
+          "count",
+          "primary_count",
+          "has_written_reason"
+        ],
+        "title": "CombinedDiscardGroupOut",
+        "description": "Fase 2. Un motivo de descarte normalizado de la combinada (no cambia ningún criterio)."
+      },
+      "CombinedFaceOut": {
+        "properties": {
+          "face": {
+            "type": "string",
+            "title": "Face"
+          },
+          "Mu_kNm": {
+            "type": "number",
+            "title": "Mu Knm"
+          },
+          "x_m": {
+            "type": "number",
+            "title": "X M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "cover_m": {
+            "type": "number",
+            "title": "Cover M"
+          },
+          "As_design_cm2": {
+            "type": "number",
+            "title": "As Design Cm2"
+          },
+          "min_governed_by": {
+            "type": "string",
+            "title": "Min Governed By"
+          },
+          "bar_designation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bar Designation"
+          },
+          "spacing_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spacing M"
+          },
+          "ld_required_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ld Required M"
+          },
+          "ld_available_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ld Available M"
+          },
+          "development_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Development Ok"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "face",
+          "Mu_kNm",
+          "x_m",
+          "d_m",
+          "cover_m",
+          "As_design_cm2",
+          "min_governed_by",
+          "status"
+        ],
+        "title": "CombinedFaceOut"
+      },
+      "CombinedPunchingOut": {
+        "properties": {
+          "column_label": {
+            "type": "string",
+            "title": "Column Label"
+          },
+          "column_position": {
+            "type": "string",
+            "title": "Column Position"
+          },
+          "critical_section_sides": {
+            "type": "integer",
+            "title": "Critical Section Sides"
+          },
+          "alpha_s": {
+            "type": "number",
+            "title": "Alpha S"
+          },
+          "ratio": {
+            "type": "number",
+            "title": "Ratio"
+          },
+          "governing_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Governing Ratio",
+            "description": "Incluye transferencia de momento cuando aplica."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "column_label",
+          "column_position",
+          "critical_section_sides",
+          "alpha_s",
+          "ratio",
+          "status"
+        ],
+        "title": "CombinedPunchingOut"
+      },
+      "CombinedReportRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Zapata combinada sin nombre"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedColumnInput"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/CombinedSearchInput"
+          },
+          "top_cover": {
+            "$ref": "#/components/schemas/TopCoverInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "site_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteLimitsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns",
+          "materials",
+          "soil",
+          "search"
+        ],
+        "title": "CombinedReportRequest",
+        "description": "Igual que el diseño combinado, más cuál alternativa reportar."
+      },
+      "CombinedSceneOut": {
+        "properties": {
+          "alternative_id": {
+            "type": "string",
+            "title": "Alternative Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "default": ""
+          },
+          "status_note": {
+            "type": "string",
+            "title": "Status Note",
+            "default": ""
+          },
+          "longitudinal_direction": {
+            "type": "string",
+            "title": "Longitudinal Direction"
+          },
+          "B_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "L_m": {
+            "type": "number",
+            "title": "L M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "footing": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedColumnMarkOut"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "scope_note": {
+            "type": "string",
+            "title": "Scope Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alternative_id",
+          "status",
+          "longitudinal_direction",
+          "B_m",
+          "L_m",
+          "h_m",
+          "footing",
+          "columns",
+          "dimensions",
+          "scope_note"
+        ],
+        "title": "CombinedSceneOut",
+        "description": "Esquema 2D de la zapata combinada (pendiente 1). Posiciones resueltas por el motor."
+      },
+      "CombinedSearchInput": {
+        "properties": {
+          "length_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Min M"
+          },
+          "length_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Max M"
+          },
+          "length_step_m": {
+            "type": "number",
+            "title": "Length Step M",
+            "default": 0.2
+          },
+          "width_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Min M"
+          },
+          "width_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Max M"
+          },
+          "width_step_m": {
+            "type": "number",
+            "title": "Width Step M",
+            "default": 0.2
+          },
+          "h_min_m": {
+            "type": "number",
+            "title": "H Min M",
+            "default": 0.5
+          },
+          "h_max_m": {
+            "type": "number",
+            "title": "H Max M",
+            "default": 1.2
+          },
+          "h_step_m": {
+            "type": "number",
+            "title": "H Step M",
+            "default": 0.05
+          },
+          "first_column_edge_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Column Edge Distance M",
+            "default": 0.25
+          },
+          "longitudinal_direction": {
+            "type": "string",
+            "title": "Longitudinal Direction",
+            "default": "X"
+          },
+          "auto_ranges": {
+            "type": "boolean",
+            "title": "Auto Ranges",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CombinedSearchInput"
+      },
+      "CombinedStabilityCheckOut": {
+        "properties": {
+          "check": {
+            "type": "string",
+            "title": "Check",
+            "description": "\"sliding\", \"overturning_x\" u \"overturning_y\""
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "FS_obtained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Obtained"
+          },
+          "FS_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Required"
+          },
+          "governing_combo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Governing Combo"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference",
+            "default": ""
+          },
+          "missing_parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Parameters"
+          },
+          "envelope_reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Envelope Reading",
+            "description": "Solo en volcamiento: \"TOTAL\" o \"ESTABILIZANTE\", cuál de las dos lecturas de la envolvente gobernó el momento volcador."
+          }
+        },
+        "type": "object",
+        "required": [
+          "check",
+          "status"
+        ],
+        "title": "CombinedStabilityCheckOut",
+        "description": "Una de las tres verificaciones de estabilidad de la combinada (pendiente 7)."
+      },
+      "CombinedStabilityOut": {
+        "properties": {
+          "applicable": {
+            "type": "boolean",
+            "title": "Applicable"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CombinedStabilityCheckOut"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "criterion_note": {
+            "type": "string",
+            "title": "Criterion Note",
+            "description": "Criterio adoptado (D10-2b) y envolvente del momento volcador (opción B).",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "applicable",
+          "status"
+        ],
+        "title": "CombinedStabilityOut",
+        "description": "Deslizamiento y volcamiento de la zapata combinada (pendiente 7). Sustituye la\ndeclaración D4 de «no implementada»."
+      },
+      "CombinedUnresolvedGroupOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "example": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CombinedDiscardExampleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "CombinedUnresolvedGroupOut"
+      },
+      "ComparisonRowOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "B_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "L_m": {
+            "type": "number",
+            "title": "L M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "steel_x": {
+            "type": "string",
+            "title": "Steel X"
+          },
+          "steel_y": {
+            "type": "string",
+            "title": "Steel Y"
+          },
+          "qmax_kPa": {
+            "type": "number",
+            "title": "Qmax Kpa"
+          },
+          "concrete_volume_m3": {
+            "type": "number",
+            "title": "Concrete Volume M3"
+          },
+          "steel_mass_kg": {
+            "type": "number",
+            "title": "Steel Mass Kg"
+          },
+          "max_dimension_m": {
+            "type": "number",
+            "title": "Max Dimension M"
+          },
+          "complexity": {
+            "type": "number",
+            "title": "Complexity"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "description": "Rótulo del vocabulario único del motor.",
+            "default": ""
+          },
+          "in_pareto": {
+            "type": "boolean",
+            "title": "In Pareto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rank",
+          "B_m",
+          "L_m",
+          "h_m",
+          "d_m",
+          "steel_x",
+          "steel_y",
+          "qmax_kPa",
+          "concrete_volume_m3",
+          "steel_mass_kg",
+          "max_dimension_m",
+          "complexity",
+          "score",
+          "status",
+          "in_pareto"
+        ],
+        "title": "ComparisonRowOut"
+      },
+      "ConnectedAlternativeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "exterior_B_m": {
+            "type": "number",
+            "title": "Exterior B M"
+          },
+          "exterior_L_m": {
+            "type": "number",
+            "title": "Exterior L M"
+          },
+          "exterior_h_m": {
+            "type": "number",
+            "title": "Exterior H M"
+          },
+          "interior_B_m": {
+            "type": "number",
+            "title": "Interior B M"
+          },
+          "interior_L_m": {
+            "type": "number",
+            "title": "Interior L M"
+          },
+          "interior_h_m": {
+            "type": "number",
+            "title": "Interior H M"
+          },
+          "concrete_volume_m3": {
+            "type": "number",
+            "title": "Concrete Volume M3"
+          },
+          "steel_mass_kg": {
+            "type": "number",
+            "title": "Steel Mass Kg"
+          },
+          "system_length_m": {
+            "type": "number",
+            "title": "System Length M"
+          },
+          "beam_span_m": {
+            "type": "number",
+            "title": "Beam Span M"
+          },
+          "delta_P_kN": {
+            "type": "number",
+            "title": "Delta P Kn"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "overall_status": {
+            "type": "string",
+            "title": "Overall Status",
+            "description": "Estado que llega al informe. Hoy, siempre NO VERIFICADO."
+          },
+          "implemented_checks_status": {
+            "type": "string",
+            "title": "Implemented Checks Status",
+            "description": "Peor estado de las verificaciones IMPLEMENTADAS, ignorando los pendientes. NO significa «cumple»: puede ser PASS y la alternativa seguir sin poder informarse como conforme."
+          },
+          "open_tbds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Tbds",
+            "description": "Pendientes que impiden pronunciarse sobre esta alternativa."
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label",
+            "description": "Rótulo del vocabulario cerrado: RECHAZADA | ACEPTADA | NO VERIFICADA | CONFORME. Lo calcula el motor, no la UI: dejar que cada cliente lo derive es como acaban divergiendo."
+          },
+          "footing_area_m2": {
+            "type": "number",
+            "title": "Footing Area M2",
+            "description": "Área de apoyo de las dos zapatas",
+            "default": 0.0
+          },
+          "max_plan_dimension_m": {
+            "type": "number",
+            "title": "Max Plan Dimension M",
+            "description": "Dimensión máxima en planta del sistema",
+            "default": 0.0
+          },
+          "in_pareto": {
+            "type": "boolean",
+            "title": "In Pareto",
+            "description": "¿Pertenece al frente no dominado según `pareto_objectives`? Es un criterio de COSTO, no de conformidad: una alternativa del frente sigue NO VERIFICADA.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exterior_B_m",
+          "exterior_L_m",
+          "exterior_h_m",
+          "interior_B_m",
+          "interior_L_m",
+          "interior_h_m",
+          "concrete_volume_m3",
+          "steel_mass_kg",
+          "system_length_m",
+          "beam_span_m",
+          "delta_P_kN",
+          "score",
+          "overall_status",
+          "implemented_checks_status",
+          "status_label"
+        ],
+        "title": "ConnectedAlternativeOut"
+      },
+      "ConnectedColumnInput": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rectangular",
+              "cuadrada"
+            ],
+            "title": "Shape",
+            "default": "cuadrada"
+          },
+          "bx_m": {
+            "type": "number",
+            "title": "Bx M",
+            "default": 0.5
+          },
+          "by_m": {
+            "type": "number",
+            "title": "By M",
+            "default": 0.5
+          },
+          "hook_type_x": {
+            "type": "string",
+            "enum": [
+              "ninguno",
+              "90",
+              "180"
+            ],
+            "title": "Hook Type X",
+            "default": "ninguno"
+          },
+          "hook_type_y": {
+            "type": "string",
+            "enum": [
+              "ninguno",
+              "90",
+              "180"
+            ],
+            "title": "Hook Type Y",
+            "default": "ninguno"
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCombinationInput"
+            },
+            "type": "array",
+            "title": "Combinations"
+          },
+          "load_cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LoadCaseInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Cases",
+            "description": "Fase 10B, modo por casos"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "ConnectedColumnInput"
+      },
+      "ConnectedDesignRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Cimentación conectada sin nombre"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "analysis_model": {
+            "type": "string",
+            "title": "Analysis Model",
+            "description": "OBLIGATORIO, sin valor por defecto: ARTICULADO | CUERPO_RIGIDO. Ninguna norma dice cuál corresponde; lo elige el proyectista y queda registrado."
+          },
+          "couple_transfer_mode": {
+            "type": "string",
+            "title": "Couple Transfer Mode",
+            "description": "TBD-C11, OBLIGATORIO: EQUILIBRIO_EN_CIMENTACION | PAR_PURO_EN_ZAPATA."
+          },
+          "exterior": {
+            "$ref": "#/components/schemas/ConnectedColumnInput"
+          },
+          "interior": {
+            "$ref": "#/components/schemas/ConnectedColumnInput"
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/EdgeAnchorInput"
+          },
+          "beam": {
+            "$ref": "#/components/schemas/ConnectingBeamInput"
+          },
+          "axis_distance_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Axis Distance M"
+          },
+          "longitudinal_axis": {
+            "type": "string",
+            "title": "Longitudinal Axis",
+            "default": "X"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/ConnectedSearchInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "site_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteLimitsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_model",
+          "couple_transfer_mode",
+          "exterior",
+          "interior",
+          "beam",
+          "axis_distance_m",
+          "materials",
+          "soil",
+          "search"
+        ],
+        "title": "ConnectedDesignRequest"
+      },
+      "ConnectedDesignResponse": {
+        "properties": {
+          "overall_status": {
+            "type": "string",
+            "title": "Overall Status",
+            "description": "Estado del conjunto: el mejor que alcanza alguna alternativa aceptada, o FAIL si no hay ninguna."
+          },
+          "headline": {
+            "type": "string",
+            "title": "Headline",
+            "description": "Titular ya redactado por el motor. Nunca afirma que algo cumpla si `accepted_and_compliant_count` es cero."
+          },
+          "can_claim_compliance": {
+            "type": "boolean",
+            "title": "Can Claim Compliance",
+            "description": "False mientras quede un pendiente abierto. La UI NO debe presentar ningún resultado como conforme cuando esto es false."
+          },
+          "open_tbds": {
+            "items": {
+              "$ref": "#/components/schemas/OpenTbdOut"
+            },
+            "type": "array",
+            "title": "Open Tbds"
+          },
+          "accepted": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAlternativeOut"
+            },
+            "type": "array",
+            "title": "Accepted",
+            "description": "Las `top_n` mejores por costo. Aceptada no es conforme."
+          },
+          "not_verified": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Verified",
+            "description": "Ids de las aceptadas que están NO VERIFICADAS. Hoy, todas."
+          },
+          "accepted_and_compliant": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Accepted And Compliant",
+            "description": "Ids de las aceptadas sin pendientes ni observaciones: las únicas presentables como conformes. Vacío mientras TBD-C1 siga abierto, y que lo esté es el resultado correcto, no un fallo."
+          },
+          "rejected": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedRejectionOut"
+            },
+            "type": "array",
+            "title": "Rejected"
+          },
+          "evaluated_count": {
+            "type": "integer",
+            "title": "Evaluated Count",
+            "default": 0
+          },
+          "accepted_count": {
+            "type": "integer",
+            "title": "Accepted Count",
+            "default": 0
+          },
+          "not_verified_count": {
+            "type": "integer",
+            "title": "Not Verified Count",
+            "default": 0
+          },
+          "accepted_and_compliant_count": {
+            "type": "integer",
+            "title": "Accepted And Compliant Count",
+            "default": 0
+          },
+          "accepted_with_findings_count": {
+            "type": "integer",
+            "title": "Accepted With Findings Count",
+            "default": 0
+          },
+          "rejected_count": {
+            "type": "integer",
+            "title": "Rejected Count",
+            "default": 0
+          },
+          "rejections_by_reason": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rejections By Reason"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          },
+          "search_note": {
+            "type": "string",
+            "title": "Search Note",
+            "default": ""
+          },
+          "search_boundary_note": {
+            "type": "string",
+            "title": "Search Boundary Note",
+            "description": "Aviso cuando la alternativa recomendada queda pegada al límite del rango explorado: el barrido no miró más allá y puede haber algo mejor fuera.",
+            "default": ""
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEntryOut"
+            },
+            "type": "array",
+            "title": "Trace",
+            "description": "Traza de la mejor alternativa por costo, con `scope` y `open_tbd`. Es lo que permite a la UI señalar qué entradas son huecos normativos y cuáles datos que el proyectista aún puede declarar."
+          },
+          "comparison": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectedAlternativeOut"
+            },
+            "type": "array",
+            "title": "Comparison",
+            "description": "TODAS las alternativas aceptadas, en orden de costo, con la marca de Pareto. `accepted` sigue siendo el top_n."
+          },
+          "pareto_objectives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pareto Objectives"
+          },
+          "pareto_size": {
+            "type": "integer",
+            "title": "Pareto Size",
+            "default": 0
+          },
+          "scene": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectedSceneOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Esquema de la mejor alternativa por costo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "overall_status",
+          "headline",
+          "can_claim_compliance"
+        ],
+        "title": "ConnectedDesignResponse",
+        "description": "Las cuatro categorías, cada una con su recuento propio y explícito."
+      },
+      "ConnectedRejectionOut": {
+        "properties": {
+          "exterior_B_m": {
+            "type": "number",
+            "title": "Exterior B M"
+          },
+          "exterior_L_m": {
+            "type": "number",
+            "title": "Exterior L M"
+          },
+          "exterior_h_m": {
+            "type": "number",
+            "title": "Exterior H M"
+          },
+          "interior_B_m": {
+            "type": "number",
+            "title": "Interior B M"
+          },
+          "interior_L_m": {
+            "type": "number",
+            "title": "Interior L M"
+          },
+          "interior_h_m": {
+            "type": "number",
+            "title": "Interior H M"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "GEOMETRIA_IMPOSIBLE | DESPEGUE | CARGA_NETA_ASCENDENTE | ENTRADA_INVALIDA | NO_CUMPLE"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "exterior_B_m",
+          "exterior_L_m",
+          "exterior_h_m",
+          "interior_B_m",
+          "interior_L_m",
+          "interior_h_m",
+          "reason"
+        ],
+        "title": "ConnectedRejectionOut"
+      },
+      "ConnectedReportRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Cimentación conectada sin nombre"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "analysis_model": {
+            "type": "string",
+            "title": "Analysis Model",
+            "description": "OBLIGATORIO, sin valor por defecto: ARTICULADO | CUERPO_RIGIDO. Ninguna norma dice cuál corresponde; lo elige el proyectista y queda registrado."
+          },
+          "couple_transfer_mode": {
+            "type": "string",
+            "title": "Couple Transfer Mode",
+            "description": "TBD-C11, OBLIGATORIO: EQUILIBRIO_EN_CIMENTACION | PAR_PURO_EN_ZAPATA."
+          },
+          "exterior": {
+            "$ref": "#/components/schemas/ConnectedColumnInput"
+          },
+          "interior": {
+            "$ref": "#/components/schemas/ConnectedColumnInput"
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/EdgeAnchorInput"
+          },
+          "beam": {
+            "$ref": "#/components/schemas/ConnectingBeamInput"
+          },
+          "axis_distance_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Axis Distance M"
+          },
+          "longitudinal_axis": {
+            "type": "string",
+            "title": "Longitudinal Axis",
+            "default": "X"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/ConnectedSearchInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "site_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteLimitsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_model",
+          "couple_transfer_mode",
+          "exterior",
+          "interior",
+          "beam",
+          "axis_distance_m",
+          "materials",
+          "soil",
+          "search"
+        ],
+        "title": "ConnectedReportRequest",
+        "description": "Igual que el diseño conectado, más cuál alternativa detallar."
+      },
+      "ConnectedSceneOut": {
+        "properties": {
+          "alternative_id": {
+            "type": "string",
+            "title": "Alternative Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_label": {
+            "type": "string",
+            "title": "Status Label"
+          },
+          "open_tbds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Open Tbds"
+          },
+          "longitudinal_axis": {
+            "type": "string",
+            "title": "Longitudinal Axis"
+          },
+          "exterior_footing": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "interior_footing": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "beam": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "exterior_column": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "interior_column": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "property_line_x_m": {
+            "type": "number",
+            "title": "Property Line X M"
+          },
+          "exterior_column_axis_x_m": {
+            "type": "number",
+            "title": "Exterior Column Axis X M"
+          },
+          "interior_column_axis_x_m": {
+            "type": "number",
+            "title": "Interior Column Axis X M"
+          },
+          "free_span_start_x_m": {
+            "type": "number",
+            "title": "Free Span Start X M"
+          },
+          "free_span_end_x_m": {
+            "type": "number",
+            "title": "Free Span End X M"
+          },
+          "system_length_m": {
+            "type": "number",
+            "title": "System Length M"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "scope_note": {
+            "type": "string",
+            "title": "Scope Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alternative_id",
+          "status",
+          "status_label",
+          "longitudinal_axis",
+          "exterior_footing",
+          "interior_footing",
+          "beam",
+          "exterior_column",
+          "interior_column",
+          "property_line_x_m",
+          "exterior_column_axis_x_m",
+          "interior_column_axis_x_m",
+          "free_span_start_x_m",
+          "free_span_end_x_m",
+          "system_length_m",
+          "dimensions",
+          "scope_note"
+        ],
+        "title": "ConnectedSceneOut",
+        "description": "Esquema del sistema conectado (Fase 4G). Posiciones resueltas por el motor."
+      },
+      "ConnectedSearchInput": {
+        "properties": {
+          "ext_long_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ext Long Min M"
+          },
+          "ext_long_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ext Long Max M"
+          },
+          "ext_long_step_m": {
+            "type": "number",
+            "title": "Ext Long Step M",
+            "default": 0.2
+          },
+          "ext_transv_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ext Transv Min M"
+          },
+          "ext_transv_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ext Transv Max M"
+          },
+          "ext_transv_step_m": {
+            "type": "number",
+            "title": "Ext Transv Step M",
+            "default": 0.2
+          },
+          "int_long_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Int Long Min M"
+          },
+          "int_long_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Int Long Max M"
+          },
+          "int_long_step_m": {
+            "type": "number",
+            "title": "Int Long Step M",
+            "default": 0.2
+          },
+          "int_transv_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Int Transv Min M"
+          },
+          "int_transv_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Int Transv Max M"
+          },
+          "int_transv_step_m": {
+            "type": "number",
+            "title": "Int Transv Step M",
+            "default": 0.2
+          },
+          "auto_ranges": {
+            "type": "boolean",
+            "title": "Auto Ranges",
+            "default": false
+          },
+          "h_min_m": {
+            "type": "number",
+            "title": "H Min M",
+            "default": 0.5
+          },
+          "h_max_m": {
+            "type": "number",
+            "title": "H Max M",
+            "default": 1.2
+          },
+          "h_step_m": {
+            "type": "number",
+            "title": "H Step M",
+            "default": 0.1
+          },
+          "max_systems": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Systems",
+            "description": "Tope de ternas a evaluar. EDITABLE: el valor por defecto es un punto de partida, no un límite del producto. Al alcanzarlo la respuesta trae `truncated=true` y `search_note` con la advertencia — nunca en silencio.",
+            "default": 1500
+          },
+          "same_depth_both_footings": {
+            "type": "boolean",
+            "title": "Same Depth Both Footings",
+            "description": "Si es true, las dos zapatas comparten peralte. Es una RESTRICCIÓN del usuario y puede dejar fuera el óptimo: por eso el valor por defecto es false y el programa no lo impone.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ConnectedSearchInput",
+        "description": "Rangos del barrido. Las dos zapatas se barren por separado."
+      },
+      "ConnectingBeamInput": {
+        "properties": {
+          "b_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "support_mode": {
+            "type": "string",
+            "title": "Support Mode",
+            "description": "TBD-C4, OBLIGATORIO y sin valor por defecto. En esta versión el único valor admitido es SIN_APOYO: APOYA_EN_SUELO se RECHAZA por validación (decisión 5, 2026-09-20), porque el motor no modela la reacción del terreno bajo la viga e ignorarla deja la zapata interior del lado inseguro."
+          },
+          "stiffness_declaration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stiffness Declaration",
+            "description": "TBD-C1. Declaración del proyectista sobre E.060 §15.2.6: NO_EVALUADA | DECLARADA_POR_PROYECTISTA. El artículo EXIGE evaluar la rigidez de la viga de conexión y del conjunto suelo-cimentación, pero no prescribe método ni umbral, de modo que el motor no puede responderla y solo registra quién lo hace. Declararla levanta ÚNICAMENTE ese bloqueo: no convierte el resultado en conforme. Sin declarar equivale a NO_EVALUADA."
+          },
+          "self_weight_mode": {
+            "type": "string",
+            "title": "Self Weight Mode",
+            "description": "TBD-C5, OBLIGATORIO: EXPLICITO | EN_CARGAS_DE_COLUMNA | DESPRECIADO."
+          },
+          "concrete_unit_weight_kNm3": {
+            "type": "number",
+            "title": "Concrete Unit Weight Knm3",
+            "default": 24.0
+          },
+          "soffit_above_base_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soffit Above Base M",
+            "description": "z_b: altura del FONDO de la viga sobre la base de cimentación, en la unidad de longitud de la petición. OBLIGATORIA con EXPLICITO y sin valor por defecto; no se admite con los otros dos modos."
+          },
+          "self_weight_dead_load_factor": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Weight Dead Load Factor",
+            "description": "TBD-C13. Factor de CARGA MUERTA del peso propio de la viga en las combinaciones FACTORIZADAS del MODO DIRECTO. Dato del proyectista, sin valor por defecto: el motor no puede inferirlo de una combinación ya formada. Sin él, la verificación `beam_self_weight_mode` queda NO VERIFICADA. No se usa en el modo por casos."
+          }
+        },
+        "type": "object",
+        "required": [
+          "b_m",
+          "h_m",
+          "d_m",
+          "support_mode",
+          "self_weight_mode"
+        ],
+        "title": "ConnectingBeamInput"
+      },
+      "DesignRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Proyecto sin nombre"
+          },
+          "column": {
+            "$ref": "#/components/schemas/ColumnInput"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/SearchInput"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightsInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCombinationInput"
+            },
+            "type": "array",
+            "title": "Combinations",
+            "description": "Modo directo. Vacío si se usa el modo por casos."
+          },
+          "load_cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LoadCaseInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Cases"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "min_depth_interpretation": {
+            "type": "string",
+            "title": "Min Depth Interpretation",
+            "default": "EFFECTIVE_DEPTH"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materials",
+          "soil"
+        ],
+        "title": "DesignRequest"
+      },
+      "DesignResponse": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/DesignSummaryOut"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeDetailOut"
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "table": {
+            "items": {
+              "$ref": "#/components/schemas/ComparisonRowOut"
+            },
+            "type": "array",
+            "title": "Table"
+          },
+          "discarded": {
+            "items": {
+              "$ref": "#/components/schemas/DiscardGroupOut"
+            },
+            "type": "array",
+            "title": "Discarded"
+          },
+          "limitations": {
+            "items": {
+              "$ref": "#/components/schemas/LimitationOut"
+            },
+            "type": "array",
+            "title": "Limitations"
+          },
+          "input_warnings": {
+            "items": {
+              "$ref": "#/components/schemas/InputWarningOut"
+            },
+            "type": "array",
+            "title": "Input Warnings"
+          },
+          "pass_conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pass Conditions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "top",
+          "table",
+          "discarded",
+          "limitations",
+          "input_warnings",
+          "pass_conditions"
+        ],
+        "title": "DesignResponse"
+      },
+      "DesignSummaryOut": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "n_evaluated": {
+            "type": "integer",
+            "title": "N Evaluated"
+          },
+          "n_valid": {
+            "type": "integer",
+            "title": "N Valid"
+          },
+          "n_discarded": {
+            "type": "integer",
+            "title": "N Discarded"
+          },
+          "pareto_size": {
+            "type": "integer",
+            "title": "Pareto Size"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds"
+          },
+          "code_name": {
+            "type": "string",
+            "title": "Code Name"
+          },
+          "min_depth_interpretation": {
+            "type": "string",
+            "title": "Min Depth Interpretation"
+          },
+          "status_histogram": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Status Histogram"
+          },
+          "search_range_note": {
+            "type": "string",
+            "title": "Search Range Note",
+            "default": ""
+          },
+          "pruned_by_LB_ratio": {
+            "type": "integer",
+            "title": "Pruned By Lb Ratio",
+            "description": "Geometrías que la relación máxima L/B dejó fuera de la malla sin evaluarlas.",
+            "default": 0
+          },
+          "pruned_note": {
+            "type": "string",
+            "title": "Pruned Note",
+            "description": "Explicación de la poda por relación L/B. Vacía si no podó nada.",
+            "default": ""
+          },
+          "search_boundary_note": {
+            "type": "string",
+            "title": "Search Boundary Note",
+            "description": "Aviso cuando la alternativa recomendada queda pegada al límite del rango explorado: el barrido no miró más allá y puede haber algo mejor fuera. Vacío si no toca ningún límite.",
+            "default": ""
+          },
+          "effective_search_range": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Effective Search Range"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_name",
+          "n_evaluated",
+          "n_valid",
+          "n_discarded",
+          "pareto_size",
+          "elapsed_seconds",
+          "code_name",
+          "min_depth_interpretation",
+          "status_histogram"
+        ],
+        "title": "DesignSummaryOut"
+      },
+      "DimensionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Vec3Out"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Vec3Out"
+          },
+          "plane": {
+            "type": "string",
+            "title": "Plane"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "start",
+          "end",
+          "plane"
+        ],
+        "title": "DimensionOut"
+      },
+      "DiscardGroupOut": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "example_id": {
+            "type": "string",
+            "title": "Example Id"
+          },
+          "example_B_m": {
+            "type": "number",
+            "title": "Example B M"
+          },
+          "example_L_m": {
+            "type": "number",
+            "title": "Example L M"
+          },
+          "example_explanation": {
+            "type": "string",
+            "title": "Example Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "count",
+          "example_id",
+          "example_B_m",
+          "example_L_m",
+          "example_explanation"
+        ],
+        "title": "DiscardGroupOut"
+      },
+      "EdgeAnchorInput": {
+        "properties": {
+          "edge": {
+            "type": "string",
+            "title": "Edge",
+            "description": "X_MIN | X_MAX | Y_MIN | Y_MAX",
+            "default": "X_MIN"
+          },
+          "face_clearance_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Face Clearance M",
+            "description": "Cara de la columna al borde. Cero = al ras del lindero.",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "EdgeAnchorInput",
+        "description": "Condición de lindero de la zapata exterior.\n\nSe declara como borde + holgura y no como desplazamiento respecto del centro\nporque lo que permanece fijo durante el barrido es la condición de borde, no la\ndistancia al centroide."
+      },
+      "FootingSceneOut": {
+        "properties": {
+          "alternative_id": {
+            "type": "string",
+            "title": "Alternative Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "B_m": {
+            "type": "number",
+            "title": "B M"
+          },
+          "L_m": {
+            "type": "number",
+            "title": "L M"
+          },
+          "h_m": {
+            "type": "number",
+            "title": "H M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "cover_m": {
+            "type": "number",
+            "title": "Cover M"
+          },
+          "footing": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "column": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "column_bx_m": {
+            "type": "number",
+            "title": "Column Bx M"
+          },
+          "column_by_m": {
+            "type": "number",
+            "title": "Column By M"
+          },
+          "cover_box": {
+            "$ref": "#/components/schemas/BoxOut"
+          },
+          "bars": {
+            "items": {
+              "$ref": "#/components/schemas/BarOut"
+            },
+            "type": "array",
+            "title": "Bars"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/LayerSummaryOut"
+            },
+            "type": "array",
+            "title": "Layers"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionOut"
+            },
+            "type": "array",
+            "title": "Dimensions"
+          },
+          "scope_note": {
+            "type": "string",
+            "title": "Scope Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "alternative_id",
+          "status",
+          "B_m",
+          "L_m",
+          "h_m",
+          "d_m",
+          "cover_m",
+          "footing",
+          "column",
+          "column_bx_m",
+          "column_by_m",
+          "cover_box",
+          "bars",
+          "layers",
+          "dimensions",
+          "scope_note"
+        ],
+        "title": "FootingSceneOut",
+        "description": "Contrato único con la visualización 3D. Todo viene resuelto del motor."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InputWarningOut": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "value",
+          "message"
+        ],
+        "title": "InputWarningOut"
+      },
+      "LayerSummaryOut": {
+        "properties": {
+          "direction": {
+            "type": "string",
+            "title": "Direction"
+          },
+          "layer": {
+            "type": "string",
+            "title": "Layer"
+          },
+          "bar_designation": {
+            "type": "string",
+            "title": "Bar Designation"
+          },
+          "diameter_mm": {
+            "type": "number",
+            "title": "Diameter Mm"
+          },
+          "spacing_cm": {
+            "type": "number",
+            "title": "Spacing Cm"
+          },
+          "n_bars": {
+            "type": "integer",
+            "title": "N Bars"
+          },
+          "bar_length_m": {
+            "type": "number",
+            "title": "Bar Length M"
+          },
+          "d_m": {
+            "type": "number",
+            "title": "D M"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "layer",
+          "bar_designation",
+          "diameter_mm",
+          "spacing_cm",
+          "n_bars",
+          "bar_length_m",
+          "d_m",
+          "label"
+        ],
+        "title": "LayerSummaryOut"
+      },
+      "LimitationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "impact": {
+            "type": "string",
+            "title": "Impact"
+          },
+          "can_cause_false_pass": {
+            "type": "boolean",
+            "title": "Can Cause False Pass"
+          },
+          "enforced_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enforced By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "code_reference",
+          "description",
+          "impact",
+          "can_cause_false_pass",
+          "enforced_by"
+        ],
+        "title": "LimitationOut"
+      },
+      "LoadCaseInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "CM | CV | CVi | CS | CE | CL | CT"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level",
+            "description": "SERVICIO | RESISTENCIA (solo CVi y CS)"
+          },
+          "P_kN": {
+            "type": "number",
+            "title": "P Kn",
+            "default": 0.0
+          },
+          "Mx_kNm": {
+            "type": "number",
+            "title": "Mx Knm",
+            "default": 0.0
+          },
+          "My_kNm": {
+            "type": "number",
+            "title": "My Knm",
+            "default": 0.0
+          },
+          "Hx_kN": {
+            "type": "number",
+            "title": "Hx Kn",
+            "default": 0.0
+          },
+          "Hy_kN": {
+            "type": "number",
+            "title": "Hy Kn",
+            "default": 0.0
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "LoadCaseInput",
+        "description": "Fase 10B — un caso de carga sin factorizar (modo por casos).\n\nTipos de E.060 §9.2: CM, CV, CVi, CS, CE, CL, CT. `level` (SERVICIO | RESISTENCIA) es\nobligatorio para CVi y CS y no se admite en los demás."
+      },
+      "LoadCombinationInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "\"SERVICIO\" o \"FACTORIZADA\""
+          },
+          "P_kN": {
+            "type": "number",
+            "title": "P Kn"
+          },
+          "Mx_kNm": {
+            "type": "number",
+            "title": "Mx Knm",
+            "default": 0.0
+          },
+          "My_kNm": {
+            "type": "number",
+            "title": "My Knm",
+            "default": 0.0
+          },
+          "Hx_kN": {
+            "type": "number",
+            "title": "Hx Kn",
+            "default": 0.0
+          },
+          "Hy_kN": {
+            "type": "number",
+            "title": "Hy Kn",
+            "default": 0.0
+          },
+          "includes_seismic_loads": {
+            "type": "boolean",
+            "title": "Includes Seismic Loads",
+            "default": false
+          },
+          "includes_wind_loads": {
+            "type": "boolean",
+            "title": "Includes Wind Loads",
+            "default": false
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "P_kN"
+        ],
+        "title": "LoadCombinationInput"
+      },
+      "MaterialsInput": {
+        "properties": {
+          "fc_MPa": {
+            "type": "number",
+            "title": "Fc Mpa",
+            "description": "Resistencia del concreto declarada en las unidades de entrada."
+          },
+          "fy_MPa": {
+            "type": "number",
+            "title": "Fy Mpa",
+            "description": "Fluencia del acero declarada en las unidades de entrada."
+          },
+          "bar_type": {
+            "type": "string",
+            "title": "Bar Type",
+            "default": "corrugada"
+          },
+          "concrete_unit_weight_kNm3": {
+            "type": "number",
+            "title": "Concrete Unit Weight Knm3",
+            "default": 24.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "fc_MPa",
+          "fy_MPa"
+        ],
+        "title": "MaterialsInput"
+      },
+      "OpenTbdOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "affected_alternatives": {
+            "type": "integer",
+            "title": "Affected Alternatives"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "affected_alternatives"
+        ],
+        "title": "OpenTbdOut",
+        "description": "Un pendiente abierto. NO es una verificación que haya salido mal."
+      },
+      "PressureBasis": {
+        "type": "string",
+        "enum": [
+          "BRUTA",
+          "NETA"
+        ],
+        "title": "PressureBasis"
+      },
+      "RebarOptionOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "bar_designation": {
+            "type": "string",
+            "title": "Bar Designation"
+          },
+          "diameter_mm": {
+            "type": "number",
+            "title": "Diameter Mm"
+          },
+          "spacing_cm": {
+            "type": "number",
+            "title": "Spacing Cm"
+          },
+          "n_bars": {
+            "type": "integer",
+            "title": "N Bars"
+          },
+          "As_provided_cm2": {
+            "type": "number",
+            "title": "As Provided Cm2"
+          },
+          "As_required_cm2": {
+            "type": "number",
+            "title": "As Required Cm2"
+          },
+          "As_min_cm2": {
+            "type": "number",
+            "title": "As Min Cm2"
+          },
+          "utilization": {
+            "type": "number",
+            "title": "Utilization"
+          },
+          "governed_by": {
+            "type": "string",
+            "title": "Governed By"
+          },
+          "ld_required_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ld Required Mm"
+          },
+          "ld_available_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ld Available Mm"
+          },
+          "development_ok": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Development Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "bar_designation",
+          "diameter_mm",
+          "spacing_cm",
+          "n_bars",
+          "As_provided_cm2",
+          "As_required_cm2",
+          "As_min_cm2",
+          "utilization",
+          "governed_by",
+          "ld_required_mm",
+          "ld_available_mm",
+          "development_ok"
+        ],
+        "title": "RebarOptionOut"
+      },
+      "ReportRequest": {
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "title": "Project Name",
+            "default": "Proyecto sin nombre"
+          },
+          "column": {
+            "$ref": "#/components/schemas/ColumnInput"
+          },
+          "materials": {
+            "$ref": "#/components/schemas/MaterialsInput"
+          },
+          "soil": {
+            "$ref": "#/components/schemas/SoilInput"
+          },
+          "search": {
+            "$ref": "#/components/schemas/SearchInput"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/WeightsInput"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "combinations": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCombinationInput"
+            },
+            "type": "array",
+            "title": "Combinations",
+            "description": "Modo directo. Vacío si se usa el modo por casos."
+          },
+          "load_cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LoadCaseInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Cases"
+          },
+          "combination_definitions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CombinationDefinitionInput"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Combination Definitions"
+          },
+          "top_n": {
+            "type": "integer",
+            "title": "Top N",
+            "default": 5
+          },
+          "min_depth_interpretation": {
+            "type": "string",
+            "title": "Min Depth Interpretation",
+            "default": "EFFECTIVE_DEPTH"
+          },
+          "alternative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "materials",
+          "soil"
+        ],
+        "title": "ReportRequest",
+        "description": "Igual que el diseño, más cuál alternativa reportar."
+      },
+      "SearchInput": {
+        "properties": {
+          "B_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Min M"
+          },
+          "B_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B Max M"
+          },
+          "B_step_m": {
+            "type": "number",
+            "title": "B Step M",
+            "default": 0.1
+          },
+          "L_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L Min M"
+          },
+          "L_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "L Max M"
+          },
+          "L_step_m": {
+            "type": "number",
+            "title": "L Step M",
+            "default": 0.1
+          },
+          "max_LB_ratio": {
+            "type": "number",
+            "title": "Max Lb Ratio",
+            "default": 2.0
+          },
+          "h_min_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Min M"
+          },
+          "h_max_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Max M"
+          },
+          "h_step_m": {
+            "type": "number",
+            "title": "H Step M",
+            "default": 0.05
+          },
+          "cover_override_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Override Mm"
+          },
+          "hook_type_x": {
+            "type": "string",
+            "title": "Hook Type X",
+            "default": "ninguno"
+          },
+          "hook_type_y": {
+            "type": "string",
+            "title": "Hook Type Y",
+            "default": "ninguno"
+          }
+        },
+        "type": "object",
+        "title": "SearchInput"
+      },
+      "ShortDirectionOut": {
+        "properties": {
+          "is_square": {
+            "type": "boolean",
+            "title": "Is Square"
+          },
+          "beta": {
+            "type": "number",
+            "title": "Beta"
+          },
+          "gamma_s": {
+            "type": "number",
+            "title": "Gamma S"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/BandOut"
+            },
+            "type": "array",
+            "title": "Bands"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_square",
+          "beta",
+          "gamma_s",
+          "bands",
+          "note",
+          "code_reference"
+        ],
+        "title": "ShortDirectionOut"
+      },
+      "SiteLimitsInput": {
+        "properties": {
+          "start_clearance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Clearance M"
+          },
+          "end_clearance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Clearance M"
+          },
+          "side_neg_clearance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side Neg Clearance M"
+          },
+          "side_pos_clearance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side Pos Clearance M"
+          }
+        },
+        "type": "object",
+        "title": "SiteLimitsInput",
+        "description": "Linderos del terreno (2026-09-28): distancia libre de la CARA de la columna al\nlindero, en la unidad de longitud de la petición. `None` = sin límite por ese lado;\n0 = columna al ras. Ver `engine/domain/site_limits.py`."
+      },
+      "SoilInput": {
+        "properties": {
+          "qadm_kPa": {
+            "type": "number",
+            "title": "Qadm Kpa",
+            "description": "Presión admisible declarada por el proyectista."
+          },
+          "pressure_basis": {
+            "$ref": "#/components/schemas/PressureBasis",
+            "default": "BRUTA"
+          },
+          "gamma_kNm3": {
+            "type": "number",
+            "title": "Gamma Knm3",
+            "description": "Peso unitario del suelo declarado por el proyectista."
+          },
+          "Df_m": {
+            "type": "number",
+            "title": "Df M",
+            "description": "Profundidad de cimentación declarada por el proyectista."
+          },
+          "mu_friction_soil_concrete": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mu Friction Soil Concrete"
+          },
+          "cohesion_kPa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohesion Kpa"
+          },
+          "FS_sliding_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Sliding Required"
+          },
+          "FS_overturning_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fs Overturning Required"
+          },
+          "allow_temporary_increase_30pct": {
+            "type": "boolean",
+            "title": "Allow Temporary Increase 30Pct",
+            "default": false
+          },
+          "allow_seismic_reduction_80pct": {
+            "type": "boolean",
+            "title": "Allow Seismic Reduction 80Pct",
+            "default": false
+          },
+          "founded_on_rock": {
+            "type": "boolean",
+            "title": "Founded On Rock",
+            "description": "Declara cimentación sobre roca. Única excepción de E.050 art. 26.2 al mínimo de Df = 0,80 m. Lo declara el profesional responsable a partir del EMS; el motor nunca lo deduce.",
+            "default": false
+          },
+          "use_effective_area_e050_art28": {
+            "type": "boolean",
+            "title": "Use Effective Area E050 Art28",
+            "description": "Habilita el método del área efectiva de E.050 art. 28.2-28.3 para las combinaciones cuya resultante caiga FUERA del núcleo central. Dentro del núcleo no cambia nada: sigue rigiendo el pico de la distribución lineal, que es el criterio más estricto.",
+            "default": false
+          },
+          "qadm_declared_for_effective_area": {
+            "type": "boolean",
+            "title": "Qadm Declared For Effective Area",
+            "description": "Declara que el qadm aportado vale para las dimensiones EFECTIVAS B'×L' y no solo para la zapata real B×L. Sin esta declaración, un cumplimiento calculado con el área efectiva queda NO VERIFICADO: la capacidad portante de una zapata más estrecha no es la misma y el motor no puede deducirla. Solo tiene efecto con `use_effective_area_e050_art28`.",
+            "default": false
+          },
+          "source_notes": {
+            "type": "string",
+            "title": "Source Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "qadm_kPa",
+          "gamma_kNm3",
+          "Df_m"
+        ],
+        "title": "SoilInput"
+      },
+      "StabilityOut": {
+        "properties": {
+          "sliding_status": {
+            "type": "string",
+            "title": "Sliding Status"
+          },
+          "sliding_FS": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sliding Fs"
+          },
+          "sliding_FS_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sliding Fs Required"
+          },
+          "sliding_message": {
+            "type": "string",
+            "title": "Sliding Message"
+          },
+          "sliding_governing_combo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sliding Governing Combo"
+          },
+          "overturning_x_status": {
+            "type": "string",
+            "title": "Overturning X Status"
+          },
+          "overturning_x_FS": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning X Fs"
+          },
+          "overturning_y_status": {
+            "type": "string",
+            "title": "Overturning Y Status"
+          },
+          "overturning_y_FS": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning Y Fs"
+          },
+          "overturning_message_x": {
+            "type": "string",
+            "title": "Overturning Message X"
+          },
+          "overturning_message_y": {
+            "type": "string",
+            "title": "Overturning Message Y"
+          },
+          "pivot_description": {
+            "type": "string",
+            "title": "Pivot Description"
+          },
+          "missing_parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Parameters"
+          },
+          "overturning_x_FS_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning X Fs Required"
+          },
+          "overturning_y_FS_required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning Y Fs Required"
+          },
+          "overturning_x_governing_combo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning X Governing Combo"
+          },
+          "overturning_y_governing_combo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning Y Governing Combo"
+          },
+          "overturning_x_envelope_reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning X Envelope Reading",
+            "description": "\"TOTAL\" o \"ESTABILIZANTE\": cuál de las dos lecturas de la envolvente gobernó el momento volcador en X."
+          },
+          "overturning_y_envelope_reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overturning Y Envelope Reading"
+          },
+          "criterion_note": {
+            "type": "string",
+            "title": "Criterion Note",
+            "description": "Criterio adoptado (D10-2b), término de excentricidad de la columna y envolvente del momento volcador. Lo escribe el motor; la UI no lo reconstruye.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "sliding_status",
+          "sliding_FS",
+          "sliding_FS_required",
+          "sliding_message",
+          "sliding_governing_combo",
+          "overturning_x_status",
+          "overturning_x_FS",
+          "overturning_y_status",
+          "overturning_y_FS",
+          "overturning_message_x",
+          "overturning_message_y",
+          "pivot_description",
+          "missing_parameters"
+        ],
+        "title": "StabilityOut",
+        "description": "Estabilidad de la zapata aislada.\n\nLos campos de volcamiento se ampliaron en FORMULACION_VOLTEO para que la aislada\npublique lo mismo que la combinada: el FS requerido y su procedencia, la combinación\nque gobierna y cuál de las dos lecturas de la envolvente mandó. Es un cambio ADITIVO:\nningún campo anterior cambió de nombre ni de significado."
+      },
+      "TopCoverInput": {
+        "properties": {
+          "case": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case"
+          },
+          "explicit_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explicit Mm"
+          }
+        },
+        "type": "object",
+        "title": "TopCoverInput",
+        "description": "Recubrimiento de la cara superior — E.060 §7.7.1.\n\nSin valor por defecto a propósito: la tabla de §7.7.1 no da uno único para esa\ncara, porque depende de la exposición, que es un dato de proyecto."
+      },
+      "TraceEntryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope",
+            "description": "Componente al que pertenece la entrada cuando el resultado tiene varios: \"sistema\", \"zap_ext\", \"zap_int\", \"viga\". None en la zapata aislada. La unicidad es del par (scope, id), no del id: sin el ámbito, la UI mostraría el punzonamiento de una zapata bajo el rótulo de la otra."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "equation_symbolic": {
+            "type": "string",
+            "title": "Equation Symbolic"
+          },
+          "equation_substituted": {
+            "type": "string",
+            "title": "Equation Substituted"
+          },
+          "result_value": {
+            "type": "number",
+            "title": "Result Value"
+          },
+          "result_unit": {
+            "type": "string",
+            "title": "Result Unit"
+          },
+          "hypotheses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Hypotheses"
+          },
+          "governing_combo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Governing Combo"
+          },
+          "code_name": {
+            "type": "string",
+            "title": "Code Name"
+          },
+          "code_reference": {
+            "type": "string",
+            "title": "Code Reference"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "open_tbd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Tbd",
+            "description": "Pendiente abierto que impide verificar esta entrada, p.ej. \"TBD-C1\". Presente solo cuando el estado es NO VERIFICADO PORQUE no existe criterio normativo que aplicar. Su ausencia en una entrada NO VERIFICADO significa lo contrario: el criterio existe y falta un dato que el proyectista puede declarar. La UI necesita distinguirlas para no decirle al usuario que no puede hacer nada cuando sí puede."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "equation_symbolic",
+          "equation_substituted",
+          "result_value",
+          "result_unit",
+          "hypotheses",
+          "governing_combo",
+          "code_name",
+          "code_reference",
+          "status"
+        ],
+        "title": "TraceEntryOut",
+        "description": "Una ecuación del cálculo, lista para mostrar. La UI no interpreta nada."
+      },
+      "UnitsInput": {
+        "properties": {
+          "force": {
+            "type": "string",
+            "title": "Force",
+            "default": "kN"
+          },
+          "moment": {
+            "type": "string",
+            "title": "Moment",
+            "default": "kN·m"
+          },
+          "pressure": {
+            "type": "string",
+            "title": "Pressure",
+            "default": "kPa"
+          },
+          "strength": {
+            "type": "string",
+            "title": "Strength",
+            "default": "MPa"
+          },
+          "length": {
+            "type": "string",
+            "title": "Length",
+            "default": "m"
+          },
+          "unit_weight": {
+            "type": "string",
+            "title": "Unit Weight",
+            "default": "kN/m³"
+          }
+        },
+        "type": "object",
+        "title": "UnitsInput",
+        "description": "Unidades en que el usuario declara sus datos.\n\nEl motor calcula siempre en SI; la conversion ocurre en una sola capa\n(engine/units/unit_registry.py), nunca en la interfaz."
+      },
+      "UnitsRewriteRequest": {
+        "properties": {
+          "typology": {
+            "type": "string",
+            "title": "Typology",
+            "description": "aislada | combinada | conectada | viga"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsInput"
+          },
+          "request": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Request",
+            "description": "La petición completa de esa tipología, tal cual."
+          }
+        },
+        "type": "object",
+        "required": [
+          "typology",
+          "units",
+          "request"
+        ],
+        "title": "UnitsRewriteRequest",
+        "description": "Petición de cambio de unidades (2026-09-23).\n\nLa interfaz manda la petición tal como la tiene, junto con las unidades a las que\nel usuario quiere pasar, y recibe la misma petición con los números convertidos.\nEl valor FÍSICO no cambia: 21 MPa se convierten en 214,14 kgf/cm², no en 210."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vec3Out": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "Vec3Out"
+      },
+      "WeightsInput": {
+        "properties": {
+          "w_concrete_volume": {
+            "type": "number",
+            "title": "W Concrete Volume",
+            "default": 0.35
+          },
+          "w_steel_mass": {
+            "type": "number",
+            "title": "W Steel Mass",
+            "default": 0.3
+          },
+          "w_max_dimension": {
+            "type": "number",
+            "title": "W Max Dimension",
+            "default": 0.2
+          },
+          "w_constructive_complexity": {
+            "type": "number",
+            "title": "W Constructive Complexity",
+            "default": 0.15
+          }
+        },
+        "type": "object",
+        "title": "WeightsInput"
+      }
+    }
+  }
+}

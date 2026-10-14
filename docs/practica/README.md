@@ -104,6 +104,14 @@ un **grado** de acero (el de 4200 kg/cm² y el de 420 MPa son el mismo) o un nú
 
 ### H2 — Punzonamiento en columnas de borde y esquina: falta la excentricidad del cortante · posible lado inseguro
 
+**Actualización 2026-10-13:** la revisión visual de la figura 11.12.7(b) de la E.060
+adoptada encontró el término `Mu − Vu·g`, ausente de la extracción textual de la
+figura. La lectura histórica siguiente quedó incompleta: sí hay evidencia normativa
+del cambio de centroide en borde. El cuerpo libre, la propuesta de implementación
+y el alcance de referencias están en
+[`../decision_h2_punzonamiento_centroides.md`](../decision_h2_punzonamiento_centroides.md).
+La decisión de implementación y su freeze siguen pendientes.
+
 En E2 la columna exterior tiene una sección crítica de 3 lados cuyo centroide no coincide
 con el eje de la columna. El original (ACI R8.4.4.2.3, Wight) toma el momento de la reacción
 respecto de ese centroide (Munb = 579 k·ft) y con h = 36 in **falla** (vu = 192 psi, más
@@ -118,6 +126,11 @@ exterior de la conectada. Recomiendo tratarlo como decisión prioritaria (CLAUDE
 diff por caso sobre los congelados 16–18, K y Z.
 
 ### H3 — Cortante longitudinal de la combinada con máx |V| en vez de a d de la cara · conocido
+
+**Cierre 2026-10-13:** C1 formalizó el cálculo a d ya presente en el checkout y
+aplicó únicamente 12 claves numéricas del freeze K1–K4, con aprobación expresa.
+La comparación siguiente describe el criterio histórico. Ver
+[`../decision_c1_cortante_longitudinal.md`](../decision_c1_cortante_longitudinal.md).
 
 Ya documentado en `docs/auditoria_cv_cortante_longitudinal_combinada.md` como desviación
 conservadora. El ejercicio mide su efecto: a d de la cara de la columna interior el cortante

@@ -32,6 +32,7 @@ from engine.reports.html_renderer import render_report_html
 from engine.reports.report_builder import build_report
 from engine.reports.report_units import ReportUnits
 from engine.results.status import CheckStatus
+from engine.results.vocabulary import status_label as vocabulary_status_label
 from engine.domain.search_parameters import GeometrySearchParameters
 from engine.units.unit_registry import ROUNDING_NOTE, available_units, length_to_m
 from engine.visualization.scene_dto import build_footing_scene
@@ -134,7 +135,12 @@ def rewrite_units_endpoint(payload: schemas.UnitsRewriteRequest) -> dict:
         peticion = modelo.model_validate(payload.request)
         reescrita = unit_fields.rewrite_units(peticion, payload.units)
     except ValidationError as exc:
-        raise HTTPException(422, f"La petición no es válida: {exc.error_count()} errores.") from exc
+        # Errores de transporte con la ruta de la petición interna. El contexto
+        # de validadores puede contener excepciones no serializables en JSON.
+        errors = exc.errors(include_context=False, include_input=False)
+        for error in errors:
+            error["loc"] = ["body", "request", *error["loc"]]
+        raise HTTPException(422, detail=errors) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return {"request": reescrita.model_dump(mode="json"), "rounding_note": ROUNDING_NOTE}
@@ -214,6 +220,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
         top.append(
             schemas.AlternativeDetailOut(
                 id=alt.id, rank=scored.rank, score=scored.score, status=c.overall_status.value,
+                status_label=vocabulary_status_label(c.overall_status),
                 B_m=c.B_m, L_m=c.L_m, h_m=c.h_m, d_m=c.d_m, cover_mm=cover_mm,
                 concrete_volume_m3=m.concrete_volume_m3, steel_mass_kg=m.steel_mass_kg,
                 footing_area_m2=m.footing_area_m2, excavation_volume_m3=m.excavation_volume_m3,
@@ -236,6 +243,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 As_min_y_cm2=c.flexure_y.As_min_m2 * mapping.M2_TO_CM2,
                 shear_x_ratio=c.shear_x.ratio, shear_y_ratio=c.shear_y.ratio,
                 punching_ratio=c.punching.ratio,
+                punching_governing_ratio=c.punching.governing_ratio,
                 punching_governing_equation=c.punching.governing_equation,
                 punching_bo_m=c.punching.bo_m,
                 punching_has_moment_transfer=c.punching.moment_transfer is not None,
@@ -284,6 +292,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
             complexity=a.metrics.constructive_complexity_index,
             score=score_by_id[a.id].score if a.id in score_by_id else None,
             status=a.candidate.overall_status.value,
+            status_label=vocabulary_status_label(a.candidate.overall_status),
             in_pareto=a.id in pareto_ids,
         )
         for a in result.valid
@@ -689,13 +698,14 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                         column_label=col.label,
                         column_position=p.column_position,
                         critical_section_sides=p.critical_section_sides,
-                        alpha_s=p.alpha_s, ratio=p.ratio, status=p.status.value,
+                        alpha_s=p.alpha_s, ratio=p.ratio, governing_ratio=p.governing_ratio, status=p.status.value,
                     )
                     for col, p in zip(specs, a.result.punching)
                 ],
                 stability=_stability_out(a.result),
                 status=a.result.overall_status.value,
                 status_label=status_label(a.result.overall_status),
+                trace=[mapping.trace_entry_to_dto(e) for e in a.result.trace.entries],
             )
             for a in mejores
         ]
@@ -1164,10 +1174,9 @@ def design_connected(
 ) -> schemas.ConnectedDesignResponse:
     """Búsqueda de cimentación conectada (zapata de lindero + viga + zapata interior).
 
-    LA RESPUESTA SE EMITE AUNQUE NADA ESTÉ VERIFICADO. Esta tipología no puede alcanzar
-    PASS mientras TBD-C1 siga abierto, de modo que devolver 422 por eso dejaría el
-    endpoint inservible. Lo que se devuelve es el estado real, con `can_claim_compliance`
-    en false y los pendientes nombrados uno a uno.
+    La respuesta se emite aunque ninguna alternativa sea conforme. La declaración
+    de rigidez puede levantar el bloqueo de C1, pero no los demás: se devuelve el
+    estado real, `can_claim_compliance` y los pendientes que afecten al resultado.
 
     Todos los estados viajan como CAMPOS, no como `@property`: pydantic no serializa
     propiedades, y una `@property` olvidada es exactamente el modo en que un

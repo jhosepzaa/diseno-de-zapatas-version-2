@@ -106,9 +106,9 @@ _ESTADO_CLASE = {
 # en otro documento. El texto describe el hueco; no lo resuelve ni lo minimiza.
 TBD_DESCRIPTIONS: dict[str, str] = {
     "TBD-C1": (
-        "La premisa de rigidez del conjunto (presión uniforme bajo la zapata de lindero, "
-        "o giro como cuerpo rígido) no tiene criterio normativo de verificación en E.060 "
-        "ni en E.050. El motor la aplica como hipótesis declarada y no puede comprobarla."
+        "E.060 §15.2.6 exige evaluar la rigidez compatible con la presión uniforme. "
+        "El motor no realiza esa evaluación; requiere la declaración del proyectista "
+        "sobre la premisa de rigidez del conjunto. Sin ella queda NO VERIFICADO."
     ),
     "TBD-C4": (
         "Se declaró que la viga de conexión apoya sobre el terreno, y esa reacción no está "
@@ -217,11 +217,16 @@ class ConnectedStatusSummary(BaseModel):
                 f"{self.rejected_count} sistemas evaluados resultaron RECHAZADOS.{motivo}"
             )
         if not self.can_claim_compliance:
-            pendientes = ", ".join(t.id for t in self.open_tbds) or "un pendiente abierto"
+            pendientes = ", ".join(t.id for t in self.open_tbds)
+            detalle = (
+                f" Quedan pendientes de evaluación o de implementación ({pendientes})."
+                if pendientes else " Quedan observaciones o verificaciones sin resolver."
+            )
             return (
-                f"{self.accepted_count} alternativa(s) ACEPTADA(s), todas ellas "
-                f"NO VERIFICADAS. Este informe NO declara que ninguna cumpla: quedan "
-                f"pendientes sin criterio normativo que aplicar ({pendientes}). El "
+                f"{self.accepted_count} alternativa(s) aceptada(s): "
+                f"{self.not_verified_count} NO VERIFICADA(s) y "
+                f"{self.accepted_with_findings_count} ACEPTADA(s) CON OBSERVACIONES. "
+                f"Este informe NO declara que ninguna cumpla.{detalle} El "
                 f"resultado es un predimensionamiento trazable, no una verificación "
                 f"normativa completa."
             )

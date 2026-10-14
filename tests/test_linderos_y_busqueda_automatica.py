@@ -112,6 +112,7 @@ def _combinada(**cambios) -> dict:
                                                {"name": "U1", "type": "FACTORIZADA", "P_kN": 1.4 * P}]}
     base = {
         "columns": [col("C1", 0.0, 800.0), col("C2", 5.0, 1200.0)],
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "soil": {"qadm_kPa": 250.0, "gamma_kNm3": 18.0, "Df_m": 1.5},
         "search": {"auto_ranges": True, "first_column_edge_distance_m": None},
         "top_cover": {"case": "contacto_suelo_barras_pequenas"},

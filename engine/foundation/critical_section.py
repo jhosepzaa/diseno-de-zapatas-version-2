@@ -184,7 +184,7 @@ def _axis_properties(
     DERIVACIÓN DE Jc
     ================
     E.060 §11.12.7.2 exige que el esfuerzo "varíe linealmente alrededor del
-    centroide", pero NO da la expresión de Jc para ninguna geometría. Se deriva
+    centroide"; la figura 11.12.7 da Jc para interior y borde. Aquí se deriva
     como propiedad de sección, sumando sobre las caras resistentes:
 
       - Cara PARALELA al eje (longitud Lp, espesor d), a distancia e de su propio

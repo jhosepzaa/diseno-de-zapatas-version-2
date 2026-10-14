@@ -497,6 +497,7 @@ def test_la_api_publica_el_criterio_y_la_lectura_de_la_envolvente():
     ]
     peticion = {
         "combinations": combos,
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "column": {"shape": "cuadrada", "bx_m": 0.40, "by_m": 0.40, "offset_x_m": 0.30},
         "soil": {
             "qadm_kPa": 150.0, "pressure_basis": "BRUTA", "gamma_kNm3": 18.0, "Df_m": 1.2,

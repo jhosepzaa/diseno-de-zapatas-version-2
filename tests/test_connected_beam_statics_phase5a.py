@@ -23,6 +23,7 @@ lista de claves fijada antes de implementar.
 from __future__ import annotations
 
 import io
+import hashlib
 import json
 from pathlib import Path
 
@@ -660,6 +661,54 @@ DISPENSADAS = (
     EXCLUIDAS_FORMULACION_VOLTEO | EXCLUIDAS_AUDITORIA_CITAS | EXCLUIDAS_DESARROLLO_COLUMNA_DESCENTRADA
 )
 
+# H2 aprobado el 2026-10-13 junto con su diff exacto: la referencia pre-5A
+# permanece intacta. Estas claves se exigen contra el baseline H2 aprobado,
+# por CASO; no quedan sin comprobación ni se dispensan por prefijo.
+_H2_EXT = frozenset(("numeros", clave) for clave in (
+    "exterior.punching.moment_transfer.Vu_effective_kN",
+    "exterior.punching.moment_transfer.amplification_factor",
+    "exterior.punching.moment_transfer.axis_x.Mu_kNm",
+    "exterior.punching.moment_transfer.axis_x.shear_stress_MPa",
+    "exterior.punching.moment_transfer.ratio",
+    "exterior.punching.moment_transfer.v_max_MPa",
+    "traza[zap_ext/punching].result_value",
+))
+_H2_INT = frozenset(("numeros", clave) for clave in (
+    "interior.punching.moment_transfer.Vu_effective_kN",
+    "interior.punching.moment_transfer.amplification_factor",
+    "interior.punching.moment_transfer.axis_x.Mu_kNm",
+    "interior.punching.moment_transfer.axis_x.shear_stress_MPa",
+    "interior.punching.moment_transfer.ratio",
+    "interior.punching.moment_transfer.v_max_MPa",
+    "traza[zap_int/punching].result_value",
+))
+DISPENSADAS_H2_POR_CASO = {
+    "Z3_cuerpo_rigido_equilibrio": _H2_EXT | _H2_INT,
+    "Z12_aragon_p2_cuerpo_rigido": _H2_EXT | _H2_INT,
+    "Z14_cuerpo_rigido_con_momento_de_columna": _H2_EXT | _H2_INT,
+    "Z13_articulado_con_momento_de_columna": _H2_EXT,
+}
+
+
+def test_la_dispensa_h2_coincide_con_las_49_claves_y_valores_aprobados():
+    dossier = Path(__file__).resolve().parents[1] / "docs/analisis/h2_diff_freeze.json"
+    contenido = dossier.read_bytes()
+    assert hashlib.sha256(contenido).hexdigest() == "4b1cc58ac626703b201b58060b907be6381f8cb82ccd148ed707c33b29a81bd6"
+    referencia = json.loads(contenido)["referencia_historica"]
+    assert hashlib.sha256(REFERENCIA.read_bytes()).hexdigest() == referencia["sha256_sin_modificar"]
+    assert set(DISPENSADAS_H2_POR_CASO) == set(referencia["casos"]) == set(CORREGIDOS)
+    assert sum(map(len, DISPENSADAS_H2_POR_CASO.values())) == 49
+    baseline = json.loads(REFERENCIA.with_name("baseline_connected.json").read_text(encoding="utf-8"))
+    for nombre, diferencias in referencia["casos"].items():
+        claves = {(d["clave"].split(".", 1)[0], d["clave"].split(".", 1)[1]) for d in diferencias}
+        assert claves == DISPENSADAS_H2_POR_CASO[nombre]
+        assert not claves & DISPENSADAS
+        for diferencia in diferencias:
+            seccion, clave = diferencia["clave"].split(".", 1)
+            assert _referencia()[nombre][seccion][clave] == diferencia["anterior"]
+            assert baseline[nombre][seccion][clave] == diferencia["actual"]
+            assert diferencia["anterior"] != diferencia["actual"]
+
 
 def test_la_dispensa_de_desarrollo_esta_acotada():
     """Solo el desarrollo del acero de la zapata EXTERIOR: ningún estado, nada del reparto,
@@ -679,17 +728,22 @@ def test_D3_no_mueve_zapatas_ni_reparto(nombre):
     salvo el diagrama de la viga— debe valer lo mismo que ANTES de 5A.
 
     La lista se fijó antes de implementar y se guardó junto con los valores. Las únicas
-    claves dispensadas son las de `EXCLUIDAS_FORMULACION_VOLTEO`, cada una con su
-    justificación; el archivo de referencia no se regenera."""
+    claves dispensadas son las enumeradas por decisiones posteriores a D3. H2
+    mantiene comprobación contra su baseline aprobado por caso; la referencia
+    histórica no se regenera."""
     ref = _referencia()[nombre]
     _, r = _resolver_caso(nombre)
     actual = snapshot_connected(r)
+    aprobado_h2 = json.loads(REFERENCIA.with_name("baseline_connected.json").read_text(encoding="utf-8"))[nombre]
 
     for seccion in ("numeros", "estados", "referencias"):
         for clave, valor in ref[seccion].items():
             if clave == "traza.orden":
                 continue  # se contrasta aparte, filtrado
             if (seccion, clave) in DISPENSADAS:
+                continue
+            if (seccion, clave) in DISPENSADAS_H2_POR_CASO[nombre]:
+                assert actual[seccion][clave] == aprobado_h2[seccion][clave], (nombre, clave)
                 continue
             assert actual[seccion].get(clave, "<AUSENTE>") == valor, (
                 f"{nombre}: «{clave}» cambió de {valor!r} a "

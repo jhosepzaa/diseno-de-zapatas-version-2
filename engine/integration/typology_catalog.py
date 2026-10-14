@@ -147,8 +147,10 @@ CATALOG = TypologyCatalog(
             normative_basis=["E.050 art. 23.2", "E.050 art. 28.1", "E.060 §21.12.3", "E.030 art. 65.1"],
             acceptance_rule=AcceptanceRule.NO_FAIL,
             acceptance_note=(
-                "`generate_connected_alternatives` acepta todo lo que no es FAIL. Mientras "
-                "TBD-C1 siga abierto ninguna alternativa alcanza PASS."
+                "`generate_connected_alternatives` acepta todo lo que no es FAIL. La "
+                "declaración de rigidez sobre E.060 §15.2.6 levanta solo el bloqueo C1; "
+                "ninguna otra verificación ni pendiente se cierra por esa declaración. "
+                "C4 se cerró rechazando APOYA_EN_SUELO."
             ),
             status_vocabulary=_VOCAB_UNICO,
             vocabulary_note=VOCABULARY_NOTE,
@@ -156,7 +158,7 @@ CATALOG = TypologyCatalog(
                 "tabla_comparativa": True, "frente_pareto": True, "vista_3d": True,
                 "esquema_2d": True, "memoria_html": True, "explicacion_descartes": True,
             },
-            open_tbds=["TBD-C1", "TBD-C4", "TBD-C11"],
+            open_tbds=["TBD-C11"],
         ),
     ],
     known_differences=[

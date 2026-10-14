@@ -82,6 +82,7 @@ def _peticion(**cambios) -> dict:
         "beam": {"b_m": 0.35, "h_m": 1.20, "d_m": 1.10,
                  "support_mode": "SIN_APOYO", "self_weight_mode": "DESPRECIADO"},
         "axis_distance_m": 6.0,
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
         "soil": {"qadm_kPa": 250.0, "gamma_kNm3": 18.0, "Df_m": 1.50,
                  "FS_overturning_required": 1.5, "source_notes": "contrato"},
         "search": {
@@ -168,7 +169,8 @@ def test_el_informe_nombra_el_pendiente_que_bloquea(conjunto):
     html = render_connected_report_html(conjunto)
     assert "TBD-C1" in html
     # Y explica qué es, para no obligar a buscarlo en otro documento.
-    assert "no tiene criterio normativo" in html
+    assert "E.060 §15.2.6 exige evaluar" in html
+    assert "no tiene criterio normativo" not in html
 
 
 def test_el_informe_no_afirma_que_algo_cumpla_sin_alternativas_conformes(conjunto):

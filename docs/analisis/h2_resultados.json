@@ -1,0 +1,187 @@
+{
+  "nota": "Hipótesis H2 en análisis; sin modificación de estados/baselines.",
+  "wight_reconstruccion_kip_inch": {
+    "bo": 121.0,
+    "longitud_critica": 32.25,
+    "ancho_critico": 56.5,
+    "centroide_caras": 23.65444214876033,
+    "centroide_area": 16.125,
+    "x_columna": 8.0,
+    "g": 15.654442148760332,
+    "alivio": 74.92290296052633,
+    "Vu": 405.07709703947364,
+    "M_seccion_sobre_columna": -608.7485865542765,
+    "M_seccion_sobre_centroide": -6950.004567946492,
+    "Jc": 620710.0286512139,
+    "c_max": 23.65444214876033
+  },
+  "wight_motor_e060": [
+    {
+      "h_ft": 3.0,
+      "d_m": 0.8314000000000001,
+      "cuerpo_libre": {
+        "bo": 3.0852000000000004,
+        "longitud_critica": 0.8221,
+        "ancho_critico": 1.441,
+        "centroide_caras": 0.6030385420718267,
+        "centroide_area": 0.41105,
+        "x_columna": 0.2032,
+        "g": 0.39983854207182673,
+        "alivio": 335.84898592921274,
+        "Vu": 1799.2973893958274,
+        "M_seccion_sobre_columna": -69.80621172538689,
+        "M_seccion_sobre_centroide": -789.2346566550583,
+        "Jc": 0.26360960702686986,
+        "c_max": 0.6030385420718267
+      },
+      "gamma_v_existente": 0.33490557758524675,
+      "estado_motor_actual": "PASS",
+      "ratio_motor_actual": 0.5498656909437865,
+      "phi_vn_MPa_existente": 1.2757130094764375,
+      "v_directo_MPa": 0.7014708154017386,
+      "aporte_momento_propuesto_MPa": 0.6046615659841038,
+      "ratio_propuesto_diagnostico": 1.0238449962361746
+    },
+    {
+      "h_ft": 3.3333333333333335,
+      "d_m": 0.933,
+      "cuerpo_libre": {
+        "bo": 3.2884,
+        "longitud_critica": 0.8729,
+        "ancho_critico": 1.5426,
+        "centroide_caras": 0.6411902292908405,
+        "centroide_area": 0.43645,
+        "x_columna": 0.2032,
+        "g": 0.43799022929084047,
+        "alivio": 381.74489041634024,
+        "Vu": 1753.4014849086998,
+        "M_seccion_sobre_columna": -89.04199568961137,
+        "M_seccion_sobre_centroide": -857.014714103673,
+        "Jc": 0.36713179540911467,
+        "c_max": 0.6411902292908405
+      },
+      "gamma_v_existente": 0.3339959467658704,
+      "estado_motor_actual": "PASS",
+      "ratio_motor_actual": 0.447983586490035,
+      "phi_vn_MPa_existente": 1.2757130094764375,
+      "v_directo_MPa": 0.5714984893172504,
+      "aporte_momento_propuesto_MPa": 0.49991293315503627,
+      "ratio_propuesto_diagnostico": 0.8398530190673547
+    }
+  ],
+  "inventario": [
+    {
+      "caso": "16_columna_de_borde",
+      "scope": "aislada",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": false
+    },
+    {
+      "caso": "17_columna_de_esquina",
+      "scope": "aislada",
+      "posicion": "esquina",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": false
+    },
+    {
+      "caso": "18_borde_con_momento",
+      "scope": "aislada",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "K2_columna_en_limite_de_propiedad",
+      "scope": "C1",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z1_articulado_equilibrio",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z1b_articulado_sin_FS_de_volcamiento",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z2_articulado_par_puro",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z3_cuerpo_rigido_equilibrio",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z5_eje_longitudinal_Y",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z6_holgura_al_lindero_no_nula",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z8_peso_propio_de_viga_explicito",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z15_par_puro_con_peso_propio_de_viga_explicito",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z13_articulado_con_momento_de_columna",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z14_cuerpo_rigido_con_momento_de_columna",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "PASS",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z11_aragon_p1_articulado",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "FAIL",
+      "momento_declarado_actual": true
+    },
+    {
+      "caso": "Z12_aragon_p2_cuerpo_rigido",
+      "scope": "zap_ext",
+      "posicion": "borde",
+      "estado_actual": "FAIL",
+      "momento_declarado_actual": true
+    }
+  ],
+  "inventario_nota": "Solo casos geométricamente truncados y resueltos del freeze. No es el diff de una implementación H2 ni cubre microbarridos u otras columnas con campo asimétrico."
+}

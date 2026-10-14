@@ -148,7 +148,7 @@ def test_without_moment_no_transfer_object_and_check_can_pass():
     assert result.unbalanced_moment_present is False
     assert result.moment_transfer is None
     assert result.status == CheckStatus.PASS
-    assert "no transmite momento" in result.completeness_note
+    assert "momento nulo respecto del centroide" in result.completeness_note
 
 
 def test_with_moment_the_check_uses_11_12_6_and_can_still_pass():
