@@ -33,8 +33,9 @@ El nivel de CVi y CS es dato: la norma da ecuaciones distintas para cada nivel (
 LO QUE ESTE MÓDULO NO HACE
 ==========================
 No genera combinaciones. Los factores de cada combinación los DECLARA el usuario (invariante
-I7): el motor no incorpora las ecuaciones de §9.2 como plantilla. Solo comprueba la
-linealidad, la coherencia entre columnas y la consistencia de la declaración.
+I7). Las propuestas optativas de `load_templates` se revisan fuera de este derivador;
+no se aplican automáticamente. Aquí solo se comprueba la linealidad, la coherencia
+entre columnas y la consistencia de la declaración.
 """
 
 from __future__ import annotations

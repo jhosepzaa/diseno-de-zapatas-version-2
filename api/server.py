@@ -21,6 +21,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from api import mapping, schemas, unit_fields
+from api.productivity import router as productivity_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
 from engine.optimization.alternative_generator import generate_alternatives
 from engine.optimization.discard_explainer import explain_discarded
@@ -51,6 +52,7 @@ app = FastAPI(
     ),
     version="0.5.0",
 )
+app.include_router(productivity_router)
 
 app.add_middleware(
     CORSMiddleware,

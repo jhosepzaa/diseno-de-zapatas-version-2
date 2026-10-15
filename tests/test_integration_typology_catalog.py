@@ -27,7 +27,9 @@ def test_las_tres_tipologias_estan_catalogadas():
 
 
 def test_los_endpoints_del_catalogo_existen():
-    rutas = {r.path for r in app.routes}
+    # OpenAPI incluye también las rutas de APIRouter, sin depender de cómo
+    # FastAPI almacene internamente los routers incluidos.
+    rutas = app.openapi()["paths"]
     for t in CATALOG.typologies:
         assert t.design_endpoint in rutas, t.design_endpoint
         assert t.report_endpoint in rutas, t.report_endpoint

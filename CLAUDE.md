@@ -246,7 +246,11 @@ Hay **dos modos de entrada**, excluyentes por petición (Fase 10B, `docs/fase10_
 - **Por casos:** `LoadCase` sin factorizar (E.060 §9.2: CM, CV, CVi, CS, CE, CL, CT; nivel
   SERVICIO | RESISTENCIA obligatorio para CVi y CS) + `CombinationDefinition` con los factores
   **declarados por el usuario**. `engine/domain/load_cases.py` deriva `LoadCombination` con su
-  `LoadComposition`. El motor **no genera** las combinaciones de §9.2.
+  `LoadComposition`. Los solvers no generan ni aplican combinaciones automáticamente.
+  Desde el ciclo de desarrollo del 14-10, `engine/domain/load_templates.py` ofrece
+  propuestas editables de §9.2 por API, con nivel y vinculación explícitos, para que el
+  proyectista las revise y confirme antes de incorporarlas a esa declaración. No
+  completan el conjunto de servicio ni afirman conformidad del diseño.
 
 Reglas:
 - No aplicar factores a una carga ya combinada.
