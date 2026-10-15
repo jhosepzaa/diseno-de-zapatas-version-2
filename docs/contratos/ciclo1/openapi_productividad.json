@@ -1,0 +1,589 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Diseño de cimentaciones — E.060 / E.050 / E.030",
+    "description": "Motor de diseño, verificación y optimización de cimentaciones de concreto armado para el RNE peruano: zapata aislada, zapata combinada, cimentación conectada con viga y viga de conexión.",
+    "version": "0.5.0"
+  },
+  "paths": {
+    "/api/load-templates": {
+      "get": {
+        "tags": [
+          "Productividad"
+        ],
+        "summary": "Load Templates",
+        "operationId": "load_templates_api_load_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateCatalog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/load-templates/preview": {
+      "post": {
+        "tags": [
+          "Productividad"
+        ],
+        "summary": "Preview Load Template",
+        "operationId": "preview_load_template_api_load_templates_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplatePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePreview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documentation": {
+      "get": {
+        "tags": [
+          "Productividad"
+        ],
+        "summary": "Documentation",
+        "operationId": "documentation_api_documentation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentationCatalog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documentation/{document_id}": {
+      "get": {
+        "tags": [
+          "Productividad"
+        ],
+        "summary": "Documentation File",
+        "operationId": "documentation_file_api_documentation__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "manual",
+                "manual-pdf",
+                "guia",
+                "guia-pdf"
+              ],
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionLevel": {
+        "type": "string",
+        "enum": [
+          "SERVICIO",
+          "RESISTENCIA"
+        ],
+        "title": "ActionLevel",
+        "description": "Nivel al que se entrega una acción de viento o sismo (E.060 §9.2.2, §9.2.3)."
+      },
+      "CaseIdentity": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LoadCaseKind"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "CaseIdentity"
+      },
+      "CombinationDefinition": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/LoadCombinationType"
+          },
+          "factors": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "minProperties": 1,
+            "title": "Factors"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "factors"
+        ],
+        "title": "CombinationDefinition",
+        "description": "Una combinación como factores sobre casos, declarados por el usuario.\n\n`factors` va de NOMBRE de caso a factor con signo. Permite, por ejemplo,\n{\"CM\": 1.25, \"CV\": 1.25, \"CSx\": -1.0} para el sismo en sentido negativo."
+      },
+      "DocumentationCatalog": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentationItem"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Documentos del repositorio; contienen registros históricos. Consulte el estado del proyecto y las decisiones aplicables."
+          }
+        },
+        "type": "object",
+        "required": [
+          "documents"
+        ],
+        "title": "DocumentationCatalog"
+      },
+      "DocumentationItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "manual-pdf",
+              "guia",
+              "guia-pdf"
+            ],
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "media_type",
+          "url",
+          "available"
+        ],
+        "title": "DocumentationItem"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoadCaseKind": {
+        "type": "string",
+        "enum": [
+          "CM",
+          "CV",
+          "CVi",
+          "CS",
+          "CE",
+          "CL",
+          "CT"
+        ],
+        "title": "LoadCaseKind",
+        "description": "Tipos de caso de E.060 §9.2."
+      },
+      "LoadCombinationType": {
+        "type": "string",
+        "enum": [
+          "SERVICIO",
+          "FACTORIZADA"
+        ],
+        "title": "LoadCombinationType"
+      },
+      "LoadTemplate": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "equation": {
+            "type": "string",
+            "title": "Equation"
+          },
+          "expression": {
+            "type": "string",
+            "title": "Expression"
+          },
+          "factors_by_kind": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LoadCaseKind"
+            },
+            "type": "object",
+            "title": "Factors By Kind"
+          },
+          "reversible_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoadCaseKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "application": {
+            "type": "string",
+            "title": "Application"
+          },
+          "required_companion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Companion"
+          },
+          "source_pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Source Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "article",
+          "equation",
+          "expression",
+          "factors_by_kind",
+          "application",
+          "source_pages"
+        ],
+        "title": "LoadTemplate"
+      },
+      "TemplateCatalog": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Schema Version",
+            "default": "1"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "default": "E.060 designada por el proyecto: propuesta 2019"
+          },
+          "source_path": {
+            "type": "string",
+            "title": "Source Path",
+            "default": "docs/normativa/fuentes/e.060-concreto-armado-sencico.pdf"
+          },
+          "source_pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Source Pages"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/LoadTemplate"
+            },
+            "type": "array",
+            "title": "Templates"
+          },
+          "factors_unit": {
+            "type": "string",
+            "const": "dimensionless",
+            "title": "Factors Unit",
+            "default": "dimensionless"
+          },
+          "requires_confirmation": {
+            "type": "boolean",
+            "title": "Requires Confirmation",
+            "default": true
+          },
+          "complete_design_set": {
+            "type": "boolean",
+            "title": "Complete Design Set",
+            "default": false
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Propuesta editable: requiere revisar y confirmar aplicabilidad, casos y sentidos antes de usarla. No modifica proyectos ni calcula acciones. No es un conjunto completo de diseño: faltan las combinaciones de servicio declaradas y las demás disposiciones aplicables. No aplica reducción sísmica al 80 %, incremento de qadm ni factores a cargas ya combinadas."
+          }
+        },
+        "type": "object",
+        "required": [
+          "templates"
+        ],
+        "title": "TemplateCatalog"
+      },
+      "TemplatePreview": {
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/LoadTemplate"
+          },
+          "definitions": {
+            "items": {
+              "$ref": "#/components/schemas/CombinationDefinition"
+            },
+            "type": "array",
+            "title": "Definitions"
+          },
+          "unused_case_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unused Case Names"
+          },
+          "explicitly_absent_kinds": {
+            "items": {
+              "$ref": "#/components/schemas/LoadCaseKind"
+            },
+            "type": "array",
+            "title": "Explicitly Absent Kinds"
+          },
+          "requires_confirmation": {
+            "type": "boolean",
+            "title": "Requires Confirmation",
+            "default": true
+          },
+          "complete_design_set": {
+            "type": "boolean",
+            "title": "Complete Design Set",
+            "default": false
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Propuesta editable: requiere revisar y confirmar aplicabilidad, casos y sentidos antes de usarla. No modifica proyectos ni calcula acciones. No es un conjunto completo de diseño: faltan las combinaciones de servicio declaradas y las demás disposiciones aplicables. No aplica reducción sísmica al 80 %, incremento de qadm ni factores a cargas ya combinadas."
+          }
+        },
+        "type": "object",
+        "required": [
+          "template",
+          "definitions",
+          "unused_case_names",
+          "explicitly_absent_kinds"
+        ],
+        "title": "TemplatePreview"
+      },
+      "TemplatePreviewRequest": {
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "title": "Template Id"
+          },
+          "cases": {
+            "items": {
+              "$ref": "#/components/schemas/CaseIdentity"
+            },
+            "type": "array",
+            "maxItems": 128,
+            "minItems": 1,
+            "title": "Cases"
+          },
+          "bindings": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/LoadCaseKind"
+            },
+            "type": "object",
+            "title": "Bindings"
+          },
+          "name_prefix": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name Prefix"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "template_id",
+          "cases",
+          "bindings",
+          "name_prefix"
+        ],
+        "title": "TemplatePreviewRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

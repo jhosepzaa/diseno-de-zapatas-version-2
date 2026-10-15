@@ -314,3 +314,24 @@ Se corrigió además el arrastre de filtros de pendiente entre trazas de distint
 fuente: un filtro de conectada ya no oculta la traza de viga.
 No se declara inspeccionada visualmente la ventana emergente de memoria; la
 solicitud de COMB-008 y su HTML sí fueron comprobados contra la API real.
+
+## Desarrollo continuo, ciclo 1 — 2026-10-14
+
+UI-D1–D4 y D7–D9 conservan el cierre anterior; D6 conserva su carácter auxiliar.
+**UI-D5 cambia solo en su parte backend:** `/api/documentation` enumera los cuatro
+manuales permitidos; `/api/documentation/{document_id}` sirve HTML/PDF inline,
+con disponibilidad y 404 si falta el archivo. El enlace desde Inicio queda para
+Claude y no se declara cerrado el recorrido visual.
+
+También están implementados `/api/load-templates` y `/api/load-templates/preview`,
+con propuestas E.060 §9.2, niveles y casos explícitos; siempre requieren revisión
+y confirmación antes de incorporarlas al proyecto. No sustituyen combinaciones
+de servicio ni certifican un conjunto completo. Los contratos de diseño y
+estados actuales permanecen. Cliente/selector de UI quedan para Claude.
+
+Contrato, OpenAPI y ejemplos:
+[contratos/ciclo1/README.md](contratos/ciclo1/README.md).
+Prioridades, archivos y aceptación para Claude, con dos ciclos paralelos:
+[coordinacion_desarrollo_continuo.md](coordinacion_desarrollo_continuo.md).
+Resultados nuevos: 39 pruebas backend, 2331 Python completas y 2 omisiones;
+47 Vitest, 5 Node, tipos/build/lint correctos.

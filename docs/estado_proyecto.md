@@ -4,6 +4,23 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-10-14.
 
+## Desarrollo continuo — ciclo 1, 2026-10-14
+
+Implementadas propuestas editables de combinaciones E.060 §9.2 (14 familias,
+nivel y vinculación explícitos; revisión y confirmación antes de uso) y acceso
+HTTP a los cuatro manuales HTML/PDF permitidos. Son rutas aditivas; no cambian
+cálculos existentes, aceptación, ranking ni baselines. 39 pruebas nuevas;
+regresión final: **2331 pasan, 2 omisiones de regeneración, 0 fallos**.
+UI: 47 pruebas y 5 Node; tipos/build/lint correctos en esta ejecución.
+Acta y límites en [desarrollo_ciclo1_2026_10_14.md](desarrollo_ciclo1_2026_10_14.md).
+
+Contrato v1 y capturas reales en [contratos/ciclo1/README.md](contratos/ciclo1/README.md).
+La UI de plantillas y enlaces de manuales queda para Claude: UI-D5 tiene backend
+listo, integración visual pendiente. Paquetes y dos ciclos siguientes en
+[coordinacion_desarrollo_continuo.md](coordinacion_desarrollo_continuo.md).
+H1 mantiene la interpretación literal existente; H2 está cerrado. No se realiza
+otro merge ni publicación y no se modifica `main` ni el worktree de Claude.
+
 ## Integración actual de CIMA — 2026-10-14
 
 Merge local autorizado `claude/tarea` → `codex/tarea`, registrado como `69c37e5`;
@@ -80,6 +97,7 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 
 | Fase | Contenido | Estado |
 |---|---|---|
+| Desarrollo · ciclo 1 · 14-10 | Plantillas de combinaciones revisables y manuales HTTP; contrato y ejemplos para Claude | backend implementado y validado; UI y siguiente armado de viga programados en `docs/coordinacion_desarrollo_continuo.md` |
 | C6 · 14-10 | Merge local y validación conjunta de CIMA, consumidores C1/H2/D9 y pruebas de navegación | candidato integrado; evidencia y límites en `docs/acta_integracion_cima_2026_10_14.md` |
 | 0 | Auditoría de tipologías y arquitectura | cerrada |
 | 1A / 1B / 1C | Correcciones normativas, columna descentrada, perímetro truncado | cerradas |
@@ -191,16 +209,17 @@ Solo lo que sigue ABIERTO. Lo cerrado está en la tabla de fases, con su documen
 
 ### Requieren decisión del usuario
 
-**Dos nuevas (2026-09-29), encontradas al contrastar ejercicios publicados**
-(`docs/practica/README.md`); el motor no se modificó:
+**H1 permanece de las encontradas el 2026-09-29 al contrastar ejercicios publicados**
+(`docs/practica/README.md`):
 
 - **H1 — cuantía mínima con `fy = 4200 kg/cm²`.** La conversión exacta da 411,9 MPa < 420 y
   E.060 §9.7.2 literal asigna 0,0020 en vez de 0,0018 (+11 % de acero mínimo). ¿El umbral
   designa un grado de acero o un número?
-- **H2 — punzonamiento en columnas de borde y esquina.** §11.12.7 solo se aplica con momento
-  de la columna. La excentricidad del cortante respecto del centroide de la sección de 3 o 2
-  lados no entra (ACI R8.4.4.2.3 sí la toma). En Wight 15-5 el original falla y el
-  programa da PASS con 0,55. Posible lado inseguro; prioritaria.
+
+H2 de punzonamiento de borde/esquina **ya está cerrado** con implementación y freeze
+dirigido aprobados el 13-10; véase
+[decision_h2_punzonamiento_centroides.md](decision_h2_punzonamiento_centroides.md).
+Su diagnóstico histórico no describe el motor actual.
 
 Antes de esas dos no quedaba ninguna. Las seis que quedaban abiertas —contacto unilateral biaxial,
 umbral de proporción, `Df/B`, TBD-C1, TBD-C4 y C-V— se decidieron el 2026-09-20 y están en

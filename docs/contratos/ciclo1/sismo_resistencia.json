@@ -1,0 +1,80 @@
+{
+  "request": {
+    "template_id": "e060-9-4",
+    "name_prefix": "U-X",
+    "cases": [
+      {
+        "name": "D",
+        "kind": "CM"
+      },
+      {
+        "name": "L",
+        "kind": "CV"
+      },
+      {
+        "name": "EX",
+        "kind": "CS",
+        "level": "RESISTENCIA"
+      }
+    ],
+    "bindings": {
+      "CM": [
+        "D"
+      ],
+      "CV": [
+        "L"
+      ],
+      "CS": [
+        "EX"
+      ]
+    }
+  },
+  "status_code": 200,
+  "response": {
+    "template": {
+      "id": "e060-9-4",
+      "article": "9.2.3",
+      "equation": "9-4",
+      "expression": "1.25 (CM + CV) ± CS",
+      "factors_by_kind": {
+        "CM": 1.25,
+        "CV": 1.25,
+        "CS": 1.0
+      },
+      "reversible_kind": "CS",
+      "action_level": "RESISTENCIA",
+      "application": "Sismo declarado a nivel de resistencia; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    "definitions": [
+      {
+        "name": "U-X / 9-4 +",
+        "type": "FACTORIZADA",
+        "factors": {
+          "D": 1.25,
+          "L": 1.25,
+          "EX": 1.0
+        },
+        "description": "Propuesta E.060 §9.2.3, ec. 9-4. Sismo declarado a nivel de resistencia; considerar ambos sentidos."
+      },
+      {
+        "name": "U-X / 9-4 −",
+        "type": "FACTORIZADA",
+        "factors": {
+          "D": 1.25,
+          "L": 1.25,
+          "EX": -1.0
+        },
+        "description": "Propuesta E.060 §9.2.3, ec. 9-4. Sismo declarado a nivel de resistencia; considerar ambos sentidos."
+      }
+    ],
+    "unused_case_names": [],
+    "explicitly_absent_kinds": [],
+    "requires_confirmation": true,
+    "complete_design_set": false,
+    "note": "Propuesta editable: requiere revisar y confirmar aplicabilidad, casos y sentidos antes de usarla. No modifica proyectos ni calcula acciones. No es un conjunto completo de diseño: faltan las combinaciones de servicio declaradas y las demás disposiciones aplicables. No aplica reducción sísmica al 80 %, incremento de qadm ni factores a cargas ya combinadas."
+  }
+}
