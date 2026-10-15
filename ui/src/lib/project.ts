@@ -83,7 +83,7 @@ export function guardarProyecto<T extends { project_name?: string }>(
  *
  * La validación se hace pidiéndole al servidor que reescriba la petición a sus propias
  * unidades: la conversión no cambia nada, pero el contrato de la API sí la valida entera
- * y devuelve los campos que falten con su valor por omisión. Así no hay una segunda
+ * y rechaza los datos técnicos obligatorios que falten (decisión D9). Así no hay una segunda
  * definición de «petición válida» viviendo en la interfaz.
  */
 export async function abrirProyecto(

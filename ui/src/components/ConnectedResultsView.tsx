@@ -20,9 +20,8 @@ const ConnectedScene3D = lazy(() => import("./ConnectedScene3D"));
  * divergiendo del que calcula el servidor, y el que divergiría es justo el que dice si
  * algo cumple.
  *
- * La palabra «válida» no aparece aquí. Se lee como «correcta», y mientras TBD-C1 siga
- * abierto ninguna alternativa de esta tipología puede declararse correcta: lo máximo
- * que el motor alcanza es NO VERIFICADA.
+ * Los pendientes aplicables los entrega el motor por alternativa. La declaración de
+ * rigidez puede cerrar TBD-C1; no cierra otros pendientes ni convierte reservas en PASS.
  */
 
 interface Props {
@@ -62,7 +61,7 @@ const GLOSARIO: { rotulo: ConnectedStatusLabel; texto: string }[] = [
   {
     rotulo: "NO VERIFICADA",
     texto:
-      "Aceptada, pero con un pendiente abierto que impide pronunciarse. No existe criterio normativo que aplicar.",
+      "Aceptada, pero con un dato o una evaluación pendiente que impide pronunciarse. Consulte su descripción y la traza.",
   },
   {
     rotulo: "CONFORME",
@@ -125,9 +124,9 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
               </table>
               <div className="note warn">
                 <strong>No son verificaciones que hayan salido mal</strong>
-                Son verificaciones que <em>no existen</em>. No se cierran aportando más
-                datos de entrada: requieren una decisión de modelación o una disposición
-                normativa de la que hoy no se dispone.
+                Un pendiente puede requerir una declaración del proyectista o una
+                evaluación que el motor no realiza. La descripción de cada pendiente
+                indica su causa y qué falta para resolverlo.
               </div>
             </>
           )}

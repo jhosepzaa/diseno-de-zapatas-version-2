@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ExploradorTraza from "./ExploradorTraza";
-import { aislada, conectada } from "../test/fixtures";
+import { aislada, conectada, viga } from "../test/fixtures";
 
 const bloques = () => document.querySelectorAll(".explorador .eq");
 
@@ -45,6 +45,8 @@ describe("explorador de traza con trazas reales del motor", () => {
     const conTbd = t.filter((e) => e.open_tbd);
     expect(conTbd.length).toBeGreaterThan(0);
     render(<ExploradorTraza fuente={{ titulo: "t", entradas: t }} sinTraza="" />);
+    expect(screen.getByText(/identifica un pendiente documentado/)).toBeInTheDocument();
+    expect(screen.queryByText(/es un hueco del motor o de la norma/)).toBeNull();
     await u.click(screen.getByLabelText(/Solo con pendiente abierto/));
     expect(bloques()).toHaveLength(conTbd.length);
     for (const e of conTbd) expect(screen.getAllByText(e.open_tbd!).length).toBeGreaterThan(0);
@@ -53,5 +55,15 @@ describe("explorador de traza con trazas reales del motor", () => {
   it("sin traza explica por qué, con el texto que le pasan", () => {
     render(<ExploradorTraza fuente={null} sinTraza="El contrato de /api/design-combined no entrega la traza." />);
     expect(screen.getByText("El contrato de /api/design-combined no entrega la traza.")).toBeInTheDocument();
+  });
+
+  it("cambiar de conectada a viga reinicia un filtro de pendiente que ya no se ofrece", async () => {
+    const u = userEvent.setup();
+    const vista = render(<ExploradorTraza fuente={{ titulo: "conectada", entradas: conectada.respuesta.trace }} sinTraza="" />);
+    await u.click(screen.getByLabelText(/Solo con pendiente abierto/));
+    expect(bloques()).toHaveLength(conectada.respuesta.trace.filter((e) => e.open_tbd).length);
+    vista.rerender(<ExploradorTraza fuente={{ titulo: "viga", entradas: viga.respuesta.trace }} sinTraza="" />);
+    expect(bloques()).toHaveLength(viga.respuesta.trace.length);
+    expect(screen.queryByText("Ninguna entrada coincide con los filtros.")).toBeNull();
   });
 });

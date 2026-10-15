@@ -327,6 +327,7 @@ export default function App() {
   const [datosAbiertos, setDatosAbiertos] = useState(true);
   const [dock, setDock] = useState<EstadoDock>("cerrado");
   const [selAislada, setSelAislada] = useState(0);
+  const [selTrazaCombinada, setSelTrazaCombinada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza">("resultados");
@@ -557,7 +558,7 @@ export default function App() {
     if (window.matchMedia("(max-width: 1500px) and (min-width: 901px)").matches) setDatosAbiertos(false);
   }, []);
   useEffect(() => { if (result) { setSelAislada(0); alLlegarResultado(); } }, [result, alLlegarResultado]);
-  useEffect(() => { if (combResult) alLlegarResultado(); }, [combResult, alLlegarResultado]);
+  useEffect(() => { if (combResult) { setSelTrazaCombinada(0); alLlegarResultado(); } }, [combResult, alLlegarResultado]);
   useEffect(() => { if (connResult) alLlegarResultado(); }, [connResult, alLlegarResultado]);
   useEffect(() => { if (beamResult) alLlegarResultado(); }, [beamResult, alLlegarResultado]);
 
@@ -725,6 +726,10 @@ export default function App() {
       const a = result.top[selAislada];
       return { titulo: `Alternativa ${a.id} (posición ${selAislada + 1} del Top-${result.top.length})`, entradas: a.trace };
     }
+    if (tipologia === "combinada" && combResult?.top[selTrazaCombinada]?.trace?.length) {
+      const a = combResult.top[selTrazaCombinada];
+      return { titulo: `Alternativa ${a.id} (posición ${selTrazaCombinada + 1} del Top-${combResult.top.length})`, entradas: a.trace! };
+    }
     if (tipologia === "conectada" && connResult) {
       return { titulo: `Mejor alternativa por costo${connResult.accepted[0] ? ` (${connResult.accepted[0].id})` : ""} y sistema`, entradas: connResult.trace };
     }
@@ -734,8 +739,8 @@ export default function App() {
   const sinTraza =
     tipologia === "combinada"
       ? combResult
-        ? "El contrato de /api/design-combined no entrega la traza de cálculo. Está en la memoria HTML de cada alternativa (pestaña Resultados → memoria)."
-        : "Calcule primero. Además, el contrato de la combinada no entrega hoy la traza por la API: solo en la memoria HTML."
+        ? "No hay traza disponible para esta alternativa; consulte su memoria de cálculo."
+        : "Calcule para que el motor entregue la traza de cada alternativa."
       : "Calcule para que el motor entregue la traza.";
 
   const idsConEscena =
@@ -927,7 +932,21 @@ export default function App() {
               El visor dibuja las entradas vigentes.
             </div>
           )}
-          {panelDock === "traza" && <ExploradorTraza fuente={fuenteTraza} sinTraza={sinTraza} />}
+          {panelDock === "traza" && <>
+            {tipologia === "combinada" && combResult && combResult.top.length > 1 && (
+              <div className="panel-body">
+                <label>Alternativa de traza
+                  <select value={selTrazaCombinada} onChange={(e) => setSelTrazaCombinada(Number(e.target.value))}>
+                    {combResult.top.map((a, i) => <option key={a.id} value={i}>{a.id}</option>)}
+                  </select>
+                </label>
+                {selTrazaCombinada !== 0 && combResult.scene && (
+                  <p>El modelo 3D muestra {combResult.scene.alternative_id}; la traza identifica la alternativa elegida arriba.</p>
+                )}
+              </div>
+            )}
+            <ExploradorTraza fuente={fuenteTraza} sinTraza={sinTraza} />
+          </>}
           {panelDock === "resultados" && <>
           {error && (
             <div className="note fail">

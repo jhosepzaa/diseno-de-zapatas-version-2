@@ -17,14 +17,28 @@ const casillas = () => within(document.querySelector(".cmp-lista ul") as HTMLEle
 describe("aislada (respuesta real de /api/design)", () => {
   const props = base({ tipologia: "aislada", aislada: { data: aislada.respuesta, req: aislada.peticion } });
 
-  it("no deriva un rótulo de conformidad: muestra el CheckStatus crudo y explica por qué", () => {
+  it("consume el rótulo que entrega el motor sin derivar conformidad", () => {
     render(<ComparadorAlternativas {...props} />);
-    expect(screen.getByText(/no entrega `status_label`/)).toBeInTheDocument();
-    expect(screen.queryByText("CONFORME")).toBeNull();
-    // El motor devolvió todas las aceptadas como NO VERIFICADO; la lista lo refleja.
+    expect(screen.queryByText(/Hay filas sin `status_label`/)).toBeNull();
     expect(casillas()).toHaveLength(aislada.respuesta.table.length);
+    const filas = document.querySelectorAll(".cmp-lista li");
+    aislada.respuesta.table.forEach((r, i) => {
+      expect(filas[i].querySelector(".est")).toHaveTextContent(r.status_label!);
+      expect(filas[i].querySelector(".badge")).toHaveTextContent(r.status);
+    });
+  });
+
+  it("sin rótulo conserva el CheckStatus crudo y no inventa CONFORME", () => {
+    const data = { ...aislada.respuesta, table: aislada.respuesta.table.map((r) => {
+      const fila = { ...r };
+      delete fila.status_label;
+      return fila;
+    }) };
+    render(<ComparadorAlternativas {...base({ aislada: { data, req: aislada.peticion } })} />);
+    expect(screen.getByText(/Hay filas sin `status_label`/)).toBeInTheDocument();
+    expect(screen.queryByText("CONFORME")).toBeNull();
     const estados = [...document.querySelectorAll(".cmp-lista .badge")].map((b) => b.textContent);
-    expect(new Set(estados)).toEqual(new Set(aislada.respuesta.table.map((r) => r.status)));
+    expect(new Set(estados)).toEqual(new Set(data.table.map((r) => r.status)));
   });
 
   it("muestra los recuentos del motor y sus motivos de descarte literales", () => {

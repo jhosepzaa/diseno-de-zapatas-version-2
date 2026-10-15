@@ -420,8 +420,9 @@ def evaluate_candidate(
                     (
                         "Perímetro de punzonamiento CERRADO por los cuatro lados."
                         if perimetro_cerrado
-                        else "Holgura menor que d/2: el perímetro se truncaría, caso fuera del "
-                             "alcance de esta fase (ver punzonamiento)."
+                        else "Holgura menor que d/2: el perímetro resistente es abierto. "
+                             "La verificación de punzonamiento evalúa sus lados resistentes "
+                             "y el momento local; allí se indica el estado y el alcance aplicable."
                     ),
                 ]
             ),

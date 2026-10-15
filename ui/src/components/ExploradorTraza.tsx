@@ -28,14 +28,22 @@ export interface FuenteTraza {
   entradas: TraceEntry[];
 }
 
-export default function ExploradorTraza({
-  fuente,
-  sinTraza,
-}: {
+interface Props {
   fuente: FuenteTraza | null;
   /** Por qué no hay traza que mostrar, cuando no la hay. */
   sinTraza: string;
-}) {
+}
+
+export default function ExploradorTraza(props: Props) {
+  // Los filtros pertenecen a la fuente visible. Un TBD de la conectada no debe
+  // ocultar la traza de otra tipología donde ese filtro ni siquiera se ofrece.
+  return <ContenidoTraza key={props.fuente?.titulo ?? "sin-traza"} {...props} />;
+}
+
+function ContenidoTraza({
+  fuente,
+  sinTraza,
+}: Props) {
   const [q, setQ] = useState("");
   const [estados, setEstados] = useState<Set<string>>(new Set());
   const [scope, setScope] = useState<string>("");
@@ -155,8 +163,9 @@ export default function ExploradorTraza({
 
       {(conTbd > 0 || nvSinTbd > 0) && (
         <div className="hint">
-          Una entrada NO VERIFICADO <b>con</b> código <code>TBD-…</code> es un hueco del motor o de la norma; <b>sin</b>{" "}
-          código, falta un dato que usted puede declarar
+          Una entrada NO VERIFICADO <b>con</b> código <code>TBD-…</code> identifica un pendiente documentado.
+          Su descripción indica qué falta declarar, evaluar o implementar. Las entradas <b>sin</b>{" "}
+          código también explican la causa de su estado
           {nvSinTbd > 0 && <> ({nvSinTbd} en esta traza)</>}.
         </div>
       )}

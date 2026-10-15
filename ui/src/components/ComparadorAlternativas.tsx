@@ -20,7 +20,7 @@ import type { Formateador } from "../lib/units";
  *
  * Nada se calcula: ni el estado, ni el rótulo, ni el Pareto, ni el puntaje. El rótulo
  * del vocabulario único solo aparece donde el motor lo manda (`status_label`); donde no
- * lo manda —la aislada— se muestra el `CheckStatus` crudo y se dice por qué.
+ * lo manda se muestra el `CheckStatus` crudo y se dice por qué.
  */
 
 interface Columna { clave: string; etiqueta: string; }
@@ -78,7 +78,7 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       id: r.id,
       rank: r.rank,
       estado: r.status,
-      rotulo: null,
+      rotulo: r.status_label || null,
       pareto: r.in_pareto,
       pendientes: [],
       valores: {
@@ -115,9 +115,10 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       { etiqueta: "Incremento 30 % (§15.2.4)", valor: req.soil.allow_temporary_increase_30pct ? "habilitado" : "no" },
       { etiqueta: "Ganchos X / Y", valor: `${req.search.hook_type_x} / ${req.search.hook_type_y}` },
     ],
-    sinRotulo:
-      "La API de la aislada no entrega `status_label`: se muestra el estado crudo del motor (CheckStatus). " +
-      "El rótulo del vocabulario único no se deriva en la interfaz.",
+    sinRotulo: d.table.some((r) => !r.status_label)
+      ? "Hay filas sin `status_label`: se muestra su estado crudo del motor (CheckStatus). " +
+        "El rótulo del vocabulario único no se deriva en la interfaz."
+      : undefined,
   };
 }
 
@@ -137,17 +138,16 @@ function vistaCombinada(d: CombinedDesignResponse, req: CombinedDesignRequest, f
       { clave: "sc", etiqueta: "Puntaje" },
     ],
     filas: filas.map((r, i) => {
-      const x = r as typeof r & { status_label?: string; first_column_edge_distance_m?: number | null };
       return {
         id: r.id,
         rank: i + 1,
         estado: r.status,
-        rotulo: x.status_label || null,
+        rotulo: r.status_label || null,
         pareto: r.in_pareto,
         pendientes: [],
         valores: {
           lg: L(r.length_m), an: L(r.width_m), h: L(r.h_m),
-          pos: x.first_column_edge_distance_m == null ? "—" : L(x.first_column_edge_distance_m),
+          pos: r.first_column_edge_distance_m == null ? "—" : L(r.first_column_edge_distance_m),
           ar: r.footing_area_m2.toFixed(2), vc: r.concrete_volume_m3.toFixed(2),
           ms: r.steel_mass_kg.toFixed(0), dm: L(r.max_plan_dimension_m), sc: r.score.toFixed(3),
         },
