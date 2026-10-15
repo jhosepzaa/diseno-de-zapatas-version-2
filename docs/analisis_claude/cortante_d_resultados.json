@@ -1,0 +1,68 @@
+{
+ "K1_dos_columnas_simetricas": {
+  "Vu_a_d_kN": 640.395,
+  "seccion": "C1 derecha",
+  "x_m": 1.967,
+  "max_diagrama_kN": 945.0
+ },
+ "K2_columna_en_limite_de_propiedad": {
+  "Vu_a_d_kN": 1185.0247428096063,
+  "seccion": "C2 izquierda",
+  "x_m": 4.2829999999999995,
+  "max_diagrama_kN": 1636.8859953703704
+ },
+ "K3_tres_columnas_desiguales": {
+  "Vu_a_d_kN": 592.7661031249995,
+  "seccion": "C2 derecha",
+  "x_m": 7.017,
+  "max_diagrama_kN": 927.4999999999993
+ },
+ "K4_voladizos_largos_sin_momento_negativo": {
+  "Vu_a_d_kN": 325.395,
+  "seccion": "C1 izquierda",
+  "x_m": 1.033,
+  "max_diagrama_kN": 630.0
+ },
+ "B_7.2x4.2x0.65": {
+  "Vu_a_d_kN": 1277.5548226715223,
+  "seccion": "C2 izquierda",
+  "x_m": 4.433
+ },
+ "Aragon_3_5_7.2x4.2x0.75": {
+  "d_m": 0.667,
+  "combinaciones": {
+   "U1": {
+    "Vu_a_d_kN": 1285.7810152885177,
+    "seccion": "C2 izquierda",
+    "x_m": 4.333,
+    "max_diagrama_kN": 1730.2169846466695
+   },
+   "U2": {
+    "Vu_a_d_kN": 806.7093472126688,
+    "seccion": "C1 derecha",
+    "x_m": 1.167,
+    "max_diagrama_kN": 1439.5425672630026
+   },
+   "U3": {
+    "Vu_a_d_kN": 1378.3781761833575,
+    "seccion": "C2 izquierda",
+    "x_m": 4.333,
+    "max_diagrama_kN": 1705.6056162591626
+   },
+   "U4": {
+    "Vu_a_d_kN": 517.3145824367425,
+    "seccion": "C2 derecha",
+    "x_m": 6.167,
+    "max_diagrama_kN": 916.6362442834925
+   },
+   "U5": {
+    "Vu_a_d_kN": 862.2543686623884,
+    "seccion": "C2 izquierda",
+    "x_m": 4.333,
+    "max_diagrama_kN": 1010.8258716660238
+   }
+  },
+  "motor_Vu_kN": 1378.3781761833575,
+  "motor_phiVc_kN": 1837.0160745820626
+ }
+}

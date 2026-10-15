@@ -12,6 +12,10 @@ criterios de aceptación ni baselines: lo que lo exija es decisión de ingenier�
 Codex `docs/auditoria_arquitectura_contratos_2026_10_13.md` y
 `docs/ruta_codex_primer_entregable.md` de su worktree.
 
+*Revisión 2026-10-14:* UI-D8 actualizado con el análisis caso por caso de H2 y el estado
+de la conciliación del cortante. UI-D9 sin cambios. Coordinación de esos dos temas en
+`docs/coordinacion_claude_codex_cortante_h1_h2.md`.
+
 ## Resumen
 
 | Id | Asunto | Tipo | Prioridad | Bloquea |
@@ -120,12 +124,22 @@ La entrada de punzonamiento es:
 Ninguna entrada cubre:
 
 - **H2** — punzonamiento de columnas de borde y esquina sin la excentricidad del cortante
-  respecto del centroide de la sección de 3 o 2 lados (`docs/practica/README.md:105`). En
-  Wight 15-5 el original **no cumple** y el programa da **PASS con 0,55**
-  (`docs/practica/README.md:59`). Posible falso PASS, prioridad alta según la propia ruta
-  de Codex (C2).
-- **Cortante longitudinal de la combinada** en conciliación (C1 de Codex): el motor de
-  `HEAD` y los baselines difieren (K1: `Vu` 945,0 frente a 640,395 kN) y 12 pruebas fallan.
+  respecto del centroide de la sección de 3 o 2 lados. En Wight 15-5 (h = 36 in) el
+  original **no cumple** y el programa da **PASS con 0,550**; con el momento referido al
+  centroide da **1,024, FAIL** (Claude y Codex coinciden: 1,023845). Posible falso PASS.
+  *Revisión 2026-10-14:* el efecto **no tiene un solo signo**. Análisis caso por caso en
+  `docs/nota_h2_punzonamiento_borde.md`: lado inseguro en columnas de borde **sin** momento
+  de columna (aislada 16: 0,315 → 0,543; combinada K2: 0,584 → 0,795); conservador en la
+  zapata exterior de la conectada (Z11: 1,443 FAIL → 0,973 PASS); menos del 1 % en
+  interiores. E.060 Fig. 11.12.7(b) trae `Mu − Vu·g` en columna de borde (evidencia que
+  aportó Codex): el diagnóstico de `docs/practica/README.md` («la norma no lo dice») queda
+  corregido en esa nota. El usuario ordenó **conservar el criterio actual** mientras no
+  apruebe otro.
+- **Cortante longitudinal de la combinada** en conciliación (C1 de Codex). `b39b320` ya
+  aplica la sección a d de la cara; sus baselines y 8 pruebas conservan el criterio
+  anterior (máx |V|). K1: `Vu` 945,0 en baseline frente a 640,395 kN del motor. Detalle,
+  tabla de las 8 pruebas y resultados en `docs/informe_cortante_longitudinal_combinada.md`.
+  El usuario no autoriza cambiar baselines ni expectativas hasta cerrar la conciliación.
 
 **Por qué importa a la UI.** La interfaz muestra, fieles al motor:
 
