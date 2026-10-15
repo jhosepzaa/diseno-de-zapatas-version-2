@@ -1,0 +1,30 @@
+caso                                                       pos              Vu      M_Sx      M_Sy  actual  centr.  cambio
+aislada/02_momento_uniaxial                                interior      484.2       0.0      88.0   0.363   0.361  
+aislada/03_momento_biaxial                                 interior      626.7      83.1     110.8   0.368   0.367  
+aislada/04_limite_nucleo_central                           interior     1092.7     333.1      -0.0   1.521   1.496  
+aislada/09_rectangular_reparto_direccion_corta             interior     1007.6       0.0      55.2   0.538   0.538  
+aislada/10_fuerzas_horizontales                            interior      738.0       0.0      69.0   0.350   0.349  
+aislada/11_sismica_con_horizontales                        interior      865.8     165.7      -0.0   0.388   0.387  
+aislada/13_descentrada_un_eje                              interior     1080.2     186.9       0.0   0.431   0.428  
+aislada/14_descentrada_dos_ejes                            interior     1045.7     161.9      99.8   0.427   0.426  
+aislada/15_descentrada_voladizo_largo_gobierna             interior     1063.8     157.3       0.0   0.415   0.412  
+aislada/16_columna_de_borde                                borde         645.2     200.3       0.0   0.315   0.543  
+aislada/17_columna_de_esquina                              esquina        14.8       2.2      -2.2   0.012   0.023  
+aislada/18_borde_con_momento                               borde         585.3     309.5       0.0   0.431   0.554  
+combinada/K2_columna_en_limite_de_propiedad                borde        1339.0    -393.2      -0.0   0.584   0.795  
+conectada/Z1_articulado_equilibrio                         borde        1028.0     553.5       0.0   0.930   0.652  
+conectada/Z1b_articulado_sin_FS_de_volcamiento             borde        1028.0     553.5       0.0   0.930   0.652  
+conectada/Z2_articulado_par_puro                           borde         899.5     484.3       0.0   0.814   0.570  
+conectada/Z3_cuerpo_rigido_equilibrio                      borde        1028.0     553.5       0.0   0.930   0.652  
+conectada/Z5_eje_longitudinal_Y                            borde        1028.0       0.0     553.5   0.930   0.652  
+conectada/Z6_holgura_al_lindero_no_nula                    borde         945.7     437.7       0.0   0.667   0.489  
+conectada/Z8_peso_propio_de_viga_explicito                 borde        1040.9     560.4       0.0   0.942   0.660  
+conectada/Z15_par_puro_con_peso_propio_de_viga_explicito   borde         910.9     490.4       0.0   0.824   0.578  
+conectada/Z13_articulado_con_momento_de_columna            borde         967.5     520.9       0.0   0.875   0.614  
+conectada/Z14_cuerpo_rigido_con_momento_de_columna         borde         966.7     514.2       0.0   0.871   0.609  
+conectada/Z11_aragon_p1_articulado                         borde         996.8     227.9       0.0   1.443   0.973  FAIL→PASS
+conectada/Z12_aragon_p2_cuerpo_rigido                      borde        1271.5     787.3      -0.0   2.031   1.685  
+practica/Wight_15-5_h36in                                  borde        1799.3    -789.2      -0.0   0.550   1.024  PASS→FAIL
+practica/Wight_15-5_h40in                                  borde        1753.4    -857.0       0.0   0.448   0.840  
+
+Llamadas analizadas: 55; sin efecto (|Δratio| < 5e-4): 28; casos que el motor rechaza antes de punzonar: 3

@@ -335,3 +335,31 @@ Prioridades, archivos y aceptación para Claude, con dos ciclos paralelos:
 [coordinacion_desarrollo_continuo.md](coordinacion_desarrollo_continuo.md).
 Resultados nuevos: 39 pruebas backend, 2331 Python completas y 2 omisiones;
 47 Vitest, 5 Node, tipos/build/lint correctos.
+
+## Conciliación y paquete paralelo — 2026-10-15
+
+C1/H2 se contrastaron con `b39b320`, los mensajes de aprobación posteriores y
+los archivos reales. No hay nuevo cambio de resultados/estados por la
+conciliación: el diff protegido sigue siendo exactamente el C1/H2 aprobado.
+La memoria HTML corrige el rótulo obsoleto de cortante longitudinal y conserva
+la ecuación del motor. La búsqueda conectada elimina trabajo sobrante al llegar
+al presupuesto, con salida completa y ranking idénticos en seis escenarios.
+Ninguna ruta/campo cambia por esa optimización.
+
+UI-D1–D4 y D7–D9 mantienen su cierre en el candidato integrado; D6 permanece
+auxiliar. D5 y el selector de plantillas conservan sus servicios de backend
+listos y la integración visual pendiente. La existencia de botones de memoria
+no sustituye la prueba real de ventana/impresión.
+
+Claude dispone de asignaciones concretas UI-PROD/UI-MEM, contratos, archivos,
+dependencias y dos ciclos siguientes en
+[paquete_paralelo_claude_codex_2026_10_15.md](paquete_paralelo_claude_codex_2026_10_15.md).
+Codex no toca `ui/src` en este ciclo; Claude puede crear el cliente de productividad
+y trabajar en editor/Inicio y pruebas de memoria en su worktree. La futura
+transmisión §15.8 y el armado de viga están señalados como contratos provisionales,
+sin endpoints que se pretendan existentes.
+
+Evidencia y recomendaciones:
+[conciliacion_c1_h2_2026_10_15.md](conciliacion_c1_h2_2026_10_15.md).
+Validación actual: 2338 Python correctas y 2 omisiones; 47 UI, 5 Node,
+tipos/build/lint correctos. No hay nuevo merge ni autorización implícita de otro.

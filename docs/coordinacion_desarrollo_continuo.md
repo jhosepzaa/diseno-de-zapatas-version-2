@@ -1,5 +1,11 @@
 # Coordinación de desarrollo continuo — CIMA
 
+**Actualización 2026-10-15:** la conciliación y el segundo ciclo funcional están
+validados; el paquete vigente para los dos ciclos siguientes es
+[`paquete_paralelo_claude_codex_2026_10_15.md`](paquete_paralelo_claude_codex_2026_10_15.md).
+Prioriza formular transmisión §15.8 y permite a Claude empezar productividad y
+pruebas reales de impresión. El plan siguiente conserva la propuesta del 14-10.
+
 2026-10-14. Ciclo 1 implementado sobre `7eb72f5`. Codex mantiene motor/API y
 Claude UI/producto en worktrees distintos. No se realizó otro merge ni publicación.
 Commits del paquete y resultados reales en

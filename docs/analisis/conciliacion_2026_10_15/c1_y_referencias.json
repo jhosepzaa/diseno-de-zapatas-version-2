@@ -1,0 +1,1203 @@
+{
+  "base_commit": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "cases": {
+    "K1_dos_columnas_simetricas": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 8.0,
+          "d_m": 0.7170000000000001,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 1.0,
+              "ancho": 0.5,
+              "p": 1260.0,
+              "m": 0.0
+            },
+            {
+              "nombre": "C2",
+              "x": 7.0,
+              "ancho": 0.5,
+              "p": 1260.0,
+              "m": 0.0
+            }
+          ],
+          "w0_kNm": 315.00000000000006,
+          "wL_kNm": 315.00000000000006,
+          "residuos": {
+            "fuerza_kN": 4.547473508864641e-13,
+            "momento_kNm": 1.8189894035458565e-12,
+            "M_extremo_kNm": 1.8189894035458565e-12
+          },
+          "maximo_anterior_kN": 945.0,
+          "maximo_fisico_kN": 945.0000000000005,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "izquierda",
+              "x_m": 0.03299999999999992,
+              "en_cara": false,
+              "V_kN": 10.394999999999976,
+              "Vu_kN": 10.394999999999976
+            },
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.967,
+              "en_cara": false,
+              "V_kN": -640.3949999999999,
+              "Vu_kN": 640.3949999999999
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 6.0329999999999995,
+              "en_cara": false,
+              "V_kN": 640.3950000000002,
+              "Vu_kN": 640.3950000000002
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 7.9670000000000005,
+              "en_cara": false,
+              "V_kN": -10.394999999999527,
+              "Vu_kN": 10.394999999999527
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 6.0329999999999995,
+            "en_cara": false,
+            "V_kN": 640.3950000000002,
+            "Vu_kN": 640.3950000000002
+          },
+          "Vu_actual_reconstruido_kN": 640.3950000000002
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 945.0,
+      "Vu_actual_kN": 640.3950000000002,
+      "phi_Vc_kN": 1709.2246634619926,
+      "ratio_anterior": 0.5528822630524917,
+      "ratio_actual": 0.37466988026190534,
+      "estado_actual_motor": "PASS",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": true,
+      "aceptacion_actual": true,
+      "B_m": 8.0,
+      "L_m": 3.6,
+      "h_m": 0.8,
+      "trace_equation": "phi*Vc = 0.85 * 2010.85 = 1709.22 kN ; Vu = 640.39 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.717 m de la cara derecha de C1, x = 1.967 m: |V| = 640.39 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 945.00 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 640.395,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        0.25195426895809653,
+        0.25195426895809653
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "99cd468ccbe792e7013a2775a2e7e04dc09ae1a1ccb628f369382fe914cda527"
+    },
+    "K2_columna_en_limite_de_propiedad": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 7.2,
+          "d_m": 0.7170000000000001,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 1512.0,
+              "m": 116.19999999999999
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 3024.0,
+              "m": -34.3
+            }
+          ],
+          "w0_kNm": 629.2708333333333,
+          "wL_kNm": 630.7291666666666,
+          "residuos": {
+            "fuerza_kN": 0.0,
+            "momento_kNm": -1.8189894035458565e-12,
+            "M_extremo_kNm": 0.0
+          },
+          "maximo_anterior_kN": 1636.88599537037,
+          "maximo_fisico_kN": 1794.463216145833,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.217,
+              "en_cara": false,
+              "V_kN": -746.0274012876157,
+              "Vu_kN": 746.0274012876157
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.2829999999999995,
+              "en_cara": false,
+              "V_kN": 1185.0247428096059,
+              "Vu_kN": 1185.0247428096059
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.2170000000000005,
+              "en_cara": false,
+              "V_kN": -619.9089117042827,
+              "Vu_kN": 619.9089117042827
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 4.2829999999999995,
+            "en_cara": false,
+            "V_kN": 1185.0247428096059,
+            "Vu_kN": 1185.0247428096059
+          },
+          "Vu_actual_reconstruido_kN": 1185.0247428096059
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 1636.88599537037,
+      "Vu_actual_kN": 1185.0247428096059,
+      "phi_Vc_kN": 1804.1815892098812,
+      "ratio_anterior": 0.9072734170218552,
+      "ratio_actual": 0.6568212146143075,
+      "estado_actual_motor": "PASS",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": true,
+      "aceptacion_actual": true,
+      "B_m": 7.2,
+      "L_m": 3.8,
+      "h_m": 0.8,
+      "trace_equation": "phi*Vc = 0.85 * 2122.57 = 1804.18 kN ; Vu = 1185.02 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.717 m de la cara izquierda de C2, x = 4.283 m: |V| = 1185.02 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 1636.89 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 1185.0247428096063,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        0.7949524955482997,
+        0.6261942409813426
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "a7f81f967292ffeb0e7efb3ec476e5dfd837f87430c17fbfb08cdd8177181742"
+    },
+    "K3_tres_columnas_desiguales": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 12.0,
+          "d_m": 0.767,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 1.0,
+              "ancho": 0.5,
+              "p": 979.9999999999999,
+              "m": 0.0
+            },
+            {
+              "nombre": "C2",
+              "x": 6.0,
+              "ancho": 0.5,
+              "p": 1819.9999999999998,
+              "m": 0.0
+            },
+            {
+              "nombre": "C3",
+              "x": 11.0,
+              "ancho": 0.5,
+              "p": 1120.0,
+              "m": 0.0
+            }
+          ],
+          "w0_kNm": 297.4999999999999,
+          "wL_kNm": 355.8333333333332,
+          "residuos": {
+            "fuerza_kN": -9.094947017729282e-13,
+            "momento_kNm": -3.637978807091713e-12,
+            "M_extremo_kNm": -3.637978807091713e-12
+          },
+          "maximo_anterior_kN": 927.5000000000002,
+          "maximo_fisico_kN": 927.5000000000002,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 2.017,
+              "en_cara": false,
+              "V_kN": -370.05429756944454,
+              "Vu_kN": 370.05429756944454
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.983,
+              "en_cara": false,
+              "V_kN": 562.7938968749996,
+              "Vu_kN": 562.7938968749996
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 7.017,
+              "en_cara": false,
+              "V_kN": -592.766103125,
+              "Vu_kN": 592.766103125
+            },
+            {
+              "columna": "C3",
+              "lado": "izquierda",
+              "x_m": 9.983,
+              "en_cara": false,
+              "V_kN": 412.1723690972217,
+              "Vu_kN": 412.1723690972217
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "derecha",
+            "x_m": 7.017,
+            "en_cara": false,
+            "V_kN": -592.766103125,
+            "Vu_kN": 592.766103125
+          },
+          "Vu_actual_reconstruido_kN": 592.766103125
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 927.5000000000002,
+      "Vu_actual_kN": 592.766103125,
+      "phi_Vc_kN": 1625.2599620335945,
+      "ratio_anterior": 0.5706779356328158,
+      "ratio_actual": 0.36472079357895815,
+      "estado_actual_motor": "PASS",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": true,
+      "aceptacion_actual": true,
+      "B_m": 12.0,
+      "L_m": 3.2,
+      "h_m": 0.85,
+      "trace_equation": "phi*Vc = 0.85 * 1912.07 = 1625.26 kN ; Vu = 592.77 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.767 m de la cara derecha de C2, x = 7.017 m: |V| = 592.77 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 927.50 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 592.7661031249997,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        0.16583335231191146,
+        0.33150745896168643,
+        0.188971911762423
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "0c8b89eb285d0802f6ca8d9f702d9e805db2455cc85e2511f6731161166d2ccc"
+    },
+    "K4_voladizos_largos_sin_momento_negativo": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 8.0,
+          "d_m": 0.7170000000000001,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 2.0,
+              "ancho": 0.5,
+              "p": 1260.0,
+              "m": 0.0
+            },
+            {
+              "nombre": "C2",
+              "x": 6.0,
+              "ancho": 0.5,
+              "p": 1260.0,
+              "m": 0.0
+            }
+          ],
+          "w0_kNm": 315.00000000000006,
+          "wL_kNm": 315.00000000000006,
+          "residuos": {
+            "fuerza_kN": 4.547473508864641e-13,
+            "momento_kNm": 1.8189894035458565e-12,
+            "M_extremo_kNm": 1.8189894035458565e-12
+          },
+          "maximo_anterior_kN": 629.9999999999999,
+          "maximo_fisico_kN": 630.0000000000005,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "izquierda",
+              "x_m": 1.033,
+              "en_cara": false,
+              "V_kN": 325.39500000000004,
+              "Vu_kN": 325.39500000000004
+            },
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 2.967,
+              "en_cara": false,
+              "V_kN": -325.39499999999975,
+              "Vu_kN": 325.39499999999975
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 5.0329999999999995,
+              "en_cara": false,
+              "V_kN": 325.3950000000002,
+              "Vu_kN": 325.3950000000002
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.9670000000000005,
+              "en_cara": false,
+              "V_kN": -325.3949999999995,
+              "Vu_kN": 325.3949999999995
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 5.0329999999999995,
+            "en_cara": false,
+            "V_kN": 325.3950000000002,
+            "Vu_kN": 325.3950000000002
+          },
+          "Vu_actual_reconstruido_kN": 325.3950000000002
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 629.9999999999999,
+      "Vu_actual_kN": 325.3950000000002,
+      "phi_Vc_kN": 1709.2246634619926,
+      "ratio_anterior": 0.3685881753683277,
+      "ratio_actual": 0.19037579257774143,
+      "estado_actual_motor": "PASS",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": true,
+      "aceptacion_actual": true,
+      "B_m": 8.0,
+      "L_m": 3.6,
+      "h_m": 0.8,
+      "trace_equation": "phi*Vc = 0.85 * 2010.85 = 1709.22 kN ; Vu = 325.39 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.717 m de la cara izquierda de C1, x = 1.033 m: |V| = 325.39 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 630.00 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 325.395,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        0.2519542689580966,
+        0.2519542689580966
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "38dd8b194e814ad5bfd0e26fc828916e589f3b5ad004eba88471de2406b07951"
+    },
+    "Wight_36in": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 7.7216000000000005,
+          "d_m": 0.8314000000000001,
+          "cargas": [
+            {
+              "nombre": "EXT",
+              "x": 0.20319999999999983,
+              "ancho": 0.4064,
+              "p": 2135.14637532504,
+              "m": 0.0
+            },
+            {
+              "nombre": "INT",
+              "x": 6.2992,
+              "ancho": 0.6096,
+              "p": 3202.7195629875596,
+              "m": 0.0
+            }
+          ],
+          "w0_kNm": 691.290139130828,
+          "wL_kNm": 691.2901391308272,
+          "residuos": {
+            "fuerza_kN": 0.0,
+            "momento_kNm": -3.637978807091713e-12,
+            "M_extremo_kNm": 0.0
+          },
+          "maximo_anterior_kN": 2008.7232346807932,
+          "maximo_fisico_kN": 2219.4284690878703,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "EXT",
+              "lado": "derecha",
+              "x_m": 1.2378,
+              "en_cara": false,
+              "V_kN": -1279.4674411089013,
+              "Vu_kN": 1279.4674411089013
+            },
+            {
+              "columna": "INT",
+              "lado": "izquierda",
+              "x_m": 5.162999999999999,
+              "en_cara": false,
+              "V_kN": 1433.9846130074234,
+              "Vu_kN": 1433.9846130074234
+            },
+            {
+              "columna": "INT",
+              "lado": "derecha",
+              "x_m": 7.4354000000000005,
+              "en_cara": false,
+              "V_kN": -197.84723781924367,
+              "Vu_kN": 197.84723781924367
+            }
+          ],
+          "gobernante": {
+            "columna": "INT",
+            "lado": "izquierda",
+            "x_m": 5.162999999999999,
+            "en_cara": false,
+            "V_kN": 1433.9846130074234,
+            "Vu_kN": 1433.9846130074234
+          },
+          "Vu_actual_reconstruido_kN": 1433.9846130074234
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 2008.7232346807932,
+      "Vu_actual_kN": 1433.9846130074234,
+      "phi_Vc_kN": 1332.3027850088356,
+      "ratio_anterior": 1.5077077502825094,
+      "ratio_actual": 1.0763203598631774,
+      "estado_actual_motor": "FAIL",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "FAIL",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": false,
+      "aceptacion_actual": false,
+      "B_m": 7.7216000000000005,
+      "L_m": 2.4384,
+      "h_m": 0.9144000000000001,
+      "trace_equation": "phi*Vc = 0.85 * 1567.42 = 1332.30 kN ; Vu = 1433.98 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.831 m de la cara izquierda de INT, x = 5.163 m: |V| = 1433.98 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 2008.72 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 1433.9846130074234,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        1.0238449962361753,
+        0.4275867686810662
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "f73d43fe6397238b4d18b965336809032e172918dd0a0f093bb402c6f4d374bc"
+    },
+    "Wight_40in": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 7.7216000000000005,
+          "d_m": 0.933,
+          "cargas": [
+            {
+              "nombre": "EXT",
+              "x": 0.20319999999999983,
+              "ancho": 0.4064,
+              "p": 2135.14637532504,
+              "m": 0.0
+            },
+            {
+              "nombre": "INT",
+              "x": 6.2992,
+              "ancho": 0.6096,
+              "p": 3202.7195629875596,
+              "m": 0.0
+            }
+          ],
+          "w0_kNm": 691.290139130828,
+          "wL_kNm": 691.2901391308272,
+          "residuos": {
+            "fuerza_kN": 0.0,
+            "momento_kNm": -3.637978807091713e-12,
+            "M_extremo_kNm": 0.0
+          },
+          "maximo_anterior_kN": 2008.7232346807932,
+          "maximo_fisico_kN": 2219.4284690878703,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "EXT",
+              "lado": "derecha",
+              "x_m": 1.3394,
+              "en_cara": false,
+              "V_kN": -1209.232362973209,
+              "Vu_kN": 1209.232362973209
+            },
+            {
+              "columna": "INT",
+              "lado": "izquierda",
+              "x_m": 5.0614,
+              "en_cara": false,
+              "V_kN": 1363.7495348717316,
+              "Vu_kN": 1363.7495348717316
+            },
+            {
+              "columna": "INT",
+              "lado": "derecha",
+              "x_m": 7.537,
+              "en_cara": false,
+              "V_kN": -127.61215968355191,
+              "Vu_kN": 127.61215968355191
+            }
+          ],
+          "gobernante": {
+            "columna": "INT",
+            "lado": "izquierda",
+            "x_m": 5.0614,
+            "en_cara": false,
+            "V_kN": 1363.7495348717316,
+            "Vu_kN": 1363.7495348717316
+          },
+          "Vu_actual_reconstruido_kN": 1363.7495348717316
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U1",
+      "Vu_anterior_kN": 2008.7232346807932,
+      "Vu_actual_kN": 1363.7495348717316,
+      "phi_Vc_kN": 1495.1148645817218,
+      "ratio_anterior": 1.3435243553964398,
+      "ratio_actual": 0.9121369649771081,
+      "estado_actual_motor": "PASS",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": false,
+      "aceptacion_actual": true,
+      "B_m": 7.7216000000000005,
+      "L_m": 2.4384,
+      "h_m": 1.016,
+      "trace_equation": "phi*Vc = 0.85 * 1758.96 = 1495.11 kN ; Vu = 1363.75 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.933 m de la cara izquierda de INT, x = 5.061 m: |V| = 1363.75 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 2008.72 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 1363.749534871732,
+      "trace_combo": "U1",
+      "punching_ratios": [
+        0.8398530190673549,
+        0.34422742289103564
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "c37e20aa72c4a72b8772bc527016502974a5dde834d78e18252a908956767d36"
+    },
+    "Aragon_3_5": {
+      "combinaciones": {
+        "U1": {
+          "longitud_m": 7.2,
+          "d_m": 0.667,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 1598.4839499999998,
+              "m": 124.05412249999998
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 3196.9678999999996,
+              "m": -35.7942725
+            }
+          ],
+          "w0_kNm": 665.0702045717587,
+          "wL_kNm": 666.9997537615737,
+          "residuos": {
+            "fuerza_kN": -1.8189894035458565e-12,
+            "momento_kNm": -1.0913936421275139e-11,
+            "M_extremo_kNm": -1.0913936421275139e-11
+          },
+          "maximo_anterior_kN": 1730.2169846466672,
+          "maximo_fisico_kN": 1896.8279017478635,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.167,
+              "en_cara": false,
+              "V_kN": -822.1645329441624,
+              "Vu_kN": 822.1645329441624
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.333,
+              "en_cara": false,
+              "V_kN": 1285.7810152885154,
+              "Vu_kN": 1285.7810152885154
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.167,
+              "en_cara": false,
+              "V_kN": -688.867759474916,
+              "Vu_kN": 688.867759474916
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 4.333,
+            "en_cara": false,
+            "V_kN": 1285.7810152885154,
+            "Vu_kN": 1285.7810152885154
+          },
+          "Vu_actual_reconstruido_kN": 1285.7810152885154
+        },
+        "U2": {
+          "longitud_m": 7.2,
+          "d_m": 0.667,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 1225.8312499999997,
+              "m": 717.1112812499999
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 2819.411875,
+              "m": 827.4360937499998
+            }
+          ],
+          "w0_kNm": 319.93628110532416,
+          "wL_kNm": 803.7423647280092,
+          "residuos": {
+            "fuerza_kN": 4.547473508864641e-13,
+            "momento_kNm": 3.637978807091713e-12,
+            "M_extremo_kNm": 1.8189894035458565e-12
+          },
+          "maximo_anterior_kN": 1439.5425672630022,
+          "maximo_fisico_kN": 1439.5425672630022,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.167,
+              "en_cara": false,
+              "V_kN": -806.7093472126687,
+              "Vu_kN": 806.7093472126687
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.333,
+              "en_cara": false,
+              "V_kN": 791.2447058585803,
+              "Vu_kN": 791.2447058585803
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.167,
+              "en_cara": false,
+              "V_kN": -794.4141856830024,
+              "Vu_kN": 794.4141856830024
+            }
+          ],
+          "gobernante": {
+            "columna": "C1",
+            "lado": "derecha",
+            "x_m": 1.167,
+            "en_cara": false,
+            "V_kN": -806.7093472126687,
+            "Vu_kN": 806.7093472126687
+          },
+          "Vu_actual_reconstruido_kN": 806.7093472126687
+        },
+        "U3": {
+          "longitud_m": 7.2,
+          "d_m": 0.667,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 1470.9975,
+              "m": -508.71996874999996
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 2574.2456249999996,
+              "m": -888.7276562499999
+            }
+          ],
+          "w0_kNm": 802.3235785590279,
+          "wL_kNm": 321.3550672743054,
+          "residuos": {
+            "fuerza_kN": -4.547473508864641e-13,
+            "momento_kNm": 0.0,
+            "M_extremo_kNm": 0.0
+          },
+          "maximo_anterior_kN": 1705.6056162591626,
+          "maximo_fisico_kN": 1820.597496303982,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.167,
+              "en_cara": false,
+              "V_kN": -580.1737813816866,
+              "Vu_kN": 580.1737813816866
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.333,
+              "en_cara": false,
+              "V_kN": 1378.3781761833575,
+              "Vu_kN": 1378.3781761833575
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.167,
+              "en_cara": false,
+              "V_kN": -367.6011878095178,
+              "Vu_kN": 367.6011878095178
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 4.333,
+            "en_cara": false,
+            "V_kN": 1378.3781761833575,
+            "Vu_kN": 1378.3781761833575
+          },
+          "Vu_actual_reconstruido_kN": 1378.3781761833575
+        },
+        "U4": {
+          "longitud_m": 7.2,
+          "d_m": 0.667,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 583.495675,
+              "m": 665.871535
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 1534.740725,
+              "m": 840.4299049999998
+            }
+          ],
+          "w0_kNm": 53.005851273148174,
+          "wL_kNm": 535.3931487268517,
+          "residuos": {
+            "fuerza_kN": -9.094947017729282e-13,
+            "momento_kNm": -1.8189894035458565e-12,
+            "M_extremo_kNm": -1.8189894035458565e-12
+          },
+          "maximo_anterior_kN": 916.6362442834929,
+          "maximo_fisico_kN": 916.6362442834929,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.167,
+              "en_cara": false,
+              "V_kN": -476.01576641549116,
+              "Vu_kN": 476.01576641549116
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.333,
+              "en_cara": false,
+              "V_kN": 275.12089833761127,
+              "Vu_kN": 275.12089833761127
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.167,
+              "en_cara": false,
+              "V_kN": -517.3145824367434,
+              "Vu_kN": 517.3145824367434
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "derecha",
+            "x_m": 6.167,
+            "en_cara": false,
+            "V_kN": -517.3145824367434,
+            "Vu_kN": 517.3145824367434
+          },
+          "Vu_actual_reconstruido_kN": 517.3145824367434
+        },
+        "U5": {
+          "longitud_m": 7.2,
+          "d_m": 0.667,
+          "cargas": [
+            {
+              "nombre": "C1",
+              "x": 0.25,
+              "ancho": 0.5,
+              "p": 828.661925,
+              "m": -559.959715
+            },
+            {
+              "nombre": "C2",
+              "x": 5.25,
+              "ancho": 0.5,
+              "p": 1289.574475,
+              "m": -875.7338449999999
+            }
+          ],
+          "w0_kNm": 535.3931487268518,
+          "wL_kNm": 53.00585127314832,
+          "residuos": {
+            "fuerza_kN": 9.094947017729282e-13,
+            "momento_kNm": 3.637978807091713e-12,
+            "M_extremo_kNm": 1.8189894035458565e-12
+          },
+          "maximo_anterior_kN": 1010.8258716660238,
+          "maximo_fisico_kN": 1058.8326692834926,
+          "metodo": "secciones_criticas",
+          "secciones": [
+            {
+              "columna": "C1",
+              "lado": "derecha",
+              "x_m": 1.167,
+              "en_cara": false,
+              "V_kN": -249.4802005845088,
+              "Vu_kN": 249.4802005845088
+            },
+            {
+              "columna": "C2",
+              "lado": "izquierda",
+              "x_m": 4.333,
+              "en_cara": false,
+              "V_kN": 862.2543686623889,
+              "Vu_kN": 862.2543686623889
+            },
+            {
+              "columna": "C2",
+              "lado": "derecha",
+              "x_m": 6.167,
+              "en_cara": false,
+              "V_kN": -90.50158456325721,
+              "Vu_kN": 90.50158456325721
+            }
+          ],
+          "gobernante": {
+            "columna": "C2",
+            "lado": "izquierda",
+            "x_m": 4.333,
+            "en_cara": false,
+            "V_kN": 862.2543686623889,
+            "Vu_kN": 862.2543686623889
+          },
+          "Vu_actual_reconstruido_kN": 862.2543686623889
+        }
+      },
+      "combo_anterior": "U1",
+      "combo_actual": "U3",
+      "Vu_anterior_kN": 1730.2169846466672,
+      "Vu_actual_kN": 1378.3781761833575,
+      "phi_Vc_kN": 1837.0160745820626,
+      "ratio_anterior": 0.941862735218747,
+      "ratio_actual": 0.7503353918647395,
+      "estado_actual_motor": "FAIL",
+      "otros_estados": [
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "INFO",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS",
+        "FAIL",
+        "PASS"
+      ],
+      "aceptacion_anterior_diagnostica": false,
+      "aceptacion_actual": false,
+      "B_m": 7.2,
+      "L_m": 4.2,
+      "h_m": 0.75,
+      "trace_equation": "phi*Vc = 0.85 * 2161.20 = 1837.02 kN ; Vu = 1378.38 kN",
+      "trace_hypotheses": [
+        "Vu tomado del diagrama, no de una fórmula de voladizo: en una zapata de varias columnas el cortante no es monótono.",
+        "Sección crítica a d = 0.667 m de la cara izquierda de C2, x = 4.333 m: |V| = 1378.38 kN (E.060 §15.5.2 y §11.1.3.1). Máx |V| del diagrama, que ya no se usa para diseñar: 1705.61 kN.",
+        "Sección crítica a d de la cara de cada columna, a cada lado (E.060 §15.5.2 y §11.1.3.1, decisión C1 del proyectista 2026-10-13). Interpretación: la zapata es una viga invertida —la columna es el apoyo y la presión del suelo, la carga—, de modo que se cumplen (a) y (b) de §11.1.3; si otra columna queda entre la cara y la sección, no se cumple (c) y ese lado se toma en la cara. Con presión no negativa, V es monótono entre cargas y el máximo fuera de esas zonas está en las propias secciones críticas.",
+        "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
+        "Criterio del programa (C-V), CERRADO el 2026-09-20: el cortante longitudinal de la zapata combinada se verifica con la resistencia del CONCRETO SOLO; si Vu > φVc la verificación es FAIL. NO ES UNA VERIFICACIÓN COMPLETA DEL MODELO DE CORTANTE DE E.060: la norma admite Vn = Vc + Vs —§11.12.1.1 remite a §11.1–11.5 y §11.12.3 admite refuerzo de cortante en zapatas—, y el aporte de estribos queda FUERA DEL ALCANCE de esta versión. El criterio es más estricto que la norma: puede descartar geometrías que E.060 admitiría con refuerzo, pero no puede aceptar ninguna que no cumpla. Ampliarlo a Vn = Vc + Vs es una decisión de ingeniería abierta, no un pendiente de implementación (docs/auditoria_cv_cortante_longitudinal_combinada.md).",
+        "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
+      ],
+      "trace_value": 1378.3781761833575,
+      "trace_combo": "U3",
+      "punching_ratios": [
+        1.4139113153022183,
+        0.8542130804255404
+      ],
+      "report_equation_identical": true,
+      "report_punching_values_identical": true,
+      "report_sha256": "c9ec4e42e00cf54ab56c844d89718424b7ee15aa4b83a96ab6bcf17b10addb8b"
+    }
+  },
+  "baseline_audit": {
+    "c1_keys": [
+      {
+        "case": "K1_dos_columnas_simetricas",
+        "key": "shear_longitudinal.Vu_kN",
+        "before": 945.0,
+        "after": 640.395
+      },
+      {
+        "case": "K1_dos_columnas_simetricas",
+        "key": "shear_longitudinal.ratio",
+        "before": 0.552882263,
+        "after": 0.37466988
+      },
+      {
+        "case": "K1_dos_columnas_simetricas",
+        "key": "traza[shear_longitudinal].result_value",
+        "before": 945.0,
+        "after": 640.395
+      },
+      {
+        "case": "K2_columna_en_limite_de_propiedad",
+        "key": "shear_longitudinal.Vu_kN",
+        "before": 1636.886,
+        "after": 1185.02474
+      },
+      {
+        "case": "K2_columna_en_limite_de_propiedad",
+        "key": "shear_longitudinal.ratio",
+        "before": 0.907273417,
+        "after": 0.656821215
+      },
+      {
+        "case": "K2_columna_en_limite_de_propiedad",
+        "key": "traza[shear_longitudinal].result_value",
+        "before": 1636.886,
+        "after": 1185.02474
+      },
+      {
+        "case": "K3_tres_columnas_desiguales",
+        "key": "shear_longitudinal.Vu_kN",
+        "before": 927.5,
+        "after": 592.766103
+      },
+      {
+        "case": "K3_tres_columnas_desiguales",
+        "key": "shear_longitudinal.ratio",
+        "before": 0.570677936,
+        "after": 0.364720794
+      },
+      {
+        "case": "K3_tres_columnas_desiguales",
+        "key": "traza[shear_longitudinal].result_value",
+        "before": 927.5,
+        "after": 592.766103
+      },
+      {
+        "case": "K4_voladizos_largos_sin_momento_negativo",
+        "key": "shear_longitudinal.Vu_kN",
+        "before": 630.0,
+        "after": 325.395
+      },
+      {
+        "case": "K4_voladizos_largos_sin_momento_negativo",
+        "key": "shear_longitudinal.ratio",
+        "before": 0.368588175,
+        "after": 0.190375793
+      },
+      {
+        "case": "K4_voladizos_largos_sin_momento_negativo",
+        "key": "traza[shear_longitudinal].result_value",
+        "before": 630.0,
+        "after": 325.395
+      }
+    ],
+    "h2_keys": 338,
+    "files": {
+      "baseline.json": {
+        "sha256": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+        "approved_h2_cases": 15,
+        "approved_h2_keys": 224,
+        "other_changes": 0
+      },
+      "baseline_connected.json": {
+        "sha256": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
+        "approved_h2_cases": 14,
+        "approved_h2_keys": 114,
+        "other_changes": 0
+      }
+    },
+    "historical_reference_sha256": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7"
+  }
+}

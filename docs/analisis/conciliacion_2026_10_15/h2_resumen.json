@@ -1,0 +1,67 @@
+{
+  "calls": 55,
+  "identical_inputs": true,
+  "changed_at_5e_minus_4": 27,
+  "max_current_reconstruction_error": 2.220446049250313e-16,
+  "punching_status_changes": [
+    {
+      "case": "conectada/Z11_aragon_p1_articulado",
+      "call": 47,
+      "position": "borde",
+      "P_column_kN": 1166.99135,
+      "P_field_kN": 1166.99135,
+      "B_m": 1.4,
+      "L_m": 3.7,
+      "d_m": 0.50435,
+      "bo_m": 2.5087,
+      "Vu_kN": 996.7982864551091,
+      "phi_Vc_kN": 1626.384654524364,
+      "M_col_x_kNm": 525.1461075,
+      "M_col_y_kNm": 0.0,
+      "g_x_m": 0.27665292457248775,
+      "g_y_m": 0.0,
+      "M_S_x_kNm": 227.91972844363323,
+      "M_S_y_kNm": 0.0,
+      "ratio_historical": 1.4430986925614677,
+      "ratio_current": 0.9732117420883744,
+      "status_historical": "FAIL",
+      "status_current": "PASS",
+      "global_status_current": "FAIL"
+    },
+    {
+      "case": "practica/Wight_15-5_h36in",
+      "call": 51,
+      "position": "borde",
+      "P_column_kN": 2135.14637532504,
+      "P_field_kN": 5337.8659383126,
+      "B_m": 7.7216000000000005,
+      "L_m": 2.4384,
+      "d_m": 0.8314000000000001,
+      "bo_m": 3.0852,
+      "Vu_kN": 1799.2973893958272,
+      "phi_Vc_kN": 3272.2488764620375,
+      "M_col_x_kNm": 0.0,
+      "M_col_y_kNm": 0.0,
+      "g_x_m": 0.3998385420718269,
+      "g_y_m": 0.0,
+      "M_S_x_kNm": -789.2346566550589,
+      "M_S_y_kNm": -1.4946838204187593e-30,
+      "ratio_historical": 0.5498656909437865,
+      "ratio_current": 1.0238449962361753,
+      "status_historical": "PASS",
+      "status_current": "FAIL",
+      "global_status_current": "FAIL"
+    }
+  ],
+  "cases_rejected_before_punching": {
+    "conectada/Z4_cuerpo_rigido_par_puro": {
+      "error": "ValidationError: 1 validation error for ConnectedFootingLayout\n  Value error, Combinación incompatible: CUERPO_RIGIDO con PAR_PURO_EN_ZAPATA. El modo de par puro exige que la reacción de la zapata de lindero iguale la carga de su columna y que la carga no se conserve en la cimentación; el cuerpo rígido determina esa reacción por equilibrio global y conserva la carga. Las dos hipótesis se excluyen. En CUERPO_RIGIDO solo es aplicable EQUILIBRIO_EN_CIMENTACION; para usar el par puro declare ARTICULADO. [type=value_error, input_value={'analysis_model': <Analy...longitudinal_axis': 'X'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+    },
+    "conectada/Z9_despegue_rechaza_la_terna": {
+      "error": "ValueError: DESPEGUE en 2 combinación(es): «S1» con σ_min = -232.82 kPa, «U1» con σ_min = -338.90 kPa. DESPEGUE — LIMITACIÓN DECLARADA. El motor DETECTA que la presión resulta negativa en algún punto del área de apoyo, y ahí se detiene. NO resuelve contacto unilateral: el campo lineal σ = P/A ± M·y/I supone que toda la huella trabaja, y cuando una parte se levanta esa hipótesis deja de valer. Las resultantes bajo cada zapata quedarían mal, no solo la presión de un extremo. E.060 §15.2 prohíbe considerar tracciones. Resolverlo exigiría redistribuir sobre el área realmente comprimida, que es un modelo distinto y no está implementado. Reduzca la excentricidad o aumente el área de apoyo."
+    },
+    "conectada/Z10_geometria_imposible_huellas_solapadas": {
+      "error": "ValidationError: 1 validation error for Footprints\n  Value error, GEOMETRIA_IMPOSIBLE: las huellas se solapan o se tocan (vano libre = -2.350 m). La zapata de lindero llega a s = 3.200 m y la interior arranca en s = 0.850 m. Acorte la zapata de lindero, acorte la interior, o separe más las columnas. Si las zapatas han de tocarse, la tipología no es una zapata conectada. [type=value_error, input_value={'exterior': Footprint(le...t_m=0.8500000000000001)}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+    }
+  }
+}

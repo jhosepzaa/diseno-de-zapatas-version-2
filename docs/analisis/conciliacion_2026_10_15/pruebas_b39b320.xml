@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="12" time="61.834" timestamp="2026-10-15T05:01:56.532575-05:00" hostname="LAPTOP-GG5HRL7O"><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_footing_phase2" name="test_el_cortante_sale_del_diagrama_y_no_de_una_formula_de_voladizo" time="0.047"><failure message="assert 640.395 == 945.0 ± 9.4e-04&#10;  &#10;  comparison failed&#10;  Obtained: 640.395&#10;  Expected: 945.0 ± 9.4e-04">tests\test_combined_footing_phase2.py:319: in test_el_cortante_sale_del_diagrama_y_no_de_una_formula_de_voladizo
+    assert r.shear_longitudinal.Vu_kN == pytest.approx(r.diagram.V_max_abs_kN)
+E   assert 640.395 == 945.0 ± 9.4e-04
+E     
+E     comparison failed
+E     Obtained: 640.395
+E     Expected: 945.0 ± 9.4e-04</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_shear_concrete_only_cv" name="test_la_verificacion_es_vu_contra_phi_vc_del_concreto_a_mano" time="11.459"><failure message="assert 1558.6411635374998 == 1886.334722222222 ± 1.9e-09&#10;  &#10;  comparison failed&#10;  Obtained: 1558.6411635374998&#10;  Expected: 1886.334722222222 ± 1.9e-09">tests\test_combined_shear_concrete_only_cv.py:125: in test_la_verificacion_es_vu_contra_phi_vc_del_concreto_a_mano
+    assert s.Vu_kN == pytest.approx(r.diagram.V_max_abs_kN, rel=1e-12)
+E   assert 1558.6411635374998 == 1886.334722222222 ± 1.9e-09
+E     
+E     comparison failed
+E     Obtained: 1558.6411635374998
+E     Expected: 1886.334722222222 ± 1.9e-09</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_shear_concrete_only_cv" name="test_recuentos_y_aceptadas_iguales_a_los_previos[A]" time="0.011"><failure message="assert 57 == 94&#10; +  where 57 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F539B220&gt;)">tests\test_combined_shear_concrete_only_cv.py:132: in test_recuentos_y_aceptadas_iguales_a_los_previos
+    assert sum(1 for _, r in barridos[clave] if r.shear_longitudinal.status is CheckStatus.FAIL) == con_fail
+E   assert 57 == 94
+E    +  where 57 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F539B220&gt;)</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_shear_concrete_only_cv" name="test_recuentos_y_aceptadas_iguales_a_los_previos[B]" time="0.014"><failure message="assert 145 == 214&#10; +  where 145 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F53635A0&gt;)">tests\test_combined_shear_concrete_only_cv.py:132: in test_recuentos_y_aceptadas_iguales_a_los_previos
+    assert sum(1 for _, r in barridos[clave] if r.shear_longitudinal.status is CheckStatus.FAIL) == con_fail
+E   assert 145 == 214
+E    +  where 145 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F53635A0&gt;)</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_shear_concrete_only_cv" name="test_recuentos_y_aceptadas_iguales_a_los_previos[C]" time="0.008"><failure message="assert 108 == 140&#10; +  where 108 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F540A6C0&gt;)">tests\test_combined_shear_concrete_only_cv.py:132: in test_recuentos_y_aceptadas_iguales_a_los_previos
+    assert sum(1 for _, r in barridos[clave] if r.shear_longitudinal.status is CheckStatus.FAIL) == con_fail
+E   assert 108 == 140
+E    +  where 108 = sum(&lt;generator object test_recuentos_y_aceptadas_iguales_a_los_previos.&lt;locals&gt;.&lt;genexpr&gt; at 0x000002A2F540A6C0&gt;)</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_combined_shear_concrete_only_cv" name="test_la_geometria_que_solo_falla_por_cortante_sigue_descartada" time="0.013"><failure message="AssertionError: assert set() == {'shear_longitudinal'}&#10;  &#10;  Extra items in the right set:&#10;  'shear_longitudinal'&#10;  Use -v to get more diff">tests\test_combined_shear_concrete_only_cv.py:158: in test_la_geometria_que_solo_falla_por_cortante_sigue_descartada
+    assert degradadas == {"shear_longitudinal"}
+E   AssertionError: assert set() == {'shear_longitudinal'}
+E     
+E     Extra items in the right set:
+E     'shear_longitudinal'
+E     Use -v to get more diff</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_validacion_aragon_3_5_combinada" name="test_la_geometria_recomendada_esta_aceptada" time="22.361"><failure message="assert (7.2, 4.2, 0.75) in {(6.8, 5.0, 0.65), (7.0, 4.4, 0.65), (7.0, 4.6, 0.65), (7.0, 4.8, 0.65), (7.0, 5.0, 0.65), (7.2, 4.0, 0.65), ...}">tests\test_validacion_aragon_3_5_combinada.py:135: in test_la_geometria_recomendada_esta_aceptada
+    assert (7.2, 4.2, 0.75) in ids
+E   assert (7.2, 4.2, 0.75) in {(6.8, 5.0, 0.65), (7.0, 4.4, 0.65), (7.0, 4.6, 0.65), (7.0, 4.8, 0.65), (7.0, 5.0, 0.65), (7.2, 4.0, 0.65), ...}</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.test_validacion_aragon_3_5_combinada" name="test_cada_efecto_lo_gobierna_su_propia_combinacion" time="0.020"><failure message="AssertionError: assert 'U3' == 'U1'&#10;  &#10;  - U1&#10;  + U3">tests\test_validacion_aragon_3_5_combinada.py:221: in test_cada_efecto_lo_gobierna_su_propia_combinacion
+    assert por_id["shear_longitudinal"].governing_combo == "U1"
+E   AssertionError: assert 'U3' == 'U1'
+E     
+E     - U1
+E     + U3</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.freeze.test_freeze_isolated" name="test_numeros_congelados[K1_dos_columnas_simetricas]" time="0.667"><failure message="AssertionError: El resultado numérico de 'K1_dos_columnas_simetricas' cambió.&#10;  Mecanismo que protege este caso: Voladizos cortos: aparece momento negativo y con él el acero de CARA SUPERIOR, que es el concepto nuevo de la Fase 2.&#10;    ~ shear_longitudinal.Vu_kN: 945.0 -&gt; 640.395&#10;    ~ shear_longitudinal.ratio: 0.552882263 -&gt; 0.37466988&#10;    ~ traza[shear_longitudinal].result_value: 945.0 -&gt; 640.395&#10;assert not ['  ~ shear_longitudinal.Vu_kN: 945.0 -&gt; 640.395', '  ~ shear_longitudinal.ratio: 0.552882263 -&gt; 0.37466988', '  ~ traza[shear_longitudinal].result_value: 945.0 -&gt; 640.395']">tests\freeze\test_freeze_isolated.py:176: in test_numeros_congelados
+    assert not lineas, (
+E   AssertionError: El resultado numérico de 'K1_dos_columnas_simetricas' cambió.
+E     Mecanismo que protege este caso: Voladizos cortos: aparece momento negativo y con él el acero de CARA SUPERIOR, que es el concepto nuevo de la Fase 2.
+E       ~ shear_longitudinal.Vu_kN: 945.0 -&gt; 640.395
+E       ~ shear_longitudinal.ratio: 0.552882263 -&gt; 0.37466988
+E       ~ traza[shear_longitudinal].result_value: 945.0 -&gt; 640.395
+E   assert not ['  ~ shear_longitudinal.Vu_kN: 945.0 -&gt; 640.395', '  ~ shear_longitudinal.ratio: 0.552882263 -&gt; 0.37466988', '  ~ traza[shear_longitudinal].result_value: 945.0 -&gt; 640.395']</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.freeze.test_freeze_isolated" name="test_numeros_congelados[K2_columna_en_limite_de_propiedad]" time="0.021"><failure message="AssertionError: El resultado numérico de 'K2_columna_en_limite_de_propiedad' cambió.&#10;  Mecanismo que protege este caso: Caso canónico: una columna al ras del borde. Ejerce la integración con la Fase 1C —sección crítica de 3 lados— dentro del solver de combinada.&#10;    ~ shear_longitudinal.Vu_kN: 1636.886 -&gt; 1185.02474&#10;    ~ shear_longitudinal.ratio: 0.907273417 -&gt; 0.656821215&#10;    ~ traza[shear_longitudinal].result_value: 1636.886 -&gt; 1185.02474&#10;assert not ['  ~ shear_longitudinal.Vu_kN: 1636.886 -&gt; 1185.02474', '  ~ shear_longitudinal.ratio: 0.907273417 -&gt; 0.656821215', '  ~ traza[shear_longitudinal].result_value: 1636.886 -&gt; 1185.02474']">tests\freeze\test_freeze_isolated.py:176: in test_numeros_congelados
+    assert not lineas, (
+E   AssertionError: El resultado numérico de 'K2_columna_en_limite_de_propiedad' cambió.
+E     Mecanismo que protege este caso: Caso canónico: una columna al ras del borde. Ejerce la integración con la Fase 1C —sección crítica de 3 lados— dentro del solver de combinada.
+E       ~ shear_longitudinal.Vu_kN: 1636.886 -&gt; 1185.02474
+E       ~ shear_longitudinal.ratio: 0.907273417 -&gt; 0.656821215
+E       ~ traza[shear_longitudinal].result_value: 1636.886 -&gt; 1185.02474
+E   assert not ['  ~ shear_longitudinal.Vu_kN: 1636.886 -&gt; 1185.02474', '  ~ shear_longitudinal.ratio: 0.907273417 -&gt; 0.656821215', '  ~ traza[shear_longitudinal].result_value: 1636.886 -&gt; 1185.02474']</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.freeze.test_freeze_isolated" name="test_numeros_congelados[K3_tres_columnas_desiguales]" time="0.009"><failure message="AssertionError: El resultado numérico de 'K3_tres_columnas_desiguales' cambió.&#10;  Mecanismo que protege este caso: Tres columnas con cargas distintas: dos tramos con momento negativo y el extremo de M desplazado del centro geométrico.&#10;    ~ shear_longitudinal.Vu_kN: 927.5 -&gt; 592.766103&#10;    ~ shear_longitudinal.ratio: 0.570677936 -&gt; 0.364720794&#10;    ~ traza[shear_longitudinal].result_value: 927.5 -&gt; 592.766103&#10;assert not ['  ~ shear_longitudinal.Vu_kN: 927.5 -&gt; 592.766103', '  ~ shear_longitudinal.ratio: 0.570677936 -&gt; 0.364720794', '  ~ traza[shear_longitudinal].result_value: 927.5 -&gt; 592.766103']">tests\freeze\test_freeze_isolated.py:176: in test_numeros_congelados
+    assert not lineas, (
+E   AssertionError: El resultado numérico de 'K3_tres_columnas_desiguales' cambió.
+E     Mecanismo que protege este caso: Tres columnas con cargas distintas: dos tramos con momento negativo y el extremo de M desplazado del centro geométrico.
+E       ~ shear_longitudinal.Vu_kN: 927.5 -&gt; 592.766103
+E       ~ shear_longitudinal.ratio: 0.570677936 -&gt; 0.364720794
+E       ~ traza[shear_longitudinal].result_value: 927.5 -&gt; 592.766103
+E   assert not ['  ~ shear_longitudinal.Vu_kN: 927.5 -&gt; 592.766103', '  ~ shear_longitudinal.ratio: 0.570677936 -&gt; 0.364720794', '  ~ traza[shear_longitudinal].result_value: 927.5 -&gt; 592.766103']</failure></testcase><testcase classname="tmp.conciliacion_2026_10_15.b39b320.tests.freeze.test_freeze_isolated" name="test_numeros_congelados[K4_voladizos_largos_sin_momento_negativo]" time="0.004"><failure message="AssertionError: El resultado numérico de 'K4_voladizos_largos_sin_momento_negativo' cambió.&#10;  Mecanismo que protege este caso: Voladizos que anulan el momento negativo: la cara superior NO se diseña por flexión. Congela que esa rama siga sin producir acero.&#10;    ~ shear_longitudinal.Vu_kN: 630.0 -&gt; 325.395&#10;    ~ shear_longitudinal.ratio: 0.368588175 -&gt; 0.190375793&#10;    ~ traza[shear_longitudinal].result_value: 630.0 -&gt; 325.395&#10;assert not ['  ~ shear_longitudinal.Vu_kN: 630.0 -&gt; 325.395', '  ~ shear_longitudinal.ratio: 0.368588175 -&gt; 0.190375793', '  ~ traza[shear_longitudinal].result_value: 630.0 -&gt; 325.395']">tests\freeze\test_freeze_isolated.py:176: in test_numeros_congelados
+    assert not lineas, (
+E   AssertionError: El resultado numérico de 'K4_voladizos_largos_sin_momento_negativo' cambió.
+E     Mecanismo que protege este caso: Voladizos que anulan el momento negativo: la cara superior NO se diseña por flexión. Congela que esa rama siga sin producir acero.
+E       ~ shear_longitudinal.Vu_kN: 630.0 -&gt; 325.395
+E       ~ shear_longitudinal.ratio: 0.368588175 -&gt; 0.190375793
+E       ~ traza[shear_longitudinal].result_value: 630.0 -&gt; 325.395
+E   assert not ['  ~ shear_longitudinal.Vu_kN: 630.0 -&gt; 325.395', '  ~ shear_longitudinal.ratio: 0.368588175 -&gt; 0.190375793', '  ~ traza[shear_longitudinal].result_value: 630.0 -&gt; 325.395']</failure></testcase></testsuite></testsuites>

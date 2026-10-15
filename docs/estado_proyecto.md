@@ -2,7 +2,34 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-14.
+Última actualización: 2026-10-15.
+
+## Conciliación C1/H2 y desarrollo independiente — 2026-10-15
+
+Se reprodujeron los 12 fallos históricos de `b39b320` (ocho pruebas y K1–K4)
+y sus 12 pruebas actuales correctas. H2: 55 entradas idénticas entre versiones,
+reconstrucción coincidente con la implementación aprobada; Wight 36 pasa de
+0,549866 a 1,023845, Z11 de 1,443099 a 0,973212 solo en punzonamiento y sigue
+FAIL global por presión. La discrepancia documental de aprobación se explica
+por las versiones y las autorizaciones directas posteriores al 29-09.
+[Acta y evidencia](conciliacion_c1_h2_2026_10_15.md).
+
+Cambios funcionales: búsqueda conectada evita calcular candidatos que exceden
+el presupuesto consumible; seis escenarios conservan salida completa/ranking.
+Memoria combinada corrige su descripción de sección crítica C1. Se añade caso
+de fallo exclusivo por cortante y reconstrucción numérica de la envolvente.
+No se modifican ecuaciones C1/H2, aceptación, tolerancias ni referencias.
+
+Validación de esta ejecución: **2338 Python correctas, 2 omisiones**, 285 dirigidas
+de freeze/historial/nuevas con 2 omisiones, 47 UI y 5 Node; tipos/build/lint
+correctos. Baselines conservan sus hashes aprobados. `main` intacta, sin
+merge/publicación ni cambios propios en Claude; su rama avanzó externamente
+a `75d5786` con documentación/análisis, sin incorporación aquí. Contratos
+estables y dos ciclos paralelos en
+[paquete_paralelo_claude_codex_2026_10_15.md](paquete_paralelo_claude_codex_2026_10_15.md).
+§15.8 requiere un contrato de transmisión/armado/anclaje explícito y continúa
+como capacidad por implementar; no se presenta como conforme. Claude puede
+comenzar UI de productividad y pruebas reales de ventanas/impresión.
 
 ## Desarrollo continuo — ciclo 1, 2026-10-14
 
@@ -97,6 +124,7 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 
 | Fase | Contenido | Estado |
 |---|---|---|
+| Conciliación · ciclo 2 · 15-10 | C1/H2 reproducidos por versión, referencias exactas; búsqueda conectada y memoria C1 mejoradas | implementación validada; evidencia en `docs/conciliacion_c1_h2_2026_10_15.md`; siguientes contratos en paquete paralelo |
 | Desarrollo · ciclo 1 · 14-10 | Plantillas de combinaciones revisables y manuales HTTP; contrato y ejemplos para Claude | backend implementado y validado; UI y siguiente armado de viga programados en `docs/coordinacion_desarrollo_continuo.md` |
 | C6 · 14-10 | Merge local y validación conjunta de CIMA, consumidores C1/H2/D9 y pruebas de navegación | candidato integrado; evidencia y límites en `docs/acta_integracion_cima_2026_10_14.md` |
 | 0 | Auditoría de tipologías y arquitectura | cerrada |

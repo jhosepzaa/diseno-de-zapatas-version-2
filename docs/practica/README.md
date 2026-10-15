@@ -102,7 +102,7 @@ un **grado** de acero (el de 4200 kg/cm² y el de 420 MPa son el mismo) o un nú
 (a) dejarlo literal y avisar en la traza; (b) declarar el grado del acero como dato;
 (c) una tolerancia de conversión con justificación escrita. **Decisión del proyectista.**
 
-### H2 — Punzonamiento en columnas de borde y esquina: falta la excentricidad del cortante · posible lado inseguro
+### H2 — Diagnóstico histórico de punzonamiento de borde/esquina; corregido con aprobación
 
 **Actualización 2026-10-13:** la revisión visual de la figura 11.12.7(b) de la E.060
 adoptada encontró el término `Mu − Vu·g`, ausente de la extracción textual de la
@@ -110,7 +110,11 @@ figura. La lectura histórica siguiente quedó incompleta: sí hay evidencia nor
 del cambio de centroide en borde. El cuerpo libre, la propuesta de implementación
 y el alcance de referencias están en
 [`../decision_h2_punzonamiento_centroides.md`](../decision_h2_punzonamiento_centroides.md).
-La decisión de implementación y su freeze siguen pendientes.
+La implementación y el freeze dirigido fueron aprobados y aplicados posteriormente
+en esta conversación; el cierre está al final de ese dossier. La reproducción del
+15-10 contrasta 55 llamadas históricas con 55 actuales y confirma el cuerpo libre:
+[`../conciliacion_c1_h2_2026_10_15.md`](../conciliacion_c1_h2_2026_10_15.md).
+Lo que sigue conserva el diagnóstico previo a H2 y no describe el motor actual.
 
 En E2 la columna exterior tiene una sección crítica de 3 lados cuyo centroide no coincide
 con el eje de la columna. El original (ACI R8.4.4.2.3, Wight) toma el momento de la reacción
@@ -125,7 +129,7 @@ literal. Afecta a toda columna de borde o esquina: aislada de lindero, combinada
 exterior de la conectada. Recomiendo tratarlo como decisión prioritaria (CLAUDE.md §3), con
 diff por caso sobre los congelados 16–18, K y Z.
 
-### H3 — Cortante longitudinal de la combinada con máx |V| en vez de a d de la cara · conocido
+### H3 — Diagnóstico histórico del cortante longitudinal; C1 aprobado
 
 **Cierre 2026-10-13:** C1 formalizó el cálculo a d ya presente en el checkout y
 aplicó únicamente 12 claves numéricas del freeze K1–K4, con aprobación expresa.

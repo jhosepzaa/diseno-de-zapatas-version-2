@@ -1,0 +1,3 @@
+# Capturas literales de stdout/JUnit: conservar sus espacios sin editar evidencia.
+*.txt -whitespace
+*.xml -whitespace

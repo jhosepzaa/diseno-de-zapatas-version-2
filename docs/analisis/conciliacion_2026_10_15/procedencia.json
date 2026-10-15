@@ -1,0 +1,39 @@
+{
+  "client_date": "2026-10-15",
+  "branch": "codex/tarea",
+  "code_commit": "8d13e5fc11fc2bf5d33b0264added54684b10c4d",
+  "main": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "claude": "75d57864e24e3467d7ee8402ce5f2931cbea0a04",
+  "claude_at_start": "5c7cf75a4e32656abc0cb1f9256dbc714ef07879",
+  "claude_advanced_externally": true,
+  "new_merges": [],
+  "python_full": {
+    "tests": 2340,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "passed": 2338
+  },
+  "python_stdout_duration_s": 717.83,
+  "ui": {
+    "vitest_passed": 47,
+    "vitest_files": 9,
+    "vitest_duration_s": 53.83,
+    "node_passed": 5,
+    "build_exit_code": 0,
+    "build_modules": 672,
+    "vite_duration_s": 18.05,
+    "typecheck_exit_code": 0,
+    "lint_exit_code": 0
+  },
+  "sha256": {
+    "engine/optimization/connected_generator.py": "2bf92702b5289488d805424dd1e45d5aa6f7e191577b8a459d30e97796bd17e3",
+    "engine/reports/combined_report.py": "ccdd2dbecdc16d08c8b9367beef97b7f0833167b1e44a517593dcd3b543dc173",
+    "tests/test_connected_search_budget.py": "4de138ef3063cc306cdf506beb44216f777d9273f267f2afca8bd2f626da8dbb",
+    "tests/test_conciliacion_c1_h2_2026_10_15.py": "30a0b8d358a8003d200f9a2cfa7bfa1d2c89ed555e9195093c222d196edfe43c",
+    "tests/freeze/baseline.json": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+    "tests/freeze/baseline_connected.json": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
+    "tests/freeze/reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
+    "docs/normativa/fuentes/e.060-concreto-armado-sencico.pdf": "bc4adcb2fc7199ef32de907271f1438381dd5f59cc0aead2a062c66a9957ac38"
+  }
+}

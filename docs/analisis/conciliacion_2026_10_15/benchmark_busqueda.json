@@ -1,0 +1,255 @@
+{
+  "reference_commit": "19d788b10509f92d1f6baca30a2bdb53a35a837e",
+  "reference_source_sha256": "64ab42388ff8ef4ff620e4737b50ce74881db372b879ee6e63a84b992f0b864c",
+  "repeats": 3,
+  "workers": 1,
+  "cases": [
+    {
+      "case": "ZB2_micro_barrido_peraltes_independientes",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.35,
+        "h_max_m": 1.0,
+        "h_step_m": 0.05,
+        "max_systems": 1,
+        "site_limits": null,
+        "same_depth_both_footings": false
+      },
+      "reference_seconds": [
+        2.8232609999977285,
+        2.3109603999910178,
+        1.7285499999998137
+      ],
+      "current_seconds": [
+        0.0250201000017114,
+        0.02544070000294596,
+        0.02919329999713227
+      ],
+      "reference_median_s": 2.3109603999910178,
+      "current_median_s": 0.02544070000294596,
+      "speedup": 90.83713890433106,
+      "solver_calls_before": 66,
+      "solver_calls_after": 1,
+      "reported_evaluated": 1,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "677886db3cf53bf488cebb4f7ded63ef4780950c3761f5c9adfb5545fca6a1ef"
+    },
+    {
+      "case": "ZB2_micro_barrido_peraltes_independientes",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.6,
+        "h_max_m": 1.0,
+        "h_step_m": 0.2,
+        "max_systems": 5,
+        "site_limits": null,
+        "same_depth_both_footings": false
+      },
+      "reference_seconds": [
+        0.165390699999989,
+        0.1989460000040708,
+        0.14519890000519808
+      ],
+      "current_seconds": [
+        0.1562326999992365,
+        0.16291020000062417,
+        0.20010680000996217
+      ],
+      "reference_median_s": 0.165390699999989,
+      "current_median_s": 0.16291020000062417,
+      "speedup": 1.0152261798178097,
+      "solver_calls_before": 6,
+      "solver_calls_after": 5,
+      "reported_evaluated": 5,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "1779a794e92e2f043ed2ce4f415673e8f41e7b05ae439986c1ae04f85397ff11"
+    },
+    {
+      "case": "ZB2_micro_barrido_peraltes_independientes",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.6,
+        "h_max_m": 1.0,
+        "h_step_m": 0.2,
+        "max_systems": 17,
+        "site_limits": null,
+        "same_depth_both_footings": false
+      },
+      "reference_seconds": [
+        0.5622226999985287,
+        0.578375999990385,
+        0.5062360000010813
+      ],
+      "current_seconds": [
+        0.6083079000090947,
+        0.4301485000032699,
+        0.4498159999930067
+      ],
+      "reference_median_s": 0.5622226999985287,
+      "current_median_s": 0.4498159999930067,
+      "speedup": 1.249894845908704,
+      "solver_calls_before": 18,
+      "solver_calls_after": 17,
+      "reported_evaluated": 17,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "2253a8aa4398e596f4871fca4d3004d5761184a1990d7505e7568ab66a4304d7"
+    },
+    {
+      "case": "ZB2_micro_barrido_peraltes_independientes",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.6,
+        "h_max_m": 1.0,
+        "h_step_m": 0.2,
+        "max_systems": 37,
+        "site_limits": null,
+        "same_depth_both_footings": false
+      },
+      "reference_seconds": [
+        0.9629082000028575,
+        1.3259332000016002,
+        1.2940793000016129
+      ],
+      "current_seconds": [
+        1.2551081999990856,
+        1.06481039999926,
+        1.4875147999991896
+      ],
+      "reference_median_s": 1.2940793000016129,
+      "current_median_s": 1.2551081999990856,
+      "speedup": 1.0310499923453258,
+      "solver_calls_before": 36,
+      "solver_calls_after": 36,
+      "reported_evaluated": 36,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "8a78c1aa27b14260fef94d49404df1e53ff46ecbe369c3bd8a209cc5814afa56"
+    },
+    {
+      "case": "ZB2_micro_barrido_peraltes_independientes",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.6,
+        "h_max_m": 1.0,
+        "h_step_m": 0.2,
+        "max_systems": 200,
+        "site_limits": null,
+        "same_depth_both_footings": false
+      },
+      "reference_seconds": [
+        1.2263777000043774,
+        1.3394531999947503,
+        1.3135170000023209
+      ],
+      "current_seconds": [
+        1.1693080999975791,
+        2.073898700007703,
+        1.30602319999889
+      ],
+      "reference_median_s": 1.3135170000023209,
+      "current_median_s": 1.30602319999889,
+      "speedup": 1.0057378766345324,
+      "solver_calls_before": 36,
+      "solver_calls_after": 36,
+      "reported_evaluated": 36,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "7e0d757ca86fe0c7b2033080cc5033085538c07b8ea4b69c98a28c9ab1d55935"
+    },
+    {
+      "case": "ZB3_micro_barrido_con_despegue",
+      "params": {
+        "ext_long_min_m": 2.0,
+        "ext_long_max_m": 2.4,
+        "ext_long_step_m": 0.4,
+        "ext_transv_min_m": 2.4,
+        "ext_transv_max_m": 2.8,
+        "ext_transv_step_m": 0.4,
+        "int_long_min_m": 2.2,
+        "int_long_max_m": 2.6,
+        "int_long_step_m": 0.4,
+        "int_transv_min_m": 2.2,
+        "int_transv_max_m": 2.2,
+        "int_transv_step_m": 0.4,
+        "h_min_m": 0.6,
+        "h_max_m": 1.0,
+        "h_step_m": 0.2,
+        "max_systems": 1,
+        "site_limits": null,
+        "same_depth_both_footings": true
+      },
+      "reference_seconds": [
+        0.05430379998870194,
+        0.02104249999683816,
+        0.021384399995440617
+      ],
+      "current_seconds": [
+        0.015374700000393204,
+        0.007966099990881048,
+        0.006615499994950369
+      ],
+      "reference_median_s": 0.021384399995440617,
+      "current_median_s": 0.007966099990881048,
+      "speedup": 2.684425254505939,
+      "solver_calls_before": 3,
+      "solver_calls_after": 1,
+      "reported_evaluated": 1,
+      "full_output_and_ranking_equal": true,
+      "output_sha256": "ef1efd7af88295ba3cc662be7baa983248d09529a00d0c692c99622f809af72a"
+    }
+  ],
+  "scope": "Ahorro del trabajo sobrante al alcanzar max_systems; no aceleración general del solver"
+}
