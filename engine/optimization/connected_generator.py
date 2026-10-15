@@ -511,7 +511,10 @@ def _plantas(
     int_transv = _frange(
         params.int_transv_min_m, params.int_transv_max_m, params.int_transv_step_m
     )
-    parejas_h = _depth_pairs(params)
+    # Una planta no puede aportar más candidatos que el presupuesto GLOBAL. No
+    # construir ni enviar peraltes cuyo resultado nunca podría consumirse.
+    # El total teórico y su aviso de truncamiento se conservan en el generador.
+    parejas_h = _depth_pairs(params)[:params.max_systems]
     longitudinal = layout.longitudinal_axis == "X"
 
     for e_l in ext_long:
@@ -643,7 +646,11 @@ def generate_connected_alternatives(
             generador = islice(_plantas(layout, params), tope)
 
     for geos in generador:
-        if _acumular(resultado, _evaluar_planta(geos, contexto), soil, code, tope):
+        # La última planta puede necesitar solo un prefijo: antes se calculaba
+        # hasta la primera aceptación aunque _acumular descartara lo que excedía
+        # el tope. Acotar el trabajo conserva exactamente ese prefijo y su orden.
+        restantes = tope - resultado.evaluated_count
+        if _acumular(resultado, _evaluar_planta(geos[:restantes], contexto), soil, code, tope):
             return resultado
 
     return resultado
