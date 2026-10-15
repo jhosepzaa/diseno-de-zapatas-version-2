@@ -352,7 +352,7 @@ es una interpretación declarada del motor.</p>
 <thead><tr><th>Dirección</th><th>Sección crítica</th><th>V<sub>u</sub> ({_e(u.label('force'))})</th>
 <th>φV<sub>c</sub> ({_e(u.label('force'))})</th><th>Combinación</th><th>Estado</th></tr></thead>
 <tbody>
-<tr><td>Longitudinal</td><td>en la cara de la columna</td>
+<tr><td>Longitudinal</td><td>Secciones críticas C1 (ver traza)</td>
 <td class="num">{u.fmt(result.shear_longitudinal.Vu_kN, 'force', 1)}</td>
 <td class="num">{u.fmt(result.shear_longitudinal.phi_Vc_kN, 'force', 1)}</td>
 <td>{_e(_combo_de(result, "shear_longitudinal"))}</td>
@@ -362,8 +362,11 @@ es una interpretación declarada del motor.</p>
   f'<td class="{_ESTADO_CLASE.get(transversal.status, "info")}">{_e(transversal.status.value)}</td></tr>')
  if transversal is not None else ''}
 </tbody></table>
-<p>El longitudinal se toma del diagrama, no de una fórmula de voladizo: en una zapata de varias
-columnas el cortante no es monótono. E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo
+<p>La demanda longitudinal se obtiene del diagrama en las secciones críticas de C1:
+a d de las caras bajo las condiciones aprobadas. Si otra columna interfiere, se toma
+la cara en ese lado; si el corte queda fuera de la zapata, se omite. Con presión lineal
+negativa se conserva el máximo del diagrama. La combinación y la sección gobernantes
+se identifican en la traza. E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo
 mínimo de cortante.</p>
 <div class="nota"><b>Alcance.</b> {_e(CONCRETE_ONLY_SHEAR_CRITERION)}</div>
 
