@@ -62,6 +62,21 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
         datos.pop("elapsed_seconds", None)
         if "summary" in datos:
             datos["summary"].pop("elapsed_seconds", None)
+    if tipo == "conectada":
+        # La referencia histórica no se regenera. C6 corrigió SOLO esta hipótesis
+        # de presentación obsoleta sobre H2 ya aprobado. La igualdad íntegra abajo
+        # sigue exigiendo todos los números, estados y demás campos sin tolerancia.
+        entradas = [e for e in anterior["trace"]
+                    if e["id"] == "column_placement" and e["scope"] == "zap_ext"]
+        assert len(entradas) == 1
+        antigua = ("Holgura menor que d/2: el perímetro se truncaría, caso fuera del "
+                   "alcance de esta fase (ver punzonamiento).")
+        nueva = ("Holgura menor que d/2: el perímetro resistente es abierto. "
+                 "La verificación de punzonamiento evalúa sus lados resistentes "
+                 "y el momento local; allí se indica el estado y el alcance aplicable.")
+        hipotesis = entradas[0]["hypotheses"]
+        assert hipotesis.count(antigua) == 1
+        hipotesis[hipotesis.index(antigua)] = nueva
     assert actual == anterior
 
 

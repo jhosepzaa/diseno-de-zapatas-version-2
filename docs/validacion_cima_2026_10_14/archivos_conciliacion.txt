@@ -1,0 +1,9 @@
+engine/foundation/depth_solver.py
+ui/src/App.tsx
+ui/src/components/ComparadorAlternativas.test.tsx
+ui/src/components/ComparadorAlternativas.tsx
+ui/src/components/ConnectedResultsView.test.tsx
+ui/src/components/ConnectedResultsView.tsx
+ui/src/components/ExploradorTraza.test.tsx
+ui/src/components/ExploradorTraza.tsx
+ui/src/lib/project.ts

@@ -1,5 +1,10 @@
 # Acta técnica del candidato Codex — primer entregable
 
+> Registro histórico del 13-10. El único merge local autorizado el 14-10 es
+> `69c37e5`; sus pruebas nuevas y límites están en
+> [acta_integracion_cima_2026_10_14.md](acta_integracion_cima_2026_10_14.md).
+> Las referencias a C6 pendiente describen la situación anterior.
+
 2026-10-13. **Motor/API y contratos listos para integrar; entrega visual integrada
 pendiente de C6.** Rama `codex/tarea`, worktree `D:\zapata-codex`, origen
 `b39b320483903fe64b97ed0fee5ed6818dd97df3`. No se realizó merge ni publicación.

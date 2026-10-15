@@ -1,0 +1,56 @@
+RESULTADOS
+Resultados
+Alternativas
+Traza
+1 ternas · 1 aceptadas, de ellas 0 conformesSIN CONFORMIDAD DEMOSTRADA
+Mitad
+Completo
+Ocultar
+TRAZA DE CÁLCULO
+Mejor alternativa por costo (CONN-001) y sistema · 63 entradas · valores en SI
+Por norma
+Por ámbito
+Orden
+NO VERIFICADO
+1
+INFO
+12
+PASS
+50
+Todos los ámbitos
+Sistema
+Zapata exterior
+Zapata interior
+Viga
+Solo con pendiente abierto (1)
+Desplegar todo
+Plegar todo
+Una entrada NO VERIFICADO con código TBD-… identifica un pendiente documentado. Su descripción indica qué falta declarar, evaluar o implementar. Las entradas sin código también explican la causa de su estado.
+E.060 (2)
+▾ [zap_ext] Posición de la columna sobre la zapata
+E.060 · §11.12.1.2 (sección crítica a d/2 de las caras de la columna)
+INFO
+ECUACIÓN
+voladizo = dim/2 ± offset − b/2 ; holgura_mín ≥ d/2 para perímetro cerrado
+SUSTITUCIÓN NUMÉRICA
+offset = (-0.7500, +0.0000) m | voladizos X = (0.0000, 1.5000) m, Y = (0.9500, 0.9500) m | holgura mínima = 0.0000 m frente a d/2 = 0.3506 m
+RESULTADO
+0.00000 m
+HIPÓTESIS Y OBSERVACIONES
+Columna DESCENTRADA: la excentricidad geométrica se suma a la de carga (ex = (Mx + P·offset_x)/(P+W)) y los voladizos de cada dirección son distintos, por lo que ambos lados se evalúan y gobierna el peor.
+Holgura menor que d/2: el perímetro resistente es abierto. La verificación de punzonamiento evalúa sus lados resistentes y el momento local; allí se indica el estado y el alcance aplicable.
+FUENTE NORMATIVA
+E.060 — §11.12.1.2 (sección crítica a d/2 de las caras de la columna)
+▾ [zap_int] Posición de la columna sobre la zapata
+E.060 · §11.12.1.2 (sección crítica a d/2 de las caras de la columna)
+INFO
+ECUACIÓN
+voladizo = dim/2 ± offset − b/2 ; holgura_mín ≥ d/2 para perímetro cerrado
+SUSTITUCIÓN NUMÉRICA
+offset = (+0.0000, +0.0000) m | voladizos X = (0.8500, 0.8500) m, Y = (0.8500, 0.8500) m | holgura mínima = 0.8500 m frente a d/2 = 0.3506 m
+RESULTADO
+0.850000 m
+HIPÓTESIS Y OBSERVACIONES
+Columna concéntrica: los dos voladizos de cada dirección son iguales.
+FUENTE NORMATIVA
+E.060 — §11.12.1.2 (sección crítica a d/2 de las caras de la columna)

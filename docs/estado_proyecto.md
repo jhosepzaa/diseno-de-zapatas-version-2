@@ -2,9 +2,29 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-13.
+Última actualización: 2026-10-14.
 
-## Primer entregable — ejecución actual de Codex
+## Integración actual de CIMA — 2026-10-14
+
+Merge local autorizado `claude/tarea` → `codex/tarea`, registrado como `69c37e5`;
+conciliaciones de consumidores y navegación en `22b3dea`. Se comprobaron en
+navegador API/frontend reales: aislada, combinada, conectada y viga; resultados,
+trazas, alternativas, rechazo D9 y adaptación móvil. La regresión de filtros entre
+tipologías se corrigió con prueba dedicada. UI: 47 pruebas correctas; build,
+tipos y lint correctos. Regresión Python y comandos exactos en el
+[acta de integración](acta_integracion_cima_2026_10_14.md).
+
+Baselines limitados exactamente a C1 y H2 previamente aprobados; referencia
+histórica intacta. `main` y la rama de Claude se conservan, sin publicación ni
+otro merge. Los cambios externos de documentación de Claude siguen fuera de
+esta integración. UI-D1–D4 y D7–D9 resueltas; D6 confirmado como módulo auxiliar;
+D5 (servir manuales) es ampliación opcional pendiente. No se verificó visualmente
+la ventana de impresión de memoria, aunque API/HTML y pruebas automáticas sí
+están comprobadas. H1 y los demás límites técnicos mantienen su estado.
+
+Se entrega un candidato integrado para este alcance, sin declarar versión definitiva.
+
+## Primer entregable — registro técnico del 2026-10-13
 
 - **C1 cerrado, opción A aprobada por el usuario:** cortante longitudinal en secciones
   críticas, concreto solo conservado, pruebas independientes y freeze dirigido de
@@ -24,9 +44,9 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 - **Regresión completa final:** 2292 pasan, 2 omisiones de regeneración, 0 fallos
   (457,07 s). Cliente Node: 5 pasan. Tipos/build correctos.
   [Acta técnica](acta_codex_primer_entregable.md).
-- **C6 pendiente:** contraste con `claude/tarea` HEAD `5c7cf75`, limpio; conciliaciones
+- **C6 pendiente en ese registro:** contraste con `claude/tarea` HEAD `5c7cf75`; conciliaciones
   y consumidores documentados en [paquete C6](integracion_codex_claude_c6.md).
-  No se realizó merge. El recorrido visual completo de la versión integrada sigue abierto.
+  En esa fecha no se realizó merge. La ejecución del 14-10 está registrada arriba.
 
 Referencias vigentes comprobadas después de C1 y H2 (SHA-256):
 `baseline.json` `3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270`;
@@ -37,8 +57,8 @@ Referencias vigentes comprobadas después de C1 y H2 (SHA-256):
 
 Ruta propuesta de Codex para el primer entregable integrado:
 [`ruta_codex_primer_entregable.md`](ruta_codex_primer_entregable.md).
-Contrastada con el flujo propio de Claude; el cierre técnico está en el acta y
-la integración final queda pendiente del encargo correspondiente.
+Contrastada con el flujo propio de Claude; el registro previo está en el acta
+técnica y el merge autorizado del 14-10 en el acta de integración.
 
 Auditoría de arquitectura y contratos de las tres tipologías:
 [`auditoria_arquitectura_contratos_2026_10_13.md`](auditoria_arquitectura_contratos_2026_10_13.md).
@@ -60,6 +80,7 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 
 | Fase | Contenido | Estado |
 |---|---|---|
+| C6 · 14-10 | Merge local y validación conjunta de CIMA, consumidores C1/H2/D9 y pruebas de navegación | candidato integrado; evidencia y límites en `docs/acta_integracion_cima_2026_10_14.md` |
 | 0 | Auditoría de tipologías y arquitectura | cerrada |
 | 1A / 1B / 1C | Correcciones normativas, columna descentrada, perímetro truncado | cerradas |
 | 2 | Zapata combinada y refactor del optimizador | cerrada |

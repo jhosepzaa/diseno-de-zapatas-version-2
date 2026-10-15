@@ -1,0 +1,56 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "viga",
+  "peticion": {
+    "project_name": "Viga de conexion VC-1",
+    "b_m": 0.35,
+    "h_m": 1.2,
+    "d_m": 1.1,
+    "clear_span_m": 5.5,
+    "Mu_negative_kNm": 1379,
+    "Mu_positive_kNm": 300,
+    "Vu_kN": 220,
+    "sum_Pu_kN": 1240,
+    "longitudinal_db_mm": 25.4,
+    "stirrup_diameter_mm": 9.525,
+    "n_legs": 2,
+    "fyt_MPa": null,
+    "materials": {
+      "fc_MPa": 21,
+      "fy_MPa": 420,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 24
+    },
+    "soil": {
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 18,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "allow_temporary_increase_30pct": false,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "source_notes": "",
+      "qadm_kPa": 150,
+      "Df_m": 1.5
+    },
+    "seismic": {
+      "soil_profile": null,
+      "seismic_zone": null,
+      "part_of_lateral_force_system": false,
+      "lateral_system": null
+    },
+    "units": {
+      "force": "kN",
+      "moment": "kN·m",
+      "pressure": "kPa",
+      "strength": "MPa",
+      "length": "m",
+      "unit_weight": "kN/m³"
+    }
+  }
+}

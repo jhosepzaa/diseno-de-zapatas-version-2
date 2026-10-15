@@ -449,8 +449,11 @@ def test_la_UI_muestra_los_pendientes_de_forma_visible():
     vista = _fuente_ui("components/ConnectedResultsView.tsx")
     assert "Pendientes abiertos" in vista
     assert "open_tbd" in vista
-    # Y explica que no son verificaciones fallidas.
-    assert "no existen" in vista
+    # No confunde falta de declaración (TBD-C1) con ausencia de normativa.
+    assert "No son verificaciones que hayan salido mal" in vista
+    assert "declaración del proyectista" in vista
+    assert "t.description" in vista
+    assert "No existe criterio normativo que aplicar" not in vista
 
 
 def test_la_UI_bloquea_la_afirmacion_de_conformidad():

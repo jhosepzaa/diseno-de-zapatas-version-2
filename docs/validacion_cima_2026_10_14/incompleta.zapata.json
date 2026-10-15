@@ -1,0 +1,96 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "aislada",
+  "guardado_en": "2026-10-13T00:00:00-05:00",
+  "peticion": {
+    "project_name": "Demostración de contrato - aislada",
+    "column": {
+      "shape": "cuadrada",
+      "bx_m": 0.4,
+      "by_m": 0.4,
+      "offset_x_m": 0.0,
+      "offset_y_m": 0.0
+    },
+    "materials": {
+      "fc_MPa": 21.0,
+      "fy_MPa": 420.0,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 24.0
+    },
+    "soil": {
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 18.0,
+      "Df_m": 1.2,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "allow_temporary_increase_30pct": false,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
+    },
+    "search": {
+      "B_min_m": 2.0,
+      "B_max_m": 2.0,
+      "B_step_m": 0.2,
+      "L_min_m": 2.6,
+      "L_max_m": 2.6,
+      "L_step_m": 0.2,
+      "max_LB_ratio": 1.6,
+      "h_min_m": 0.4,
+      "h_max_m": 0.4,
+      "h_step_m": 0.05,
+      "cover_override_mm": null,
+      "hook_type_x": "ninguno",
+      "hook_type_y": "ninguno"
+    },
+    "weights": {
+      "w_concrete_volume": 0.35,
+      "w_steel_mass": 0.3,
+      "w_max_dimension": 0.2,
+      "w_constructive_complexity": 0.15
+    },
+    "units": {
+      "force": "kN",
+      "moment": "kN·m",
+      "pressure": "kPa",
+      "strength": "MPa",
+      "length": "m",
+      "unit_weight": "kN/m³"
+    },
+    "combinations": [
+      {
+        "name": "S1",
+        "type": "SERVICIO",
+        "P_kN": 450.0,
+        "Mx_kNm": 40.0,
+        "My_kNm": 25.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "includes_seismic_loads": false,
+        "includes_wind_loads": false,
+        "description": ""
+      },
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "P_kN": 630.0,
+        "Mx_kNm": 56.0,
+        "My_kNm": 35.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "includes_seismic_loads": false,
+        "includes_wind_loads": false,
+        "description": ""
+      }
+    ],
+    "load_cases": null,
+    "combination_definitions": null,
+    "top_n": 1,
+    "min_depth_interpretation": "EFFECTIVE_DEPTH"
+  }
+}

@@ -288,3 +288,29 @@ con `py -3 ui/scripts/capturar_fixtures.py` en `ui/src/test/fixtures/`, cada una
 procedencia (commit, versión de la API, fecha, endpoint, origen de la petición). Cuando
 Codex cambie un contrato o un resultado, regenerarlas y ejecutar `npm --prefix ui test`
 muestra qué espera la UI y qué cambió. No contienen ni sustituyen ningún baseline.
+
+## Resultado de integración — 2026-10-14
+
+El contenido anterior conserva las solicitudes y evidencia histórica del 13-10.
+El merge autorizado es `69c37e5`; la conciliación de consumidores es `22b3dea`.
+Estado actualizado y pruebas exactas en
+[acta_integracion_cima_2026_10_14.md](acta_integracion_cima_2026_10_14.md).
+
+| Id | Resultado |
+|---|---|
+| UI-D1 | `status_label` aislado publicado y consumido; conserva estado crudo y fallback explícito |
+| UI-D2 | Traza combinada por alternativa Top-N; selector e identidad; modelo 3D recomendado identificado |
+| UI-D3 | Catálogo coherente con C1 por declaración y C4 por rechazo; TBD-C11 permanece |
+| UI-D4 | Titular del motor y explicaciones de UI corregidos; los TBD no se presentan como falta universal de norma |
+| UI-D5 | Servir manuales por HTTP sigue como ampliación opcional; proyectos/recientes locales disponibles |
+| UI-D6 | Viga confirmada como módulo auxiliar; no se incorpora a las tres tipologías del catálogo |
+| UI-D7 | Tipos de comparación alineados; TypeScript/build correctos |
+| UI-D8 | C1/H2 decididos, implementados y congelados con aprobaciones dirigidas; sin cambios adicionales en integración |
+| UI-D9 | Opción A aprobada: cinco datos y bloques explícitos; 422 por campo; archivo incompleto rechazado en navegador |
+| UI-D10/UI-D11 | Rewrite conserva ubicación; clientes normalizan errores sin perder mensajes; probado en Node/Vitest |
+
+Se recapturaron las seis fixtures reales desde `22b3dea`; la UI ejecuta 47 pruebas.
+Se corrigió además el arrastre de filtros de pendiente entre trazas de distinta
+fuente: un filtro de conectada ya no oculta la traza de viga.
+No se declara inspeccionada visualmente la ventana emergente de memoria; la
+solicitud de COMB-008 y su HTML sí fueron comprobados contra la API real.

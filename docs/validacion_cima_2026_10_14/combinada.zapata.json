@@ -1,0 +1,123 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "combinada",
+  "peticion": {
+    "project_name": "Zapata combinada sin nombre",
+    "columns": [
+      {
+        "label": "C1",
+        "shape": "cuadrada",
+        "bx_m": 0.5,
+        "by_m": 0.5,
+        "distance_from_first_m": 0,
+        "transverse_offset_m": 0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 1078,
+            "Mx_kNm": 83,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0,
+            "includes_seismic_loads": false,
+            "includes_wind_loads": false
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 1563,
+            "Mx_kNm": 120,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0,
+            "includes_seismic_loads": false,
+            "includes_wind_loads": false
+          }
+        ]
+      },
+      {
+        "label": "C2",
+        "shape": "cuadrada",
+        "bx_m": 0.5,
+        "by_m": 0.5,
+        "distance_from_first_m": 5,
+        "transverse_offset_m": 0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 2157,
+            "Mx_kNm": -24.5,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0,
+            "includes_seismic_loads": false,
+            "includes_wind_loads": false
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 3128,
+            "Mx_kNm": -35.5,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0,
+            "includes_seismic_loads": false,
+            "includes_wind_loads": false
+          }
+        ]
+      }
+    ],
+    "materials": {
+      "fc_MPa": 21,
+      "fy_MPa": 420,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 24
+    },
+    "soil": {
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 18,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "allow_temporary_increase_30pct": false,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "source_notes": "",
+      "qadm_kPa": 150,
+      "Df_m": 1.5
+    },
+    "search": {
+      "length_min_m": 6.8,
+      "length_max_m": 7.8,
+      "length_step_m": 0.2,
+      "width_min_m": 3.6,
+      "width_max_m": 4.4,
+      "width_step_m": 0.2,
+      "h_min_m": 0.65,
+      "h_max_m": 0.95,
+      "h_step_m": 0.05,
+      "first_column_edge_distance_m": null,
+      "longitudinal_direction": "X",
+      "auto_ranges": true
+    },
+    "top_cover": {
+      "case": "contacto_suelo_barras_grandes",
+      "explicit_mm": null
+    },
+    "units": {
+      "force": "kN",
+      "moment": "kN·m",
+      "pressure": "kPa",
+      "strength": "MPa",
+      "length": "m",
+      "unit_weight": "kN/m³"
+    },
+    "top_n": 5
+  }
+}
