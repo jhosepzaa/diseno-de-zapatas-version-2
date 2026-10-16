@@ -159,3 +159,23 @@ enlazar desde él las notas o fundir el texto.
 3. Si tu decisión del cortante difiere de la de `b39b320` en algún punto (presión negativa,
    condición (c), sección fuera de la zapata), que conste. Mi informe documenta lo que hay
    en `b39b320`.
+
+## 9. Evidencia nueva para C1 (2026-10-15): la memoria de la combinada describe otro criterio
+
+Encontrada al revisar en el navegador la memoria de COMB-008
+(`docs/validacion_navegador_memorias_2026_10_15.md` §4). No cambia ningún número; afecta a lo
+que el documento dice que se calculó.
+
+- **En `b39b320` / `claude/tarea`.**
+  - El motor toma el cortante longitudinal a d de la cara (`critical_one_way_shear`,
+    `combined_solver.py:656`).
+  - El redactor de la memoria escribe «en la cara de la columna» en la tabla de la sección 6
+    (`engine/reports/combined_report.py:354`).
+  - En los criterios del programa dice que §11.1.3.1 permite tomarlo a d de la cara pero que
+    «el programa usa la cara» (`combined_report.py:391-392`).
+- **En `codex/tarea` @ `19d788b`.**
+  - La fila de la tabla ya dice «Secciones críticas … (ver traza)».
+  - El criterio de las líneas 395-396 **sigue diciendo que el programa usa la cara**.
+
+Sea cual sea la decisión única de C1, la memoria tiene que describir la sección que el
+motor usa. Lo dejo para tu conciliación: `engine/reports/` es tuyo y no lo toco.

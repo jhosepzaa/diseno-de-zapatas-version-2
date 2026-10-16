@@ -5,7 +5,7 @@ import type {
   ConnectedDesignResponse,
   ConnectedStatusLabel,
 } from "../lib/api";
-import { openConnectedReport } from "../lib/api";
+import { useMemoria } from "../lib/useMemoria";
 import ConnectedSystemDiagram from "./ConnectedSystemDiagram";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const ConnectedScene3D = lazy(() => import("./ConnectedScene3D"));
@@ -73,6 +73,7 @@ const GLOSARIO: { rotulo: ConnectedStatusLabel; texto: string }[] = [
 
 export default function ConnectedResultsView({ data, request, fmt }: Props) {
   const [verTraza, setVerTraza] = useState(false);
+  const memoria = useMemoria("conectada", request);
   const [verRechazos, setVerRechazos] = useState(false);
   const [soloPareto, setSoloPareto] = useState(false);
 
@@ -307,11 +308,13 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
                       <td>
                         <button
                           className="tiny"
-                          onClick={() => openConnectedReport(request, a.id)}
+                          onClick={() => memoria.pedir(a.id)}
+                          disabled={memoria.generando !== null}
                           title="Abrir la memoria de cálculo de esta alternativa"
                         >
-                          Memoria
+                          {memoria.generando === a.id ? "Generando…" : "Memoria"}
                         </button>
+                        {memoria.error?.id === a.id && <div className="note fail" role="alert">{memoria.error.msg}</div>}
                       </td>
                     </tr>
                   ))}
@@ -522,11 +525,13 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
             )}
             <button
               className="primary"
-              onClick={() => openConnectedReport(request)}
+              onClick={() => memoria.pedir()}
+              disabled={memoria.generando !== null}
               style={{ marginTop: "0.8rem" }}
             >
-              Abrir memoria completa
+              {memoria.generando === "" ? "Generando…" : "Abrir memoria completa"}
             </button>
+            {memoria.error?.id === "" && <div className="note fail" role="alert">{memoria.error.msg}</div>}
           </div>
         </div>
       )}

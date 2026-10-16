@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { openReport, type ComparisonRow, type DesignRequest, type DesignResponse } from "../lib/api";
+import type { ComparisonRow, DesignRequest, DesignResponse } from "../lib/api";
+import { useMemoria } from "../lib/useMemoria";
 import type { Formateador } from "../lib/units";
 import AlternativeDetailView from "./AlternativeDetailView";
 
@@ -64,20 +65,10 @@ export default function ResultsView({
   const setSelected = (i: number) => { setSeleccionLocal(i); onSeleccion?.(i); };
   const [sortBy, setSortBy] = useState<SortKey>("score");
   const [onlyPareto, setOnlyPareto] = useState(false);
-  const [reportBusy, setReportBusy] = useState(false);
-  const [reportError, setReportError] = useState<string | null>(null);
-
-  const showReport = async (alternativeId: string) => {
-    setReportBusy(true);
-    setReportError(null);
-    try {
-      await openReport(request, alternativeId);
-    } catch (e) {
-      setReportError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setReportBusy(false);
-    }
-  };
+  const memoria = useMemoria("aislada", request);
+  const reportBusy = memoria.generando !== null;
+  const reportError = memoria.error?.msg ?? null;
+  const showReport = (alternativeId: string) => memoria.pedir(alternativeId);
 
   const rows = useMemo(() => {
     const filtered = onlyPareto ? data.table.filter((r) => r.in_pareto) : data.table;

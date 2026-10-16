@@ -30,6 +30,7 @@ de la conciliación del cortante. UI-D9 sin cambios. Coordinación de esos dos t
 | UI-D11 | Normalizador de errores en los clientes de `api.ts` | integración | media | mensajes de error completos |
 | UI-D7 | Tipos de `api.ts` de la combinada | aditivo | baja | — |
 | UI-D6 | Viga en el catálogo | confirmación | baja | — |
+| **UI-D12** | Memorias que pierden columnas al imprimir (conectada, viga) | presentación del motor | **alta** (conectada) | memoria impresa sin la columna de estado |
 | UI-D5 | Proyectos y documentación servidos | ampliación | baja | — |
 
 ---
@@ -277,6 +278,40 @@ retiran o cambian de `kind`), o publicados como limitación con su efecto aproba
   la trata como módulo auxiliar. La UI la presenta así (prueba «la viga no se presenta
   como tipología del catálogo»). **Pedido:** confirmar; si se quiere en el catálogo, una
   lista `auxiliary_modules` aparte.
+
+## UI-D12 — Memorias imprimibles completas · PRESENTACIÓN DEL MOTOR (2026-10-15)
+
+**Hecho comprobado en Edge** (`docs/validacion_navegador_memorias_2026_10_15.md` §5). Con
+medios de impresión y los márgenes predeterminados de Ctrl+P (718 px útiles):
+
+- La memoria de la **conectada** mide 956 px. La tabla de la traza (940 px) no parte la
+  columna Sustitución, así que en papel se pierden **Referencia, Estado y Pendiente**: un
+  NO VERIFICADO / TBD-C1 deja de verse (`docs/validacion_navegador_2026_10_15/conectada_traza_A4_cortada.png`).
+- La de la **viga** corta hasta 55 px de las últimas columnas.
+- Aislada y combinada (COMB-008) caben. La combinada no tiene reglas de impresión: los
+  recuadros se parten entre páginas.
+
+**Por qué lo pide la UI.** La UI abre el HTML que redacta el motor y no lo retoca: arreglarlo
+en el cliente sería reescribir un documento del motor.
+
+**Comportamiento esperado.** Que las memorias de las cuatro capacidades quepan en A4 sin
+perder columnas. Por ejemplo:
+
+- `@page` y saltos como en `html_renderer.py`;
+- `word-break` o `white-space: pre-wrap` en las sustituciones;
+- o la traza en bloques, como la aislada.
+
+Es presentación: no cambia números, estados ni contratos.
+
+**Prueba de aceptación.**
+
+```bash
+npm run test:e2e -- impresion
+```
+
+Cero desbordes a 718 px en las cuatro memorias (`e2e/salida/impresion_desbordes.json`).
+
+---
 
 ## UI-D5 — Proyectos y documentación
 

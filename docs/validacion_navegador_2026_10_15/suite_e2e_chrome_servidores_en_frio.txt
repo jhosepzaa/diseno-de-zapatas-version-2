@@ -1,0 +1,19 @@
+> zapata-ui@0.5.0 test:e2e
+> playwright test
+[WebServer] INFO:     Started server process [31704]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+Running 8 tests using 1 worker
+  ok 1 impresion.e2e.ts:32:3 › impresión A4 de la memoria aislada_ALT-001 (9.7s)
+  ok 2 impresion.e2e.ts:32:3 › impresión A4 de la memoria combinada_COMB-008 (6.7s)
+  ok 3 impresion.e2e.ts:32:3 › impresión A4 de la memoria viga (1.2s)
+  ok 4 impresion.e2e.ts:32:3 › impresión A4 de la memoria conectada_recomendada (1.5m)
+  ok 5 tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria (40.2s)
+  ok 6 tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 (40.5s)
+  ok 7 tipologias.e2e.ts:86:1 › conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria (50.2s)
+  ok 8 tipologias.e2e.ts:123:1 › viga: diseño y memoria imprimible (52.2s)
+  Slow test file: tipologias.e2e.ts (3.1m)
+  Slow test file: impresion.e2e.ts (1.8m)
+  Consider splitting slow test files to speed up parallel execution
+  8 passed (5.0m)
