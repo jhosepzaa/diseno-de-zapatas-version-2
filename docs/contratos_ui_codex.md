@@ -16,6 +16,20 @@ Codex `docs/auditoria_arquitectura_contratos_2026_10_13.md` y
 de la conciliación del cortante. UI-D9 sin cambios. Coordinación de esos dos temas en
 `docs/coordinacion_claude_codex_cortante_h1_h2.md`.
 
+**Responsabilidad del documento (decisión del usuario, 2026-10-15).** Este archivo lo
+mantiene **Claude**: es el registro de los contratos que pide la interfaz.
+
+- **Codex** responde en **su propio documento** (por ejemplo
+  `docs/coordinacion_desarrollo_continuo.md` de `codex/tarea`) y coordina los cambios
+  mediante el contrato compartido: esquemas, `GET /api/reference` y fixtures.
+- Ninguno de los dos edita a la vez los mismos archivos.
+- Las ediciones que `codex/tarea` ya hizo aquí (@ `19d788b`) combinan sin conflicto con esta
+  rama (`git merge-tree`, 2026-10-15). En adelante, las respuestas de Codex se enlazan desde
+  aquí, no se escriben aquí.
+
+*Revisión 2026-10-15:* UI-D12 (memorias que pierden columnas al imprimir) y UI-D13
+(definición publicada de cada métrica de metrado).
+
 ## Resumen
 
 | Id | Asunto | Tipo | Prioridad | Bloquea |
@@ -30,6 +44,7 @@ de la conciliación del cortante. UI-D9 sin cambios. Coordinación de esos dos t
 | UI-D11 | Normalizador de errores en los clientes de `api.ts` | integración | media | mensajes de error completos |
 | UI-D7 | Tipos de `api.ts` de la combinada | aditivo | baja | — |
 | UI-D6 | Viga en el catálogo | confirmación | baja | — |
+| **UI-D13** | Definición de cada métrica de metrado en el contrato | aditivo | media | que la pestaña Metrados diga qué incluye cada valor |
 | **UI-D12** | Memorias que pierden columnas al imprimir (conectada, viga) | presentación del motor | **alta** (conectada) | memoria impresa sin la columna de estado |
 | UI-D5 | Proyectos y documentación servidos | ampliación | baja | — |
 
@@ -278,6 +293,34 @@ retiran o cambian de `kind`), o publicados como limitación con su efecto aproba
   la trata como módulo auxiliar. La UI la presenta así (prueba «la viga no se presenta
   como tipología del catálogo»). **Pedido:** confirmar; si se quiere en el catálogo, una
   lista `auxiliary_modules` aparte.
+
+## UI-D13 — Definición publicada de las métricas de metrado · ADITIVO (2026-10-15)
+
+**Contrato actual.** Las alternativas traen `concrete_volume_m3`, `steel_mass_kg`,
+`footing_area_m2` y, solo en la aislada, `excavation_volume_m3`; la conectada trae además
+`system_length_m` y `beam_span_m`. Qué incluye cada una está escrito en el motor y no viaja
+por la API. Ejemplos:
+
+- `AlternativeMetrics.steel_mass_kg` de la aislada es la «parrilla inferior en ambas
+  direcciones» (`engine/optimization/metrics.py`);
+- el acero de la viga de la conectada se estima sin anclajes ni estribos (CLAUDE.md §13,
+  Fase 9b).
+
+**Por qué importa a la UI.** La pestaña Metrados (`docs/metrados_interfaz.md`) muestra los
+valores, pero no puede decir qué abarcan sin duplicar una definición del motor. Hoy dice que
+el contrato aún no la publica.
+
+**Comportamiento esperado.** Publicarla una sola vez. Por ejemplo, en
+`GET /api/reference.metric_definitions`: por tipología y campo, la unidad, qué incluye, qué
+excluye y si es estimación. La UI la citaría junto a cada columna.
+
+**Campos y estados afectados.** Ninguno de cálculo: es aditivo.
+
+**Prueba de aceptación.**
+- `GET /api/reference` trae una definición por cada campo que usa `ui/src/lib/metrados.ts`.
+- Una prueba de UI comprueba que la vista la muestra en la cabecera de su columna.
+
+---
 
 ## UI-D12 — Memorias imprimibles completas · PRESENTACIÓN DEL MOTOR (2026-10-15)
 

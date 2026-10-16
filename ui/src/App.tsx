@@ -13,6 +13,7 @@ const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import Inicio, { type SaludUI } from "./components/Inicio";
 import RielTecnico, { type DestinoRiel } from "./components/RielTecnico";
 import ComparadorAlternativas from "./components/ComparadorAlternativas";
+import MetradosView from "./components/MetradosView";
 import ExploradorTraza, { type FuenteTraza } from "./components/ExploradorTraza";
 import {
   modeloAislada,
@@ -329,7 +330,7 @@ export default function App() {
   const [selAislada, setSelAislada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
-  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza">("resultados");
+  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza">("resultados");
   const [propsVisibles, setPropsVisibles] = useState(true);
   const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
   const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
@@ -798,7 +799,7 @@ export default function App() {
 
   const pestanasDock = (
     <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
-      {(["resultados", "alternativas", "traza"] as const).map((p) => (
+      {(["resultados", "alternativas", "metrados", "traza"] as const).map((p) => (
         <button
           key={p}
           role="tab"
@@ -806,7 +807,7 @@ export default function App() {
           className={panelDock === p ? "on" : ""}
           onClick={() => { setPanelDock(p); if (dock === "cerrado") setDock("medio"); }}
         >
-          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : "Traza"}
+          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "metrados" ? "Metrados" : "Traza"}
         </button>
       ))}
     </div>
@@ -917,6 +918,15 @@ export default function App() {
               idsConEscena={idsConEscena}
               onVerEnModelo={verEnModelo}
               onMemoria={memoriaDe}
+            />
+          )}
+          {panelDock === "metrados" && (
+            <MetradosView
+              tipologia={tipologia}
+              aislada={calculada.aislada ? result : null}
+              combinada={calculada.combinada ? combResult : null}
+              conectada={calculada.conectada ? connResult : null}
+              fmt={tipologia === "aislada" ? fmtAislada : tipologia === "combinada" ? fmtCombinada : fmtConectada}
             />
           )}
           {datosCambiados(tipologia) && (

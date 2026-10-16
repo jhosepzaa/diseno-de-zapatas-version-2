@@ -85,7 +85,7 @@ export async function calcular(page: Page, t: Tipologia): Promise<void> {
   await expect(page.locator("header").getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 300_000 });
 }
 
-export async function abrirDock(page: Page, pestana: "Resultados" | "Alternativas" | "Traza"): Promise<void> {
+export async function abrirDock(page: Page, pestana: "Resultados" | "Alternativas" | "Metrados" | "Traza"): Promise<void> {
   await page.getByRole("tablist", { name: "Contenido del dock" }).getByRole("tab", { name: pestana }).click();
   const completo = page.getByRole("button", { name: "Completo", exact: true });
   if (await completo.isVisible()) await completo.click();
