@@ -1,0 +1,43 @@
+{
+  "section_id": "V1",
+  "b_m": 0.4,
+  "h_m": 0.6,
+  "clear_span_m": 4,
+  "fc_MPa": 21,
+  "fy_MPa": 420,
+  "fyt_MPa": 420,
+  "exposure": "PROTEGIDO",
+  "side_cover_m": 0.04,
+  "top_cover_m": 0.04,
+  "bottom_cover_m": 0.05,
+  "aggregate_max_mm": 19,
+  "top": {
+    "designation": "3/4\"",
+    "count": 3
+  },
+  "bottom": {
+    "designation": "1\"",
+    "count": 3
+  },
+  "stirrup_designation": "3/8\"",
+  "stirrup_spacing_m": 0.15,
+  "closed_stirrups": true,
+  "part_of_lateral_force_system": false,
+  "deep_beam_effects": false,
+  "actions": [
+    {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "Pu_kN": 0,
+      "Mu_kNm": 150,
+      "Vu_kN": 100
+    },
+    {
+      "name": "U2",
+      "type": "FACTORIZADA",
+      "Pu_kN": 0,
+      "Mu_kNm": -90,
+      "Vu_kN": -100
+    }
+  ]
+}

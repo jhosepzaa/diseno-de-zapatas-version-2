@@ -1,0 +1,22 @@
+{
+  "commit_funcional": "4cb8c82b35a9d5c787568e24a98f06c28e3ad9c1",
+  "base": "bca23ed2db4697bbeb72ba69076b7fd2136d044e",
+  "main": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "claude_observado": "52f9dcaf62fba5024c84298fb596a1a49058c73a",
+  "cambios": {
+    "api/column_transfer.py": "e14d78cd4b4a75d50b9ac7dedf449c4a16bd711ea48d493e10a0243f858494c5",
+    "api/server.py": "254b6713d0563abcfac23c8d94bf17544b815d7ccd025ed1ab56f51b960da3e9",
+    "docs/decision_c3_limite_friccion.md": "a8bbf8de8abf508a72ca11ab613ad4f39d3682a5373e59b4a961d53501824472",
+    "engine/beam/commercial_section.py": "54cb8853556204a32fb428b5ddb198259c1b150191ec7c4d9d8a5b277b69f52f",
+    "engine/domain/column_transfer.py": "55504711e6c7c64979199ddc8c41687ce2f52ac87e227f9ed63c19e9f3b24077",
+    "engine/foundation/column_transfer.py": "1e7503b96d8a0ea4769b328766a5eceec962de62d454856fd4fc8df769c0902d",
+    "engine/reinforcement/beam_layout.py": "8061cd2d96031eb635298319dddce847b782bee399441d9537b9e8b2e9454d52",
+    "engine/reports/beam_layout_report.py": "1c56166eeb08464cda27b871c45299af72b42450902e9909e2a860b5468a6bdb",
+    "engine/reports/column_transfer_report.py": "2a56c63b8debe96dc84771bfe6ecf9e074fb47d99a5234cad4260625f4ca0d57",
+    "engine/reports/local_check_report.py": "df23180cc4c3f7a8577b249cb1f77ae92307ec06633ad7b31941faee216344c7",
+    "engine/results/mechanism.py": "ba5d084911f79207ce78575459356029be6a16972c7a78c70e192edf3f59c7ae",
+    "tests/test_beam_layout.py": "7964756e5a484a1ab266af2a022c809c61466deb8eca84f679ec05ae4a6ca1e0",
+    "tests/test_column_transfer.py": "59d4e72a4ff2c7d499ecd5eac278a67d6345816afc16917d6ebadac9ef089376"
+  },
+  "nota": "Código funcional validado; tras suite solo eliminación de líneas vacías con igualdad AST. No merge/push."
+}

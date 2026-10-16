@@ -1,0 +1,23 @@
+{
+  "detail": [
+    {
+      "type": "missing",
+      "loc": [
+        "body",
+        "actions",
+        0,
+        "P_kN"
+      ],
+      "msg": "Field required",
+      "input": {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "Mx_kNm": 0,
+        "My_kNm": 0,
+        "Hx_kN": 0,
+        "Hy_kN": 0,
+        "includes_seismic_loads": false
+      }
+    }
+  ]
+}

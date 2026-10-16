@@ -1,0 +1,914 @@
+{
+  "schema_version": "1",
+  "scope": "INTERFAZ_LOCAL",
+  "request": {
+    "schema_version": "1",
+    "units": "SI",
+    "foundation_type": "aislada",
+    "interface_id": "C1",
+    "alternative_id": "caso-analitico",
+    "element_type": "COLUMNA",
+    "construction": "EN_OBRA",
+    "fixed_base": false,
+    "geometry": {
+      "column_x_m": 0.4,
+      "column_y_m": 0.4,
+      "support_x_m": 2.0,
+      "support_y_m": 2.0,
+      "support_depth_m": 1.2,
+      "supported_height_m": 2.0,
+      "offset_x_m": 0.0,
+      "offset_y_m": 0.0,
+      "bottom_clear_cover_m": 0.075
+    },
+    "materials": {
+      "fc_supported_MPa": 21.0,
+      "fc_support_MPa": 28.0,
+      "fy_MPa": 420.0,
+      "concrete_type": "NORMAL"
+    },
+    "bars": [
+      {
+        "id": "L0",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      },
+      {
+        "id": "L1",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      },
+      {
+        "id": "L2",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      },
+      {
+        "id": "L3",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      }
+    ],
+    "surface": null,
+    "actions": [
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "P_kN": 1000.0,
+        "Mx_kNm": 0.0,
+        "My_kNm": 0.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "includes_seismic_loads": false
+      }
+    ],
+    "transverse_extension_into_support_m": null
+  },
+  "overall_status": "PASS",
+  "status_label": "CONFORME",
+  "verified": true,
+  "compliant": true,
+  "foundation_compliance_assessed": false,
+  "checks": [
+    {
+      "id": "geometry",
+      "scope": "C1",
+      "mechanism": "Área de apoyo",
+      "combination": null,
+      "applicable": true,
+      "calculated": false,
+      "verified": false,
+      "compliant": false,
+      "status": "INFO",
+      "demand": null,
+      "capacity": null,
+      "unit": "",
+      "ratio": null,
+      "inputs": {
+        "A1_m2": 0.16000000000000003,
+        "A2_m2": 4.0,
+        "factor_support": 2.0
+      },
+      "equation_symbolic": "A2=(cx+2t)(cy+2t); t=min(márgenes,2h); k=min(sqrt(A2/A1),2)",
+      "equation_substituted": "A1=0.16 m²; A2=4 m²; k=2; margen mínimo=0.8 m",
+      "code_reference": "§2.1 A1/A2; §10.14.1, figura 10.17.1",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Apoyo prismático y contacto rectangular completo; en el elemento soportado k=1.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "concrete_minimum:supported",
+      "scope": "C1",
+      "mechanism": "Resistencia mínima de concreto",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 17.0,
+      "capacity": 21.0,
+      "unit": "MPa",
+      "ratio": 0.8095238095238095,
+      "inputs": {},
+      "equation_symbolic": "fc >= 17 MPa",
+      "equation_substituted": "fc=21.0 MPa >= 17 MPa",
+      "code_reference": "§9.4.1",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "concrete_minimum:support",
+      "scope": "C1",
+      "mechanism": "Resistencia mínima de concreto",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 17.0,
+      "capacity": 28.0,
+      "unit": "MPa",
+      "ratio": 0.6071428571428571,
+      "inputs": {},
+      "equation_symbolic": "fc >= 17 MPa",
+      "equation_substituted": "fc=28.0 MPa >= 17 MPa",
+      "code_reference": "§9.4.1",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "minimum_steel",
+      "scope": "C1",
+      "mechanism": "Refuerzo mínimo a través de junta",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 800.0000000000001,
+      "capacity": 2040.0,
+      "unit": "mm²",
+      "ratio": 0.3921568627450981,
+      "inputs": {
+        "Ag_m2": 0.16000000000000003,
+        "As_longitudinal_mm2": 2040.0,
+        "Avf_mm2": 0.0
+      },
+      "equation_symbolic": "As_junta >= rho_min Ag; rho_min=0.005 columna/pedestal, 0.0015 muro",
+      "equation_substituted": "As=2040 mm²; mínimo=800 mm²",
+      "code_reference": "§15.8.2.1/15.8.2.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Cada barra física se cuenta una vez; mínimo geométrico separado de resistencia/anclaje.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L0:supported",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.558707628729016,
+      "capacity": 1.4,
+      "unit": "m",
+      "ratio": 0.3990768776635829,
+      "inputs": {
+        "fc_MPa": 21.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.08000000000000002
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L0:support",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.4838549997674923,
+      "capacity": 1.1,
+      "unit": "m",
+      "ratio": 0.4398681816068111,
+      "inputs": {
+        "fc_MPa": 28.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.12
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L1:supported",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.558707628729016,
+      "capacity": 1.4,
+      "unit": "m",
+      "ratio": 0.3990768776635829,
+      "inputs": {
+        "fc_MPa": 21.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.08000000000000002
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L1:support",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.4838549997674923,
+      "capacity": 1.1,
+      "unit": "m",
+      "ratio": 0.4398681816068111,
+      "inputs": {
+        "fc_MPa": 28.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.12
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L2:supported",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.558707628729016,
+      "capacity": 1.4,
+      "unit": "m",
+      "ratio": 0.3990768776635829,
+      "inputs": {
+        "fc_MPa": 21.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.08000000000000002
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L2:support",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.4838549997674923,
+      "capacity": 1.1,
+      "unit": "m",
+      "ratio": 0.4398681816068111,
+      "inputs": {
+        "fc_MPa": 28.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.12
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L3:supported",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.558707628729016,
+      "capacity": 1.4,
+      "unit": "m",
+      "ratio": 0.3990768776635829,
+      "inputs": {
+        "fc_MPa": 21.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.08000000000000002
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchor:L3:support",
+      "scope": "C1",
+      "mechanism": "Desarrollo en compresión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.4838549997674923,
+      "capacity": 1.1,
+      "unit": "m",
+      "ratio": 0.4398681816068111,
+      "inputs": {
+        "fc_MPa": 28.0,
+        "fy_MPa": 420.0,
+        "db_m": 0.0254,
+        "cb_m": 0.12
+      },
+      "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+      "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+      "code_reference": "§12.3.1–12.3.3; §12.1.3",
+      "hypotheses": [
+        "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+        "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+        "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+      ],
+      "message": "Comparación de longitud requerida con longitud recta físicamente disponible.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:bearing_supported",
+      "scope": "C1",
+      "mechanism": "Aplastamiento: supported",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 1000.0,
+      "capacity": 1973.7102000000002,
+      "unit": "kN",
+      "ratio": 0.5066599949678529,
+      "inputs": {
+        "P_kN": 1000.0,
+        "Mx_kNm": 0.0,
+        "My_kNm": 0.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "A1_gross_mm2": 160000.00000000003,
+        "Ac_net_mm2": 157960.00000000003,
+        "fc_MPa": 21.0,
+        "k": 1.0
+      },
+      "equation_symbolic": "phi Rb = 0.70*0.85 fc Ac_neta k; Nc=min(Pu,min(phi Rb))",
+      "equation_substituted": "0.70*0.85*21.0*157960*1/1000=1973.7102 kN; Nc=1000 kN",
+      "code_reference": "§15.8.1.1; §10.14.1; §9.3.2.4",
+      "hypotheses": [
+        "Modelo de transferencia concéntrica: concreto ocupa Ag menos áreas de todas las barras; acero axial recibe el exceso.",
+        "A2 y ampliación solo en el apoyo; superficie del elemento soportado sin ampliación."
+      ],
+      "message": "La fracción de carga en concreto se comprueba en ambas superficies; el exceso se verifica por separado.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:bearing_support",
+      "scope": "C1",
+      "mechanism": "Aplastamiento: support",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 1000.0,
+      "capacity": 5263.227200000001,
+      "unit": "kN",
+      "ratio": 0.1899974981129448,
+      "inputs": {
+        "P_kN": 1000.0,
+        "Mx_kNm": 0.0,
+        "My_kNm": 0.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "A1_gross_mm2": 160000.00000000003,
+        "Ac_net_mm2": 157960.00000000003,
+        "fc_MPa": 28.0,
+        "k": 2.0
+      },
+      "equation_symbolic": "phi Rb = 0.70*0.85 fc Ac_neta k; Nc=min(Pu,min(phi Rb))",
+      "equation_substituted": "0.70*0.85*28.0*157960*2/1000=5263.2272 kN; Nc=1000 kN",
+      "code_reference": "§15.8.1.1; §10.14.1; §9.3.2.4",
+      "hypotheses": [
+        "Modelo de transferencia concéntrica: concreto ocupa Ag menos áreas de todas las barras; acero axial recibe el exceso.",
+        "A2 y ampliación solo en el apoyo; superficie del elemento soportado sin ampliación."
+      ],
+      "message": "La fracción de carga en concreto se comprueba en ambas superficies; el exceso se verifica por separado.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:compression_steel",
+      "scope": "C1",
+      "mechanism": "Compresión excedente por barras",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.0,
+      "capacity": 599.76,
+      "unit": "kN",
+      "ratio": 0.0,
+      "inputs": {
+        "P_kN": 1000.0,
+        "Mx_kNm": 0.0,
+        "My_kNm": 0.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0
+      },
+      "equation_symbolic": "Ns=max(Pu-min(phi Rb_superior,phi Rb_inferior),0) <= 0.70 fy As_longitudinal",
+      "equation_substituted": "max(1000.0-1973.7102,0)=0 <= 0.70*420.0*2040.0/1000=599.76 kN",
+      "code_reference": "§15.8.1.2(a); §9.3.2.2(b)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "No se acredita acero reservado para fricción; el desarrollo de las barras es obligatorio y separado.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:shear_friction",
+      "scope": "C1",
+      "mechanism": "Cortante por fricción",
+      "combination": "U1",
+      "applicable": false,
+      "calculated": false,
+      "verified": false,
+      "compliant": false,
+      "status": "INFO",
+      "demand": null,
+      "capacity": null,
+      "unit": "",
+      "ratio": null,
+      "inputs": {},
+      "equation_symbolic": "Sin cálculo resistente aplicable",
+      "equation_substituted": "Hx=Hy=0: sin demanda de cortante en esta combinación.",
+      "code_reference": "§15.8.1.4; §11.7",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Hx=Hy=0: sin demanda de cortante en esta combinación.",
+      "missing_data": [],
+      "open_tbd": null
+    }
+  ],
+  "trace": {
+    "entries": [
+      {
+        "id": "geometry",
+        "scope": "C1",
+        "description": "Área de apoyo: Apoyo prismático y contacto rectangular completo; en el elemento soportado k=1.",
+        "equation_symbolic": "A2=(cx+2t)(cy+2t); t=min(márgenes,2h); k=min(sqrt(A2/A1),2)",
+        "equation_substituted": "A1=0.16 m²; A2=4 m²; k=2; margen mínimo=0.8 m",
+        "result_value": 0.0,
+        "result_unit": "indicador (1=condición satisfecha, 0=no satisfecha/no aplicable)",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§2.1 A1/A2; §10.14.1, figura 10.17.1",
+        "status": "INFO",
+        "open_tbd": null
+      },
+      {
+        "id": "concrete_minimum:supported",
+        "scope": "C1",
+        "description": "Resistencia mínima de concreto: Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.",
+        "equation_symbolic": "fc >= 17 MPa",
+        "equation_substituted": "fc=21.0 MPa >= 17 MPa",
+        "result_value": 21.0,
+        "result_unit": "MPa",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§9.4.1",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "concrete_minimum:support",
+        "scope": "C1",
+        "description": "Resistencia mínima de concreto: Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.",
+        "equation_symbolic": "fc >= 17 MPa",
+        "equation_substituted": "fc=28.0 MPa >= 17 MPa",
+        "result_value": 28.0,
+        "result_unit": "MPa",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§9.4.1",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "minimum_steel",
+        "scope": "C1",
+        "description": "Refuerzo mínimo a través de junta: Cada barra física se cuenta una vez; mínimo geométrico separado de resistencia/anclaje.",
+        "equation_symbolic": "As_junta >= rho_min Ag; rho_min=0.005 columna/pedestal, 0.0015 muro",
+        "equation_substituted": "As=2040 mm²; mínimo=800 mm²",
+        "result_value": 2040.0,
+        "result_unit": "mm²",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§15.8.2.1/15.8.2.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L0:supported",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+        "result_value": 1.4,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L0:support",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+        "result_value": 1.1,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L1:supported",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+        "result_value": 1.4,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L1:support",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+        "result_value": 1.1,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L2:supported",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+        "result_value": 1.4,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L2:support",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+        "result_value": 1.1,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L3:supported",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/4.58257569495584, 0.043*420.0*0.0254, 0.200) = 0.558707628729 m; disponible=1.4 m",
+        "result_value": 1.4,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchor:L3:support",
+        "scope": "C1",
+        "description": "Desarrollo en compresión: Comparación de longitud requerida con longitud recta físicamente disponible.",
+        "equation_symbolic": "ldc = max(0.24 fy db/min(sqrt(fc),7.3), 0.043 fy db, 0.200 m)",
+        "equation_substituted": "max(0.24*420.0*0.0254/5.291502622129181, 0.043*420.0*0.0254, 0.200) = 0.483854999767 m; disponible=1.1 m",
+        "result_value": 1.1,
+        "result_unit": "m",
+        "hypotheses": [
+          "Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.",
+          "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
+          "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§12.3.1–12.3.3; §12.1.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:bearing_supported",
+        "scope": "C1",
+        "description": "Aplastamiento: supported: La fracción de carga en concreto se comprueba en ambas superficies; el exceso se verifica por separado.",
+        "equation_symbolic": "phi Rb = 0.70*0.85 fc Ac_neta k; Nc=min(Pu,min(phi Rb))",
+        "equation_substituted": "0.70*0.85*21.0*157960*1/1000=1973.7102 kN; Nc=1000 kN",
+        "result_value": 1973.7102000000002,
+        "result_unit": "kN",
+        "hypotheses": [
+          "Modelo de transferencia concéntrica: concreto ocupa Ag menos áreas de todas las barras; acero axial recibe el exceso.",
+          "A2 y ampliación solo en el apoyo; superficie del elemento soportado sin ampliación."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§15.8.1.1; §10.14.1; §9.3.2.4",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:bearing_support",
+        "scope": "C1",
+        "description": "Aplastamiento: support: La fracción de carga en concreto se comprueba en ambas superficies; el exceso se verifica por separado.",
+        "equation_symbolic": "phi Rb = 0.70*0.85 fc Ac_neta k; Nc=min(Pu,min(phi Rb))",
+        "equation_substituted": "0.70*0.85*28.0*157960*2/1000=5263.2272 kN; Nc=1000 kN",
+        "result_value": 5263.227200000001,
+        "result_unit": "kN",
+        "hypotheses": [
+          "Modelo de transferencia concéntrica: concreto ocupa Ag menos áreas de todas las barras; acero axial recibe el exceso.",
+          "A2 y ampliación solo en el apoyo; superficie del elemento soportado sin ampliación."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§15.8.1.1; §10.14.1; §9.3.2.4",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:compression_steel",
+        "scope": "C1",
+        "description": "Compresión excedente por barras: No se acredita acero reservado para fricción; el desarrollo de las barras es obligatorio y separado.",
+        "equation_symbolic": "Ns=max(Pu-min(phi Rb_superior,phi Rb_inferior),0) <= 0.70 fy As_longitudinal",
+        "equation_substituted": "max(1000.0-1973.7102,0)=0 <= 0.70*420.0*2040.0/1000=599.76 kN",
+        "result_value": 599.76,
+        "result_unit": "kN",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§15.8.1.2(a); §9.3.2.2(b)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:shear_friction",
+        "scope": "C1",
+        "description": "Cortante por fricción: Hx=Hy=0: sin demanda de cortante en esta combinación.",
+        "equation_symbolic": "Sin cálculo resistente aplicable",
+        "equation_substituted": "Hx=Hy=0: sin demanda de cortante en esta combinación.",
+        "result_value": 0.0,
+        "result_unit": "indicador (1=condición satisfecha, 0=no satisfecha/no aplicable)",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§15.8.1.4; §11.7",
+        "status": "INFO",
+        "open_tbd": null
+      }
+    ]
+  },
+  "missing_data": [],
+  "rejection_reasons": [],
+  "limitations": [
+    "Resultado exclusivo de la interfaz declarada; no verifica la cimentación, columna ni estabilidad global.",
+    "Modelo v1: concreto normal, apoyo prismático rectangular, barras verticales rectas continuas y acciones concéntricas N/H.",
+    "N-M biaxial, conectores, prefabricados, articulaciones, ganchos y empalmes requieren verificaciones adicionales explícitas.",
+    "No se acredita la compresión permanente como resistencia de fricción ni se comparte acero entre fuerza axial y fricción.",
+    "Las acciones se reciben ya factorizadas en el centro de la interfaz; no son reacciones redistribuidas de la zapata conectada.",
+    "No demuestra cobertura del conjunto de combinaciones ni detallado sísmico completo de columna y cimentación."
+  ]
+}

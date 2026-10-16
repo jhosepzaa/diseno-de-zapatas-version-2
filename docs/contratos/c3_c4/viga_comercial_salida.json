@@ -1,0 +1,1165 @@
+{
+  "schema_version": "1",
+  "scope": "SECCION_VIGA_UNA_CAPA_POR_CARA",
+  "request": {
+    "schema_version": "1",
+    "units": "SI",
+    "section_id": "V1",
+    "b_m": 0.4,
+    "h_m": 0.6,
+    "clear_span_m": 4.0,
+    "fc_MPa": 21.0,
+    "fy_MPa": 420.0,
+    "fyt_MPa": 420.0,
+    "exposure": "PROTEGIDO",
+    "side_cover_m": 0.04,
+    "top_cover_m": 0.04,
+    "bottom_cover_m": 0.05,
+    "aggregate_max_mm": 19.0,
+    "top": {
+      "designation": "3/4\"",
+      "count": 3
+    },
+    "bottom": {
+      "designation": "1\"",
+      "count": 3
+    },
+    "stirrup_designation": "3/8\"",
+    "stirrup_spacing_m": 0.15,
+    "closed_stirrups": true,
+    "deep_beam_effects": false,
+    "part_of_lateral_force_system": false,
+    "actions": [
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "Pu_kN": 0.0,
+        "Mu_kNm": 150.0,
+        "Vu_kN": 100.0
+      },
+      {
+        "name": "U2",
+        "type": "FACTORIZADA",
+        "Pu_kN": 0.0,
+        "Mu_kNm": -90.0,
+        "Vu_kN": -100.0
+      }
+    ]
+  },
+  "geometry_valid": true,
+  "bars": [
+    {
+      "id": "top-1",
+      "face": "top",
+      "designation": "3/4\"",
+      "diameter_mm": 19.1,
+      "area_mm2": 284.0,
+      "x_m": -0.14095,
+      "z_from_top_m": 0.059050000000000005
+    },
+    {
+      "id": "top-2",
+      "face": "top",
+      "designation": "3/4\"",
+      "diameter_mm": 19.1,
+      "area_mm2": 284.0,
+      "x_m": 0.0,
+      "z_from_top_m": 0.059050000000000005
+    },
+    {
+      "id": "top-3",
+      "face": "top",
+      "designation": "3/4\"",
+      "diameter_mm": 19.1,
+      "area_mm2": 284.0,
+      "x_m": 0.14095,
+      "z_from_top_m": 0.059050000000000005
+    },
+    {
+      "id": "bottom-1",
+      "face": "bottom",
+      "designation": "1\"",
+      "diameter_mm": 25.4,
+      "area_mm2": 510.0,
+      "x_m": -0.1378,
+      "z_from_top_m": 0.5277999999999999
+    },
+    {
+      "id": "bottom-2",
+      "face": "bottom",
+      "designation": "1\"",
+      "diameter_mm": 25.4,
+      "area_mm2": 510.0,
+      "x_m": 0.0,
+      "z_from_top_m": 0.5277999999999999
+    },
+    {
+      "id": "bottom-3",
+      "face": "bottom",
+      "designation": "1\"",
+      "diameter_mm": 25.4,
+      "area_mm2": 510.0,
+      "x_m": 0.1378,
+      "z_from_top_m": 0.5277999999999999
+    }
+  ],
+  "section": {
+    "b_m": 0.4,
+    "h_m": 0.6,
+    "d_m": 0.5277999999999999,
+    "d_prime_m": 0.059050000000000005,
+    "As_bottom_m2": 0.00153,
+    "As_top_m2": 0.000852
+  },
+  "checks": [
+    {
+      "id": "cover:side",
+      "scope": "V1",
+      "mechanism": "Recubrimiento side",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.04,
+      "capacity": 0.04,
+      "unit": "m",
+      "ratio": 1.0,
+      "inputs": {},
+      "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+      "equation_substituted": "0.04 >= 0.04 m",
+      "code_reference": "§7.7.1(a)/(c)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "cover:top",
+      "scope": "V1",
+      "mechanism": "Recubrimiento top",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.04,
+      "capacity": 0.04,
+      "unit": "m",
+      "ratio": 1.0,
+      "inputs": {},
+      "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+      "equation_substituted": "0.04 >= 0.04 m",
+      "code_reference": "§7.7.1(a)/(c)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "cover:bottom",
+      "scope": "V1",
+      "mechanism": "Recubrimiento bottom",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.04,
+      "capacity": 0.05,
+      "unit": "m",
+      "ratio": 0.7999999999999999,
+      "inputs": {},
+      "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+      "equation_substituted": "0.05 >= 0.04 m",
+      "code_reference": "§7.7.1(a)/(c)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "vertical_clear",
+      "scope": "V1",
+      "mechanism": "Separación libre entre caras",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.025333333333333333,
+      "capacity": 0.44649999999999995,
+      "unit": "m",
+      "ratio": 0.056737588652482275,
+      "inputs": {},
+      "equation_symbolic": "s_libre_vertical >= max(límite aplicable §7.6: 25 o 40 mm/1.5db, 4 dagg/3)",
+      "equation_substituted": "0.4465 >= 0.0253333333333 m",
+      "code_reference": "§7.6.2; §3.3.2(c)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Una capa en cada cara; no se apilan capas adicionales.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "aggregate_form",
+      "scope": "V1",
+      "mechanism": "Agregado y encofrado",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.019,
+      "capacity": 0.08,
+      "unit": "m",
+      "ratio": 0.2375,
+      "inputs": {},
+      "equation_symbolic": "dagg <= min(b,h)/5",
+      "equation_substituted": "0.019 <= 0.08 m",
+      "code_reference": "§3.3.2(a)",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Sin dispensa de compactación especial.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "spacing:top",
+      "scope": "V1",
+      "mechanism": "Separación libre top",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.025333333333333333,
+      "capacity": 0.12184999999999999,
+      "unit": "m",
+      "ratio": 0.20790589522637123,
+      "inputs": {
+        "bar_diameter_mm": 19.1,
+        "count": 3.0
+      },
+      "equation_symbolic": "s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre>=máximo aplicable",
+      "equation_substituted": "s_libre=0.12185 m; mínimo=0.0253333333333 m",
+      "code_reference": "§7.6.1/7.6.3; §3.3.2(c)",
+      "hypotheses": [
+        "Una capa uniforme; barras dentro de estribo cerrado.",
+        "Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1."
+      ],
+      "message": "No se reemplaza una disposición que no cabe por acero ficticio.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "spacing:bottom",
+      "scope": "V1",
+      "mechanism": "Separación libre bottom",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.0254,
+      "capacity": 0.1124,
+      "unit": "m",
+      "ratio": 0.22597864768683273,
+      "inputs": {
+        "bar_diameter_mm": 25.4,
+        "count": 3.0
+      },
+      "equation_symbolic": "s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre>=máximo aplicable",
+      "equation_substituted": "s_libre=0.1124 m; mínimo=0.0254 m",
+      "code_reference": "§7.6.1/7.6.3; §3.3.2(c)",
+      "hypotheses": [
+        "Una capa uniforme; barras dentro de estribo cerrado.",
+        "Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1."
+      ],
+      "message": "No se reemplaza una disposición que no cabe por acero ficticio.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "minimum_area:bottom",
+      "scope": "V1",
+      "mechanism": "Acero mínimo bottom",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 506.7717708528498,
+      "capacity": 1530.0,
+      "unit": "mm²",
+      "ratio": 0.33122337964238546,
+      "inputs": {},
+      "equation_symbolic": "As_prov >= 0.22 sqrt(fc) bw d/fy",
+      "equation_substituted": "As_prov=1530; As_min=506.771770853 mm²",
+      "code_reference": "§10.5.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Mínimo para el peralte real de cada cara; sin exención de losas.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "minimum_moment:bottom",
+      "scope": "V1",
+      "mechanism": "Resistencia mínima bottom",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 81.82647160913147,
+      "capacity": 281.83482183339225,
+      "unit": "kN·m",
+      "ratio": 0.29033485314849955,
+      "inputs": {},
+      "equation_symbolic": "phi Mn_prov >= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6",
+      "equation_substituted": "phi Mn=281.834821833; 1.2 Mcr=81.8264716091 kN·m",
+      "code_reference": "§10.5.1",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "minimum_area:top",
+      "scope": "V1",
+      "mechanism": "Acero mínimo top",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 519.3978579819044,
+      "capacity": 852.0,
+      "unit": "mm²",
+      "ratio": 0.6096218990397939,
+      "inputs": {},
+      "equation_symbolic": "As_prov >= 0.22 sqrt(fc) bw d/fy",
+      "equation_substituted": "As_prov=852; As_min=519.397857982 mm²",
+      "code_reference": "§10.5.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Mínimo para el peralte real de cada cara; sin exención de losas.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "minimum_moment:top",
+      "scope": "V1",
+      "mechanism": "Resistencia mínima top",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 81.82647160913147,
+      "capacity": 167.05346899273073,
+      "unit": "kN·m",
+      "ratio": 0.4898220438193482,
+      "inputs": {},
+      "equation_symbolic": "phi Mn_prov >= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6",
+      "equation_substituted": "phi Mn=167.053468993; 1.2 Mcr=81.8264716091 kN·m",
+      "code_reference": "§10.5.1",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:PM",
+      "scope": "V1",
+      "mechanism": "Interacción P-M del armado comercial",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 150.0,
+      "capacity": 281.83482183339225,
+      "unit": "kN·m",
+      "ratio": 0.532226639079656,
+      "inputs": {
+        "Pu_kN": 0.0,
+        "Mu_kNm": 150.0,
+        "phi_Pn_max_kN": 2935.475928,
+        "d_bottom_m": 0.5277999999999999,
+        "d_top_m": 0.5409499999999999
+      },
+      "equation_symbolic": "(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas",
+      "equation_substituted": "c=0.0836308727249 m; phi=0.9; phi Pn=-2.04636307899e-13 kN; phi Mn=281.834821833 kN·m; Mu=150; epsilon_t=0.015933199528",
+      "code_reference": "§10.2; §10.3.6.2; §9.3.2",
+      "hypotheses": [
+        "Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.",
+        "Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga."
+      ],
+      "message": "Capacidad con el armado comercial: phi Mn=281.834821833 kN·m a Pu=0 kN; residual axial=-2.04636e-13 kN.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:ductility",
+      "scope": "V1",
+      "mechanism": "Límite de acero por deformación",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.004,
+      "capacity": 0.015933199527974527,
+      "unit": "adimensional",
+      "ratio": 0.2510481333631106,
+      "inputs": {},
+      "equation_symbolic": "epsilon_t >= 0.004 (alternativa a §10.3.4)",
+      "equation_substituted": "epsilon_t=0.015933199527974527",
+      "code_reference": "§10.3.5",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:V",
+      "scope": "V1",
+      "mechanism": "Cortante con estribo declarado",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 100.0,
+      "capacity": 318.1751915139066,
+      "unit": "kN",
+      "ratio": 0.3142922599470778,
+      "inputs": {},
+      "equation_symbolic": "Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]",
+      "equation_substituted": "Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=318.175191514 kN",
+      "code_reference": "§11.3.1.1; §11.5.7.2/11.5.7.9; §9.3.2.3",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Dos ramas y área nominal del catálogo, separación realmente declarada.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:Avs",
+      "scope": "V1",
+      "mechanism": "Refuerzo transversal mínimo/resistente",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.0003333333333333333,
+      "capacity": 0.0009466666666666667,
+      "unit": "m²/m",
+      "ratio": 0.352112676056338,
+      "inputs": {},
+      "equation_symbolic": "Av/s_prov >= max(Av/s_mínimo, Av/s_resistencia)",
+      "equation_substituted": "0.000946666666667 >= 0.000333333333333 m²/m",
+      "code_reference": "§11.5.6.2/11.5.7.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Se reutilizan las exigencias del verificador de cortante existente.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U1:stirrup_spacing",
+      "scope": "V1",
+      "mechanism": "Separación de estribos",
+      "combination": "U1",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.15,
+      "capacity": 0.26389999999999997,
+      "unit": "m",
+      "ratio": 0.5683971201212581,
+      "inputs": {},
+      "equation_symbolic": "s <= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)",
+      "equation_substituted": "0.15 <= 0.2639 m",
+      "code_reference": "§11.5.5; §21.12.3.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Estribos de conexión, incluso cuando el concreto basta.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U2:PM",
+      "scope": "V1",
+      "mechanism": "Interacción P-M del armado comercial",
+      "combination": "U2",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 90.0,
+      "capacity": 167.05346899273073,
+      "unit": "kN·m",
+      "ratio": 0.5387496622648185,
+      "inputs": {
+        "Pu_kN": 0.0,
+        "Mu_kNm": -90.0,
+        "phi_Pn_max_kN": 2935.475928,
+        "d_bottom_m": 0.5277999999999999,
+        "d_top_m": 0.5409499999999999
+      },
+      "equation_symbolic": "(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas",
+      "equation_substituted": "c=0.0680906605037 m; phi=0.9; phi Pn=1.53477230924e-13 kN; phi Mn=167.053468993 kN·m; Mu=-90; epsilon_t=0.0208336651164",
+      "code_reference": "§10.2; §10.3.6.2; §9.3.2",
+      "hypotheses": [
+        "Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.",
+        "Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga."
+      ],
+      "message": "Capacidad con el armado comercial: phi Mn=167.053468993 kN·m a Pu=0 kN; residual axial=1.53477e-13 kN.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U2:ductility",
+      "scope": "V1",
+      "mechanism": "Límite de acero por deformación",
+      "combination": "U2",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.004,
+      "capacity": 0.02083366511641333,
+      "unit": "adimensional",
+      "ratio": 0.19199694233582984,
+      "inputs": {},
+      "equation_symbolic": "epsilon_t >= 0.004 (alternativa a §10.3.4)",
+      "equation_substituted": "epsilon_t=0.02083366511641333",
+      "code_reference": "§10.3.5",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U2:V",
+      "scope": "V1",
+      "mechanism": "Cortante con estribo declarado",
+      "combination": "U2",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 100.0,
+      "capacity": 318.1751915139066,
+      "unit": "kN",
+      "ratio": 0.3142922599470778,
+      "inputs": {},
+      "equation_symbolic": "Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]",
+      "equation_substituted": "Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=318.175191514 kN",
+      "code_reference": "§11.3.1.1; §11.5.7.2/11.5.7.9; §9.3.2.3",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Dos ramas y área nominal del catálogo, separación realmente declarada.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U2:Avs",
+      "scope": "V1",
+      "mechanism": "Refuerzo transversal mínimo/resistente",
+      "combination": "U2",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.0003333333333333333,
+      "capacity": 0.0009466666666666667,
+      "unit": "m²/m",
+      "ratio": 0.352112676056338,
+      "inputs": {},
+      "equation_symbolic": "Av/s_prov >= max(Av/s_mínimo, Av/s_resistencia)",
+      "equation_substituted": "0.000946666666667 >= 0.000333333333333 m²/m",
+      "code_reference": "§11.5.6.2/11.5.7.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Se reutilizan las exigencias del verificador de cortante existente.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "U2:stirrup_spacing",
+      "scope": "V1",
+      "mechanism": "Separación de estribos",
+      "combination": "U2",
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.15,
+      "capacity": 0.26389999999999997,
+      "unit": "m",
+      "ratio": 0.5683971201212581,
+      "inputs": {},
+      "equation_symbolic": "s <= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)",
+      "equation_substituted": "0.15 <= 0.2639 m",
+      "code_reference": "§11.5.5; §21.12.3.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Estribos de conexión, incluso cuando el concreto basta.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "dimensions",
+      "scope": "V1",
+      "mechanism": "Dimensión mínima de conexión",
+      "combination": null,
+      "applicable": true,
+      "calculated": true,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": 0.2,
+      "capacity": 0.4,
+      "unit": "m",
+      "ratio": 0.5,
+      "inputs": {},
+      "equation_symbolic": "min(b,h)>=min(luz_libre/20,0.450)",
+      "equation_substituted": "0.4 >= 0.2 m",
+      "code_reference": "§21.12.3.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Dimensión mínima de viga de conexión.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "closed_stirrups",
+      "scope": "V1",
+      "mechanism": "Estribos cerrados",
+      "combination": null,
+      "applicable": true,
+      "calculated": false,
+      "verified": true,
+      "compliant": true,
+      "status": "PASS",
+      "demand": null,
+      "capacity": null,
+      "unit": "",
+      "ratio": null,
+      "inputs": {},
+      "equation_symbolic": "Sin cálculo resistente aplicable",
+      "equation_substituted": "Estribos cerrados declarados: True.",
+      "code_reference": "§21.12.3.2",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "Estribos cerrados declarados: True.",
+      "missing_data": [],
+      "open_tbd": null
+    },
+    {
+      "id": "anchorage_pending",
+      "scope": "V1",
+      "mechanism": "Continuidad, anclaje y empalmes",
+      "combination": null,
+      "applicable": true,
+      "calculated": false,
+      "verified": false,
+      "compliant": false,
+      "status": "NO VERIFICADO",
+      "demand": null,
+      "capacity": null,
+      "unit": "",
+      "ratio": null,
+      "inputs": {},
+      "equation_symbolic": "Sin cálculo resistente aplicable",
+      "equation_substituted": "La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.",
+      "code_reference": "§21.12.3.1; Cap.12",
+      "hypotheses": [
+        "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+      ],
+      "message": "La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.",
+      "missing_data": [],
+      "open_tbd": "TBD-C15"
+    }
+  ],
+  "trace": {
+    "entries": [
+      {
+        "id": "cover:side",
+        "scope": "V1",
+        "description": "Recubrimiento side: Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+        "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+        "equation_substituted": "0.04 >= 0.04 m",
+        "result_value": 0.04,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.7.1(a)/(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "cover:top",
+        "scope": "V1",
+        "description": "Recubrimiento top: Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+        "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+        "equation_substituted": "0.04 >= 0.04 m",
+        "result_value": 0.04,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.7.1(a)/(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "cover:bottom",
+        "scope": "V1",
+        "description": "Recubrimiento bottom: Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.",
+        "equation_symbolic": "recubrimiento declarado >= mínimo según exposición",
+        "equation_substituted": "0.05 >= 0.04 m",
+        "result_value": 0.05,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.7.1(a)/(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "vertical_clear",
+        "scope": "V1",
+        "description": "Separación libre entre caras: Una capa en cada cara; no se apilan capas adicionales.",
+        "equation_symbolic": "s_libre_vertical >= max(límite aplicable §7.6: 25 o 40 mm/1.5db, 4 dagg/3)",
+        "equation_substituted": "0.4465 >= 0.0253333333333 m",
+        "result_value": 0.44649999999999995,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.6.2; §3.3.2(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "aggregate_form",
+        "scope": "V1",
+        "description": "Agregado y encofrado: Sin dispensa de compactación especial.",
+        "equation_symbolic": "dagg <= min(b,h)/5",
+        "equation_substituted": "0.019 <= 0.08 m",
+        "result_value": 0.08,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§3.3.2(a)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "spacing:top",
+        "scope": "V1",
+        "description": "Separación libre top: No se reemplaza una disposición que no cabe por acero ficticio.",
+        "equation_symbolic": "s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre>=máximo aplicable",
+        "equation_substituted": "s_libre=0.12185 m; mínimo=0.0253333333333 m",
+        "result_value": 0.12184999999999999,
+        "result_unit": "m",
+        "hypotheses": [
+          "Una capa uniforme; barras dentro de estribo cerrado.",
+          "Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.6.1/7.6.3; §3.3.2(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "spacing:bottom",
+        "scope": "V1",
+        "description": "Separación libre bottom: No se reemplaza una disposición que no cabe por acero ficticio.",
+        "equation_symbolic": "s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre>=máximo aplicable",
+        "equation_substituted": "s_libre=0.1124 m; mínimo=0.0254 m",
+        "result_value": 0.1124,
+        "result_unit": "m",
+        "hypotheses": [
+          "Una capa uniforme; barras dentro de estribo cerrado.",
+          "Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§7.6.1/7.6.3; §3.3.2(c)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "minimum_area:bottom",
+        "scope": "V1",
+        "description": "Acero mínimo bottom: Mínimo para el peralte real de cada cara; sin exención de losas.",
+        "equation_symbolic": "As_prov >= 0.22 sqrt(fc) bw d/fy",
+        "equation_substituted": "As_prov=1530; As_min=506.771770853 mm²",
+        "result_value": 1530.0,
+        "result_unit": "mm²",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.5.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "minimum_moment:bottom",
+        "scope": "V1",
+        "description": "Resistencia mínima bottom: Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.",
+        "equation_symbolic": "phi Mn_prov >= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6",
+        "equation_substituted": "phi Mn=281.834821833; 1.2 Mcr=81.8264716091 kN·m",
+        "result_value": 281.83482183339225,
+        "result_unit": "kN·m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.5.1",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "minimum_area:top",
+        "scope": "V1",
+        "description": "Acero mínimo top: Mínimo para el peralte real de cada cara; sin exención de losas.",
+        "equation_symbolic": "As_prov >= 0.22 sqrt(fc) bw d/fy",
+        "equation_substituted": "As_prov=852; As_min=519.397857982 mm²",
+        "result_value": 852.0,
+        "result_unit": "mm²",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.5.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "minimum_moment:top",
+        "scope": "V1",
+        "description": "Resistencia mínima top: Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.",
+        "equation_symbolic": "phi Mn_prov >= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6",
+        "equation_substituted": "phi Mn=167.053468993; 1.2 Mcr=81.8264716091 kN·m",
+        "result_value": 167.05346899273073,
+        "result_unit": "kN·m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.5.1",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:PM",
+        "scope": "V1",
+        "description": "Interacción P-M del armado comercial: Capacidad con el armado comercial: phi Mn=281.834821833 kN·m a Pu=0 kN; residual axial=-2.04636e-13 kN.",
+        "equation_symbolic": "(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas",
+        "equation_substituted": "c=0.0836308727249 m; phi=0.9; phi Pn=-2.04636307899e-13 kN; phi Mn=281.834821833 kN·m; Mu=150; epsilon_t=0.015933199528",
+        "result_value": 281.83482183339225,
+        "result_unit": "kN·m",
+        "hypotheses": [
+          "Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.",
+          "Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.2; §10.3.6.2; §9.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:ductility",
+        "scope": "V1",
+        "description": "Límite de acero por deformación: Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.",
+        "equation_symbolic": "epsilon_t >= 0.004 (alternativa a §10.3.4)",
+        "equation_substituted": "epsilon_t=0.015933199527974527",
+        "result_value": 0.015933199527974527,
+        "result_unit": "adimensional",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.3.5",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:V",
+        "scope": "V1",
+        "description": "Cortante con estribo declarado: Dos ramas y área nominal del catálogo, separación realmente declarada.",
+        "equation_symbolic": "Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]",
+        "equation_substituted": "Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=318.175191514 kN",
+        "result_value": 318.1751915139066,
+        "result_unit": "kN",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.3.1.1; §11.5.7.2/11.5.7.9; §9.3.2.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:Avs",
+        "scope": "V1",
+        "description": "Refuerzo transversal mínimo/resistente: Se reutilizan las exigencias del verificador de cortante existente.",
+        "equation_symbolic": "Av/s_prov >= max(Av/s_mínimo, Av/s_resistencia)",
+        "equation_substituted": "0.000946666666667 >= 0.000333333333333 m²/m",
+        "result_value": 0.0009466666666666667,
+        "result_unit": "m²/m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.5.6.2/11.5.7.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U1:stirrup_spacing",
+        "scope": "V1",
+        "description": "Separación de estribos: Estribos de conexión, incluso cuando el concreto basta.",
+        "equation_symbolic": "s <= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)",
+        "equation_substituted": "0.15 <= 0.2639 m",
+        "result_value": 0.26389999999999997,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U1",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.5.5; §21.12.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U2:PM",
+        "scope": "V1",
+        "description": "Interacción P-M del armado comercial: Capacidad con el armado comercial: phi Mn=167.053468993 kN·m a Pu=0 kN; residual axial=1.53477e-13 kN.",
+        "equation_symbolic": "(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas",
+        "equation_substituted": "c=0.0680906605037 m; phi=0.9; phi Pn=1.53477230924e-13 kN; phi Mn=167.053468993 kN·m; Mu=-90; epsilon_t=0.0208336651164",
+        "result_value": 167.05346899273073,
+        "result_unit": "kN·m",
+        "hypotheses": [
+          "Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.",
+          "Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga."
+        ],
+        "governing_combo": "U2",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.2; §10.3.6.2; §9.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U2:ductility",
+        "scope": "V1",
+        "description": "Límite de acero por deformación: Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.",
+        "equation_symbolic": "epsilon_t >= 0.004 (alternativa a §10.3.4)",
+        "equation_substituted": "epsilon_t=0.02083366511641333",
+        "result_value": 0.02083366511641333,
+        "result_unit": "adimensional",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U2",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§10.3.5",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U2:V",
+        "scope": "V1",
+        "description": "Cortante con estribo declarado: Dos ramas y área nominal del catálogo, separación realmente declarada.",
+        "equation_symbolic": "Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]",
+        "equation_substituted": "Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=318.175191514 kN",
+        "result_value": 318.1751915139066,
+        "result_unit": "kN",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U2",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.3.1.1; §11.5.7.2/11.5.7.9; §9.3.2.3",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U2:Avs",
+        "scope": "V1",
+        "description": "Refuerzo transversal mínimo/resistente: Se reutilizan las exigencias del verificador de cortante existente.",
+        "equation_symbolic": "Av/s_prov >= max(Av/s_mínimo, Av/s_resistencia)",
+        "equation_substituted": "0.000946666666667 >= 0.000333333333333 m²/m",
+        "result_value": 0.0009466666666666667,
+        "result_unit": "m²/m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U2",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.5.6.2/11.5.7.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "U2:stirrup_spacing",
+        "scope": "V1",
+        "description": "Separación de estribos: Estribos de conexión, incluso cuando el concreto basta.",
+        "equation_symbolic": "s <= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)",
+        "equation_substituted": "0.15 <= 0.2639 m",
+        "result_value": 0.26389999999999997,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": "U2",
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§11.5.5; §21.12.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "dimensions",
+        "scope": "V1",
+        "description": "Dimensión mínima de conexión: Dimensión mínima de viga de conexión.",
+        "equation_symbolic": "min(b,h)>=min(luz_libre/20,0.450)",
+        "equation_substituted": "0.4 >= 0.2 m",
+        "result_value": 0.4,
+        "result_unit": "m",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§21.12.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "closed_stirrups",
+        "scope": "V1",
+        "description": "Estribos cerrados: Estribos cerrados declarados: True.",
+        "equation_symbolic": "Sin cálculo resistente aplicable",
+        "equation_substituted": "Estribos cerrados declarados: True.",
+        "result_value": 1.0,
+        "result_unit": "indicador (1=condición satisfecha, 0=no satisfecha/no aplicable)",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§21.12.3.2",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "anchorage_pending",
+        "scope": "V1",
+        "description": "Continuidad, anclaje y empalmes: La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.",
+        "equation_symbolic": "Sin cálculo resistente aplicable",
+        "equation_substituted": "La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.",
+        "result_value": 1.0,
+        "result_unit": "pendiente sin capacidad calculada",
+        "hypotheses": [
+          "Evaluación limitada al mecanismo y datos explícitos de esta interfaz."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "§21.12.3.1; Cap.12",
+        "status": "NO VERIFICADO",
+        "open_tbd": "TBD-C15"
+      }
+    ]
+  },
+  "section_status": "PASS",
+  "overall_status": "NO VERIFICADO",
+  "status_label": "NO VERIFICADA",
+  "complete_beam_design": false,
+  "limitations": [
+    "Componente de sección: no es armado completo de viga.",
+    "Una capa por cara, estribo de dos ramas; sin paquetes, torsión ni refuerzo de alma.",
+    "Concreto normal, barras sin tratamiento, demandas completas declaradas por sección.",
+    "Anclaje, continuidad, empalmes y detalle sísmico deben verificarse adicionalmente.",
+    "No genera automáticamente mínimos de acción E.030 ni sustituye el análisis global."
+  ]
+}

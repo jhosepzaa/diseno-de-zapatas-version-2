@@ -1,0 +1,102 @@
+{
+  "hipotesis": "Casos analíticos sintéticos, no datos de un proyecto real.",
+  "ecuaciones": "Ver pruebas y acta c3_c4_2026_10_15.md. Tolerancia relativa 1e-9 y absoluta 1e-10, redondeo aritmético.",
+  "referencias_manual": {
+    "C3_Ac_neta_mm2": 157960,
+    "C3_apoyo_elemento_kN": 1973.7102,
+    "C3_apoyo_zapata_kN": 5263.2272,
+    "C3_minimo_columna_mm2": 800.0,
+    "C3_traccion_kN": 771.12,
+    "C3_cortante_kN": 110.52720000000001,
+    "C3_demanda_H_kN": 100.0,
+    "C3_ld_traccion_elemento_m": 0.8959074349568816,
+    "C3_limite_rugoso_fc42_Ac160000_kN": 1065.6,
+    "C4_d_inferior_m": 0.5277999999999999,
+    "C4_d_superior_m": 0.5409499999999999,
+    "C4_As_inferior_mm2": 1530,
+    "C4_phiMn_positivo_kNm": 281.83482183339225,
+    "C4_phiMn_negativo_kNm": 167.05346899273073,
+    "C4_phiVn_kN": 318.1751915139066,
+    "C4_resistencia_minima_kNm": 81.82647160913149
+  },
+  "comparaciones": [
+    {
+      "magnitud": "C3_apoyo_elemento_kN",
+      "esperado": 1973.7102,
+      "obtenido": 1973.7102000000002,
+      "error_abs": 2.2737367544323206e-13
+    },
+    {
+      "magnitud": "C3_apoyo_zapata_kN",
+      "esperado": 5263.2272,
+      "obtenido": 5263.227200000001,
+      "error_abs": 9.094947017729282e-13
+    },
+    {
+      "magnitud": "C3_minimo_columna_mm2",
+      "esperado": 800.0,
+      "obtenido": 800.0000000000001,
+      "error_abs": 1.1368683772161603e-13
+    },
+    {
+      "magnitud": "C3_traccion_kN",
+      "esperado": 771.12,
+      "obtenido": 771.12,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C3_cortante_kN",
+      "esperado": 110.52720000000001,
+      "obtenido": 110.52720000000001,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C3_demanda_H_kN",
+      "esperado": 100.0,
+      "obtenido": 100.0,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C3_ld_traccion_elemento_m",
+      "esperado": 0.8959074349568816,
+      "obtenido": 0.8959074349568817,
+      "error_abs": 1.1102230246251565e-16
+    },
+    {
+      "magnitud": "C4_d_inferior_m",
+      "esperado": 0.5277999999999999,
+      "obtenido": 0.5277999999999999,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C4_As_inferior_mm2",
+      "esperado": 1530,
+      "obtenido": 1530.0,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C4_phiMn_positivo_kNm",
+      "esperado": 281.83482183339225,
+      "obtenido": 281.83482183339225,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C4_phiMn_negativo_kNm",
+      "esperado": 167.05346899273073,
+      "obtenido": 167.05346899273073,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C4_phiVn_kN",
+      "esperado": 318.1751915139066,
+      "obtenido": 318.1751915139066,
+      "error_abs": 0.0
+    },
+    {
+      "magnitud": "C4_resistencia_minima_kNm",
+      "esperado": 81.82647160913149,
+      "obtenido": 81.82647160913147,
+      "error_abs": 1.4210854715202004e-14
+    }
+  ]
+}

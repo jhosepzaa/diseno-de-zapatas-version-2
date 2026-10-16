@@ -1,0 +1,188 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transmisión en la interfaz C1</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#172b38}section{border-top:1px solid #aaa;padding:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{font-size:1.15rem}table{border-collapse:collapse;width:100%}td,th{padding:.3rem;border:1px solid #aaa}@media print{section{break-inside:avoid}}</style>
+<h1>Transmisión en la interfaz C1</h1><p>Estado: <strong>NO VERIFICADA (NO VERIFICADO)</strong>.</p>
+<p>INTERFAZ LOCAL. No se evalúa la conformidad de la cimentación completa. Traza y resultados en SI.</p><p>Tipología: aislada. Alternativa declarada: caso-analitico. La identidad declarada no demuestra por sí sola correspondencia con una alternativa calculada.</p>
+<p>Fuente E.060 designada por el proyecto: propuesta 2019.</p>
+<section data-check="geometry"><h2>Área de apoyo — INFO</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>A2=(cx+2t)(cy+2t); t=min(márgenes,2h); k=min(sqrt(A2/A1),2)</p><pre>A1=0.16 m²; A2=4 m²; k=2; margen mínimo=0.8 m</pre>
+<p>Apoyo prismático y contacto rectangular completo; en el elemento soportado k=1.</p><p>Referencia: §2.1 A1/A2; §10.14.1, figura 10.17.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="concrete_minimum:supported"><h2>Resistencia mínima de concreto — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 17; capacidad 21 MPa; razón 0.809523809524</p><p>fc &gt;= 17 MPa</p><pre>fc=21.0 MPa &gt;= 17 MPa</pre>
+<p>Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.</p><p>Referencia: §9.4.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="concrete_minimum:support"><h2>Resistencia mínima de concreto — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 17; capacidad 28 MPa; razón 0.607142857143</p><p>fc &gt;= 17 MPa</p><pre>fc=28.0 MPa &gt;= 17 MPa</pre>
+<p>Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.</p><p>Referencia: §9.4.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="minimum_steel"><h2>Refuerzo mínimo a través de junta — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 800; capacidad 2040 mm²; razón 0.392156862745</p><p>As_junta &gt;= rho_min Ag; rho_min=0.005 columna/pedestal, 0.0015 muro</p><pre>As=2040 mm²; mínimo=800 mm²</pre>
+<p>Cada barra física se cuenta una vez; mínimo geométrico separado de resistencia/anclaje.</p><p>Referencia: §15.8.2.1/15.8.2.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="anchor:L0:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L0:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L1:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L1:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L2:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L2:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L3:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L3:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="U1:combined_actions"><h2>Transferencia N-M — NO VERIFICADO</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Falta distribución compatible de esfuerzos N-M y comprobación de empalmes. Se conservan signos; no se reduce a |N|/A.</pre>
+<p>Falta distribución compatible de esfuerzos N-M y comprobación de empalmes. Se conservan signos; no se reduce a |N|/A.</p><p>Referencia: §15.8.1.3; §12.18; §§10.2/10.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: TBD-C14.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:normal_transfer"><h2>Transferencia normal — NO VERIFICADO</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>La resistencia normal requiere datos completos y distribución de acciones dentro del alcance.</pre>
+<p>La resistencia normal requiere datos completos y distribución de acciones dentro del alcance.</p><p>Referencia: §15.8.1.1–15.8.1.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:shear_friction"><h2>Cortante por fricción — INFO</h2>
+<p>Combinación: U1. Aplicable: False. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Hx=Hy=0: sin demanda de cortante en esta combinación.</pre>
+<p>Hx=Hy=0: sin demanda de cortante en esta combinación.</p><p>Referencia: §15.8.1.4; §11.7</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><h2>Limitaciones</h2><ul><li>Resultado exclusivo de la interfaz declarada; no verifica la cimentación, columna ni estabilidad global.</li><li>Modelo v1: concreto normal, apoyo prismático rectangular, barras verticales rectas continuas y acciones concéntricas N/H.</li><li>N-M biaxial, conectores, prefabricados, articulaciones, ganchos y empalmes requieren verificaciones adicionales explícitas.</li><li>No se acredita la compresión permanente como resistencia de fricción ni se comparte acero entre fuerza axial y fricción.</li><li>Las acciones se reciben ya factorizadas en el centro de la interfaz; no son reacciones redistribuidas de la zapata conectada.</li><li>No demuestra cobertura del conjunto de combinaciones ni detallado sísmico completo de columna y cimentación.</li></ul>
+<h2>Entrada completa evaluada (SI)</h2><pre>{
+  &quot;schema_version&quot;: &quot;1&quot;,
+  &quot;units&quot;: &quot;SI&quot;,
+  &quot;foundation_type&quot;: &quot;aislada&quot;,
+  &quot;interface_id&quot;: &quot;C1&quot;,
+  &quot;alternative_id&quot;: &quot;caso-analitico&quot;,
+  &quot;element_type&quot;: &quot;COLUMNA&quot;,
+  &quot;construction&quot;: &quot;EN_OBRA&quot;,
+  &quot;fixed_base&quot;: false,
+  &quot;geometry&quot;: {
+    &quot;column_x_m&quot;: 0.4,
+    &quot;column_y_m&quot;: 0.4,
+    &quot;support_x_m&quot;: 2.0,
+    &quot;support_y_m&quot;: 2.0,
+    &quot;support_depth_m&quot;: 1.2,
+    &quot;supported_height_m&quot;: 2.0,
+    &quot;offset_x_m&quot;: 0.0,
+    &quot;offset_y_m&quot;: 0.0,
+    &quot;bottom_clear_cover_m&quot;: 0.075
+  },
+  &quot;materials&quot;: {
+    &quot;fc_supported_MPa&quot;: 21.0,
+    &quot;fc_support_MPa&quot;: 28.0,
+    &quot;fy_MPa&quot;: 420.0,
+    &quot;concrete_type&quot;: &quot;NORMAL&quot;
+  },
+  &quot;bars&quot;: [
+    {
+      &quot;id&quot;: &quot;L0&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: -0.12,
+      &quot;y_m&quot;: -0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L1&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: -0.12,
+      &quot;y_m&quot;: 0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L2&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: 0.12,
+      &quot;y_m&quot;: -0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L3&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: 0.12,
+      &quot;y_m&quot;: 0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1
+      }
+    }
+  ],
+  &quot;surface&quot;: null,
+  &quot;actions&quot;: [
+    {
+      &quot;name&quot;: &quot;U1&quot;,
+      &quot;type&quot;: &quot;FACTORIZADA&quot;,
+      &quot;P_kN&quot;: 1000.0,
+      &quot;Mx_kNm&quot;: 40.0,
+      &quot;My_kNm&quot;: -20.0,
+      &quot;Hx_kN&quot;: 0.0,
+      &quot;Hy_kN&quot;: 0.0,
+      &quot;includes_seismic_loads&quot;: false
+    }
+  ],
+  &quot;transverse_extension_into_support_m&quot;: null
+}</pre></html>

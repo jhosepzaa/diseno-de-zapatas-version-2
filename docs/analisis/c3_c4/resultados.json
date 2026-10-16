@@ -1,0 +1,80 @@
+{
+  "python": {
+    "counts": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "2432",
+      "time": "304.082",
+      "timestamp": "2026-10-16T05:39:20.921973-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_beam_layout": 27,
+      "tests.test_column_transfer": 65
+    }
+  },
+  "python_pre_cierre": {
+    "counts": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "2431",
+      "time": "263.717",
+      "timestamp": "2026-10-15T19:55:41.597274-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_beam_layout": 27,
+      "tests.test_column_transfer": 64
+    }
+  },
+  "dirigidas": {
+    "counts": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "318",
+      "time": "2.137",
+      "timestamp": "2026-10-15T19:58:48.781909-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_column_transfer": 65,
+      "tests.test_beam_layout": 27
+    }
+  }
+}

@@ -2,7 +2,36 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-15.
+Última actualización: 2026-10-16.
+
+## Motor C3/C4 — 2026-10-15/16
+
+Implementados comprobadores aditivos de interfaz columna–zapata y sección
+comercial de viga, con contratos tipados, cuatro rutas API, trazas y memorias.
+C3 verifica apoyo bilateral, mínimo, tracción, fricción y desarrollo recto bilateral
+en su alcance N/H concéntrico. La lectura dimensional de §11.7.5(b) fue aprobada
+expresamente. C4 calcula posiciones/d reales, mínimos, P-M por signo y cortante
+con el estribo declarado; no representa el armado completo de una viga.
+
+**Alcance parcial explícito:** TBD-C14 agrupa N–M general, confinamiento de barras
+comprimidas, terminaciones/empalmes y detallado sísmico de interfaz. TBD-C15 agrupa
+anclajes/continuidad, cortante axial y otros detalles de viga. Datos faltantes no
+son TBD ni se convierten en PASS. El PASS local no demuestra conformidad global.
+No hay asociación automática a alternativa ni UI C3/C4 todavía.
+
+92 pruebas nuevas (65 C3/27 C4), oráculo independiente y dos mutaciones detectadas.
+Regresión final: **2430 Python correctas, 2 omisiones**, 316 dirigidas con 2
+omisiones, 47 UI y 5 Node; tipos/build/lint correctos. Comandos en [evidencia C3/C4](analisis/c3_c4/README.md).
+C1/H2, baselines, tolerancias, aceptación, generador conectado y UI conservados.
+No hay merge ni publicación; `main` intacta. Claude avanzó externamente a
+`52f9dca`; sus cambios no se incorporan en esta misión.
+
+[Acta técnica](c3_c4_2026_10_15.md),
+[contratos reales y capturas](contratos/c3_c4/README.md) y
+[siguiente ciclo para ambos agentes](paquete_c3_c4_siguiente_ciclo.md).
+También se documenta el mínimo legado de viga que usa Mn sin phi: el consumidor
+nuevo lo evita; corregir los anteriores requiere evaluación de impacto separada.
+
 
 ## Conciliación C1/H2 y desarrollo independiente — 2026-10-15
 
@@ -124,6 +153,7 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 
 | Fase | Contenido | Estado |
 |---|---|---|
+| C3/C4 · 15–16-10 | Transferencia local, sección comercial, API/traza/memoria y oráculos | componente funcional validado; alcance y pendientes C14/C15 en `docs/c3_c4_2026_10_15.md`; no cierre general de §15.8/viga |
 | Conciliación · ciclo 2 · 15-10 | C1/H2 reproducidos por versión, referencias exactas; búsqueda conectada y memoria C1 mejoradas | implementación validada; evidencia en `docs/conciliacion_c1_h2_2026_10_15.md`; siguientes contratos en paquete paralelo |
 | Desarrollo · ciclo 1 · 14-10 | Plantillas de combinaciones revisables y manuales HTTP; contrato y ejemplos para Claude | backend implementado y validado; UI y siguiente armado de viga programados en `docs/coordinacion_desarrollo_continuo.md` |
 | C6 · 14-10 | Merge local y validación conjunta de CIMA, consumidores C1/H2/D9 y pruebas de navegación | candidato integrado; evidencia y límites en `docs/acta_integracion_cima_2026_10_14.md` |

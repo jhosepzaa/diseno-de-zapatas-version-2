@@ -1,0 +1,3 @@
+# Logs y XML conservados literalmente; esta regla no afecta código ni tolerancias.
+*.txt -whitespace
+*.xml -whitespace

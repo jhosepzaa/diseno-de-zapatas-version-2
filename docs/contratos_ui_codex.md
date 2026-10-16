@@ -363,3 +363,33 @@ Evidencia y recomendaciones:
 [conciliacion_c1_h2_2026_10_15.md](conciliacion_c1_h2_2026_10_15.md).
 Validación actual: 2338 Python correctas y 2 omisiones; 47 UI, 5 Node,
 tipos/build/lint correctos. No hay nuevo merge ni autorización implícita de otro.
+
+## Contratos C3/C4 implementados — 2026-10-16
+
+Sustituye la condición provisional de C3/C4 del paquete anterior. Ya existen
+cuatro POST aditivos: `/api/column-transfer/check`, `/api/column-transfer/report`,
+`/api/beam-layout/check`, `/api/beam-layout/report`. Contratos exactos, OpenAPI,
+cinco casos reales y 422 en [contratos/c3_c4/README.md](contratos/c3_c4/README.md).
+Lectura desde este worktree; no implica otro merge ni ediciones en Claude.
+
+La entrada es local y SI explícito. `alternative_id` identifica lo declarado,
+no consulta una alternativa ni acredita correspondencia. Faltantes/null no se
+rellenan. `checks` diferencia aplicable/calculado/verificado/conforme, demanda,
+capacidad, ratio, unidad, causa, faltantes y TBD. FAIL puede estar verificado;
+NO VERIFICADO no es conforme. `foundation_compliance_assessed=false` siempre.
+En viga, `section_status` y `overall_status` son distintos;
+`complete_beam_design=false` preserva el límite de anclajes/continuidad/detallado.
+`geometry_valid=false` exige no dibujar barras. Coordenadas del DTO, sin recalcular
+d, áreas ni capacidades en UI. Memorias desde la petición calculada.
+
+UI-D1–D4 y D7–D9 mantienen el cierre previo en esta rama; D6 sigue auxiliar;
+D5 tiene backend disponible. No se reclama cierre visual de los consumidores de
+la rama externa de Claude. El commit observado `52f9dca` corresponde a su trabajo
+externo de memoria/impresión, no incorporado ni revalidado aquí.
+C3/C4 son capacidades aditivas con UI pendiente, no regresiones de D1–D9.
+
+[Acta, fuentes y límites](c3_c4_2026_10_15.md).
+[Asignaciones siguientes](paquete_c3_c4_siguiente_ciclo.md): Codex prepara
+adaptación de identidad y detalle bilateral; Claude prepara cliente/formularios,
+tabla de mecanismos, sección comercial y pruebas reales de memorias C3/C4.
+No se reencargan sin comprobación sus tareas de impresión históricas.

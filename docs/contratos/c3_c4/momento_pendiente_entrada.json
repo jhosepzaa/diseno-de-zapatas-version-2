@@ -1,0 +1,103 @@
+{
+  "foundation_type": "aislada",
+  "interface_id": "C1",
+  "alternative_id": "caso-analitico",
+  "element_type": "COLUMNA",
+  "construction": "EN_OBRA",
+  "fixed_base": false,
+  "geometry": {
+    "column_x_m": 0.4,
+    "column_y_m": 0.4,
+    "support_x_m": 2,
+    "support_y_m": 2,
+    "support_depth_m": 1.2,
+    "supported_height_m": 2,
+    "offset_x_m": 0,
+    "offset_y_m": 0,
+    "bottom_clear_cover_m": 0.075
+  },
+  "materials": {
+    "fc_supported_MPa": 21,
+    "fc_support_MPa": 28,
+    "fy_MPa": 420,
+    "concrete_type": "NORMAL"
+  },
+  "bars": [
+    {
+      "id": "L0",
+      "designation": "1\"",
+      "coating": "SIN_TRATAMIENTO",
+      "x_m": -0.12,
+      "y_m": -0.12,
+      "role": "LONGITUDINAL",
+      "supported_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.4
+      },
+      "support_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.1
+      }
+    },
+    {
+      "id": "L1",
+      "designation": "1\"",
+      "coating": "SIN_TRATAMIENTO",
+      "x_m": -0.12,
+      "y_m": 0.12,
+      "role": "LONGITUDINAL",
+      "supported_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.4
+      },
+      "support_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.1
+      }
+    },
+    {
+      "id": "L2",
+      "designation": "1\"",
+      "coating": "SIN_TRATAMIENTO",
+      "x_m": 0.12,
+      "y_m": -0.12,
+      "role": "LONGITUDINAL",
+      "supported_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.4
+      },
+      "support_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.1
+      }
+    },
+    {
+      "id": "L3",
+      "designation": "1\"",
+      "coating": "SIN_TRATAMIENTO",
+      "x_m": 0.12,
+      "y_m": 0.12,
+      "role": "LONGITUDINAL",
+      "supported_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.4
+      },
+      "support_anchor": {
+        "termination": "RECTA_CONTINUA",
+        "available_m": 1.1
+      }
+    }
+  ],
+  "actions": [
+    {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 1000,
+      "Mx_kNm": 40,
+      "My_kNm": -20,
+      "Hx_kN": 0,
+      "Hy_kN": 0,
+      "includes_seismic_loads": false
+    }
+  ]
+}
