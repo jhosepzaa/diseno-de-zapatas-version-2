@@ -129,7 +129,11 @@ def test_no_assumed_hook_or_splice_capacity(termination):
     p=transfer_payload(); p['bars'][0]['support_anchor']['termination']=termination
     r=run(p)
     assert r.overall_status==S.NOT_VERIFIED and not r.compliant
-    assert check(r,'anchor:L0:support').open_tbd=='TBD-C14'
+    c=check(r,'anchor:L0:support')
+    if termination.startswith('GANCHO'):
+        assert c.open_tbd is None and c.missing_data
+    else:
+        assert c.open_tbd=='TBD-C14'
 
 
 @pytest.mark.parametrize('element,rho',[('COLUMNA',.005),('PEDESTAL',.005),('MURO',.0015)])

@@ -50,9 +50,26 @@ class TransferAction(EngineeringModel):
     includes_seismic_loads: bool
 
 
+class StandardHookGeometry(EngineeringModel):
+    bend_axis: Literal["X", "Y"]
+    bend_sign: Literal["+", "-"]
+    inside_bend_diameter_mm: float = Field(gt=0)
+    straight_before_bend_m: float = Field(ge=0, description="Interfaz a tangencia inicial del doblez, eje de barra.")
+    tail_length_m: float = Field(gt=0, description="Cola recta después de tangencia final, medida por eje.")
+    exposure: Literal["CONTRA_SUELO", "PROTEGIDO"]
+    clear_cover_m: float = Field(ge=0, description="Recubrimiento requerido por el detalle, todas las caras exteriores del alojamiento.")
+
+
 class TransferAnchor(EngineeringModel):
     termination: Literal["RECTA_CONTINUA", "GANCHO_90", "GANCHO_180", "TRASLAPE", "MECANICO"]
     available_m: float = Field(ge=0)
+    hook: StandardHookGeometry | None = None
+
+    @model_validator(mode="after")
+    def hook_matches_termination(self):
+        if self.hook is not None and self.termination not in ("GANCHO_90", "GANCHO_180"):
+            raise ValueError("La geometría de gancho solo corresponde a una terminación GANCHO_90/180.")
+        return self
 
 
 class TransferBar(EngineeringModel):

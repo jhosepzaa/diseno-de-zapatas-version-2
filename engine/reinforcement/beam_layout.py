@@ -10,7 +10,8 @@ from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 from engine.beam.axial_flexure import SectionGeometry
 from engine.beam.commercial_section import check_commercial_section
 from engine.beam.beam_flexure import beam_minimum_steel
-from engine.beam.beam_shear import check_beam_shear
+from engine.beam.beam_shear import max_stirrup_spacing_m
+from engine.beam.commercial_shear import commercial_shear_demand
 from engine.beam.connecting_beam import check_dimensions, confinement_spacing_limit
 from engine.results.mechanism import EngineeringModel, MechanismCheck, CheckBuilder
 from engine.results.calculation_trace import CalculationTrace
@@ -190,22 +191,22 @@ def check_beam_layout(request: BeamLayoutRequest) -> BeamLayoutResult:
                     status=S.NOT_VERIFIED if strain is None else None,
                     equation='epsilon_t >= 0.004 (alternativa a §10.3.4)',substitution=f'epsilon_t={strain}',
                     message='Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.')
-            if action.Pu_kN != 0:
+            if action.Pu_kN < 0:
                 out.add(action.name+':V_axial','Cortante con acción axial','§11.3.1.2/11.3.1.3',combo=action.name,
                     status=S.NOT_VERIFIED,tbd='TBD-C15',inputs={'Pu_kN':action.Pu_kN,'Vu_kN':action.Vu_kN},
-                    message='La rama de cortante de este componente usa Vc de flexión pura; falta resolver Vc con axial simultáneo.')
+                    message='Tracción axial simultánea: falta resolver el modelo de cortante aplicable; no se usa Vc de flexión pura.')
                 continue
             # Ambos sentidos de flexión pueden gobernar d; el mínimo es explícito.
             d=min(zbottom,req.h_m-ztop)
-            shear=check_beam_shear(abs(action.Vu_kN),req.b_m,req.h_m,d,req.fc_MPa,req.fyt_MPa,
-                                   stirrup_diameter_mm=stirrup.diameter_mm,n_legs=2)
+            shear=commercial_shear_demand(abs(action.Vu_kN),req.b_m,req.h_m,d,req.fc_MPa,req.fyt_MPa,action.Pu_kN)
             av=2*stirrup.area_mm2/1e6
             vs=av*req.fyt_MPa*d/req.stirrup_spacing_m*1000
             capv=.85*(shear.Vc_kN+min(vs,shear.Vs_max_kN))
-            out.add(action.name+':V','Cortante con estribo declarado','§11.3.1.1; §11.5.7.2/11.5.7.9; §9.3.2.3',
+            out.add(action.name+':V','Cortante con estribo declarado',shear.code_reference+'; §9.3.2.3',
                 combo=action.name,demand=abs(action.Vu_kN),capacity=capv,unit='kN',
+                inputs={'Pu_kN':action.Pu_kN,'Vc_kN':shear.Vc_kN,'Av_m2':av,'d_m':d,'s_m':req.stirrup_spacing_m},
                 equation='Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]',
-                substitution=f'Av={av:.12g} m²; d={d:.12g} m; Vs={vs:.12g}; phi Vn={capv:.12g} kN',
+                substitution=shear.equation_substituted+f'; Av={av:.12g} m²; d={d:.12g} m; Vs={vs:.12g}; phi Vn={capv:.12g} kN',
                 message='Dos ramas y área nominal del catálogo, separación realmente declarada.')
             out.add(action.name+':Avs','Refuerzo transversal mínimo/resistente','§11.5.6.2/11.5.7.2',combo=action.name,
                 demand=shear.Av_over_s_governing_m,capacity=av/req.stirrup_spacing_m,unit='m²/m',
@@ -213,10 +214,11 @@ def check_beam_layout(request: BeamLayoutRequest) -> BeamLayoutResult:
                 substitution=f'{av/req.stirrup_spacing_m:.12g} >= {shear.Av_over_s_governing_m:.12g} m²/m',
                 message='Se reutilizan las exigencias del verificador de cortante existente.')
             conf=confinement_spacing_limit(req.b_m,req.h_m,min(s.diameter_mm for s in sizes.values()))
-            smax=min(conf.spacing_limit_m,shear.layout.spacing_limit_m if shear.layout else conf.spacing_limit_m)
+            resistance_spacing,spacing_ref=max_stirrup_spacing_m(d,vs,shear.fc_for_sqrt_MPa,req.b_m)
+            smax=min(conf.spacing_limit_m,resistance_spacing)
             out.add(action.name+':stirrup_spacing','Separación de estribos','§11.5.5; §21.12.3.2',combo=action.name,
                 demand=req.stirrup_spacing_m,capacity=smax,unit='m',equation='s <= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)',
-                substitution=f'{req.stirrup_spacing_m} <= {smax:.12g} m',message='Estribos de conexión, incluso cuando el concreto basta.')
+                substitution=f'{req.stirrup_spacing_m} <= {smax:.12g} m',message='Estribos de conexión con Vs realmente provisto: '+spacing_ref)
     elif not geometry_valid:
         bars=[]
         out.add('section_not_calculated','Resistencias de sección','§7.6; §7.7',status=S.NOT_VERIFIED,

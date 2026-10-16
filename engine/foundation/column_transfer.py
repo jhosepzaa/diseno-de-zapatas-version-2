@@ -1,13 +1,14 @@
 """Verificación aditiva E.060 §15.8 para interfaz rectangular en obra.
 
 Modelo v1: acciones concéntricas N/H, barras verticales separadas por función,
-concreto normal y barras rectas continuas. N-M requiere distribución resistente
+concreto normal, barras rectas continuas o ganchos estándar con detalle explícito. N-M requiere distribución resistente
 no disponible en este módulo; se conserva la demanda y se bloquea PASS.
 No invocado por los optimizadores: no modifica aceptación ni referencias previas.
 """
 from __future__ import annotations
 
 from math import hypot, sqrt
+from engine.reinforcement.column_anchors import check_standard_hook, check_hook_clearance
 from engine.domain.column_transfer import ColumnTransferRequest, ColumnTransferResult
 from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 from engine.codes.peru.e060_development import development_length_eq_12_1, SQRT_FC_MAX_MPA
@@ -18,8 +19,8 @@ from engine.results.mechanism import CheckBuilder
 SOURCE = "E.060 designada: propuesta 2019"
 LIMITATIONS = [
     "Resultado exclusivo de la interfaz declarada; no verifica la cimentación, columna ni estabilidad global.",
-    "Modelo v1: concreto normal, apoyo prismático rectangular, barras verticales rectas continuas y acciones concéntricas N/H.",
-    "N-M biaxial, conectores, prefabricados, articulaciones, ganchos y empalmes requieren verificaciones adicionales explícitas.",
+    "Modelo v1: concreto normal, apoyo prismático rectangular, barras verticales rectas o ganchos estándar detallados y acciones concéntricas N/H.",
+    "N-M biaxial, conectores, prefabricados, articulaciones y empalmes requieren verificaciones adicionales; ganchos exigen detalle geométrico explícito.",
     "No se acredita la compresión permanente como resistencia de fricción ni se comparte acero entre fuerza axial y fricción.",
     "Las acciones se reciben ya factorizadas en el centro de la interfaz; no son reacciones redistribuidas de la zapata conectada.",
     "No demuestra cobertura del conjunto de combinaciones ni detallado sísmico completo de columna y cimentación.",
@@ -46,6 +47,7 @@ def _anchor_checks(req, out, tension_required):
     El cálculo general de tracción sí reutiliza la implementación existente.
     """
     g, m = req.geometry, req.materials
+    envelopes = {}
     for bar in req.bars or []:
         size = rebar_by_designation(bar.designation)
         db = size.diameter_mm / 1000
@@ -60,6 +62,11 @@ def _anchor_checks(req, out, tension_required):
             if missing:
                 out.add(key, "Desarrollo a ambos lados", "§12.1.1; §§12.2/12.3; §11.7.8",
                         status=S.NOT_VERIFIED, missing=missing, message="Faltan datos para anclaje.")
+                continue
+            if anchor.termination in ("GANCHO_90", "GANCHO_180") and m.concrete_type == "NORMAL":
+                box=check_standard_hook(req,bar,side,fc,db,out,
+                    compression_required=bar.role=="LONGITUDINAL" and any(a.P_kN>0 for a in req.actions), tension_required=in_tension)
+                if box is not None: envelopes[(bar.id,side)]=box
                 continue
             if anchor.termination != "RECTA_CONTINUA" or m.concrete_type != "NORMAL":
                 out.add(key, "Desarrollo a ambos lados", "§12.1.1; §§12.5/12.18",
@@ -92,6 +99,8 @@ def _anchor_checks(req, out, tension_required):
                                 "Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.",
                                 "sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales."],
                     message="Comparación de longitud requerida con longitud recta físicamente disponible.")
+
+    check_hook_clearance(req, out, envelopes)
 
 
 def check_column_transfer(request: ColumnTransferRequest) -> ColumnTransferResult:

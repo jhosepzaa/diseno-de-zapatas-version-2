@@ -31,3 +31,7 @@ from engine.reports.beam_layout_report import render_beam_layout_report
 @router.post("/beam-layout/report", response_class=HTMLResponse)
 def beam_layout_report(request: BeamLayoutRequest):
     return render_beam_layout_report(check_beam_layout(request))
+
+
+from api.column_transfer_association import router as association_router
+router.include_router(association_router)

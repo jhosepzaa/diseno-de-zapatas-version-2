@@ -100,7 +100,7 @@ def test_large_shear_does_not_pass_by_adding_unlimited_stirrups():
     assert ck(r,'U1:V').status==S.FAIL
 
 
-@pytest.mark.parametrize('axial',[-100,100])
+@pytest.mark.parametrize('axial',[-100])
 def test_axial_moment_computed_but_axial_shear_is_not_claimed(axial):
     p=layout_payload();p['actions'][0]['Pu_kN']=axial
     r=run(p)
