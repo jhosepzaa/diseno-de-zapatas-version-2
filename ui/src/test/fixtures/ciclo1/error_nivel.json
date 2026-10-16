@@ -1,0 +1,46 @@
+{
+  "request": {
+    "template_id": "e060-9-4",
+    "name_prefix": "U-X",
+    "cases": [
+      {
+        "name": "D",
+        "kind": "CM"
+      },
+      {
+        "name": "L",
+        "kind": "CV"
+      },
+      {
+        "name": "EX",
+        "kind": "CS",
+        "level": "SERVICIO"
+      }
+    ],
+    "bindings": {
+      "CM": [
+        "D"
+      ],
+      "CV": [
+        "L"
+      ],
+      "CS": [
+        "EX"
+      ]
+    }
+  },
+  "status_code": 422,
+  "response": {
+    "detail": [
+      {
+        "loc": [
+          "body",
+          "bindings",
+          "CS"
+        ],
+        "msg": "EX requiere nivel RESISTENCIA para esta plantilla.",
+        "type": "template_binding"
+      }
+    ]
+  }
+}

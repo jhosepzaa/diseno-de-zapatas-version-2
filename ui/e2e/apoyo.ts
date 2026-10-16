@@ -9,8 +9,13 @@ fs.mkdirSync(SALIDA, { recursive: true });
 
 /**
  * Problemas de la página: errores y avisos de consola, excepciones y respuestas HTTP ≥ 400.
- * El único 404 admitido es el del favicon, que el servidor de desarrollo no publica.
+ * 404 admitidos: el favicon, que el servidor de desarrollo no publica, y las rutas OPCIONALES
+ * del contrato de productividad (`/api/documentation`, `/api/load-templates`). La UI las sondea
+ * para saber si el servidor las ofrece; contra una API que no las tiene, el 404 es la respuesta
+ * esperada y la pantalla lo dice (`lib/productividad.ts`).
  */
+const OPCIONALES_404 = [/\/favicon\.ico$/, /\/api\/documentation$/, /\/api\/load-templates$/];
+
 export function vigilar(page: Page): string[] {
   const problemas: string[] = [];
   page.on("console", (m) => {
@@ -20,7 +25,7 @@ export function vigilar(page: Page): string[] {
   });
   page.on("pageerror", (e) => problemas.push(`pageerror: ${e.message}`));
   page.on("response", (r) => {
-    if (r.status() >= 400 && !r.url().endsWith("/favicon.ico")) problemas.push(`HTTP ${r.status()} ${r.url()}`);
+    if (r.status() >= 400 && !(r.status() === 404 && OPCIONALES_404.some((x) => x.test(r.url())))) problemas.push(`HTTP ${r.status()} ${r.url()}`);
   });
   return problemas;
 }
