@@ -1,0 +1,81 @@
+{
+  "schema_version": "1",
+  "selection": {
+    "calculation_key": "calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d",
+    "alternative_key": "alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe",
+    "element_key": "element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e",
+    "support_key": "inexistente"
+  },
+  "association_status": "FAIL",
+  "overall_status": "FAIL",
+  "status_label": "RECHAZADA",
+  "foundation_compliance_assessed": false,
+  "association_checks": [
+    {
+      "id": "association:support",
+      "scope": "C1",
+      "mechanism": "Asociación elemento–apoyo–alternativa",
+      "combination": null,
+      "applicable": true,
+      "calculated": false,
+      "verified": true,
+      "compliant": false,
+      "status": "FAIL",
+      "demand": null,
+      "capacity": null,
+      "unit": "",
+      "ratio": null,
+      "inputs": {},
+      "equation_symbolic": "Sin cálculo resistente aplicable",
+      "equation_substituted": "El apoyo solicitado no recibe al elemento seleccionado en esta alternativa.",
+      "code_reference": "Contrato C3 de procedencia",
+      "hypotheses": [
+        "Se exige identidad por contenido y correspondencia completa; no se infiere por orden.",
+        "Contexto calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d; elemento element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e; apoyo inexistente; alternativa alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe."
+      ],
+      "message": "El apoyo solicitado no recibe al elemento seleccionado en esta alternativa.",
+      "missing_data": [],
+      "open_tbd": null
+    }
+  ],
+  "trace": {
+    "entries": [
+      {
+        "id": "association:support",
+        "scope": "C1",
+        "description": "Asociación elemento–apoyo–alternativa: El apoyo solicitado no recibe al elemento seleccionado en esta alternativa.",
+        "equation_symbolic": "Sin cálculo resistente aplicable",
+        "equation_substituted": "El apoyo solicitado no recibe al elemento seleccionado en esta alternativa.",
+        "result_value": 0.0,
+        "result_unit": "indicador (1=condición satisfecha, 0=no satisfecha/no aplicable)",
+        "hypotheses": [
+          "Se exige identidad por contenido y correspondencia completa; no se infiere por orden.",
+          "Contexto calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d; elemento element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e; apoyo inexistente; alternativa alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe."
+        ],
+        "governing_combo": null,
+        "code_name": "E.060 designada: propuesta 2019",
+        "code_reference": "Contrato C3 de procedencia",
+        "status": "FAIL",
+        "open_tbd": null
+      }
+    ]
+  },
+  "verification": null,
+  "provenance": {
+    "calculation_key": "calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d",
+    "element_key": "element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e",
+    "support_key": "inexistente",
+    "alternative_key": "alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe",
+    "element_label": "Columna aislada",
+    "source_role": "column",
+    "alternative_display_id": "ALT-001",
+    "alternative_status": "NO VERIFICADO"
+  },
+  "limitations": [
+    "Claves por contenido del cálculo, elemento y geometría; no son identidades BIM persistentes.",
+    "El modelo de origen representa columnas; no representa muros, pedestales ni reparto entre múltiples apoyos.",
+    "El contexto no completa materiales de columna, armado ni anclajes ausentes.",
+    "Conformidad local no certifica cimentación, columna ni cobertura de todas las combinaciones.",
+    "Un estado pendiente del diseño de origen permanece en el resultado asociado."
+  ]
+}

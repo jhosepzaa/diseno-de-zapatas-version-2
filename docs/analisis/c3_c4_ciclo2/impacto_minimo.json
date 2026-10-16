@@ -1,0 +1,309 @@
+{
+  "scope": "Experimento aislado en memoria; NO aplicado al producto ni a referencias.",
+  "consumers": [
+    "connecting_beam.design_connecting_beam (dos caras)",
+    "connected_solver.solve_connected_footing",
+    "api /design-beam y /design-connected; reportes y métricas",
+    "beam_layout: solo usa Mcr y As_min_10_5_2, no el mínimo legado erróneo"
+  ],
+  "compared_cases": {
+    "baseline": 30,
+    "connected": 18
+  },
+  "changed_cases": 18,
+  "changed_keys": 36,
+  "protected_sha256": {
+    "baseline.json": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+    "baseline_connected.json": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e"
+  },
+  "changes": [
+    {
+      "group": "baseline",
+      "case": "V1_flexion_y_cortante_sin_axial",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "baseline",
+      "case": "V2_axial_disparado_por_qadm",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "baseline",
+      "case": "V3_axial_disparado_por_perfil_y_zona",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00059973845,
+          "proposed": 0.000667858926
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00059973845,
+          "proposed": 0.000667858926
+        }
+      ]
+    },
+    {
+      "group": "baseline",
+      "case": "V4_21_12_3_3_con_21_4_muros",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "baseline",
+      "case": "V5_21_12_3_3_con_21_5_porticos",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "baseline",
+      "case": "V6_cortante_por_encima_de_la_seccion",
+      "changes": [
+        {
+          "key": "numeros.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.000287218814,
+          "proposed": 0.000319938971
+        },
+        {
+          "key": "numeros.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.000287218814,
+          "proposed": 0.000319938971
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z1_articulado_equilibrio",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z1b_articulado_sin_FS_de_volcamiento",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z2_articulado_par_puro",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z3_cuerpo_rigido_equilibrio",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z5_eje_longitudinal_Y",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z6_holgura_al_lindero_no_nula",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z8_peso_propio_de_viga_explicito",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z15_par_puro_con_peso_propio_de_viga_explicito",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z13_articulado_con_momento_de_columna",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z14_cuerpo_rigido_con_momento_de_columna",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z11_aragon_p1_articulado",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    },
+    {
+      "group": "connected",
+      "case": "Z12_aragon_p2_cuerpo_rigido",
+      "changes": [
+        {
+          "key": "numeros.beam.min_steel_negative.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        },
+        {
+          "key": "numeros.beam.min_steel_positive.As_min_10_5_1_m2",
+          "before": 0.00063210712,
+          "proposed": 0.000703916286
+        }
+      ]
+    }
+  ]
+}

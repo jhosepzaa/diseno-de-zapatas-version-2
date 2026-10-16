@@ -1,0 +1,110 @@
+{
+  "python": {
+    "attributes": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "2502",
+      "time": "535.830",
+      "timestamp": "2026-10-16T17:02:11.195830-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_beam_layout_axial_shear": 13,
+      "tests.test_column_transfer_adapter": 40,
+      "tests.test_column_transfer_hooks": 18
+    },
+    "complete": true
+  },
+  "dirigidas": {
+    "attributes": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "388",
+      "time": "27.626",
+      "timestamp": "2026-10-16T17:04:47.821573-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_column_transfer_adapter": 40,
+      "tests.test_column_transfer_hooks": 18,
+      "tests.test_beam_layout_axial_shear": 13
+    },
+    "complete": true
+  },
+  "python_interrumpida": {
+    "attributes": {
+      "name": "pytest",
+      "errors": "1",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "910",
+      "time": "326.145",
+      "timestamp": "2026-10-16T16:53:34.618772-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {
+      "tests.test_beam_layout_axial_shear": 13,
+      "tests.test_column_transfer_adapter": 36,
+      "tests.test_column_transfer_hooks": 18
+    },
+    "complete": false
+  },
+  "python_interrumpida2": {
+    "attributes": {
+      "name": "pytest",
+      "errors": "1",
+      "failures": "0",
+      "skipped": "2",
+      "tests": "331",
+      "time": "96.597",
+      "timestamp": "2026-10-16T17:00:05.577275-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "skipped": [
+      {
+        "test": "tests.freeze.test_freeze_connected.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      },
+      {
+        "test": "tests.freeze.test_freeze_isolated.test_regenerar_linea_base",
+        "reason": "Regeneración desactivada (definir FREEZE_REGEN=1 para regenerar)."
+      }
+    ],
+    "new_modules": {},
+    "complete": false
+  }
+}

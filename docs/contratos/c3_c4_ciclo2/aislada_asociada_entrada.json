@@ -1,0 +1,205 @@
+{
+  "source": {
+    "foundation_type": "aislada",
+    "design": {
+      "project_name": "Demostración de contrato - aislada",
+      "column": {
+        "shape": "cuadrada",
+        "bx_m": 0.4,
+        "by_m": 0.4,
+        "offset_x_m": 0.0,
+        "offset_y_m": 0.0
+      },
+      "materials": {
+        "fc_MPa": 21.0,
+        "fy_MPa": 420.0,
+        "bar_type": "corrugada",
+        "concrete_unit_weight_kNm3": 24.0
+      },
+      "soil": {
+        "qadm_kPa": 150.0,
+        "pressure_basis": "BRUTA",
+        "gamma_kNm3": 18.0,
+        "Df_m": 1.2,
+        "mu_friction_soil_concrete": null,
+        "cohesion_kPa": null,
+        "FS_sliding_required": null,
+        "FS_overturning_required": null,
+        "allow_temporary_increase_30pct": false,
+        "allow_seismic_reduction_80pct": false,
+        "founded_on_rock": false,
+        "use_effective_area_e050_art28": false,
+        "qadm_declared_for_effective_area": false,
+        "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
+      },
+      "search": {
+        "B_min_m": 2.0,
+        "B_max_m": 2.0,
+        "B_step_m": 0.2,
+        "L_min_m": 2.6,
+        "L_max_m": 2.6,
+        "L_step_m": 0.2,
+        "max_LB_ratio": 1.6,
+        "h_min_m": 0.4,
+        "h_max_m": 0.4,
+        "h_step_m": 0.05,
+        "cover_override_mm": null,
+        "hook_type_x": "ninguno",
+        "hook_type_y": "ninguno"
+      },
+      "weights": {
+        "w_concrete_volume": 0.35,
+        "w_steel_mass": 0.3,
+        "w_max_dimension": 0.2,
+        "w_constructive_complexity": 0.15
+      },
+      "units": {
+        "force": "kN",
+        "moment": "kN·m",
+        "pressure": "kPa",
+        "strength": "MPa",
+        "length": "m",
+        "unit_weight": "kN/m³"
+      },
+      "combinations": [
+        {
+          "name": "S1",
+          "type": "SERVICIO",
+          "P_kN": 450.0,
+          "Mx_kNm": 40.0,
+          "My_kNm": 25.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        },
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 630.0,
+          "Mx_kNm": 56.0,
+          "My_kNm": 35.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        }
+      ],
+      "load_cases": null,
+      "combination_definitions": null,
+      "top_n": 1,
+      "min_depth_interpretation": "EFFECTIVE_DEPTH"
+    }
+  },
+  "selection": {
+    "calculation_key": "calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d",
+    "alternative_key": "alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe",
+    "element_key": "element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e",
+    "support_key": "support:03fecade8f928f8389e21144313a11fde043521cff2f3baeab51bfbeebedddeb"
+  },
+  "transfer": {
+    "foundation_type": "aislada",
+    "interface_id": "C1",
+    "alternative_id": null,
+    "element_type": "COLUMNA",
+    "construction": "EN_OBRA",
+    "fixed_base": false,
+    "geometry": {
+      "column_x_m": 0.4,
+      "column_y_m": 0.4,
+      "support_x_m": 2.0,
+      "support_y_m": 2.6,
+      "support_depth_m": 0.4,
+      "supported_height_m": 2,
+      "offset_x_m": 0.0,
+      "offset_y_m": 0.0,
+      "bottom_clear_cover_m": 0.075
+    },
+    "materials": {
+      "fc_supported_MPa": 21,
+      "fc_support_MPa": 21.0,
+      "fy_MPa": 420,
+      "concrete_type": "NORMAL"
+    },
+    "bars": [
+      {
+        "id": "L0",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 0.325
+        }
+      },
+      {
+        "id": "L1",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 0.325
+        }
+      },
+      {
+        "id": "L2",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 0.325
+        }
+      },
+      {
+        "id": "L3",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 0.325
+        }
+      }
+    ],
+    "actions": [
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "P_kN": 630.0,
+        "Mx_kNm": 56.0,
+        "My_kNm": 35.0,
+        "Hx_kN": 0.0,
+        "Hy_kN": 0.0,
+        "includes_seismic_loads": false
+      }
+    ]
+  }
+}

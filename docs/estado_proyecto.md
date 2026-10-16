@@ -4,6 +4,29 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-10-16.
 
+## C3/C4 · ciclo 2 · 2026-10-16
+
+Implementada asociación real de interfaz por claves de contenido en las tres
+tipologías, con identidad/acciones/geometría/FC del apoyo comprobados; no por
+índice ni ranking. Alternativa rechazada, contexto antiguo y discrepancias no
+producen verificación asociada conforme. Muros/pedestales no representados y
+campos de origen desconocidos no se convierten silenciosamente en columnas.
+
+Ganchos estándar 90/180 con detalle físico bilateral; el doblez no aporta en
+compresión y se verifica la recta previa. Separación no demostrable mantiene
+TBD-C14. C4 añade cortante con compresión, límite de sqrt(fc) y separación del
+estribo realmente provisto. Tracción axial/detallado/continuidad siguen pendientes.
+El mínimo legado Mn/phi se investigó solo en memoria: 18 casos/36 claves de freeze
+cambiarían; no se aplicó ni se regeneraron referencias.
+
+Regresión final: **2500 Python correctas, 2 omisiones**, 386 dirigidas con 2
+omisiones, 47 UI y 5 Node; tipos/build/lint correctos. 71 pruebas nuevas, 70 netas.
+C1/H2, aceptación, tolerancias, baselines, UI y solvers históricos conservados.
+Sin merge/publicación. El contrato compartido queda intacto; los cambios están en
+[suplemento propio Codex](contratos_c3_c4_codex_ciclo2.md),
+[acta](c3_c4_ciclo2_2026_10_16.md) y
+[siguiente ciclo por agente](paquete_c3_c4_ciclo3.md).
+
 ## Motor C3/C4 — 2026-10-15/16
 
 Implementados comprobadores aditivos de interfaz columna–zapata y sección
@@ -153,6 +176,7 @@ comprobación en [`freeze_2026_09_20_acta.md`](freeze_2026_09_20_acta.md).
 
 | Fase | Contenido | Estado |
 |---|---|---|
+| C3/C4 · ciclo 2 · 16-10 | Asociación real, ganchos bilaterales y compresión-cortante comercial | avance funcional; límites, contrato y evidencia en `docs/c3_c4_ciclo2_2026_10_16.md`; sin cierre general de interfaz/viga |
 | C3/C4 · 15–16-10 | Transferencia local, sección comercial, API/traza/memoria y oráculos | componente funcional validado; alcance y pendientes C14/C15 en `docs/c3_c4_2026_10_15.md`; no cierre general de §15.8/viga |
 | Conciliación · ciclo 2 · 15-10 | C1/H2 reproducidos por versión, referencias exactas; búsqueda conectada y memoria C1 mejoradas | implementación validada; evidencia en `docs/conciliacion_c1_h2_2026_10_15.md`; siguientes contratos en paquete paralelo |
 | Desarrollo · ciclo 1 · 14-10 | Plantillas de combinaciones revisables y manuales HTTP; contrato y ejemplos para Claude | backend implementado y validado; UI y siguiente armado de viga programados en `docs/coordinacion_desarrollo_continuo.md` |

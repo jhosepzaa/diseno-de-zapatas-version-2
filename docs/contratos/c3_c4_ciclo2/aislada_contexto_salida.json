@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "calculation_key": "calculation:17cb16d34622adb8e04fd3481de372441ca60bdae5f141a90e535200aeb85d0d",
+  "foundation_type": "aislada",
+  "units": "SI",
+  "elements": [
+    {
+      "key": "element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e",
+      "label": "Columna aislada",
+      "source_role": "column",
+      "element_type": "COLUMNA",
+      "actions": [
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 630.0,
+          "Mx_kNm": 56.0,
+          "My_kNm": 35.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "key": "alternative:d2df77972ca70c1cc6e940b9e90e040fbedeb4190fa2dc33d7715822965f0bfe",
+      "display_id": "ALT-001",
+      "status": "NO VERIFICADO",
+      "supports": [
+        {
+          "key": "support:03fecade8f928f8389e21144313a11fde043521cff2f3baeab51bfbeebedddeb",
+          "element_key": "element:880859949b6e11c69aef7b11b1acc5b16d547d196f8c8436afeb52fd06355a5e",
+          "role": "footing",
+          "column_x_m": 0.4,
+          "column_y_m": 0.4,
+          "support_x_m": 2.0,
+          "support_y_m": 2.6,
+          "support_depth_m": 0.4,
+          "offset_x_m": 0.0,
+          "offset_y_m": 0.0,
+          "fc_support_MPa": 21.0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Claves por contenido del cálculo, elemento y geometría; no son identidades BIM persistentes.",
+    "El modelo de origen representa columnas; no representa muros, pedestales ni reparto entre múltiples apoyos.",
+    "El contexto no completa materiales de columna, armado ni anclajes ausentes."
+  ]
+}

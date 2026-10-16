@@ -1,0 +1,15 @@
+{
+  "api/column_transfer.py": "948065922017337bb6b293df886fadeee6de69681f264d7c3e8bee58ca9b1e98",
+  "api/column_transfer_association.py": "f103f6f7202bcb06f4de07a5c97b6bddf7a8277a5e66894830974c704782db88",
+  "engine/domain/column_transfer.py": "bba669f8fb2b3a4ff78ce559fe5193c26fef364197d13543521c6e4a5e66dac8",
+  "engine/foundation/column_transfer.py": "946d674c68f65f8dc706d22c3f9f7409ab396fdb7451ca54c173a17e98c5cd80",
+  "engine/foundation/column_transfer_adapter.py": "e5d203d4b5cce889618b6be68844981b3459800f684b379ac4459edae9a9e6d4",
+  "engine/reinforcement/column_anchors.py": "83c5387107c3af509546fe1a5046af031cea7c7907c2f87001014f77b54e22a5",
+  "engine/reinforcement/beam_layout.py": "258e2637fbb068d5c3c80bcf96761a50198ad15d442f98d391625def24b7093b",
+  "engine/beam/commercial_shear.py": "f4fec710913a41ebccf4b24050e6452ffeb65ceedf869071b8078e3de2abcf11",
+  "tests/test_column_transfer.py": "b4ba011fd9b507ae531a8eeb6937b50b1ba38ca8e71e2b2df3e3dad6a659ea3c",
+  "tests/test_column_transfer_adapter.py": "03b30f2d145c2d3ad7f9cc6ba3f636de30d5f57bb8fd42df607fc69754b38006",
+  "tests/test_column_transfer_hooks.py": "63bf7391b0746a4b0b1a901684493c860e2529a1130f17c964c68165e1f520a7",
+  "tests/test_beam_layout.py": "4eded05d5d8f0813d7e772ffcebef6161b1bf0eccb982f071e9721997b65562f",
+  "tests/test_beam_layout_axial_shear.py": "b49e2f3e13a6828da7373287b91500e2e47fb1df5c81bcb9268b7ed93025189e"
+}

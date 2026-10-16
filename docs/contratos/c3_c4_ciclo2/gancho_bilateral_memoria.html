@@ -1,0 +1,272 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transmisión en la interfaz C1</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#172b38}section{border-top:1px solid #aaa;padding:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{font-size:1.15rem}table{border-collapse:collapse;width:100%}td,th{padding:.3rem;border:1px solid #aaa}@media print{section{break-inside:avoid}}</style>
+<h1>Transmisión en la interfaz C1</h1><p>Estado: <strong>CONFORME (PASS)</strong>.</p>
+<p>INTERFAZ LOCAL. No se evalúa la conformidad de la cimentación completa. Traza y resultados en SI.</p><p>Tipología: aislada. Alternativa declarada: caso-analitico. La identidad declarada no demuestra por sí sola correspondencia con una alternativa calculada.</p>
+<p>Fuente E.060 designada por el proyecto: propuesta 2019.</p>
+<section data-check="geometry"><h2>Área de apoyo — INFO</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>A2=(cx+2t)(cy+2t); t=min(márgenes,2h); k=min(sqrt(A2/A1),2)</p><pre>A1=0.16 m²; A2=4 m²; k=2; margen mínimo=0.8 m</pre>
+<p>Apoyo prismático y contacto rectangular completo; en el elemento soportado k=1.</p><p>Referencia: §2.1 A1/A2; §10.14.1, figura 10.17.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="concrete_minimum:supported"><h2>Resistencia mínima de concreto — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 17; capacidad 21 MPa; razón 0.809523809524</p><p>fc &gt;= 17 MPa</p><pre>fc=21.0 MPa &gt;= 17 MPa</pre>
+<p>Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.</p><p>Referencia: §9.4.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="concrete_minimum:support"><h2>Resistencia mínima de concreto — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 17; capacidad 28 MPa; razón 0.607142857143</p><p>fc &gt;= 17 MPa</p><pre>fc=28.0 MPa &gt;= 17 MPa</pre>
+<p>Mínimo general estructural; exposición y requisitos sísmicos pueden exigir más.</p><p>Referencia: §9.4.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="minimum_steel"><h2>Refuerzo mínimo a través de junta — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 800; capacidad 2040 mm²; razón 0.392156862745</p><p>As_junta &gt;= rho_min Ag; rho_min=0.005 columna/pedestal, 0.0015 muro</p><pre>As=2040 mm²; mínimo=800 mm²</pre>
+<p>Cada barra física se cuenta una vez; mínimo geométrico separado de resistencia/anclaje.</p><p>Referencia: §15.8.2.1/15.8.2.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="anchor:L0:supported:bend"><h2>Diámetro interior de doblado — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.1524; capacidad 0.1524 m; razón 1</p><p>D_interior &gt;= múltiplo db, Tabla 7.1</p><pre>0.1524 &lt;= 0.1524 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.2.1, Tabla 7.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported:tail"><h2>Extensión recta del gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.1016; capacidad 0.1016 m; razón 1</p><p>cola &gt;= 12db (90); max(4db,65mm) (180)</p><pre>0.1016 &lt;= 0.1016 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.1.1/7.1.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported:cover_declared"><h2>Recubrimiento declarado del alojamiento — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.04 m; razón 1</p><p>c_declarado &gt;= mínimo exposición</p><pre>0.04 &lt;= 0.04 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.7.1(a)/(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported:fit"><h2>Recubrimiento físico del gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.0673 m; razón 0.594353640416</p><p>min(distancia envolvente a caras exteriores) &gt;= c_declarado</p><pre>0.04 &lt;= 0.0673 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.7.1; geometría declarada</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported:projection"><h2>Proyección física dentro de longitud disponible — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.7016; capacidad 1.4 m; razón 0.501142857143</p><p>z_exterior = recta + (D_interior+db)/2 + db/2 &lt;= disponible</p><pre>0.7016 &lt;= 1.4 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: §12.5.2, Fig.12.5.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported:tail_side"><h2>Cola del retorno dentro del lado de la interfaz — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0; capacidad 0.4857 m; razón 0</p><p>z_min_cola &gt;= 0; no atraviesa la interfaz</p><pre>0 &lt;= 0.4857 m</pre>
+<p>El detalle se comprueba en supported; no se infiere de la parrilla de cimentación.</p><p>Referencia: Modelo geométrico del gancho</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:supported"><h2>Desarrollo a tracción con gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.558707628729; capacidad 0.7016 m; razón 0.796333564323</p><p>ldg = 0.24·ψe·λ·fy/sqrt(f&#x27;c)·db ; &gt;= max(8db, 150 mm)</p><pre>ldg = 0.24·1.0·1.0·420/4.5826·25.4 = 558.7 mm | mínimo max(8db,150)=203.2 mm -&gt; ldg = 558.7 mm; proyección real=0.7016 m</pre>
+<p>Capacidad de anclaje condicionada a geometría y desarrollo del otro lado, comprobados separadamente.</p><p>Referencia: §12.5.1–12.5.3; §12.1.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:bend"><h2>Diámetro interior de doblado — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.1524; capacidad 0.1524 m; razón 1</p><p>D_interior &gt;= múltiplo db, Tabla 7.1</p><pre>0.1524 &lt;= 0.1524 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.2.1, Tabla 7.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:tail"><h2>Extensión recta del gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.1016; capacidad 0.1016 m; razón 1</p><p>cola &gt;= 12db (90); max(4db,65mm) (180)</p><pre>0.1016 &lt;= 0.1016 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.1.1/7.1.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:cover_declared"><h2>Recubrimiento declarado del alojamiento — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.075; capacidad 0.075 m; razón 1</p><p>c_declarado &gt;= mínimo exposición</p><pre>0.075 &lt;= 0.075 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.7.1(a)/(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:fit"><h2>Recubrimiento físico del gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.075; capacidad 0.4984 m; razón 0.150481540931</p><p>min(distancia envolvente a caras exteriores) &gt;= c_declarado</p><pre>0.075 &lt;= 0.4984 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: §7.7.1; geometría declarada</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:projection"><h2>Proyección física dentro de longitud disponible — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.7016; capacidad 1.1 m; razón 0.637818181818</p><p>z_exterior = recta + (D_interior+db)/2 + db/2 &lt;= disponible</p><pre>0.7016 &lt;= 1.1 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: §12.5.2, Fig.12.5.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support:tail_side"><h2>Cola del retorno dentro del lado de la interfaz — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0; capacidad 0.4857 m; razón 0</p><p>z_min_cola &gt;= 0; no atraviesa la interfaz</p><pre>0 &lt;= 0.4857 m</pre>
+<p>El detalle se comprueba en support; no se infiere de la parrilla de cimentación.</p><p>Referencia: Modelo geométrico del gancho</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L0:support"><h2>Desarrollo a tracción con gancho — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.483854999767; capacidad 0.7016 m; razón 0.68964509659</p><p>ldg = 0.24·ψe·λ·fy/sqrt(f&#x27;c)·db ; &gt;= max(8db, 150 mm)</p><pre>ldg = 0.24·1.0·1.0·420/5.2915·25.4 = 483.9 mm | mínimo max(8db,150)=203.2 mm -&gt; ldg = 483.9 mm; proyección real=0.7016 m</pre>
+<p>Capacidad de anclaje condicionada a geometría y desarrollo del otro lado, comprobados separadamente.</p><p>Referencia: §12.5.1–12.5.3; §12.1.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Gancho vertical en plano X-z/Y-z; proyección a borde exterior del doblez, no longitud de arco.</li><li>Cola y diámetro interior declarados; sin factores reductores de §12.5.3/12.5.4.</li><li>Exposición limitada a vaciado contra suelo o elemento protegido; otras exposiciones requieren detalle propio.</li></ul></section><section data-check="anchor:L1:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L1:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L2:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L2:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L3:supported"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.846526710195; capacidad 1.4 m; razón 0.604661935854</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=80.0 mm, Ktr=0.00, (cb+Ktr)/db=3.150 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·4.5826·2.500)]·25.4 mm = 846.5 mm; disponible=1.4 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="anchor:L3:support"><h2>Desarrollo en tracción — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.733113636011; capacidad 1.1 m; razón 0.666466941829</p><p>ld = [ fy·ψt·ψe·ψs / (1.1·λ·sqrt(f&#x27;c)·((cb+Ktr)/db)) ] · db</p><pre>cb=120.0 mm, Ktr=0.00, (cb+Ktr)/db=4.724 -&gt; limitado a 2.5 | ld = [420·1.000·1.0 / (1.1·1.0·5.2915·2.500)]·25.4 mm = 733.1 mm; disponible=1.1 m</pre>
+<p>Comparación de longitud requerida con longitud recta físicamente disponible.</p><p>Referencia: E.060 §12.2.3, ec. 12-1 y 12-2; mínimo §12.2.1; factores Tabla 12.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Barras verticales rectas continuas sin tratamiento superficial, no agrupadas; desarrollo a fy completo.</li><li>Concreto normal; Ktr=0 permitido, sin reducción por exceso de acero ni confinamiento.</li><li>sqrt(fc) limitado a 7,3 según fuente designada; psi_t=1 para barras verticales.</li></ul></section><section data-check="U1:tension_steel"><h2>Tracción normal por barras — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 200; capacidad 771.12 kN; razón 0.259363004461</p><p>Tu=-Pu &lt;= phi Tn=0.90 fy As_longitudinal</p><pre>Tu=200.0; phi Tn=0.90*420.0*2040.0/1000=771.12 kN</pre>
+<p>Toda la tracción se asigna al acero axial adicional al de fricción.</p><p>Referencia: §15.8.1.2(b); §9.3.2.2(a); §11.7.7</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:bearing"><h2>Aplastamiento — INFO</h2>
+<p>Combinación: U1. Aplicable: False. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Tracción concéntrica: no se acredita resistencia del concreto en tracción.</pre>
+<p>Tracción concéntrica: no se acredita resistencia del concreto en tracción.</p><p>Referencia: §15.8.1.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:shear_friction"><h2>Cortante por fricción — INFO</h2>
+<p>Combinación: U1. Aplicable: False. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Hx=Hy=0: sin demanda de cortante en esta combinación.</pre>
+<p>Hx=Hy=0: sin demanda de cortante en esta combinación.</p><p>Referencia: §15.8.1.4; §11.7</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><h2>Limitaciones</h2><ul><li>Resultado exclusivo de la interfaz declarada; no verifica la cimentación, columna ni estabilidad global.</li><li>Modelo v1: concreto normal, apoyo prismático rectangular, barras verticales rectas o ganchos estándar detallados y acciones concéntricas N/H.</li><li>N-M biaxial, conectores, prefabricados, articulaciones y empalmes requieren verificaciones adicionales; ganchos exigen detalle geométrico explícito.</li><li>No se acredita la compresión permanente como resistencia de fricción ni se comparte acero entre fuerza axial y fricción.</li><li>Las acciones se reciben ya factorizadas en el centro de la interfaz; no son reacciones redistribuidas de la zapata conectada.</li><li>No demuestra cobertura del conjunto de combinaciones ni detallado sísmico completo de columna y cimentación.</li></ul>
+<h2>Entrada completa evaluada (SI)</h2><pre>{
+  &quot;schema_version&quot;: &quot;1&quot;,
+  &quot;units&quot;: &quot;SI&quot;,
+  &quot;foundation_type&quot;: &quot;aislada&quot;,
+  &quot;interface_id&quot;: &quot;C1&quot;,
+  &quot;alternative_id&quot;: &quot;caso-analitico&quot;,
+  &quot;element_type&quot;: &quot;COLUMNA&quot;,
+  &quot;construction&quot;: &quot;EN_OBRA&quot;,
+  &quot;fixed_base&quot;: false,
+  &quot;geometry&quot;: {
+    &quot;column_x_m&quot;: 0.4,
+    &quot;column_y_m&quot;: 0.4,
+    &quot;support_x_m&quot;: 2.0,
+    &quot;support_y_m&quot;: 2.0,
+    &quot;support_depth_m&quot;: 1.2,
+    &quot;supported_height_m&quot;: 2.0,
+    &quot;offset_x_m&quot;: 0.0,
+    &quot;offset_y_m&quot;: 0.0,
+    &quot;bottom_clear_cover_m&quot;: 0.075
+  },
+  &quot;materials&quot;: {
+    &quot;fc_supported_MPa&quot;: 21.0,
+    &quot;fc_support_MPa&quot;: 28.0,
+    &quot;fy_MPa&quot;: 420.0,
+    &quot;concrete_type&quot;: &quot;NORMAL&quot;
+  },
+  &quot;bars&quot;: [
+    {
+      &quot;id&quot;: &quot;L0&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: -0.12,
+      &quot;y_m&quot;: -0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;GANCHO_180&quot;,
+        &quot;available_m&quot;: 1.4,
+        &quot;hook&quot;: {
+          &quot;bend_axis&quot;: &quot;X&quot;,
+          &quot;bend_sign&quot;: &quot;+&quot;,
+          &quot;inside_bend_diameter_mm&quot;: 152.4,
+          &quot;straight_before_bend_m&quot;: 0.6,
+          &quot;tail_length_m&quot;: 0.1016,
+          &quot;exposure&quot;: &quot;PROTEGIDO&quot;,
+          &quot;clear_cover_m&quot;: 0.04
+        }
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;GANCHO_180&quot;,
+        &quot;available_m&quot;: 1.1,
+        &quot;hook&quot;: {
+          &quot;bend_axis&quot;: &quot;X&quot;,
+          &quot;bend_sign&quot;: &quot;+&quot;,
+          &quot;inside_bend_diameter_mm&quot;: 152.4,
+          &quot;straight_before_bend_m&quot;: 0.6,
+          &quot;tail_length_m&quot;: 0.1016,
+          &quot;exposure&quot;: &quot;CONTRA_SUELO&quot;,
+          &quot;clear_cover_m&quot;: 0.075
+        }
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L1&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: -0.12,
+      &quot;y_m&quot;: 0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4,
+        &quot;hook&quot;: null
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1,
+        &quot;hook&quot;: null
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L2&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: 0.12,
+      &quot;y_m&quot;: -0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4,
+        &quot;hook&quot;: null
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1,
+        &quot;hook&quot;: null
+      }
+    },
+    {
+      &quot;id&quot;: &quot;L3&quot;,
+      &quot;designation&quot;: &quot;1\&quot;&quot;,
+      &quot;coating&quot;: &quot;SIN_TRATAMIENTO&quot;,
+      &quot;x_m&quot;: 0.12,
+      &quot;y_m&quot;: 0.12,
+      &quot;role&quot;: &quot;LONGITUDINAL&quot;,
+      &quot;supported_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.4,
+        &quot;hook&quot;: null
+      },
+      &quot;support_anchor&quot;: {
+        &quot;termination&quot;: &quot;RECTA_CONTINUA&quot;,
+        &quot;available_m&quot;: 1.1,
+        &quot;hook&quot;: null
+      }
+    }
+  ],
+  &quot;surface&quot;: null,
+  &quot;actions&quot;: [
+    {
+      &quot;name&quot;: &quot;U1&quot;,
+      &quot;type&quot;: &quot;FACTORIZADA&quot;,
+      &quot;P_kN&quot;: -200.0,
+      &quot;Mx_kNm&quot;: 0.0,
+      &quot;My_kNm&quot;: 0.0,
+      &quot;Hx_kN&quot;: 0.0,
+      &quot;Hy_kN&quot;: 0.0,
+      &quot;includes_seismic_loads&quot;: false
+    }
+  ],
+  &quot;transverse_extension_into_support_m&quot;: null
+}</pre></html>

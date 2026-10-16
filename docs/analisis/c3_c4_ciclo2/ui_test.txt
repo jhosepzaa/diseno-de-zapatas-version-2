@@ -1,0 +1,43 @@
+
+> zapata-ui@0.5.0 test
+> vitest run
+
+
+ RUN  v2.1.9 D:/zapata-codex/ui
+
+ ✓ src/lib/errores.test.ts (6 tests) 136ms
+ ✓ src/lib/memoria.test.ts (4 tests) 248ms
+ ✓ src/viewer3d/model.test.ts (4 tests) 200ms
+ ✓ src/lib/recientes.test.ts (7 tests) 482ms
+ ✓ src/components/IndiceSecciones.test.tsx (3 tests) 7743ms
+   ✓ índice de secciones > lista las secciones del formulario en su orden 4604ms
+   ✓ índice de secciones > marca solo la sección cuyo panel muestra un aviso y lo cuenta 1444ms
+   ✓ índice de secciones > se actualiza cuando el aviso desaparece 1656ms
+ ✓ src/components/Inicio.test.tsx (4 tests) 10581ms
+   ✓ inicio con el catálogo real de /api/typologies > una tarjeta por tipología del catálogo, con su base normativa y sus pendientes tal cual 4905ms
+   ✓ inicio con el catálogo real de /api/typologies > la viga no se presenta como tipología del catálogo 1934ms
+   ✓ inicio con el catálogo real de /api/typologies > sin motor lo dice y no inventa el catálogo 1455ms
+   ✓ recientes > marca «desactualizado» cuando la petición cambió tras el cálculo, y «datos de ejemplo» 2224ms
+ ✓ src/components/ConnectedResultsView.test.tsx (1 test) 13008ms
+   ✓ pendientes de la conectada con respuesta real del motor > conserva TBD-C1 y su norma sin afirmar que carece de criterio normativo 12983ms
+ ✓ src/components/ExploradorTraza.test.tsx (6 tests) 17473ms
+   ✓ explorador de traza con trazas reales del motor > los recuentos por estado son los de la traza 6143ms
+   ✓ explorador de traza con trazas reales del motor > filtrar por estado deja solo esas entradas 2012ms
+   ✓ explorador de traza con trazas reales del motor > la búsqueda encuentra por artículo citado 4612ms
+   ✓ explorador de traza con trazas reales del motor > conectada: «solo con pendiente» deja las entradas con open_tbd y las muestra 2662ms
+   ✓ explorador de traza con trazas reales del motor > cambiar de conectada a viga reinicia un filtro de pendiente que ya no se ofrece 1933ms
+ ✓ src/components/ComparadorAlternativas.test.tsx (12 tests) 59445ms
+   ✓ aislada (respuesta real de /api/design) > consume el rótulo que entrega el motor sin derivar conformidad 27145ms
+   ✓ aislada (respuesta real de /api/design) > sin rótulo conserva el CheckStatus crudo y no inventa CONFORME 3816ms
+   ✓ aislada (respuesta real de /api/design) > muestra los recuentos del motor y sus motivos de descarte literales 9672ms
+   ✓ aislada (respuesta real de /api/design) > compara hasta tres; la cuarta sustituye a la más antigua 5870ms
+   ✓ aislada (respuesta real de /api/design) > pide la memoria de la alternativa elegida y muestra el error si falla 4690ms
+   ✓ conectada (respuesta real de /api/design-connected, Aragón CR2 P2) > separa rótulo, estado crudo, pendientes y estado de lo implementado 1096ms
+   ✓ conectada (respuesta real de /api/design-connected, Aragón CR2 P2) > muestra las declaraciones de modelación tal como se enviaron y los rechazos por motivo 547ms
+   ✓ cada tipología conserva sus columnas > aislada B/L, combinada largo/ancho, conectada exterior/interior 6056ms
+
+ Test Files  9 passed (9)
+      Tests  47 passed (47)
+   Start at  16:53:45
+   Duration  142.70s (transform 30.68s, setup 166.88s, collect 90.40s, tests 109.32s, environment 380.21s, prepare 15.72s)
+

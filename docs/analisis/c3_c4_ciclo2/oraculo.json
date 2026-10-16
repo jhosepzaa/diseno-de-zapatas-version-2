@@ -1,0 +1,35 @@
+{
+  "tolerance": "rel 1e-10, abs 1e-10: redondeo aritmético, no tolerancias históricas.",
+  "comparisons": [
+    {
+      "magnitude": "gancho_elemento_ld_m",
+      "expected": 0.558707628729016,
+      "actual": 0.558707628729016,
+      "abs_error": 0.0
+    },
+    {
+      "magnitude": "gancho_apoyo_ld_m",
+      "expected": 0.4838549997674923,
+      "actual": 0.4838549997674923,
+      "abs_error": 0.0
+    },
+    {
+      "magnitude": "proyeccion_gancho_m",
+      "expected": 0.7016,
+      "actual": 0.7016,
+      "abs_error": 0.0
+    },
+    {
+      "magnitude": "Vc_compresion_kN",
+      "expected": 169.36542932707178,
+      "actual": 169.36542932707175,
+      "abs_error": 2.842170943040401e-14
+    },
+    {
+      "magnitude": "phiVn_compresion_kN",
+      "expected": 322.335902928011,
+      "actual": 322.33590292801097,
+      "abs_error": 5.684341886080802e-14
+    }
+  ]
+}

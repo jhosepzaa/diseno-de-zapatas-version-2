@@ -1,5 +1,9 @@
 # Contrato C3/C4 v1 — motor, API y memorias locales
 
+> Registro del primer ciclo. Ampliación vigente de asociación, ganchos y cortante:
+> [suplemento propio de Codex](../../contratos_c3_c4_codex_ciclo2.md).
+> Las capturas de esta carpeta se conservan como evidencia de aquel ciclo.
+
 2026-10-15/16. Implementado en `codex/tarea`, commit funcional `4cb8c82`. Rutas aditivas; no requiere editar UI ni
 modificar los contratos de diseño existentes. Estos documentos y capturas se
 leen desde este worktree; no autorizan merge ni cambios en el worktree de Claude.

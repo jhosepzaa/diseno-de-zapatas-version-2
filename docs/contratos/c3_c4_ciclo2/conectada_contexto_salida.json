@@ -1,0 +1,84 @@
+{
+  "schema_version": "1",
+  "calculation_key": "calculation:687fb0fe8689ea4cf3e20879f698fd983e160afcf6a3f8c3a0eb3edc7dbaff09",
+  "foundation_type": "conectada",
+  "units": "SI",
+  "elements": [
+    {
+      "key": "element:ea3a270875d4f6cefbc360e1a7f9b209efbffd8ee954fa3d557c241e4f18a741",
+      "label": "Z1",
+      "source_role": "exterior",
+      "element_type": "COLUMNA",
+      "actions": [
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 1190.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false
+        }
+      ]
+    },
+    {
+      "key": "element:bfe34d3b094b8a3c484b10a92ae71a39eafa1110f2cc67e70bb059ac89feeea4",
+      "label": "Z2",
+      "source_role": "interior",
+      "element_type": "COLUMNA",
+      "actions": [
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 1540.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "key": "alternative:32387c4630ae347fc10d063f5118a5b08f07dd60575027748023b7ef1eaede70",
+      "display_id": "CONN-001",
+      "status": "NO VERIFICADO",
+      "supports": [
+        {
+          "key": "support:daaaf669309a2c281f989f37bd6bc5e1eb1dc4310e234f3dc128ea22821f563a",
+          "element_key": "element:ea3a270875d4f6cefbc360e1a7f9b209efbffd8ee954fa3d557c241e4f18a741",
+          "role": "exterior_footing",
+          "column_x_m": 0.5,
+          "column_y_m": 0.5,
+          "support_x_m": 2.0,
+          "support_y_m": 2.4,
+          "support_depth_m": 0.8,
+          "offset_x_m": -0.75,
+          "offset_y_m": 0.0,
+          "fc_support_MPa": 21.0
+        },
+        {
+          "key": "support:c6e2243893ac9ddc9e08ce5ebf6d697cb854f175aebc8baea78cee285085b988",
+          "element_key": "element:bfe34d3b094b8a3c484b10a92ae71a39eafa1110f2cc67e70bb059ac89feeea4",
+          "role": "interior_footing",
+          "column_x_m": 0.5,
+          "column_y_m": 0.5,
+          "support_x_m": 2.2,
+          "support_y_m": 2.2,
+          "support_depth_m": 0.8,
+          "offset_x_m": 0.0,
+          "offset_y_m": 0.0,
+          "fc_support_MPa": 21.0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Claves por contenido del cálculo, elemento y geometría; no son identidades BIM persistentes.",
+    "El modelo de origen representa columnas; no representa muros, pedestales ni reparto entre múltiples apoyos.",
+    "El contexto no completa materiales de columna, armado ni anclajes ausentes."
+  ]
+}

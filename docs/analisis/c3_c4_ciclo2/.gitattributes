@@ -1,0 +1,3 @@
+# Registros literales de ejecución; no modifica las tolerancias del motor.
+*.txt -whitespace
+*.xml -whitespace

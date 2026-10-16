@@ -1,0 +1,176 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sección comercial de viga V1</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#172b38}section{border-top:1px solid #aaa;padding:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{font-size:1.15rem}table{border-collapse:collapse;width:100%}td,th{padding:.3rem;border:1px solid #aaa}@media print{section{break-inside:avoid}}</style>
+<h1>Sección comercial de viga V1</h1><p>Estado: <strong>NO VERIFICADA (NO VERIFICADO)</strong>.</p>
+<p>SECCIÓN LOCAL. No constituye armado completo de la viga. Traza y resultados en SI.</p><p>Estado de las comprobaciones de sección: PASS.</p><table><tr><th>Barra</th><th>Cara</th><th>Diámetro</th><th>x (m)</th><th>z desde arriba (m)</th></tr><tr><td>top-1</td><td>top</td><td>3/4&quot;</td><td>-0.14095</td><td>0.05905</td></tr><tr><td>top-2</td><td>top</td><td>3/4&quot;</td><td>0</td><td>0.05905</td></tr><tr><td>top-3</td><td>top</td><td>3/4&quot;</td><td>0.14095</td><td>0.05905</td></tr><tr><td>bottom-1</td><td>bottom</td><td>1&quot;</td><td>-0.1378</td><td>0.5278</td></tr><tr><td>bottom-2</td><td>bottom</td><td>1&quot;</td><td>0</td><td>0.5278</td></tr><tr><td>bottom-3</td><td>bottom</td><td>1&quot;</td><td>0.1378</td><td>0.5278</td></tr></table>
+<p>Fuente E.060 designada por el proyecto: propuesta 2019.</p>
+<section data-check="cover:side"><h2>Recubrimiento side — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.04 m; razón 1</p><p>recubrimiento declarado &gt;= mínimo según exposición</p><pre>0.04 &gt;= 0.04 m</pre>
+<p>Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.</p><p>Referencia: §7.7.1(a)/(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="cover:top"><h2>Recubrimiento top — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.04 m; razón 1</p><p>recubrimiento declarado &gt;= mínimo según exposición</p><pre>0.04 &gt;= 0.04 m</pre>
+<p>Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.</p><p>Referencia: §7.7.1(a)/(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="cover:bottom"><h2>Recubrimiento bottom — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.05 m; razón 0.8</p><p>recubrimiento declarado &gt;= mínimo según exposición</p><pre>0.05 &gt;= 0.04 m</pre>
+<p>Recubrimiento al exterior del estribo; pueden aplicar mayores por exposición especial/fuego.</p><p>Referencia: §7.7.1(a)/(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="vertical_clear"><h2>Separación libre entre caras — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.4465 m; razón 0.0895856662934</p><p>s_libre_vertical &gt;= max(límite aplicable §7.6: 25 o 40 mm/1.5db, 4 dagg/3)</p><pre>0.4465 &gt;= 0.04 m</pre>
+<p>Una capa en cada cara; no se apilan capas adicionales.</p><p>Referencia: §7.6.2; §3.3.2(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="aggregate_form"><h2>Agregado y encofrado — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.019; capacidad 0.08 m; razón 0.2375</p><p>dagg &lt;= min(b,h)/5</p><pre>0.019 &lt;= 0.08 m</pre>
+<p>Sin dispensa de compactación especial.</p><p>Referencia: §3.3.2(a)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="spacing:top"><h2>Separación libre top — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.12185 m; razón 0.328272466147</p><p>s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre&gt;=máximo aplicable</p><pre>s_libre=0.12185 m; mínimo=0.04 m</pre>
+<p>No se reemplaza una disposición que no cabe por acero ficticio.</p><p>Referencia: §7.6.1/7.6.3; §3.3.2(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Una capa uniforme; barras dentro de estribo cerrado.</li><li>Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1.</li></ul></section><section data-check="spacing:bottom"><h2>Separación libre bottom — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.04; capacidad 0.1124 m; razón 0.355871886121</p><p>s_libre=(b-2(c_lateral+dt+db/2))/(n-1)-db; s_libre&gt;=máximo aplicable</p><pre>s_libre=0.1124 m; mínimo=0.04 m</pre>
+<p>No se reemplaza una disposición que no cabe por acero ficticio.</p><p>Referencia: §7.6.1/7.6.3; §3.3.2(c)</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Una capa uniforme; barras dentro de estribo cerrado.</li><li>Con demanda axial de compresión se aplica separación de §7.6.3; sin ella §7.6.1.</li></ul></section><section data-check="minimum_area:bottom"><h2>Acero mínimo bottom — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 506.771770853; capacidad 1530 mm²; razón 0.331223379642</p><p>As_prov &gt;= 0.22 sqrt(fc) bw d/fy</p><pre>As_prov=1530; As_min=506.771770853 mm²</pre>
+<p>Mínimo para el peralte real de cada cara; sin exención de losas.</p><p>Referencia: §10.5.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="minimum_moment:bottom"><h2>Resistencia mínima bottom — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 81.8264716091; capacidad 281.834821833 kN·m; razón 0.290334853148</p><p>phi Mn_prov &gt;= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6</p><pre>phi Mn=281.834821833; 1.2 Mcr=81.8264716091 kN·m</pre>
+<p>Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.</p><p>Referencia: §10.5.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="minimum_area:top"><h2>Acero mínimo top — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 519.397857982; capacidad 852 mm²; razón 0.60962189904</p><p>As_prov &gt;= 0.22 sqrt(fc) bw d/fy</p><pre>As_prov=852; As_min=519.397857982 mm²</pre>
+<p>Mínimo para el peralte real de cada cara; sin exención de losas.</p><p>Referencia: §10.5.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="minimum_moment:top"><h2>Resistencia mínima top — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 81.8264716091; capacidad 167.053468993 kN·m; razón 0.489822043819</p><p>phi Mn_prov &gt;= 1.2 Mcr; Mcr=0.62 sqrt(fc) b h²/6</p><pre>phi Mn=167.053468993; 1.2 Mcr=81.8264716091 kN·m</pre>
+<p>Comprobación directa del armado real con phi; si no cierra equilibrio, queda NO VERIFICADO.</p><p>Referencia: §10.5.1</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:PM"><h2>Interacción P-M del armado comercial — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 150; capacidad 290.316938699 kN·m; razón 0.516676707436</p><p>(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas</p><pre>c=0.0955287880625 m; phi=0.853506456352; phi Pn=100 kN; phi Mn=290.316938699 kN·m; Mu=150; epsilon_t=0.0135751082173</pre>
+<p>Capacidad con el armado comercial: phi Mn=290.316938699 kN·m a Pu=100 kN; residual axial=4.26326e-14 kN.</p><p>Referencia: §10.2; §10.3.6.2; §9.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.</li><li>Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga.</li></ul></section><section data-check="U1:ductility"><h2>Límite de acero por deformación — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.004; capacidad 0.0135751082173 adimensional; razón 0.294656951236</p><p>epsilon_t &gt;= 0.004 (alternativa a §10.3.4)</p><pre>epsilon_t=0.013575108217259935</pre>
+<p>Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.</p><p>Referencia: §10.3.5</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:V"><h2>Cortante con estribo declarado — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 100; capacidad 322.335902928 kN; razón 0.310235375866</p><p>Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]</p><pre>Nu/Ag=0.416666666667 MPa; Vc=min(0.17 sqrt(fc) bw d (1+Nu/(14Ag)),0.42 sqrt(fc) bw d)=169.365429327 kN; sqrt(fc)_usada=4.58257569496 &lt;= 8.3 MPa^0.5; Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=322.335902928 kN</pre>
+<p>Dos ramas y área nominal del catálogo, separación realmente declarada.</p><p>Referencia: §11.3.1.2, ec.11-4; §11.5.6/11.5.7; §11.1.2; §9.3.2.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:Avs"><h2>Refuerzo transversal mínimo/resistente — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.000333333333333; capacidad 0.000946666666667 m²/m; razón 0.352112676056</p><p>Av/s_prov &gt;= max(Av/s_mínimo, Av/s_resistencia)</p><pre>0.000946666666667 &gt;= 0.000333333333333 m²/m</pre>
+<p>Se reutilizan las exigencias del verificador de cortante existente.</p><p>Referencia: §11.5.6.2/11.5.7.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U1:stirrup_spacing"><h2>Separación de estribos — PASS</h2>
+<p>Combinación: U1. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.15; capacidad 0.2639 m; razón 0.568397120121</p><p>s &lt;= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)</p><pre>0.15 &lt;= 0.2639 m</pre>
+<p>Estribos de conexión con Vs realmente provisto: E.060 §11.5.5.1: s &lt;= min(d/2, 600 mm)</p><p>Referencia: §11.5.5; §21.12.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U2:PM"><h2>Interacción P-M del armado comercial — PASS</h2>
+<p>Combinación: U2. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 90; capacidad 167.053468993 kN·m; razón 0.538749662265</p><p>(Pu,Mu) dentro del diagrama phi Pn-phi Mn de las barras declaradas</p><pre>c=0.0680906605037 m; phi=0.9; phi Pn=1.53477230924e-13 kN; phi Mn=167.053468993 kN·m; Mu=-90; epsilon_t=0.0208336651164</pre>
+<p>Capacidad con el armado comercial: phi Mn=167.053468993 kN·m a Pu=0 kN; residual axial=1.53477e-13 kN.</p><p>Referencia: §10.2; §10.3.6.2; §9.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Constitutivas P-M existentes; equilibrio refinado por bisección, signo de M y acero desplazando concreto.</li><li>Demanda de sección declarada; no genera acciones E.030 ni verifica toda la viga.</li></ul></section><section data-check="U2:ductility"><h2>Límite de acero por deformación — PASS</h2>
+<p>Combinación: U2. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.004; capacidad 0.0208336651164 adimensional; razón 0.191996942336</p><p>epsilon_t &gt;= 0.004 (alternativa a §10.3.4)</p><pre>epsilon_t=0.02083366511641333</pre>
+<p>Se verifica ductilidad del armado real en el límite resistente, no solo área suficiente.</p><p>Referencia: §10.3.5</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U2:V"><h2>Cortante con estribo declarado — PASS</h2>
+<p>Combinación: U2. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 100; capacidad 318.175191514 kN; razón 0.314292259947</p><p>Vs=Av fyt d/s; phi Vn=0.85[Vc+min(Vs,Vs_max)]</p><pre>Vc=0.17 sqrt(fc) bw d=164.470474722 kN; sqrt(fc)_usada=4.58257569496 &lt;= 8.3 MPa^0.5; Av=0.000142 m²; d=0.5278 m; Vs=209.85328; phi Vn=318.175191514 kN</pre>
+<p>Dos ramas y área nominal del catálogo, separación realmente declarada.</p><p>Referencia: §11.3.1.1, ec.11-3; §11.5.6/11.5.7; §11.1.2; §9.3.2.3</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U2:Avs"><h2>Refuerzo transversal mínimo/resistente — PASS</h2>
+<p>Combinación: U2. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.000333333333333; capacidad 0.000946666666667 m²/m; razón 0.352112676056</p><p>Av/s_prov &gt;= max(Av/s_mínimo, Av/s_resistencia)</p><pre>0.000946666666667 &gt;= 0.000333333333333 m²/m</pre>
+<p>Se reutilizan las exigencias del verificador de cortante existente.</p><p>Referencia: §11.5.6.2/11.5.7.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="U2:stirrup_spacing"><h2>Separación de estribos — PASS</h2>
+<p>Combinación: U2. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.15; capacidad 0.2639 m; razón 0.568397120121</p><p>s &lt;= min(límite §11.5.5, menor dimensión, 300 mm, 16 db)</p><pre>0.15 &lt;= 0.2639 m</pre>
+<p>Estribos de conexión con Vs realmente provisto: E.060 §11.5.5.1: s &lt;= min(d/2, 600 mm)</p><p>Referencia: §11.5.5; §21.12.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="dimensions"><h2>Dimensión mínima de conexión — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: True. Verificado: True.</p>
+<p>Demanda 0.2; capacidad 0.4 m; razón 0.5</p><p>min(b,h)&gt;=min(luz_libre/20,0.450)</p><pre>0.4 &gt;= 0.2 m</pre>
+<p>Dimensión mínima de viga de conexión.</p><p>Referencia: §21.12.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="closed_stirrups"><h2>Estribos cerrados — PASS</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: False. Verificado: True.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Estribos cerrados declarados: True.</pre>
+<p>Estribos cerrados declarados: True.</p><p>Referencia: §21.12.3.2</p>
+<p>Datos faltantes: ninguno; pendiente de motor: ninguno.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="anchorage_pending"><h2>Continuidad, anclaje y empalmes — NO VERIFICADO</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.</pre>
+<p>La sección comercial no demuestra desarrollo en los apoyos, continuidad ni empalmes de la viga.</p><p>Referencia: §21.12.3.1; Cap.12</p>
+<p>Datos faltantes: ninguno; pendiente de motor: TBD-C15.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><section data-check="compression_confinement"><h2>Confinamiento del acero comprimido — NO VERIFICADO</h2>
+<p>Combinación: todas. Aplicable: True. Calculado: False. Verificado: False.</p>
+<p>Sin cálculo resistente</p><p>Sin cálculo resistente aplicable</p><pre>Interacción P-M calculada; apoyo lateral de cada barra y extremos del estribo requieren detalle.</pre>
+<p>Interacción P-M calculada; apoyo lateral de cada barra y extremos del estribo requieren detalle.</p><p>Referencia: §7.10.5</p>
+<p>Datos faltantes: ninguno; pendiente de motor: TBD-C15.</p>
+<ul><li>Evaluación limitada al mecanismo y datos explícitos de esta interfaz.</li></ul></section><h2>Limitaciones</h2><ul><li>Componente de sección: no es armado completo de viga.</li><li>Una capa por cara, estribo de dos ramas; sin paquetes, torsión ni refuerzo de alma.</li><li>Concreto normal, barras sin tratamiento, demandas completas declaradas por sección.</li><li>Anclaje, continuidad, empalmes y detalle sísmico deben verificarse adicionalmente.</li><li>No genera automáticamente mínimos de acción E.030 ni sustituye el análisis global.</li></ul>
+<h2>Entrada completa evaluada (SI)</h2><pre>{
+  &quot;schema_version&quot;: &quot;1&quot;,
+  &quot;units&quot;: &quot;SI&quot;,
+  &quot;section_id&quot;: &quot;V1&quot;,
+  &quot;b_m&quot;: 0.4,
+  &quot;h_m&quot;: 0.6,
+  &quot;clear_span_m&quot;: 4.0,
+  &quot;fc_MPa&quot;: 21.0,
+  &quot;fy_MPa&quot;: 420.0,
+  &quot;fyt_MPa&quot;: 420.0,
+  &quot;exposure&quot;: &quot;PROTEGIDO&quot;,
+  &quot;side_cover_m&quot;: 0.04,
+  &quot;top_cover_m&quot;: 0.04,
+  &quot;bottom_cover_m&quot;: 0.05,
+  &quot;aggregate_max_mm&quot;: 19.0,
+  &quot;top&quot;: {
+    &quot;designation&quot;: &quot;3/4\&quot;&quot;,
+    &quot;count&quot;: 3
+  },
+  &quot;bottom&quot;: {
+    &quot;designation&quot;: &quot;1\&quot;&quot;,
+    &quot;count&quot;: 3
+  },
+  &quot;stirrup_designation&quot;: &quot;3/8\&quot;&quot;,
+  &quot;stirrup_spacing_m&quot;: 0.15,
+  &quot;closed_stirrups&quot;: true,
+  &quot;deep_beam_effects&quot;: false,
+  &quot;part_of_lateral_force_system&quot;: false,
+  &quot;actions&quot;: [
+    {
+      &quot;name&quot;: &quot;U1&quot;,
+      &quot;type&quot;: &quot;FACTORIZADA&quot;,
+      &quot;Pu_kN&quot;: 100.0,
+      &quot;Mu_kNm&quot;: 150.0,
+      &quot;Vu_kN&quot;: 100.0
+    },
+    {
+      &quot;name&quot;: &quot;U2&quot;,
+      &quot;type&quot;: &quot;FACTORIZADA&quot;,
+      &quot;Pu_kN&quot;: 0.0,
+      &quot;Mu_kNm&quot;: -90.0,
+      &quot;Vu_kN&quot;: -100.0
+    }
+  ]
+}</pre></html>

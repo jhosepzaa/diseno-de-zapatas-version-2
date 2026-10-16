@@ -1,0 +1,148 @@
+{
+  "foundation_type": "conectada",
+  "design": {
+    "project_name": "Demostración de contrato - conectada",
+    "combination_definitions": null,
+    "analysis_model": "ARTICULADO",
+    "couple_transfer_mode": "EQUILIBRIO_EN_CIMENTACION",
+    "exterior": {
+      "label": "Z1",
+      "shape": "cuadrada",
+      "bx_m": 0.5,
+      "by_m": 0.5,
+      "hook_type_x": "90",
+      "hook_type_y": "90",
+      "combinations": [
+        {
+          "name": "S1",
+          "type": "SERVICIO",
+          "P_kN": 850.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        },
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 1190.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        }
+      ],
+      "load_cases": null
+    },
+    "interior": {
+      "label": "Z2",
+      "shape": "cuadrada",
+      "bx_m": 0.5,
+      "by_m": 0.5,
+      "hook_type_x": "ninguno",
+      "hook_type_y": "ninguno",
+      "combinations": [
+        {
+          "name": "S1",
+          "type": "SERVICIO",
+          "P_kN": 1100.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        },
+        {
+          "name": "U1",
+          "type": "FACTORIZADA",
+          "P_kN": 1540.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "includes_seismic_loads": false,
+          "includes_wind_loads": false,
+          "description": ""
+        }
+      ],
+      "load_cases": null
+    },
+    "anchor": {
+      "edge": "X_MIN",
+      "face_clearance_m": 0.0
+    },
+    "beam": {
+      "b_m": 0.35,
+      "h_m": 1.2,
+      "d_m": 1.1,
+      "support_mode": "SIN_APOYO",
+      "stiffness_declaration": null,
+      "self_weight_mode": "DESPRECIADO",
+      "concrete_unit_weight_kNm3": 24.0,
+      "soffit_above_base_m": null,
+      "self_weight_dead_load_factor": null
+    },
+    "axis_distance_m": 6.0,
+    "longitudinal_axis": "X",
+    "materials": {
+      "fc_MPa": 21.0,
+      "fy_MPa": 420.0,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 24.0
+    },
+    "soil": {
+      "qadm_kPa": 250.0,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 18.0,
+      "Df_m": 1.5,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": 1.5,
+      "allow_temporary_increase_30pct": false,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
+    },
+    "search": {
+      "ext_long_min_m": 2.0,
+      "ext_long_max_m": 2.0,
+      "ext_long_step_m": 0.4,
+      "ext_transv_min_m": 2.4,
+      "ext_transv_max_m": 2.4,
+      "ext_transv_step_m": 0.4,
+      "int_long_min_m": 2.2,
+      "int_long_max_m": 2.2,
+      "int_long_step_m": 0.4,
+      "int_transv_min_m": 2.2,
+      "int_transv_max_m": 2.2,
+      "int_transv_step_m": 0.4,
+      "auto_ranges": false,
+      "h_min_m": 0.8,
+      "h_max_m": 0.8,
+      "h_step_m": 0.2,
+      "max_systems": 400,
+      "same_depth_both_footings": true
+    },
+    "units": {
+      "force": "kN",
+      "moment": "kN·m",
+      "pressure": "kPa",
+      "strength": "MPa",
+      "length": "m",
+      "unit_weight": "kN/m³"
+    },
+    "top_n": 1,
+    "site_limits": null
+  }
+}

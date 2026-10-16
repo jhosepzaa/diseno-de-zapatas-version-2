@@ -1,0 +1,26 @@
+{
+  "note": "Mediciones de estos ejemplos de una geometría, sin comparación antes/después ni afirmación de mejora.",
+  "runs": [
+    {
+      "typology": "aislada",
+      "context_seconds": 0.5778207999974256,
+      "check_seconds": 0.04904549999628216,
+      "alternatives": 1,
+      "elements": 1
+    },
+    {
+      "typology": "combinada",
+      "context_seconds": 0.04676830000244081,
+      "check_seconds": 0.03580080000392627,
+      "alternatives": 1,
+      "elements": 2
+    },
+    {
+      "typology": "conectada",
+      "context_seconds": 0.041620600008172914,
+      "check_seconds": 0.028110400002333336,
+      "alternatives": 1,
+      "elements": 2
+    }
+  ]
+}
