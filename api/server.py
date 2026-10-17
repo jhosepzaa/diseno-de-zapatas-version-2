@@ -1396,3 +1396,6 @@ def report_connected(request: ConnectedReportRequest) -> HTMLResponse:
             units=ReportUnits.from_input(request.units),
         )
     )
+
+from api.reinforcement_detail import router as reinforcement_detail_router
+app.include_router(reinforcement_detail_router)

@@ -1,3 +1,4 @@
+import SteelWorkspace, { emptySteel } from "./steel/SteelWorkspace";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import DetailChecks, { emptySession } from "./detail/DetailChecks";
 import InputPanel from "./components/InputPanel";
@@ -333,7 +334,8 @@ export default function App() {
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [detailSession, setDetailSession] = useState(emptySession);
-  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle">("resultados");
+  const [steelSession, setSteelSession] = useState(emptySteel);
+  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle" | "acero">("resultados");
   // Los rechazos deben poder leerse aunque el dock estuviera cerrado u otra pestaña activa.
   useEffect(() => {
     if (!error) return;
@@ -812,7 +814,7 @@ export default function App() {
 
   const pestanasDock = (
     <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
-      {(["resultados", "alternativas", "metrados", "traza", "detalle"] as const).map((p) => (
+      {(["resultados", "alternativas", "metrados", "traza", "detalle", "acero"] as const).map((p) => (
         <button
           key={p}
           role="tab"
@@ -820,7 +822,7 @@ export default function App() {
           className={panelDock === p ? "on" : ""}
           onClick={() => { setPanelDock(p); if (dock === "cerrado") setDock("medio"); }}
         >
-          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "metrados" ? "Metrados" : p === "detalle" ? "C3 / C4" : "Traza"}
+          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "metrados" ? "Metrados" : p === "detalle" ? "C3 / C4" : p === "acero" ? "Acero" : "Traza"}
         </button>
       ))}
     </div>
@@ -918,7 +920,7 @@ export default function App() {
       </CajonDatos>
 
       <main className="cima-centro">
-        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} /></Suspense>
+        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} onSteelDetails={() => { setPanelDock("acero"); setDock("completo"); }} /></Suspense>
 
         <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock} pestanas={pestanasDock}>
           {panelDock === "alternativas" && (
@@ -933,6 +935,11 @@ export default function App() {
               onMemoria={memoriaDe}
             />
           )}
+          {panelDock === "acero" && <SteelWorkspace
+            session={steelSession} update={setSteelSession}
+            source={tipologia !== "viga" && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
+            alternatives={tipologia === "aislada" ? (result?.top ?? []) : tipologia === "combinada" ? (combResult?.top ?? []) : tipologia === "conectada" ? (connResult?.accepted ?? []).map(a => ({ id: a.id, status: a.overall_status })) : []}
+          />}
           {panelDock === "detalle" && (
             <DetailChecks
               session={detailSession}

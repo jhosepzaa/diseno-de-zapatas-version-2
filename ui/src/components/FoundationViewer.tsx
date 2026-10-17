@@ -41,18 +41,24 @@ const VISTAS: { id: Vista; texto: string }[] = [
 export default function FoundationViewer({
   modelo,
   nombreArchivo,
+  showSoil = true,
+  initialMode = "transparente",
+  onSteelDetails,
 }: {
   modelo: ModeloVisor;
   nombreArchivo: string;
+  showSoil?: boolean;
+  initialMode?: Modo;
+  onSteelDetails?: () => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const capaRef = useRef<HTMLDivElement>(null);
   const gizmoRef = useRef<HTMLCanvasElement>(null);
   const escenaRef = useRef<EscenaCima | null>(null);
 
-  const [modo, setModo] = useState<Modo>("transparente");
+  const [modo, setModo] = useState<Modo>(initialMode);
   const [eje, setEje] = useState<EjeSeccion>("long");
-  const [banderas, setBanderas] = useState<Banderas>({ dims: true, soil: true, axes: true, loads: true });
+  const [banderas, setBanderas] = useState<Banderas>({ dims: true, soil: showSoil, axes: true, loads: true });
   const [pasos, setPasos] = useState<EstadoPasos | null>(null);
   const [reposo, setReposo] = useState(false);
   const [exportando, setExportando] = useState(false);
@@ -118,12 +124,13 @@ export default function FoundationViewer({
     && modelo.barras.length === 0 && modelo.notaArmado;
 
   return (
-    <div className="cima-view">
+    <div className="cima-view" data-model-ready={pasos?.terminado ?? false}>
       <div className="cima-stage" ref={hostRef} />
       <div className="cima-labels" ref={capaRef} />
 
       {/* Arriba-izquierda: modos, eje de corte y capas */}
       <div className="ov tl">
+        {onSteelDetails && <button className="cima-btn" style={{ maxWidth: "100%", whiteSpace: "normal" }} onClick={onSteelDetails}>Propuestas y detalle de acero</button>}
         <div className="seg" role="group" aria-label="Modo de visualización">
           {MODOS.map((m) => (
             <button
@@ -156,6 +163,7 @@ export default function FoundationViewer({
             </button>
           ))}
         </div>
+        {onSteelDetails && modelo.barras.length > 0 && <div className="cima-badge suave"><b>Detalle físico separado</b>La parrilla del visor general es orientativa. Consulte Acero para ver separación física, recubrimientos y propuestas por barra.</div>}
         {modelo.esquema && (
           <div className="cima-badge">
             <b>Esquema · sin calcular</b>

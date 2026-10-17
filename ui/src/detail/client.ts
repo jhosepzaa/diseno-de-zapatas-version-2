@@ -28,13 +28,13 @@ export function copySupport(transfer: RecordValue, ctx: Context, alternative: Al
     geometry: { ...(transfer.geometry as RecordValue), column_x_m, column_y_m, support_x_m, support_y_m, support_depth_m, offset_x_m, offset_y_m },
     materials: { ...(transfer.materials as RecordValue), fc_support_MPa: support.fc_support_MPa }, actions: structuredClone(element.actions) };
 }
-export async function report(mode: Mode, body: object): Promise<void> {
+export async function report(mode: Mode, body: object, graphical = false): Promise<void> {
   const win = window.open("", "_blank");
   if (!win) throw new Error("Permita ventanas emergentes para abrir la memoria.");
   win.document.title = "Generando memoria…";
   win.document.body.textContent = "El motor está generando la memoria del detalle calculado…";
   try {
-    const res = await fetch(route[mode] + "/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await fetch(route[mode] + (graphical ? "/detail-report" : "/report"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) throw await errorDeRespuesta(res);
     const html = await res.text();
     if (!win.closed) { win.document.open(); win.document.write(html); win.document.close(); }
