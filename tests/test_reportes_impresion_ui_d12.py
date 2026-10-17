@@ -36,3 +36,14 @@ def test_cada_informe_inserta_la_hoja_en_su_estilo(modulo):
     fuente = inspect.getsource(modulo)
     assert "from engine.reports.print_css import PRINT_CSS" in fuente
     assert "{PRINT_CSS}</style>" in fuente
+
+
+def test_el_corte_libre_solo_en_la_sustitucion_y_el_codigo():
+    """`overflow-wrap: anywhere` en todas las celdas hacía que la tabla encogiera las columnas
+    cortas a una letra: «ESTADO», «PASS» o «INFO» se imprimían en vertical (2026-10-16). Solo
+    la sustitución (`td.eq`) y el código pueden cortarse en cualquier punto."""
+    reglas = [linea.strip() for linea in PRINT_CSS.splitlines() if "anywhere" in linea]
+    assert reglas, "la hoja debe permitir cortar las sustituciones largas"
+    for regla in reglas:
+        selectores = {s.strip() for s in regla.split("{", 1)[0].split(",")}
+        assert selectores <= {"td.eq", "code"}, regla

@@ -334,6 +334,12 @@ export default function App() {
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [detailSession, setDetailSession] = useState(emptySession);
   const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle">("resultados");
+  // Los rechazos deben poder leerse aunque el dock estuviera cerrado u otra pestaña activa.
+  useEffect(() => {
+    if (!error) return;
+    setPanelDock("resultados");
+    setDock(state => state === "cerrado" ? "medio" : state);
+  }, [error]);
   const [propsVisibles, setPropsVisibles] = useState(true);
   const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
   const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
@@ -969,7 +975,7 @@ export default function App() {
           </>}
           {panelDock === "resultados" && <>
           {error && (
-            <div className="note fail">
+            <div className="note fail" role="alert">
               <strong>No se pudo completar el cálculo</strong>
               {error}
             </div>

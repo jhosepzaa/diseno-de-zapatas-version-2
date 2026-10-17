@@ -8,7 +8,7 @@ export default mergeConfig(
     test: {
       environment: "jsdom",
       // Acota recursos en Windows; conserva el timeout y todas las aserciones.
-      maxWorkers: 2,
+      maxWorkers: 1,
       setupFiles: ["./src/test/setup.ts"],
       include: ["src/**/*.test.{ts,tsx}"],
       css: false,

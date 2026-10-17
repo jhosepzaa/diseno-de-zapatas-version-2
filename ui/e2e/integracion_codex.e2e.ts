@@ -31,7 +31,8 @@ test("aislada: casos sin acciones muestran el rechazo del motor sin error intern
   await page.locator('input[type="file"]').first().setInputFiles({ name: "sin-acciones.zapata.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ formato: "zapata-proyecto", version: 1, tipologia: "aislada", peticion: data })) });
   const response = page.waitForResponse(r => r.url().endsWith("/api/design"));
   await calcular(page, "aislada"); expect((await response).status()).toBe(422);
-  await expect(page.getByText(/La carga vertical total debe ser positiva/)).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(/La carga vertical total debe ser positiva/);
+  await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByText("Internal Server Error", { exact: true })).toHaveCount(0);
   expect(exceptions).toEqual([]);
 });

@@ -1,0 +1,17 @@
+{
+  "engine/reports/print_css.py": {
+    "sha256_pre": "2b0aabd66de3ae252f83272da68b93dd5c69d028deead34d77ad8cb50918ca60",
+    "sha256_post": "0430d338a942fb912a4cf90ac7322ddac0c89526437bd2a6191a022c9ac2b32f",
+    "source_commit": "646d331"
+  },
+  "tests/test_reportes_impresion_ui_d12.py": {
+    "sha256_pre": "913272b1e0ae391c83971c6bc2ab77bc832dc0a9bd8c0b79a611db46f3c71d50",
+    "sha256_post": "03470ec530426f91cf6e7f8196420186c9f877e534f795e0abb7b8508ad5201e",
+    "source_commit": "646d331"
+  },
+  "ui/e2e/impresion.e2e.ts": {
+    "sha256_pre": "c1bb5f1ac33f6f03bc9b680f8849d8e60d23bd4810ca7d82dac1f7ff30745a50",
+    "sha256_post": "b5f29c30540f142d26525c425169985a5d61a826857ed70b221d028126cabe83",
+    "source_commit": "646d331"
+  }
+}

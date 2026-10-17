@@ -15,6 +15,35 @@ import path from "node:path";
 import { SALIDA, desbordesDeImpresion, guardarTexto } from "./apoyo";
 
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000";
+
+/**
+ * Cabeceras y celdas de estado que parten una palabra al imprimir: más líneas que palabras.
+ * Una tabla puede «caber» y aun así ser ilegible (ESTADO o PASS en vertical); esto lo detecta.
+ * Se mide con medios de impresión al ancho útil de A4, ya fijado por `desbordesDeImpresion`.
+ */
+async function palabrasPartidas(page: import("@playwright/test").Page) {
+  return page.evaluate(() => {
+    const malas: string[] = [];
+    const celdas = document.querySelectorAll<HTMLElement>("th, td.ok, td.bad, td.warn, td.nv, td.info");
+    for (const c of Array.from(celdas)) {
+      const texto = (c.textContent ?? "").trim();
+      if (!texto) continue;
+      const rango = document.createRange();
+      rango.selectNodeContents(c);
+      // Líneas = grupos de rectángulos que NO se solapan en vertical: un subíndice o un
+      // superíndice (α<sub>s</sub>) está más abajo o más arriba, pero en la misma línea.
+      const rects = Array.from(rango.getClientRects()).filter((r) => r.width > 0).sort((p, q) => p.top - q.top);
+      let lineas = 0;
+      let fondo = -Infinity;
+      for (const r of rects) {
+        if (r.top >= fondo - 1) { lineas += 1; fondo = r.bottom; } else { fondo = Math.max(fondo, r.bottom); }
+      }
+      const palabras = texto.split(/\s+/).length;
+      if (lineas > palabras) malas.push(`${c.tagName.toLowerCase()} «${texto.slice(0, 30)}»: ${lineas} líneas para ${palabras} palabra(s)`);
+    }
+    return malas;
+  });
+}
 const fixture = (n: string) => JSON.parse(fs.readFileSync(path.resolve(`src/test/fixtures/${n}.json`), "utf-8")).peticion;
 
 const CASOS = [
@@ -42,16 +71,11 @@ for (const c of CASOS) {
       Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules).map((x) => x.cssText))
         .filter((t) => /@media print|@page|page-break|break-inside/.test(t)).length);
     const desbordes = await desbordesDeImpresion(page);
-    const cabecerasTraza = await page.locator("table.trace-print thead th").evaluateAll(elements => elements.map(el => ({ text: el.textContent, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
-    if (!c.nombre.startsWith("aislada")) {
-      expect(cabecerasTraza.length).toBeGreaterThanOrEqual(5);
-      expect(Math.max(...cabecerasTraza.map(h => h.height)), "cabeceras de traza legibles, sin texto vertical letra por letra").toBeLessThanOrEqual(45);
-      expect(cabecerasTraza[cabecerasTraza.length - 1].width, "columna final de estado o pendiente legible").toBeGreaterThanOrEqual(60);
-    }
-    resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6), cabeceras_traza: cabecerasTraza };
+    resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6) };
     guardarTexto("impresion_desbordes.json", JSON.stringify(resumen, null, 1));
     test.info().annotations.push({ type: "impresión", description: `${c.nombre}: ${reglas} reglas de impresión, ${desbordes.length} elementos desbordan A4` });
     expect(reglas, "la memoria declara reglas de impresión").toBeGreaterThan(0);
     expect(desbordes, `${c.nombre}: elementos que desbordan el A4`).toEqual([]);
+    expect(await palabrasPartidas(page), `${c.nombre}: palabras partidas en cabeceras o estados`).toEqual([]);
   });
 }
