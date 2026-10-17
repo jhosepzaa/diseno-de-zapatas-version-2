@@ -5,6 +5,7 @@ import {calcular,vigilar,type Tipologia} from "./apoyo";
 async function verifyPrint(page: import("@playwright/test").Page, name: string) {
  await page.emulateMedia({media:"print"});await page.setViewportSize({width:1032,height:760});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+ const broken=await page.evaluate(()=>Array.from(document.querySelectorAll("th, tbody td:nth-child(2), tbody td:nth-child(3)")).flatMap(el=>{const text=el.textContent?.trim()??"";if(!text)return[];const range=document.createRange();range.selectNodeContents(el);const rects=Array.from(range.getClientRects()).filter(r=>r.width>0).sort((a,b)=>a.top-b.top);let lines=0,bottom=-Infinity;for(const r of rects){if(r.top>=bottom-1){lines++;bottom=r.bottom;}else bottom=Math.max(bottom,r.bottom);}return lines>text.split(/\s+/).length?[text]:[];}));expect(broken,"cabeceras, estados y cantidades legibles sin partir palabras/cifras").toEqual([]);
  await page.pdf({path:`e2e/salida/acero_${name}.pdf`,format:"A4",landscape:true,preferCSSPageSize:true,printBackground:true});
  fs.writeFileSync(`e2e/salida/acero_${name}.html`,await page.content(),"utf-8");
 }
