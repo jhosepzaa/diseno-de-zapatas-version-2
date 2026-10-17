@@ -53,8 +53,10 @@ def test_memoria_longitudinal_describe_c1_y_conserva_la_ecuacion_del_motor():
     from engine.reports.combined_report import render_combined_report_html
     r = _resolver()
     document = render_combined_report_html(r, "Diagnóstico C1")
-    assert "Secciones críticas C1 (ver traza)" in document
+    assert "Secciones críticas según decisión C1 (ver traza)" in document
     assert "<td>en la cara de la columna</td>" not in document
+    assert "el programa usa la cara" not in document
+    assert "decisión C1 aprobada" in document
     assert "Si otra columna interfiere" in document
     assert "negativa se conserva el máximo del diagrama" in document
     assert html.escape(r.trace.by_id("shear_longitudinal").equation_substituted) in document

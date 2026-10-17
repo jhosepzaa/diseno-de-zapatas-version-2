@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import DetailChecks, { emptySession } from "./detail/DetailChecks";
 import InputPanel from "./components/InputPanel";
 import BeamInputPanel from "./components/BeamInputPanel";
 import BeamResultsView from "./components/BeamResultsView";
@@ -330,7 +331,8 @@ export default function App() {
   const [selTrazaCombinada, setSelTrazaCombinada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
-  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza">("resultados");
+  const [detailSession, setDetailSession] = useState(emptySession);
+  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza" | "detalle">("resultados");
   const [propsVisibles, setPropsVisibles] = useState(true);
   const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
   const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
@@ -803,7 +805,7 @@ export default function App() {
 
   const pestanasDock = (
     <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
-      {(["resultados", "alternativas", "traza"] as const).map((p) => (
+      {(["resultados", "alternativas", "traza", "detalle"] as const).map((p) => (
         <button
           key={p}
           role="tab"
@@ -811,7 +813,7 @@ export default function App() {
           className={panelDock === p ? "on" : ""}
           onClick={() => { setPanelDock(p); if (dock === "cerrado") setDock("medio"); }}
         >
-          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : "Traza"}
+          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "detalle" ? "C3 / C4" : "Traza"}
         </button>
       ))}
     </div>
@@ -922,6 +924,14 @@ export default function App() {
               idsConEscena={idsConEscena}
               onVerEnModelo={verEnModelo}
               onMemoria={memoriaDe}
+            />
+          )}
+          {panelDock === "detalle" && (
+            <DetailChecks
+              session={detailSession}
+              onSessionChange={setDetailSession}
+              source={tipologia !== "viga" && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
+              onClose={() => setPanelDock("resultados")}
             />
           )}
           {datosCambiados(tipologia) && (

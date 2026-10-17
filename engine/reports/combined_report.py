@@ -352,7 +352,7 @@ es una interpretación declarada del motor.</p>
 <thead><tr><th>Dirección</th><th>Sección crítica</th><th>V<sub>u</sub> ({_e(u.label('force'))})</th>
 <th>φV<sub>c</sub> ({_e(u.label('force'))})</th><th>Combinación</th><th>Estado</th></tr></thead>
 <tbody>
-<tr><td>Longitudinal</td><td>Secciones críticas C1 (ver traza)</td>
+<tr><td>Longitudinal</td><td>Secciones críticas según decisión C1 (ver traza)</td>
 <td class="num">{u.fmt(result.shear_longitudinal.Vu_kN, 'force', 1)}</td>
 <td class="num">{u.fmt(result.shear_longitudinal.phi_Vc_kN, 'force', 1)}</td>
 <td>{_e(_combo_de(result, "shear_longitudinal"))}</td>
@@ -392,9 +392,10 @@ norma; se aplican y se declaran:</p>
 <ul>
 <li><b>Cortante longitudinal por concreto solo (C-V).</b> El aporte de estribos (Vn = Vc + Vs)
 queda fuera del alcance; el criterio es más estricto que E.060.</li>
-<li><b>Sección crítica del cortante longitudinal en la cara de la columna.</b> E.060 §11.1.3.1
-«permite» tomarla a d de la cara bajo las condiciones de §11.1.3; el programa usa la cara, que es
-más conservadora. La dirección transversal sí se evalúa a d.</li>
+<li><b>Sección crítica del cortante longitudinal: decisión C1 aprobada.</b> Se evalúa a d de
+las caras bajo las condiciones aprobadas de E.060 §11.1.3.1. Si otra columna interfiere, se
+revisa ese lado en la cara; con presión longitudinal negativa se conserva el máximo del
+diagrama. El concreto solo sigue siendo el mecanismo resistente.</li>
 <li><b>Momento de diseño longitudinal: máximo del diagrama, incluidos los ejes de columna.</b>
 E.060 no fija la sección crítica de flexión de la zapata combinada (§15.4.2 es para la aislada);
 tomar el máximo en toda la longitud es la lectura más conservadora.</li>

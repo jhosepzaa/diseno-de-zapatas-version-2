@@ -1,0 +1,23 @@
+.detalle-workspace { max-width: 1500px; padding: 24px; margin: auto; overflow-wrap: anywhere; }
+.detalle-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; margin-bottom: 20px; }
+.detalle-heading h1 { font-size: 24px; margin: 6px 0; }
+.detalle-tabs, .detalle-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.detalle-tabs [aria-pressed="true"] { background: var(--acc); color: white; }
+.detalle-editor, .detalle-association, .detalle-result { padding: 20px; background: var(--panel, white); border: 1px solid var(--line, #d3d7dc); border-radius: 10px; margin: 18px 0; min-width: 0; }
+.detalle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+.detalle-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.detalle-field label { font-weight: 500; }
+.detalle-field small { color: var(--faint); }
+.detalle-group { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--line, #ddd); margin: 6px 0; border-radius: 6px; min-width: 0; }
+.detalle-group summary { cursor: pointer; font-weight: 600; padding-bottom: 8px; }
+.detalle-item { border-left: 2px solid var(--line, #ddd); padding-left: 10px; margin: 8px 0; }
+.detalle-workspace fieldset { border: 0; padding: 0; min-width: 0; }
+.detalle-workspace input, .detalle-workspace select { width: 100%; min-width: 0; }
+.detalle-workspace label { display: flex; flex-direction: column; gap: 6px; }
+.detalle-import { font-size: 12px; max-width: 250px; }
+.detalle-table { overflow-x: auto; }
+.detalle-workspace table { min-width: 680px; }
+.detalle-workspace th, .detalle-workspace td { vertical-align: top; padding: 10px; }
+.detalle-workspace pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 460px; overflow: auto; }
+.detalle-key { font-family: var(--mono); font-size: 11px; }
+@media (max-width: 700px) { .detalle-workspace { padding: 12px; } .detalle-heading { flex-direction: column; } .detalle-editor, .detalle-association, .detalle-result { padding: 12px; } }

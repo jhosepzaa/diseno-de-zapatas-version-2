@@ -1,0 +1,176 @@
+diff --git a/docs/contratos_ui_codex.md b/docs/contratos_ui_codex.md
+index 919fd53..f258bac 100644
+--- a/docs/contratos_ui_codex.md
++++ b/docs/contratos_ui_codex.md
+@@ -30,6 +30,12 @@ mantiene **Claude**: es el registro de los contratos que pide la interfaz.
+ *Revisión 2026-10-15:* UI-D12 (memorias que pierden columnas al imprimir) y UI-D13
+ (definición publicada de cada métrica de metrado).
+ 
++*Revisión 2026-10-16:* C2-UI1 (propuestas de combinaciones) y C2-UI2 (manuales; parte de
++interfaz de UI-D5) implementados en `claude/tarea` contra el contrato de productividad v1.
++Probados en vivo contra la API de `codex/tarea` @ `75f6b51`: 2 de 2, y la suite E2E completa
++12 de 12. Compatibilidad, flujo y hallazgos en `docs/productividad_interfaz.md`. Hallazgo
++nuevo: un caso con P = 0 da 500 en las dos ramas.
++
+ ## Resumen
+ 
+ | Id | Asunto | Tipo | Prioridad | Bloquea |
+@@ -361,6 +367,10 @@ Cero desbordes a 718 px en las cuatro memorias (`e2e/salida/impresion_desbordes.
+ - Ampliación, no bloqueo. Hoy: recientes en `localStorage` (declarado) y archivo
+   `.zapata.json`. Si se decide servir los manuales, un `StaticFiles` de solo lectura para
+   `docs/manual_usuario.html` y `docs/guia_de_uso.html`.
++- *2026-10-16:* Codex implementó `GET /api/documentation` en `codex/tarea` (`aa1c39d`). La
++  parte de interfaz está en `claude/tarea` (`DocumentacionEnlaces.tsx`) y se probó en vivo
++  contra esa API. Se cierra al integrar las ramas y repetir la E2E
++  (`docs/productividad_interfaz.md`).
+ 
+ ---
+ 
+diff --git a/docs/coordinacion_claude_codex_cortante_h1_h2.md b/docs/coordinacion_claude_codex_cortante_h1_h2.md
+index 99e2d0c..c50b150 100644
+--- a/docs/coordinacion_claude_codex_cortante_h1_h2.md
++++ b/docs/coordinacion_claude_codex_cortante_h1_h2.md
+@@ -179,3 +179,17 @@ que el documento dice que se calculó.
+ 
+ Sea cual sea la decisión única de C1, la memoria tiene que describir la sección que el
+ motor usa. Lo dejo para tu conciliación: `engine/reports/` es tuyo y no lo toco.
++
++### 9 bis. Comprobación en vivo contra `codex/tarea` @ `75f6b51` (2026-10-16)
++
++La memoria de COMB-008 se pidió a la API de `codex/tarea` @ `75f6b51`, servida desde una
++copia del árbol commiteado (sin tocar tu worktree). `8d13e5f` corrigió el párrafo de la
++sección 6 («a d de las caras bajo las condiciones aprobadas…»). Quedan dos cosas:
++
++- **La viñeta de criterios del programa sigue diciendo que el programa usa la cara**
++  (`combined_report.py`, lista de criterios): contradice el párrafo corregido y al motor.
++- La fila de la tabla dice «Secciones críticas C1 (ver traza)». En una memoria cuyas
++  columnas se llaman C1 y C2, «C1» se lee como la columna, no como la decisión.
++
++Evidencia: `ui/e2e/salida/api_memoria_combinada_COMB-008.html`, de la prueba
++`e2e/impresion.e2e.ts`; no se versiona.
+diff --git a/engine/reports/beam_report.py b/engine/reports/beam_report.py
+index 823a014..c3150d9 100644
+--- a/engine/reports/beam_report.py
++++ b/engine/reports/beam_report.py
+@@ -16,6 +16,7 @@ from html import escape
+ from engine.beam.connecting_beam import ConnectingBeamResult
+ from engine.results.calculation_trace import CalculationTrace
+ from engine.results.status import CheckStatus
++from engine.reports.print_css import PRINT_CSS
+ 
+ _ESTADO_CLASE = {
+     CheckStatus.PASS: "ok",
+@@ -190,7 +191,7 @@ Mientras sigan sin implementarse, el estado de esta verificación es
+  svg.interaccion {{ width: 100%; max-width: 660px; height: auto; border: 1px solid #ddd;
+                     border-radius: 4px; background: #fff; display: block; margin: .8rem 0; }}
+  @media print {{ body {{ margin: 0; max-width: none; }} h2 {{ page-break-after: avoid; }} }}
+-</style></head><body>
++{PRINT_CSS}</style></head><body>
+ 
+ <h1>{_e(titulo)}</h1>
+ <p><b>Viga de conexión</b> — {result.b_m:.2f} × {result.h_m:.2f} m, d = {result.d_m:.3f} m ·
+diff --git a/engine/reports/combined_report.py b/engine/reports/combined_report.py
+index 08c7050..98247c3 100644
+--- a/engine/reports/combined_report.py
++++ b/engine/reports/combined_report.py
+@@ -17,6 +17,7 @@ from engine.foundation.combined_solver import CombinedFootingResult
+ from engine.foundation.combined_stability import D10_2B_ADOPTED_NOTE, ENVELOPE_NOTE
+ from engine.reports.report_units import ReportUnits
+ from engine.results.status import CheckStatus
++from engine.reports.print_css import PRINT_CSS
+ 
+ _ESTADO_CLASE = {
+     CheckStatus.PASS: "ok",
+@@ -272,7 +273,7 @@ def render_combined_report_html(
+  .info {{ color: #666; }}
+  .nota {{ background: #f4f6f8; border-left: 3px solid #1b4f6b; padding: .7rem 1rem; margin: 1rem 0; font-size: 13px; }}
+  svg.diagrama {{ width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; background: #fff; }}
+-</style></head><body>
++{PRINT_CSS}</style></head><body>
+ 
+ <h1>{_e(titulo)}</h1>
+ <p><b>Zapata combinada</b> — {u.fmt(result.B_m, 'length')} × {u.fmt(result.L_m, 'length')} ×
+diff --git a/engine/reports/connected_report.py b/engine/reports/connected_report.py
+index 7b35b7e..01efc5f 100644
+--- a/engine/reports/connected_report.py
++++ b/engine/reports/connected_report.py
+@@ -45,6 +45,7 @@ from engine.results.vocabulary import ESTADO_CON_OBSERVACIONES as V_CON_OBSERVAC
+ from engine.results.vocabulary import ESTADO_NO_VERIFICADA as V_NO_VERIFICADA
+ from engine.results.vocabulary import ESTADO_RECHAZADA as V_RECHAZADA
+ from engine.results.vocabulary import status_label as vocabulary_status_label
++from engine.reports.print_css import PRINT_CSS
+ 
+ # Vocabulario de estado PROPIO de esta tipología.
+ #
+@@ -582,7 +583,7 @@ salió mal. El estado dice si el motor puede pronunciarse. Que la primera sea PA
+  .aviso {{ background: #fbf7ef; border-left: 3px solid #8a5a0c; padding: .7rem 1rem;
+            margin: 1rem 0; font-size: 12.5px; }}
+  code {{ font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }}
+-</style></head><body>
++{PRINT_CSS}</style></head><body>
+ 
+ <h1>{_e(titulo)}</h1>
+ <p><b>Cimentación conectada</b> — zapata de lindero, viga de conexión y zapata interior.</p>
+diff --git a/ui/e2e/apoyo.ts b/ui/e2e/apoyo.ts
+index 9890450..b6a91f5 100644
+--- a/ui/e2e/apoyo.ts
++++ b/ui/e2e/apoyo.ts
+@@ -125,14 +125,25 @@ export const ANCHO_UTIL_A4_PX = Math.round((190 / 25.4) * 96);
+ export async function desbordesDeImpresion(ventana: Page): Promise<{ etiqueta: string; texto: string; exceso_px: number }[]> {
+   await ventana.emulateMedia({ media: "print" });
+   await ventana.setViewportSize({ width: ANCHO_UTIL_A4_PX, height: 1000 });
++  // Esperar dos fotogramas: medir justo después de `pdf()` y del cambio de tamaño leía la
++  // maquetación anterior y daba falsos desbordes (16 px en un rótulo SVG que sí cabe).
++  await ventana.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+   return ventana.evaluate(() => {
+     const ancho = document.documentElement.clientWidth;
+     const fuera: { etiqueta: string; texto: string; exceso_px: number }[] = [];
+-    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
+-      if (el.children.length > 0 && !["PRE", "CODE", "TD", "TH"].includes(el.tagName)) continue;
++    // El documento entero: cualquier desplazamiento horizontal es contenido fuera del papel.
++    const doc = document.documentElement.scrollWidth - ancho;
++    if (doc > 0.5) fuera.push({ etiqueta: "documento", texto: "ancho del documento mayor que la página", exceso_px: Math.round(doc) });
++    for (const el of Array.from(document.body.querySelectorAll<Element>("*"))) {
++      const contenedorHtml = el instanceof HTMLElement && el.children.length > 0 && !["PRE", "CODE", "TD", "TH"].includes(el.tagName);
++      if (contenedorHtml) continue;
+       const r = el.getBoundingClientRect();
+-      const exceso = Math.max(r.right - ancho, el.scrollWidth - el.clientWidth);
+-      if (r.width > 0 && exceso > 2) {
++      if (r.width === 0) continue;
++      // `scrollWidth` solo tiene sentido en cajas HTML: en un <text> de SVG Chrome lo da mayor
++      // que `clientWidth` por el saliente de los glifos aunque el texto quepa (falso positivo).
++      const propio = el instanceof HTMLElement ? el.scrollWidth - el.clientWidth : 0;
++      const exceso = Math.max(r.right - ancho, propio);
++      if (exceso > 1) {
+         const clase = el.getAttribute("class");
+         fuera.push({ etiqueta: el.tagName.toLowerCase() + (clase ? `.${clase.split(" ")[0]}` : ""),
+           texto: (el.textContent ?? "").trim().slice(0, 90), exceso_px: Math.round(exceso) });
+diff --git a/ui/e2e/impresion.e2e.ts b/ui/e2e/impresion.e2e.ts
+index 1e6a294..a2012d2 100644
+--- a/ui/e2e/impresion.e2e.ts
++++ b/ui/e2e/impresion.e2e.ts
+@@ -3,11 +3,11 @@
+  * las peticiones de las fixtures (las mismas que capturó `ui/scripts/capturar_fixtures.py`),
+  * se cargan en Edge y se miden con medios de impresión al ancho útil de un A4.
+  *
+- * Es una prueba de DIAGNÓSTICO de presentación: el HTML lo redacta el motor
+- * (`engine/reports/`), que esta rama no modifica. Lo que desborda se registra en
+- * `e2e/salida/impresion_desbordes.json` y se anota como anotación de la prueba; no la hace
+- * fallar, porque corregirlo no es de la interfaz. Sí falla si la memoria no se genera o no es
+- * la de la alternativa pedida.
++ * UI-D12 (2026-10-16): desde `engine/reports/print_css.py` ninguna memoria puede desbordar el
++ * ancho útil de un A4 con los márgenes predeterminados de Ctrl+P. La prueba EXIGE cero
++ * desbordes y que cada memoria declare sus reglas de impresión; el detalle de lo que desborde
++ * queda en `e2e/salida/impresion_desbordes.json`. También falla si la memoria no se genera o
++ * no es la de la alternativa pedida.
+  */
+ import { expect, test } from "@playwright/test";
+ import fs from "node:fs";
+@@ -45,5 +45,7 @@ for (const c of CASOS) {
+     resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6) };
+     guardarTexto("impresion_desbordes.json", JSON.stringify(resumen, null, 1));
+     test.info().annotations.push({ type: "impresión", description: `${c.nombre}: ${reglas} reglas de impresión, ${desbordes.length} elementos desbordan A4` });
++    expect(reglas, "la memoria declara reglas de impresión").toBeGreaterThan(0);
++    expect(desbordes, `${c.nombre}: elementos que desbordan el A4`).toEqual([]);
+   });
+ }

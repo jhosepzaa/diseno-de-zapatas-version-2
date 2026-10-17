@@ -1,0 +1,663 @@
+{
+  "schema": {
+    "$defs": {
+      "StandardHookGeometry": {
+        "additionalProperties": false,
+        "properties": {
+          "bend_axis": {
+            "enum": [
+              "X",
+              "Y"
+            ],
+            "title": "Bend Axis",
+            "type": "string"
+          },
+          "bend_sign": {
+            "enum": [
+              "+",
+              "-"
+            ],
+            "title": "Bend Sign",
+            "type": "string"
+          },
+          "inside_bend_diameter_mm": {
+            "exclusiveMinimum": 0,
+            "title": "Inside Bend Diameter Mm",
+            "type": "number"
+          },
+          "straight_before_bend_m": {
+            "description": "Interfaz a tangencia inicial del doblez, eje de barra.",
+            "minimum": 0,
+            "title": "Straight Before Bend M",
+            "type": "number"
+          },
+          "tail_length_m": {
+            "description": "Cola recta después de tangencia final, medida por eje.",
+            "exclusiveMinimum": 0,
+            "title": "Tail Length M",
+            "type": "number"
+          },
+          "exposure": {
+            "enum": [
+              "CONTRA_SUELO",
+              "PROTEGIDO"
+            ],
+            "title": "Exposure",
+            "type": "string"
+          },
+          "clear_cover_m": {
+            "description": "Recubrimiento requerido por el detalle, todas las caras exteriores del alojamiento.",
+            "minimum": 0,
+            "title": "Clear Cover M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "bend_axis",
+          "bend_sign",
+          "inside_bend_diameter_mm",
+          "straight_before_bend_m",
+          "tail_length_m",
+          "exposure",
+          "clear_cover_m"
+        ],
+        "title": "StandardHookGeometry",
+        "type": "object"
+      },
+      "TransferAction": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "FACTORIZADA",
+            "title": "Type",
+            "type": "string"
+          },
+          "P_kN": {
+            "description": "Compresión positiva; acciones en el centro de la interfaz, sin peso de zapata.",
+            "title": "P Kn",
+            "type": "number"
+          },
+          "Mx_kNm": {
+            "description": "Momento que desplaza la resultante en X, convención existente E.050.",
+            "title": "Mx Knm",
+            "type": "number"
+          },
+          "My_kNm": {
+            "title": "My Knm",
+            "type": "number"
+          },
+          "Hx_kN": {
+            "title": "Hx Kn",
+            "type": "number"
+          },
+          "Hy_kN": {
+            "title": "Hy Kn",
+            "type": "number"
+          },
+          "includes_seismic_loads": {
+            "title": "Includes Seismic Loads",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "P_kN",
+          "Mx_kNm",
+          "My_kNm",
+          "Hx_kN",
+          "Hy_kN",
+          "includes_seismic_loads"
+        ],
+        "title": "TransferAction",
+        "type": "object"
+      },
+      "TransferAnchor": {
+        "additionalProperties": false,
+        "properties": {
+          "termination": {
+            "enum": [
+              "RECTA_CONTINUA",
+              "GANCHO_90",
+              "GANCHO_180",
+              "TRASLAPE",
+              "MECANICO"
+            ],
+            "title": "Termination",
+            "type": "string"
+          },
+          "available_m": {
+            "minimum": 0,
+            "title": "Available M",
+            "type": "number"
+          },
+          "hook": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StandardHookGeometry"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "termination",
+          "available_m"
+        ],
+        "title": "TransferAnchor",
+        "type": "object"
+      },
+      "TransferBar": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "coating": {
+            "const": "SIN_TRATAMIENTO",
+            "description": "Alcance v1: barras sin tratamiento superficial declarado.",
+            "title": "Coating",
+            "type": "string"
+          },
+          "x_m": {
+            "description": "Centro de barra respecto del centro del elemento soportado.",
+            "title": "X M",
+            "type": "number"
+          },
+          "y_m": {
+            "title": "Y M",
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "LONGITUDINAL",
+              "FRICCION"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "supported_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TransferAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "support_anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TransferAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "id",
+          "designation",
+          "coating",
+          "x_m",
+          "y_m",
+          "role"
+        ],
+        "title": "TransferBar",
+        "type": "object"
+      },
+      "TransferGeometry": {
+        "additionalProperties": false,
+        "properties": {
+          "column_x_m": {
+            "exclusiveMinimum": 0,
+            "title": "Column X M",
+            "type": "number"
+          },
+          "column_y_m": {
+            "exclusiveMinimum": 0,
+            "title": "Column Y M",
+            "type": "number"
+          },
+          "support_x_m": {
+            "exclusiveMinimum": 0,
+            "title": "Support X M",
+            "type": "number"
+          },
+          "support_y_m": {
+            "exclusiveMinimum": 0,
+            "title": "Support Y M",
+            "type": "number"
+          },
+          "support_depth_m": {
+            "exclusiveMinimum": 0,
+            "title": "Support Depth M",
+            "type": "number"
+          },
+          "supported_height_m": {
+            "exclusiveMinimum": 0,
+            "title": "Supported Height M",
+            "type": "number"
+          },
+          "offset_x_m": {
+            "title": "Offset X M",
+            "type": "number"
+          },
+          "offset_y_m": {
+            "title": "Offset Y M",
+            "type": "number"
+          },
+          "bottom_clear_cover_m": {
+            "minimum": 0,
+            "title": "Bottom Clear Cover M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "column_x_m",
+          "column_y_m",
+          "support_x_m",
+          "support_y_m",
+          "support_depth_m",
+          "supported_height_m",
+          "offset_x_m",
+          "offset_y_m",
+          "bottom_clear_cover_m"
+        ],
+        "title": "TransferGeometry",
+        "type": "object"
+      },
+      "TransferMaterials": {
+        "additionalProperties": false,
+        "properties": {
+          "fc_supported_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fc Supported Mpa"
+          },
+          "fc_support_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fc Support Mpa"
+          },
+          "fy_MPa": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Fy Mpa"
+          },
+          "concrete_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NORMAL",
+                  "LIVIANO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Concrete Type"
+          }
+        },
+        "title": "TransferMaterials",
+        "type": "object"
+      },
+      "TransferSurface": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "MONOLITICA",
+              "RUGOSA",
+              "NO_RUGOSA"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "clean_and_laitance_free": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Clean And Laitance Free"
+          },
+          "roughness_mm": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Roughness Mm"
+          },
+          "specified_in_construction_documents": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Specified In Construction Documents"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "TransferSurface",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "1",
+        "default": "1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "units": {
+        "const": "SI",
+        "default": "SI",
+        "title": "Units",
+        "type": "string"
+      },
+      "foundation_type": {
+        "enum": [
+          "aislada",
+          "combinada",
+          "conectada"
+        ],
+        "title": "Foundation Type",
+        "type": "string"
+      },
+      "interface_id": {
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Interface Id",
+        "type": "string"
+      },
+      "alternative_id": {
+        "anyOf": [
+          {
+            "maxLength": 120,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Alternative Id"
+      },
+      "element_type": {
+        "enum": [
+          "COLUMNA",
+          "PEDESTAL",
+          "MURO"
+        ],
+        "title": "Element Type",
+        "type": "string"
+      },
+      "construction": {
+        "enum": [
+          "EN_OBRA",
+          "PREFABRICADA",
+          "ARTICULADA"
+        ],
+        "title": "Construction",
+        "type": "string"
+      },
+      "fixed_base": {
+        "title": "Fixed Base",
+        "type": "boolean"
+      },
+      "geometry": {
+        "$ref": "#/$defs/TransferGeometry"
+      },
+      "materials": {
+        "$ref": "#/$defs/TransferMaterials"
+      },
+      "bars": {
+        "anyOf": [
+          {
+            "items": {
+              "$ref": "#/$defs/TransferBar"
+            },
+            "maxItems": 256,
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Bars"
+      },
+      "surface": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TransferSurface"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "actions": {
+        "items": {
+          "$ref": "#/$defs/TransferAction"
+        },
+        "maxItems": 128,
+        "minItems": 1,
+        "title": "Actions",
+        "type": "array"
+      },
+      "transverse_extension_into_support_m": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Transverse Extension Into Support M"
+      }
+    },
+    "required": [
+      "foundation_type",
+      "interface_id",
+      "element_type",
+      "construction",
+      "fixed_base",
+      "geometry",
+      "materials",
+      "actions"
+    ],
+    "title": "ColumnTransferRequest",
+    "type": "object"
+  },
+  "example": {
+    "foundation_type": "aislada",
+    "interface_id": "C1",
+    "alternative_id": "caso-analitico",
+    "element_type": "COLUMNA",
+    "construction": "EN_OBRA",
+    "fixed_base": false,
+    "geometry": {
+      "column_x_m": 0.4,
+      "column_y_m": 0.4,
+      "support_x_m": 2,
+      "support_y_m": 2,
+      "support_depth_m": 1.2,
+      "supported_height_m": 2,
+      "offset_x_m": 0,
+      "offset_y_m": 0,
+      "bottom_clear_cover_m": 0.075
+    },
+    "materials": {
+      "fc_supported_MPa": 21,
+      "fc_support_MPa": 28,
+      "fy_MPa": 420,
+      "concrete_type": "NORMAL"
+    },
+    "bars": [
+      {
+        "id": "L0",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "GANCHO_180",
+          "available_m": 1.4,
+          "hook": {
+            "bend_axis": "X",
+            "bend_sign": "+",
+            "inside_bend_diameter_mm": 152.4,
+            "straight_before_bend_m": 0.6,
+            "tail_length_m": 0.1016,
+            "exposure": "PROTEGIDO",
+            "clear_cover_m": 0.04
+          }
+        },
+        "support_anchor": {
+          "termination": "GANCHO_180",
+          "available_m": 1.1,
+          "hook": {
+            "bend_axis": "X",
+            "bend_sign": "+",
+            "inside_bend_diameter_mm": 152.4,
+            "straight_before_bend_m": 0.6,
+            "tail_length_m": 0.1016,
+            "exposure": "CONTRA_SUELO",
+            "clear_cover_m": 0.075
+          }
+        }
+      },
+      {
+        "id": "L1",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": -0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      },
+      {
+        "id": "L2",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": -0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      },
+      {
+        "id": "L3",
+        "designation": "1\"",
+        "coating": "SIN_TRATAMIENTO",
+        "x_m": 0.12,
+        "y_m": 0.12,
+        "role": "LONGITUDINAL",
+        "supported_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.4
+        },
+        "support_anchor": {
+          "termination": "RECTA_CONTINUA",
+          "available_m": 1.1
+        }
+      }
+    ],
+    "actions": [
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "P_kN": -200,
+        "Mx_kNm": 0,
+        "My_kNm": 0,
+        "Hx_kN": 0,
+        "Hy_kN": 0,
+        "includes_seismic_loads": false
+      }
+    ]
+  }
+}

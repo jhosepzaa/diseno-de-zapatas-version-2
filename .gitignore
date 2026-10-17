@@ -42,3 +42,6 @@ Desktop.ini
 /memoria_calculo.html
 /memoria_combinada.html
 /memoria_conectada.html
+
+# Salidas de las pruebas de navegador (capturas, PDF, trazas de Playwright)
+ui/e2e/salida/

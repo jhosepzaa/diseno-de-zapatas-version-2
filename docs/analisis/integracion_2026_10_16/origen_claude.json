@@ -1,0 +1,47 @@
+{
+  "codex_pre": "ac19f2cbc395cc80d3e4fb3f15cc6b25f5449f78",
+  "claude_pre": "31b06ff956873f94f1c782e34b324d216eef018d",
+  "main_pre": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "merge_base": "5c7cf75a4e32656abc0cb1f9256dbc714ef07879",
+  "snapshot_dir": "C:\\Users\\ACER\\AppData\\Local\\Temp\\cima-claude-revisado-uo3ks2kp",
+  "authorization": "Respuesta directa: incorporar copia revisada y conservar Claude intacto; incluye pruebas de presentación necesarias, sin cambios de ingeniería.",
+  "files": {
+    "docs/contratos_ui_codex.md": {
+      "sha256": "a86bde648955027e602edee9b614d926c0d4893d38489ede3a1847fbcf4f7238",
+      "bytes": 21903
+    },
+    "docs/coordinacion_claude_codex_cortante_h1_h2.md": {
+      "sha256": "e9c2967696f04741413c804c8c7108cedde8ab6b0b28578efc27f25b75a0d70a",
+      "bytes": 9521
+    },
+    "engine/reports/beam_report.py": {
+      "sha256": "02e78d6bae2d60e539fcce6af8b9bfa7cc6d26d448fd3db6da40747d07a85e02",
+      "bytes": 14150
+    },
+    "engine/reports/combined_report.py": {
+      "sha256": "187904159dc96eed541b600d53276073761929b822f30f1c6303447c73c16cf8",
+      "bytes": 20620
+    },
+    "engine/reports/connected_report.py": {
+      "sha256": "81775292f74dbfbae49b52a5ad97e3db2397486cff3f162ea746ad656e5e796c",
+      "bytes": 28035
+    },
+    "engine/reports/print_css.py": {
+      "sha256": "647debe04de67457600099cc27b48ec697298f9bad0bdd7f94b8527bbf77f580",
+      "bytes": 1721
+    },
+    "ui/e2e/apoyo.ts": {
+      "sha256": "c12073db3212ae221ec495ba24e7132c6602380aa6147ce2af1faf6e5e58c69f",
+      "bytes": 8816
+    },
+    "ui/e2e/impresion.e2e.ts": {
+      "sha256": "8729218120ca8dd4350b36cbfdeb0e5b39844ed44e2c72c75b5e8fe6cfc5ea14",
+      "bytes": 3173
+    },
+    "tests/test_reportes_impresion_ui_d12.py": {
+      "sha256": "913272b1e0ae391c83971c6bc2ab77bc832dc0a9bd8c0b79a611db46f3c71d50",
+      "bytes": 1473
+    }
+  },
+  "claude_status": " M docs/contratos_ui_codex.md\n M docs/coordinacion_claude_codex_cortante_h1_h2.md\n M engine/reports/beam_report.py\n M engine/reports/combined_report.py\n M engine/reports/connected_report.py\n M ui/e2e/apoyo.ts\n M ui/e2e/impresion.e2e.ts\n?? engine/reports/print_css.py\n?? tests/test_reportes_impresion_ui_d12.py\n"
+}

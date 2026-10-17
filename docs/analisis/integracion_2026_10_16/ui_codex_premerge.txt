@@ -1,0 +1,34 @@
+
+> zapata-ui@0.5.0 test
+> vitest run
+
+
+ RUN  v2.1.9 D:/zapata-codex/ui
+
+ ✓ src/lib/errores.test.ts (6 tests) 30ms
+ ✓ src/lib/memoria.test.ts (4 tests) 26ms
+ ✓ src/detail/client.test.ts (4 tests) 12ms
+ ✓ src/viewer3d/model.test.ts (4 tests) 6ms
+ ✓ src/lib/recientes.test.ts (7 tests) 18ms
+ ✓ src/components/IndiceSecciones.test.tsx (3 tests) 827ms
+   ✓ índice de secciones > lista las secciones del formulario en su orden 303ms
+   ✓ índice de secciones > se actualiza cuando el aviso desaparece 344ms
+ ✓ src/components/ConnectedResultsView.test.tsx (1 test) 494ms
+   ✓ pendientes de la conectada con respuesta real del motor > conserva TBD-C1 y su norma sin afirmar que carece de criterio normativo 492ms
+ ✓ src/components/Inicio.test.tsx (4 tests) 534ms
+ ✓ src/detail/DetailChecks.test.tsx (3 tests) 1272ms
+   ✓ detalle integrado > presenta el resultado parcial del motor y conserva su petición al editar y pedir memoria 995ms
+ ✓ src/components/ExploradorTraza.test.tsx (6 tests) 1615ms
+   ✓ explorador de traza con trazas reales del motor > la búsqueda encuentra por artículo citado 1128ms
+ ✓ src/components/ComparadorAlternativas.test.tsx (12 tests) 5933ms
+   ✓ aislada (respuesta real de /api/design) > consume el rótulo que entrega el motor sin derivar conformidad 890ms
+   ✓ aislada (respuesta real de /api/design) > muestra los recuentos del motor y sus motivos de descarte literales 1269ms
+   ✓ aislada (respuesta real de /api/design) > compara hasta tres; la cuarta sustituye a la más antigua 929ms
+   ✓ aislada (respuesta real de /api/design) > pide la memoria de la alternativa elegida y muestra el error si falla 920ms
+   ✓ cada tipología conserva sus columnas > aislada B/L, combinada largo/ancho, conectada exterior/interior 1254ms
+
+ Test Files  11 passed (11)
+      Tests  54 passed (54)
+   Start at  19:18:25
+   Duration  14.97s (transform 6.34s, setup 11.51s, collect 18.35s, tests 10.77s, environment 26.37s, prepare 4.02s)
+

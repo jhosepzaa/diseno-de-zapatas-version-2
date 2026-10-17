@@ -1,0 +1,251 @@
+{
+  "schema": {
+    "$defs": {
+      "BeamSectionAction": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "FACTORIZADA",
+            "title": "Type",
+            "type": "string"
+          },
+          "Pu_kN": {
+            "description": "Compresión positiva; acción completa declarada de la sección.",
+            "title": "Pu Kn",
+            "type": "number"
+          },
+          "Mu_kNm": {
+            "description": "Positivo tracciona abajo, negativo arriba.",
+            "title": "Mu Knm",
+            "type": "number"
+          },
+          "Vu_kN": {
+            "title": "Vu Kn",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "Pu_kN",
+          "Mu_kNm",
+          "Vu_kN"
+        ],
+        "title": "BeamSectionAction",
+        "type": "object"
+      },
+      "CommercialLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "count": {
+            "maximum": 64,
+            "minimum": 2,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "designation",
+          "count"
+        ],
+        "title": "CommercialLayer",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "1",
+        "default": "1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "units": {
+        "const": "SI",
+        "default": "SI",
+        "title": "Units",
+        "type": "string"
+      },
+      "section_id": {
+        "maxLength": 120,
+        "minLength": 1,
+        "title": "Section Id",
+        "type": "string"
+      },
+      "b_m": {
+        "exclusiveMinimum": 0,
+        "title": "B M",
+        "type": "number"
+      },
+      "h_m": {
+        "exclusiveMinimum": 0,
+        "title": "H M",
+        "type": "number"
+      },
+      "clear_span_m": {
+        "exclusiveMinimum": 0,
+        "title": "Clear Span M",
+        "type": "number"
+      },
+      "fc_MPa": {
+        "minimum": 17,
+        "title": "Fc Mpa",
+        "type": "number"
+      },
+      "fy_MPa": {
+        "exclusiveMinimum": 0,
+        "maximum": 420,
+        "title": "Fy Mpa",
+        "type": "number"
+      },
+      "fyt_MPa": {
+        "exclusiveMinimum": 0,
+        "maximum": 420,
+        "title": "Fyt Mpa",
+        "type": "number"
+      },
+      "exposure": {
+        "enum": [
+          "CONTRA_SUELO",
+          "PROTEGIDO"
+        ],
+        "title": "Exposure",
+        "type": "string"
+      },
+      "side_cover_m": {
+        "minimum": 0,
+        "title": "Side Cover M",
+        "type": "number"
+      },
+      "top_cover_m": {
+        "minimum": 0,
+        "title": "Top Cover M",
+        "type": "number"
+      },
+      "bottom_cover_m": {
+        "minimum": 0,
+        "title": "Bottom Cover M",
+        "type": "number"
+      },
+      "aggregate_max_mm": {
+        "exclusiveMinimum": 0,
+        "title": "Aggregate Max Mm",
+        "type": "number"
+      },
+      "top": {
+        "$ref": "#/$defs/CommercialLayer"
+      },
+      "bottom": {
+        "$ref": "#/$defs/CommercialLayer"
+      },
+      "stirrup_designation": {
+        "title": "Stirrup Designation",
+        "type": "string"
+      },
+      "stirrup_spacing_m": {
+        "exclusiveMinimum": 0,
+        "title": "Stirrup Spacing M",
+        "type": "number"
+      },
+      "closed_stirrups": {
+        "title": "Closed Stirrups",
+        "type": "boolean"
+      },
+      "deep_beam_effects": {
+        "description": "Declara si existen regiones de gran peralte por ubicación de cargas/apoyos (§10.7).",
+        "title": "Deep Beam Effects",
+        "type": "boolean"
+      },
+      "part_of_lateral_force_system": {
+        "title": "Part Of Lateral Force System",
+        "type": "boolean"
+      },
+      "actions": {
+        "items": {
+          "$ref": "#/$defs/BeamSectionAction"
+        },
+        "maxItems": 128,
+        "minItems": 1,
+        "title": "Actions",
+        "type": "array"
+      }
+    },
+    "required": [
+      "section_id",
+      "b_m",
+      "h_m",
+      "clear_span_m",
+      "fc_MPa",
+      "fy_MPa",
+      "fyt_MPa",
+      "exposure",
+      "side_cover_m",
+      "top_cover_m",
+      "bottom_cover_m",
+      "aggregate_max_mm",
+      "top",
+      "bottom",
+      "stirrup_designation",
+      "stirrup_spacing_m",
+      "closed_stirrups",
+      "deep_beam_effects",
+      "part_of_lateral_force_system",
+      "actions"
+    ],
+    "title": "BeamLayoutRequest",
+    "type": "object"
+  },
+  "example": {
+    "section_id": "V1",
+    "b_m": 0.4,
+    "h_m": 0.6,
+    "clear_span_m": 4,
+    "fc_MPa": 21,
+    "fy_MPa": 420,
+    "fyt_MPa": 420,
+    "exposure": "PROTEGIDO",
+    "side_cover_m": 0.04,
+    "top_cover_m": 0.04,
+    "bottom_cover_m": 0.05,
+    "aggregate_max_mm": 19,
+    "top": {
+      "designation": "3/4\"",
+      "count": 3
+    },
+    "bottom": {
+      "designation": "1\"",
+      "count": 3
+    },
+    "stirrup_designation": "3/8\"",
+    "stirrup_spacing_m": 0.15,
+    "closed_stirrups": true,
+    "part_of_lateral_force_system": false,
+    "deep_beam_effects": false,
+    "actions": [
+      {
+        "name": "U1",
+        "type": "FACTORIZADA",
+        "Pu_kN": 100,
+        "Mu_kNm": 150,
+        "Vu_kN": 100
+      },
+      {
+        "name": "U2",
+        "type": "FACTORIZADA",
+        "Pu_kN": 0,
+        "Mu_kNm": -90,
+        "Vu_kN": -100
+      }
+    ]
+  }
+}
