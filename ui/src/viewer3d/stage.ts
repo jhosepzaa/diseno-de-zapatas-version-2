@@ -277,6 +277,9 @@ export class EscenaCima {
   // API
   // ---------------------------------------------------------------------------
 
+  /** Geometría asignada y revelado terminado; sirve también para el primer modelo. */
+  get modeloListo(): boolean { return !!this.actual && !this.tr && !this.pendiente && ahora() >= this.revelar.t0 + this.revelar.dur; }
+
   /** Muestra un modelo. Con uno anterior, recorre la ruta de transición del handoff. */
   setModelo(m: ModeloVisor) {
     if (!this.actual || !this.S) {
