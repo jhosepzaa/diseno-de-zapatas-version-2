@@ -1,0 +1,12 @@
+Running 8 tests using 1 worker
+  ok 1 impresion.e2e.ts:32:3 › impresión A4 de la memoria aislada_ALT-001 (4.4s)
+  ok 2 impresion.e2e.ts:32:3 › impresión A4 de la memoria combinada_COMB-008 (2.7s)
+  ok 3 impresion.e2e.ts:32:3 › impresión A4 de la memoria viga (946ms)
+  ok 4 impresion.e2e.ts:32:3 › impresión A4 de la memoria conectada_recomendada (1.3s)
+  ok 5 tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria (36.0s)
+  ok 6 tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 (26.0s)
+  ok 7 tipologias.e2e.ts:86:1 › conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria (10.0s)
+  ok 8 tipologias.e2e.ts:123:1 › viga: diseño y memoria imprimible (3.5s)
+  Slow test file: tipologias.e2e.ts (1.3m)
+  Consider splitting slow test files to speed up parallel execution
+  8 passed (1.5m)

@@ -6,7 +6,7 @@ import type {
   BeamDesignResponse,
   BeamMinSteelOut,
 } from "../lib/api";
-import { openBeamReport } from "../lib/api";
+import { useMemoria } from "../lib/useMemoria";
 import TraceView, { type TraceGroup } from "./TraceView";
 
 /**
@@ -217,18 +217,10 @@ function FilaMinimo({ titulo, m }: { titulo: string; m: BeamMinSteelOut }) {
 
 export default function BeamResultsView({ data, request, fmt }: Props) {
   const [pestana, setPestana] = useState<"resumen" | "interaccion" | "memoria">("resumen");
-  const [errorInforme, setErrorInforme] = useState<string | null>(null);
   const s = data.shear;
   const lat = data.lateral_requirements;
 
-  const abrirInforme = async () => {
-    setErrorInforme(null);
-    try {
-      await openBeamReport(request);
-    } catch (e) {
-      setErrorInforme(e instanceof Error ? e.message : String(e));
-    }
-  };
+  const memoria = useMemoria("viga", request);
 
   return (
     <>
@@ -507,10 +499,10 @@ export default function BeamResultsView({ data, request, fmt }: Props) {
           )}
 
           <div style={{ marginTop: 16 }}>
-            <button className="secondary" onClick={abrirInforme}>
-              Abrir memoria de cálculo imprimible
+            <button className="secondary" onClick={() => memoria.pedir()} disabled={memoria.generando !== null}>
+              {memoria.generando !== null ? "Generando…" : "Abrir memoria de cálculo imprimible"}
             </button>
-            {errorInforme && <div className="note fail">{errorInforme}</div>}
+            {memoria.error && <div className="note fail" role="alert">{memoria.error.msg}</div>}
           </div>
         </div>
       </div>

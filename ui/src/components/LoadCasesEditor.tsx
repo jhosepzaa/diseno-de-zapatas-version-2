@@ -1,4 +1,5 @@
 import type { CombinationDefinitionInput, LoadCaseInput } from "../lib/api";
+import PropuestaCombinaciones from "./PropuestaCombinaciones";
 
 /**
  * Fase 10B — modo de cargas por CASOS (contrato C del análisis del contrato de cargas).
@@ -140,8 +141,10 @@ export default function LoadCasesEditor({ etiquetas, casos, definiciones, onChan
       <div className="note info">
         <strong>Casos sin factorizar y combinaciones declaradas por usted</strong>
         Los factores de cada combinación los declara usted: el programa no genera las combinaciones
-        de E.060 §9.2. Para viento y sismo indique si la acción viene a nivel de servicio o de
-        resistencia, porque la norma da ecuaciones distintas para cada caso.
+        de E.060 §9.2. Puede pedirle al motor la propuesta editable de una ecuación concreta, que
+        solo entra en el proyecto si usted la revisa y la confirma. Para viento y sismo indique si
+        la acción viene a nivel de servicio o de resistencia, porque la norma da ecuaciones
+        distintas para cada caso.
       </div>
 
       <h4>Casos de carga ({estructura.length})</h4>
@@ -207,7 +210,8 @@ export default function LoadCasesEditor({ etiquetas, casos, definiciones, onChan
         </div>
       ))}
       <button className="tiny" onClick={() => agregarDefinicion("SERVICIO")}>+ combinación de servicio</button>{" "}
-      <button className="tiny" onClick={() => agregarDefinicion("FACTORIZADA")}>+ combinación factorizada</button>
+      <button className="tiny" onClick={() => agregarDefinicion("FACTORIZADA")}>+ combinación factorizada</button>{" "}
+      <PropuestaCombinaciones casos={casos} definiciones={definiciones} onIncorporar={(defs) => onChange(casos, defs)} />
     </div>
   );
 }

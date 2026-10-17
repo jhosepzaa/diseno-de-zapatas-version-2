@@ -1,0 +1,25 @@
+> zapata-ui@0.5.0 test:e2e
+> playwright test
+[WebServer] INFO:     Started server process [25608]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+Running 12 tests using 1 worker
+  ok 1 impresion.e2e.ts:32:3 › impresión A4 de la memoria aislada_ALT-001 (13.2s)
+  ok 2 impresion.e2e.ts:32:3 › impresión A4 de la memoria combinada_COMB-008 (12.2s)
+  ok 3 impresion.e2e.ts:32:3 › impresión A4 de la memoria viga (2.2s)
+  ok 4 impresion.e2e.ts:32:3 › impresión A4 de la memoria conectada_recomendada (3.0m)
+  ok 5 metrados.e2e.ts:11:1 › combinada: una fila por aceptada, valores del motor y sin totales (19.9s)
+  ok 6 metrados.e2e.ts:35:1 › viga: la pestaña dice que su contrato no trae metrados (3.4s)
+  -  7 productividad.e2e.ts:18:1 › Inicio: los manuales del catálogo se abren en pestaña nueva
+  -  8 productividad.e2e.ts:44:1 › aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño
+  ok 9 tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria (58.0s)
+  ok 10 tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 (49.0s)
+  ok 11 tipologias.e2e.ts:86:1 › conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria (19.9s)
+  ok 12 tipologias.e2e.ts:123:1 › viga: diseño y memoria imprimible (7.7s)
+  Slow test file: impresion.e2e.ts (3.4m)
+  Slow test file: tipologias.e2e.ts (2.2m)
+  Slow test file: metrados.e2e.ts (23.3s)
+  Consider splitting slow test files to speed up parallel execution
+  2 skipped
+  10 passed (6.3m)

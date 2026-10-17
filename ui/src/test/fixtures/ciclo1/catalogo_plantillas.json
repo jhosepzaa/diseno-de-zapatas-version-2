@@ -1,0 +1,261 @@
+{
+  "schema_version": "1",
+  "code": "E.060 designada por el proyecto: propuesta 2019",
+  "source_path": "docs/normativa/fuentes/e.060-concreto-armado-sencico.pdf",
+  "source_pages": [
+    54,
+    55
+  ],
+  "templates": [
+    {
+      "id": "e060-9-1",
+      "article": "9.2.1",
+      "equation": "9-1",
+      "expression": "1.4 CM + 1.7 CV",
+      "factors_by_kind": {
+        "CM": 1.4,
+        "CV": 1.7
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Resistencia requerida mínima con carga muerta y viva.",
+      "required_companion": null,
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-2",
+      "article": "9.2.2",
+      "equation": "9-2",
+      "expression": "1.25 (CM + CV ± CVi)",
+      "factors_by_kind": {
+        "CM": 1.25,
+        "CV": 1.25,
+        "CVi": 1.25
+      },
+      "reversible_kind": "CVi",
+      "action_level": "SERVICIO",
+      "application": "Viento declarado a nivel de servicio; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-3",
+      "article": "9.2.2",
+      "equation": "9-3",
+      "expression": "0.9 CM ± 1.25 CVi",
+      "factors_by_kind": {
+        "CM": 0.9,
+        "CVi": 1.25
+      },
+      "reversible_kind": "CVi",
+      "action_level": "SERVICIO",
+      "application": "Viento a nivel de servicio; revisar reducción del efecto estabilizante de CM.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-2a",
+      "article": "9.2.2",
+      "equation": "9-2a",
+      "expression": "1.25 (CM + CV) ± CVi",
+      "factors_by_kind": {
+        "CM": 1.25,
+        "CV": 1.25,
+        "CVi": 1.0
+      },
+      "reversible_kind": "CVi",
+      "action_level": "RESISTENCIA",
+      "application": "Viento declarado a nivel de resistencia; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-3b",
+      "article": "9.2.2",
+      "equation": "9-3b",
+      "expression": "0.9 CM ± CVi",
+      "factors_by_kind": {
+        "CM": 0.9,
+        "CVi": 1.0
+      },
+      "reversible_kind": "CVi",
+      "action_level": "RESISTENCIA",
+      "application": "Viento a nivel de resistencia. La designación 9-3b se conserva como figura en la fuente.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-4",
+      "article": "9.2.3",
+      "equation": "9-4",
+      "expression": "1.25 (CM + CV) ± CS",
+      "factors_by_kind": {
+        "CM": 1.25,
+        "CV": 1.25,
+        "CS": 1.0
+      },
+      "reversible_kind": "CS",
+      "action_level": "RESISTENCIA",
+      "application": "Sismo declarado a nivel de resistencia; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-5",
+      "article": "9.2.3",
+      "equation": "9-5",
+      "expression": "0.9 CM ± CS",
+      "factors_by_kind": {
+        "CM": 0.9,
+        "CS": 1.0
+      },
+      "reversible_kind": "CS",
+      "action_level": "RESISTENCIA",
+      "application": "Sismo a nivel de resistencia; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-4a",
+      "article": "9.2.3",
+      "equation": "9-4a",
+      "expression": "1.25 (CM + CV ± CS)",
+      "factors_by_kind": {
+        "CM": 1.25,
+        "CV": 1.25,
+        "CS": 1.25
+      },
+      "reversible_kind": "CS",
+      "action_level": "SERVICIO",
+      "application": "Sismo declarado a nivel de servicio; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-4b",
+      "article": "9.2.3",
+      "equation": "9-4b",
+      "expression": "0.9 CM ± 1.25 CS",
+      "factors_by_kind": {
+        "CM": 0.9,
+        "CS": 1.25
+      },
+      "reversible_kind": "CS",
+      "action_level": "SERVICIO",
+      "application": "Sismo declarado a nivel de servicio; considerar ambos sentidos.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-6",
+      "article": "9.2.5",
+      "equation": "9-6",
+      "expression": "1.4 CM + 1.7 CV + 1.7 CE",
+      "factors_by_kind": {
+        "CM": 1.4,
+        "CV": 1.7,
+        "CE": 1.7
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Incluir CE cuando corresponda al peso/empuje de suelo, agua del suelo u otros materiales.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-7",
+      "article": "9.2.5",
+      "equation": "9-7",
+      "expression": "0.9 CM + 1.7 CE",
+      "factors_by_kind": {
+        "CM": 0.9,
+        "CE": 1.7
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Aplicable si CM o CV reducen el efecto del empuje lateral; lo determina el proyectista.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-8",
+      "article": "9.2.6",
+      "equation": "9-8",
+      "expression": "1.4 CM + 1.7 CV + 1.4 CL",
+      "factors_by_kind": {
+        "CM": 1.4,
+        "CV": 1.7,
+        "CL": 1.4
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Líquidos con densidades bien definidas y alturas máximas controladas.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-9",
+      "article": "9.2.9",
+      "equation": "9-9",
+      "expression": "CM + 1.25 CV + CT",
+      "factors_by_kind": {
+        "CM": 1.0,
+        "CV": 1.25,
+        "CT": 1.0
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Efectos CT evaluados según §9.2.10; sus valores no los estima esta propuesta.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54
+      ]
+    },
+    {
+      "id": "e060-9-10",
+      "article": "9.2.9",
+      "equation": "9-10",
+      "expression": "1.4 CM + 1.4 CT",
+      "factors_by_kind": {
+        "CM": 1.4,
+        "CT": 1.4
+      },
+      "reversible_kind": null,
+      "action_level": null,
+      "application": "Segunda combinación con CT; efectos evaluados según §9.2.10.",
+      "required_companion": "e060-9-1",
+      "source_pages": [
+        54,
+        55
+      ]
+    }
+  ],
+  "factors_unit": "dimensionless",
+  "requires_confirmation": true,
+  "complete_design_set": false,
+  "note": "Propuesta editable: requiere revisar y confirmar aplicabilidad, casos y sentidos antes de usarla. No modifica proyectos ni calcula acciones. No es un conjunto completo de diseño: faltan las combinaciones de servicio declaradas y las demás disposiciones aplicables. No aplica reducción sísmica al 80 %, incremento de qadm ni factores a cargas ya combinadas."
+}

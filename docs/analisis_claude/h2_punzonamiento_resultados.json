@@ -1,0 +1,1389 @@
+[
+ {
+  "caso": "aislada/01_cuadrada_centrada",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 469.06224365,
+  "phiVc_kN": 1682.2213852769291,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.27883502596941634,
+  "ratio_actual": 0.27883502596941634,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.2788350259694163,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/02_momento_uniaxial",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 484.218536375,
+  "phiVc_kN": 1682.2213852769291,
+  "M_col_kNm": [
+   0.0,
+   90.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   88.02223958945186
+  ],
+  "ratio_directo": 0.2878447156913817,
+  "ratio_actual": 0.362752187208196,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.3611060868568603,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/03_momento_biaxial",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 626.7191604910714,
+  "phiVc_kN": 2356.7544395595796,
+  "M_col_kNm": [
+   84.0,
+   112.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   83.07941461043428,
+   110.77255281391238
+  ],
+  "ratio_directo": 0.26592467588952123,
+  "ratio_actual": 0.3681152148594402,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.36699527298887413,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/04_limite_nucleo_central",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1092.71085,
+  "phiVc_kN": 1093.9249062798747,
+  "M_col_kNm": [
+   350.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   333.13810326647814,
+   -2.6653085120897914e-16
+  ],
+  "ratio_directo": 0.9988901831625688,
+  "ratio_actual": 1.5210022123300886,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_TRANSFERENCIA_MOMENTO",
+  "ratio_centroide": 1.495848500561082,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "aislada/05_falla_capacidad_portante",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 196.24897460000005,
+  "phiVc_kN": 1682.2213852769291,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.11666061097403856,
+  "ratio_actual": 0.11666061097403856,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.11666061097403854,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/06_falla_punzonamiento",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1369.0542249023438,
+  "phiVc_kN": 1110.5213295890883,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 1.2328031784935793,
+  "ratio_actual": 1.2328031784935793,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_CORTANTE_DIRECTO",
+  "ratio_centroide": 1.2328031784935793,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "aislada/07_falla_flexion",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2908.125,
+  "phiVc_kN": 337.4207766392172,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 8.618689782429952,
+  "ratio_actual": 8.618689782429952,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_CORTANTE_DIRECTO",
+  "ratio_centroide": 8.618689782429952,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "aislada/08_falla_cortante_unidireccional",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 5609.650459166667,
+  "phiVc_kN": 3795.507479012326,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 1.4779711251224885,
+  "ratio_actual": 1.4779711251224885,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_CORTANTE_DIRECTO",
+  "ratio_centroide": 1.4779711251224887,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "aislada/09_rectangular_reparto_direccion_corta",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1007.5877151666666,
+  "phiVc_kN": 2006.6337875939034,
+  "M_col_kNm": [
+   0.0,
+   56.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   1.7550380653971745e-17,
+   55.19701038078998
+  ],
+  "ratio_directo": 0.5021283511700637,
+  "ratio_actual": 0.5383268343032868,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.5378077806213738,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/10_fuerzas_horizontales",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 738.0138848964497,
+  "phiVc_kN": 2356.7544395595796,
+  "M_col_kNm": [
+   0.0,
+   70.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   1.474314234115013e-17,
+   68.96813812758784
+  ],
+  "ratio_directo": 0.31314840125404264,
+  "ratio_actual": 0.349645022314728,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.34910702986123665,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/11_sismica_con_horizontales",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 865.7699496875,
+  "phiVc_kN": 2732.5833411739577,
+  "M_col_kNm": [
+   168.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   165.71746278815226,
+   -3.396986570384667e-17
+  ],
+  "ratio_directo": 0.316832038255621,
+  "ratio_actual": 0.38799109955137295,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.38702429475751754,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/12_columna_rectangular_beta_alto",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1093.521865078125,
+  "phiVc_kN": 1365.3323031754728,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.8009199390762421,
+  "ratio_actual": 0.8009199390762421,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.8009199390762421,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/13_descentrada_un_eje",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1080.2210099998829,
+  "phiVc_kN": 2991.9649778435637,
+  "M_col_kNm": [
+   196.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   186.94336728540947,
+   0.0
+  ],
+  "ratio_directo": 0.3610406599005193,
+  "ratio_actual": 0.430897710627844,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.42766980424538537,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/14_descentrada_dos_ejes",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1045.714846091806,
+  "phiVc_kN": 3134.120492437038,
+  "M_col_kNm": [
+   168.0,
+   98.0
+  ],
+  "g_m": [
+   5.551115123125783e-17,
+   0.0
+  ],
+  "M_S_kNm": [
+   161.8991022586671,
+   99.80489003184425
+  ],
+  "ratio_directo": 0.33365495953816254,
+  "ratio_actual": 0.4272413583078364,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.42569659355003375,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/15_descentrada_voladizo_largo_gobierna",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1063.806508357438,
+  "phiVc_kN": 2991.9649778435637,
+  "M_col_kNm": [
+   168.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   157.3412830557137,
+   0.0
+  ],
+  "ratio_directo": 0.3555544654550631,
+  "ratio_actual": 0.41543193750705565,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.4116330266383556,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/16_columna_de_borde",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 645.1921875000004,
+  "phiVc_kN": 2048.6468711572406,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   -0.31040263237483723,
+   0.0
+  ],
+  "M_S_kNm": [
+   200.2693533876789,
+   0.0
+  ],
+  "ratio_directo": 0.3149357737458891,
+  "ratio_actual": 0.3149357737458891,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.5431940400466925,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/17_columna_de_esquina",
+  "posicion": "esquina",
+  "lados_recortados": 2,
+  "Vu_kN": 14.804197819093702,
+  "phiVc_kN": 1197.1709850300392,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   -0.3450875,
+   0.3450875
+  ],
+  "M_S_kNm": [
+   2.17214592500153,
+   -2.1721459250031216
+  ],
+  "ratio_directo": 0.012365984478584934,
+  "ratio_actual": 0.012365984478584934,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.023172483492266076,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "aislada/18_borde_con_momento",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 585.3432812500079,
+  "phiVc_kN": 2295.6238660393533,
+  "M_col_kNm": [
+   182.0,
+   0.0
+  ],
+  "g_m": [
+   -0.3287549103132972,
+   0.0
+  ],
+  "M_S_kNm": [
+   309.5031341798135,
+   0.0
+  ],
+  "ratio_directo": 0.2549822250540993,
+  "ratio_actual": 0.4310720415217212,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.5544346980973801,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K1_dos_columnas_simetricas",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1130.4047125,
+  "phiVc_kN": 4486.547170542293,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   1.1368683772161603e-13,
+   0.0
+  ],
+  "ratio_directo": 0.25195426895809653,
+  "ratio_actual": 0.25195426895809653,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.25195426895809653,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K1_dos_columnas_simetricas",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1130.4047125,
+  "phiVc_kN": 4486.547170542293,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -1.7053025658242404e-13,
+   0.0
+  ],
+  "ratio_directo": 0.25195426895809653,
+  "ratio_actual": 0.25195426895809653,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.25195426895809653,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K2_columna_en_limite_de_propiedad",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1338.960646515032,
+  "phiVc_kN": 2704.0939602241338,
+  "M_col_kNm": [
+   116.19999999999999,
+   0.0
+  ],
+  "g_m": [
+   0.3572995057941375,
+   0.0
+  ],
+  "M_S_kNm": [
+   -393.2307017428806,
+   -2.883977778811108e-18
+  ],
+  "ratio_directo": 0.49516054775110324,
+  "ratio_actual": 0.5837493181081342,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.7949524955482997,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K2_columna_en_limite_de_propiedad",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2778.320775789245,
+  "phiVc_kN": 4486.547170542292,
+  "M_col_kNm": [
+   -34.3,
+   0.0
+  ],
+  "g_m": [
+   -2.220446049250313e-16,
+   0.0
+  ],
+  "M_S_kNm": [
+   -34.309743652267855,
+   2.883977778811108e-18
+  ],
+  "ratio_directo": 0.6192558932693507,
+  "ratio_actual": 0.6261922705542796,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6261942409813426,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K3_tres_columnas_desiguales",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 828.3196982204861,
+  "phiVc_kN": 4996.598843572543,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -0.3262201500047013,
+   0.0
+  ],
+  "ratio_directo": 0.16577670614602347,
+  "ratio_actual": 0.16577670614602347,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.16583335231191146,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K3_tres_columnas_desiguales",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1656.1267479166665,
+  "phiVc_kN": 4996.598843572545,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -0.326220150004467,
+   6.768447082705329e-18
+  ],
+  "ratio_directo": 0.33145081279579847,
+  "ratio_actual": 0.33145081279579847,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.33150745896168643,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K3_tres_columnas_desiguales",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 943.9337976128472,
+  "phiVc_kN": 4996.598843572543,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -0.32622015000413285,
+   0.0
+  ],
+  "ratio_directo": 0.18891526559653513,
+  "ratio_actual": 0.18891526559653513,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.188971911762423,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K4_voladizos_largos_sin_momento_negativo",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1130.4047125,
+  "phiVc_kN": 4486.547170542292,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.2519542689580966,
+  "ratio_actual": 0.2519542689580966,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.2519542689580966,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "combinada/K4_voladizos_largos_sin_momento_negativo",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 1130.4047125,
+  "phiVc_kN": 4486.547170542292,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -5.684341886080802e-14,
+   0.0
+  ],
+  "ratio_directo": 0.2519542689580966,
+  "ratio_actual": 0.2519542689580966,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.2519542689580966,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z1_articulado_equilibrio",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1027.9947709791666,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   1020.0,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   553.4648226982501,
+   0.0
+  ],
+  "ratio_directo": 0.3217738617807451,
+  "ratio_actual": 0.930139863151642,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6518809020595556,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z1_articulado_equilibrio",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 890.7855140857439,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.1661993950155266,
+  "ratio_actual": 0.1661993950155266,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.16619939501552664,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z1b_articulado_sin_FS_de_volcamiento",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1027.9947709791666,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   1020.0,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   553.4648226982501,
+   0.0
+  ],
+  "ratio_directo": 0.3217738617807451,
+  "ratio_actual": 0.930139863151642,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6518809020595556,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z1b_articulado_sin_FS_de_volcamiento",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 890.7855140857439,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.1661993950155266,
+  "ratio_actual": 0.1661993950155266,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.16619939501552664,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z2_articulado_par_puro",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 899.4954246067708,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   892.5,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   484.2817198609689,
+   0.0
+  ],
+  "ratio_directo": 0.28155212905815197,
+  "ratio_actual": 0.8138723802576867,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.5703957893021112,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z2_articulado_par_puro",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 904.6024426801396,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.16877730533967256,
+  "ratio_actual": 0.16877730533967256,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.16877730533967258,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z3_cuerpo_rigido_equilibrio",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1028.0013815951893,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   1020.054419128569,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   553.5207984888705,
+   0.0
+  ],
+  "ratio_directo": 0.3217759309775021,
+  "ratio_actual": 0.9301743899441298,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6519163573032866,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z3_cuerpo_rigido_equilibrio",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 890.8074265817388,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0972341433735302,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.08533714140634473,
+   2.360034817109335e-19
+  ],
+  "ratio_directo": 0.16620348336622387,
+  "ratio_actual": 0.16621876614882025,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.1662168962367883,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z4_cuerpo_rigido_par_puro",
+  "error": "ValidationError: 1 validation error for ConnectedFootingLayout\n  Value error, Combinación incompatible: CUERPO_RIGIDO con PAR_PURO_EN_ZAP"
+ },
+ {
+  "caso": "conectada/Z5_eje_longitudinal_Y",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1027.9947709791666,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   0.0,
+   1020.0
+  ],
+  "g_m": [
+   0.0,
+   0.3891446642410469
+  ],
+  "M_S_kNm": [
+   0.0,
+   553.4648226982501
+  ],
+  "ratio_directo": 0.3217738617807451,
+  "ratio_actual": 0.930139863151642,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6518809020595556,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z5_eje_longitudinal_Y",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 964.510819611014,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.17995478391878095,
+  "ratio_actual": 0.17995478391878095,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.17995478391878098,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z6_holgura_al_lindero_no_nula",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 945.6765655353008,
+  "phiVc_kN": 3503.7164739135264,
+  "M_col_kNm": [
+   793.3333333333333,
+   0.0
+  ],
+  "g_m": [
+   0.3261744972151192,
+   0.0
+  ],
+  "M_S_kNm": [
+   437.70129107957314,
+   0.0
+  ],
+  "ratio_directo": 0.2699067040887055,
+  "ratio_actual": 0.6673107285673393,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.48916416786330585,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z6_holgura_al_lindero_no_nula",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 915.3489426980029,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.1707823467028972,
+  "ratio_actual": 0.1707823467028972,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.17078234670289721,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z8_peso_propio_de_viga_explicito",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1040.9039664914394,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   1032.8088,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   560.4150386011692,
+   0.0
+  ],
+  "ratio_directo": 0.3258145843697425,
+  "ratio_actual": 0.9418202312684426,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6600669923520072,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z8_peso_propio_de_viga_explicito",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 901.2890456719426,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.16815910424692826,
+  "ratio_actual": 0.16815910424692826,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.1681591042469283,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z15_par_puro_con_peso_propio_de_viga_explicito",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 910.9100215450306,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   903.8258249999999,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   490.42725488600456,
+   0.0
+  ],
+  "ratio_directo": 0.2851250255758999,
+  "ratio_actual": 0.8242004207631565,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.577634111868355,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z15_par_puro_con_peso_propio_de_viga_explicito",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 915.2666814011016,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.17076699870097975,
+  "ratio_actual": 0.17076699870097975,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.17076699870097978,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z13_articulado_con_momento_de_columna",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 967.5244903333333,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   960.0,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   520.9080684218825,
+   0.0
+  ],
+  "ratio_directo": 0.30284598755834835,
+  "ratio_actual": 0.8754257535544865,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6135349666442876,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z13_articulado_con_momento_de_columna",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 942.8021864411159,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.17590446917701721,
+  "ratio_actual": 0.17590446917701721,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.17590446917701721,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z14_cuerpo_rigido_con_momento_de_columna",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 966.7345217186537,
+  "phiVc_kN": 3194.774010822658,
+  "M_col_kNm": [
+   953.4969141360498,
+   0.0
+  ],
+  "g_m": [
+   0.3891446642410469,
+   0.0
+  ],
+  "M_S_kNm": [
+   514.218961442774,
+   0.0
+  ],
+  "ratio_directo": 0.30259871854589127,
+  "ratio_actual": 0.8712998018522029,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.6092980650184753,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z14_cuerpo_rigido_con_momento_de_columna",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 940.1836431697466,
+  "phiVc_kN": 5359.739811342426,
+  "M_col_kNm": [
+   -11.61948013282562,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   -10.197788397785038,
+   -2.820241606370112e-17
+  ],
+  "ratio_directo": 0.17541591126869716,
+  "ratio_actual": 0.17724220378891228,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.17701874930109737,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z9_despegue_rechaza_la_terna",
+  "error": "ValueError: DESPEGUE en 2 combinación(es): «S1» con σ_min = -232.82 kPa, «U1» con σ_min = -338.90 kPa. DESPEGUE — LIMITACIÓN DECLARA"
+ },
+ {
+  "caso": "conectada/Z10_geometria_imposible_huellas_solapadas",
+  "error": "ValidationError: 1 validation error for Footprints\n  Value error, GEOMETRIA_IMPOSIBLE: las huellas se solapan o se tocan (vano libre = -2"
+ },
+ {
+  "caso": "conectada/Z11_aragon_p1_articulado",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 996.7982864551091,
+  "phiVc_kN": 1626.384654524364,
+  "M_col_kNm": [
+   525.1461075,
+   0.0
+  ],
+  "g_m": [
+   0.27665292457248775,
+   0.0
+  ],
+  "M_S_kNm": [
+   227.91972844363323,
+   0.0
+  ],
+  "ratio_directo": 0.612892087786344,
+  "ratio_actual": 1.4430986925614677,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_TRANSFERENCIA_MOMENTO",
+  "ratio_centroide": 0.9732117420883744,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z11_aragon_p1_articulado",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2035.8007621211618,
+  "phiVc_kN": 2616.8962177547974,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   0.0,
+   0.0
+  ],
+  "ratio_directo": 0.7779447837132056,
+  "ratio_actual": 0.7779447837132056,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.7779447837132056,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "conectada/Z12_aragon_p2_cuerpo_rigido",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1271.4790599783232,
+  "phiVc_kN": 1820.8739901792082,
+  "M_col_kNm": [
+   1063.6932763763125,
+   0.0
+  ],
+  "g_m": [
+   0.21238978597749847,
+   0.0
+  ],
+  "M_S_kNm": [
+   787.2922347521906,
+   -3.560910800414406e-17
+  ],
+  "ratio_directo": 0.6982795442386355,
+  "ratio_actual": 2.0310081579043895,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_TRANSFERENCIA_MOMENTO",
+  "ratio_centroide": 1.6846981969404493,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "conectada/Z12_aragon_p2_cuerpo_rigido",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2278.8495055679214,
+  "phiVc_kN": 2519.0000257565275,
+  "M_col_kNm": [
+   380.38070858759954,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   380.0077037794424,
+   7.250805997965218e-18
+  ],
+  "ratio_directo": 0.9046643438931756,
+  "ratio_actual": 1.0765067035345546,
+  "estado_actual": "FAIL",
+  "causa_actual": "CAPACIDAD_TRANSFERENCIA_MOMENTO",
+  "ratio_centroide": 1.0763381933421496,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "practica/Wight_15-5_h36in",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1799.2973893958272,
+  "phiVc_kN": 3272.2488764620375,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.3998385420718269,
+   0.0
+  ],
+  "M_S_kNm": [
+   -789.2346566550589,
+   -1.4946838204187593e-30
+  ],
+  "ratio_directo": 0.5498656909437865,
+  "ratio_actual": 0.5498656909437865,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 1.0238449962361753,
+  "estado_centroide": "FAIL"
+ },
+ {
+  "caso": "practica/Wight_15-5_h36in",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2614.0340153364273,
+  "phiVc_kN": 6113.45861659769,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   2.2737367544323206e-13,
+   2.9893676408375186e-30
+  ],
+  "ratio_directo": 0.4275867686810662,
+  "ratio_actual": 0.4275867686810662,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.4275867686810662,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "practica/Wight_15-5_h40in",
+  "posicion": "borde",
+  "lados_recortados": 1,
+  "Vu_kN": 1753.4014849086998,
+  "phiVc_kN": 3913.985998118042,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.43799022929084064,
+   0.0
+  ],
+  "M_S_kNm": [
+   -857.0147141036733,
+   0.0
+  ],
+  "ratio_directo": 0.447983586490035,
+  "ratio_actual": 0.447983586490035,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.8398530190673549,
+  "estado_centroide": "PASS"
+ },
+ {
+  "caso": "practica/Wight_15-5_h40in",
+  "posicion": "interior",
+  "lados_recortados": 0,
+  "Vu_kN": 2528.095129540147,
+  "phiVc_kN": 7344.258363577295,
+  "M_col_kNm": [
+   0.0,
+   0.0
+  ],
+  "g_m": [
+   0.0,
+   0.0
+  ],
+  "M_S_kNm": [
+   2.2737367544323206e-13,
+   -2.9893676408375186e-30
+  ],
+  "ratio_directo": 0.34422742289103564,
+  "ratio_actual": 0.34422742289103564,
+  "estado_actual": "PASS",
+  "causa_actual": null,
+  "ratio_centroide": 0.3442274228910356,
+  "estado_centroide": "PASS"
+ }
+]

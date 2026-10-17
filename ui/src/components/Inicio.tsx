@@ -3,6 +3,7 @@ import type { Tipologia } from "../lib/api";
 import { NOMBRE_CAPACIDAD, type CatalogoTipologias, type TipologiaCatalogo } from "../lib/catalogo";
 import { resumenVigente, type ProyectoReciente } from "../lib/recientes";
 import GlifoTipologia from "./GlifoTipologia";
+import DocumentacionEnlaces from "./DocumentacionEnlaces";
 
 /**
  * INICIO: proyectos recientes, selector de tipología y documentación.
@@ -269,8 +270,10 @@ export default function Inicio({
               <div className="k">Proyectos</div>
               <h2>Recientes en este navegador</h2>
             </div>
-            <div className="sec-acc">
-              <div className="seg sm" role="tablist" aria-label="Filtrar por tipología">
+            <div className="sec-acc" style={{ minWidth: 0, maxWidth: "100%" }}>
+              {/* A 390 px los cinco filtros miden 377 px y desbordaban la página 3 px: el control se
+                  desplaza dentro de su caja en vez de empujar la página. */}
+              <div className="seg sm" role="tablist" aria-label="Filtrar por tipología" style={{ maxWidth: "100%", overflowX: "auto" }}>
                 {(["todas", "aislada", "combinada", "conectada", "viga"] as const).map((t) => (
                   <button key={t} className={filtro === t ? "on" : ""} onClick={() => setFiltro(t)}>
                     {t === "todas" ? "Todas" : NOMBRE_TIPO[t].replace("Zapata ", "")}
@@ -365,14 +368,7 @@ export default function Inicio({
             </div>
           </div>
           <div className="docs-rejilla">
-            <div className="doc">
-              <b>Manual de usuario</b>
-              <span className="mono apagado">docs/manual_usuario.html · docs/Manual de uso - Zapatas E060.pdf</span>
-            </div>
-            <div className="doc">
-              <b>Guía de uso</b>
-              <span className="mono apagado">docs/guia_de_uso.html · docs/Guia de uso - Zapatas E060.pdf</span>
-            </div>
+            <DocumentacionEnlaces />
             <div className="doc">
               <b>Memoria de cálculo</b>
               <span className="apagado">Se genera por alternativa desde la vista de resultados de cada tipología.</span>
@@ -381,9 +377,6 @@ export default function Inicio({
               <b>Traza de cálculo</b>
               <span className="apagado">Ecuaciones, sustituciones, hipótesis y artículo, en el explorador de traza del espacio de diseño.</span>
             </div>
-          </div>
-          <div className="hint">
-            El servidor no publica la carpeta <code>docs/</code>: los manuales se abren desde la carpeta del proyecto.
           </div>
 
           {catalogo && catalogo.known_differences.length > 0 && (

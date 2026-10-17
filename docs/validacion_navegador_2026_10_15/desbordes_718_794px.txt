@@ -1,0 +1,4 @@
+api_memoria_aislada_ALT-001.html | 718px: 0 elementos, exceso máx 0px, ancho doc 718 ; 794px: 0 elementos, exceso máx 0px, ancho doc 794
+api_memoria_combinada_COMB-008.html | 718px: 0 elementos, exceso máx 0px, ancho doc 718 ; 794px: 0 elementos, exceso máx 0px, ancho doc 794
+api_memoria_conectada_recomendada.html | 718px: 288 elementos, exceso máx 238px, ancho doc 956 ; 794px: 165 elementos, exceso máx 162px, ancho doc 956
+api_memoria_viga.html | 718px: 13 elementos, exceso máx 55px, ancho doc 773 ; 794px: 0 elementos, exceso máx 0px, ancho doc 794

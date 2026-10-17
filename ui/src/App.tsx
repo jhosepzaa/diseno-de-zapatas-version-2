@@ -14,6 +14,7 @@ const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import Inicio, { type SaludUI } from "./components/Inicio";
 import RielTecnico, { type DestinoRiel } from "./components/RielTecnico";
 import ComparadorAlternativas from "./components/ComparadorAlternativas";
+import MetradosView from "./components/MetradosView";
 import ExploradorTraza, { type FuenteTraza } from "./components/ExploradorTraza";
 import {
   modeloAislada,
@@ -332,7 +333,7 @@ export default function App() {
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [detailSession, setDetailSession] = useState(emptySession);
-  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "traza" | "detalle">("resultados");
+  const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle">("resultados");
   const [propsVisibles, setPropsVisibles] = useState(true);
   const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
   const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
@@ -805,7 +806,7 @@ export default function App() {
 
   const pestanasDock = (
     <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
-      {(["resultados", "alternativas", "traza", "detalle"] as const).map((p) => (
+      {(["resultados", "alternativas", "metrados", "traza", "detalle"] as const).map((p) => (
         <button
           key={p}
           role="tab"
@@ -813,7 +814,7 @@ export default function App() {
           className={panelDock === p ? "on" : ""}
           onClick={() => { setPanelDock(p); if (dock === "cerrado") setDock("medio"); }}
         >
-          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "detalle" ? "C3 / C4" : "Traza"}
+          {p === "resultados" ? "Resultados" : p === "alternativas" ? "Alternativas" : p === "metrados" ? "Metrados" : p === "detalle" ? "C3 / C4" : "Traza"}
         </button>
       ))}
     </div>
@@ -932,6 +933,15 @@ export default function App() {
               onSessionChange={setDetailSession}
               source={tipologia !== "viga" && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
               onClose={() => setPanelDock("resultados")}
+            />
+          )}
+          {panelDock === "metrados" && (
+            <MetradosView
+              tipologia={tipologia}
+              aislada={calculada.aislada ? result : null}
+              combinada={calculada.combinada ? combResult : null}
+              conectada={calculada.conectada ? connResult : null}
+              fmt={tipologia === "aislada" ? fmtAislada : tipologia === "combinada" ? fmtCombinada : fmtConectada}
             />
           )}
           {datosCambiados(tipologia) && (

@@ -1,0 +1,33 @@
+{
+  "documents": [
+    {
+      "id": "manual",
+      "title": "Manual de usuario",
+      "media_type": "text/html",
+      "url": "/api/documentation/manual",
+      "available": true
+    },
+    {
+      "id": "manual-pdf",
+      "title": "Manual de usuario (PDF)",
+      "media_type": "application/pdf",
+      "url": "/api/documentation/manual-pdf",
+      "available": true
+    },
+    {
+      "id": "guia",
+      "title": "Guía de uso",
+      "media_type": "text/html",
+      "url": "/api/documentation/guia",
+      "available": true
+    },
+    {
+      "id": "guia-pdf",
+      "title": "Guía de uso (PDF)",
+      "media_type": "application/pdf",
+      "url": "/api/documentation/guia-pdf",
+      "available": true
+    }
+  ],
+  "note": "Documentos del repositorio; contienen registros históricos. Consulte el estado del proyecto y las decisiones aplicables."
+}

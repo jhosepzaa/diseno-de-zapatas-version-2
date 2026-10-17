@@ -1,0 +1,30 @@
+Running 4 tests using 1 worker
+  x  1 tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria (1.5m)
+  x  2 tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 (1.1m)
+  x  3 tipologias.e2e.ts:86:1 › conectada: cálculo sin declarar la rigidez, comparador y memoria (17.0m)
+  ok 4 tipologias.e2e.ts:120:1 › viga: diseño y memoria imprimible (17.2s)
+  1) tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria › memoria desde la vista de resultados 
+    TimeoutError: page.waitForEvent: Timeout 15000ms exceeded while waiting for event "popup"
+    =========================== logs ===========================
+    waiting for event "popup"
+    ============================================================
+       at apoyo.ts:97
+       95 | export async function abrirMemoriaCon(page: Page, pulsar: () => Promise<void>): Promise<Page> {
+       96 |   const [ventana] = await Promise.all([
+    >  97 |     page.waitForEvent("popup", { timeout: 15_000 }),
+          |          ^
+       98 |     pulsar(),
+       99 |   ]);
+      100 |   await expect(ventana).not.toHaveTitle(/Generando memoria/, { timeout: 300_000 });
+        at abrirMemoriaCon (D:\zapata-claude\ui\e2e\apoyo.ts:97:10)
+        at D:\zapata-claude\ui\e2e\tipologias.e2e.ts:47:21
+        at D:\zapata-claude\ui\e2e\tipologias.e2e.ts:43:3
+    Test timeout of 240000ms exceeded.
+  2) tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 › COMB-008 desde su tarjeta en la vista de resultados 
+    TimeoutError: page.waitForEvent: Timeout 15000ms exceeded while waiting for event "popup"
+    =========================== logs ===========================
+    waiting for event "popup"
+    ============================================================
+       at apoyo.ts:97
+       95 | export async function abrirMemoriaCon(page: Page, pulsar: () => Promise<void>): Promise<Page> {
+       96 |   const [ventana] = await Promise.all([

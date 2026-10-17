@@ -6,7 +6,7 @@ import type {
   CombinedFaceOut,
   CombinedStabilityOut,
 } from "../lib/api";
-import { openCombinedReport } from "../lib/api";
+import { useMemoria } from "../lib/useMemoria";
 import CombinedFootingDiagram from "./CombinedFootingDiagram";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const CombinedScene3D = lazy(() => import("./CombinedScene3D"));
@@ -226,6 +226,7 @@ function Estabilidad({ estabilidad }: { estabilidad: CombinedStabilityOut | null
 
 export default function CombinedResultsView({ data, request, fmt }: Props) {
   const comparacion = data.comparison ?? [];
+  const memoria = useMemoria("combinada", request);
 
   if (!data.top.length) {
     // Desde la decisión 6 la combinada acepta con criterio NO_FAIL, de modo que llegar
@@ -290,10 +291,11 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                   {fmt.con(a.h_m, "length", 2)} — {a.concrete_volume_m3.toFixed(2)} m³
                 </span>
                 <span className={CLASE_ESTADO[a.status] ?? "info"}>{a.status}</span>
-                <button className="tiny" onClick={() => openCombinedReport(request, a.id)}>
-                  Memoria
+                <button className="tiny" onClick={() => memoria.pedir(a.id)} disabled={memoria.generando !== null}>
+                  {memoria.generando === a.id ? "Generando…" : "Memoria"}
                 </button>
               </div>
+              {memoria.error?.id === a.id && <div className="note fail" role="alert">{memoria.error.msg}</div>}
 
               <table className="mini">
                 <thead>

@@ -1,0 +1,90 @@
+{
+ "aislada_ALT-001": {
+  "reglas_de_impresion": 4,
+  "desbordes": 0,
+  "ejemplos": []
+ },
+ "combinada_COMB-008": {
+  "reglas_de_impresion": 0,
+  "desbordes": 1,
+  "ejemplos": [
+   {
+    "etiqueta": "text.titulo",
+    "texto": "Momento M(x) — positivo abajo, negativo arriba",
+    "exceso_px": 16
+   }
+  ]
+ },
+ "viga": {
+  "reglas_de_impresion": 1,
+  "desbordes": 13,
+  "ejemplos": [
+   {
+    "etiqueta": "th",
+    "texto": "Estado",
+    "exceso_px": 55
+   },
+   {
+    "etiqueta": "td.ok",
+    "texto": "PASS",
+    "exceso_px": 55
+   },
+   {
+    "etiqueta": "td.ok",
+    "texto": "PASS",
+    "exceso_px": 55
+   },
+   {
+    "etiqueta": "td.ok",
+    "texto": "PASS",
+    "exceso_px": 55
+   },
+   {
+    "etiqueta": "td.ok",
+    "texto": "PASS",
+    "exceso_px": 55
+   },
+   {
+    "etiqueta": "td.ok",
+    "texto": "PASS",
+    "exceso_px": 55
+   }
+  ]
+ },
+ "conectada_recomendada": {
+  "reglas_de_impresion": 0,
+  "desbordes": 288,
+  "ejemplos": [
+   {
+    "etiqueta": "th",
+    "texto": "Pendientes",
+    "exceso_px": 67
+   },
+   {
+    "etiqueta": "td",
+    "texto": "TBD-C1",
+    "exceso_px": 67
+   },
+   {
+    "etiqueta": "code",
+    "texto": "TBD-C1",
+    "exceso_px": 13
+   },
+   {
+    "etiqueta": "td",
+    "texto": "TBD-C1",
+    "exceso_px": 67
+   },
+   {
+    "etiqueta": "code",
+    "texto": "TBD-C1",
+    "exceso_px": 13
+   },
+   {
+    "etiqueta": "td",
+    "texto": "TBD-C1",
+    "exceso_px": 67
+   }
+  ]
+ }
+}
