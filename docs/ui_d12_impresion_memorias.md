@@ -94,6 +94,51 @@ la de palabras partidas de este commit y
 hay otro conflicto en `engine/reports/`: los bloques `<style>` no se cruzan con los cambios de
 texto de Codex (C1, H2 y §15.2.6).
 
+### 5.1 Comparación con `codex/tarea` @ `7c91556`
+
+Mientras se cerraba este commit, Codex publicó `7c91556` («keep printed trace columns legible
+with explicit widths»). Su solución mantiene `th, td { overflow-wrap: anywhere }` y añade
+anchos fijos (`table-layout: fixed`) **solo a las tablas de traza** (`trace-print`,
+`trace-6`, `trace-7`).
+
+Medición con la misma prueba estricta (`ui/e2e/impresion.e2e.ts`: cero desbordes y ninguna
+palabra partida en cabeceras o estados). Su API se sirvió desde una copia de su árbol
+commiteado, con `py -3 -B` y sin tocar su worktree:
+
+| Memoria | `codex/tarea` @ `7c91556` | `claude/tarea` @ `646d331` |
+|---|---|---|
+| Aislada ALT-001 | pasa | pasa |
+| Combinada COMB-008 | **falla**: palabras partidas en cabeceras («Dirección», «Estado») y estados («PASS») | pasa |
+| Viga | pasa | pasa |
+| Conectada | **falla**: «Pendiente», «Puntuación», «Pareto», «Pendientes», «Motivo», «Tipo», «Nivel», «Factor»… partidas en las tablas que no son de traza | pasa |
+
+Evidencia, misma tabla de la conectada («Alternativas aceptadas») a 718 px:
+
+- `codex_7c91556_conectada_alternativas.png`: «PUNTUACI/ÓN», «PARET/O», «PENDIENT/ES».
+- `claude_646d331_conectada_alternativas.png`: cabeceras enteras.
+
+Los identificadores tipo «CONN-021» pueden partir por el guion en las dos, como cualquier
+texto con guion. Las cifras de las dos capturas difieren porque los motores son distintos
+(el de Codex lleva C1/H2), no por la impresión.
+
+**Las dos soluciones se excluyen; no conviene mezclarlas.** Probado sobre la copia de
+`7c91556`: dejando sus anchos fijos y quitando el corte libre de `th, td` (mi regla), la
+combinada y la aislada pasan, pero la **viga** y la **conectada** fallan. Con columnas de ancho
+fijo y sin corte libre, los identificadores largos no caben en la suya
+(«beam_min_steel_negativo» desborda 22 px; «beam_flexure_negativo», 8).
+
+| Variante | Aislada | Combinada | Viga | Conectada |
+|---|---|---|---|---|
+| `7c91556` (anchos fijos de traza + corte libre en todas las celdas) | pasa | falla | pasa | falla |
+| `7c91556` con la regla `th, td` de `646d331` (anchos fijos sin corte libre) | pasa | pasa | falla | falla |
+| `646d331` (anchura automática; corte libre solo en `td.eq` y `code`) | pasa | pasa | pasa | pasa |
+| **memorias de `7c91556` con `print_css.py` de `646d331` completo** (lo recomendado, probado sobre la copia de su árbol) | **pasa** | **pasa** | **pasa** | **pasa** |
+
+**Recomendación.** Adoptar `print_css.py` de `646d331` **completo**, sin las reglas
+`trace-print`, `trace-6` ni `trace-7`. Las clases que añadió `7c91556` en las memorias pueden
+quedarse: sin reglas que las usen no afectan. Si se prefiere otra solución, el criterio de
+aceptación es que pase `ui/e2e/impresion.e2e.ts` de este commit en las cuatro memorias.
+
 ## 6. Evidencia
 
 `docs/validacion_ui_d12_2026_10_16/`: capturas después y con el CSS intermedio, desbordes a
