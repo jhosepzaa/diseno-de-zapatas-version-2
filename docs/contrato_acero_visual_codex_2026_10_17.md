@@ -4,6 +4,8 @@
 
 ## Rutas
 
+La geometría y las propuestas se construyen en `engine/visualization/steel_detail.py`; las memorias, en `engine/reports/steel_detail_report.py`. La API selecciona/reconstruye el cálculo y transforma contratos. La extracción mecánica final conserva exactamente JSON y HTML en siete casos de control, registrados en `docs/analisis/armado_visual_2026_10_17/equivalencia_refactor.json`.
+
 - `POST /api/reinforcement/proposal`: `ProposalRequest` con `source` tipada por `foundation_type` (las mismas peticiones estrictas C3), `alternative_id` explícita, `calculation_key` opcional para rechazar contextos antiguos, `choices` por id de grupo/clave de opción, `combined_bottom_order` y `strip_centers_m` declarados. Devuelve `SteelScene` en SI.
 - `POST /api/reinforcement/report`: el mismo cuerpo; memoria HTML gráfica con tabla y tres SVG, sin alterar su petición calculada.
 - `POST /api/column-transfer/scene`, `/api/beam-layout/scene`: entradas locales existentes, verificación en el motor y proyección de su geometría. No se modifica `/check` ni su resultado histórico.

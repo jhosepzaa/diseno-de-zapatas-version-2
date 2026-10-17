@@ -1,0 +1,23 @@
+{
+  "base": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "c1_claves": 12,
+  "h2_claves": 338,
+  "archivos": {
+    "baseline.json": {
+      "sha256": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+      "casos_h2": 15,
+      "delta_exacto": true
+    },
+    "baseline_connected.json": {
+      "sha256": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
+      "casos_h2": 14,
+      "delta_exacto": true
+    },
+    "reference_pre_5a_non_beam.json": {
+      "sha256": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
+      "casos_h2": 0,
+      "delta_exacto": true
+    }
+  },
+  "dispensas_historicas_h2": 49
+}

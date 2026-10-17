@@ -1,0 +1,36 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test --max-failures=1
+
+
+Running 25 tests using 1 worker
+
+(node:31340) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\acero.e2e.ts:12:71 › acero aislada: propuesta real, detalle, 3D y memoria (8.5s)
+  ok  2 e2e\acero.e2e.ts:12:71 › acero combinada: propuesta real, detalle, 3D y memoria (5.6s)
+  ok  3 e2e\acero.e2e.ts:12:71 › acero conectada: propuesta real, detalle, 3D y memoria (5.2s)
+  ok  4 e2e\acero.e2e.ts:36:1 › C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica (7.6s)
+  ok  5 e2e\detalle.e2e.ts:16:1 › detalle C3 y C4: motor real, memoria, desfase y móvil (4.0s)
+  ok  6 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde aislada (2.7s)
+  ok  7 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde combinada (2.6s)
+  ok  8 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde conectada (2.3s)
+  ok  9 e2e\impresion.e2e.ts:61:3 › impresión A4 de la memoria aislada_ALT-001 (7.2s)
+  ok 10 e2e\impresion.e2e.ts:61:3 › impresión A4 de la memoria combinada_COMB-008 (4.8s)
+  ok 11 e2e\impresion.e2e.ts:61:3 › impresión A4 de la memoria viga (1.2s)
+  ok 12 e2e\impresion.e2e.ts:61:3 › impresión A4 de la memoria conectada_recomendada (1.3m)
+  ok 13 e2e\integracion_codex.e2e.ts:6:3 › aislada: traza real y adaptación móvil (5.0s)
+  ok 14 e2e\integracion_codex.e2e.ts:6:3 › combinada: traza real y adaptación móvil (3.5s)
+  ok 15 e2e\integracion_codex.e2e.ts:6:3 › conectada: traza real y adaptación móvil (6.2s)
+  ok 16 e2e\integracion_codex.e2e.ts:6:3 › viga: traza real y adaptación móvil (4.8s)
+  ok 17 e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno (2.3s)
+  ok 18 e2e\metrados.e2e.ts:11:1 › combinada: una fila por aceptada, valores del motor y sin totales (30.8s)
+  ok 19 e2e\metrados.e2e.ts:35:1 › viga: la pestaña dice que su contrato no trae metrados (2.6s)
+  ok 20 e2e\productividad.e2e.ts:18:1 › Inicio: los manuales del catálogo se abren en pestaña nueva (1.7s)
+  ok 21 e2e\productividad.e2e.ts:44:1 › aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño (11.6s)
+  ok 22 e2e\tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria (39.4s)
+  ok 23 e2e\tipologias.e2e.ts:56:1 › combinada: cálculo, comparador y memoria de COMB-008 (23.9s)
+  ok 24 e2e\tipologias.e2e.ts:86:1 › conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria (9.7s)
+  ok 25 e2e\tipologias.e2e.ts:123:1 › viga: diseño y memoria imprimible (3.4s)
+
+  25 passed (4.7m)

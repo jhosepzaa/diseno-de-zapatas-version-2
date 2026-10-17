@@ -1,0 +1,4 @@
+# Evidencia de ejecucion: conservar bytes originales.
+*.txt -whitespace
+*.xml -whitespace
+*.json -whitespace

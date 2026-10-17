@@ -1,0 +1,122 @@
+<testsuites id="" name="" tests="25" failures="1" skipped="3" errors="0" time="230.807638">
+<testsuite name="acero.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="4" failures="0" skipped="0" time="24.234" errors="0">
+<testcase name="acero aislada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="7.341">
+</testcase>
+<testcase name="acero combinada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="5.201">
+</testcase>
+<testcase name="acero conectada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="4.757">
+</testcase>
+<testcase name="C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica" classname="acero.e2e.ts" time="6.935">
+</testcase>
+</testsuite>
+<testsuite name="detalle.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="4" failures="0" skipped="0" time="9.742" errors="0">
+<testcase name="detalle C3 y C4: motor real, memoria, desfase y móvil" classname="detalle.e2e.ts" time="3.005">
+</testcase>
+<testcase name="C3 asociación real desde aislada" classname="detalle.e2e.ts" time="2.295">
+</testcase>
+<testcase name="C3 asociación real desde combinada" classname="detalle.e2e.ts" time="2.316">
+</testcase>
+<testcase name="C3 asociación real desde conectada" classname="detalle.e2e.ts" time="2.126">
+</testcase>
+</testsuite>
+<testsuite name="impresion.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="4" failures="0" skipped="0" time="81.241" errors="0">
+<testcase name="impresión A4 de la memoria aislada_ALT-001" classname="impresion.e2e.ts" time="7.271">
+<properties>
+<property name="impresión" value="aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria combinada_COMB-008" classname="impresion.e2e.ts" time="4.905">
+<properties>
+<property name="impresión" value="combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria viga" classname="impresion.e2e.ts" time="1.067">
+<properties>
+<property name="impresión" value="viga: 3 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria conectada_recomendada" classname="impresion.e2e.ts" time="67.998">
+<properties>
+<property name="impresión" value="conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="integracion_codex.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="5" failures="0" skipped="0" time="12.253" errors="0">
+<testcase name="aislada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="3.31">
+</testcase>
+<testcase name="combinada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="2.671">
+</testcase>
+<testcase name="conectada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="2.687">
+</testcase>
+<testcase name="viga: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="2.321">
+</testcase>
+<testcase name="aislada: casos sin acciones muestran el rechazo del motor sin error interno" classname="integracion_codex.e2e.ts" time="1.264">
+</testcase>
+</testsuite>
+<testsuite name="metrados.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="2" failures="0" skipped="0" time="17.609" errors="0">
+<testcase name="combinada: una fila por aceptada, valores del motor y sin totales" classname="metrados.e2e.ts" time="15.796">
+</testcase>
+<testcase name="viga: la pestaña dice que su contrato no trae metrados" classname="metrados.e2e.ts" time="1.813">
+</testcase>
+</testsuite>
+<testsuite name="productividad.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="2" failures="0" skipped="0" time="14.67" errors="0">
+<testcase name="Inicio: los manuales del catálogo se abren en pestaña nueva" classname="productividad.e2e.ts" time="1.006">
+</testcase>
+<testcase name="aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño" classname="productividad.e2e.ts" time="13.664">
+</testcase>
+</testsuite>
+<testsuite name="tipologias.e2e.ts" timestamp="2026-10-17T22:58:49.610Z" hostname="" tests="4" failures="1" skipped="3" time="67.108" errors="0">
+<testcase name="aislada: cálculo, comparador y memoria" classname="tipologias.e2e.ts" time="67.108">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\..\..\ui\e2e\salida\artefactos\tipologias.e2e.ts-aislada-cálculo-comparador-y-memoria\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(locator).toContainText(expected) failed" type="expect.toContainText">
+<![CDATA[  tipologias.e2e.ts:27:1 › aislada: cálculo, comparador y memoria ──────────────────────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.dock')
+    Expected pattern: /\d+ geometrías · \d+ alternativas/
+    Received string:  "ResultadosResultadosAlternativasMetradosTrazaC3 / C4AceroEl último cálculo no se completóMitadCompletoOcultarNo se pudo completar el cálculoFailed to fetch"
+    Timeout: 30000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.dock') with timeout 30000ms
+      - waiting for locator('section.dock')
+        60 × locator resolved to <section class="dock completo" aria-label="Resultados">…</section>
+           - unexpected value "ResultadosResultadosAlternativasMetradosTrazaC3 / C4AceroEl último cálculo no se completóMitadCompletoOcultarNo se pudo completar el cálculoFailed to fetch"
+
+
+      31 |   await abrirDock(page, "Resultados");
+      32 |   const dock = page.locator("section.dock");
+    > 33 |   await expect(dock).toContainText(/\d+ geometrías · \d+ alternativas/);
+         |                      ^
+      34 |   guardarTexto("aislada_resumen.txt", await dock.innerText());
+      35 |
+      36 |   await test.step("memoria de ALT-001 desde el comparador", async () => {
+        at D:\zapata-codex\ui\e2e\tipologias.e2e.ts:33:22
+
+    Error Context: salida\artefactos\tipologias.e2e.ts-aislada-cálculo-comparador-y-memoria\error-context.md
+]]>
+</failure>
+</testcase>
+<testcase name="combinada: cálculo, comparador y memoria de COMB-008" classname="tipologias.e2e.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria" classname="tipologias.e2e.ts">
+<skipped>
+</skipped>
+</testcase>
+<testcase name="viga: diseño y memoria imprimible" classname="tipologias.e2e.ts">
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

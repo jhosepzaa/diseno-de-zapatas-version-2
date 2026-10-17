@@ -1,0 +1,48 @@
+{
+  "suites": {
+    "python": {
+      "tests": 2557.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 2.0,
+      "time": 388.58
+    },
+    "dirigidas": {
+      "tests": 34.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 0.0,
+      "time": 3.144
+    },
+    "api_contratos": {
+      "tests": 178.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 0.0,
+      "time": 117.778
+    },
+    "freeze": {
+      "tests": 311.0,
+      "failures": 0.0,
+      "errors": 0.0,
+      "skipped": 2.0,
+      "time": 6.442
+    }
+  },
+  "browser": {
+    "startTime": "2026-10-17T23:14:30.996Z",
+    "duration": 357504.68,
+    "expected": 25,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "ui_passed": 91,
+  "node_passed": 5,
+  "checks": {
+    "lint": 0,
+    "types": 0,
+    "build": 0,
+    "unit": 0
+  }
+}

@@ -1,0 +1,82 @@
+<testsuites id="" name="" tests="25" failures="0" skipped="0" errors="0" time="281.471391">
+<testsuite name="acero.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="4" failures="0" skipped="0" time="26.972" errors="0">
+<testcase name="acero aislada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="8.509">
+</testcase>
+<testcase name="acero combinada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="5.639">
+</testcase>
+<testcase name="acero conectada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="5.233">
+</testcase>
+<testcase name="C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica" classname="acero.e2e.ts" time="7.591">
+</testcase>
+</testsuite>
+<testsuite name="detalle.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="4" failures="0" skipped="0" time="11.524" errors="0">
+<testcase name="detalle C3 y C4: motor real, memoria, desfase y móvil" classname="detalle.e2e.ts" time="3.96">
+</testcase>
+<testcase name="C3 asociación real desde aislada" classname="detalle.e2e.ts" time="2.669">
+</testcase>
+<testcase name="C3 asociación real desde combinada" classname="detalle.e2e.ts" time="2.623">
+</testcase>
+<testcase name="C3 asociación real desde conectada" classname="detalle.e2e.ts" time="2.272">
+</testcase>
+</testsuite>
+<testsuite name="impresion.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="4" failures="0" skipped="0" time="92.945" errors="0">
+<testcase name="impresión A4 de la memoria aislada_ALT-001" classname="impresion.e2e.ts" time="7.224">
+<properties>
+<property name="impresión" value="aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria combinada_COMB-008" classname="impresion.e2e.ts" time="4.834">
+<properties>
+<property name="impresión" value="combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria viga" classname="impresion.e2e.ts" time="1.192">
+<properties>
+<property name="impresión" value="viga: 3 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+<testcase name="impresión A4 de la memoria conectada_recomendada" classname="impresion.e2e.ts" time="79.695">
+<properties>
+<property name="impresión" value="conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4">
+</property>
+</properties>
+</testcase>
+</testsuite>
+<testsuite name="integracion_codex.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="5" failures="0" skipped="0" time="21.812" errors="0">
+<testcase name="aislada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="5.021">
+</testcase>
+<testcase name="combinada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="3.487">
+</testcase>
+<testcase name="conectada: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="6.248">
+</testcase>
+<testcase name="viga: traza real y adaptación móvil" classname="integracion_codex.e2e.ts" time="4.802">
+</testcase>
+<testcase name="aislada: casos sin acciones muestran el rechazo del motor sin error interno" classname="integracion_codex.e2e.ts" time="2.254">
+</testcase>
+</testsuite>
+<testsuite name="metrados.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="2" failures="0" skipped="0" time="33.439" errors="0">
+<testcase name="combinada: una fila por aceptada, valores del motor y sin totales" classname="metrados.e2e.ts" time="30.801">
+</testcase>
+<testcase name="viga: la pestaña dice que su contrato no trae metrados" classname="metrados.e2e.ts" time="2.638">
+</testcase>
+</testsuite>
+<testsuite name="productividad.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="2" failures="0" skipped="0" time="13.291" errors="0">
+<testcase name="Inicio: los manuales del catálogo se abren en pestaña nueva" classname="productividad.e2e.ts" time="1.681">
+</testcase>
+<testcase name="aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño" classname="productividad.e2e.ts" time="11.61">
+</testcase>
+</testsuite>
+<testsuite name="tipologias.e2e.ts" timestamp="2026-10-17T23:04:48.536Z" hostname="" tests="4" failures="0" skipped="0" time="76.394" errors="0">
+<testcase name="aislada: cálculo, comparador y memoria" classname="tipologias.e2e.ts" time="39.42">
+</testcase>
+<testcase name="combinada: cálculo, comparador y memoria de COMB-008" classname="tipologias.e2e.ts" time="23.866">
+</testcase>
+<testcase name="conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria" classname="tipologias.e2e.ts" time="9.747">
+</testcase>
+<testcase name="viga: diseño y memoria imprimible" classname="tipologias.e2e.ts" time="3.361">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,13 @@
+
+> zapata-ui@0.5.0 test
+> vitest run
+
+
+ RUN  v4.1.11 D:/zapata-codex/ui
+
+
+ Test Files  16 passed (16)
+      Tests  91 passed (91)
+   Start at  17:55:51
+   Duration  28.96s (transform 1.39s, setup 1.84s, import 2.22s, tests 16.62s, environment 5.98s)
+

@@ -1,0 +1,2091 @@
+{
+  "version": "1",
+  "units": "SI",
+  "source_key": "calculation:57c28e9164766f9aeeab23089af824c8b1efbf10c3be5be1034715cfdec94915",
+  "alternative_id": "COMB-001",
+  "source_status": "PASS",
+  "scope": "PROPUESTA_GEOMETRICA; NO ES PLANO DE CONSTRUCCION",
+  "complete_detail": false,
+  "groups": [
+    {
+      "id": "long:inferior",
+      "label": "Longitudinal · cara inferior",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:92b8c2e50236a08bdffa26a463fe5448b2e664cff07c699fc58c6f79069c39d7",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 41,
+          "nominal_spacing_m": 0.1,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:92b8c2e50236a08bdffa26a463fe5448b2e664cff07c699fc58c6f79069c39d7",
+      "count": 41,
+      "nominal_spacing_m": 0.1,
+      "physical_spacing_m": 0.0959325,
+      "diameter_m": 0.0127,
+      "bar_length_m": 7.05,
+      "total_length_m": 289.05,
+      "source_d_m": 0.6686500000000001,
+      "proposed_d_m": 0.66865,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "long:superior",
+      "label": "Longitudinal · cara superior",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:92b8c2e50236a08bdffa26a463fe5448b2e664cff07c699fc58c6f79069c39d7",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 41,
+          "nominal_spacing_m": 0.1,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:92b8c2e50236a08bdffa26a463fe5448b2e664cff07c699fc58c6f79069c39d7",
+      "count": 41,
+      "nominal_spacing_m": 0.1,
+      "physical_spacing_m": 0.09768249999999999,
+      "diameter_m": 0.0127,
+      "bar_length_m": 7.12,
+      "total_length_m": 291.92,
+      "source_d_m": 0.70365,
+      "proposed_d_m": 0.70365,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "strip:C1",
+      "label": "Franja transversal · C1",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:ce21914ec2a26a5da759639a1d2d327c30a4b309d11dce75f329d7cd64224f28",
+          "designation": "3/4\"",
+          "diameter_m": 0.019100000000000002,
+          "count": 10,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:ce21914ec2a26a5da759639a1d2d327c30a4b309d11dce75f329d7cd64224f28",
+      "count": 10,
+      "nominal_spacing_m": 0.125,
+      "physical_spacing_m": 0.1108777777777778,
+      "diameter_m": 0.019100000000000002,
+      "bar_length_m": 3.85,
+      "total_length_m": 38.5,
+      "source_d_m": 0.6654500000000001,
+      "proposed_d_m": 0.6527499999999999,
+      "distribution_center_m": -3.35,
+      "suggested_center_m": -3.0165,
+      "center_min_m": -3.0165,
+      "center_max_m": 3.0165,
+      "drawable": false,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "El d de la propuesta difiere del cálculo de origen: requiere verificar nuevamente esa disposición antes de usarla.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta.",
+        "La franja rebasa un borde con este reparto; requiere disposición explícita. No se dibuja."
+      ]
+    },
+    {
+      "id": "strip:C2",
+      "label": "Franja transversal · C2",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:8e8db86739a89e3832e5eed53a3bca29992b827ba5e2df3fecaad54802dc5f4c",
+          "designation": "1\"",
+          "diameter_m": 0.0254,
+          "count": 12,
+          "nominal_spacing_m": 0.1,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:8e8db86739a89e3832e5eed53a3bca29992b827ba5e2df3fecaad54802dc5f4c",
+      "count": 12,
+      "nominal_spacing_m": 0.1,
+      "physical_spacing_m": 0.09014545454545456,
+      "diameter_m": 0.0254,
+      "bar_length_m": 3.85,
+      "total_length_m": 46.2,
+      "source_d_m": 0.6623,
+      "proposed_d_m": 0.6496,
+      "distribution_center_m": 1.65,
+      "suggested_center_m": 1.65,
+      "center_min_m": -3.0165,
+      "center_max_m": 3.0165,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "El d de la propuesta difiere del cálculo de origen: requiere verificar nuevamente esa disposición antes de usarla.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "long:inferior:1",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.91865,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.91865,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:2",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.8227175,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.8227175,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:3",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.726785,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.726785,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:4",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.6308525,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.6308525,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:5",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.53492,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.53492,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:6",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.4389875,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.4389875,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:7",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.3430549999999999,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.3430549999999999,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:8",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.2471225,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.2471225,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:9",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.15119,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.15119,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:10",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -1.0552575,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -1.0552575,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:11",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.959325,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.959325,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:12",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.8633925,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.8633925,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:13",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.7674599999999998,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.7674599999999998,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:14",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.6715274999999998,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.6715274999999998,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:15",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.5755949999999999,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.5755949999999999,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:16",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.4796624999999999,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.4796624999999999,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:17",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.3837299999999999,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.3837299999999999,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:18",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.28779749999999993,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.28779749999999993,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:19",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.19186499999999995,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.19186499999999995,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:20",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          -0.09593249999999998,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          -0.09593249999999998,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:21",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.0,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.0,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:22",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.09593249999999998,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.09593249999999998,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:23",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.19186499999999995,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.19186499999999995,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:24",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.28779749999999993,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.28779749999999993,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:25",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.38373000000000035,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.38373000000000035,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:26",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.4796625000000003,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.4796625000000003,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:27",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.5755950000000003,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.5755950000000003,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:28",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.6715275000000003,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.6715275000000003,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:29",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.7674600000000003,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.7674600000000003,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:30",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.8633925000000002,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.8633925000000002,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:31",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          0.9593250000000002,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          0.9593250000000002,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:32",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.0552575000000002,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.0552575000000002,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:33",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.1511900000000002,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.1511900000000002,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:34",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.2471225000000001,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.2471225000000001,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:35",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.343055,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.343055,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:36",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.4389875,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.4389875,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:37",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.53492,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.53492,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:38",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.6308525,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.6308525,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:39",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.726785,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.726785,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:40",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.8227175,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.8227175,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:inferior:41",
+      "group": "long:inferior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.525,
+          1.91865,
+          0.08134999999999999
+        ],
+        [
+          3.525,
+          1.91865,
+          0.08134999999999999
+        ]
+      ],
+      "length_m": 7.05,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:1",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.9536499999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.9536499999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:2",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.8559675,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.8559675,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:3",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.7582849999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.7582849999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:4",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.6606025,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.6606025,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:5",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.5629199999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.5629199999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:6",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.4652375,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.4652375,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:7",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.3675549999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.3675549999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:8",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.2698725,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.2698725,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:9",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.17219,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.17219,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:10",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -1.0745075,
+          0.70365
+        ],
+        [
+          3.56,
+          -1.0745075,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:11",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.9768249999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.9768249999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:12",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.8791424999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.8791424999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:13",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.78146,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.78146,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:14",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.6837774999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.6837774999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:15",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.586095,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.586095,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:16",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.4884124999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.4884124999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:17",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.39073,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.39073,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:18",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.2930475000000001,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.2930475000000001,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:19",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.195365,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.195365,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:20",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          -0.09768250000000012,
+          0.70365
+        ],
+        [
+          3.56,
+          -0.09768250000000012,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:21",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.0,
+          0.70365
+        ],
+        [
+          3.56,
+          0.0,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:22",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.09768250000000012,
+          0.70365
+        ],
+        [
+          3.56,
+          0.09768250000000012,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:23",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.195365,
+          0.70365
+        ],
+        [
+          3.56,
+          0.195365,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:24",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.2930474999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          0.2930474999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:25",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.3907299999999998,
+          0.70365
+        ],
+        [
+          3.56,
+          0.3907299999999998,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:26",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.4884124999999997,
+          0.70365
+        ],
+        [
+          3.56,
+          0.4884124999999997,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:27",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.586095,
+          0.70365
+        ],
+        [
+          3.56,
+          0.586095,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:28",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.6837774999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          0.6837774999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:29",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.7814599999999998,
+          0.70365
+        ],
+        [
+          3.56,
+          0.7814599999999998,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:30",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.8791424999999997,
+          0.70365
+        ],
+        [
+          3.56,
+          0.8791424999999997,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:31",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          0.976825,
+          0.70365
+        ],
+        [
+          3.56,
+          0.976825,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:32",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.0745075,
+          0.70365
+        ],
+        [
+          3.56,
+          1.0745075,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:33",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.1721899999999998,
+          0.70365
+        ],
+        [
+          3.56,
+          1.1721899999999998,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:34",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.2698724999999997,
+          0.70365
+        ],
+        [
+          3.56,
+          1.2698724999999997,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:35",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.3675549999999996,
+          0.70365
+        ],
+        [
+          3.56,
+          1.3675549999999996,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:36",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.4652375,
+          0.70365
+        ],
+        [
+          3.56,
+          1.4652375,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:37",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.5629199999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          1.5629199999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:38",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.6606024999999998,
+          0.70365
+        ],
+        [
+          3.56,
+          1.6606024999999998,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:39",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.7582849999999997,
+          0.70365
+        ],
+        [
+          3.56,
+          1.7582849999999997,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:40",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.8559675,
+          0.70365
+        ],
+        [
+          3.56,
+          1.8559675,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "long:superior:41",
+      "group": "long:superior",
+      "designation": "1/2\"",
+      "diameter_m": 0.0127,
+      "points": [
+        [
+          -3.56,
+          1.9536499999999999,
+          0.70365
+        ],
+        [
+          3.56,
+          1.9536499999999999,
+          0.70365
+        ]
+      ],
+      "length_m": 7.12,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:1",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.1542,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.1542,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:2",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.2443454545454544,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.2443454545454544,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:3",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.334490909090909,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.334490909090909,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:4",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.4246363636363637,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.4246363636363637,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:5",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.514781818181818,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.514781818181818,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:6",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.6049272727272728,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.6049272727272728,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:7",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.6950727272727273,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.6950727272727273,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:8",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.7852181818181818,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.7852181818181818,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:9",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.8753636363636363,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.8753636363636363,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:10",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          1.9655090909090909,
+          -1.925,
+          0.1004
+        ],
+        [
+          1.9655090909090909,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:11",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          2.055654545454545,
+          -1.925,
+          0.1004
+        ],
+        [
+          2.055654545454545,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "strip:C2:12",
+      "group": "strip:C2",
+      "designation": "1\"",
+      "diameter_m": 0.0254,
+      "points": [
+        [
+          2.1458,
+          -1.925,
+          0.1004
+        ],
+        [
+          2.1458,
+          1.925,
+          0.1004
+        ]
+      ],
+      "length_m": 3.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    }
+  ],
+  "solids": [
+    {
+      "id": "footing",
+      "label": "Zapata combinada",
+      "box": {
+        "center": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.375
+        },
+        "size": {
+          "x": 7.2,
+          "y": 4.0,
+          "z": 0.75
+        }
+      }
+    },
+    {
+      "id": "column:C1",
+      "label": "C1",
+      "box": {
+        "center": {
+          "x": -3.35,
+          "y": 0.0,
+          "z": 1.05
+        },
+        "size": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.6
+        }
+      }
+    },
+    {
+      "id": "column:C2",
+      "label": "C2",
+      "box": {
+        "center": {
+          "x": 1.65,
+          "y": 0.0,
+          "z": 1.05
+        },
+        "size": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.6
+        }
+      }
+    }
+  ],
+  "notes": [
+    "La propuesta no recalcula capacidades ni cambia el estado de la alternativa de origen.",
+    "Longitudes por eje; no son metrados de fabricación. Sin anclajes, empalmes o desperdicio no representados.",
+    "Sin refuerzo fuera de las franjas ni anclajes inferidos. El orden de capas es declarado; su d no sustituye el del solver histórico."
+  ]
+}

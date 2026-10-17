@@ -4,6 +4,40 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-10-17.
 
+## Acero visible y propuestas geométricas · 2026-10-17
+
+Código `08a55e6` sobre el candidato conjunto `a4b2f06`, en `codex/tarea`.
+La pestaña **Acero** permite seleccionar alternativa, generar parrillas de aislada,
+combinada y conectada, comparar separación nominal/física y revisar barras en
+planta, cortes, 3D y memoria gráfica. C3 muestra anclajes declarados rectos y
+con ganchos 90/180; C4 muestra longitudinales de la sección comercial válida.
+La opción A fue aprobada expresamente: conservar n/diámetro, proponer reparto
+geométrico separado y mantener pendientes sus verificaciones resistentes.
+
+Motor aditivo y reportes en engine; API y UI no duplican cálculos resistentes.
+Identidades estrictas, orden de capas explícito en combinada, franjas de borde
+sin recorte ni traslado silencioso y memoria ligada a la petición calculada.
+Se corrigieron desborde móvil, revelado inicial 3D, omisión visual de segmentos
+cortos de gancho y cifras partidas en las nuevas memorias. Los reportes finales
+fueron revisados con pruebas de impresión y PNG.
+
+Validación final: **2555 Python aprobadas y 2 omisiones**, 34 nuevas de detalle,
+178 API/contratos, 309 freeze/regresión y 2 omisiones, 91 UI, 5 Node y **25 de
+navegador real**. Los subconjuntos no se suman a la suite. Tipos/lint/build
+aprobados; las omisiones siguen siendo regeneraciones deshabilitadas.
+C1/H2, referencias, tolerancias, NO_FAIL y estados históricos intactos.
+UI-D1–D9 conservan su alcance anterior; UI-D13 sigue pendiente de metrado completo.
+
+No es plano de fabricación: faltan recálculo de cada propuesta con su d real,
+extremos/continuidad/confinamiento aplicables, estribos sin geometría y asociación
+C4 con la viga real. TBD-C14/C15 y el helper Mn/phi (18 casos/36 claves) siguen
+abiertos. Sin otro merge, push ni publicación; main y worktree Claude intactos.
+
+[Acta y siguiente ciclo por agente](armado_visual_2026_10_17.md),
+[guía de uso](guia_acero_visible_2026_10_17.md),
+[contrato Codex](contrato_acero_visual_codex_2026_10_17.md) y
+[evidencia reproducible](analisis/armado_visual_2026_10_17/README.md).
+
 ## Candidato conjunto integrado · cierre 2026-10-17
 
 Integrados los cuatro commits nuevos de Claude hasta `31b06ff` mediante merge

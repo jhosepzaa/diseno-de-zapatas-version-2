@@ -1,0 +1,6 @@
+{
+  "cases": 7,
+  "json_exact": true,
+  "html_exact": true,
+  "scope": "Igualdad estricta antes/despues de mover geometria y reporte al motor; fuente previa HTTP y motor nuevo en proceso separado."
+}

@@ -1,0 +1,12 @@
+<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="36.63550399999999">
+<testsuite name="acero.e2e.ts" timestamp="2026-10-17T23:03:18.740Z" hostname="" tests="4" failures="0" skipped="0" time="33.018" errors="0">
+<testcase name="acero aislada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="11.941">
+</testcase>
+<testcase name="acero combinada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="6.521">
+</testcase>
+<testcase name="acero conectada: propuesta real, detalle, 3D y memoria" classname="acero.e2e.ts" time="5.362">
+</testcase>
+<testcase name="C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica" classname="acero.e2e.ts" time="9.194">
+</testcase>
+</testsuite>
+</testsuites>

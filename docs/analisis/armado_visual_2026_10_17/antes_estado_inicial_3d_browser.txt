@@ -1,0 +1,42 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test acero.e2e.ts --max-failures=1
+
+
+Running 4 tests using 1 worker
+
+(node:29412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\acero.e2e.ts:5:71 › acero aislada: propuesta real, detalle, 3D y memoria (37.4s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) e2e\acero.e2e.ts:5:71 › acero aislada: propuesta real, detalle, 3D y memoria ──────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Detalle geométrico del acero' }).locator('.steel-3d .cima-view[data-model-ready="true"]')
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Detalle geométrico del acero' }).locator('.steel-3d .cima-view[data-model-ready="true"]') with timeout 30000ms
+      - waiting for getByRole('region', { name: 'Detalle geométrico del acero' }).locator('.steel-3d .cima-view[data-model-ready="true"]')
+
+
+      19 |  }
+      20 |  await page.getByRole("button",{name:"Acero 3D",exact:true}).click();await expect(detail.locator(".steel-3d canvas").first()).toBeVisible();
+    > 21 |  await expect(detail.locator('.steel-3d .cima-view[data-model-ready="true"]')).toBeVisible();await detail.locator(".steel-3d").screenshot({path:`e2e/salida/acero_${type}_3D.png`});
+         |                                                                                ^
+      22 |  await page.getByRole("button",{name:"Planta XY",exact:true}).click();await page.setViewportSize({width:390,height:900});
+      23 |  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);await page.screenshot({path:`e2e/salida/acero_${type}_movil.png`,fullPage:true});
+      24 |  const popup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria de la propuesta",exact:true}).click();const report=await popup;await expect(report.locator("svg")).toHaveCount(3);await expect(report.locator("body")).toContainText(id!);await report.close();
+        at D:\zapata-codex\ui\e2e\acero.e2e.ts:21:80
+
+    Error Context: e2e\salida\artefactos\acero.e2e.ts-acero-aislada-d0e23-a-real-detalle-3D-y-memoria\error-context.md
+
+  1 failed
+    e2e\acero.e2e.ts:5:71 › acero aislada: propuesta real, detalle, 3D y memoria ───────────────────
+  3 did not run
+  1 error was not a part of any test, see above for details

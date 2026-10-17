@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-10-17T18:22:26.184692-05:00",
+  "source_commit": "08a55e6717939e48e8e733d206dcb29d9fc32730",
+  "head_at_capture": "08a55e6717939e48e8e733d206dcb29d9fc32730",
+  "branch": "codex/tarea",
+  "main": "b39b320483903fe64b97ed0fee5ed6818dd97df3",
+  "claude_head_observed": "58da8b8cb12f6566c503cd3ace711dda7a8b66c5",
+  "claude_status_observed": " M docs/contratos_ui_codex.md\n M docs/coordinacion_claude_codex_cortante_h1_h2.md",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "node": "v24.16.0",
+  "packages": {
+    "fastapi": "0.141.1",
+    "pydantic": "2.13.4",
+    "pytest": "9.1.1",
+    "uvicorn": "0.52.3"
+  },
+  "baseline_hashes": {
+    "baseline.json": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+    "baseline_connected.json": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
+    "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7"
+  }
+}

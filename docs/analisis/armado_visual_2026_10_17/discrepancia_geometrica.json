@@ -1,0 +1,21 @@
+{
+  "alternative": "ALT-118",
+  "layers": [
+    {
+      "direction": "X",
+      "n_bars": 21,
+      "nominal_spacing_m": 0.1,
+      "nominal_spread_m": 2.0,
+      "available_centerline_width_m": 1.8405,
+      "proposed_uniform_spacing_m": 0.092025
+    },
+    {
+      "direction": "Y",
+      "n_bars": 26,
+      "nominal_spacing_m": 0.1,
+      "nominal_spread_m": 2.5,
+      "available_centerline_width_m": 2.3405,
+      "proposed_uniform_spacing_m": 0.09362
+    }
+  ]
+}

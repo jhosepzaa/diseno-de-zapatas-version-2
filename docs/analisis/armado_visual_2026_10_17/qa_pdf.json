@@ -1,0 +1,32 @@
+{
+  "aislada": {
+    "pages": 4,
+    "A4_landscape": true,
+    "three_views_present": true,
+    "scope_present": true
+  },
+  "combinada": {
+    "pages": 4,
+    "A4_landscape": true,
+    "three_views_present": true,
+    "scope_present": true
+  },
+  "conectada": {
+    "pages": 5,
+    "A4_landscape": true,
+    "three_views_present": true,
+    "scope_present": true
+  },
+  "ganchos": {
+    "pages": 4,
+    "A4_landscape": true,
+    "three_views_present": true,
+    "scope_present": true
+  },
+  "C4": {
+    "pages": 4,
+    "A4_landscape": true,
+    "three_views_present": true,
+    "scope_present": true
+  }
+}

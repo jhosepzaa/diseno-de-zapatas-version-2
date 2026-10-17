@@ -1,0 +1,8 @@
+08a55e6717939e48e8e733d206dcb29d9fc32730 refactor(reinforcement): keep proposal geometry and reports in the engine
+d7492f1c3d4184c99445101c1817cc4c4c3f3ff6 fix(reports): keep steel detail numeric columns readable
+5a3d9da7038b20217ad67b164a6840fec970223c test(reinforcement): validate printed steel proposals and hook reports
+20621620ccacfa136cba1c2fa38c3813606b94ac fix(viewer): preserve short hook segments and verify rendered geometry
+db49d7671f933762205d805c8fbc7272f04346f1 fix(viewer): report readiness after initial steel reveal
+abe93361bcd6c6be139126a43f4fa0b7bde134cd test(ui): keep steel browser checks lint clean
+8f483623faa967f4b258c3fc08272316a088f2eb fix(reinforcement): preserve missing hook and beam geometry disclosures
+1da3c0bbe2833a26e9bd19c832d1d703950e9bee feat(reinforcement): add approved steel proposals and traceable 2D 3D details

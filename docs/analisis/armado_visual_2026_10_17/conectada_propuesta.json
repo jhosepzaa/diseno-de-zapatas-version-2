@@ -1,0 +1,1822 @@
+{
+  "version": "1",
+  "units": "SI",
+  "source_key": "calculation:687fb0fe8689ea4cf3e20879f698fd983e160afcf6a3f8c3a0eb3edc7dbaff09",
+  "alternative_id": "CONN-001",
+  "source_status": "NO VERIFICADO",
+  "scope": "PROPUESTA_GEOMETRICA; NO ES PLANO DE CONSTRUCCION",
+  "complete_detail": false,
+  "groups": [
+    {
+      "id": "exterior:X",
+      "label": "exterior · parrilla X",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:90354cee80dc3e260aa2d5df88f06ab81337e0829a57d63c964db1c83ee7f225",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 20,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": null
+        },
+        {
+          "key": "rebar:17bf02773d137c5b64a28e95c96be13cae9b8b4f05294214f11db89099c70ee9",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 33,
+          "nominal_spacing_m": 0.075,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:54e8240ce160b95bd59d0d0f7e6140f723b3b49d84202dcc07055a19934072f6",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 20,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:44cb100090589c5d35559bcb30c5bf5704eea6512134c75118d830f680adcb22",
+          "designation": "3/4\"",
+          "diameter_m": 0.019100000000000002,
+          "count": 14,
+          "nominal_spacing_m": 0.175,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:90354cee80dc3e260aa2d5df88f06ab81337e0829a57d63c964db1c83ee7f225",
+      "count": 20,
+      "nominal_spacing_m": 0.125,
+      "physical_spacing_m": 0.1175842105263158,
+      "diameter_m": 0.0159,
+      "bar_length_m": 1.85,
+      "total_length_m": 37.0,
+      "source_d_m": 0.70115,
+      "proposed_d_m": 0.70115,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "exterior:Y",
+      "label": "exterior · parrilla Y",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:1602cc596e852785f7428ee56907c3ffe6d66b0ac11eb435a2b4cb3990fc74de",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 17,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": null
+        },
+        {
+          "key": "rebar:acea2fc338377d667d3f743099fb69caed7f72f2d41d595e726f84517424d34e",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 27,
+          "nominal_spacing_m": 0.075,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:cade4bf4f24d7cb881afbb46548aa64dae981c721428ac7399652d3029e78cb7",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 17,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:7d7b07ed128714a6dd5524550e0b06f75492aba4df0cc1f6ee61720a85df8256",
+          "designation": "3/4\"",
+          "diameter_m": 0.019100000000000002,
+          "count": 12,
+          "nominal_spacing_m": 0.175,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:7c57391a0498b6831bcb71ae8faffa9097ecbaa377317c41f80f354e1985b596",
+          "designation": "1\"",
+          "diameter_m": 0.0254,
+          "count": 6,
+          "nominal_spacing_m": 0.35,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:1602cc596e852785f7428ee56907c3ffe6d66b0ac11eb435a2b4cb3990fc74de",
+      "count": 17,
+      "nominal_spacing_m": 0.125,
+      "physical_spacing_m": 0.11463125,
+      "diameter_m": 0.0159,
+      "bar_length_m": 2.25,
+      "total_length_m": 38.25,
+      "source_d_m": 0.7170500000000001,
+      "proposed_d_m": 0.7170500000000001,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "interior:X",
+      "label": "interior · parrilla X",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:05f0b7ff4046099a1752248f340d137e2be107735a5df2bec7b6ebabe389c609",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 18,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": null
+        },
+        {
+          "key": "rebar:7e3128b24c363ead647a045e058498402db4bcc852b0f739589312923f7213e2",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 30,
+          "nominal_spacing_m": 0.075,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:8c1a64fbd913255b1d761b332ff1c6d147182d6bdc2791914cbd040efab6f638",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 18,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:05f0b7ff4046099a1752248f340d137e2be107735a5df2bec7b6ebabe389c609",
+      "count": 18,
+      "nominal_spacing_m": 0.125,
+      "physical_spacing_m": 0.11965294117647061,
+      "diameter_m": 0.0159,
+      "bar_length_m": 2.0500000000000003,
+      "total_length_m": 36.900000000000006,
+      "source_d_m": 0.7170500000000001,
+      "proposed_d_m": 0.7170500000000001,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "interior:Y",
+      "label": "interior · parrilla Y",
+      "source_status": "PASS",
+      "choices": [
+        {
+          "key": "rebar:05f0b7ff4046099a1752248f340d137e2be107735a5df2bec7b6ebabe389c609",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 18,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": null
+        },
+        {
+          "key": "rebar:7e3128b24c363ead647a045e058498402db4bcc852b0f739589312923f7213e2",
+          "designation": "1/2\"",
+          "diameter_m": 0.0127,
+          "count": 30,
+          "nominal_spacing_m": 0.075,
+          "source_status": "PASS",
+          "development_ok": true
+        },
+        {
+          "key": "rebar:8c1a64fbd913255b1d761b332ff1c6d147182d6bdc2791914cbd040efab6f638",
+          "designation": "5/8\"",
+          "diameter_m": 0.0159,
+          "count": 18,
+          "nominal_spacing_m": 0.125,
+          "source_status": "PASS",
+          "development_ok": true
+        }
+      ],
+      "selected_key": "rebar:05f0b7ff4046099a1752248f340d137e2be107735a5df2bec7b6ebabe389c609",
+      "count": 18,
+      "nominal_spacing_m": 0.125,
+      "physical_spacing_m": 0.11965294117647061,
+      "diameter_m": 0.0159,
+      "bar_length_m": 2.0500000000000003,
+      "total_length_m": 36.900000000000006,
+      "source_d_m": 0.70115,
+      "proposed_d_m": 0.70115,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": true,
+      "notes": [
+        "Distribución uniforme entre recubrimientos libres; decisión geométrica A del 17-10-2026.",
+        "La separación física difiere de la nominal; no sustituye el espaciamiento del cálculo histórico.",
+        "Separación constructiva completa, agregado, reparto y anclajes pendientes de comprobación conjunta."
+      ]
+    },
+    {
+      "id": "beam",
+      "label": "Viga de conexión: detalle pendiente",
+      "source_status": "PASS",
+      "choices": [],
+      "selected_key": null,
+      "count": null,
+      "nominal_spacing_m": null,
+      "physical_spacing_m": null,
+      "diameter_m": null,
+      "bar_length_m": null,
+      "total_length_m": null,
+      "source_d_m": null,
+      "proposed_d_m": null,
+      "distribution_center_m": null,
+      "suggested_center_m": null,
+      "center_min_m": null,
+      "center_max_m": null,
+      "drawable": false,
+      "notes": [
+        "Áreas históricas de la viga: superior 18.412 cm²; inferior 9.2415 cm².",
+        "El cálculo histórico entrega áreas, no número/disposición completos. Declare y verifique las barras en C4; no se infiere una jaula."
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "exterior:X:1",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -1.11705,
+          0.09885
+        ],
+        [
+          1.925,
+          -1.11705,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:2",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.9994657894736843,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.9994657894736843,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:3",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.8818815789473685,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.8818815789473685,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:4",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.7642973684210527,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.7642973684210527,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:5",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.6467131578947369,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.6467131578947369,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:6",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.5291289473684211,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.5291289473684211,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:7",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.41154473684210524,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.41154473684210524,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:8",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.2939605263157895,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.2939605263157895,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:9",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.17637631578947366,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.17637631578947366,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:10",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          -0.05879210526315792,
+          0.09885
+        ],
+        [
+          1.925,
+          -0.05879210526315792,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:11",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.05879210526315792,
+          0.09885
+        ],
+        [
+          1.925,
+          0.05879210526315792,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:12",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.17637631578947377,
+          0.09885
+        ],
+        [
+          1.925,
+          0.17637631578947377,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:13",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.2939605263157896,
+          0.09885
+        ],
+        [
+          1.925,
+          0.2939605263157896,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:14",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.41154473684210546,
+          0.09885
+        ],
+        [
+          1.925,
+          0.41154473684210546,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:15",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.5291289473684211,
+          0.09885
+        ],
+        [
+          1.925,
+          0.5291289473684211,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:16",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.6467131578947369,
+          0.09885
+        ],
+        [
+          1.925,
+          0.6467131578947369,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:17",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.7642973684210528,
+          0.09885
+        ],
+        [
+          1.925,
+          0.7642973684210528,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:18",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.8818815789473686,
+          0.09885
+        ],
+        [
+          1.925,
+          0.8818815789473686,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:19",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          0.9994657894736843,
+          0.09885
+        ],
+        [
+          1.925,
+          0.9994657894736843,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:X:20",
+      "group": "exterior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.07499999999999996,
+          1.11705,
+          0.09885
+        ],
+        [
+          1.925,
+          1.11705,
+          0.09885
+        ]
+      ],
+      "length_m": 1.85,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:1",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.08294999999999997,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.08294999999999997,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:2",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.19758124999999993,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.19758124999999993,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:3",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.3122125,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.3122125,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:4",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.42684374999999997,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.42684374999999997,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:5",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.5414749999999999,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.5414749999999999,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:6",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.65610625,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.65610625,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:7",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.7707375,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.7707375,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:8",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          0.88536875,
+          -1.125,
+          0.08295
+        ],
+        [
+          0.88536875,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:9",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.0,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.0,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:10",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.11463125,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.11463125,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:11",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.2292625,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.2292625,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:12",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.3438937499999999,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.3438937499999999,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:13",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.4585249999999998,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.4585249999999998,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:14",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.5731562499999998,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.5731562499999998,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:15",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.6877875000000002,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.6877875000000002,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:16",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.8024187500000002,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.8024187500000002,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "exterior:Y:17",
+      "group": "exterior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          1.9170500000000001,
+          -1.125,
+          0.08295
+        ],
+        [
+          1.9170500000000001,
+          1.125,
+          0.08295
+        ]
+      ],
+      "length_m": 2.25,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:1",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -1.0170500000000002,
+          0.08295
+        ],
+        [
+          7.275,
+          -1.0170500000000002,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:2",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.8973970588235296,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.8973970588235296,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:3",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.777744117647059,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.777744117647059,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:4",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.6580911764705883,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.6580911764705883,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:5",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.5384382352941177,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.5384382352941177,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:6",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.4187852941176472,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.4187852941176472,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:7",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.29913235294117657,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.29913235294117657,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:8",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.17947941176470594,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.17947941176470594,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:9",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          -0.059826470588235314,
+          0.08295
+        ],
+        [
+          7.275,
+          -0.059826470588235314,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:10",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.0598264705882352,
+          0.08295
+        ],
+        [
+          7.275,
+          0.0598264705882352,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:11",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.17947941176470583,
+          0.08295
+        ],
+        [
+          7.275,
+          0.17947941176470583,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:12",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.29913235294117646,
+          0.08295
+        ],
+        [
+          7.275,
+          0.29913235294117646,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:13",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.4187852941176471,
+          0.08295
+        ],
+        [
+          7.275,
+          0.4187852941176471,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:14",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.5384382352941177,
+          0.08295
+        ],
+        [
+          7.275,
+          0.5384382352941177,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:15",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.6580911764705883,
+          0.08295
+        ],
+        [
+          7.275,
+          0.6580911764705883,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:16",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.777744117647059,
+          0.08295
+        ],
+        [
+          7.275,
+          0.777744117647059,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:17",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          0.8973970588235296,
+          0.08295
+        ],
+        [
+          7.275,
+          0.8973970588235296,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:X:18",
+      "group": "interior:X",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.225,
+          1.0170500000000002,
+          0.08295
+        ],
+        [
+          7.275,
+          1.0170500000000002,
+          0.08295
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:1",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.23295,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.23295,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:2",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.35260294117647,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.35260294117647,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:3",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.4722558823529415,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.4722558823529415,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:4",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.591908823529412,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.591908823529412,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:5",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.711561764705882,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.711561764705882,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:6",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.831214705882353,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.831214705882353,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:7",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          5.950867647058823,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          5.950867647058823,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:8",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.070520588235294,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.070520588235294,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:9",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.190173529411765,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.190173529411765,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:10",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.309826470588235,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.309826470588235,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:11",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.429479411764706,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.429479411764706,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:12",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.549132352941177,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.549132352941177,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:13",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.668785294117647,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.668785294117647,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:14",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.788438235294118,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.788438235294118,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:15",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          6.908091176470588,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          6.908091176470588,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:16",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          7.0277441176470585,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          7.0277441176470585,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:17",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          7.14739705882353,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          7.14739705882353,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    },
+    {
+      "id": "interior:Y:18",
+      "group": "interior:Y",
+      "designation": "5/8\"",
+      "diameter_m": 0.0159,
+      "points": [
+        [
+          7.26705,
+          -1.0250000000000001,
+          0.09885
+        ],
+        [
+          7.26705,
+          1.0250000000000001,
+          0.09885
+        ]
+      ],
+      "length_m": 2.0500000000000003,
+      "termination": "RECTA; extremos sin detalle de anclaje"
+    }
+  ],
+  "solids": [
+    {
+      "id": "exterior_footing",
+      "label": "exterior_footing",
+      "box": {
+        "center": {
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.4
+        },
+        "size": {
+          "x": 2.0,
+          "y": 2.4,
+          "z": 0.8
+        }
+      }
+    },
+    {
+      "id": "interior_footing",
+      "label": "interior_footing",
+      "box": {
+        "center": {
+          "x": 6.25,
+          "y": 0.0,
+          "z": 0.4
+        },
+        "size": {
+          "x": 2.2,
+          "y": 2.2,
+          "z": 0.8
+        }
+      }
+    },
+    {
+      "id": "beam",
+      "label": "beam",
+      "box": {
+        "center": {
+          "x": 3.575,
+          "y": 0.0,
+          "z": 0.6
+        },
+        "size": {
+          "x": 3.1500000000000004,
+          "y": 0.35,
+          "z": 1.2
+        }
+      }
+    },
+    {
+      "id": "exterior_column",
+      "label": "exterior_column",
+      "box": {
+        "center": {
+          "x": 0.25,
+          "y": 0.0,
+          "z": 1.1
+        },
+        "size": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.6
+        }
+      }
+    },
+    {
+      "id": "interior_column",
+      "label": "interior_column",
+      "box": {
+        "center": {
+          "x": 6.25,
+          "y": 0.0,
+          "z": 1.1
+        },
+        "size": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.6
+        }
+      }
+    }
+  ],
+  "notes": [
+    "La propuesta no recalcula capacidades ni cambia el estado de la alternativa de origen.",
+    "Longitudes por eje; no son metrados de fabricación. Sin anclajes, empalmes o desperdicio no representados."
+  ]
+}

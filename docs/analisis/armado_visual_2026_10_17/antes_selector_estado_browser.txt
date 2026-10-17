@@ -1,0 +1,45 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test acero.e2e.ts --max-failures=1
+
+
+Running 4 tests using 1 worker
+
+(node:26148) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\acero.e2e.ts:5:71 › acero aislada: propuesta real, detalle, 3D y memoria (13.3s)
+  x  2 e2e\acero.e2e.ts:5:71 › acero combinada: propuesta real, detalle, 3D y memoria (5.0s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) e2e\acero.e2e.ts:5:71 › acero combinada: propuesta real, detalle, 3D y memoria ────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "conservan la propuesta calculada anterior"
+    Error: strict mode violation: getByRole('status') resolved to 2 elements:
+        1) <span role="status" title="API v0.5.0" class="salud mini ok">…</span> aka getByRole('status', { name: 'API v0.5.0' })
+        2) <p role="status" class="note warn">La selección o los datos cambiaron. La vista, des…</p> aka getByText('La selección o los datos')
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 30000ms
+      - waiting for getByRole('status')
+
+
+      15 |  const detail=page.getByRole("region",{name:"Detalle geométrico del acero"});await expect(detail).toContainText(id!);await expect(detail.locator("polyline")).toHaveCount(scene.paths.length);
+      16 |  if(type==="combinada"){
+    > 17 |   const adjust=page.getByRole("button",{name:"Declarar centro propuesto por cabida"});await adjust.first().click();await expect(page.getByRole("status")).toContainText("conservan la propuesta calculada anterior");
+         |                                                                                                                                                           ^
+      18 |   const again=page.waitForResponse(r=>r.url().endsWith("/api/reinforcement/proposal"));await page.getByRole("button",{name:"Generar propuesta de acero"}).click();expect((await again).status()).toBe(200);
+      19 |  }
+      20 |  await page.getByRole("button",{name:"Acero 3D",exact:true}).click();await expect(detail.locator(".steel-3d canvas").first()).toBeVisible();
+        at D:\zapata-codex\ui\e2e\acero.e2e.ts:17:155
+
+    Error Context: e2e\salida\artefactos\acero.e2e.ts-acero-combina-6c5ff-a-real-detalle-3D-y-memoria\error-context.md
+
+  1 failed
+    e2e\acero.e2e.ts:5:71 › acero combinada: propuesta real, detalle, 3D y memoria ─────────────────
+  2 did not run
+  1 passed (21.7s)
+  1 error was not a part of any test, see above for details
