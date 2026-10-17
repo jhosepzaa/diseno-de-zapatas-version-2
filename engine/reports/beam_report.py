@@ -275,7 +275,7 @@ N = {result.axial_N_kN:.2f} kN.</p>
 <ul>{hipotesis if hipotesis else '<li>Sin hipótesis adicionales.</li>'}</ul>
 
 <h2>9. Traza de cálculo</h2>
-<table>
+<table class="trace-print trace-6">
 <thead><tr><th>Id</th><th>Verificación</th><th>Sustitución</th><th>Resultado</th>
 <th>Referencia</th><th>Estado</th></tr></thead>
 <tbody>{filas_traza}</tbody></table>

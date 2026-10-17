@@ -405,7 +405,7 @@ bibliografía (apartado 4).</li>
 </ul>
 
 <h2>11. Traza de cálculo</h2>
-<table>
+<table class="trace-print trace-5">
 <thead><tr><th>Id</th><th>Verificación</th><th>Sustitución</th><th>Referencia</th><th>Estado</th></tr></thead>
 <tbody>{filas_traza}</tbody></table>
 

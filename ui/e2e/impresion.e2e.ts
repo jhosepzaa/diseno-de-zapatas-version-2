@@ -42,7 +42,13 @@ for (const c of CASOS) {
       Array.from(document.styleSheets).flatMap((s) => Array.from(s.cssRules).map((x) => x.cssText))
         .filter((t) => /@media print|@page|page-break|break-inside/.test(t)).length);
     const desbordes = await desbordesDeImpresion(page);
-    resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6) };
+    const cabecerasTraza = await page.locator("table.trace-print thead th").evaluateAll(elements => elements.map(el => ({ text: el.textContent, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })));
+    if (!c.nombre.startsWith("aislada")) {
+      expect(cabecerasTraza.length).toBeGreaterThanOrEqual(5);
+      expect(Math.max(...cabecerasTraza.map(h => h.height)), "cabeceras de traza legibles, sin texto vertical letra por letra").toBeLessThanOrEqual(45);
+      expect(cabecerasTraza[cabecerasTraza.length - 1].width, "columna final de estado o pendiente legible").toBeGreaterThanOrEqual(60);
+    }
+    resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6), cabeceras_traza: cabecerasTraza };
     guardarTexto("impresion_desbordes.json", JSON.stringify(resumen, null, 1));
     test.info().annotations.push({ type: "impresión", description: `${c.nombre}: ${reglas} reglas de impresión, ${desbordes.length} elementos desbordan A4` });
     expect(reglas, "la memoria declara reglas de impresión").toBeGreaterThan(0);

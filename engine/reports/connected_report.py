@@ -471,7 +471,7 @@ def _tabla_traza(alternativa: ConnectedAlternative) -> str:
             f"<td>{pendiente}</td></tr>"
         )
     return f"""
-<table>
+<table class="trace-print trace-7">
 <thead><tr><th>Ámbito</th><th>Id</th><th>Verificación</th><th>Sustitución</th>
 <th>Referencia</th><th>Estado</th><th>Pendiente</th></tr></thead>
 <tbody>{filas}</tbody></table>

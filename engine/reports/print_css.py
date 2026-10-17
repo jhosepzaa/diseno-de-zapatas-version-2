@@ -28,6 +28,28 @@ PRINT_CSS = """
    th, td { padding: 4px 5px; overflow-wrap: anywhere; }
    th { font-size: 9.5px; letter-spacing: .02em; }
    td.eq { font-size: 9.5px; }
+   /* Anchos de traza explícitos: evita columnas de estado letra por letra. */
+   table.trace-print { table-layout: fixed; width: 100%; }
+   .trace-print th, .trace-print td { box-sizing: border-box; }
+   .trace-print th { text-transform: none; letter-spacing: 0; }
+   .trace-7 th:nth-child(1) { width: 8%; }
+   .trace-7 th:nth-child(2) { width: 16%; }
+   .trace-7 th:nth-child(3) { width: 22%; }
+   .trace-7 th:nth-child(4) { width: 23%; }
+   .trace-7 th:nth-child(5) { width: 12%; }
+   .trace-7 th:nth-child(6) { width: 10%; }
+   .trace-7 th:nth-child(7) { width: 9%; }
+   .trace-6 th:nth-child(1) { width: 15%; }
+   .trace-6 th:nth-child(2) { width: 24%; }
+   .trace-6 th:nth-child(3) { width: 24%; }
+   .trace-6 th:nth-child(4) { width: 12%; }
+   .trace-6 th:nth-child(5) { width: 15%; }
+   .trace-6 th:nth-child(6) { width: 10%; }
+   .trace-5 th:nth-child(1) { width: 16%; }
+   .trace-5 th:nth-child(2) { width: 25%; }
+   .trace-5 th:nth-child(3) { width: 33%; }
+   .trace-5 th:nth-child(4) { width: 16%; }
+   .trace-5 th:nth-child(5) { width: 10%; }
    thead { display: table-header-group; }
    tr, .nota, .aviso, .estado, svg { break-inside: avoid; }
    h2, h3 { break-after: avoid; }
