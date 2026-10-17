@@ -1,4 +1,4 @@
-import {test,expect,type Page} from "@playwright/test";
+import {test,expect} from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import {calcular,vigilar,type Tipologia} from "./apoyo";
