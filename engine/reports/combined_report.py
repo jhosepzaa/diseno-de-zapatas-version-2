@@ -17,6 +17,7 @@ from engine.foundation.combined_solver import CombinedFootingResult
 from engine.foundation.combined_stability import D10_2B_ADOPTED_NOTE, ENVELOPE_NOTE
 from engine.reports.report_units import ReportUnits
 from engine.results.status import CheckStatus
+from engine.reports.print_css import PRINT_CSS
 
 _ESTADO_CLASE = {
     CheckStatus.PASS: "ok",
@@ -272,7 +273,7 @@ def render_combined_report_html(
  .info {{ color: #666; }}
  .nota {{ background: #f4f6f8; border-left: 3px solid #1b4f6b; padding: .7rem 1rem; margin: 1rem 0; font-size: 13px; }}
  svg.diagrama {{ width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; background: #fff; }}
-</style></head><body>
+{PRINT_CSS}</style></head><body>
 
 <h1>{_e(titulo)}</h1>
 <p><b>Zapata combinada</b> — {u.fmt(result.B_m, 'length')} × {u.fmt(result.L_m, 'length')} ×

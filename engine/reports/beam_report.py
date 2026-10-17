@@ -16,6 +16,7 @@ from html import escape
 from engine.beam.connecting_beam import ConnectingBeamResult
 from engine.results.calculation_trace import CalculationTrace
 from engine.results.status import CheckStatus
+from engine.reports.print_css import PRINT_CSS
 
 _ESTADO_CLASE = {
     CheckStatus.PASS: "ok",
@@ -190,7 +191,7 @@ Mientras sigan sin implementarse, el estado de esta verificación es
  svg.interaccion {{ width: 100%; max-width: 660px; height: auto; border: 1px solid #ddd;
                     border-radius: 4px; background: #fff; display: block; margin: .8rem 0; }}
  @media print {{ body {{ margin: 0; max-width: none; }} h2 {{ page-break-after: avoid; }} }}
-</style></head><body>
+{PRINT_CSS}</style></head><body>
 
 <h1>{_e(titulo)}</h1>
 <p><b>Viga de conexión</b> — {result.b_m:.2f} × {result.h_m:.2f} m, d = {result.d_m:.3f} m ·
