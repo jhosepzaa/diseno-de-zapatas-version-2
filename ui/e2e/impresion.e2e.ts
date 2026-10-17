@@ -3,11 +3,11 @@
  * las peticiones de las fixtures (las mismas que capturó `ui/scripts/capturar_fixtures.py`),
  * se cargan en Edge y se miden con medios de impresión al ancho útil de un A4.
  *
- * Es una prueba de DIAGNÓSTICO de presentación: el HTML lo redacta el motor
- * (`engine/reports/`), que esta rama no modifica. Lo que desborda se registra en
- * `e2e/salida/impresion_desbordes.json` y se anota como anotación de la prueba; no la hace
- * fallar, porque corregirlo no es de la interfaz. Sí falla si la memoria no se genera o no es
- * la de la alternativa pedida.
+ * UI-D12 (2026-10-16): desde `engine/reports/print_css.py` ninguna memoria puede desbordar el
+ * ancho útil de un A4 con los márgenes predeterminados de Ctrl+P. La prueba EXIGE cero
+ * desbordes y que cada memoria declare sus reglas de impresión; el detalle de lo que desborde
+ * queda en `e2e/salida/impresion_desbordes.json`. También falla si la memoria no se genera o
+ * no es la de la alternativa pedida.
  */
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
@@ -45,5 +45,7 @@ for (const c of CASOS) {
     resumen[c.nombre] = { reglas_de_impresion: reglas, desbordes: desbordes.length, ejemplos: desbordes.slice(0, 6) };
     guardarTexto("impresion_desbordes.json", JSON.stringify(resumen, null, 1));
     test.info().annotations.push({ type: "impresión", description: `${c.nombre}: ${reglas} reglas de impresión, ${desbordes.length} elementos desbordan A4` });
+    expect(reglas, "la memoria declara reglas de impresión").toBeGreaterThan(0);
+    expect(desbordes, `${c.nombre}: elementos que desbordan el A4`).toEqual([]);
   });
 }

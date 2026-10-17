@@ -30,6 +30,12 @@ mantiene **Claude**: es el registro de los contratos que pide la interfaz.
 *Revisión 2026-10-15:* UI-D12 (memorias que pierden columnas al imprimir) y UI-D13
 (definición publicada de cada métrica de metrado).
 
+*Revisión 2026-10-16:* C2-UI1 (propuestas de combinaciones) y C2-UI2 (manuales; parte de
+interfaz de UI-D5) implementados en `claude/tarea` contra el contrato de productividad v1.
+Probados en vivo contra la API de `codex/tarea` @ `75f6b51`: 2 de 2, y la suite E2E completa
+12 de 12. Compatibilidad, flujo y hallazgos en `docs/productividad_interfaz.md`. Hallazgo
+nuevo: un caso con P = 0 da 500 en las dos ramas.
+
 ## Resumen
 
 | Id | Asunto | Tipo | Prioridad | Bloquea |
@@ -361,6 +367,10 @@ Cero desbordes a 718 px en las cuatro memorias (`e2e/salida/impresion_desbordes.
 - Ampliación, no bloqueo. Hoy: recientes en `localStorage` (declarado) y archivo
   `.zapata.json`. Si se decide servir los manuales, un `StaticFiles` de solo lectura para
   `docs/manual_usuario.html` y `docs/guia_de_uso.html`.
+- *2026-10-16:* Codex implementó `GET /api/documentation` en `codex/tarea` (`aa1c39d`). La
+  parte de interfaz está en `claude/tarea` (`DocumentacionEnlaces.tsx`) y se probó en vivo
+  contra esa API. Se cierra al integrar las ramas y repetir la E2E
+  (`docs/productividad_interfaz.md`).
 
 ---
 

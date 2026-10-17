@@ -1,0 +1,56 @@
+{
+  "docs/contratos_ui_codex.md": {
+    "source_sha256": "a86bde648955027e602edee9b614d926c0d4893d38489ede3a1847fbcf4f7238",
+    "integrated_sha256": "529d07bc715daef999eb8ccea3d46c86c23ee9f1c0bd16077b21e116f2467c70",
+    "same_text": false,
+    "preserved_codex_changes": true
+  },
+  "docs/coordinacion_claude_codex_cortante_h1_h2.md": {
+    "source_sha256": "e9c2967696f04741413c804c8c7108cedde8ab6b0b28578efc27f25b75a0d70a",
+    "integrated_sha256": "e9c2967696f04741413c804c8c7108cedde8ab6b0b28578efc27f25b75a0d70a",
+    "same_text": true,
+    "preserved_codex_changes": false
+  },
+  "engine/reports/beam_report.py": {
+    "source_sha256": "02e78d6bae2d60e539fcce6af8b9bfa7cc6d26d448fd3db6da40747d07a85e02",
+    "integrated_sha256": "02e78d6bae2d60e539fcce6af8b9bfa7cc6d26d448fd3db6da40747d07a85e02",
+    "same_text": true,
+    "preserved_codex_changes": false
+  },
+  "engine/reports/combined_report.py": {
+    "source_sha256": "187904159dc96eed541b600d53276073761929b822f30f1c6303447c73c16cf8",
+    "integrated_sha256": "176f6c3276ea7a79ebbd20206198ace33abeeecfba54ee29aa149b2be0a8fd87",
+    "same_text": false,
+    "preserved_codex_changes": true
+  },
+  "engine/reports/connected_report.py": {
+    "source_sha256": "81775292f74dbfbae49b52a5ad97e3db2397486cff3f162ea746ad656e5e796c",
+    "integrated_sha256": "b79c4f09bb7a70c336e03012c506ecfc43b374543fd4b9c37a4be25ce1571f72",
+    "same_text": false,
+    "preserved_codex_changes": true
+  },
+  "engine/reports/print_css.py": {
+    "source_sha256": "647debe04de67457600099cc27b48ec697298f9bad0bdd7f94b8527bbf77f580",
+    "integrated_sha256": "647debe04de67457600099cc27b48ec697298f9bad0bdd7f94b8527bbf77f580",
+    "same_text": true,
+    "preserved_codex_changes": false
+  },
+  "ui/e2e/apoyo.ts": {
+    "source_sha256": "c12073db3212ae221ec495ba24e7132c6602380aa6147ce2af1faf6e5e58c69f",
+    "integrated_sha256": "c12073db3212ae221ec495ba24e7132c6602380aa6147ce2af1faf6e5e58c69f",
+    "same_text": true,
+    "preserved_codex_changes": false
+  },
+  "ui/e2e/impresion.e2e.ts": {
+    "source_sha256": "8729218120ca8dd4350b36cbfdeb0e5b39844ed44e2c72c75b5e8fe6cfc5ea14",
+    "integrated_sha256": "8729218120ca8dd4350b36cbfdeb0e5b39844ed44e2c72c75b5e8fe6cfc5ea14",
+    "same_text": true,
+    "preserved_codex_changes": false
+  },
+  "tests/test_reportes_impresion_ui_d12.py": {
+    "source_sha256": "913272b1e0ae391c83971c6bc2ab77bc832dc0a9bd8c0b79a611db46f3c71d50",
+    "integrated_sha256": "913272b1e0ae391c83971c6bc2ab77bc832dc0a9bd8c0b79a611db46f3c71d50",
+    "same_text": true,
+    "preserved_codex_changes": false
+  }
+}

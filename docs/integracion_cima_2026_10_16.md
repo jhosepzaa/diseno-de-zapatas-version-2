@@ -28,3 +28,9 @@ La incorporación posterior de la copia pendiente añadirá CSS y pruebas de imp
 ## Validación
 
 En preparación. Las cifras previas de Codex y Claude no sustituyen las ejecuciones posteriores sobre el conjunto final. Los resultados se registrarán en el directorio de análisis de esta integración.
+
+## Copia pendiente autorizada
+
+Aplicada sobre el merge `8db284c0bd2f5ae244f98af34b2d6f7cfa3f85c3`. Se incorporan CSS de impresión y sus pruebas de Python/navegador, así como las notas de coordinación capturadas. No se reemplazan completos los informes de combinada/conectada: se conservan el ratio gobernante H2, los atributos de traza, el texto C1 y la explicación vigente de §15.2.6/estados. Se conserva también el historial Codex del contrato compartido. Los demás archivos coinciden en texto con la copia; los hashes por bytes y la diferencia deliberada constan en `copia_claude_integrada.json`.
+
+La comparación inicial que exigía igualdad total del informe conectado se detuvo porque detectó precisamente las correcciones Codex anteriores; se revisó el diff y se verificó la aplicación únicamente del CSS, conservando esas correcciones. No fue un fallo de cálculo ni se resolvió descartando contenido.

@@ -125,14 +125,25 @@ export const ANCHO_UTIL_A4_PX = Math.round((190 / 25.4) * 96);
 export async function desbordesDeImpresion(ventana: Page): Promise<{ etiqueta: string; texto: string; exceso_px: number }[]> {
   await ventana.emulateMedia({ media: "print" });
   await ventana.setViewportSize({ width: ANCHO_UTIL_A4_PX, height: 1000 });
+  // Esperar dos fotogramas: medir justo después de `pdf()` y del cambio de tamaño leía la
+  // maquetación anterior y daba falsos desbordes (16 px en un rótulo SVG que sí cabe).
+  await ventana.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   return ventana.evaluate(() => {
     const ancho = document.documentElement.clientWidth;
     const fuera: { etiqueta: string; texto: string; exceso_px: number }[] = [];
-    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
-      if (el.children.length > 0 && !["PRE", "CODE", "TD", "TH"].includes(el.tagName)) continue;
+    // El documento entero: cualquier desplazamiento horizontal es contenido fuera del papel.
+    const doc = document.documentElement.scrollWidth - ancho;
+    if (doc > 0.5) fuera.push({ etiqueta: "documento", texto: "ancho del documento mayor que la página", exceso_px: Math.round(doc) });
+    for (const el of Array.from(document.body.querySelectorAll<Element>("*"))) {
+      const contenedorHtml = el instanceof HTMLElement && el.children.length > 0 && !["PRE", "CODE", "TD", "TH"].includes(el.tagName);
+      if (contenedorHtml) continue;
       const r = el.getBoundingClientRect();
-      const exceso = Math.max(r.right - ancho, el.scrollWidth - el.clientWidth);
-      if (r.width > 0 && exceso > 2) {
+      if (r.width === 0) continue;
+      // `scrollWidth` solo tiene sentido en cajas HTML: en un <text> de SVG Chrome lo da mayor
+      // que `clientWidth` por el saliente de los glifos aunque el texto quepa (falso positivo).
+      const propio = el instanceof HTMLElement ? el.scrollWidth - el.clientWidth : 0;
+      const exceso = Math.max(r.right - ancho, propio);
+      if (exceso > 1) {
         const clase = el.getAttribute("class");
         fuera.push({ etiqueta: el.tagName.toLowerCase() + (clase ? `.${clase.split(" ")[0]}` : ""),
           texto: (el.textContent ?? "").trim().slice(0, 90), exceso_px: Math.round(exceso) });

@@ -45,6 +45,7 @@ from engine.results.vocabulary import ESTADO_CON_OBSERVACIONES as V_CON_OBSERVAC
 from engine.results.vocabulary import ESTADO_NO_VERIFICADA as V_NO_VERIFICADA
 from engine.results.vocabulary import ESTADO_RECHAZADA as V_RECHAZADA
 from engine.results.vocabulary import status_label as vocabulary_status_label
+from engine.reports.print_css import PRINT_CSS
 
 # Vocabulario de estado PROPIO de esta tipología.
 #
@@ -587,7 +588,7 @@ salió mal. El estado dice si el motor puede pronunciarse. Que la primera sea PA
  .aviso {{ background: #fbf7ef; border-left: 3px solid #8a5a0c; padding: .7rem 1rem;
            margin: 1rem 0; font-size: 12.5px; }}
  code {{ font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }}
-</style></head><body>
+{PRINT_CSS}</style></head><body>
 
 <h1>{_e(titulo)}</h1>
 <p><b>Cimentación conectada</b> — zapata de lindero, viga de conexión y zapata interior.</p>

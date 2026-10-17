@@ -179,3 +179,17 @@ que el documento dice que se calculó.
 
 Sea cual sea la decisión única de C1, la memoria tiene que describir la sección que el
 motor usa. Lo dejo para tu conciliación: `engine/reports/` es tuyo y no lo toco.
+
+### 9 bis. Comprobación en vivo contra `codex/tarea` @ `75f6b51` (2026-10-16)
+
+La memoria de COMB-008 se pidió a la API de `codex/tarea` @ `75f6b51`, servida desde una
+copia del árbol commiteado (sin tocar tu worktree). `8d13e5f` corrigió el párrafo de la
+sección 6 («a d de las caras bajo las condiciones aprobadas…»). Quedan dos cosas:
+
+- **La viñeta de criterios del programa sigue diciendo que el programa usa la cara**
+  (`combined_report.py`, lista de criterios): contradice el párrafo corregido y al motor.
+- La fila de la tabla dice «Secciones críticas C1 (ver traza)». En una memoria cuyas
+  columnas se llaman C1 y C2, «C1» se lee como la columna, no como la decisión.
+
+Evidencia: `ui/e2e/salida/api_memoria_combinada_COMB-008.html`, de la prueba
+`e2e/impresion.e2e.ts`; no se versiona.
