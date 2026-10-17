@@ -156,6 +156,16 @@ def _estimate_geometry_count(g: GeometrySearchParameters) -> int:
     return nb * nl
 
 
+def _generate_isolated_or_422(**kwargs):
+    """Transporta rechazos ValueError del motor; no modifica el cálculo ni sus estados."""
+    try:
+        return generate_alternatives(**kwargs)
+    except ValueError as exc:
+        raise HTTPException(
+            422, detail={"error": "Datos de entrada inválidos", "detail": str(exc)}
+        ) from exc
+
+
 @app.post("/api/design", response_model=schemas.DesignResponse)
 def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
     if not request.combinations and not request.load_cases:
@@ -202,7 +212,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
     ]
 
     started = time.perf_counter()
-    result = generate_alternatives(
+    result = _generate_isolated_or_422(
         column=column, placement=placement, soil=soil, concrete=concrete, steel=steel,
         load_case_set=loads, code=code, contact_model=mapping.contact_model_for(request.soil),
         geometry_params=geometry_params, depth_params=depth_params,
@@ -402,7 +412,7 @@ def report(request: ReportRequest) -> HTMLResponse:
         raise HTTPException(422, detail={"error": "Datos de entrada inválidos", "detail": str(exc)})
 
     started = time.perf_counter()
-    result = generate_alternatives(
+    result = _generate_isolated_or_422(
         column=column, placement=placement, soil=soil, concrete=concrete, steel=steel,
         load_case_set=loads, code=code, contact_model=mapping.contact_model_for(request.soil),
         geometry_params=geometry_params, depth_params=depth_params,
