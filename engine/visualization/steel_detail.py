@@ -4,6 +4,7 @@ No modifica verificaciones, métricas ni armado del cálculo de origen.
 from __future__ import annotations
 from math import cos, sin, pi
 from typing import Literal
+from types import SimpleNamespace
 from pydantic import BaseModel, Field
 from engine.visualization.scene_dto import BoxDTO, Vec3
 from engine.foundation.column_transfer_adapter import content_key
@@ -217,4 +218,86 @@ def transfer_scene(result):
             scene.paths.append(SteelPath(id=key,group=key,designation=bar.designation,diameter_m=db,points=points,length_m=length,termination=anchor.termination))
     if req.bars is None:scene.notes.append('Barras no declaradas; no se genera jaula ficticia.')
     scene.notes.append('Cada lado se representa por separado. No se presume continuidad ni se contabilizan dos lados como dos barras independientes de fabricación.')
+    return scene
+
+
+def isolated_proposal(s, source_key, alternative_id, source_status, extra_options, selection_map):
+    scene=SteelScene(source_key=source_key,alternative_id=alternative_id,source_status=source_status)
+    scene.source_status=source_status
+    scene.notes.append(s.scope_note)
+    scene.solids=[SteelSolid(id='footing',label='Zapata aislada',box=s.footing),SteelSolid(id='column',label='Columna',box=s.column)]
+    chosen={}
+    for layer in s.layers:
+        axis=layer.direction;id='Z1:'+axis
+        primary=SimpleNamespace(bar_designation=layer.bar_designation,diameter_mm=layer.diameter_mm,n_bars=layer.n_bars,spacing_m=layer.spacing_cm/100,status=source_status)
+        choices=list({c.key:c for c in [choice(primary)]+extra_options.get(axis,[])}.values())
+        selected=next((c for c in choices if c.key==selection_map.get(id)),choices[0]);chosen[axis]=(layer,choices,selected)
+    for axis,(layer,choices,selected) in chosen.items():
+        other=chosen['Y' if axis=='X' else 'X'][2]
+        z=s.cover_m+selected.diameter_m/2+(other.diameter_m if layer.layer=='superior' else 0)
+        spread_group(scene,id='Z1:'+axis,label='Zapata aislada · '+axis,choices=choices,selection=selection_map.get('Z1:'+axis),axis=axis,
+            span=s.B_m if axis=='X' else s.L_m,width=s.L_m if axis=='X' else s.B_m,cover=s.cover_m,z=z,h=s.h_m,source_d=layer.d_m)
+        if any(b.direction==axis and b.has_hook for b in s.bars):
+            scene.groups[-1].notes.append('Hay gancho declarado en origen, sin geometría del extremo: esta propuesta representa solo el tramo recto.')
+            for path in scene.paths:
+                if path.group=='Z1:'+axis:path.termination='TRAMO RECTO; GANCHO DECLARADO SIN GEOMETRIA'
+    return scene
+
+
+def connected_proposal(layout, alt, source_key, selected):
+    from engine.visualization.connected_scene import build_connected_scene
+    scene=SteelScene(source_key=source_key,alternative_id=alt.id,source_status=alt.overall_status.value)
+    s=build_connected_scene(layout,alt);scene.source_status=alt.overall_status.value
+    scene.notes.append('Cajas de referencia de la conectada: la posición vertical de viga conserva la convención del esquema de origen; no es un detalle de su armado.')
+    scene.notes.append('Sistema local de la conectada: X recorre la viga desde el lindero. Los nombres X/Y de los grupos conservan la dirección del proyecto; las coordenadas se transforman según el eje declarado.')
+    scene.solids=[SteelSolid(id=id,label=id,box=getattr(s,id)) for id in ['exterior_footing','interior_footing','beam','exterior_column','interior_column']]
+    for role in ('exterior','interior'):
+        start=len(scene.paths);candidate=getattr(alt.result,role);box=getattr(s,role+'_footing')
+        footing_groups(scene,candidate,role,selected)
+        translate_paths(scene,start,box.center.x,rotate=layout.longitudinal_axis=='Y')
+    scene.groups.append(SteelGroup(id='beam',label='Viga de conexión: detalle pendiente',source_status=alt.result.beam.status.value,
+        notes=[f'Áreas históricas de la viga: superior {alt.result.beam.As_negative_m2*1e4:.5g} cm²; inferior {alt.result.beam.As_positive_m2*1e4:.5g} cm².', 'El cálculo histórico entrega áreas, no número/disposición completos. Declare y verifique las barras en C4; no se infiere una jaula.']))
+    return scene
+
+
+def combined_proposal(layout, r, source_key, alternative_id, selected, bottom_order, strip_centers):
+    scene=SteelScene(source_key=source_key,alternative_id=alternative_id,source_status=r.overall_status.value)
+    # Solo geometría nativa; no se vuelve a ordenar ni a modificar aceptación.
+    scene.source_status=r.overall_status.value
+    scene.solids=[SteelSolid(id='footing',label='Zapata combinada',box=BoxDTO(center=Vec3(x=0,y=0,z=r.h_m/2),size=Vec3(x=r.B_m,y=r.L_m,z=r.h_m)))]
+    for col in layout.columns:
+        scene.solids.append(SteelSolid(id='column:'+col.label,label=col.label,box=BoxDTO(center=Vec3(x=col.offset_x_m,y=col.offset_y_m,z=r.h_m+.3),size=Vec3(x=col.placement.column.bx_m,y=col.placement.column.by_m,z=.6))))
+    axis=r.longitudinal_direction;span=layout.longitudinal_length_m;width=layout.transverse_width_m
+    maxdt=max((f.rebar.diameter_mm/1000 for f in r.transverse_strips if f.rebar),default=0)
+    for face in (r.bottom_face,r.top_face):
+        if face is None:continue
+        rb=face.rebar;db=rb.diameter_mm/1000 if rb else 0
+        z=None
+        if face.face=='superior':z=r.h_m-face.cover_m-db/2
+        elif bottom_order:z=face.cover_m+db/2+(maxdt if bottom_order=='TRANSVERSAL_ABAJO' else 0)
+        spread_group(scene,id='long:'+face.face,label='Longitudinal · cara '+face.face,choices=[choice(rb)] if rb else [],selection=selected.get('long:'+face.face),axis=axis,
+            span=span,width=width,cover=face.cover_m,z=z,h=r.h_m,source_d=rb.d_real_m if rb else face.d_m,face=face.face)
+    by_label={c.label:c for c in layout.columns}
+    dbl=r.bottom_face.rebar.diameter_mm/1000 if r.bottom_face.rebar else 0
+    for f in r.transverse_strips:
+        col=by_label[f.column_label];rb=f.rebar;db=rb.diameter_mm/1000 if rb else 0;cover=r.bottom_face.cover_m
+        z=cover+db/2+(dbl if bottom_order=='LONGITUDINAL_ABAJO' else 0) if bottom_order else None
+        center=col.offset_x_m if axis=='X' else col.offset_y_m
+        id='strip:'+f.column_label
+        original_center=center
+        center=strip_centers.get(id,center)
+        spread_group(scene,id=id,label='Franja transversal · '+f.column_label,choices=[choice(rb)] if rb else [],selection=selected.get(id),axis='Y' if axis=='X' else 'X',
+            span=width,width=f.strip_width_m,cover=cover,z=z,h=r.h_m,source_d=rb.d_real_m if rb else None,transverse_center=center)
+        # Una franja que rebasa un borde no se recorta ni se traslada silenciosamente.
+        group=scene.groups[-1]
+        group.distribution_center_m=center
+        group.center_min_m=-(span-f.strip_width_m)/2
+        group.center_max_m=(span-f.strip_width_m)/2
+        group.suggested_center_m=min(max(original_center,group.center_min_m),group.center_max_m)
+        if abs(center-original_center)>1e-10:
+            group.notes.append('Centro de franja de barras declarado distinto al de columna: propuesta de disposición, su resistencia y desarrollo requieren revisión; no sustituye la franja analítica original.')
+        paths=[p for p in scene.paths if p.group==id]
+        if any(abs(pnt[0])+(p.diameter_m/2 if axis=='X' else 0)>r.B_m/2-cover+1e-9 or abs(pnt[1])+(p.diameter_m/2 if axis=='Y' else 0)>r.L_m/2-cover+1e-9 for p in paths for pnt in p.points):
+            group.drawable=False;group.notes.append('La franja rebasa un borde con este reparto; requiere disposición explícita. No se dibuja.');scene.paths=[p for p in scene.paths if p.group!=id]
+    scene.notes.append('Sin refuerzo fuera de las franjas ni anclajes inferidos. El orden de capas es declarado; su d no sustituye el del solver histórico.')
     return scene
