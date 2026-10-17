@@ -2,6 +2,12 @@ import {test,expect} from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import {calcular,vigilar,type Tipologia} from "./apoyo";
+async function verifyPrint(page: import("@playwright/test").Page, name: string) {
+ await page.emulateMedia({media:"print"});await page.setViewportSize({width:1032,height:760});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+ await page.pdf({path:`e2e/salida/acero_${name}.pdf`,format:"A4",landscape:true,preferCSSPageSize:true,printBackground:true});
+ fs.writeFileSync(`e2e/salida/acero_${name}.html`,await page.content(),"utf-8");
+}
 for(const type of ["aislada","combinada","conectada"] as Tipologia[]) test(`acero ${type}: propuesta real, detalle, 3D y memoria`,async({page})=>{
  const errors=vigilar(page);const source=JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_contexto_entrada.json`),"utf-8")).design;
  await page.goto("/");await expect(page.getByText("Motor conectado")).toBeVisible();
@@ -21,7 +27,7 @@ for(const type of ["aislada","combinada","conectada"] as Tipologia[]) test(`acer
  await expect(detail.locator('.steel-3d .cima-view[data-model-ready="true"]')).toBeVisible();await detail.locator(".steel-3d").screenshot({path:`e2e/salida/acero_${type}_3D.png`});
  await page.getByRole("button",{name:"Planta XY",exact:true}).click();await page.setViewportSize({width:390,height:900});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);await page.screenshot({path:`e2e/salida/acero_${type}_movil.png`,fullPage:true});
- const popup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria de la propuesta",exact:true}).click();const report=await popup;await expect(report.locator("svg")).toHaveCount(3);await expect(report.locator("body")).toContainText(id!);await report.close();
+ const popup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria de la propuesta",exact:true}).click();const report=await popup;await expect(report.locator("svg")).toHaveCount(3);await expect(report.locator("body")).toContainText(id!);await verifyPrint(report,type);await report.close();
  await page.getByRole("tab",{name:"Resultados",exact:true}).click();await page.getByRole("tab",{name:"Acero",exact:true}).click();await expect(page.getByRole("region",{name:"Detalle geométrico del acero"})).toContainText(id!);
  expect(errors).toEqual([]);
 });
@@ -40,8 +46,9 @@ test("C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica",as
  const segments=scene.paths.reduce((sum:number,p:{points:number[][]})=>sum+p.points.slice(1).filter((q:number[],i:number)=>Math.hypot(...q.map((v:number,j:number)=>v-p.points[i][j]))>1e-9).length,0);
  await expect(ready).toHaveAttribute("data-steel-segments",String(segments));await page.locator(".steel-3d").screenshot({path:"e2e/salida/acero_gancho_pequeno_3D.png"});
 
+ const hookPopup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria gráfica del acero",exact:true}).click();const hookReport=await hookPopup;await expect(hookReport.locator("svg")).toHaveCount(3);await verifyPrint(hookReport,"ganchos");await hookReport.close();
  await page.getByRole("button",{name:"C4 · Sección comercial",exact:true}).click();await page.getByRole("button",{name:"Usar ejemplo sintético",exact:true}).click();await page.getByRole("button",{name:"Verificar detalle",exact:true}).click();
  response=page.waitForResponse(r=>r.url().endsWith("/api/beam-layout/scene"));await page.getByRole("button",{name:"Ver disposición y anclajes",exact:true}).click();res=await response;expect(res.status()).toBe(200);scene=await res.json();expect(scene.paths.length).toBeGreaterThan(0);
  await page.getByRole("button",{name:"Acero 3D",exact:true}).click();await expect(page.locator(".steel-3d canvas").first()).toBeVisible();await expect(page.locator('.steel-3d .cima-view[data-model-ready="true"]')).toBeVisible();await page.locator(".steel-3d").screenshot({path:"e2e/salida/acero_C4_3D.png"});
- const popup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria gráfica del acero",exact:true}).click();const report=await popup;await expect(report.locator("svg")).toHaveCount(3);await report.close();expect(errors).toEqual([]);
+ const popup=page.waitForEvent("popup");await page.getByRole("button",{name:"Memoria gráfica del acero",exact:true}).click();const report=await popup;await expect(report.locator("svg")).toHaveCount(3);await verifyPrint(report,"C4");await report.close();expect(errors).toEqual([]);
 });
