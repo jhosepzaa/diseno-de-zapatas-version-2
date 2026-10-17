@@ -14,7 +14,7 @@ for(const type of ["aislada","combinada","conectada"] as Tipologia[]) test(`acer
  const response=page.waitForResponse(r=>r.url().endsWith("/api/reinforcement/proposal"));await page.getByRole("button",{name:"Generar propuesta de acero"}).click();const res=await response;expect(res.status()).toBe(200);const scene=await res.json();expect(scene.paths.length).toBeGreaterThan(0);expect(scene.complete_detail).toBe(false);
  const detail=page.getByRole("region",{name:"Detalle geométrico del acero"});await expect(detail).toContainText(id!);await expect(detail.locator("polyline")).toHaveCount(scene.paths.length);
  if(type==="combinada"){
-  const adjust=page.getByRole("button",{name:"Declarar centro propuesto por cabida"});await adjust.first().click();await expect(page.getByRole("status")).toContainText("conservan la propuesta calculada anterior");
+  const adjust=page.getByRole("button",{name:"Declarar centro propuesto por cabida"});await adjust.first().click();await expect(page.locator(".steel-workspace").getByRole("status")).toContainText("conservan la propuesta calculada anterior");
   const again=page.waitForResponse(r=>r.url().endsWith("/api/reinforcement/proposal"));await page.getByRole("button",{name:"Generar propuesta de acero"}).click();expect((await again).status()).toBe(200);
  }
  await page.getByRole("button",{name:"Acero 3D",exact:true}).click();await expect(detail.locator(".steel-3d canvas").first()).toBeVisible();
@@ -32,6 +32,14 @@ test("C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica",as
  await page.getByRole("button",{name:"Ejemplo sintético · gancho 90°",exact:true}).click();await page.getByRole("button",{name:"Verificar detalle",exact:true}).click();await expect(page.getByRole("region",{name:"Resultado del detalle"})).toBeVisible();
  let response=page.waitForResponse(r=>r.url().endsWith("/api/column-transfer/scene"));await page.getByRole("button",{name:"Ver disposición y anclajes",exact:true}).click();let res=await response;expect(res.status()).toBe(200);let scene=await res.json();expect(scene.paths.some((p:{points:unknown[]})=>p.points.length>3)).toBe(true);
  await page.screenshot({path:"e2e/salida/acero_gancho90.png",fullPage:true});
+ const small=JSON.parse(fs.readFileSync(path.resolve("src/steel/hook90.json"),"utf-8"));small.bars[0].designation='3/8"';small.bars[0].support_anchor.hook.inside_bend_diameter_mm=57;
+ await page.locator('.detalle-import input').setInputFiles({name:"gancho-pequeno.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({format:"CIMA-detalle-1",mode:"transfer",input:small}))});
+ await page.getByRole("button",{name:"Verificar detalle",exact:true}).click();await expect(page.getByRole("button",{name:"Ver disposición y anclajes",exact:true})).toBeEnabled();
+ response=page.waitForResponse(r=>r.url().endsWith("/api/column-transfer/scene"));await page.getByRole("button",{name:"Ver disposición y anclajes",exact:true}).click();scene=await(await response).json();
+ await page.getByRole("button",{name:"Acero 3D",exact:true}).click();const ready=page.locator('.steel-3d .cima-view[data-model-ready="true"]');await expect(ready).toBeVisible();
+ const segments=scene.paths.reduce((sum:number,p:{points:number[][]})=>sum+p.points.slice(1).filter((q:number[],i:number)=>Math.hypot(...q.map((v:number,j:number)=>v-p.points[i][j]))>1e-9).length,0);
+ await expect(ready).toHaveAttribute("data-steel-segments",String(segments));await page.locator(".steel-3d").screenshot({path:"e2e/salida/acero_gancho_pequeno_3D.png"});
+
  await page.getByRole("button",{name:"C4 · Sección comercial",exact:true}).click();await page.getByRole("button",{name:"Usar ejemplo sintético",exact:true}).click();await page.getByRole("button",{name:"Verificar detalle",exact:true}).click();
  response=page.waitForResponse(r=>r.url().endsWith("/api/beam-layout/scene"));await page.getByRole("button",{name:"Ver disposición y anclajes",exact:true}).click();res=await response;expect(res.status()).toBe(200);scene=await res.json();expect(scene.paths.length).toBeGreaterThan(0);
  await page.getByRole("button",{name:"Acero 3D",exact:true}).click();await expect(page.locator(".steel-3d canvas").first()).toBeVisible();await expect(page.locator('.steel-3d .cima-view[data-model-ready="true"]')).toBeVisible();await page.locator(".steel-3d").screenshot({path:"e2e/salida/acero_C4_3D.png"});

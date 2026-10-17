@@ -278,6 +278,8 @@ export class EscenaCima {
   // ---------------------------------------------------------------------------
 
   /** Geometría asignada y revelado terminado; sirve también para el primer modelo. */
+  get tramosAceroDibujados(): number { return this.barras.length; }
+
   get modeloListo(): boolean { return !!this.actual && !this.tr && !this.pendiente && ahora() >= this.revelar.t0 + this.revelar.dur; }
 
   /** Muestra un modelo. Con uno anterior, recorre la ruta de transición del handoff. */
@@ -385,7 +387,7 @@ export class EscenaCima {
       const a = V(...b.a), c = V(...b.b);
       const dir = c.clone().sub(a);
       const largo = dir.length();
-      if (largo <= 0.005) continue;
+      if (largo <= 1e-9) continue; // No perder cuerdas cortas de los dobleces del motor.
       const mesh = new THREE.Mesh(this.CY, b.estribo ? this.estribo : this.acero);
       mesh.name = b.nombre;
       mesh.position.copy(a).add(c).multiplyScalar(0.5);

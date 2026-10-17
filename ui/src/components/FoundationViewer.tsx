@@ -62,6 +62,7 @@ export default function FoundationViewer({
   const [pasos, setPasos] = useState<EstadoPasos | null>(null);
   const [reposo, setReposo] = useState(false);
   const [listo, setListo] = useState(false);
+  const [tramosAcero, setTramosAcero] = useState(0);
   const [exportando, setExportando] = useState(false);
 
   // Crear la escena una sola vez.
@@ -84,7 +85,7 @@ export default function FoundationViewer({
     let canceled = false;
     const check = () => {
       if (canceled) return;
-      if (escenaRef.current?.modeloListo) setListo(true);
+      if (escenaRef.current?.modeloListo) { setTramosAcero(escenaRef.current.tramosAceroDibujados); setListo(true); }
       else frame = requestAnimationFrame(check);
     };
     frame = requestAnimationFrame(check);
@@ -135,7 +136,7 @@ export default function FoundationViewer({
     && modelo.barras.length === 0 && modelo.notaArmado;
 
   return (
-    <div className="cima-view" data-model-ready={listo}>
+    <div className="cima-view" data-model-ready={listo} data-steel-segments={tramosAcero}>
       <div className="cima-stage" ref={hostRef} />
       <div className="cima-labels" ref={capaRef} />
 
