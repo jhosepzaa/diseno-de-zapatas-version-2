@@ -1,0 +1,18 @@
+{
+  "lint": {
+    "seconds": 9.2776957,
+    "exit_code": 0
+  },
+  "test": {
+    "seconds": 22.7751538,
+    "exit_code": 0
+  },
+  "types": {
+    "seconds": 12.6558227,
+    "exit_code": 0
+  },
+  "build": {
+    "seconds": 21.8878404,
+    "exit_code": 0
+  }
+}

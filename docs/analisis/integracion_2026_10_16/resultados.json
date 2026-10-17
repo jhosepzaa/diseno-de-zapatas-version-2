@@ -1,0 +1,62 @@
+{
+  "python": {
+    "tests": 2523.0,
+    "failures": 0.0,
+    "errors": 0.0,
+    "skipped": 2.0,
+    "time": 712.286
+  },
+  "freeze": {
+    "tests": 311.0,
+    "failures": 0.0,
+    "errors": 0.0,
+    "skipped": 2.0,
+    "time": 5.743
+  },
+  "api_contracts": {
+    "tests": 176.0,
+    "failures": 0.0,
+    "errors": 0.0,
+    "skipped": 0.0,
+    "time": 116.431
+  },
+  "ui_unit": {
+    "passed": 86,
+    "workers": 1,
+    "timeout_changed": false
+  },
+  "node": {
+    "passed": 5
+  },
+  "browser": {
+    "startTime": "2026-10-17T10:21:43.718Z",
+    "duration": 538972.42,
+    "expected": 21,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "checks": {
+    "types": {
+      "seconds": 56.1554965,
+      "exit_code": 0
+    },
+    "lint": {
+      "seconds": 41.4316003,
+      "exit_code": 0
+    }
+  },
+  "build": {
+    "exit_code": 0,
+    "log": "build.txt",
+    "warning": "three chunk 683.57 kB"
+  },
+  "npm_vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  }
+}

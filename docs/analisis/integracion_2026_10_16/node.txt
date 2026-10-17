@@ -1,0 +1,13 @@
+✔ conserva errores de texto y de objeto del servidor (26.4069ms)
+✔ conserva todos los mensajes de validación con la ubicación de campo (1.578ms)
+✔ un objeto desconocido no se presenta como object Object (0.1453ms)
+✔ respuestas no JSON conservan el texto y el estado HTTP (0.8069ms)
+✔ abrir un proyecto rechazado conserva el campo y el estado de la API (43.711ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.3359

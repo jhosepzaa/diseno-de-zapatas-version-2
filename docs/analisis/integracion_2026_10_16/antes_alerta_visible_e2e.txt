@@ -1,0 +1,55 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test --max-failures=1
+
+
+Running 21 tests using 1 worker
+
+(node:35040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\detalle.e2e.ts:16:1 › detalle C3 y C4: motor real, memoria, desfase y móvil (18.3s)
+  ok  2 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde aislada (10.7s)
+  ok  3 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde combinada (7.1s)
+  ok  4 e2e\detalle.e2e.ts:44:59 › C3 asociación real desde conectada (16.5s)
+  ok  5 e2e\impresion.e2e.ts:32:3 › impresión A4 de la memoria aislada_ALT-001 (12.0s)
+  ok  6 e2e\impresion.e2e.ts:32:3 › impresión A4 de la memoria combinada_COMB-008 (7.6s)
+  ok  7 e2e\impresion.e2e.ts:32:3 › impresión A4 de la memoria viga (1.5s)
+  ok  8 e2e\impresion.e2e.ts:32:3 › impresión A4 de la memoria conectada_recomendada (1.7m)
+  ok  9 e2e\integracion_codex.e2e.ts:6:3 › aislada: traza real y adaptación móvil (7.8s)
+  ok 10 e2e\integracion_codex.e2e.ts:6:3 › combinada: traza real y adaptación móvil (11.0s)
+  ok 11 e2e\integracion_codex.e2e.ts:6:3 › conectada: traza real y adaptación móvil (5.5s)
+  ok 12 e2e\integracion_codex.e2e.ts:6:3 › viga: traza real y adaptación móvil (2.9s)
+  x  13 e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno (33.0s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/La carga vertical total debe ser positiva/)
+    Expected: visible
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/La carga vertical total debe ser positiva/) with timeout 30000ms
+      - waiting for getByText(/La carga vertical total debe ser positiva/)
+
+
+      32 |   const response = page.waitForResponse(r => r.url().endsWith("/api/design"));
+      33 |   await calcular(page, "aislada"); expect((await response).status()).toBe(422);
+    > 34 |   await expect(page.getByText(/La carga vertical total debe ser positiva/)).toBeVisible();
+         |                                                                             ^
+      35 |   await expect(page.getByText("Internal Server Error", { exact: true })).toHaveCount(0);
+      36 |   expect(exceptions).toEqual([]);
+      37 | });
+        at D:\zapata-codex\ui\e2e\integracion_codex.e2e.ts:34:77
+
+    Error Context: e2e\salida\artefactos\integracion_codex.e2e.ts-a-7313c-del-motor-sin-error-interno\error-context.md
+
+  1 failed
+    e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno 
+  8 did not run
+  12 passed (7.0m)
+  1 error was not a part of any test, see above for details

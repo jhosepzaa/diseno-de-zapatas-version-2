@@ -1,0 +1,22 @@
+{
+  "aislada_ALT-001": {
+    "reglas_de_impresion": 4,
+    "desbordes": 0,
+    "ejemplos": []
+  },
+  "combinada_COMB-008": {
+    "reglas_de_impresion": 2,
+    "desbordes": 0,
+    "ejemplos": []
+  },
+  "viga": {
+    "reglas_de_impresion": 3,
+    "desbordes": 0,
+    "ejemplos": []
+  },
+  "conectada_recomendada": {
+    "reglas_de_impresion": 2,
+    "desbordes": 0,
+    "ejemplos": []
+  }
+}

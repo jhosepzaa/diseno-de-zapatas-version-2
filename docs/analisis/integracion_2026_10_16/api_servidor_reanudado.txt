@@ -1,0 +1,44 @@
+INFO:     Started server process [8300]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8026 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51751 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET /assets/index-Czpz7IR6.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /assets/index-b74nRmrp.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET /assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64281 - "GET /assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64860 - "GET /assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50910 - "GET /assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51221 - "GET /api/documentation HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /api/reference HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /api/typologies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50910 - "POST /api/units/rewrite HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50910 - "GET /assets/three.module-CrmSEd9z.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /assets/FoundationViewer-CiIn2Mh7.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET /assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49243 - "GET /assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50910 - "GET /assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59458 - "POST /api/design HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:52774 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET /assets/index-AqbCG5vg.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51835 - "GET /assets/index-b74nRmrp.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51835 - "GET /api/documentation HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET /api/reference HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60445 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60445 - "GET /assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET /assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51835 - "GET /assets/ibm-plex-mono-latin-500-normal-DSY6xOcd.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55607 - "GET /assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65501 - "GET /assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64452 - "GET /api/typologies HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65501 - "POST /api/units/rewrite HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET /assets/three.module-CrmSEd9z.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65501 - "GET /assets/FoundationViewer-Byd_VIXu.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65501 - "GET /assets/ibm-plex-mono-latin-ext-600-normal-D38SheWl.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51835 - "GET /assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54960 - "GET /assets/ibm-plex-mono-latin-600-normal-BgSNZQsw.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52923 - "POST /api/design HTTP/1.1" 422 Unprocessable Content

@@ -1,0 +1,5 @@
+# Raw execution evidence: preserve original bytes and CRLF.
+*.txt -whitespace
+*.xml -whitespace
+*.diff -whitespace
+*.json -whitespace

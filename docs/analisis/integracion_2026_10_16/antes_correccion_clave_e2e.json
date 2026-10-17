@@ -1,0 +1,1013 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\zapata-codex\\ui\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "D:\\zapata-codex\\ui\\playwright.config.ts",
+    "rootDir": "D:/zapata-codex/ui/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/zapata-codex/ui/e2e/salida/artefactos",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/zapata-codex/ui/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.e2e\\.ts$/"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\zapata-codex\\ui\\e2e\\salida\\artefactos",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\zapata-codex\\ui\\e2e",
+        "snapshotDir": "D:\\zapata-codex\\ui\\e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8026",
+          "channel": "chrome",
+          "headless": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "launchOptions": {
+            "ignoreDefaultArgs": [
+              "--disable-popup-blocking"
+            ]
+          },
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../docs/analisis/integracion_2026_10_16/e2e.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "../docs/analisis/integracion_2026_10_16/e2e.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "detalle.e2e.ts",
+      "file": "detalle.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "detalle C3 y C4: motor real, memoria, desfase y móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:34:19.656Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-4b46c6670c243121e976",
+          "file": "detalle.e2e.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "C3 asociación real desde aislada",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 5883,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195",
+                    "location": {
+                      "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                      "column": 195,
+                      "line": 65
+                    },
+                    "snippet": "  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                        "column": 195,
+                        "line": 65
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n\n  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:34:36.152Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\zapata-codex\\ui\\e2e\\salida\\artefactos\\detalle.e2e.ts-C3-asociación-real-desde-aislada\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                    "column": 195,
+                    "line": 65
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-38f6cbcd539c08194749",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        },
+        {
+          "title": "C3 asociación real desde combinada",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8560,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195",
+                    "location": {
+                      "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                      "column": 195,
+                      "line": 65
+                    },
+                    "snippet": "  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                        "column": 195,
+                        "line": 65
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n\n  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:34:46.212Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\zapata-codex\\ui\\e2e\\salida\\artefactos\\detalle.e2e.ts-C3-asociación-real-desde-combinada\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                    "column": 195,
+                    "line": 65
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-32a228ddcd6c46937f44",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        },
+        {
+          "title": "C3 asociación real desde conectada",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6540,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195",
+                    "location": {
+                      "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                      "column": 195,
+                      "line": 65
+                    },
+                    "snippet": "  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                        "column": 195,
+                        "line": 65
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"PASS\"\u001b[39m\nReceived: \u001b[31m\"FAIL\"\u001b[39m\n\n  63 |   await page.getByRole(\"button\", { name: \"Copiar geometría y acciones del apoyo\" }).click();\n  64 |   const result = page.waitForResponse(r => r.url().endsWith(\"/api/column-transfer/associated/check\"));\n> 65 |   await page.getByRole(\"button\", { name: \"Verificar detalle\" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe(\"PASS\"); expect(body.foundation_compliance_assessed).toBe(false);\n     |                                                                                                                                                                                                   ^\n  66 |   await expect(page.getByRole(\"region\", { name: \"Resultado del detalle\" })).toContainText(body.overall_status); expect(errors).toEqual([]);\n  67 | });\n  68 |\n    at D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts:65:195"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:34:57.481Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\zapata-codex\\ui\\e2e\\salida\\artefactos\\detalle.e2e.ts-C3-asociación-real-desde-conectada\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\zapata-codex\\ui\\e2e\\detalle.e2e.ts",
+                    "column": 195,
+                    "line": 65
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-3c7fe9f6177524ff7302",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        }
+      ]
+    },
+    {
+      "title": "impresion.e2e.ts",
+      "file": "impresion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "impresión A4 de la memoria aislada_ALT-001",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10079,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:35:06.473Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-11b9f18a4b943af9888a",
+          "file": "impresion.e2e.ts",
+          "line": 32,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria combinada_COMB-008",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5765,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:35:16.897Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-5cdaffe4a62033df4ae1",
+          "file": "impresion.e2e.ts",
+          "line": 32,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria viga",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "viga: 3 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1106,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:35:22.705Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "viga: 3 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-7c3e47b1cc018e8e9b73",
+          "file": "impresion.e2e.ts",
+          "line": 32,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria conectada_recomendada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 81830,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:35:23.841Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-ada37cba585d6f3e9b5c",
+          "file": "impresion.e2e.ts",
+          "line": 32,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "integracion_codex.e2e.ts",
+      "file": "integracion_codex.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "aislada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7334,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:36:45.868Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-70a76fc9d08b4124fc0b",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "combinada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:36:53.265Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-62358ec7208fe142488a",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "conectada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4221,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:36:58.196Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-f49b41cd6fc172f9f00c",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "viga: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:37:02.513Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-c1b4b66a5fa406468dc0",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "metrados.e2e.ts",
+      "file": "metrados.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "combinada: una fila por aceptada, valores del motor y sin totales",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 30840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:37:06.426Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3332d2cfb258a7f9c57c-8a01d19e7e2c16c1dafa",
+          "file": "metrados.e2e.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "viga: la pestaña dice que su contrato no trae metrados",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 29439,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:37:37.316Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3332d2cfb258a7f9c57c-35fe00b873aef3c75a1b",
+          "file": "metrados.e2e.ts",
+          "line": 35,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "productividad.e2e.ts",
+      "file": "productividad.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Inicio: los manuales del catálogo se abren en pestaña nueva",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11656,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:38:07.283Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "952bd3e8f1ef54eda717-1f07645fdbdd2c101bdc",
+          "file": "productividad.e2e.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 57349,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T00:38:19.062Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "952bd3e8f1ef54eda717-a2f41f522ad687926b79",
+          "file": "productividad.e2e.ts",
+          "line": 44,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tipologias.e2e.ts",
+      "file": "tipologias.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "aislada: cálculo, comparador y memoria",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 62892,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "memoria de ALT-001 desde el comparador",
+                      "duration": 15647
+                    },
+                    {
+                      "title": "memoria desde la vista de resultados",
+                      "duration": 19563
+                    }
+                  ],
+                  "startTime": "2026-10-17T00:39:16.798Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-d12d874c067a372c9023",
+          "file": "tipologias.e2e.ts",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "title": "combinada: cálculo, comparador y memoria de COMB-008",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 102030,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "COMB-008 desde el comparador",
+                      "duration": 18829
+                    },
+                    {
+                      "title": "COMB-008 desde su tarjeta en la vista de resultados",
+                      "duration": 18358
+                    }
+                  ],
+                  "startTime": "2026-10-17T00:40:19.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-a2ede5a415097edff65c",
+          "file": "tipologias.e2e.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21455,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "CONN-002 desde el comparador",
+                      "duration": 6717
+                    },
+                    {
+                      "title": "CONN-002 desde la tabla de la vista de resultados",
+                      "duration": 5957
+                    }
+                  ],
+                  "startTime": "2026-10-17T00:42:02.270Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-610ed625d4ac9673d657",
+          "file": "tipologias.e2e.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "viga: diseño y memoria imprimible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7262,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "memoria desde la vista de resultados",
+                      "duration": 3035
+                    }
+                  ],
+                  "startTime": "2026-10-17T00:42:23.904Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-3e320abf16d36d4a29a5",
+          "file": "tipologias.e2e.ts",
+          "line": 123,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-17T00:34:18.665Z",
+    "duration": 554957.6460000001,
+    "expected": 17,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

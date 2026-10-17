@@ -1,0 +1,19 @@
+{
+  "source_commit": "ea2016e0b73e8420089446bc5ba635baf6482725",
+  "method": "Poppler pdftoppm 100/110 ppp y revisión visual de PNG finales; medición de todas las cabeceras/estados en Playwright",
+  "reviewed_final_pages": {
+    "combinada_COMB-008": [
+      5
+    ],
+    "viga": [
+      4
+    ],
+    "conectada_recomendada": [
+      24,
+      25
+    ]
+  },
+  "observed": "Sin recortes ni palabras partidas letra por letra en las páginas revisadas. Estado y Pendiente visibles; cabecera de traza repetida. No certifica ingeniería.",
+  "retained_image": "impresion_conectada_final.png",
+  "earlier_images": "impresion_conectada_antes.png y despues.png son comparaciones intermedias, no evidencia del CSS final."
+}

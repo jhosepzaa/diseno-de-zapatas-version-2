@@ -2,7 +2,39 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-16.
+Última actualización: 2026-10-17.
+
+## Candidato conjunto integrado · cierre 2026-10-17
+
+Integrados los cuatro commits nuevos de Claude hasta `31b06ff` mediante merge
+local `8db284c`, su copia pendiente autorizada y el parche de impresión revisado
+`646d331`, sin segundo merge. Código validado `ea2016e`, rama `codex/tarea`.
+Worktree de Claude preservado; `main` continúa en `b39b320`, sin push/publicación.
+
+La UI añade consumidor C3 local/asociado y C4 comercial, con asociación explícita
+por claves del servidor, petición calculada, memoria y guardado de detalle por
+archivo separado. Se integran metrados, manuales HTTP, propuestas confirmadas y
+memorias por alternativa. Se corrigen el id visible copiado como clave C3, el
+transporte 500 del rechazo existente de aislada y su mensaje oculto en el dock.
+Las cuatro memorias pasan impresión A4 y lectura de cabeceras/estados. UI-D1–D9
+atendidas dentro del alcance descrito; UI-D13 continúa pendiente.
+
+Validación propia final: **2521 Python aprobadas, 2 omisiones**, 309 freeze/regresión
+con 2 omisiones, 176 API/contratos, 86 UI, 5 Node, **21 navegador real**; tipos,
+build y lint aprobados. Las dos omisiones son regeneraciones de freeze deshabilitadas.
+C1/H2, tolerancias, NO_FAIL, vocabulario y referencias conservados. La auditoría
+comprueba exactamente las 12 claves C1, 338 H2 y 49 dispensas históricas autorizadas.
+
+C3/C4 siguen parciales: confinamiento/anclajes/continuidad y otros límites abiertos
+conservan TBD-C14/C15 o información insuficiente; no son cumplimiento global.
+Mn/phi legado permanece sin modificar (18 casos/36 claves requieren decisión).
+El comparador conserva coste de listas grandes; UI se ejecuta con un worker y el
+timeout original. Build conserva aviso de three. No es una versión definitiva.
+
+[Acta y conflictos](integracion_cima_2026_10_16.md),
+[evidencia y recuentos](analisis/integracion_2026_10_16/README.md),
+[guía de uso](guia_candidato_integrado_2026_10_16.md) y
+[siguiente ciclo por agente](siguiente_ciclo_integrado_2026_10_16.md).
 
 ## C3/C4 · ciclo 2 · 2026-10-16
 

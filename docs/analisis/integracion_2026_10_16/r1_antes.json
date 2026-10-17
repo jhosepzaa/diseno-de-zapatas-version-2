@@ -1,0 +1,86 @@
+[
+  {
+    "typology": "aislada",
+    "mode": "directo",
+    "endpoint": "design",
+    "status": 500,
+    "body": "Internal Server Error"
+  },
+  {
+    "typology": "aislada",
+    "mode": "directo",
+    "endpoint": "report",
+    "status": 500,
+    "body": "Internal Server Error"
+  },
+  {
+    "typology": "aislada",
+    "mode": "casos",
+    "endpoint": "design",
+    "status": 500,
+    "body": "Internal Server Error"
+  },
+  {
+    "typology": "aislada",
+    "mode": "casos",
+    "endpoint": "report",
+    "status": 500,
+    "body": "Internal Server Error"
+  },
+  {
+    "typology": "combinada",
+    "mode": "directo",
+    "endpoint": "design",
+    "status": 422,
+    "body": "{\"detail\":{\"detail\":\"La carga total debe ser positiva; recibido 0.0 kN.\"}}"
+  },
+  {
+    "typology": "combinada",
+    "mode": "directo",
+    "endpoint": "report",
+    "status": 422,
+    "body": "{\"detail\":{\"detail\":\"La carga total debe ser positiva; recibido 0.0 kN.\"}}"
+  },
+  {
+    "typology": "combinada",
+    "mode": "casos",
+    "endpoint": "design",
+    "status": 422,
+    "body": "{\"detail\":{\"detail\":\"La carga total debe ser positiva; recibido 0.0 kN.\"}}"
+  },
+  {
+    "typology": "combinada",
+    "mode": "casos",
+    "endpoint": "report",
+    "status": 422,
+    "body": "{\"detail\":{\"detail\":\"La carga total debe ser positiva; recibido 0.0 kN.\"}}"
+  },
+  {
+    "typology": "conectada",
+    "mode": "directo",
+    "endpoint": "design",
+    "status": 200,
+    "body": "{\"overall_status\":\"FAIL\",\"headline\":\"Ninguna alternativa fue aceptada: los 1 sistemas evaluados resultaron RECHAZADOS. El motivo dominante es CARGA_NETA_ASCENDENTE: bajo alguna zapata el suelo devuelve menos que su propio peso y la viga tendría que sostenerla; ese diseño no está implementado. Reduzca la zapata de la columna menos cargada o aumente la otra.\",\"can_claim_compliance\":false,\"open_tbds\""
+  },
+  {
+    "typology": "conectada",
+    "mode": "directo",
+    "endpoint": "report",
+    "status": 200,
+    "body": "<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Memoria de cálculo — Demostración de contrato - conectada</title>\n<style>\n body { font: 14px/1.5 Georgia, serif; color: #1a1d21; max-width: 980px;\n        margin: 2rem auto; padding: 0 1rem; background: #fff; }\n h1 { font-size: 26px; border-bottom: 2px solid #1a1"
+  },
+  {
+    "typology": "conectada",
+    "mode": "casos",
+    "endpoint": "design",
+    "status": 200,
+    "body": "{\"overall_status\":\"FAIL\",\"headline\":\"Ninguna alternativa fue aceptada: los 1 sistemas evaluados resultaron RECHAZADOS. El motivo dominante es CARGA_NETA_ASCENDENTE: bajo alguna zapata el suelo devuelve menos que su propio peso y la viga tendría que sostenerla; ese diseño no está implementado. Reduzca la zapata de la columna menos cargada o aumente la otra.\",\"can_claim_compliance\":false,\"open_tbds\""
+  },
+  {
+    "typology": "conectada",
+    "mode": "casos",
+    "endpoint": "report",
+    "status": 200,
+    "body": "<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Memoria de cálculo — Demostración de contrato - conectada</title>\n<style>\n body { font: 14px/1.5 Georgia, serif; color: #1a1d21; max-width: 980px;\n        margin: 2rem auto; padding: 0 1rem; background: #fff; }\n h1 { font-size: 26px; border-bottom: 2px solid #1a1"
+  }
+]

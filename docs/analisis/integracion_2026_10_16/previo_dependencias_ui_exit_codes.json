@@ -1,0 +1,22 @@
+{
+  "types": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit -p .",
+    "exit_code": 0,
+    "seconds": 17.173354
+  },
+  "build": {
+    "command": "npm run build",
+    "exit_code": 0,
+    "seconds": 33.3507593
+  },
+  "lint": {
+    "command": "npm run lint",
+    "exit_code": 0,
+    "seconds": 7.6028799
+  },
+  "test": {
+    "command": "npm run test",
+    "exit_code": 1,
+    "seconds": 45.6571193
+  }
+}

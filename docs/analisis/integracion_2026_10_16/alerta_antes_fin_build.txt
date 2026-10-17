@@ -1,0 +1,41 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test --grep casos sin acciones --max-failures=1
+
+
+Running 1 test using 1 worker
+
+(node:6708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno (43.4s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected pattern: /La carga vertical total debe ser positiva/
+    Timeout: 30000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('alert') with timeout 30000ms
+      - waiting for getByRole('alert')
+
+
+      32 |   const response = page.waitForResponse(r => r.url().endsWith("/api/design"));
+      33 |   await calcular(page, "aislada"); expect((await response).status()).toBe(422);
+    > 34 |   await expect(page.getByRole("alert")).toContainText(/La carga vertical total debe ser positiva/);
+         |                                         ^
+      35 |   await expect(page.getByRole("alert")).toBeVisible();
+      36 |   await expect(page.getByText("Internal Server Error", { exact: true })).toHaveCount(0);
+      37 |   expect(exceptions).toEqual([]);
+        at D:\zapata-codex\ui\e2e\integracion_codex.e2e.ts:34:41
+
+    Error Context: e2e\salida\artefactos\integracion_codex.e2e.ts-a-7313c-del-motor-sin-error-interno\error-context.md
+
+  1 failed
+    e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno 
+  1 error was not a part of any test, see above for details

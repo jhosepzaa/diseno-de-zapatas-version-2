@@ -1,0 +1,958 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\zapata-codex\\ui\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--max-failures=1"
+    ],
+    "configFile": "D:\\zapata-codex\\ui\\playwright.config.ts",
+    "rootDir": "D:/zapata-codex/ui/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 1,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/zapata-codex/ui/e2e/salida/artefactos",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/zapata-codex/ui/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.e2e\\.ts$/"
+        ],
+        "timeout": 240000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\zapata-codex\\ui\\e2e\\salida\\artefactos",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "D:\\zapata-codex\\ui\\e2e",
+        "snapshotDir": "D:\\zapata-codex\\ui\\e2e",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 240000,
+        "use": {
+          "baseURL": "http://127.0.0.1:8026",
+          "channel": "chrome",
+          "headless": true,
+          "viewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "launchOptions": {
+            "ignoreDefaultArgs": [
+              "--disable-popup-blocking"
+            ]
+          },
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../docs/analisis/integracion_2026_10_16/e2e.json"
+        }
+      ],
+      [
+        "junit",
+        {
+          "outputFile": "../docs/analisis/integracion_2026_10_16/e2e.xml"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "detalle.e2e.ts",
+      "file": "detalle.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "detalle C3 y C4: motor real, memoria, desfase y móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18358,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:21:45.418Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-4b46c6670c243121e976",
+          "file": "detalle.e2e.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "C3 asociación real desde aislada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9503,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:22:06.395Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-38f6cbcd539c08194749",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        },
+        {
+          "title": "C3 asociación real desde combinada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6351,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:22:16.046Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-32a228ddcd6c46937f44",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        },
+        {
+          "title": "C3 asociación real desde conectada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6336,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:22:22.534Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef66df104c391397c2e-3c7fe9f6177524ff7302",
+          "file": "detalle.e2e.ts",
+          "line": 44,
+          "column": 59
+        }
+      ]
+    },
+    {
+      "title": "impresion.e2e.ts",
+      "file": "impresion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "impresión A4 de la memoria aislada_ALT-001",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21171,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:22:29.117Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "aislada_ALT-001: 4 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-11b9f18a4b943af9888a",
+          "file": "impresion.e2e.ts",
+          "line": 61,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria combinada_COMB-008",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15727,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:22:50.411Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "combinada_COMB-008: 2 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-5cdaffe4a62033df4ae1",
+          "file": "impresion.e2e.ts",
+          "line": 61,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria viga",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "viga: 3 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2036,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:23:06.272Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "viga: 3 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-7c3e47b1cc018e8e9b73",
+          "file": "impresion.e2e.ts",
+          "line": 61,
+          "column": 3
+        },
+        {
+          "title": "impresión A4 de la memoria conectada_recomendada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [
+                {
+                  "type": "impresión",
+                  "description": "conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 180465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:23:08.503Z",
+                  "annotations": [
+                    {
+                      "type": "impresión",
+                      "description": "conectada_recomendada: 2 reglas de impresión, 0 elementos desbordan A4"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6f20a0a79e649a2ef1f-ada37cba585d6f3e9b5c",
+          "file": "impresion.e2e.ts",
+          "line": 61,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "integracion_codex.e2e.ts",
+      "file": "integracion_codex.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "aislada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5810,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:09.493Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-70a76fc9d08b4124fc0b",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "combinada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4471,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:15.456Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-62358ec7208fe142488a",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "conectada: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4474,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:20.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-f49b41cd6fc172f9f00c",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "viga: traza real y adaptación móvil",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3776,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:24.574Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-c1b4b66a5fa406468dc0",
+          "file": "integracion_codex.e2e.ts",
+          "line": 6,
+          "column": 3
+        },
+        {
+          "title": "aislada: casos sin acciones muestran el rechazo del motor sin error interno",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2337,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:28.438Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06754586f4df6269ab63-a29fe13c819df2b123fc",
+          "file": "integracion_codex.e2e.ts",
+          "line": 27,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "metrados.e2e.ts",
+      "file": "metrados.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "combinada: una fila por aceptada, valores del motor y sin totales",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 31959,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:26:30.924Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3332d2cfb258a7f9c57c-8a01d19e7e2c16c1dafa",
+          "file": "metrados.e2e.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "viga: la pestaña dice que su contrato no trae metrados",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3776,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:27:03.040Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3332d2cfb258a7f9c57c-35fe00b873aef3c75a1b",
+          "file": "metrados.e2e.ts",
+          "line": 35,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "productividad.e2e.ts",
+      "file": "productividad.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Inicio: los manuales del catálogo se abren en pestaña nueva",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5489,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:27:07.264Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "952bd3e8f1ef54eda717-1f07645fdbdd2c101bdc",
+          "file": "productividad.e2e.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "aislada por casos: propuesta 9-1 revisada, confirmada y enviada al diseño",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 40002,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T10:27:12.923Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "952bd3e8f1ef54eda717-a2f41f522ad687926b79",
+          "file": "productividad.e2e.ts",
+          "line": 44,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tipologias.e2e.ts",
+      "file": "tipologias.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "aislada: cálculo, comparador y memoria",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 63560,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "memoria de ALT-001 desde el comparador",
+                      "duration": 19602
+                    },
+                    {
+                      "title": "memoria desde la vista de resultados",
+                      "duration": 18921
+                    }
+                  ],
+                  "startTime": "2026-10-17T10:27:53.093Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-d12d874c067a372c9023",
+          "file": "tipologias.e2e.ts",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "title": "combinada: cálculo, comparador y memoria de COMB-008",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 51791,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "COMB-008 desde el comparador",
+                      "duration": 17280
+                    },
+                    {
+                      "title": "COMB-008 desde su tarjeta en la vista de resultados",
+                      "duration": 14507
+                    }
+                  ],
+                  "startTime": "2026-10-17T10:28:56.726Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-a2ede5a415097edff65c",
+          "file": "tipologias.e2e.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "conectada: proyecto Aragón P2 abierto desde archivo, comparador y memoria",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20342,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "CONN-002 desde el comparador",
+                      "duration": 6674
+                    },
+                    {
+                      "title": "CONN-002 desde la tabla de la vista de resultados",
+                      "duration": 7441
+                    }
+                  ],
+                  "startTime": "2026-10-17T10:29:48.621Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-610ed625d4ac9673d657",
+          "file": "tipologias.e2e.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "viga: diseño y memoria imprimible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6606,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "steps": [
+                    {
+                      "title": "memoria desde la vista de resultados",
+                      "duration": 3630
+                    }
+                  ],
+                  "startTime": "2026-10-17T10:30:09.110Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58968454b9f1f5b5feb0-3e320abf16d36d4a29a5",
+          "file": "tipologias.e2e.ts",
+          "line": 123,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-17T10:21:43.718Z",
+    "duration": 538972.42,
+    "expected": 21,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

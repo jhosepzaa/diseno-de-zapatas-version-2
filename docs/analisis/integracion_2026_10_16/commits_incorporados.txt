@@ -1,0 +1,12 @@
+ea2016e0b73e8420089446bc5ba635baf6482725 fix(ui): reveal calculation errors and integrate reviewed print readability patch
+7c91556ac21b736ab6e0a325b31f76bb2bc591b0 fix(reports): keep printed trace columns legible with explicit widths
+bcc9cdfa2c0b8f6c910870c900f773b72af7a2e6 build(ui): update audited tooling and integrated browser validation
+3de038976f3dfa1ceeed711c0fcc7b3de74f2aec fix(ui): copy stable alternative keys into associated C3 checks
+6a10ed527ced68134580bf322cd2c205196fe08f fix(api): surface existing isolated domain rejections as 422
+62e55c136fc6cf95bb8ff61fb5aa0bba76d065e3 fix(reports): integrate authorized Claude print styles and strict browser checks
+8db284c0bd2f5ae244f98af34b2d6f7cfa3f85c3 merge: integrate Claude UI productivity quantities and report workflows
+e1458aa918d106b603a07ad5d9a462a81b06ad9e feat(ui): expose C3 C4 details with explicit association and calculated snapshots
+31b06ff956873f94f1c782e34b324d216eef018d feat(ui): add load-combination proposals and documentation links
+22ef0f678eb279ac16d204b3d70fd7bf690a4434 Pestana Metrados de solo lectura con los valores tipados del motor
+52f9dcaf62fba5024c84298fb596a1a49058c73a Memoria desde las vistas dentro del clic; pruebas de navegador e impresion
+75d57864e24e3467d7ee8402ce5f2931cbea0a04 Documenta cortante a d (C1), notas H1/H2, coordinacion con Codex y hoja de ruta

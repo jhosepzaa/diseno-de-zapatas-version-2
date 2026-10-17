@@ -1,0 +1,31 @@
+
+> zapata-ui@0.5.0 test
+> vitest run
+
+
+ RUN  v4.1.11 D:/zapata-codex/ui
+
+ ❯ src/components/ComparadorAlternativas.test.tsx (12 tests | 1 failed) 13587ms
+     × muestra los recuentos del motor y sus motivos de descarte literales 5794ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/ComparadorAlternativas.test.tsx > aislada (respuesta real de /api/design) > muestra los recuentos del motor y sus motivos de descarte literales
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/components/ComparadorAlternativas.test.tsx:44:3
+     42|   });
+     43|
+     44|   it("muestra los recuentos del motor y sus motivos de descarte litera…
+       |   ^
+     45|     render(<ComparadorAlternativas {...props} />);
+     46|     const s = aislada.respuesta.summary;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 85 passed (86)
+   Start at  05:19:34
+   Duration  33.04s (transform 1.70s, setup 6.81s, import 4.93s, tests 23.98s, environment 25.34s)
+

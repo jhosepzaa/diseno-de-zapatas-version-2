@@ -1,0 +1,38 @@
+{
+  "aislada_ALT-001": {
+    "pages": 32,
+    "A4": true,
+    "trace_ids_checked": 0,
+    "missing_ids": [],
+    "trace_titles_checked": 22,
+    "missing_titles": [],
+    "scope": "Presencia de identificadores; no reconstruye ni certifica el cálculo. Aislada contrasta títulos de entradas del renderer; las otras tres contrastan IDs de traza."
+  },
+  "combinada_COMB-008": {
+    "pages": 5,
+    "A4": true,
+    "trace_ids_checked": 15,
+    "missing_ids": [],
+    "trace_titles_checked": 0,
+    "missing_titles": [],
+    "scope": "Presencia de identificadores; no reconstruye ni certifica el cálculo. Aislada contrasta títulos de entradas del renderer; las otras tres contrastan IDs de traza."
+  },
+  "viga": {
+    "pages": 4,
+    "A4": true,
+    "trace_ids_checked": 12,
+    "missing_ids": [],
+    "trace_titles_checked": 0,
+    "missing_titles": [],
+    "scope": "Presencia de identificadores; no reconstruye ni certifica el cálculo. Aislada contrasta títulos de entradas del renderer; las otras tres contrastan IDs de traza."
+  },
+  "conectada_recomendada": {
+    "pages": 25,
+    "A4": true,
+    "trace_ids_checked": 81,
+    "missing_ids": [],
+    "trace_titles_checked": 0,
+    "missing_titles": [],
+    "scope": "Presencia de identificadores; no reconstruye ni certifica el cálculo. Aislada contrasta títulos de entradas del renderer; las otras tres contrastan IDs de traza."
+  }
+}

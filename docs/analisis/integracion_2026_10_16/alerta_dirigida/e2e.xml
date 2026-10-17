@@ -1,0 +1,6 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="13.13043">
+<testsuite name="integracion_codex.e2e.ts" timestamp="2026-10-17T10:18:49.963Z" hostname="" tests="1" failures="0" skipped="0" time="9.988" errors="0">
+<testcase name="aislada: casos sin acciones muestran el rechazo del motor sin error interno" classname="integracion_codex.e2e.ts" time="9.988">
+</testcase>
+</testsuite>
+</testsuites>

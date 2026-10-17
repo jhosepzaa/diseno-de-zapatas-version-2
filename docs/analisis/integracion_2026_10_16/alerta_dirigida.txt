@@ -1,0 +1,12 @@
+
+> zapata-ui@0.5.0 test:e2e
+> playwright test --grep casos sin acciones --max-failures=1
+
+
+Running 1 test using 1 worker
+
+(node:15468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\integracion_codex.e2e.ts:27:1 › aislada: casos sin acciones muestran el rechazo del motor sin error interno (10.0s)
+
+  1 passed (13.1s)
