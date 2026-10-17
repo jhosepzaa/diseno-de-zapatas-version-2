@@ -141,6 +141,10 @@ def footing_groups(scene,candidate,prefix,selected):
         spread_group(scene,id=prefix+':'+axis,label=prefix+' · parrilla '+axis,choices=choices,selection=selected.get(prefix+':'+axis),axis=axis,
             span=candidate.B_m if axis=='X' else candidate.L_m,width=candidate.L_m if axis=='X' else candidate.B_m,
             cover=layer.side_cover_m,z=z,source_d=layer.d_m,h=candidate.h_m)
+        if layer.has_hook:
+            scene.groups[-1].notes.append('Gancho '+layer.hook_type+' declarado en origen: sin geometría de extremo, solo se representa el tramo recto; no se incluye el doblez en su longitud.')
+            for path in scene.paths:
+                if path.group==prefix+':'+axis:path.termination='TRAMO RECTO; GANCHO DECLARADO SIN GEOMETRIA'
 
 
 def beam_scene(result):

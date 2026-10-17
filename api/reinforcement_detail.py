@@ -59,6 +59,7 @@ def proposal(request):
         s=row.scene
         if s is None:raise ValueError('Alternativa sin geometría de acero de origen.')
         scene.source_status=row.status
+        scene.notes.append(s.scope_note)
         scene.solids=[SteelSolid(id='footing',label='Zapata aislada',box=s.footing.model_dump()),SteelSolid(id='column',label='Columna',box=s.column.model_dump())]
         chosen={}
         for layer in s.layers:
@@ -72,11 +73,16 @@ def proposal(request):
             z=s.cover_m+selected.diameter_m/2+(other.diameter_m if layer.layer=='superior' else 0)
             spread_group(scene,id='Z1:'+axis,label='Zapata aislada · '+axis,choices=choices,selection=request.choices.get('Z1:'+axis),axis=axis,
                 span=s.B_m if axis=='X' else s.L_m,width=s.L_m if axis=='X' else s.B_m,cover=s.cover_m,z=z,h=s.h_m,source_d=layer.d_m)
+            if any(b.direction==axis and b.has_hook for b in s.bars):
+                scene.groups[-1].notes.append('Hay gancho declarado en origen, sin geometría del extremo: esta propuesta representa solo el tramo recto.')
+                for path in scene.paths:
+                    if path.group=='Z1:'+axis:path.termination='TRAMO RECTO; GANCHO DECLARADO SIN GEOMETRIA'
     elif source.foundation_type=='conectada':
         layout=server._build_connected_layout(req);conjunto=server._run_connected_search(req)
         alt=next((a for a in conjunto.accepted if a.id==request.alternative_id),None)
         if alt is None:raise ValueError('Alternativa inexistente o rechazada; no se sustituye por otra.')
         s=build_connected_scene(layout,alt);scene.source_status=alt.overall_status.value
+        scene.notes.append('Cajas de referencia de la conectada: la posición vertical de viga conserva la convención del esquema de origen; no es un detalle de su armado.')
         scene.notes.append('Sistema local de la conectada: X recorre la viga desde el lindero. Los nombres X/Y de los grupos conservan la dirección del proyecto; las coordenadas se transforman según el eje declarado.')
         scene.solids=[SteelSolid(id=id,label=id,box=getattr(s,id)) for id in ['exterior_footing','interior_footing','beam','exterior_column','interior_column']]
         for role in ('exterior','interior'):
