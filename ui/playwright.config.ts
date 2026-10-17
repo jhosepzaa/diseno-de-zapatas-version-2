@@ -24,7 +24,11 @@ export default defineConfig({
   expect: { timeout: 30_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"]],
+  reporter: process.env.E2E_REPORT_DIR ? [
+    ["list"],
+    ["json", { outputFile: `${process.env.E2E_REPORT_DIR}/e2e.json` }],
+    ["junit", { outputFile: `${process.env.E2E_REPORT_DIR}/e2e.xml` }],
+  ] : [["list"]],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:5173",
     channel: process.env.E2E_CHANNEL ?? "msedge",
@@ -35,7 +39,8 @@ export default defineConfig({
     // archivo se corrompe al escribirse y oculta el error real. `E2E_TRACE=1` la activa.
     trace: process.env.E2E_TRACE ? "retain-on-failure" : "off",
   },
-  webServer: [
+  // URL explícita: instancia propia con API y ui/dist; no inicia ni reutiliza otros puertos.
+  webServer: process.env.E2E_BASE_URL ? undefined : [
     {
       command: "py -3 -m uvicorn api.server:app --port 8000 --app-dir ..",
       url: "http://127.0.0.1:8000/api/reference",
