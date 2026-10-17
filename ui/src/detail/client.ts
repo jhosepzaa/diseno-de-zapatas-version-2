@@ -24,7 +24,7 @@ export function associatedBody(source: Source, ctx: Context, alternative: Altern
 }
 export function copySupport(transfer: RecordValue, ctx: Context, alternative: Alternative, element: Element, support: Support): RecordValue {
   const { column_x_m, column_y_m, support_x_m, support_y_m, support_depth_m, offset_x_m, offset_y_m } = support;
-  return { ...transfer, foundation_type: ctx.foundation_type, element_type: element.element_type, alternative_id: alternative.display_id,
+  return { ...transfer, foundation_type: ctx.foundation_type, element_type: element.element_type, alternative_id: alternative.key,
     geometry: { ...(transfer.geometry as RecordValue), column_x_m, column_y_m, support_x_m, support_y_m, support_depth_m, offset_x_m, offset_y_m },
     materials: { ...(transfer.materials as RecordValue), fc_support_MPa: support.fc_support_MPa }, actions: structuredClone(element.actions) };
 }

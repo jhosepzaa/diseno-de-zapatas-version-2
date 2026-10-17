@@ -21,6 +21,8 @@ describe("contrato de detalle C3/C4", () => {
     const next = copySupport(local, ctx, a, e, s);
     expect(next.geometry).toMatchObject({ support_x_m: s.support_x_m, supported_height_m: 1.2, bottom_clear_cover_m: 0.08 });
     expect(next.materials).toEqual({ fc_supported_MPa: null, fy_MPa: 420, fc_support_MPa: s.fc_support_MPa });
+    expect(next.alternative_id).toBe(a.key);
+    expect(next.alternative_id).not.toBe(a.display_id);
     expect(next.actions).toEqual(e.actions);
     expect(next.actions).not.toBe(e.actions);
     expect(next.bars).toBeNull();

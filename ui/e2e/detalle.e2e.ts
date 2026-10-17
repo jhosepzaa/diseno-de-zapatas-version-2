@@ -63,5 +63,9 @@ for (const type of ["aislada", "combinada", "conectada"]) test(`C3 asociación r
   await page.getByRole("button", { name: "Copiar geometría y acciones del apoyo" }).click();
   const result = page.waitForResponse(r => r.url().endsWith("/api/column-transfer/associated/check"));
   await page.getByRole("button", { name: "Verificar detalle" }).click(); const res = await result; expect(res.status()).toBe(200); const body = await res.json(); expect(body.association_status).toBe("PASS"); expect(body.foundation_compliance_assessed).toBe(false);
+  const expectedResult = JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_asociada_salida.json`), "utf-8"));
+  expect(body.overall_status).toBe(expectedResult.overall_status);
+  expect(body.selection).toEqual({ calculation_key: ctx.calculation_key, alternative_key: alt.key, element_key: element.key, support_key: supports[0].key });
+  expect(body.provenance.alternative_display_id).toBe(expectedAlternative.display_id);
   await expect(page.getByRole("region", { name: "Resultado del detalle" })).toContainText(body.overall_status); expect(errors).toEqual([]);
 });
