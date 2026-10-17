@@ -85,6 +85,22 @@ como están.
 - *Aceptación:* una prueba de regresión de API con esa petición que exija un 4xx explicado y
   que nunca devuelva 500. Revisar las tres tipologías con la misma petición.
 
+*Actualización 2026-10-16* (comprobado con `TestClient` sobre una copia del árbol commiteado
+de `codex/tarea` @ `7c91556` y sobre `claude/tarea`, con las peticiones de las fixtures y
+P = 0):
+
+| Petición | `claude/tarea` | `codex/tarea` @ `7c91556` |
+|---|---|---|
+| Aislada por casos | 500 | **422** «La carga vertical total debe ser positiva…» (`6a10ed5`) |
+| Aislada directa | 500 | **422**, mismo mensaje |
+| Combinada (todas las columnas en cero) | 200: 1764 evaluadas, 0 aceptadas, **0 descartes** | igual |
+| Conectada | no medida | no medida |
+
+La aislada queda resuelta en `codex/tarea`. La **combinada** no falla, pero entrega un
+resultado vacío sin ningún motivo: ni aceptadas ni descartes, de modo que «evaluadas» no se
+explica. El usuario no sabe por qué no hay alternativas. Pendiente para Codex: el mismo 422
+explicado, o un motivo de descarte, con su prueba de regresión.
+
 **R2. Memoria de la combinada: sección crítica de C1 desactualizada.**
 - *Hecho:* en `codex/tarea` @ `75f6b51` la lista de criterios del programa de
   `engine/reports/combined_report.py` sigue diciendo que el programa usa la cara. El párrafo y
