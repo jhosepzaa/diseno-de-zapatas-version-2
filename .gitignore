@@ -45,3 +45,5 @@ Desktop.ini
 
 # Salidas de las pruebas de navegador (capturas, PDF, trazas de Playwright)
 ui/e2e/salida/
+ui/playwright-report/
+ui/test-results/

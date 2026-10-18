@@ -5,8 +5,9 @@ aisladas, zapatas combinadas y cimentaciones conectadas con viga**, además de l
 **viga de conexión** por separado, según el Reglamento Nacional de Edificaciones del
 Perú (E.050, E.060, E.030, E.020).
 
-**2087 tests pasan y 2 se saltan.** El motor funciona de forma completamente
-independiente de la API y de la interfaz.
+**2555 pruebas de Python, 91 de interfaz (Vitest) y 25 de navegador (Playwright) pasan**
+(validación del 2026-10-18; 2 pruebas de Python se saltan por diseño). El motor funciona de
+forma completamente independiente de la API y de la interfaz.
 
 No es un calculador dimensional: cada resultado lleva su ecuación, su sustitución
 numérica, su hipótesis y su referencia normativa, y el programa dice explícitamente qué
@@ -14,14 +15,22 @@ verificó, qué no pudo verificar y por qué.
 
 ## Puesta en marcha
 
-Dependencias (una sola vez):
+Requisitos: Python 3.11 o superior (validado con 3.14) y Node.js con npm.
+
+Dependencias (una sola vez, con las versiones validadas):
 
 ```bash
-py -3 -m pip install pydantic pytest fastapi "uvicorn[standard]" httpx2
+py -3 -m pip install -r requirements.txt
 ```
 
 ```bash
-cd ui && npm install
+cd ui && npm ci
+```
+
+Compilar la interfaz (una sola vez tras clonar: `ui/dist/` no se versiona):
+
+```bash
+cd ui && NODE_OPTIONS=--max-old-space-size=4096 npm run build
 ```
 
 ### Uso normal
@@ -57,8 +66,24 @@ cd ui && NODE_OPTIONS=--max-old-space-size=4096 npm run build
 
 ### Ejecutar las verificaciones
 
+Motor y API:
+
 ```bash
 py -3 -m pytest -q
+```
+
+Interfaz (pruebas, tipos y estilo):
+
+```bash
+cd ui && npx vitest run && npx tsc --noEmit -p . && npx eslint .
+```
+
+Navegador, de extremo a extremo con la API real. Playwright levanta la API y la interfaz si
+no están en marcha y usa un navegador ya instalado (Edge por omisión; Chrome con
+`E2E_CHANNEL=chrome`):
+
+```bash
+cd ui && E2E_CHANNEL=chrome npm run test:e2e
 ```
 
 ## Arquitectura
@@ -78,7 +103,7 @@ engine/          Motor de cálculo puro. Sin dependencias de UI ni de red.
 api/             FastAPI. Traduce DTOs ↔ motor. No contiene ingeniería.
 ui/              React + TypeScript. Solo presenta; no calcula nada.
 docs/            Guía de uso, manual, auditorías, fichas y fuentes normativas
-tests/           92 archivos, 8 casos golden verificados a mano, 8 benchmarks
+tests/           126 archivos de prueba, 8 casos golden verificados a mano, 8 benchmarks
                  bibliográficos y los contratos congelados de tests/freeze/
 ```
 

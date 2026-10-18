@@ -1,0 +1,10 @@
+# Dependencias de Python del motor, la API y las pruebas.
+# Versiones exactas con las que se validó la integración del 2026-10-18 (Python 3.14.6):
+# 2555 pruebas de Python, 91 de interfaz y 25 de navegador, todas aprobadas.
+# Instalación: py -3 -m pip install -r requirements.txt
+pydantic==2.13.4
+fastapi==0.141.1
+uvicorn[standard]==0.52.3
+pytest==9.1.1
+# Cliente HTTP de las pruebas (fastapi.testclient).
+httpx2==2.10.0
