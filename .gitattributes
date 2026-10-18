@@ -1,0 +1,7 @@
+# Archivos cuya integridad se comprueba por el hash SHA-256 de sus BYTES
+# (tests/test_d9_datos_tecnicos_explicitados.py y tests/test_connected_beam_statics_phase5a.py).
+# Se extraen siempre tal cual están en el repositorio, sin convertir finales de línea, para que
+# el hash coincida en cualquier sistema y con cualquier core.autocrlf: Git para Windows trae
+# core.autocrlf=true y, sin esta regla, un clon en Windows los convertía a CRLF y fallaban.
+tests/freeze/*.json -text
+docs/analisis/h2_diff_freeze.json -text
