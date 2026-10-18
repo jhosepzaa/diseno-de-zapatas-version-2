@@ -13,6 +13,10 @@ export default mergeConfig(
       include: ["src/**/*.test.{ts,tsx}"],
       css: false,
       restoreMocks: true,
+      // 2026-10-16: una ejecución tras la suite de Python (máquina cargada) dio 1 fallo que no se
+      // reprodujo en 5 ejecuciones más, 2 de ellas con carga simultánea. Las pruebas con muchos
+      // clics tardan hasta ~1 s sin carga; el límite por omisión (5 s) deja poco margen.
+      testTimeout: 20_000,
     },
   }),
 );
