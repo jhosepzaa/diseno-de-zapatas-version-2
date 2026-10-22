@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import SiteLimitsPanel from "./SiteLimitsPanel";
 import { conDimension, conForma } from "../lib/columna";
+import { conSeparacion, distanciaParaNueva, problemasDeSeparacion, separacionesDe } from "../lib/separaciones";
 import type {
   CombinedColumnInput,
   CombinedDesignRequest,
@@ -62,13 +63,13 @@ const TOP_COVER_CASES: { value: string; label: string }[] = [
   { value: "vaciado_contra_suelo", label: "Vaciada contra el suelo — 75 mm (§7.7.1 a)" },
 ];
 
-function nuevaColumna(indice: number): CombinedColumnInput {
+function nuevaColumna(indice: number, distancia = indice === 0 ? 0 : 5): CombinedColumnInput {
   return {
     label: `C${indice + 1}`,
     shape: "cuadrada",
     bx_m: 0.5,
     by_m: 0.5,
-    distance_from_first_m: indice === 0 ? 0 : 5,
+    distance_from_first_m: distancia,
     transverse_offset_m: 0,
     combinations: [
       {
@@ -133,7 +134,8 @@ export default function CombinedInputPanel({
   };
 
   const addColumna = () => {
-    const nueva = nuevaColumna(value.columns.length);
+    // La nueva columna va al final y repite la última separación entre ejes.
+    const nueva = nuevaColumna(value.columns.length, distanciaParaNueva(value.columns, 5));
     if (porCasos) {
       nueva.combinations = [];
       nueva.load_cases = casosConEstructura(value.columns[0]?.load_cases ?? casosIniciales());
@@ -171,7 +173,11 @@ export default function CombinedInputPanel({
   );
 
   const sinRecubrimiento = !value.top_cover.case && !value.top_cover.explicit_mm;
-  useEffect(() => { onListo?.(!sinRecubrimiento); }, [sinRecubrimiento, onListo]);
+  const separaciones = separacionesDe(value.columns);
+  const problemasSep = problemasDeSeparacion(value.columns, value.search.longitudinal_direction ?? "X");
+  const separacionInvalida = problemasSep.some((x) => x.nivel === "error");
+  const listo = !sinRecubrimiento && !separacionInvalida;
+  useEffect(() => { onListo?.(listo); }, [listo, onListo]);
 
   return (
     <div className="input-panel">
@@ -205,10 +211,44 @@ export default function CombinedInputPanel({
         <div className="panel-body">
           <div className="note info">
             <strong>Cómo se sitúan las columnas</strong>
-            Cada columna se ubica por su <em>distancia a la primera</em>, que es lo que impone
-            la estructura y no cambia. La distancia del extremo de la zapata a esa primera
-            columna se declara abajo: para una columna en límite de propiedad vale la mitad de
-            su ancho, porque la cara queda al ras del lindero.
+            Las columnas van en orden a lo largo de la zapata, separadas por la distancia entre
+            sus ejes, que impone la estructura y no cambia durante la búsqueda. La distancia del
+            extremo de la zapata a la primera columna se declara más abajo: para una columna en
+            límite de propiedad vale la mitad de su ancho, porque la cara queda al ras del lindero.
+          </div>
+
+          <div className="separaciones" aria-labelledby="sep-titulo">
+            <h3 id="sep-titulo">Separación entre ejes de columnas</h3>
+            {separaciones.map((s) => (
+              <div className="sep-fila" key={s.k}>
+                <label htmlFor={`sep-${s.k}`}>
+                  Eje {s.desde} <span aria-hidden="true">↔</span> eje {s.hasta}
+                </label>
+                <input
+                  id={`sep-${s.k}`}
+                  type="number"
+                  step={0.1}
+                  min={0}
+                  value={s.valor}
+                  onChange={(e) =>
+                    onChange({ ...value, columns: conSeparacion(value.columns, s.k, e.target.value === "" ? 0 : Number(e.target.value)) })
+                  }
+                />
+                <span className="sep-unidad">{u.length}</span>
+              </div>
+            ))}
+            {value.columns.length > 1 && (
+              <div className="hint">
+                Entre ejes extremos ({value.columns[0].label} → {value.columns[value.columns.length - 1].label}):{" "}
+                {value.columns[value.columns.length - 1].distance_from_first_m} {u.length}. Cambiar una
+                separación desplaza esa columna y las siguientes; las demás separaciones no cambian.
+              </div>
+            )}
+            {problemasSep.map((x, i) => (
+              <div key={i} className={`note ${x.nivel === "error" ? "fail" : "warn"}`} role={x.nivel === "error" ? "alert" : undefined}>
+                {x.mensaje}
+              </div>
+            ))}
           </div>
 
           {value.columns.map((c, i) => (
@@ -236,13 +276,6 @@ export default function CombinedInputPanel({
               <div className="combo-fields">
                 {num(`bx (${u.length})`, c.bx_m, (n) => setColumna(i, conDimension(c, { bx_m: n })))}
                 {num(`by (${u.length})`, c.by_m, (n) => setColumna(i, conDimension(c, { by_m: n })))}
-                {num(
-                  `Dist. a C1 (${u.length})`,
-                  c.distance_from_first_m,
-                  (n) => setColumna(i, { distance_from_first_m: n }),
-                  "Distancia entre ejes desde la primera columna. La primera vale 0.",
-                  0.1
-                )}
               </div>
 
               {!porCasos && c.combinations.map((k, j) => (
@@ -430,11 +463,14 @@ export default function CombinedInputPanel({
         </div>
       </div>
 
-      <button className="primary" onClick={onRun} disabled={running || sinRecubrimiento}>
+      <button className="primary" onClick={onRun} disabled={running || !listo}>
         {running ? "Calculando…" : "Calcular zapata combinada"}
       </button>
       {sinRecubrimiento && (
         <div className="hint">Declare el recubrimiento superior para poder calcular.</div>
+      )}
+      {separacionInvalida && (
+        <div className="hint">Corrija la separación entre ejes de columnas para poder calcular.</div>
       )}
     </div>
   );

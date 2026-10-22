@@ -1060,6 +1060,15 @@ li { margin-bottom: 5px; }
 .combo-card-head input, .combo-card-head select { height: 28px; font-size: 12px; }
 .combo-card-head .combo-name { flex: 1; min-width: 120px; width: auto; }
 .combo-fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+/* Separación entre ejes de columnas (combinada): dato de la estructura, a la vista. */
+.separaciones { border: 1px solid var(--acc-ring); background: var(--acc-soft); border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px; display: grid; gap: 8px; }
+.separaciones h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.sep-fila { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; align-items: center; gap: 8px; }
+.sep-fila label { font-size: 13px; color: var(--ink); }
+.sep-fila input { width: 100%; font-family: var(--mono); text-align: right; }
+.sep-unidad { font: 12px var(--mono); color: var(--mute); min-width: 2.5em; }
+.separaciones .hint { margin: 0; }
+.separaciones .note { margin: 0; }
 .combo-field label {
   font: 500 10px var(--mono);
   color: var(--mute);
