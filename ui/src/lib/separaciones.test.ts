@@ -42,17 +42,31 @@ describe("separación entre ejes ↔ distancia a la primera columna", () => {
   });
 });
 
-describe("problemas de la entrada de separaciones", () => {
+describe("problemas de la entrada de separaciones (regla D-3 del motor)", () => {
   it("posiciones correctas: ningún problema", () => {
     expect(problemasDeSeparacion([col("C1", 0), col("C2", 5)], "X")).toEqual([]);
   });
 
-  it("separación nula o negativa: error", () => {
-    const p = problemasDeSeparacion([col("C1", 0), col("C2", 5), col("C3", 5)], "X");
-    expect(p).toHaveLength(1);
-    expect(p[0].nivel).toBe("error");
-    expect(p[0].mensaje).toContain("C2 → C3");
-    expect(problemasDeSeparacion([col("C1", 0), col("C2", -1)], "X")[0].nivel).toBe("error");
+  it("columnas coincidentes o encimadas: error, como el 422 del motor", () => {
+    for (const d of [5, 5.3, 4.6]) {
+      const p = problemasDeSeparacion([col("C1", 0), col("C2", 5), col("C3", d)], "X");
+      const errores = p.filter((x) => x.nivel === "error");
+      expect(errores, `C3 a ${d}`).toHaveLength(1);
+      expect(errores[0].mensaje).toContain("C2 y C3 se superponen");
+    }
+  });
+
+  it("caras en contacto: solo aviso; separadas: nada", () => {
+    expect(problemasDeSeparacion([col("C1", 0), col("C2", 0.5)], "X")).toEqual([
+      { nivel: "aviso", mensaje: "C1 y C2 se tocan: sus caras están en contacto." },
+    ]);
+    expect(problemasDeSeparacion([col("C1", 0), col("C2", 0.51)], "X")).toEqual([]);
+  });
+
+  it("columnas fuera de orden: aviso, no error (el orden no cambia el cálculo)", () => {
+    const p = problemasDeSeparacion([col("C1", 0), col("C2", 5), col("C3", 2)], "X");
+    expect(p.map((x) => x.nivel)).toEqual(["aviso"]);
+    expect(p[0].mensaje).toContain("C3 está antes que C2");
   });
 
   it("primera columna fuera de 0: error", () => {
@@ -60,14 +74,17 @@ describe("problemas de la entrada de separaciones", () => {
     expect(p.map((x) => x.nivel)).toEqual(["error"]);
   });
 
-  it("columnas que se tocan o solapan: aviso, con el lado de la dirección longitudinal", () => {
-    // bx = 0.3 y by = 0.8: en X la semisuma es 0.3, en Y 0.8.
+  it("usa el lado de la dirección longitudinal: 0,30 (X) × 0,80 (Y) con ejes a 0,50 m", () => {
     const c = [col("C1", 0, 0.3, 0.8), col("C2", 0.5, 0.3, 0.8)];
     expect(problemasDeSeparacion(c, "X")).toEqual([]);
-    const enY = problemasDeSeparacion(c, "Y");
-    expect(enY).toHaveLength(1);
-    expect(enY[0].nivel).toBe("aviso");
-    // Justo tocándose también avisa.
-    expect(problemasDeSeparacion([col("C1", 0), col("C2", 0.5)], "X")[0].nivel).toBe("aviso");
+    expect(problemasDeSeparacion(c, "Y").map((x) => x.nivel)).toEqual(["error"]);
+  });
+
+  it("el desplazamiento transversal separa columnas en el mismo eje longitudinal", () => {
+    const lado = (t: number): CombinedColumnInput => ({ ...col("C2", 0), transverse_offset_m: t });
+    const a = { ...col("C1", 0), transverse_offset_m: -0.4 };
+    expect(problemasDeSeparacion([a, lado(0.4)], "X").filter((x) => x.nivel === "error")).toEqual([]);
+    expect(problemasDeSeparacion([{ ...a, transverse_offset_m: -0.2 }, lado(0.2)], "X")
+      .filter((x) => x.nivel === "error")).toHaveLength(1);
   });
 });

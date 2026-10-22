@@ -65,6 +65,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from engine.codes.base import IConcreteCode
 from engine.domain.connected_layout import ConnectedFootingLayout
+from engine.domain.loads import require_vertical_load
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.site_limits import SiteLimits
@@ -556,6 +557,10 @@ def generate_connected_alternatives(
     `workers` reparte el barrido entre procesos: `None` lo decide por tamaño, `1` fuerza
     el recorrido secuencial. El resultado es el MISMO en los dos casos (ver la nota de
     arriba); solo cambia cuánto tarda."""
+    # D-4 (ronda del 2026-10-22): sin ninguna carga vertical no hay sistema que resolver.
+    # Antes cada terna se rechazaba como CARGA_NETA_ASCENDENTE, que nombra otro problema.
+    require_vertical_load([layout.exterior.loads, layout.interior.loads], "las dos columnas")
+
     resultado = ConnectedAlternativeSet()
     params, nota_linderos = recortar_por_linderos(params, layout)
     resultado.search_ranges_m = {

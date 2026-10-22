@@ -1,5 +1,9 @@
 # Decisiones de la ronda de correcciones · combinada y conectada · 2026-10-22
 
+> **APROBADO por el proyectista el 2026-10-22: «Apruebo las recomendaciones».** Rigen las
+> opciones marcadas como recomendadas: D-1a A1, D-1b B1, D-1c C1, D-2 a, D-3 y D-4 en sus
+> recomendadas, D-5 A (aplazar) y D-6 (fuera de la ronda).
+
 Fase 1 del flujo acordado con el proyectista: **análisis, sin código del motor.** Cada decisión
 trae la evidencia, el texto normativo literal, las alternativas, la recomendación y su impacto
 sobre los casos congelados. Nada de esto está implementado: se implementa después de su
@@ -237,6 +241,40 @@ el Top-N editable (fase 5). En la fase 5 hay una consulta menor: el diámetro su
 dibujar la viga de forma orientativa.
 
 ---
+
+## Registro de implementación
+
+### Fase 2 · D-3 y D-4 · 2026-10-22
+
+- **D-4**, `engine/domain/loads.py::require_vertical_load`: una sola función, llamada al
+  ENTRAR a `generate_combined_alternatives` y a `generate_connected_alternatives`, de modo que
+  se aplica con rangos fijos y automáticos antes de evaluar nada. El mensaje empieza como el de
+  la aislada: «La carga vertical total debe ser positiva (compresión)». Alcance exacto el
+  aprobado: solo la ausencia total de carga.
+- **D-3**, `engine/domain/combined_layout.py::footprints_overlap`: un solo predicado, sobre
+  rectángulos con su desplazamiento transversal; tocarse se admite (tolerancia 1e-9 m). Lo usan:
+  - el validador de `CombinedFootingLayout`, que antes solo rechazaba la coincidencia exacta
+    (conserva su mensaje «misma posición»);
+  - `combined_generator.check_column_footprints`, ANTES del barrido. Dentro del barrido
+    `build_layout` omitía el error en silencio en cada geometría, y por eso las columnas
+    coincidentes daban 0 evaluadas sin motivo.
+- **Interfaz**, `ui/src/lib/separaciones.ts`: refleja la regla del motor, que es la que manda.
+  Superposición → error (bloquea Calcular). Contacto → aviso. Una columna antes que la anterior
+  pasa de error a aviso, porque el orden no cambia el cálculo.
+- **Pruebas**: `tests/test_validacion_entradas_d3_d4.py`, con 30 casos: geometría
+  reconstruida a mano, alcance de D-4 y las tres tipologías por los tres caminos de entrada.
+  Interfaz: `separaciones.test.ts`. Mutaciones deliberadas, todas detectadas y revertidas: el
+  contacto contado como superposición (3 fallos), quitar la comprobación previa al barrido
+  (3 fallos), exigir carga en todas las combinaciones (1 fallo).
+- **Prueba anterior actualizada**: `tests/test_api_generation_domain_errors.py` (de la etapa
+  R1) fijaba para la conectada con carga nula un 200 con todo rechazado, el comportamiento que
+  D-4 cambia. Ahora exige 422 con «positiva» en diseño y en memoria, y nunca un 500. Es la
+  única prueba existente que cambió.
+- **Validación**: pytest 2598 aprobadas (2 omitidas), Vitest 114/114, tsc, ESLint y build sin
+  errores. La salida del motor para los 48 casos congelados es idéntica byte a byte a la línea
+  base de la fase 0. Las E2E se corren en la fase 6, como fija el plan.
+- **Sin cambios de resultado** para entradas válidas: los casos congelados siguen idénticos, y
+  la evidencia de `d3_d4_entradas.py` da las mismas aceptadas en las peticiones válidas.
 
 ## Orden de implementación tras la aprobación
 

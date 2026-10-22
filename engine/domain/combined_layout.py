@@ -46,6 +46,35 @@ Direction = Literal["X", "Y"]
 # implementación: `engine.codes.peru.e050_soils.check_shape_ratio`. Aquí no queda ninguna
 # constante propia: duplicarla fue lo que permitió que la aislada no mirara el artículo.
 
+# Tolerancia geométrica de la superposición, m: por debajo, dos caras se TOCAN.
+_TOL_SUPERPOSICION_M = 1e-9
+
+# Huella en planta de una columna: (centro_x, centro_y, semilado_x, semilado_y), m.
+Huella = tuple[float, float, float, float]
+
+
+def footprints_overlap(a: Huella, b: Huella) -> bool:
+    """¿Se superponen con área positiva las huellas rectangulares de dos columnas?
+
+    Decisión D-3 de la ronda del 2026-10-22 (`docs/decisiones_ronda_2026_10_22.md`): dos
+    columnas cuyas secciones ocupan el mismo espacio no describen ninguna estructura real,
+    y hasta entonces una geometría así salía CONFORME. Tocarse —caras en contacto— NO es
+    superponerse y se admite; tampoco lo es compartir el eje longitudinal con separación
+    transversal. Es geometría de la ENTRADA, no un criterio de diseño."""
+    (xa, ya, ax, ay), (xb, yb, bx, by) = a, b
+    return (
+        (ax + bx) - abs(xa - xb) > _TOL_SUPERPOSICION_M
+        and (ay + by) - abs(ya - yb) > _TOL_SUPERPOSICION_M
+    )
+
+
+def overlap_message(label_a: str, label_b: str) -> str:
+    return (
+        f"Las columnas «{label_a}» y «{label_b}» se superponen: sus secciones ocupan el mismo "
+        f"espacio en planta, y eso no describe ninguna estructura real. Revise la separación "
+        f"entre ejes y el desplazamiento transversal (tocarse sí se admite)."
+    )
+
 
 class ColumnOnFooting(BaseModel):
     """Una columna sobre la zapata combinada, con sus propias cargas.
@@ -65,6 +94,11 @@ class ColumnOnFooting(BaseModel):
     @property
     def offset_y_m(self) -> float:
         return self.placement.offset_y_m
+
+
+def _huella(c: ColumnOnFooting) -> Huella:
+    col = c.placement.column
+    return (c.offset_x_m, c.offset_y_m, col.bx_m / 2.0, col.by_m / 2.0)
 
 
 class CombinedFootingLayout(BaseModel):
@@ -88,7 +122,8 @@ class CombinedFootingLayout(BaseModel):
                     f"({c.offset_x_m:+.3f}, {c.offset_y_m:+.3f}) m."
                 )
 
-        # Dos columnas en la misma posición no describen ninguna estructura real.
+        # Dos columnas en la misma posición, o cuyas secciones se superponen, no describen
+        # ninguna estructura real (D-3, 2026-10-22: antes solo se miraba la coincidencia).
         for i, a in enumerate(self.columns):
             for b in self.columns[i + 1 :]:
                 if (
@@ -98,6 +133,8 @@ class CombinedFootingLayout(BaseModel):
                     raise ValueError(
                         f"Las columnas «{a.label}» y «{b.label}» están en la misma posición."
                     )
+                if footprints_overlap(_huella(a), _huella(b)):
+                    raise ValueError(overlap_message(a.label, b.label))
 
         # Todas las columnas deben declarar las mismas combinaciones: una combinación
         # que exista en una columna y no en otra no describe un estado de carga.

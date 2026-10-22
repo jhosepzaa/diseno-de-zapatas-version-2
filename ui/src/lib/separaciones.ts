@@ -52,27 +52,43 @@ export interface ProblemaSeparacion {
   mensaje: string;
 }
 
+/** Por debajo de esto, dos caras se TOCAN: la misma tolerancia que el motor. */
+const TOL = 1e-9;
+
 /**
  * Lo que impide o desaconseja calcular con estas posiciones. Es comprobación de la ENTRADA,
- * no verificación de ingeniería:
- *  - error: la primera columna no está en 0, o una separación no es positiva (las columnas
- *    deben ir en orden a lo largo de la zapata);
- *  - aviso: dos ejes consecutivos más cerca que la semisuma de los lados de las columnas en
- *    la dirección longitudinal, es decir, las columnas se tocarían o se solaparían.
+ * no verificación de ingeniería, y refleja la regla del motor (D-3 de la ronda del
+ * 2026-10-22, `engine/domain/combined_layout.py`, `footprints_overlap`), que es la que
+ * manda: si las huellas se superponen el motor responde 422 igualmente.
+ *  - error: la primera columna no está en 0, o las HUELLAS de dos columnas se superponen
+ *    (con su desplazamiento transversal: dos columnas en el mismo eje pero separadas en
+ *    sentido transversal no se superponen);
+ *  - aviso: dos columnas que se tocan, o una columna antes que la anterior. El orden no
+ *    cambia el cálculo, pero la separación se lee mejor en orden.
  */
 export function problemasDeSeparacion(columnas: CombinedColumnInput[], direccion: string): ProblemaSeparacion[] {
   const problemas: ProblemaSeparacion[] = [];
   if (columnas.length > 0 && columnas[0].distance_from_first_m !== 0) {
     problemas.push({ nivel: "error", mensaje: `La primera columna (${columnas[0].label}) es la referencia: su distancia debe ser 0.` });
   }
-  const lado = (c: CombinedColumnInput) => (direccion === "Y" ? c.by_m : c.bx_m);
   for (const s of separacionesDe(columnas)) {
-    if (!(s.valor > 0)) {
-      problemas.push({ nivel: "error", mensaje: `La separación ${s.desde} → ${s.hasta} debe ser mayor que cero: las columnas van en orden a lo largo de la zapata.` });
-    } else {
-      const minimo = (lado(columnas[s.k - 1]) + lado(columnas[s.k])) / 2;
-      if (s.valor <= minimo) {
-        problemas.push({ nivel: "aviso", mensaje: `${s.desde} y ${s.hasta} se tocan o se solapan: la separación entre ejes (${s.valor}) no supera la semisuma de sus lados (${redondear(minimo)}).` });
+    if (s.valor < 0) {
+      problemas.push({ nivel: "aviso", mensaje: `${s.hasta} está antes que ${s.desde} (separación ${s.valor}). El orden no cambia el cálculo, pero conviene numerarlas en orden.` });
+    }
+  }
+  // Semilados a lo largo de la dirección longitudinal y de la transversal.
+  const semi = (c: CombinedColumnInput) =>
+    direccion === "Y" ? [c.by_m / 2, c.bx_m / 2] : [c.bx_m / 2, c.by_m / 2];
+  for (let i = 0; i < columnas.length; i++) {
+    for (let j = i + 1; j < columnas.length; j++) {
+      const a = columnas[i], b = columnas[j];
+      const [al, at] = semi(a), [bl, bt] = semi(b);
+      const holguraL = al + bl - Math.abs(a.distance_from_first_m - b.distance_from_first_m);
+      const holguraT = at + bt - Math.abs((a.transverse_offset_m ?? 0) - (b.transverse_offset_m ?? 0));
+      if (holguraL > TOL && holguraT > TOL) {
+        problemas.push({ nivel: "error", mensaje: `${a.label} y ${b.label} se superponen: sus secciones ocupan el mismo espacio en planta. Separe sus ejes o desplácelas en sentido transversal (tocarse sí se admite).` });
+      } else if (holguraL >= -TOL && holguraT >= -TOL) {
+        problemas.push({ nivel: "aviso", mensaje: `${a.label} y ${b.label} se tocan: sus caras están en contacto.` });
       }
     }
   }

@@ -43,8 +43,13 @@ from pydantic import BaseModel, Field, model_validator
 from engine.codes.base import IConcreteCode
 from engine.domain.column import Column
 from engine.domain.column_placement import ColumnPlacement
-from engine.domain.combined_layout import ColumnOnFooting, CombinedFootingLayout
-from engine.domain.loads import LoadCaseSet
+from engine.domain.combined_layout import (
+    ColumnOnFooting,
+    CombinedFootingLayout,
+    footprints_overlap,
+    overlap_message,
+)
+from engine.domain.loads import LoadCaseSet, require_vertical_load
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.site_limits import SiteLimits
 from engine.domain.soil import SoilProfile
@@ -232,6 +237,22 @@ def _semi_dimensiones(spec: ColumnSpec, direccion: str) -> tuple[float, float]:
     return spec.column.by_m / 2.0, spec.column.bx_m / 2.0
 
 
+def check_column_footprints(specs: list[ColumnSpec], direccion: str) -> None:
+    """D-3: dos columnas cuyas huellas se superponen hacen inválida la entrada.
+
+    Se mide en el sistema de las posiciones de entrada —longitudinal desde la primera
+    columna, transversal desde el eje de la zapata—: la superposición no depende de L, B
+    ni h. El predicado es el del layout (`footprints_overlap`), una sola implementación."""
+    huellas = [
+        (sp.distance_from_first_m, sp.transverse_offset_m, *_semi_dimensiones(sp, direccion))
+        for sp in specs
+    ]
+    for i, a in enumerate(huellas):
+        for j in range(i + 1, len(huellas)):
+            if footprints_overlap(a, huellas[j]):
+                raise ValueError(overlap_message(specs[i].label, specs[j].label))
+
+
 def _combinacion_permanente(specs: list[ColumnSpec]) -> int:
     """Índice de la primera combinación de servicio sin sismo ni viento; si no la hay, 0.
 
@@ -373,6 +394,12 @@ def generate_combined_alternatives(
     Para cada (longitud, ancho) se toma el PRIMER peralte aceptado: es el mismo criterio
     que el solver de zapata aislada, y por la misma razón —el peralte mínimo viable es el
     de menor volumen de concreto para esa planta—."""
+    # Entradas sin sentido físico: se rechazan ANTES de barrer (D-3 y D-4, ronda del
+    # 2026-10-22). Dentro del barrido `build_layout` las omitiría en silencio en cada
+    # geometría, y el resultado saldría vacío sin ningún motivo.
+    require_vertical_load([sp.loads for sp in specs], "las columnas")
+    check_column_footprints(specs, params.longitudinal_direction)
+
     resultado = CombinedAlternativeSet()
     resumen = CombinedDiscardSummary()
     validas = 0

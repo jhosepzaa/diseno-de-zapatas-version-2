@@ -133,3 +133,24 @@ class LoadCaseSet(BaseModel):
         if dupes:
             raise ValueError(f"Nombres de combinación duplicados: {sorted(dupes)}")
         return self
+
+
+def require_vertical_load(load_sets: list[LoadCaseSet], elementos: str) -> None:
+    """Decisión D-4 de la ronda del 2026-10-22 (`docs/decisiones_ronda_2026_10_22.md`).
+
+    Si NINGUNA combinación —de servicio ni factorizada— de ninguna columna declara carga
+    vertical, no hay nada que cimentar: se rechaza la entrada ANTES de buscar, con el mismo
+    principio de mensaje que la aislada. Hasta entonces la combinada recorría la búsqueda
+    entera con un rango estimado sobre A = 0 y la conectada rechazaba cada terna como
+    `CARGA_NETA_ASCENDENTE`, que es otro problema.
+
+    Solo mira la AUSENCIA total de carga. Una combinación con P ≤ 0 entre otras con carga
+    —un levantamiento por sismo, por ejemplo— no se toca aquí: la resuelve la lógica de
+    cada candidato, y cambiar eso sería una decisión de ingeniería aparte."""
+    combinaciones = [c for s in load_sets for c in (*s.service, *s.factored)]
+    if not any(c.P_kN != 0.0 for c in combinaciones):
+        raise ValueError(
+            "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: "
+            f"ninguna combinación de {elementos} declara carga vertical. Declare la carga "
+            "P de cada columna."
+        )

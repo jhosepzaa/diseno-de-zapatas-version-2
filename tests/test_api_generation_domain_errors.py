@@ -23,20 +23,17 @@ def zero_request(typology, mode):
                                          {'name':'U1','type':'FACTORIZADA','factors':{'CM':1.4,'CV':1.7}}]
     return data
 
-@pytest.mark.parametrize('typology,suffix,status',[('aislada','',422),('combinada','-combined',422),('conectada','-connected',200)])
+# Conectada: 200 con todas las ternas rechazadas hasta la decisión D-4 de la ronda del
+# 2026-10-22 (docs/decisiones_ronda_2026_10_22.md): sin ninguna carga vertical, las tres
+# tipologías responden 422 explicado antes de buscar.
+@pytest.mark.parametrize('typology,suffix,status',[('aislada','',422),('combinada','-combined',422),('conectada','-connected',422)])
 @pytest.mark.parametrize('mode',['directo','casos'])
 @pytest.mark.parametrize('kind',['design','report'])
 def test_zero_loads_transport_existing_domain_result(typology,suffix,status,mode,kind):
     response=TestClient(server.app,raise_server_exceptions=False).post('/api/'+kind+suffix,json=zero_request(typology,mode))
     assert response.status_code==status
-    if status==422:
-        assert 'positiva' in response.json()['detail']['detail']
-        assert 'Internal Server Error' not in response.text
-    elif kind=='design':
-        assert response.json()['overall_status']=='FAIL'
-        assert response.json()['accepted']==[]
-    else:
-        assert 'RECHAZAD' in response.text
+    assert 'positiva' in response.json()['detail']['detail']
+    assert 'Internal Server Error' not in response.text
 
 
 def test_unexpected_internal_errors_are_not_disguised_as_invalid_inputs(monkeypatch):

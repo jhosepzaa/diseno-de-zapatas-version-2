@@ -1,0 +1,20 @@
+=== D-3 · columnas de la combinada (rangos automáticos, C3 = copia de C2)
+  ordenadas 0 / 5 / 8                           200 {'evaluated_count': 648, 'accepted_count': 63, 'discarded_count': 585, 'unresolved_count': 0} · top COMB-021 10.2×5.6×0.75 PASS
+  desordenadas 0 / 5 / 2                        200 {'evaluated_count': 597, 'accepted_count': 48, 'discarded_count': 549, 'unresolved_count': 0} · top COMB-013 6.2×8.0×0.85 PASS
+  misma geometría ordenada 0 / 2 / 5            200 {'evaluated_count': 597, 'accepted_count': 48, 'discarded_count': 549, 'unresolved_count': 0} · top COMB-013 6.2×8.0×0.85 PASS
+  C3 encimada a C2: 0 / 5 / 5,3 (lados 0,50 m)  422 {"detail": {"detail": "Las columnas «C2» y «C3» se superponen: sus secciones ocupan el mismo espacio en planta, y eso no describe ninguna estructura r
+  C3 coincide con C2: 0 / 5 / 5                 422 {"detail": {"detail": "Las columnas «C2» y «C3» se superponen: sus secciones ocupan el mismo espacio en planta, y eso no describe ninguna estructura r
+  ¿0/5/2 y 0/2/5 dan el mismo conjunto de aceptadas? True (48 y 48)
+
+=== D-4 · carga vertical nula (P, M y H en cero)
+  aislada
+     ejemplo, directo          422 {"detail": {"error": "Datos de entrada inválidos", "detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN (columna 0.0 + p
+     ejemplo, por casos        422 {"detail": {"error": "Datos de entrada inválidos", "detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN (columna 0.0 + p
+  combinada
+     ejemplo, directo          422 {"detail": {"detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combinación de las columnas declara carga vert
+     ejemplo, por casos        422 {"detail": {"detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combinación de las columnas declara carga vert
+     fixture UI (auto=True)   422 {"detail": {"detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combinación de las columnas declara carga vert
+  conectada
+     ejemplo, directo          422 {"detail": {"error": "Datos de entrada inválidos", "detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combina
+     ejemplo, por casos        422 {"detail": {"error": "Datos de entrada inválidos", "detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combina
+     fixture UI (auto=True)   422 {"detail": {"error": "Datos de entrada inválidos", "detail": "La carga vertical total debe ser positiva (compresión); recibido 0.0 kN: ninguna combina

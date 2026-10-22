@@ -30,7 +30,8 @@ Registrados en `docs/productividad_interfaz.md` §4.1, comprobados de nuevo sobr
 Ninguno cambia cálculos ni baselines sin decisión. R2, el texto de la sección crítica C1 en
 la memoria de la combinada, ya está resuelto en `main` («a d de las caras… decisión C1»):
 
-1. **R1 — carga vertical nula: las tres tipologías no responden igual.** Remedido el
+1. **R1 — CERRADO en la fase 2 de la ronda (2026-10-22), decisión D-4.** Lo que sigue es la
+   medición que lo motivó. **Carga vertical nula: las tres tipologías no responden igual.** Remedido el
    2026-10-22 sobre `eab419b`, poniendo en cero P, M y H:
    | Petición | Aislada | Combinada | Conectada |
    |---|---|---|---|
@@ -89,7 +90,10 @@ de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación 
   motor coincide con los dos baselines (igualdad del JSON completo; 30 + 18 casos).
   tests/freeze + golden_cases + validation: 315 aprobadas. R1 se volvió a medir (pendiente
   1 de abajo): **no está cerrado** con los rangos automáticos.
-- **Fase 1 · hecha, ESPERA DECISIÓN.** `docs/decisiones_ronda_2026_10_22.md`, con la
+- **Fase 2 · hecha.** D-3 (columnas superpuestas → 422) y D-4 (sin carga vertical → 422
+  antes de buscar, en combinada y conectada). Detalle en el registro de implementación de
+  `docs/decisiones_ronda_2026_10_22.md`. Cierra R1 (pendiente 1 de abajo).
+- **Fase 1 · hecha; aprobada el 2026-10-22** («Apruebo las recomendaciones»). `docs/decisiones_ronda_2026_10_22.md`, con la
   evidencia en `docs/analisis/ronda_2026_10_22/`. Defectos confirmados: D-1b (la franja
   ignora la excentricidad transversal, hasta +35,5 % de Mu), D-1c (falta el mínimo de
   §15.10.4 fuera de las franjas), D-3 (columnas encimadas salen CONFORME) y D-4 (carga
