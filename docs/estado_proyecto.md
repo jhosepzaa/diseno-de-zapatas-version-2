@@ -8,8 +8,9 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 - **Un solo agente (Claude) sobre todo el proyecto**, en esta carpeta y en la rama `main`.
   El trabajo en paralelo con Codex terminó: `claude/tarea` y `codex/tarea` están
-  **integradas por completo en `main`** (merge del 2026-10-18, `a0961db`) y ya no se usan
-  para trabajar.
+  **integradas por completo en `main`** (merge del 2026-10-18, `a0961db`). El 2026-10-22 se
+  quitaron sus worktrees (`D:/zapata-claude`, `D:/zapata-codex`) y se borraron ambas ramas;
+  su historia sigue en `main`. Queda una sola copia de trabajo: esta carpeta.
 - `main` = `4901fdf`, etiqueta `integracion-2026-10-18`, publicada en el repositorio privado
   de GitHub `jhosepzaa/diseno-de-zapatas-version-2`. Validación de ese commit, también
   desde un clon limpio: pytest 2555 aprobadas (2 omitidas), Vitest 91/91, Playwright 25/25,
