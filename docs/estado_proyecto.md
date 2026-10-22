@@ -2,7 +2,39 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-17.
+Última actualización: 2026-10-22.
+
+## Modo de trabajo vigente · 2026-10-22
+
+- **Un solo agente (Claude) sobre todo el proyecto**, en esta carpeta y en la rama `main`.
+  El trabajo en paralelo con Codex terminó: `claude/tarea` y `codex/tarea` están
+  **integradas por completo en `main`** (merge del 2026-10-18, `a0961db`) y ya no se usan
+  para trabajar.
+- `main` = `4901fdf`, etiqueta `integracion-2026-10-18`, publicada en el repositorio privado
+  de GitHub `jhosepzaa/diseno-de-zapatas-version-2`. Validación de ese commit, también
+  desde un clon limpio: pytest 2555 aprobadas (2 omitidas), Vitest 91/91, Playwright 25/25,
+  y `tsc`, ESLint y build sin errores.
+- **Documentos históricos de la etapa con dos agentes.** Las reglas de propiedad que contienen
+  («Codex conserva…», «Claude mantiene…», «no editar el worktree ajeno») ya no rigen:
+  `contratos_ui_codex.md`, `coordinacion_desarrollo_continuo.md`,
+  `paquete_paralelo_claude_codex_2026_10_15.md`, `coordinacion_claude_codex_cortante_h1_h2.md`,
+  `integracion_codex_claude_c6.md` e `integracion_cima_2026_10_16.md`. Se conservan como
+  registro de decisiones; las reglas vigentes están en `CLAUDE.md`.
+- Las secciones de abajo, fechadas, describen el estado de cada momento. Donde dicen que
+  `main` sigue en `b39b320` o que no hubo push, se refieren a esa fecha.
+
+### Pendientes abiertos que pasan a este agente
+
+Registrados en `docs/productividad_interfaz.md` §4.1, comprobados de nuevo sobre `4901fdf`.
+Ninguno cambia cálculos ni baselines sin decisión. R2, el texto de la sección crítica C1 en
+la memoria de la combinada, ya está resuelto en `main` («a d de las caras… decisión C1»):
+
+1. **R1 — combinada con todas las cargas en cero:** responde 200 con un resultado vacío,
+   sin descartes ni motivo. La aislada ya responde 422 explicado.
+
+Cerrado el 2026-10-22: Edge 155.0.4283.62 vuelve a arrancar sin interfaz.
+`npm run test:e2e`, sin variables, da 25/25 con servidores en frío. `E2E_CHANNEL=chrome`
+queda como alternativa.
 
 ## Acero visible y propuestas geométricas · 2026-10-17
 

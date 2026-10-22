@@ -695,8 +695,18 @@ ni estribos. Detalle en `docs/fase9b_vano_libre_y_metricas_viga.md`.
 
 - Python: `py -3`. Ejecutar desde la raíz del proyecto. Los scripts sueltos necesitan
   `PYTHONPATH` en la raíz o `sys.path.insert`.
-- No hay repositorio git: antes de sobrescribir un archivo existente, leerlo. Para
-  comparar, copiar antes al directorio temporal de la sesión.
+- **Repositorio git** en esta carpeta, rama de trabajo `main`, con remoto privado en GitHub
+  (`origin` = `jhosepzaa/diseno-de-zapatas-version-2`). Desde el 2026-10-22 trabaja **un solo
+  agente** (Claude) sobre todo el proyecto —`engine/`, `api/`, `ui/`, `tests/` y `docs/`—; el
+  reparto Claude/Codex por capas y sus worktrees quedaron cerrados, y los documentos de
+  coordinación de esa etapa son históricos (`docs/estado_proyecto.md`).
+- Cada tarea termina en un commit local con mensaje descriptivo. **Push solo cuando el usuario
+  lo pida.** Antes de tocar `main` para algo arriesgado, crear una rama o una etiqueta de
+  respaldo. Nunca reescribir commits publicados ni forzar el push.
+- Antes de sobrescribir un archivo existente, leerlo. Para comparar resultados, copiar antes
+  al directorio temporal de la sesión o usar `git stash`/`git worktree` con un commit conocido.
+- Los finales de línea importan en las referencias verificadas por hash: `.gitattributes`
+  las fija sin conversión. Git para Windows trae `core.autocrlf=true`.
 - **Tests:** `py -3 -m pytest -q`; congelamiento: `py -3 -m pytest tests/freeze -q`.
 - **UI:** `cd ui && npm run build`; tipos: `npx tsc --noEmit -p .`. El build necesita
   `NODE_OPTIONS=--max-old-space-size=4096` en esta máquina: sin él, node aborta por
