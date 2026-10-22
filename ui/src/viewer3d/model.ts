@@ -11,8 +11,10 @@
  *
  *   - Zapatas, columnas y viga: las cajas del `*SceneDTO` del motor.
  *   - Barras: las de `FootingSceneDTO.bars`, con la posición que resolvió el motor.
- *     Solo existen en la zapata aislada; en combinada y conectada el motor declara que
- *     no resuelve el armado, y el visor no se lo inventa.
+ *     En la combinada, las de `CombinedSceneDTO.bars`: armado ORIENTATIVO (decisión del
+ *     proyectista, 2026-10-22), con cantidad y diámetro del cálculo y posición por
+ *     convención de dibujo, que el motor también resuelve y declara (`bars_note`). En la
+ *     conectada el motor no resuelve el armado, y el visor no se lo inventa.
  *   - Cotas: las del motor (`dimensions`), rotuladas en la unidad del usuario.
  *   - Df y cargas: datos de ENTRADA del usuario, no resultados.
  *
@@ -64,6 +66,12 @@ export interface Barra {
   estribo: boolean;
 }
 
+/** Una alternativa que el visor puede mostrar; el texto lo arma quien la ofrece. */
+export interface AlternativaVisor {
+  id: string;
+  texto: string;
+}
+
 export interface Cota {
   id: string;
   texto: string;
@@ -100,6 +108,8 @@ export interface ModeloVisor {
   etiquetas: { texto: string; clase: "tag" | "tag vc"; p: [number, number, number] }[];
   /** Por qué el armado no aparece, cuando no aparece. */
   notaArmado: string | null;
+  /** Cuando el armado dibujado es orientativo: qué es convención de dibujo. */
+  avisoArmado?: string | null;
   notaAlcance: string | null;
 }
 
@@ -255,6 +265,17 @@ export function desdeCombinada(
   const col2 = cols[cols.length - 1]?.caja ?? OCULTA();
   const tope = foot1.cy + foot1.sy / 2;
 
+  const bars = s.bars ?? [];
+  const barras: Barra[] = bars.map((bar, i) => ({
+    a: punto(bar.start, Df, girar),
+    b: punto(bar.end, Df, girar),
+    diametro: bar.diameter_m,
+    // Z1_inf_long_3 / Z1_sup_long_1 / Z1_franja_C2_4, útiles al exportar.
+    nombre: `Z1_${bar.group.startsWith("franja:") ? `franja_${bar.group.slice(7)}` : bar.group === "long_sup" ? "sup_long" : "inf_long"}_${bar.index + 1}`,
+    retardo: (bar.group.startsWith("long") ? 0 : 0.08) + (i / Math.max(1, bars.length)) * 0.45,
+    estribo: false,
+  }));
+
   return {
     tipo: "comb",
     esquema: false,
@@ -267,7 +288,7 @@ export function desdeCombinada(
     beam: OCULTA(col1.cx, foot1.cy - foot1.sy / 2, 0),
     Df,
     recubrimiento: null,
-    barras: [],
+    barras,
     // La escena de la combinada nombra B y L por EJE (X, Y); el resultado y el panel,
     // por significado (largo entre columnas, ancho). Se rotulan por significado para que
     // el visor no llame «B» a lo que el panel llama «L».
@@ -277,10 +298,11 @@ export function desdeCombinada(
     }),
     cargas: cargasSobre(cols.map((c) => c.caja), entrada),
     etiquetas: cols.map((c) => etiquetaColumna(c.label, c.caja, fmtL)),
-    notaArmado:
+    notaArmado: barras.length ? null :
       "El motor diseña el acero de la combinada —caras superior e inferior y franjas " +
-      "transversales— pero no resuelve la posición de cada barra. El visor no la inventa: " +
-      "el armado de diseño está en Resultados.",
+      "transversales— pero esta alternativa no trae armado para dibujar: el armado de " +
+      "diseño está en Resultados.",
+    avisoArmado: barras.length ? (s.bars_note || null) : null,
     notaAlcance: s.scope_note,
   };
 }

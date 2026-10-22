@@ -2,6 +2,15 @@
 
 Fecha: 2026-09-18. Estado: **cerrado**, sin cambios de baseline.
 
+> **Actualización 2026-10-22 (decisión del proyectista).** La vista 3D de la COMBINADA salió
+> de Resultados y `CombinedScene3D` se eliminó. La combinada se ve en 3D en el visor
+> principal (`FoundationViewer`, `viewer3d/model.ts` · `desdeCombinada`), que consume el
+> mismo `CombinedSceneDTO`. El motor entrega ahora una escena por alternativa del Top-N, y el
+> visor deja elegir cuál mostrar. Ese mismo día se añadió un armado ORIENTATIVO, con cantidad
+> y diámetro del cálculo y posición por convención de dibujo
+> (`engine/visualization/combined_visual_rebar.py`). Lo que sigue describe el estado del
+> 2026-09-18; para la conectada sigue vigente.
+
 Cierra la última asimetría de presentación entre las tres tipologías. La zapata aislada ya
 tenía visor 3D desde la Fase 1; la combinada y la conectada solo tenían planta y alzado.
 

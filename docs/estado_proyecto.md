@@ -37,6 +37,38 @@ Cerrado el 2026-10-22: Edge 155.0.4283.62 vuelve a arrancar sin interfaz.
 `npm run test:e2e`, sin variables, da 25/25 con servidores en frío. `E2E_CHANNEL=chrome`
 queda como alternativa.
 
+## Correcciones de la zapata combinada · 2026-10-22
+
+Pedidas por el proyectista en tres puntos; se resuelven de uno en uno.
+
+1. **Separación entre ejes de columnas** (`1b9fdb5`). El dato existía
+   (`distance_from_first_m`), pero escondido como «Dist. a C1» en cada tarjeta. Ahora el
+   cajón de datos tiene un bloque «Separación entre ejes de columnas», con una fila por par
+   consecutivo (`ui/src/lib/separaciones.ts`). Una separación ≤ 0 bloquea Calcular;
+   columnas que se tocan o se solapan dan aviso. Contrato y motor sin cambios.
+   **Hueco anotado, sin decidir:** el motor no valida el orden ni el solape de las
+   columnas de la combinada (solo `ge=0`). Añadirlo cambia qué entradas se aceptan:
+   decisión de ingeniería.
+2. **Acero en el visor 3D aunque la disposición no sea la correcta.** Decisión del
+   proyectista: el visor es una herramienta visual. `CombinedSceneDTO` lleva `bars`
+   y `bars_note` (aditivo), de `engine/visualization/combined_visual_rebar.py`. Cantidad,
+   diámetro y recubrimiento son los del cálculo; la posición es convención de dibujo:
+   reparto uniforme, longitudinal inferior debajo y franjas centradas en su columna, que
+   se corren hacia dentro si rebasan. No entra en verificaciones, métricas, estados ni
+   baselines. La propuesta física con orden de capas declarado sigue siendo la de Acero
+   (`steel_detail.py`). El visor lo rotula «Armado orientativo».
+3. **Cualquier alternativa del Top-N en el visor principal; sin 3D en Resultados.** Cada
+   `top[i]` de `/api/design-combined` lleva su `scene`, aditivo; `scene` sigue siendo la
+   de top[0], el mismo objeto. El visor tiene el selector «Alternativa en el modelo», y
+   las propiedades (con el `status_note` de «no conforme»), la traza y el «Ver en el
+   modelo» del comparador comparten una sola selección (`selCombinada`, como
+   `selAislada`). Resultados ya no monta 3D: `CombinedScene3D` se eliminó, y el esquema
+   2D se conserva rotulado como el de la recomendada. Alcance: el Top-N, 5 por omisión;
+   las demás aceptadas del comparador no traen escena. La referencia
+   `docs/contratos/ejemplos/combinada.respuesta.json` NO se regeneró: el test D9 retira
+   solo los campos nuevos, `scene.bars`, `scene.bars_note` y `top[i].scene`, y compara el
+   resto íntegro.
+
 ## Acero visible y propuestas geométricas · 2026-10-17
 
 Código `08a55e6` sobre el candidato conjunto `a4b2f06`, en `codex/tarea`.

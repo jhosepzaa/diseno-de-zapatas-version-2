@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import type { Formateador } from "../lib/units";
 import type {
   CombinedDesignRequest,
@@ -8,8 +7,8 @@ import type {
 } from "../lib/api";
 import { useMemoria } from "../lib/useMemoria";
 import CombinedFootingDiagram from "./CombinedFootingDiagram";
-// Carga diferida: three y @react-three se descargan solo al dibujar.
-const CombinedScene3D = lazy(() => import("./CombinedScene3D"));
+// La vista 3D de la alternativa salió de Resultados (2026-10-22): el visor principal muestra
+// en 3D la alternativa del Top-N que elija el proyectista (`FoundationViewer`).
 
 interface Props {
   data: CombinedDesignResponse;
@@ -354,18 +353,9 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
 
       {data.scene && (
         <div className="panel">
-          <h2>Esquema de la alternativa {data.scene.alternative_id}</h2>
+          <h2>Esquema de la alternativa recomendada {data.scene.alternative_id}</h2>
           <div className="panel-body">
             <CombinedFootingDiagram scene={data.scene} />
-          </div>
-        </div>
-      )}
-
-      {data.scene && (
-        <div className="panel">
-          <h2>Vista 3D de la alternativa {data.scene.alternative_id}</h2>
-          <div className="panel-body">
-            <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><CombinedScene3D scene={data.scene} /></Suspense>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ModeloVisor } from "../viewer3d/model";
+import type { AlternativaVisor, ModeloVisor } from "../viewer3d/model";
 import {
   EscenaCima,
   type Banderas,
@@ -44,12 +44,19 @@ export default function FoundationViewer({
   showSoil = true,
   initialMode = "transparente",
   onSteelDetails,
+  alternativas,
+  seleccion = 0,
+  onSeleccion,
 }: {
   modelo: ModeloVisor;
   nombreArchivo: string;
   showSoil?: boolean;
   initialMode?: Modo;
   onSteelDetails?: () => void;
+  /** Alternativas calculadas que el visor puede mostrar, en orden (la 0 es la recomendada). */
+  alternativas?: AlternativaVisor[];
+  seleccion?: number;
+  onSeleccion?: (indice: number) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const capaRef = useRef<HTMLDivElement>(null);
@@ -140,8 +147,16 @@ export default function FoundationViewer({
       <div className="cima-stage" ref={hostRef} />
       <div className="cima-labels" ref={capaRef} />
 
-      {/* Arriba-izquierda: modos, eje de corte y capas */}
+      {/* Arriba-izquierda: alternativa, modos, eje de corte y capas */}
       <div className="ov tl">
+        {alternativas && alternativas.length > 0 && onSeleccion && (
+          <label className="cima-alt">
+            <span>Alternativa en el modelo</span>
+            <select aria-label="Alternativa en el modelo" value={seleccion} onChange={(e) => onSeleccion(Number(e.target.value))}>
+              {alternativas.map((a, i) => <option key={a.id} value={i}>{a.texto}</option>)}
+            </select>
+          </label>
+        )}
         {onSteelDetails && <button className="cima-btn" style={{ maxWidth: "100%", whiteSpace: "normal" }} onClick={onSteelDetails}>Propuestas y detalle de acero</button>}
         <div className="seg" role="group" aria-label="Modo de visualización">
           {MODOS.map((m) => (
@@ -175,7 +190,13 @@ export default function FoundationViewer({
             </button>
           ))}
         </div>
-        {onSteelDetails && modelo.barras.length > 0 && <div className="cima-badge suave"><b>Detalle físico separado</b>La parrilla del visor general es orientativa. Consulte Acero para ver separación física, recubrimientos y propuestas por barra.</div>}
+        {modelo.barras.length > 0 && modelo.avisoArmado && (
+          <details className="cima-badge suave plegable">
+            <summary><b>Armado orientativo</b><span>no es plano de construcción</span></summary>
+            {modelo.avisoArmado}
+          </details>
+        )}
+        {onSteelDetails && modelo.barras.length > 0 && !modelo.avisoArmado && <div className="cima-badge suave"><b>Detalle físico separado</b>La parrilla del visor general es orientativa. Consulte Acero para ver separación física, recubrimientos y propuestas por barra.</div>}
         {modelo.esquema && (
           <div className="cima-badge">
             <b>Esquema · sin calcular</b>

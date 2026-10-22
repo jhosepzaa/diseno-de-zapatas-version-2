@@ -62,6 +62,17 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
         datos.pop("elapsed_seconds", None)
         if "summary" in datos:
             datos["summary"].pop("elapsed_seconds", None)
+    if tipo == "combinada":
+        # 2026-10-22: armado ORIENTATIVO del visor, campo aditivo de presentación posterior
+        # a la referencia (`combined_visual_rebar.py`). No toca números ni estados; la
+        # referencia no se regenera y el resto de la respuesta se compara íntegro.
+        assert "bars" not in anterior["scene"] and actual["scene"]["bars"]
+        actual["scene"].pop("bars")
+        actual["scene"].pop("bars_note")
+        # 2026-10-22: escena por alternativa del Top-N, también aditiva y de presentación.
+        for alt in actual["top"]:
+            assert "scene" not in next(a for a in anterior["top"] if a["id"] == alt["id"])
+            alt.pop("scene")
     if tipo == "conectada":
         # La referencia histórica no se regenera. C6 corrigió SOLO esta hipótesis
         # de presentación obsoleta sobre H2 ya aprobado. La igualdad íntegra abajo

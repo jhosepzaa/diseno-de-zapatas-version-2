@@ -18,6 +18,7 @@ import ComparadorAlternativas from "./components/ComparadorAlternativas";
 import MetradosView from "./components/MetradosView";
 import ExploradorTraza, { type FuenteTraza } from "./components/ExploradorTraza";
 import {
+  alternativasCombinada,
   modeloAislada,
   modeloCombinada,
   modeloConectada,
@@ -330,7 +331,9 @@ export default function App() {
   const [datosAbiertos, setDatosAbiertos] = useState(true);
   const [dock, setDock] = useState<EstadoDock>("cerrado");
   const [selAislada, setSelAislada] = useState(0);
-  const [selTrazaCombinada, setSelTrazaCombinada] = useState(0);
+  // Alternativa de la combinada que muestran el visor, las propiedades y la traza: una sola
+  // selección, como `selAislada` (2026-10-22).
+  const [selCombinada, setSelCombinada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [detailSession, setDetailSession] = useState(emptySession);
@@ -569,7 +572,7 @@ export default function App() {
     if (window.matchMedia("(max-width: 1500px) and (min-width: 901px)").matches) setDatosAbiertos(false);
   }, []);
   useEffect(() => { if (result) { setSelAislada(0); alLlegarResultado(); } }, [result, alLlegarResultado]);
-  useEffect(() => { if (combResult) { setSelTrazaCombinada(0); alLlegarResultado(); } }, [combResult, alLlegarResultado]);
+  useEffect(() => { if (combResult) { setSelCombinada(0); alLlegarResultado(); } }, [combResult, alLlegarResultado]);
   useEffect(() => { if (connResult) alLlegarResultado(); }, [connResult, alLlegarResultado]);
   useEffect(() => { if (beamResult) alLlegarResultado(); }, [beamResult, alLlegarResultado]);
 
@@ -578,21 +581,21 @@ export default function App() {
   const modelo = useMemo(() => {
     switch (tipologia) {
       case "aislada": return modeloAislada(request, result, selAislada, fmtAislada);
-      case "combinada": return modeloCombinada(combRequest, combResult, fmtCombinada);
+      case "combinada": return modeloCombinada(combRequest, combResult, selCombinada, fmtCombinada);
       case "conectada": return modeloConectada(connRequest, connResult, fmtConectada);
       default: return modeloViga(beamRequest, beamResult, fmtViga);
     }
-  }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, fmtCombinada,
+  }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, selCombinada, fmtCombinada,
     connRequest, connResult, fmtConectada, beamRequest, beamResult, fmtViga]);
 
   const propiedades = useMemo(() => {
     switch (tipologia) {
       case "aislada": return propiedadesAislada(request, result, selAislada, fmtAislada);
-      case "combinada": return propiedadesCombinada(combRequest, combResult, fmtCombinada);
+      case "combinada": return propiedadesCombinada(combRequest, combResult, selCombinada, fmtCombinada);
       case "conectada": return propiedadesConectada(connRequest, connResult, fmtConectada);
       default: return propiedadesViga(beamRequest, beamResult, fmtViga);
     }
-  }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, fmtCombinada,
+  }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, selCombinada, fmtCombinada,
     connRequest, connResult, fmtConectada, beamRequest, beamResult, fmtViga]);
 
   const calcular: Record<Tipologia, () => void> = {
@@ -737,9 +740,9 @@ export default function App() {
       const a = result.top[selAislada];
       return { titulo: `Alternativa ${a.id} (posición ${selAislada + 1} del Top-${result.top.length})`, entradas: a.trace };
     }
-    if (tipologia === "combinada" && combResult?.top[selTrazaCombinada]?.trace?.length) {
-      const a = combResult.top[selTrazaCombinada];
-      return { titulo: `Alternativa ${a.id} (posición ${selTrazaCombinada + 1} del Top-${combResult.top.length})`, entradas: a.trace! };
+    if (tipologia === "combinada" && combResult?.top[selCombinada]?.trace?.length) {
+      const a = combResult.top[selCombinada];
+      return { titulo: `Alternativa ${a.id} (posición ${selCombinada + 1} del Top-${combResult.top.length})`, entradas: a.trace! };
     }
     if (tipologia === "conectada" && connResult) {
       return { titulo: `Mejor alternativa por costo${connResult.accepted[0] ? ` (${connResult.accepted[0].id})` : ""} y sistema`, entradas: connResult.trace };
@@ -756,13 +759,17 @@ export default function App() {
 
   const idsConEscena =
     tipologia === "aislada" ? (result?.top.map((a) => a.id) ?? [])
-      : tipologia === "combinada" ? (combResult?.scene ? [combResult.scene.alternative_id] : [])
+      : tipologia === "combinada" ? (combResult?.top.filter((a, i) => a.scene || (i === 0 && combResult.scene)).map((a) => a.id) ?? [])
         : tipologia === "conectada" ? (connResult?.scene ? [connResult.scene.alternative_id] : [])
           : [];
   const verEnModelo = (id: string) => {
     if (tipologia === "aislada" && result) {
       const i = result.top.findIndex((a) => a.id === id);
       if (i >= 0) setSelAislada(i);
+    }
+    if (tipologia === "combinada" && combResult) {
+      const i = combResult.top.findIndex((a) => a.id === id);
+      if (i >= 0) setSelCombinada(i);
     }
     setDock("medio");
     setPanelDock("resultados");
@@ -920,7 +927,12 @@ export default function App() {
       </CajonDatos>
 
       <main className="cima-centro">
-        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} onSteelDetails={() => { setPanelDock("acero"); setDock("completo"); }} /></Suspense>
+        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} onSteelDetails={() => { setPanelDock("acero"); setDock("completo"); }}
+          {...(tipologia === "combinada" && combResult && combResult.top.length > 0 ? {
+            alternativas: alternativasCombinada(combResult, fmtCombinada),
+            seleccion: selCombinada,
+            onSeleccion: setSelCombinada,
+          } : {})} /></Suspense>
 
         <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock} pestanas={pestanasDock}>
           {panelDock === "alternativas" && (
@@ -969,13 +981,11 @@ export default function App() {
             {tipologia === "combinada" && combResult && combResult.top.length > 1 && (
               <div className="panel-body">
                 <label>Alternativa de traza
-                  <select value={selTrazaCombinada} onChange={(e) => setSelTrazaCombinada(Number(e.target.value))}>
+                  <select value={selCombinada} onChange={(e) => setSelCombinada(Number(e.target.value))}>
                     {combResult.top.map((a, i) => <option key={a.id} value={i}>{a.id}</option>)}
                   </select>
                 </label>
-                {selTrazaCombinada !== 0 && combResult.scene && (
-                  <p>El modelo 3D muestra {combResult.scene.alternative_id}; la traza identifica la alternativa elegida arriba.</p>
-                )}
+                <p className="hint">Es la misma alternativa que muestra el modelo 3D.</p>
               </div>
             )}
             <ExploradorTraza fuente={fuenteTraza} sinTraza={sinTraza} />

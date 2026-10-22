@@ -63,6 +63,28 @@ test("combinada: cálculo, comparador y memoria de COMB-008", async ({ page }) =
   await expect(dock).toContainText(/\d+ evaluadas · \d+ aceptadas, de ellas \d+ conformes/);
   guardarTexto("combinada_resumen.txt", await dock.innerText());
 
+  await test.step("visor principal: cualquier alternativa del Top-N, con su armado orientativo", async () => {
+    // 2026-10-22: la vista 3D salió de Resultados; el visor principal elige la alternativa.
+    await expect(page.locator("section.dock canvas")).toHaveCount(0);
+    // El dock «Completo» tapa el visor: se oculta para mirarlo, como haría el usuario.
+    await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+    const visor = page.locator("main .cima-view").first();
+    const selector = page.getByRole("combobox", { name: "Alternativa en el modelo" });
+    const opciones = await selector.locator("option").allTextContents();
+    expect(opciones.length).toBeGreaterThan(1);
+    expect(opciones[0]).toContain("recomendada");
+    const id = opciones[1].split(" · ")[0];
+    await selector.selectOption("1");
+    await expect(visor.locator(".steps .ep.on")).toHaveText(id);
+    await expect(visor).toHaveAttribute("data-model-ready", "true");
+    expect(Number(await visor.getAttribute("data-steel-segments"))).toBeGreaterThan(0);
+    await expect(visor.getByText("Armado orientativo", { exact: true })).toBeVisible();
+    const props = page.getByRole("complementary", { name: "Propiedades" });
+    await expect(props).toContainText(id);
+    await expect(props).toContainText(`Alternativa 2 de ${opciones.length}`);
+    await visor.screenshot({ path: "e2e/salida/combinada_visor_alternativa_2.png" });
+  });
+
   await test.step("COMB-008 desde el comparador", async () => {
     const v = await memoriaDesdeComparador(page, "COMB-008");
     await expect(v).toHaveTitle(/COMB-008/);

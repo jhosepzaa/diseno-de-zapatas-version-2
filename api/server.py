@@ -725,21 +725,24 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
         ]
 
         # Pendiente 1: el esquema lo arma el motor a partir del layout que usó el cálculo.
+        # Desde el 2026-10-22, una escena por alternativa del Top-N (como la aislada), para
+        # que el visor principal muestre la que elija el proyectista. `scene` sigue siendo
+        # la de la recomendada, top[0]: el mismo objeto, por contrato.
         from engine.visualization.combined_scene import build_combined_scene
 
-        escena = None
-        if mejores:
-            escena = schemas.CombinedSceneOut.model_validate(
+        for a, out in zip(mejores, salida):
+            out.scene = schemas.CombinedSceneOut.model_validate(
                 build_combined_scene(
                     build_layout(
-                        specs, mejores[0].length_m, mejores[0].width_m,
-                        mejores[0].first_column_edge_distance_m, params.longitudinal_direction,
-                        transverse_shift_m=mejores[0].transverse_shift_m,
+                        specs, a.length_m, a.width_m,
+                        a.first_column_edge_distance_m, params.longitudinal_direction,
+                        transverse_shift_m=a.transverse_shift_m,
                     ),
-                    mejores[0],
+                    a,
                 ),
                 from_attributes=True,
             )
+        escena = salida[0].scene if salida else None
 
         # ¿La geometría recomendada quedó contra el borde del rango explorado? Misma
         # comprobación que en la aislada y la conectada, con una sola implementación

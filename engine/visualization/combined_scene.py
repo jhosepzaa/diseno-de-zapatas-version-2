@@ -16,8 +16,11 @@ visor pueda rotular la planta sin deducirla.
 
 LO QUE NO SE DIBUJA, Y SE DECLARA
 =================================
-- El armado. El motor resuelve las posiciones de barra de la zapata aislada
-  (`FootingRebarGeometry`), no las de la combinada.
+- La POSICIÓN real del armado. El motor resuelve las posiciones de barra de la zapata
+  aislada (`FootingRebarGeometry`), no las de la combinada. Desde el 2026-10-22, por
+  decisión del proyectista, la escena lleva un armado ORIENTATIVO (`bars`): cantidad y
+  diámetro del cálculo, posición por convención de dibujo
+  (`combined_visual_rebar.py`, `bars_note`).
 - El relleno sobre la zapata y la profundidad de cimentación: el alzado se dibuja desde la
   base de la zapata, no desde el nivel de terreno.
 - El tramo de columna que emerge es de presentación (`COLUMN_STUB_HEIGHT_M`), no un dato
@@ -38,6 +41,11 @@ from engine.domain.combined_layout import CombinedFootingLayout
 from engine.optimization.combined_generator import CombinedAlternative
 from engine.results.status import CheckStatus
 from engine.results.vocabulary import status_label
+from engine.visualization.combined_visual_rebar import (
+    COMBINED_VISUAL_REBAR_NOTE,
+    CombinedVisualBarDTO,
+    build_combined_visual_bars,
+)
 from engine.visualization.scene_dto import COLUMN_STUB_HEIGHT_M, BoxDTO, DimensionDTO, Vec3
 
 COMBINED_SCOPE_NOTE = (
@@ -83,6 +91,11 @@ class CombinedSceneDTO(BaseModel):
 
     dimensions: list[DimensionDTO]
     scope_note: str = COMBINED_SCOPE_NOTE
+    bars: list[CombinedVisualBarDTO] = Field(
+        default_factory=list,
+        description="Armado ORIENTATIVO: posición por convención de dibujo, no del cálculo.",
+    )
+    bars_note: str = COMBINED_VISUAL_REBAR_NOTE
 
 
 def build_combined_scene(
@@ -160,4 +173,5 @@ def build_combined_scene(
         footing=BoxDTO(center=Vec3(x=0.0, y=0.0, z=h / 2.0), size=Vec3(x=B, y=L, z=h)),
         columns=columnas,
         dimensions=dims,
+        bars=build_combined_visual_bars(layout, r),
     )

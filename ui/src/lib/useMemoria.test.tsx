@@ -9,7 +9,6 @@ import { crearFormateador } from "./units";
 import { aislada, combinada, conectada, referencia, viga } from "../test/fixtures";
 
 // Las escenas 3D no son objeto de estas pruebas y jsdom no tiene WebGL ni ResizeObserver.
-vi.mock("../components/CombinedScene3D", () => ({ default: () => null }));
 vi.mock("../components/ConnectedScene3D", () => ({ default: () => null }));
 
 /**

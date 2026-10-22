@@ -584,6 +584,8 @@ export interface CombinedAlternativeOut {
   stability?: CombinedStabilityOut | null;
   status: string;
   status_label?: string;
+  /** 2026-10-22: escena 3D de ESTA alternativa del Top-N (la de top[0] es `scene`). */
+  scene?: CombinedSceneOut | null;
 }
 
 export interface CombinedStabilityCheckOut {
@@ -709,6 +711,23 @@ export interface CombinedSceneOut {
   columns: CombinedColumnMarkOut[];
   dimensions: DimensionOut[];
   scope_note: string;
+  /** Armado ORIENTATIVO (2026-10-22): cantidad y diámetro del cálculo, posición por convención de dibujo. */
+  bars?: CombinedVisualBarOut[];
+  bars_note?: string;
+}
+
+/** Barra del armado orientativo de la combinada, en el sistema de la escena (SI). */
+export interface CombinedVisualBarOut {
+  /** "long_inf", "long_sup" o "franja:<columna>". */
+  group: string;
+  index: number;
+  direction: string;
+  layer: string;
+  designation: string;
+  diameter_m: number;
+  length_m: number;
+  start: Vec3;
+  end: Vec3;
 }
 
 export async function runCombinedDesign(

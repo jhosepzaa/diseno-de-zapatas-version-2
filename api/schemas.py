@@ -711,6 +711,13 @@ class CombinedAlternativeOut(BaseModel):
             "| NO VERIFICADA | RECHAZADA. Es presentación; el criterio va en `status`."
         ),
     )
+    scene: "CombinedSceneOut | None" = Field(
+        default=None,
+        description=(
+            "2026-10-22: escena 3D de ESTA alternativa del Top-N, para elegirla en el visor "
+            "principal. La de top[0] es la misma que `CombinedDesignResponse.scene`."
+        ),
+    )
 
 
 class CombinedComparisonRowOut(BaseModel):
@@ -779,6 +786,20 @@ class CombinedColumnMarkOut(BaseModel):
     box: BoxOut
 
 
+class CombinedVisualBarOut(BaseModel):
+    """Barra del armado orientativo de la combinada (posición por convención de dibujo)."""
+
+    group: str
+    index: int
+    direction: str
+    layer: str
+    designation: str
+    diameter_m: float
+    length_m: float
+    start: Vec3Out
+    end: Vec3Out
+
+
 class CombinedSceneOut(BaseModel):
     """Esquema 2D de la zapata combinada (pendiente 1). Posiciones resueltas por el motor."""
 
@@ -794,6 +815,12 @@ class CombinedSceneOut(BaseModel):
     columns: list[CombinedColumnMarkOut]
     dimensions: list[DimensionOut]
     scope_note: str
+    # 2026-10-22: armado orientativo para el visor (aditivo).
+    bars: list[CombinedVisualBarOut] = Field(default_factory=list)
+    bars_note: str = ""
+
+
+CombinedAlternativeOut.model_rebuild()
 
 
 class CombinedDesignResponse(BaseModel):

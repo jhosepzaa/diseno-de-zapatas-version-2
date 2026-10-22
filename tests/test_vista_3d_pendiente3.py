@@ -11,6 +11,17 @@ modo que no hay una segunda fuente de posiciones que pueda divergir.
 Lo que NO dibujan, y por qué: el armado. El motor resuelve posiciones de barra solo para la
 zapata aislada (`FootingRebarGeometry`); dibujar un armado inventado para las otras dos
 sería exactamente lo que la regla prohíbe.
+
+Desde el 2026-10-22, por decisión del proyectista, el VISOR GENERAL (`viewer3d/`) dibuja un
+armado ORIENTATIVO de la combinada que también resuelve el motor
+(`engine/visualization/combined_visual_rebar.py`, `tests/test_combined_visual_rebar.py`).
+
+Y el mismo día, también por decisión del proyectista, la vista 3D de la COMBINADA salió de
+Resultados: `CombinedScene3D` se eliminó y la combinada se ve en 3D en el visor principal,
+que deja elegir cualquier alternativa del Top-N (`tests/test_combined_escena_por_alternativa.py`).
+El visor principal consume el mismo `CombinedSceneDTO` (`viewer3d/model.ts`, `desdeCombinada`).
+Lo de abajo sigue protegiendo la vista de la CONECTADA y vigila que la combinada no vuelva a
+duplicarse en Resultados.
 """
 
 from __future__ import annotations
@@ -32,17 +43,23 @@ def _fuente(nombre: str) -> str:
 # =========================================================================
 
 
-def test_los_dos_visores_existen():
-    for nombre in ("BoxScene3D.tsx", "CombinedScene3D.tsx", "ConnectedScene3D.tsx"):
+def test_los_visores_existen():
+    for nombre in ("BoxScene3D.tsx", "ConnectedScene3D.tsx"):
         assert (UI / nombre).exists(), nombre
+    # 2026-10-22: la combinada ya no tiene visor propio en Resultados.
+    assert not (UI / "CombinedScene3D.tsx").exists()
 
 
-def test_el_visor_de_la_combinada_usa_el_mismo_dto_que_el_esquema_2d():
-    fuente = _fuente("CombinedScene3D.tsx")
-    assert "CombinedSceneOut" in fuente
-    for usado in ("scene.footing", "scene.columns", "scene.dimensions", "scene.status",
-                  "scene.status_label", "scene.status_note", "scene.scope_note"):
-        assert usado in fuente, usado
+def test_el_visor_principal_de_la_combinada_usa_el_mismo_dto_que_el_esquema_2d():
+    """La combinada se ve en 3D en el visor principal: el adaptador lee el DTO del motor."""
+    modelo = io.open(pathlib.Path("ui/src/viewer3d/model.ts"), encoding="utf-8").read()
+    assert "CombinedSceneOut" in modelo
+    for usado in ("s.footing", "s.columns", "s.dimensions", "s.status_label", "s.scope_note",
+                  "s.bars", "s.bars_note"):
+        assert usado in modelo, usado
+    datos = io.open(pathlib.Path("ui/src/viewer3d/datos.ts"), encoding="utf-8").read()
+    # El aviso de «no conforme» de la escena llega al panel de propiedades del visor.
+    assert "escena?.status_note" in datos
 
 
 def test_el_visor_de_la_conectada_usa_el_mismo_dto_que_el_esquema_2d():
@@ -60,15 +77,15 @@ def test_el_visor_de_la_conectada_usa_el_mismo_dto_que_el_esquema_2d():
 
 
 def test_ningun_visor_recalcula_geometria_ni_ingenieria():
-    for nombre in ("BoxScene3D.tsx", "CombinedScene3D.tsx", "ConnectedScene3D.tsx"):
+    for nombre in ("BoxScene3D.tsx", "ConnectedScene3D.tsx"):
         fuente = _fuente(nombre)
         for prohibido in ("Math.sqrt", "qadm", "As_", "Mu", "phi", "0.85"):
             assert prohibido not in fuente, f"{nombre}: {prohibido}"
 
 
 def test_ningun_visor_nuevo_dibuja_armado():
-    """El motor no resuelve posiciones de barra para estas dos tipologías."""
-    for nombre in ("BoxScene3D.tsx", "CombinedScene3D.tsx", "ConnectedScene3D.tsx"):
+    """El motor no resuelve posiciones de barra para la conectada."""
+    for nombre in ("BoxScene3D.tsx", "ConnectedScene3D.tsx"):
         fuente = _fuente(nombre)
         for prohibido in ("cylinderGeometry", "BarOut", "bars"):
             assert prohibido not in fuente, f"{nombre}: {prohibido}"
@@ -76,7 +93,7 @@ def test_ningun_visor_nuevo_dibuja_armado():
 
 def test_la_logica_del_visor_esta_en_un_solo_sitio():
     """`BoxScene3D` es el visor; los otros dos solo eligen colores y delegan."""
-    for nombre in ("CombinedScene3D.tsx", "ConnectedScene3D.tsx"):
+    for nombre in ("ConnectedScene3D.tsx",):
         fuente = _fuente(nombre)
         assert "BoxScene3D" in fuente
         for propio_del_visor in ("<Canvas", "OrbitControls", "boxGeometry"):
@@ -117,8 +134,14 @@ def _montado(nombre: str, componente: str) -> bool:
 
 
 def test_las_vistas_de_resultados_montan_el_visor():
-    assert _montado("CombinedResultsView.tsx", "CombinedScene3D")
     assert _montado("ConnectedResultsView.tsx", "ConnectedScene3D")
+    # 2026-10-22: Resultados de la combinada ya no monta ningún 3D; lo muestra el visor
+    # principal, con selector de alternativa.
+    combinada = _fuente("CombinedResultsView.tsx")
+    assert "Scene3D" not in combinada and "<Canvas" not in combinada
+    assert not _montado("CombinedResultsView.tsx", "FoundationViewer")
+    app = io.open(pathlib.Path("ui/src/App.tsx"), encoding="utf-8").read()
+    assert "alternativas: alternativasCombinada(" in app and "onSeleccion: setSelCombinada" in app
     # Y el esquema 2D sigue montado: la vista 3D lo acompaña, no lo sustituye.
     assert _montado("CombinedResultsView.tsx", "CombinedFootingDiagram")
     assert _montado("ConnectedResultsView.tsx", "ConnectedSystemDiagram")

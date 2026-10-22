@@ -5,8 +5,8 @@
  *   - RESULTADOS del motor (SI): geometría, armado, volúmenes, estado.
  *   - ENTRADAS del usuario (en SU unidad): secciones de columna, materiales, Df, cargas.
  *
- * Nada se calcula aquí. Donde el motor no entrega un dato —la posición de las barras de
- * la combinada, el refuerzo de la columna— el panel lo dice en vez de rellenarlo.
+ * Nada se calcula aquí. Donde el motor no entrega un dato —la posición real de las barras
+ * de la combinada, el refuerzo de la columna— el panel lo dice en vez de rellenarlo.
  */
 
 import type {
@@ -29,6 +29,7 @@ import {
   desdeConectada,
   desdeViga,
   esquema,
+  type AlternativaVisor,
   type DatosEntrada,
   type ModeloVisor,
 } from "./model";
@@ -78,8 +79,32 @@ export function modeloAislada(
   }, entrada.cargas, lon(fmt));
 }
 
+/**
+ * La alternativa de la combinada que se muestra: la elegida del Top-N, o la recomendada.
+ * Su escena la arma el motor para cada alternativa del Top-N; `res.scene` es la de top[0]
+ * y solo se usa con ella, para no dibujar una zapata con el rótulo de otra.
+ */
+export function alternativaCombinada(res: CombinedDesignResponse | null, sel: number) {
+  const alt = res?.top[sel] ?? res?.top[0] ?? null;
+  const escena = alt?.scene ?? (alt && alt.id === res?.scene?.alternative_id ? res.scene : null) ?? null;
+  return { alt, escena, indice: alt ? res!.top.indexOf(alt) : -1 };
+}
+
+/**
+ * Las alternativas del Top-N de la combinada, en el orden del motor, para el selector del
+ * visor. Copia id, geometría y rótulo de estado tal como llegan: no ordena ni filtra.
+ */
+export function alternativasCombinada(res: CombinedDesignResponse, fmt: Formateador): AlternativaVisor[] {
+  const u = fmt.unidad("length");
+  return res.top.map((a, i) => ({
+    id: a.id,
+    texto: `${a.id} · ${fmt.texto(a.length_m, "length", 2)} × ${fmt.texto(a.width_m, "length", 2)} × ` +
+      `${fmt.texto(a.h_m, "length", 2)} ${u} · ${a.status_label || a.status}${i === 0 ? " · recomendada" : ""}`,
+  }));
+}
+
 export function modeloCombinada(
-  req: CombinedDesignRequest, res: CombinedDesignResponse | null, fmt: Formateador,
+  req: CombinedDesignRequest, res: CombinedDesignResponse | null, sel: number, fmt: Formateador,
 ): ModeloVisor {
   const Df = fmt.si(req.soil.Df_m, "length") ?? req.soil.Df_m;
   const porCasos = req.combination_definitions != null;
@@ -87,7 +112,8 @@ export function modeloCombinada(
     .map((c, i) => cargaMaxima(c.combinations, porCasos, fmt, `P${i + 1}`))
     .filter((q): q is NonNullable<typeof q> => q !== null);
   const entrada: DatosEntrada = { Df, cargas };
-  if (res?.scene) return conCotaDf(desdeCombinada(res.scene, entrada, lon(fmt)), lon(fmt));
+  const { escena } = alternativaCombinada(res, sel);
+  if (escena) return conCotaDf(desdeCombinada(escena, entrada, lon(fmt)), lon(fmt));
   return esquema("comb", {
     Df,
     columnas: req.columns.slice(0, 2).map((c) => ({
@@ -254,8 +280,10 @@ export function propiedadesAislada(req: DesignRequest, res: DesignResponse | nul
   };
 }
 
-export function propiedadesCombinada(req: CombinedDesignRequest, res: CombinedDesignResponse | null, fmt: Formateador): Propiedades {
-  const alt = res?.top[0] ?? null;
+export function propiedadesCombinada(
+  req: CombinedDesignRequest, res: CombinedDesignResponse | null, sel: number, fmt: Formateador,
+): Propiedades {
+  const { alt, escena, indice } = alternativaCombinada(res, sel);
   const fila = res?.comparison?.find((c) => c.id === alt?.id) ?? null;
   const u = req.units;
   const cara = (c: CombinedFaceOut | null) =>
@@ -265,9 +293,12 @@ export function propiedadesCombinada(req: CombinedDesignRequest, res: CombinedDe
     titulo: "Zapata combinada",
     descripcion: "Dos o más columnas comparten una única base de cimentación.",
     alternativa: alt?.id ?? null,
-    estado: res?.scene?.status_label ?? alt?.status ?? null,
+    estado: escena?.status_label ?? alt?.status_label ?? alt?.status ?? null,
     aviso: alt
-      ? "Se muestra la alternativa recomendada: el motor solo prepara el modelo 3D de esa."
+      ? [
+        `Alternativa ${indice + 1} de ${res!.top.length} del Top-N${indice === 0 ? " (la recomendada)" : ""}: elíjala en el visor.`,
+        escena?.status_note,
+      ].filter(Boolean).join(" ")
       : "Sin alternativa calculada: la geometría la decide el motor.",
     secciones: [
       {
@@ -296,7 +327,7 @@ export function propiedadesCombinada(req: CombinedDesignRequest, res: CombinedDe
           ? [
             { sym: "inf", lb: "Cara inferior (M+)", valor: cara(alt.bottom_face) },
             { sym: "sup", lb: "Cara superior (M−)", valor: alt.top_face ? cara(alt.top_face) : "no requerida" },
-            { sym: "", lb: "Posición de barras", valor: "no resuelta por el motor", nota: true },
+            { sym: "", lb: "Posición de barras", valor: escena?.bars?.length ? "orientativa en el visor" : "no resuelta por el motor", nota: true },
           ]
           : [{ sym: "", lb: "Armado", valor: PENDIENTE, nota: true }],
       },

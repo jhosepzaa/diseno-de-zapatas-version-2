@@ -383,6 +383,53 @@ label.cima-btn:focus-within { box-shadow: 0 0 0 3px var(--acc-ring); }
 }
 .cima-badge.suave { border-left-color: var(--steel); }
 .cima-badge.suave b { color: var(--steel); }
+/* Aviso plegable: el título y la salvedad quedan a la vista; la nota, al abrirlo. */
+.cima-badge.plegable summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.cima-badge.plegable summary::-webkit-details-marker { display: none; }
+.cima-badge.plegable summary::after { content: "▸"; margin-left: auto; color: var(--mute); }
+.cima-badge.plegable[open] summary { margin-bottom: 4px; }
+.cima-badge.plegable[open] summary::after { content: "▾"; }
+.cima-badge.plegable summary b { display: inline; margin: 0; }
+.cima-badge.plegable summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px; }
+
+/* Selector de la alternativa que muestra el visor (combinada, 2026-10-22). */
+.cima-alt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 3px 3px 3px 10px;
+  box-shadow: var(--shadow-sm);
+}
+.cima-alt span {
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.cima-alt select {
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 12.5px var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
 
 .cima-gizmo {
   width: 96px;
