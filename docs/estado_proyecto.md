@@ -30,8 +30,18 @@ Registrados en `docs/productividad_interfaz.md` §4.1, comprobados de nuevo sobr
 Ninguno cambia cálculos ni baselines sin decisión. R2, el texto de la sección crítica C1 en
 la memoria de la combinada, ya está resuelto en `main` («a d de las caras… decisión C1»):
 
-1. **R1 — combinada con todas las cargas en cero:** responde 200 con un resultado vacío,
-   sin descartes ni motivo. La aislada ya responde 422 explicado.
+1. **R1 — carga vertical nula: las tres tipologías no responden igual.** Remedido el
+   2026-10-22 sobre `eab419b`, poniendo en cero P, M y H:
+   | Petición | Aislada | Combinada | Conectada |
+   |---|---|---|---|
+   | Ejemplo de `docs/contratos/ejemplos/`, rangos fijos, directo | — | **422** «La carga total debe ser positiva» | 200 · 1 evaluada · 1 rechazada `CARGA_NETA_ASCENDENTE` |
+   | Ejemplo, por casos (CM = CV = 0; S1, U1) | **422** | **422** | 200 · 1 rechazada `CARGA_NETA_ASCENDENTE` |
+   | Fixture de la interfaz, **rangos automáticos** | — | 200 · 1764 evaluadas · 0 aceptadas · 0 descartes · 1764 **sin resolver** con el motivo «La carga vertical total debe ser positiva» | 200 · 1024 rechazadas `CARGA_NETA_ASCENDENTE` |
+
+   El motivo ya llega en la combinada, en `unresolved_groups`, pero tras recorrer toda la
+   búsqueda con un rango estimado sobre A = 0,00 m². En la conectada el motivo es
+   engañoso: no hay una zapata colgada, sino que no hay carga. Corrección propuesta en la
+   decisión D-4 de `docs/decisiones_ronda_2026_10_22.md`.
 
 Cerrado el 2026-10-22: Edge 155.0.4283.62 vuelve a arrancar sin interfaz.
 `npm run test:e2e`, sin variables, da 25/25 con servidores en frío. `E2E_CHANNEL=chrome`
@@ -68,6 +78,22 @@ Pedidas por el proyectista en tres puntos; se resuelven de uno en uno.
    `docs/contratos/ejemplos/combinada.respuesta.json` NO se regeneró: el test D9 retira
    solo los campos nuevos, `scene.bars`, `scene.bars_note` y `top[i].scene`, y compara el
    resto íntegro.
+
+## Ronda de correcciones de combinada y conectada · 2026-10-22
+
+Flujo aprobado por el proyectista: 0 preparación → 1 decisiones (sin código) → 2 validación
+de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación de la conectada →
+6 cierre con E2E.
+
+- **Fase 0 · hecha.** Etiqueta `pre-correcciones-2026-10-22` sobre `eab419b`. La salida del
+  motor coincide con los dos baselines (igualdad del JSON completo; 30 + 18 casos).
+  tests/freeze + golden_cases + validation: 315 aprobadas. R1 se volvió a medir (pendiente
+  1 de abajo): **no está cerrado** con los rangos automáticos.
+- **Fase 1 · hecha, ESPERA DECISIÓN.** `docs/decisiones_ronda_2026_10_22.md`, con la
+  evidencia en `docs/analisis/ronda_2026_10_22/`. Defectos confirmados: D-1b (la franja
+  ignora la excentricidad transversal, hasta +35,5 % de Mu), D-1c (falta el mínimo de
+  §15.10.4 fuera de las franjas), D-3 (columnas encimadas salen CONFORME) y D-4 (carga
+  nula). No se toca el motor hasta que el proyectista decida D-1 a D-6.
 
 ## Acero visible y propuestas geométricas · 2026-10-17
 
