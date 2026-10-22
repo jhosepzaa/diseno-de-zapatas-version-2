@@ -14,6 +14,12 @@ from enum import Enum
 from engine.codes.base import EquationResult, IConcreteCode, PhiFactors, PunchingVcResult
 from engine.units.si_units import m_to_mm, n_to_kn
 
+# E.060 §9.7.2: umbral de fy entre las cuantías 0,0020 y 0,0018 de barras corrugadas.
+RHO_MIN_FY_THRESHOLD_MPA = 420.0
+# Banda del aviso de D-2 (criterio del programa, no de la norma): fy dentro del 3 % por
+# debajo del umbral.
+FY_THRESHOLD_NOTICE_BAND = 0.03
+
 CODE_NAME = "E.060"
 
 # E.060 §15.7 -- ver docs/normativa/peralte_minimo_zapatas.md para el razonamiento
@@ -150,9 +156,30 @@ class E060ConcreteCode(IConcreteCode):
                 "E.060 §9.7.2 solo da cuantías para acero corrugado, y §3.5.4.2 no admite barras "
                 "lisas como refuerzo de zapatas."
             )
-        if fy_MPa >= 420.0:
+        if fy_MPa >= RHO_MIN_FY_THRESHOLD_MPA:
             return 0.0018, "E.060 §9.7 (barras corrugadas, fy>=420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas"
         return 0.0020, "E.060 §9.7 (barras corrugadas, fy<420 MPa), vía §10.6 y exclusión de §10.5.1 para zapatas"
+
+    def rho_min_threshold_note(self, fy_MPa: float, bar_type: str) -> str | None:
+        """Decisión D-2 de la ronda del 2026-10-22 (`docs/decisiones_ronda_2026_10_22.md`).
+
+        §9.7.2 da 0,0020 a fy < 420 MPa y 0,0018 a fy ≥ 420 MPa, y el umbral se aplica
+        LITERAL. Con la conversión exacta del programa (CLAUDE.md §9 bis), el acero escrito
+        como 4200 kgf/cm² da 411,9 MPa, y el de 60 ksi 413,7 MPa: los dos reciben la cuantía
+        del grado inferior. El umbral no se toca: se AVISA, porque el proyectista puede no
+        esperarlo. La banda del aviso, el 3 % por debajo, es criterio del programa."""
+        if bar_type == "lisa":
+            return None
+        if not (RHO_MIN_FY_THRESHOLD_MPA * (1.0 - FY_THRESHOLD_NOTICE_BAND) <= fy_MPa < RHO_MIN_FY_THRESHOLD_MPA):
+            return None
+        return (
+            f"fy = {fy_MPa:.2f} MPa queda por debajo de {RHO_MIN_FY_THRESHOLD_MPA:.0f} MPa, a menos del "
+            f"{FY_THRESHOLD_NOTICE_BAND * 100:.0f} %. E.060 §9.7.2 se aplica literal: ρ_min = 0,0020, la "
+            f"de fy < 420 MPa, y no 0,0018. Es lo que ocurre con el acero de 4200 kgf/cm² (411,9 MPa) o "
+            f"de 60 ksi (413,7 MPa) por la conversión exacta: va del lado seguro, con unos 11 % más de "
+            f"acero mínimo. El umbral no se modifica (decisión D-2 del 2026-10-22); si el acero es de "
+            f"420 MPa, declárelo en MPa."
+        )
 
     def min_depth_rule(self, h_total_m: float, d_m: float, on_soil: bool) -> EquationResult:
         """Aplica §15.7 según la interpretación configurada. El valor devuelto es

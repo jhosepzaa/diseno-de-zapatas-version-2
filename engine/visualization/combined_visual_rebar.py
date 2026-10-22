@@ -18,7 +18,8 @@ Este módulo dibuja ese acero con una disposición convencional. Es PRESENTACIÓ
       hasta caber; si es más ancha que la zapata, se estrecha a lo que cabe;
     · barras rectas de recubrimiento a recubrimiento, sin ganchos ni traslapes; en planta
       se toma el recubrimiento de la cara inferior, que es la que está contra el suelo.
-- Fuera de las franjas el motor no diseña acero transversal, y aquí no se inventa.
+- Fuera de las franjas se dibuja el mínimo de §15.10.4 que el motor diseña desde D-1c
+  (2026-10-22), con sus barras repartidas en los huecos que dejan las franjas.
 
 No es la propuesta física de `steel_detail.py` (orden de capas declarado, comprobación de
 cabida, d propuesto): esa sigue siendo la única que se presenta como disposición.
@@ -44,7 +45,7 @@ COMBINED_VISUAL_REBAR_NOTE = (
 class CombinedVisualBarDTO(BaseModel):
     """Una barra del armado orientativo, en el sistema de la escena combinada."""
 
-    group: str = Field(..., description='"long_inf", "long_sup" o "franja:<columna>"')
+    group: str = Field(..., description='"long_inf", "long_sup", "franja:<columna>" o "fuera_franjas"')
     index: int
     direction: str = Field(..., description='"X" o "Y": eje del proyecto a lo largo del cual corre')
     layer: str = Field(..., description='"inferior" o "superior"')
@@ -104,6 +105,7 @@ def build_combined_visual_bars(
     # Franjas transversales: bajo cada columna, encima de la longitudinal inferior.
     por_etiqueta = {c.label: c for c in layout.columns}
     disponible = largo - 2.0 * rec
+    dibujadas: list[tuple[float, float]] = []
     for franja in r.transverse_strips:
         rb = franja.rebar
         col = por_etiqueta.get(franja.column_label)
@@ -116,10 +118,41 @@ def build_combined_visual_bars(
         centro = col.offset_x_m if eje == "X" else col.offset_y_m
         limite = (disponible - ancho_franja) / 2.0
         centro = min(max(centro, -limite), limite)
+        dibujadas.append((centro - ancho_franja / 2.0, centro + ancho_franja / 2.0))
         for i, s in enumerate(_posiciones(rb.n_bars, centro, ancho_franja - db)):
             barras.append(CombinedVisualBarDTO(
                 group=f"franja:{franja.column_label}", index=i, direction=transversal,
                 layer="inferior", designation=rb.bar_designation, diameter_m=db, length_m=tramo,
                 start=punto(s, -tramo / 2.0, z), end=punto(s, tramo / 2.0, z),
             ))
+
+    # Mínimo transversal fuera de las franjas (D-1c): sus barras, en los huecos que dejan
+    # las franjas dibujadas, repartidas en proporción a la longitud de cada hueco.
+    fuera = r.transverse_outside_strips
+    if fuera is not None and fuera.rebar is not None:
+        rb = fuera.rebar
+        db = rb.diameter_mm / 1000.0
+        z = rec + db_inf + db / 2.0
+        tramo = ancho - 2.0 * rec
+        huecos, cursor = [], -disponible / 2.0
+        for a, b in sorted(dibujadas):
+            if a > cursor:
+                huecos.append((cursor, a))
+            cursor = max(cursor, b)
+        if cursor < disponible / 2.0:
+            huecos.append((cursor, disponible / 2.0))
+        total = sum(b - a for a, b in huecos)
+        if total > 0.0:
+            restantes, indice = rb.n_bars, 0
+            for k, (a, b) in enumerate(huecos):
+                n = restantes if k == len(huecos) - 1 else min(restantes, round(rb.n_bars * (b - a) / total))
+                restantes -= n
+                for j in range(n):
+                    s_pos = a + (j + 0.5) * (b - a) / n
+                    barras.append(CombinedVisualBarDTO(
+                        group="fuera_franjas", index=indice, direction=transversal,
+                        layer="inferior", designation=rb.bar_designation, diameter_m=db, length_m=tramo,
+                        start=punto(s_pos, -tramo / 2.0, z), end=punto(s_pos, tramo / 2.0, z),
+                    ))
+                    indice += 1
     return barras

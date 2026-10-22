@@ -155,7 +155,7 @@ def test_la_memoria_dibuja_los_diagramas_a_partir_de_lo_calculado():
 
 def test_la_memoria_distingue_lo_normativo_de_lo_que_es_criterio():
     html = _report(_request()).text
-    # El ancho de franja es criterio de Aragón, no norma.
+    # El ancho de franja es criterio de modelación del programa (D-1a), no norma.
     assert "Criterio de modelación, no norma" in html or "criterio de modelación" in html.lower()
     # Y la clasificación de columna para alpha_s es interpretación declarada.
     assert "interpretación declarada" in html

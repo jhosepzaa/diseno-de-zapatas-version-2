@@ -3,6 +3,7 @@ import type {
   CombinedDesignRequest,
   CombinedDesignResponse,
   CombinedFaceOut,
+  CombinedOutsideStripsOut,
   CombinedStabilityOut,
 } from "../lib/api";
 import { useMemoria } from "../lib/useMemoria";
@@ -24,6 +25,27 @@ const CLASE_ESTADO: Record<string, string> = {
   "NO VERIFICADO": "nv",
   FAIL: "bad",
 };
+
+/** D-1c: el mínimo de §15.10.4 en la longitud que no cubren las franjas. Datos del motor. */
+function FueraDeFranjas({ g, fmt }: { g: CombinedOutsideStripsOut; fmt: Formateador }) {
+  return (
+    <tr>
+      <td title="E.060 §15.10.4 → §10.5.4 → §9.7: mínimo en la longitud no cubierta por las franjas">
+        Transversal fuera de franjas (mín.)
+      </td>
+      <td className="num">—</td>
+      <td className="num">—</td>
+      <td className="num">—</td>
+      <td className="num">{g.As_min_cm2.toFixed(2)}</td>
+      <td>
+        {g.bar_designation ?? "—"}
+        {g.spacing_m ? ` @ ${(g.spacing_m * 100).toFixed(0)} cm` : ""}
+        {` en ${fmt.con(g.length_m, "length", 2)}`}
+        {g.development_ok === false ? " ⚠ desarrollo insuficiente" : ""}
+      </td>
+    </tr>
+  );
+}
 
 function Cara({
   titulo, cara, fmt,
@@ -310,6 +332,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                 <tbody>
                   <Cara titulo="Inferior (M+)" cara={a.bottom_face} fmt={fmt} />
                   <Cara titulo="Superior (M−)" cara={a.top_face} fmt={fmt} />
+                  {a.transverse_outside_strips && <FueraDeFranjas g={a.transverse_outside_strips} fmt={fmt} />}
                 </tbody>
               </table>
 

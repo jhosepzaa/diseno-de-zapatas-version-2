@@ -21,7 +21,8 @@ from engine.optimization.metrics import (
 
 
 def _steel_mass_kg(result: CombinedFootingResult) -> float:
-    """Masa de acero de las dos caras longitudinales más las franjas transversales.
+    """Masa de acero de las dos caras longitudinales, las franjas transversales y el mínimo
+    transversal fuera de ellas (D-1c).
 
     Las barras longitudinales recorren la longitud de la zapata; las de cada franja
     recorren su ancho. Se descuenta el recubrimiento en ambos extremos, igual que
@@ -41,6 +42,12 @@ def _steel_mass_kg(result: CombinedFootingResult) -> float:
             continue
         longitud_barra = max(ancho - 2.0 * result.bottom_face.cover_m, 0.0)
         volumen += franja.rebar.As_provided_m2 * longitud_barra
+
+    # D-1c (2026-10-22): el mínimo transversal fuera de las franjas, con la misma longitud
+    # de barra que las franjas.
+    fuera = result.transverse_outside_strips
+    if fuera is not None and fuera.rebar is not None:
+        volumen += fuera.rebar.As_provided_m2 * max(ancho - 2.0 * result.bottom_face.cover_m, 0.0)
 
     return volumen * STEEL_DENSITY_KGM3
 

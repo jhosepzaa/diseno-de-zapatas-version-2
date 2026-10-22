@@ -49,6 +49,9 @@ CATEGORY_BY_CHECK: dict[str, tuple[str, str]] = {
     "shear_longitudinal": ("CORTANTE_LONGITUDINAL", "Cortante longitudinal (concreto solo, C-V)"),
     "shear_transversal": ("CORTANTE_TRANSVERSAL", "Cortante transversal (E.060 §11.12.1.1)"),
     "transverse_strip_": ("FRANJA_TRANSVERSAL", "Franja transversal bajo columna"),
+    "transverse_outside_strips": (
+        "ACERO_MINIMO_TRANSVERSAL", "Acero transversal mínimo fuera de franjas (E.060 §15.10.4)"
+    ),
     "punching_": ("PUNZONAMIENTO", "Punzonamiento"),
 }
 OTHER_CATEGORY = ("OTRA_VERIFICACION", "Otra verificación")

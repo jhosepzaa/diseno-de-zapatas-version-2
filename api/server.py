@@ -484,6 +484,23 @@ def _face_out(cara, direccion: str) -> schemas.CombinedFaceOut:
     )
 
 
+def _outside_out(fuera) -> schemas.CombinedOutsideStripsOut | None:
+    """D-1c: el grupo de acero mínimo fuera de las franjas, tal como lo resolvió el motor."""
+    if fuera is None:
+        return None
+    rb = fuera.rebar
+    return schemas.CombinedOutsideStripsOut(
+        length_m=fuera.length_m, rho_min=fuera.rho_min, As_min_cm2=fuera.As_min_m2 * 1e4,
+        As_provided_cm2=rb.As_provided_m2 * 1e4 if rb else None,
+        bar_designation=rb.bar_designation if rb else None,
+        spacing_m=rb.spacing_m if rb else None, n_bars=rb.n_bars if rb else None,
+        ld_required_m=rb.ld_required_m if rb else None,
+        ld_available_m=rb.ld_available_m if rb else None,
+        development_ok=rb.development_ok if rb else None,
+        status=fuera.status.value,
+    )
+
+
 @app.post("/api/design-combined", response_model=schemas.CombinedDesignResponse)
 def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedDesignResponse:
     """Diseño de zapata combinada (E.060 §15.10).
@@ -707,6 +724,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     _face_out(a.result.top_face, a.result.longitudinal_direction)
                     if a.result.top_face else None
                 ),
+                transverse_outside_strips=_outside_out(a.result.transverse_outside_strips),
                 punching=[
                     schemas.CombinedPunchingOut(
                         column_label=col.label,

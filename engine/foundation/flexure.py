@@ -32,6 +32,7 @@ from engine.foundation.unilateral_contact import (
     ContactFieldImpossible,
     solve_unilateral_contact,
 )
+from engine.results.calculation_trace import CalculationTraceEntry
 from engine.results.status import CheckStatus
 from engine.units.si_units import kn_to_n, m_to_mm, mm_to_m
 
@@ -330,4 +331,26 @@ def design_flexure(
         rho_min_reference=rho_ref,
         status=status,
         note=note,
+    )
+
+
+def fy_threshold_trace_entry(code: IConcreteCode, fy_MPa: float, bar_type: str) -> CalculationTraceEntry | None:
+    """Entrada de traza del aviso D-2, o None si fy no cae en la banda.
+
+    Es INFO: no cambia el estado de nada, solo deja dicho que el umbral literal de §9.7.2
+    asignó la cuantía mayor a un fy que quizá se escribió pensando en 420 MPa. Una sola
+    implementación para todos los solvers que usan la cuantía mínima."""
+    nota = code.rho_min_threshold_note(fy_MPa, bar_type)
+    if nota is None:
+        return None
+    rho, referencia = code.rho_min_temperature(fy_MPa, bar_type)
+    return CalculationTraceEntry(
+        id="rho_min_fy_threshold",
+        description="Umbral de fy de la cuantía mínima por retracción y temperatura",
+        equation_symbolic="ρ_min = 0,0020 si fy < 420 MPa; ρ_min = 0,0018 si fy ≥ 420 MPa",
+        equation_substituted=f"fy = {fy_MPa:.4f} MPa < 420 MPa → ρ_min = {rho:g}",
+        result_value=rho, result_unit="-",
+        hypotheses=[nota],
+        code_name="E.060", code_reference=f"§9.7.2 ({referencia})",
+        status=CheckStatus.INFO,
     )

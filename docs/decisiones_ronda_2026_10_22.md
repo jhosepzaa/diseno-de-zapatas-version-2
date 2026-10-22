@@ -276,6 +276,62 @@ dibujar la viga de forma orientativa.
 - **Sin cambios de resultado** para entradas válidas: los casos congelados siguen idénticos, y
   la evidencia de `d3_d4_entradas.py` da las mismas aceptadas en las peticiones válidas.
 
+### Fase 3 · motor · 2026-10-22
+
+Orden aplicado: D-2 → D-1b → D-1a → D-1c → H5. Tras cada paso, salida del motor de los 48
+casos congelados comparada con la línea base: D-2, D-1b y D-1a la dejan **idéntica byte a
+byte**; D-1c y H5 solo AÑADEN en K1–K4.
+
+- **D-2.** `E060ConcreteCode.rho_min_threshold_note`, con `RHO_MIN_FY_THRESHOLD_MPA = 420` y
+  la banda `FY_THRESHOLD_NOTICE_BAND = 0,03` declaradas en un solo sitio. Una entrada de traza
+  `rho_min_fy_threshold`, INFO, de `flexure.fy_threshold_trace_entry`, en la aislada, cada
+  zapata de la conectada y la combinada, solo con fy ∈ [407,4; 420) MPa. La cuantía no cambia.
+  Pruebas: `tests/test_d2_aviso_fy_cuantia_minima.py`, 14 casos, con los bordes de la banda.
+- **D-1b.** `combined_solver._transverse_strip_moment`: envolvente de todas las factorizadas y
+  de los dos voladizos, con e = (M_transversal + P·desplazamiento)/P y
+  `moment_at_critical_section`. Con e = 0 se escribe la forma cerrada de siempre, que es la
+  misma solución: K1–K4 no se mueven ni un bit. **Decisión de implementación tomada según
+  CLAUDE.md §18:** si en una combinación |e| ≥ W/2, ningún campo de compresiones equilibra la
+  carga de la franja; la franja queda NO VERIFICADA, con su motivo en la traza, y no se
+  inventa un momento. Pruebas: `tests/test_d1b_franja_excentricidad_transversal.py`, con el
+  trapecio reconstruido a mano; K2 con My da 1468,1 kN·m, antes 1083,3. Mutaciones
+  detectadas: ignorar My (3 fallos) y no marcar NO VERIFICADO (1).
+- **D-1a.** `TRANSVERSE_STRIP_NOTE` y la memoria: «CRITERIO DE MODELACIÓN del programa,
+  adoptado por el proyectista». Se cita §15.10.1 literal y se aclara que el momento no
+  depende del ancho. Aragón queda como benchmark, no como fuente.
+- **D-1c.** `TransverseOutsideStrips` en `CombinedFootingResult` y
+  `combined_solver._transverse_outside_strips`: As = ρ·L_fuera·h, con L_fuera = L − |unión de
+  las franjas recortadas a la zapata|; separación de §10.5.4; desarrollo de §9.7.6 con
+  `development_length_available` sin cara gobernante, en la columna más restrictiva. Tiene
+  entrada de traza propia, categoría de descarte `ACERO_MINIMO_TRANSVERSAL` y su masa en las
+  métricas. Aditivo en la API (`transverse_outside_strips`), en la memoria (fila y nota), en la
+  vista de resultados y en el visor 3D orientativo. Pruebas:
+  `tests/test_d1c_acero_minimo_fuera_de_franjas.py`, 7 casos, con K1 y K2 a mano. Mutaciones
+  detectadas: sin unión (1 fallo) y sin recorte (1).
+- **H5.** La combinada emite `self_weight` (el mismo `compute_self_weight` del cálculo),
+  `column_placement_<columna>` y el recorrido del registro de limitaciones, una sola vez por
+  limitación. Pruebas: `tests/test_h5_traza_combinada.py`. La deuda H5 queda cerrada.
+
+**Impacto medido** (`docs/analisis/ronda_2026_10_22/`):
+
+- Casos congelados (`diff_fase3.salida.txt`): cambian **solo K1–K4**, y solo por ADICIONES: el
+  grupo `transverse_outside_strips`, 14 claves numéricas y 2 de estado, PASS, y 4 o 5
+  entradas de traza PASS. El único «cambio» es el orden de la traza, por las entradas que se
+  intercalan. **Ningún número ni estado existente cambia.** La conectada (18 casos) y el
+  resto de `baseline.json` quedan idénticos.
+- Respuestas de la API: en la de ejemplo de la combinada, la masa de acero pasa de 859,1 a
+  1111,7 kg (+29,4 %), con la misma recomendada y el mismo estado. En búsquedas con muchas
+  alternativas (`ranking_fase3.salida.txt`, código anterior en un worktree de la etiqueta):
+  las mismas geometrías aceptadas, los mismos estados y la misma recomendada; acero de
+  +16 % a +25 %; el Top-5 se reordena del puesto 3 al 5. D-1c sí descarta en el barrido de
+  `test_combined_discards_phase2`, con voladizos cortos.
+- Aislada y conectada: sin cambios. D-2 solo actúa con fy en la banda.
+
+**Pruebas que quedan en rojo hasta la fase 4**, por referencias congeladas que no se tocan sin
+aprobación (CLAUDE.md §11): 12 de `tests/freeze`, de K1–K4 (números, estados y referencias), y
+`test_d9…[combinada]`, contra `docs/contratos/ejemplos/combinada.respuesta.json`. Todo lo
+demás pasa: 2615 de pytest, Vitest 114/114, tsc, ESLint y build.
+
 ## Orden de implementación tras la aprobación
 
 1. Fase 2 · D-4 y D-3 (validación de entrada), con pruebas de regresión.

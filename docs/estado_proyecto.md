@@ -90,6 +90,10 @@ de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación 
   motor coincide con los dos baselines (igualdad del JSON completo; 30 + 18 casos).
   tests/freeze + golden_cases + validation: 315 aprobadas. R1 se volvió a medir (pendiente
   1 de abajo): **no está cerrado** con los rangos automáticos.
+- **Fase 3 · hecha, en la rama `ronda-2026-10-22`; ESPERA APROBACIÓN DEL DIFF (fase 4).**
+  D-2, D-1b, D-1a, D-1c y H5. Solo K1–K4 cambian, y solo por adiciones; detalle y pruebas
+  pendientes en el registro de `docs/decisiones_ronda_2026_10_22.md`. La deuda H5 queda
+  cerrada.
 - **Fase 2 · hecha.** D-3 (columnas superpuestas → 422) y D-4 (sin carga vertical → 422
   antes de buscar, en combinada y conectada). Detalle en el registro de implementación de
   `docs/decisiones_ronda_2026_10_22.md`. Cierra R1 (pendiente 1 de abajo).
@@ -492,7 +496,7 @@ alternativa conforme los arrastra (comprobado en `tests/test_auditoria_integrida
 
 ### Deuda menor anotada, sin decisión pendiente
 
-- **H5** — la combinada no emite `self_weight` ni `column_placement` en la traza, ni recorre
+- **H5 — CERRADA en la fase 3 de la ronda del 2026-10-22.** La combinada no emitía `self_weight` ni `column_placement` en la traza, ni recorría
   el registro de limitaciones. No falta ningún cálculo: el peso propio entra en la presión y
   la posición de las columnas la valida el layout. Es auditabilidad, no ingeniería
   (`docs/auditoria_paridad_tipologias.md` §H5).

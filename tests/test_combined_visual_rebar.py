@@ -49,6 +49,7 @@ def test_cantidad_y_diametro_son_los_del_calculo(escena):
     sc, r, _ = escena
     caras = [("long_inf", r.bottom_face), ("long_sup", r.top_face)]
     caras += [(f"franja:{f.column_label}", f) for f in r.transverse_strips]
+    caras += [("fuera_franjas", r.transverse_outside_strips)]  # D-1c
     for grupo, diseno in caras:
         barras = _grupo(sc, grupo)
         if diseno is None or diseno.rebar is None:
@@ -140,3 +141,24 @@ def test_la_api_entrega_las_barras_en_la_escena():
         pytest.skip("sin alternativa aceptada en la petición de referencia")
     assert sc["bars"] and sc["bars_note"] == COMBINED_VISUAL_REBAR_NOTE
     assert {"group", "direction", "layer", "designation", "diameter_m", "start", "end"} <= set(sc["bars"][0])
+
+
+def test_el_minimo_fuera_de_franjas_va_en_los_huecos(escena):
+    """D-1c: sus barras quedan fuera de toda franja dibujada, a la misma cota que las franjas."""
+    sc, r, _ = escena
+    eje = r.longitudinal_direction
+    pos = lambda b: b.start.x if eje == "X" else b.start.y
+    franjas = {}
+    for b in sc.bars:
+        if b.group.startswith("franja:"):
+            franjas.setdefault(b.group, []).append(pos(b))
+    fuera = _grupo(sc, "fuera_franjas")
+    assert len(fuera) == r.transverse_outside_strips.rebar.n_bars
+    for b in fuera:
+        for xs in franjas.values():
+            assert not (min(xs) < pos(b) < max(xs)), "una barra de fuera de franjas cae dentro de una franja"
+    # Encima de la longitudinal inferior, como las franjas: rec + db_long + db/2.
+    db_long = r.bottom_face.rebar.diameter_mm / 1000.0
+    db = r.transverse_outside_strips.rebar.diameter_mm / 1000.0
+    for b in fuera:
+        assert b.start.z == pytest.approx(r.bottom_face.cover_m + db_long + db / 2.0)

@@ -133,6 +133,8 @@ PREFIJOS = [
     ("PROFUNDIDAD DE CIMENTACIÓN", "foundation_depth"),
     # Auditoría de paridad (2026-09-19): §15.7 en la combinada.
     ("No cumple peralte mínimo", "min_depth"),
+    # D-1c (2026-10-22): mínimo de §15.10.4 fuera de las franjas.
+    ("Acero transversal mínimo fuera de las franjas:", "transverse_outside_strips"),
 ]
 
 

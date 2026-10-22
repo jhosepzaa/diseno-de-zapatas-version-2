@@ -1,0 +1,22 @@
+
+=== fixture_auto
+  evaluadas 711 → 711 · aceptadas 89 → 89 · descartadas 622 → 622
+  geometrías que dejan de aceptarse: []
+  geometrías nuevas: []
+  recomendada (top 1): [9.5, 2.9, 0.7] → [9.5, 2.9, 0.7]
+  Top-5: [[9.5, 2.9, 0.7], [9.6, 2.9, 0.7], [9.9, 3.0, 0.7], [9.5, 3.0, 0.7], [9.9, 2.8, 0.75]]
+      → [[9.5, 2.9, 0.7], [9.6, 2.9, 0.7], [9.5, 3.0, 0.7], [9.7, 2.9, 0.7], [9.9, 3.0, 0.7]]
+  estados que cambian: []
+  aumento de acero: mín +16.3 % · máx +25.2 %
+  geometrías que cambian de posición en el orden: 59 de 89
+
+=== tres_columnas_0_5_8
+  evaluadas 648 → 648 · aceptadas 63 → 63 · descartadas 585 → 585
+  geometrías que dejan de aceptarse: []
+  geometrías nuevas: []
+  recomendada (top 1): [10.2, 5.6, 0.75] → [10.2, 5.6, 0.75]
+  Top-5: [[10.2, 5.6, 0.75]]
+      → [[10.2, 5.6, 0.75]]
+  estados que cambian: []
+  aumento de acero: mín +20.8 % · máx +24.1 %
+  geometrías que cambian de posición en el orden: 29 de 63

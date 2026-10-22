@@ -1,0 +1,163 @@
+=== baseline.json (aislada, combinada, viga)
+
+  ▸ K1_dos_columnas_simetricas
+     [estados] nuevas 6 · desaparecidas 0 · cambian 0
+        + transverse_outside_strips.rebar.status = PASS
+        + transverse_outside_strips.status = PASS
+        + traza[column_placement_C1].status = PASS
+        + traza[column_placement_C2].status = PASS
+        + traza[self_weight].status = PASS
+        + traza[transverse_outside_strips].status = PASS
+     [numeros] nuevas 22 · desaparecidas 0 · cambian 1
+        + transverse_outside_strips.As_min_m2 = 0.00801504
+        + transverse_outside_strips.length_m = 5.566
+        + transverse_outside_strips.rebar.As_provided_m2 = 0.008955
+        + transverse_outside_strips.rebar.As_required_m2 = 0.00801504
+        + transverse_outside_strips.rebar.d_real_m = 0.71705
+        + transverse_outside_strips.rebar.development_ok = True
+        + transverse_outside_strips.rebar.diameter_mm = 15.9
+        + transverse_outside_strips.rebar.ld_available_m = 1.475
+        + transverse_outside_strips.rebar.ld_required_m = 0.560484258
+        + transverse_outside_strips.rebar.n_bars = 45.0
+        + transverse_outside_strips.rebar.spacing_limit_m = 0.4
+        + transverse_outside_strips.rebar.spacing_m = 0.125
+        + transverse_outside_strips.rebar.spacing_ok = True
+        + transverse_outside_strips.rho_min = 0.0018
+        + traza[column_placement_C1].result_unit_len = 1
+        + traza[column_placement_C1].result_value = 0.75
+        + traza[column_placement_C2].result_unit_len = 1
+        + traza[column_placement_C2].result_value = 0.75
+        + traza[self_weight].result_unit_len = 2
+        + traza[self_weight].result_value = 915.84
+        + traza[transverse_outside_strips].result_unit_len = 3
+        + traza[transverse_outside_strips].result_value = 80.1504
+        ~ traza.orden: top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|shear_transversal|punching_C1|punching_C2 → top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|self_weight|column_placement_C1|column_placement_C2|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|transverse_outside_strips|shear_transversal|punching_C1|punching_C2
+     [referencias] nuevas 4 · desaparecidas 0 · cambian 0
+        + column_placement_C1 = N/A (geometría)
+        + column_placement_C2 = N/A (geometría)
+        + self_weight = N/A (geometría + peso unitario, no es una ecuación normativa numerada)
+        + transverse_outside_strips = §15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6
+
+  ▸ K2_columna_en_limite_de_propiedad
+     [estados] nuevas 6 · desaparecidas 0 · cambian 0
+        + transverse_outside_strips.rebar.status = PASS
+        + transverse_outside_strips.status = PASS
+        + traza[column_placement_C1].status = PASS
+        + traza[column_placement_C2].status = PASS
+        + traza[self_weight].status = PASS
+        + traza[transverse_outside_strips].status = PASS
+     [numeros] nuevas 22 · desaparecidas 0 · cambian 1
+        + transverse_outside_strips.As_min_m2 = 0.00737928
+        + transverse_outside_strips.length_m = 5.1245
+        + transverse_outside_strips.rebar.As_provided_m2 = 0.008159
+        + transverse_outside_strips.rebar.As_required_m2 = 0.00737928
+        + transverse_outside_strips.rebar.d_real_m = 0.71705
+        + transverse_outside_strips.rebar.development_ok = True
+        + transverse_outside_strips.rebar.diameter_mm = 15.9
+        + transverse_outside_strips.rebar.ld_available_m = 1.575
+        + transverse_outside_strips.rebar.ld_required_m = 0.560484258
+        + transverse_outside_strips.rebar.n_bars = 41.0
+        + transverse_outside_strips.rebar.spacing_limit_m = 0.4
+        + transverse_outside_strips.rebar.spacing_m = 0.125
+        + transverse_outside_strips.rebar.spacing_ok = True
+        + transverse_outside_strips.rho_min = 0.0018
+        + traza[column_placement_C1].result_unit_len = 1
+        + traza[column_placement_C1].result_value = 0.0
+        + traza[column_placement_C2].result_unit_len = 1
+        + traza[column_placement_C2].result_value = 1.65
+        + traza[self_weight].result_unit_len = 2
+        + traza[self_weight].result_value = 870.048
+        + traza[transverse_outside_strips].result_unit_len = 3
+        + traza[transverse_outside_strips].result_value = 73.7928
+        ~ traza.orden: top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|shear_transversal|punching_C1|punching_C2 → top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|self_weight|column_placement_C1|column_placement_C2|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|transverse_outside_strips|shear_transversal|punching_C1|punching_C2
+     [referencias] nuevas 4 · desaparecidas 0 · cambian 0
+        + column_placement_C1 = N/A (geometría)
+        + column_placement_C2 = N/A (geometría)
+        + self_weight = N/A (geometría + peso unitario, no es una ecuación normativa numerada)
+        + transverse_outside_strips = §15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6
+
+  ▸ K3_tres_columnas_desiguales
+     [estados] nuevas 7 · desaparecidas 0 · cambian 0
+        + transverse_outside_strips.rebar.status = PASS
+        + transverse_outside_strips.status = PASS
+        + traza[column_placement_C1].status = PASS
+        + traza[column_placement_C2].status = PASS
+        + traza[column_placement_C3].status = PASS
+        + traza[self_weight].status = PASS
+        + traza[transverse_outside_strips].status = PASS
+     [numeros] nuevas 24 · desaparecidas 0 · cambian 1
+        + transverse_outside_strips.As_min_m2 = 0.01254447
+        + transverse_outside_strips.length_m = 8.199
+        + transverse_outside_strips.rebar.As_provided_m2 = 0.013134
+        + transverse_outside_strips.rebar.As_required_m2 = 0.01254447
+        + transverse_outside_strips.rebar.d_real_m = 0.76705
+        + transverse_outside_strips.rebar.development_ok = True
+        + transverse_outside_strips.rebar.diameter_mm = 15.9
+        + transverse_outside_strips.rebar.ld_available_m = 1.275
+        + transverse_outside_strips.rebar.ld_required_m = 0.560484258
+        + transverse_outside_strips.rebar.n_bars = 66.0
+        + transverse_outside_strips.rebar.spacing_limit_m = 0.4
+        + transverse_outside_strips.rebar.spacing_m = 0.125
+        + transverse_outside_strips.rebar.spacing_ok = True
+        + transverse_outside_strips.rho_min = 0.0018
+        + traza[column_placement_C1].result_unit_len = 1
+        + traza[column_placement_C1].result_value = 0.75
+        + traza[column_placement_C2].result_unit_len = 1
+        + traza[column_placement_C2].result_value = 1.35
+        + traza[column_placement_C3].result_unit_len = 1
+        + traza[column_placement_C3].result_value = 0.75
+        + traza[self_weight].result_unit_len = 2
+        + traza[self_weight].result_value = 1232.64
+        + traza[transverse_outside_strips].result_unit_len = 3
+        + traza[transverse_outside_strips].result_value = 125.4447
+        ~ traza.orden: top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|transverse_strip_C3|shear_transversal|punching_C1|punching_C2|punching_C3 → top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|self_weight|column_placement_C1|column_placement_C2|column_placement_C3|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|transverse_strip_C3|transverse_outside_strips|shear_transversal|punching_C1|punching_C2|punching_C3
+     [referencias] nuevas 5 · desaparecidas 0 · cambian 0
+        + column_placement_C1 = N/A (geometría)
+        + column_placement_C2 = N/A (geometría)
+        + column_placement_C3 = N/A (geometría)
+        + self_weight = N/A (geometría + peso unitario, no es una ecuación normativa numerada)
+        + transverse_outside_strips = §15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6
+
+  ▸ K4_voladizos_largos_sin_momento_negativo
+     [estados] nuevas 6 · desaparecidas 0 · cambian 0
+        + transverse_outside_strips.rebar.status = PASS
+        + transverse_outside_strips.status = PASS
+        + traza[column_placement_C1].status = PASS
+        + traza[column_placement_C2].status = PASS
+        + traza[self_weight].status = PASS
+        + traza[transverse_outside_strips].status = PASS
+     [numeros] nuevas 22 · desaparecidas 0 · cambian 1
+        + transverse_outside_strips.As_min_m2 = 0.00801504
+        + transverse_outside_strips.length_m = 5.566
+        + transverse_outside_strips.rebar.As_provided_m2 = 0.008955
+        + transverse_outside_strips.rebar.As_required_m2 = 0.00801504
+        + transverse_outside_strips.rebar.d_real_m = 0.71705
+        + transverse_outside_strips.rebar.development_ok = True
+        + transverse_outside_strips.rebar.diameter_mm = 15.9
+        + transverse_outside_strips.rebar.ld_available_m = 1.475
+        + transverse_outside_strips.rebar.ld_required_m = 0.560484258
+        + transverse_outside_strips.rebar.n_bars = 45.0
+        + transverse_outside_strips.rebar.spacing_limit_m = 0.4
+        + transverse_outside_strips.rebar.spacing_m = 0.125
+        + transverse_outside_strips.rebar.spacing_ok = True
+        + transverse_outside_strips.rho_min = 0.0018
+        + traza[column_placement_C1].result_unit_len = 1
+        + traza[column_placement_C1].result_value = 1.55
+        + traza[column_placement_C2].result_unit_len = 1
+        + traza[column_placement_C2].result_value = 1.55
+        + traza[self_weight].result_unit_len = 2
+        + traza[self_weight].result_value = 915.84
+        + traza[transverse_outside_strips].result_unit_len = 3
+        + traza[transverse_outside_strips].result_value = 80.1504
+        ~ traza.orden: top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|shear_transversal|punching_C1|punching_C2 → top_cover|shallow_foundation|shape_ratio|foundation_depth|min_depth|self_weight|column_placement_C1|column_placement_C2|contact_pressure|beam_diagram|flexure_bottom|flexure_top|shear_longitudinal|transverse_strip_C1|transverse_strip_C2|transverse_outside_strips|shear_transversal|punching_C1|punching_C2
+     [referencias] nuevas 4 · desaparecidas 0 · cambian 0
+        + column_placement_C1 = N/A (geometría)
+        + column_placement_C2 = N/A (geometría)
+        + self_weight = N/A (geometría + peso unitario, no es una ecuación normativa numerada)
+        + transverse_outside_strips = §15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6
+
+baseline.json: 30 casos · cambian 4: ['K1_dos_columnas_simetricas', 'K2_columna_en_limite_de_propiedad', 'K3_tres_columnas_desiguales', 'K4_voladizos_largos_sin_momento_negativo']
+
+=== baseline_connected.json (conectada)
+
+baseline_connected.json: 18 casos · cambian 0: []

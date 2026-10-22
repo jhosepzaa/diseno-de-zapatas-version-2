@@ -1,0 +1,88 @@
+
+=== K1_dos_columnas_simetricas
+    L = 8.00 m · W = 3.60 m · h = 0.80 m · d = 0.717 m · estado PASS · masa de acero actual 635.1 kg
+  C1: motor · U1 P = 1260 kN · voladizo 1.550 m · Mu = 420.4 kN·m · As = 17.52 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 420.4 · As_req = 15.85 · As_min = 17.52 · As = 17.52 cm² (mínimo)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 420.4 · As_req = 15.72 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 420.4 kN·m (U1, e = +0.000 m, voladizo 1.550 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 1260 kN · voladizo 1.550 m · Mu = 420.4 kN·m · As = 17.52 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 420.4 · As_req = 15.85 · As_min = 17.52 · As = 17.52 cm² (mínimo)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 420.4 · As_req = 15.72 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 420.4 kN·m (U1, e = +0.000 m, voladizo 1.550 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 840.9 kN·m · As_req = 31.23 · As_min = 115.20 · As = 115.20 cm² · masa transversal 312.0 kg
+  D-1c fuera de franjas: L_fuera = 5.566 m · ρ = 0.0018 · As_min = 80.15 cm² (5/8" @ 12 cm) · +217.1 kg (+34.2 % de la masa actual)
+  Totales transversales: franjas actuales 94.9 kg · franjas + D-1c 312.0 kg
+
+=== K2_columna_en_limite_de_propiedad
+    L = 7.20 m · W = 3.80 m · h = 0.80 m · d = 0.717 m · estado PASS · masa de acero actual 765.5 kg
+  C1: motor · U1 P = 1512 kN · voladizo 1.650 m · Mu = 541.6 kN·m · As = 20.55 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 541.6 · As_req = 20.55 · As_min = 17.52 · As = 20.55 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 541.6 · As_req = 20.34 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 541.6 kN·m (U1, e = +0.000 m, voladizo 1.650 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 3024 kN · voladizo 1.650 m · Mu = 1083.3 kN·m · As = 42.39 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 1083.3 · As_req = 42.39 · As_min = 17.52 · As = 42.39 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 1083.3 · As_req = 41.43 · As_min = 27.85 · As = 41.43 cm² (flexión)
+     D-1b envolvente con e transversal: Mu = 1083.3 kN·m (U1, e = +0.000 m, voladizo 1.650 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 1624.9 kN·m · As_req = 60.80 · As_min = 103.68 · As = 103.68 cm² · masa transversal 297.1 kg
+  D-1c fuera de franjas: L_fuera = 5.125 m · ρ = 0.0018 · As_min = 73.79 cm² (5/8" @ 12 cm) · +211.4 kg (+27.6 % de la masa actual)
+  Totales transversales: franjas actuales 180.4 kg · franjas + D-1c 391.8 kg
+
+=== K3_tres_columnas_desiguales
+    L = 12.00 m · W = 3.20 m · h = 0.85 m · d = 0.767 m · estado PASS · masa de acero actual 783.1 kg
+  C1: motor · U1 P = 980 kN · voladizo 1.350 m · Mu = 279.1 kN·m · As = 19.39 cm²
+     D-1a ancho actual c + d b = 1.267 m · Mu = 279.1 · As_req = 9.74 · As_min = 19.39 · As = 19.39 cm² (mínimo)
+     D-1a ancho c + 2d       b = 2.034 m · Mu = 279.1 · As_req = 9.70 · As_min = 31.12 · As = 31.12 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 279.1 kN·m (U1, e = +0.000 m, voladizo 1.350 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 1820 kN · voladizo 1.350 m · Mu = 518.3 kN·m · As = 19.39 cm²
+     D-1a ancho actual c + d b = 1.267 m · Mu = 518.3 · As_req = 18.28 · As_min = 19.39 · As = 19.39 cm² (mínimo)
+     D-1a ancho c + 2d       b = 2.034 m · Mu = 518.3 · As_req = 18.12 · As_min = 31.12 · As = 31.12 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 518.3 kN·m (U1, e = +0.000 m, voladizo 1.350 m) → +0.0 % frente al motor
+  C3: motor · U1 P = 1120 kN · voladizo 1.350 m · Mu = 318.9 kN·m · As = 19.39 cm²
+     D-1a ancho actual c + d b = 1.267 m · Mu = 318.9 · As_req = 11.15 · As_min = 19.39 · As = 19.39 cm² (mínimo)
+     D-1a ancho c + 2d       b = 2.034 m · Mu = 318.9 · As_req = 11.09 · As_min = 31.12 · As = 31.12 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 318.9 kN·m (U1, e = +0.000 m, voladizo 1.350 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 1116.3 kN·m · As_req = 38.69 · As_min = 183.60 · As = 183.60 cm² · masa transversal 439.6 kg
+  D-1c fuera de franjas: L_fuera = 8.199 m · ρ = 0.0018 · As_min = 125.44 cm² (5/8" @ 12 cm) · +300.3 kg (+38.4 % de la masa actual)
+  Totales transversales: franjas actuales 139.2 kg · franjas + D-1c 439.6 kg
+
+=== K4_voladizos_largos_sin_momento_negativo
+    L = 8.00 m · W = 3.60 m · h = 0.80 m · d = 0.717 m · estado PASS · masa de acero actual 338.3 kg
+  C1: motor · U1 P = 1260 kN · voladizo 1.550 m · Mu = 420.4 kN·m · As = 17.52 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 420.4 · As_req = 15.85 · As_min = 17.52 · As = 17.52 cm² (mínimo)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 420.4 · As_req = 15.72 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 420.4 kN·m (U1, e = +0.000 m, voladizo 1.550 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 1260 kN · voladizo 1.550 m · Mu = 420.4 kN·m · As = 17.52 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 420.4 · As_req = 15.85 · As_min = 17.52 · As = 17.52 cm² (mínimo)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 420.4 · As_req = 15.72 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 420.4 kN·m (U1, e = +0.000 m, voladizo 1.550 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 840.9 kN·m · As_req = 31.23 · As_min = 115.20 · As = 115.20 cm² · masa transversal 312.0 kg
+  D-1c fuera de franjas: L_fuera = 5.566 m · ρ = 0.0018 · As_min = 80.15 cm² (5/8" @ 12 cm) · +217.1 kg (+64.2 % de la masa actual)
+  Totales transversales: franjas actuales 94.9 kg · franjas + D-1c 312.0 kg
+
+=== DEMO 1 · K2 con My(C2) = Pu·W/12
+    L = 7.20 m · W = 3.80 m · h = 0.80 m · d = 0.717 m · estado PASS · masa de acero actual 809.4 kg
+  C1: motor · U1 P = 1512 kN · voladizo 1.650 m · Mu = 541.6 kN·m · As = 20.55 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 541.6 · As_req = 20.55 · As_min = 17.52 · As = 20.55 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 541.6 · As_req = 20.34 · As_min = 27.85 · As = 27.85 cm² (mínimo)
+     D-1b envolvente con e transversal: Mu = 541.6 kN·m (U1, e = +0.000 m, voladizo 1.650 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 3024 kN · voladizo 1.650 m · Mu = 1468.1 kN·m · As = 58.84 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 1083.3 · As_req = 42.39 · As_min = 17.52 · As = 42.39 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 1083.3 · As_req = 41.43 · As_min = 27.85 · As = 41.43 cm² (flexión)
+     D-1b envolvente con e transversal: Mu = 1468.1 kN·m (U1, e = +0.317 m, voladizo 1.650 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 1624.9 kN·m · As_req = 60.80 · As_min = 103.68 · As = 103.68 cm² · masa transversal 297.1 kg
+  D-1c fuera de franjas: L_fuera = 5.125 m · ρ = 0.0018 · As_min = 73.79 cm² (5/8" @ 12 cm) · +211.4 kg (+26.1 % de la masa actual)
+  Totales transversales: franjas actuales 227.5 kg · franjas + D-1c 438.9 kg
+
+=== DEMO 2 · K2 con columnas corridas 0,30 m transversalmente
+    L = 7.20 m · W = 3.80 m · h = 0.80 m · d = 0.717 m · estado PASS · masa de acero actual 750.9 kg
+  C1: motor · U1 P = 1512 kN · voladizo 1.950 m · Mu = 520.7 kN·m · As = 19.74 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 756.5 · As_req = 29.05 · As_min = 17.52 · As = 29.05 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 756.5 · As_req = 28.61 · As_min = 27.85 · As = 28.61 cm² (flexión)
+     D-1b envolvente con e transversal: Mu = 520.7 kN·m (U1, e = +0.300 m, voladizo 1.950 m) → +0.0 % frente al motor
+  C2: motor · U1 P = 3024 kN · voladizo 1.950 m · Mu = 1041.5 kN·m · As = 40.66 cm²
+     D-1a ancho actual c + d b = 1.217 m · Mu = 1513.0 · As_req = 60.81 · As_min = 17.52 · As = 60.81 cm² (flexión)
+     D-1a ancho c + 2d       b = 1.934 m · Mu = 1513.0 · As_req = 58.75 · As_min = 27.85 · As = 58.75 cm² (flexión)
+     D-1b envolvente con e transversal: Mu = 1041.5 kN·m (U1, e = +0.300 m, voladizo 1.950 m) → +0.0 % frente al motor
+  D-1a banda en toda la longitud: Mu = 2269.5 kN·m · As_req = 85.40 · As_min = 103.68 · As = 103.68 cm² · masa transversal 297.1 kg
+  D-1c fuera de franjas: L_fuera = 5.125 m · ρ = 0.0018 · As_min = 73.79 cm² (5/8" @ 12 cm) · +211.4 kg (+28.2 % de la masa actual)
+  Totales transversales: franjas actuales 173.0 kg · franjas + D-1c 384.5 kg

@@ -1,0 +1,18 @@
+
+=== aislada
+  top: mismas alternativas y orden: True
+  table: mismas alternativas y orden: True
+
+=== combinada
+  aceptadas: 1 → 1 · mismas ids: True
+  orden: ['COMB-001']
+      → ['COMB-001']
+  recomendada: COMB-001 → COMB-001
+  estados iguales: True
+    COMB-001: 7.2×4.0×0.75 · acero 859.1 → 1111.7 kg (+29.4 %) · puntuación 0.0000 → 0.0000 · PASS
+  descartadas: 0 → 0
+
+=== conectada
+  accepted: mismas alternativas y orden: True
+  comparison: mismas alternativas y orden: True
+  overall_status: NO VERIFICADO → NO VERIFICADO

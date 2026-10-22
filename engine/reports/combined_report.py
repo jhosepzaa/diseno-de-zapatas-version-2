@@ -193,6 +193,17 @@ def render_combined_report_html(
         f"{f' @ {_cm(f.rebar.spacing_m)} cm' if f.rebar else ''}</td></tr>"
         for f in result.transverse_strips
     )
+    # D-1c (2026-10-22): el mínimo de §15.10.4 en la longitud que no cubren las franjas.
+    fuera = result.transverse_outside_strips
+    if fuera is not None:
+        filas_franja += (
+            f"<tr><td>Fuera de franjas (mínimo)</td>"
+            f"<td class='num'>{u.fmt(fuera.length_m, 'length', 3)}</td>"
+            f"<td class='num'>—</td><td class='num'>—</td>"
+            f"<td class='num'>{fuera.As_min_m2 * 1e4:.2f}</td>"
+            f"<td>{_e(fuera.rebar.bar_designation) if fuera.rebar else '—'}"
+            f"{f' @ {_cm(fuera.rebar.spacing_m)} cm' if fuera.rebar else ''}</td></tr>"
+        )
     filas_traza = "".join(
         f"<tr data-scope='{_e(e.scope or '')}' data-check-id='{_e(e.id)}'>"
         f"<td>{_e(e.id)}</td><td>{_e(e.description)}</td>"
@@ -334,9 +345,17 @@ declara según <b>§7.7.1</b> — no se supone, porque la tabla no da un valor �
 <th>Voladizo ({_e(u.label('length'))})</th>
 <th>Mu ({_e(u.label('moment'))})</th><th>As (cm²)</th><th>Armado</th></tr></thead>
 <tbody>{filas_franja}</tbody></table>
-<p class="nota"><b>Criterio de modelación, no norma.</b> El ancho de franja «columna + d/2 a cada
-lado» procede de los apuntes de Aragón. E.060 §15.4 no fija ancho de franja para zapatas de
-varias columnas, y §15.4.4 solo cubre el reparto en la dirección corta de una zapata aislada.</p>
+<p class="nota"><b>Criterio de modelación del programa, no norma.</b> El ancho de franja, columna + d/2 a cada
+lado, es un criterio adoptado por el proyectista: E.060 §15.10.1 no fija ancho de franja para
+zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con una sola
+columna. El momento de cada franja no depende de ese ancho: es el de la carga de su columna, en
+equilibrio con su excentricidad transversal —momento transversal y desplazamiento—, envolvente
+de todas las combinaciones factorizadas y de los dos voladizos.</p>
+<p class="nota"><b>Acero transversal fuera de las franjas.</b> E.060 §15.10.4 exige en las zapatas
+combinadas el refuerzo mínimo de §10.5.4, que remite a la cuantía de §9.7. En la longitud que no
+cubren las franjas se dispone ese mínimo, ρ·L·h, en la cara inferior; en su ancho se anota esa
+longitud. Interpretación declarada: la «dirección de la luz» de §10.5.4 incluye la transversal,
+porque ahí la zapata trabaja a flexión.</p>
 
 <h2>5. Punzonamiento por columna</h2>
 <table>
@@ -400,8 +419,8 @@ diagrama. El concreto solo sigue siendo el mecanismo resistente.</li>
 <li><b>Momento de diseño longitudinal: máximo del diagrama, incluidos los ejes de columna.</b>
 E.060 no fija la sección crítica de flexión de la zapata combinada (§15.4.2 es para la aislada);
 tomar el máximo en toda la longitud es la lectura más conservadora.</li>
-<li><b>Ancho de las franjas transversales</b> «columna + d/2 a cada lado», tomado de la
-bibliografía (apartado 4).</li>
+<li><b>Ancho de las franjas transversales</b>, columna + d/2 a cada lado: criterio del programa
+adoptado por el proyectista (apartado 4).</li>
 </ul>
 
 <h2>11. Traza de cálculo</h2>

@@ -134,7 +134,12 @@ y añade el término `P·offset` y la envolvente de `FORMULACION_VOLTEO`. Guarda
 `test_el_registro_no_presenta_los_FS_de_la_norma_como_los_del_motor`, que compara los
 números contra las constantes del motor.
 
-## H5 — La combinada no emite `self_weight`, `column_placement` ni las limitaciones del registro
+## H5 — La combinada no emite `self_weight`, `column_placement` ni las limitaciones del registro · **CERRADA**
+
+> **Cerrada el 2026-10-22** (fase 3 de la ronda de correcciones): la combinada emite
+> `self_weight`, `column_placement_<columna>` y el recorrido del registro de limitaciones.
+> Ver `docs/decisiones_ronda_2026_10_22.md`, registro de la fase 3. Lo que sigue es el
+> hallazgo original.
 
 **Severidad: baja.** No falta ningún cálculo: el peso propio entra en la presión de
 contacto y la posición de las columnas la valida `CombinedFootingLayout`. Lo que falta es

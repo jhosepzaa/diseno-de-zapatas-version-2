@@ -33,7 +33,7 @@ from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.soil import PressureBasis, SoilProfile
 from engine.foundation.effective_depth import resolve_effective_depth
-from engine.foundation.flexure import design_flexure, moment_at_critical_section
+from engine.foundation.flexure import design_flexure, fy_threshold_trace_entry, moment_at_critical_section
 from engine.foundation.punching_shear import (
     PUNCHING_FAILURE_DESCRIPTIONS,
     check_punching_shear,
@@ -327,6 +327,11 @@ def evaluate_candidate(
 
     trace = CalculationTrace()
     discard_reasons: list[str] = []
+
+    # D-2 (2026-10-22): aviso INFO si fy cae justo por debajo del umbral de §9.7.2.
+    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type)
+    if aviso_fy is not None:
+        trace.add(aviso_fy)
 
     cover_mm = depth_params.cover_override_mm if depth_params.cover_override_mm is not None else code.cover_footing_mm()[0]
     cover_m = cover_mm / 1000.0

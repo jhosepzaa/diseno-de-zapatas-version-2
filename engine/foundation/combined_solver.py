@@ -61,7 +61,7 @@ from engine.domain.combined_layout import (
 from engine.domain.loads import LoadCombination
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import PressureBasis, SoilProfile
-from engine.foundation.flexure import design_flexure
+from engine.foundation.flexure import design_flexure, fy_threshold_trace_entry, moment_at_critical_section
 from engine.foundation.punching_shear import (
     PUNCHING_FAILURE_DESCRIPTIONS,
     PunchingShearResult,
@@ -85,6 +85,7 @@ from engine.reinforcement.face_reinforcement import (
     two_face_minimum,
 )
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
+from engine.results.limitations import collect_applicable_limitations
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import ContactPressureModel, ContactPressureResult
 from engine.soil.eccentricity import AXIS_CONVENTION_NOTE, compute_total_eccentricity
@@ -152,10 +153,130 @@ TRANSVERSE_SHEAR_SECTION_NOTE = (
 TRANSVERSE_STRIP_EXTENSION_FACTOR = 0.5
 TRANSVERSE_STRIP_NOTE = (
     "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE "
-    "MODELACIÓN tomado de los apuntes de Aragón, «Concreto Armado 2» §3.5, NO una exigencia "
-    "normativa: E.060 §15.4 no fija ancho de franja para zapatas de varias columnas, y §15.4.4 "
-    "solo cubre el reparto en la dirección corta de una zapata rectangular AISLADA."
+    "MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una "
+    "exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de "
+    "franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una "
+    "zapata con UNA sola columna. El momento de la franja no depende de este ancho —toda la "
+    "carga de la columna se reparte en ella—: el ancho fija el acero mínimo de la franja y "
+    "dónde se concentra el refuerzo. La misma cifra aparece en los apuntes de Aragón §3.5, que "
+    "son benchmark del programa y no su fuente."
 )
+
+
+TRANSVERSE_STRIP_ECCENTRICITY_NOTE = (
+    "Momento de la franja con la carga de SU columna en equilibrio (decisión D-1b, "
+    "2026-10-22): envolvente de todas las combinaciones factorizadas y de los dos voladizos, "
+    "con la excentricidad transversal e = (M_transversal + P·desplazamiento)/P y el campo de "
+    "presión de `moment_at_critical_section` (contacto total o bloque triangular), el mismo de "
+    "la zapata aislada. Hasta entonces se tomaba solo la combinación de mayor P con la carga "
+    "uniforme, que ignoraba el momento transversal (del lado inseguro) y el desplazamiento "
+    "(del lado conservador). Hipótesis que se mantiene: toda la carga de la columna se reparte "
+    "en su franja."
+)
+TRANSVERSE_STRIP_IMPOSSIBLE_NOTE = (
+    "En alguna combinación la carga de la columna cae fuera de la franja (|e| ≥ W/2): ningún "
+    "campo de compresiones la equilibra y el momento de esa combinación no puede demostrarse. "
+    "La franja queda NO VERIFICADA."
+)
+
+
+def _transverse_strip_moment(
+    col: ColumnOnFooting, transversal: str, dim_transversal: float, b_col: float,
+    ancho_franja: float, off: float, cants: tuple[float, float],
+) -> tuple[LoadCombination, float, float, float, str, list[str]]:
+    """Momento de diseño de la franja de `col` (decisión D-1b, 2026-10-22).
+
+    Devuelve (combinación, voladizo, Mu, e, lado, combinaciones imposibles). Con e = 0 se
+    escribe la forma cerrada de siempre, que es la misma solución del campo uniforme: así
+    las geometrías sin excentricidad transversal no se mueven ni un bit."""
+    peor: tuple | None = None
+    imposibles: list[str] = []
+    for combo in col.loads.factored:
+        if combo.P_kN <= 0.0:
+            continue
+        m_t = combo.My_kNm if transversal == "Y" else combo.Mx_kNm
+        e = (m_t + combo.P_kN * off) / combo.P_kN
+        if abs(e) >= dim_transversal / 2.0:
+            imposibles.append(combo.name)
+            continue
+        # (voladizo, ¿del lado del borde de mayor presión?, rótulo): el primero es el del
+        # lado positivo del eje transversal, como en el cortante transversal (H2).
+        lados = (
+            (cants[1], e >= 0.0, f"lado +{transversal}"),
+            (cants[0], e < 0.0, f"lado −{transversal}"),
+        )
+        for voladizo, alto, rotulo in lados:
+            if voladizo <= 0.0:
+                continue
+            if e == 0.0:
+                q_franja = combo.P_kN / (ancho_franja * dim_transversal)
+                Mu = q_franja * ancho_franja * voladizo**2 / 2.0
+            else:
+                Mu = moment_at_critical_section(
+                    combo.P_kN, abs(e), dim_transversal, voladizo, near_high_edge=alto
+                )
+            if peor is None or Mu > peor[2]:
+                peor = (combo, voladizo, Mu, e, rotulo)
+    if peor is None:
+        # Sin combinación de compresión con voladizo positivo: el tratamiento de siempre con
+        # la de mayor P, para no cambiar ese caso degenerado.
+        combo = max(col.loads.factored, key=lambda c: c.P_kN)
+        voladizo = max(cants)
+        q_franja = combo.P_kN / (ancho_franja * dim_transversal)
+        return combo, voladizo, q_franja * ancho_franja * voladizo**2 / 2.0, 0.0, "sin excentricidad", imposibles
+    return (*peor, imposibles)
+
+
+def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
+    """Longitud de la unión de intervalos [a, b], sin contar dos veces los solapes."""
+    total, fin = 0.0, None
+    for a, b in sorted(intervalos):
+        if fin is None or a > fin:
+            total, fin = total + (b - a), b
+        elif b > fin:
+            total, fin = total + (b - fin), b
+    return total
+
+
+def _transverse_outside_strips(
+    layout, tiras, transversal: str, dim_transversal: float, h_m: float, cover_m: float,
+    concrete, steel, code,
+) -> "TransverseOutsideStrips | None":
+    """D-1c: el mínimo de §15.10.4 → §10.5.4 → §9.7 en la longitud fuera de las franjas."""
+    from engine.reinforcement.rebar_geometry import development_length_available
+
+    largo = layout.longitudinal_length_m
+    por_etiqueta = {c.label: c for c in layout.columns}
+    intervalos = []
+    for t in tiras:
+        col = por_etiqueta[t.column_label]
+        s = col.offset_x_m if layout.longitudinal_direction == "X" else col.offset_y_m
+        intervalos.append((max(s - t.strip_width_m / 2.0, -largo / 2.0), min(s + t.strip_width_m / 2.0, largo / 2.0)))
+    L_fuera = largo - _longitud_union(intervalos)
+    if L_fuera <= 1e-9:
+        return None
+    rho, _ = code.rho_min_temperature(steel.fy_MPa, steel.bar_type)
+    As_min = rho * L_fuera * h_m
+    # Longitud disponible: la de la columna más restrictiva, sin cara gobernante.
+    disponible = min(
+        development_length_available(
+            (
+                dim_transversal / 2.0 + (c.offset_y_m if transversal == "Y" else c.offset_x_m)
+                - layout.column_width_along(c, transversal) / 2.0,
+                dim_transversal / 2.0 - (c.offset_y_m if transversal == "Y" else c.offset_x_m)
+                - layout.column_width_along(c, transversal) / 2.0,
+            ),
+            layout.column_width_along(c, transversal), cover_m,
+        )[1]
+        for c in layout.columns
+    )
+    rb = select_face_rebar(
+        "inferior", As_min, width_m=L_fuera, h_m=h_m, cover_m=cover_m,
+        fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
+    )
+    return TransverseOutsideStrips(
+        length_m=L_fuera, rho_min=rho, As_min_m2=As_min, rebar=rb, status=rb.status,
+    )
 
 
 class FaceDesign(BaseModel):
@@ -205,6 +326,31 @@ class TransverseStrip(BaseModel):
     criterion_note: str
 
 
+TRANSVERSE_OUTSIDE_NOTE = (
+    "Acero transversal mínimo fuera de las franjas (decisión D-1c, 2026-10-22). E.060 §15.10.4 "
+    "exige en las zapatas combinadas el refuerzo mínimo de §10.5.4, y §10.5.4 lo pide «en la "
+    "dirección de la luz» con la cuantía de §9.7: la dirección transversal trabaja a flexión "
+    "(voladizos), de modo que también la tiene. Se dispone en la cara inferior, sobre la "
+    "longitud que no cubre la unión de las franjas, con As = ρ(§9.7.2)·L_fuera·h —la misma "
+    "sección bruta que el mínimo de cada franja—. Interpretación declarada: la «dirección de la "
+    "luz» incluye la transversal. Separación máxima de §10.5.4. Desarrollo exigido por §9.7.6 "
+    "con `development_length_available` sin cara gobernante —esa zona no tiene demanda de "
+    "momento propia: toda la carga de cada columna va a su franja—, en la columna más "
+    "restrictiva."
+)
+
+
+class TransverseOutsideStrips(BaseModel):
+    """Acero transversal mínimo en la longitud no cubierta por las franjas (D-1c)."""
+
+    length_m: float = Field(..., description="Longitud de zapata fuera de la unión de las franjas")
+    rho_min: float
+    As_min_m2: float
+    rebar: "FaceRebar | None" = None
+    status: CheckStatus
+    note: str = TRANSVERSE_OUTSIDE_NOTE
+
+
 class CombinedFootingResult(BaseModel):
     B_m: float
     L_m: float
@@ -226,6 +372,10 @@ class CombinedFootingResult(BaseModel):
         default=None, description="None si el diagrama no produce momento negativo"
     )
     transverse_strips: list[TransverseStrip]
+    transverse_outside_strips: TransverseOutsideStrips | None = Field(
+        default=None,
+        description="D-1c: mínimo de §15.10.4 fuera de las franjas; None si las franjas cubren todo",
+    )
     shear_longitudinal: ShearOneWayResult
     shear_reinforcement: "BeamShearResult | None" = Field(
         default=None,
@@ -309,6 +459,11 @@ def solve_combined_footing(
     trace = CalculationTrace()
     discard_reasons: list[str] = []
     discard_records: list[CombinedDiscardRecord] = []
+
+    # D-2 (2026-10-22): aviso INFO si fy cae justo por debajo del umbral de §9.7.2.
+    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type)
+    if aviso_fy is not None:
+        trace.add(aviso_fy)
 
     def descartar(check_id: str, aspect: str, element: str | None, texto: str) -> None:
         """Añade el motivo (texto sin cambios) y registra de qué verificación viene."""
@@ -476,6 +631,55 @@ def solve_combined_footing(
     # resultante es lineal, de modo que reducir la componente CS de cada columna equivale a
     # repartir 0,8·CS. Es el mismo argumento de linealidad de D10C-2.
     self_weight = compute_self_weight(B, L, h_m, soil.Df_m, concrete.unit_weight_kNm3, soil.gamma_kNm3)
+    # H5 (ronda del 2026-10-22): el peso propio y la posición de cada columna, en la traza
+    # como en la aislada. Son los MISMOS valores que usa el cálculo: no se recalculan.
+    trace.add(
+        CalculationTraceEntry(
+            id="self_weight",
+            description="Peso propio de la zapata y del relleno de suelo sobre ella",
+            equation_symbolic="W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+            equation_substituted=(
+                f"W = {concrete.unit_weight_kNm3}*{B}*{L}*{h_m} + {soil.gamma_kNm3}*{B}*{L}*"
+                f"max({soil.Df_m}-{h_m},0) = {self_weight.W_total_kN:.2f} kN"
+            ),
+            result_value=self_weight.W_total_kN,
+            result_unit="kN",
+            hypotheses=[
+                "Peso propio de la huella completa B×L, concreto más relleno, calculado para este "
+                "h (engine/foundation/self_weight.py). Entra en la presión de contacto y en la "
+                "estabilidad; no se vuelve a sumar en otro sitio."
+            ],
+            code_name="N/A",
+            code_reference="N/A (geometría + peso unitario, no es una ecuación normativa numerada)",
+            status=CheckStatus.PASS,
+        )
+    )
+    for col in layout.columns:
+        pl = col.placement
+        cx0, cxB = pl.cantilevers_x(B)
+        cy0, cyL = pl.cantilevers_y(L)
+        trace.add(
+            CalculationTraceEntry(
+                id=f"column_placement_{col.label}",
+                description=f"Posición de la columna {col.label} sobre la zapata",
+                equation_symbolic="voladizo = dim/2 ± offset − b/2 (desde el centroide de la zapata)",
+                equation_substituted=(
+                    f"offset = ({pl.offset_x_m:+.4f}, {pl.offset_y_m:+.4f}) m | "
+                    f"voladizos X = ({cx0:.4f}, {cxB:.4f}) m, Y = ({cy0:.4f}, {cyL:.4f}) m | "
+                    f"holgura mínima = {pl.min_clearance_m(B, L):.4f} m"
+                ),
+                result_value=pl.min_clearance_m(B, L),
+                result_unit="m",
+                hypotheses=[
+                    "Posición resuelta por el layout de la combinada, que valida que la columna "
+                    "quepa en la zapata y que no se superponga con otra (D-3). Es la que usan el "
+                    "diagrama, las franjas y el punzonamiento."
+                ],
+                code_name="N/A",
+                code_reference="N/A (geometría)",
+                status=CheckStatus.PASS,
+            )
+        )
     peor_ratio, peor_res, peor_combo, peor_hip, peor_qadm = -1.0, None, "", [], soil.qadm_kPa
     for nombre in {c.name for c in layout.columns[0].loads.service}:
         P_col = 0.0
@@ -842,19 +1046,15 @@ def solve_combined_footing(
     dim_transversal = L if transversal == "Y" else B
     tiras: list[TransverseStrip] = []
     for col in layout.columns:
-        combo = max(
-            (c for c in col.loads.factored), key=lambda c: c.P_kN, default=None
-        )
-        if combo is None:
+        if not col.loads.factored:
             continue
         b_col = layout.column_width_along(col, transversal)
         ancho_franja = min(b_col + 2.0 * TRANSVERSE_STRIP_EXTENSION_FACTOR * d_bottom, dim_transversal)
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
         cants = (dim_transversal / 2.0 + off - b_col / 2.0, dim_transversal / 2.0 - off - b_col / 2.0)
-        voladizo = max(cants)
-        # Presión bajo la franja: la carga de la columna repartida sobre su franja.
-        q_franja = combo.P_kN / (ancho_franja * dim_transversal)
-        Mu = q_franja * ancho_franja * voladizo**2 / 2.0
+        combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(
+            col, transversal, dim_transversal, b_col, ancho_franja, off, cants,
+        )
         res = design_flexure(
             Mu, b_m=ancho_franja, h_m=h_m, d_m=d_bottom, cantilever_m=voladizo,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
@@ -872,6 +1072,10 @@ def solve_combined_footing(
             else None
         )
         estado_franja = armado_franja.status if armado_franja else res.status
+        if imposibles and not estado_franja.discards:
+            # La carga de la columna cae fuera de la franja en alguna combinación: no hay
+            # campo que la equilibre y su momento no puede demostrarse (CLAUDE.md §18).
+            estado_franja = CheckStatus.NOT_VERIFIED
         tiras.append(
             TransverseStrip(
                 column_label=col.label, strip_width_m=ancho_franja, cantilever_m=voladizo,
@@ -884,13 +1088,19 @@ def solve_combined_footing(
             CalculationTraceEntry(
                 id=f"transverse_strip_{col.label}",
                 description=f"Franja transversal bajo la columna {col.label}",
-                equation_symbolic="Mu = q·b_franja·c²/2 sobre el voladizo transversal",
+                equation_symbolic=(
+                    "Mu = máx sobre las factorizadas y los dos voladizos de ∫ q(s)·|s − s_cara| ds, "
+                    "con q la carga de la columna sobre la franja y su excentricidad transversal "
+                    "e = (M_transversal + P·desplazamiento)/P; con e = 0, Mu = P·c²/(2·W)"
+                ),
                 equation_substituted=(
-                    f"ancho de franja {ancho_franja:.4f} m, voladizo {voladizo:.4f} m, "
-                    f"Mu={Mu:.2f} kN·m -> As={res.As_design_m2 * 1e4:.2f} cm²"
+                    f"ancho de franja {ancho_franja:.4f} m, voladizo {voladizo:.4f} m ({lado}), "
+                    f"e = {e_franja:+.4f} m, Mu={Mu:.2f} kN·m -> As={res.As_design_m2 * 1e4:.2f} cm²"
                 ),
                 result_value=res.As_design_m2 * 1e4, result_unit="cm²",
-                hypotheses=[TRANSVERSE_STRIP_NOTE]
+                hypotheses=[TRANSVERSE_STRIP_NOTE, TRANSVERSE_STRIP_ECCENTRICITY_NOTE]
+                + ([TRANSVERSE_STRIP_IMPOSSIBLE_NOTE + " Combinaciones: " + ", ".join(imposibles) + "."]
+                   if imposibles else [])
                 + ([armado_franja.note, armado_franja.development_note] if armado_franja else []),
                 governing_combo=combo.name,
                 code_name="E.060", code_reference="§10.2 (diseño de la sección); ancho de franja: CRITERIO",
@@ -910,6 +1120,43 @@ def solve_combined_footing(
                 motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
             descartar(f"transverse_strip_{col.label}", aspecto, col.label,
                       f"Franja transversal de {col.label}: {motivo}.")
+
+    # --- Acero transversal mínimo fuera de las franjas (D-1c, E.060 §15.10.4) ---
+    fuera = _transverse_outside_strips(
+        layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
+    )
+    if fuera is not None:
+        rb = fuera.rebar
+        trace.add(
+            CalculationTraceEntry(
+                id="transverse_outside_strips",
+                description="Acero transversal mínimo fuera de las franjas",
+                equation_symbolic="As_min = ρ·L_fuera·h  (L_fuera = longitud no cubierta por las franjas)",
+                equation_substituted=(
+                    f"ρ = {fuera.rho_min:g}, L_fuera = {fuera.length_m:.4f} m, h = {h_m:.3f} m -> "
+                    f"As_min = {fuera.As_min_m2 * 1e4:.2f} cm²"
+                    + (f" -> {rb.bar_designation} @ {rb.spacing_m * 100:.1f} cm" if rb else "")
+                ),
+                result_value=fuera.As_min_m2 * 1e4, result_unit="cm²",
+                hypotheses=[TRANSVERSE_OUTSIDE_NOTE]
+                + ([rb.note, rb.development_note] if rb else []),
+                code_name="E.060",
+                code_reference="§15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6",
+                status=fuera.status,
+            )
+        )
+        if fuera.status is CheckStatus.FAIL:
+            motivo, aspecto = "sección insuficiente", "seccion"
+            if rb is not None and not rb.development_ok:
+                aspecto = "longitud_desarrollo"
+                motivo = (
+                    f"longitud de desarrollo insuficiente ({rb.ld_required_m * 100:.1f} cm "
+                    f"exigidos frente a {rb.ld_available_m * 100:.1f} cm disponibles)"
+                )
+            elif rb is not None and not rb.spacing_ok:
+                motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
+            descartar("transverse_outside_strips", aspecto, None,
+                      f"Acero transversal mínimo fuera de las franjas: {motivo}.")
 
     # --- Cortante unidireccional TRANSVERSAL (E.060 §15.5.1 -> §11.12.1.1) ---
     #
@@ -1070,6 +1317,31 @@ def solve_combined_footing(
                 f"Punzonamiento en {col.label} no cumple.",
             )
 
+    # --- Limitaciones del motor relevantes para ESTE cálculo (H5) -----------------
+    # El mismo recorrido del registro que la aislada (depth_solver), una vez por limitación
+    # aunque varias columnas la activen. Las que ya refleja una verificación no se duplican.
+    vistas: set[str] = set()
+    for col in layout.columns:
+        for applicable in collect_applicable_limitations(col.loads, soil):
+            lim = applicable.limitation
+            if lim.enforced_by is not None or lim.id in vistas:
+                continue
+            vistas.add(lim.id)
+            trace.add(
+                CalculationTraceEntry(
+                    id=f"limitation_{lim.id}",
+                    description=f"LIMITACIÓN DEL MOTOR — {lim.title} [{lim.kind.value}]",
+                    equation_symbolic="(sin ecuación: verificación no implementada)",
+                    equation_substituted=applicable.reason_relevant,
+                    result_value=0.0,
+                    result_unit="N/A",
+                    hypotheses=[lim.description, f"IMPACTO: {lim.impact}"],
+                    code_name="E.060/E.050",
+                    code_reference=lim.code_reference,
+                    status=applicable.status,
+                )
+            )
+
     return CombinedFootingResult(
         B_m=B, L_m=L, h_m=h_m, d_bottom_m=d_bottom, d_top_m=d_top,
         longitudinal_direction=layout.longitudinal_direction,
@@ -1077,7 +1349,7 @@ def solve_combined_footing(
         contact_pressure=peor_res, contact_combo=peor_combo,
         diagram=mejor_dia, diagram_combo=mejor_nombre,
         bottom_face=bottom, top_face=top,
-        transverse_strips=tiras, shear_longitudinal=shear,
+        transverse_strips=tiras, transverse_outside_strips=fuera, shear_longitudinal=shear,
         shear_reinforcement=stirrups, punching=punzonamientos,
         stability=stability,
         overall_status=trace.overall_status(),

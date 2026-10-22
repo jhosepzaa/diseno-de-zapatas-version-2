@@ -554,6 +554,21 @@ export interface CombinedFaceOut {
   status: string;
 }
 
+/** D-1c (2026-10-22): acero transversal mínimo fuera de las franjas, E.060 §15.10.4. */
+export interface CombinedOutsideStripsOut {
+  length_m: number;
+  rho_min: number;
+  As_min_cm2: number;
+  As_provided_cm2: number | null;
+  bar_designation: string | null;
+  spacing_m: number | null;
+  n_bars: number | null;
+  ld_required_m: number | null;
+  ld_available_m: number | null;
+  development_ok: boolean | null;
+  status: string;
+}
+
 export interface CombinedPunchingOut {
   column_label: string;
   column_position: string;
@@ -578,6 +593,8 @@ export interface CombinedAlternativeOut {
   has_top_steel: boolean;
   bottom_face: CombinedFaceOut;
   top_face: CombinedFaceOut | null;
+  /** D-1c: null si las franjas cubren toda la longitud. */
+  transverse_outside_strips?: CombinedOutsideStripsOut | null;
   punching: CombinedPunchingOut[];
   /** Traza SI de esta alternativa del Top-N, con claves (scope, id). */
   trace?: TraceEntry[];

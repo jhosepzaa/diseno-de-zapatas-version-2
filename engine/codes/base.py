@@ -79,6 +79,11 @@ class IConcreteCode(ABC):
     def rho_min_temperature(self, fy_MPa: float, bar_type: str) -> tuple[float, str]:
         """Cuantía mínima de retracción/temperatura aplicable como As_min en zapatas."""
 
+    def rho_min_threshold_note(self, fy_MPa: float, bar_type: str) -> str | None:
+        """Aviso cuando fy queda justo por debajo de un umbral de la cuantía mínima.
+        Ninguno por defecto; la E.060 lo declara (decisión D-2 del 2026-10-22)."""
+        return None
+
     @abstractmethod
     def min_depth_rule(self, h_total_m: float, d_m: float, on_soil: bool) -> EquationResult:
         """Regla de peralte mínimo. `value` es la magnitud gobernante ya resuelta

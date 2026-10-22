@@ -617,6 +617,22 @@ class CombinedDesignRequest(BaseModel):
     site_limits: SiteLimitsInput | None = None
 
 
+class CombinedOutsideStripsOut(BaseModel):
+    """D-1c (2026-10-22): acero transversal mínimo fuera de las franjas, E.060 §15.10.4."""
+
+    length_m: float
+    rho_min: float
+    As_min_cm2: float
+    As_provided_cm2: float | None
+    bar_designation: str | None
+    spacing_m: float | None
+    n_bars: int | None
+    ld_required_m: float | None
+    ld_available_m: float | None
+    development_ok: bool | None
+    status: str
+
+
 class CombinedFaceOut(BaseModel):
     face: str
     Mu_kNm: float
@@ -691,6 +707,8 @@ class CombinedAlternativeOut(BaseModel):
     has_top_steel: bool
     bottom_face: CombinedFaceOut
     top_face: CombinedFaceOut | None
+    # D-1c (2026-10-22), aditivo: None si las franjas cubren toda la longitud.
+    transverse_outside_strips: CombinedOutsideStripsOut | None = None
     punching: list[CombinedPunchingOut]
     trace: list[TraceEntryOut] = Field(
         default_factory=list,
