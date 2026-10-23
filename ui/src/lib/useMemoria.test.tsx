@@ -8,9 +8,6 @@ import ResultsView from "../components/ResultsView";
 import { crearFormateador } from "./units";
 import { aislada, combinada, conectada, referencia, viga } from "../test/fixtures";
 
-// Las escenas 3D no son objeto de estas pruebas y jsdom no tiene WebGL ni ResizeObserver.
-vi.mock("../components/ConnectedScene3D", () => ({ default: () => null }));
-
 /**
  * Los botones «Memoria» de las VISTAS de resultados abren la pestaña dentro del clic, antes
  * de esperar al servidor, y piden la alternativa de su tarjeta. Antes llamaban a

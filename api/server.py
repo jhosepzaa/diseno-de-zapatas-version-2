@@ -1305,7 +1305,16 @@ def design_connected(
             )
 
     comparacion = [_fila(s) for s in ordenadas]
-    aceptadas = comparacion[: request.top_n]
+    # 2026-10-23 (fase 5): cada terna del Top-N lleva SU escena, para elegirla en el visor.
+    # Copias: la tabla comparativa usa los mismos objetos y no debe arrastrar escenas.
+    from engine.visualization.connected_scene import build_connected_scene
+
+    _layout_escenas = _build_connected_layout(request) if ordenadas else None
+    aceptadas = [
+        fila.model_copy(update={"scene": schemas.ConnectedSceneOut.model_validate(
+            build_connected_scene(_layout_escenas, s.alternative), from_attributes=True)})
+        for fila, s in zip(comparacion[: request.top_n], ordenadas)
+    ]
 
     # Mismo aviso de borde que las otras dos tipologías (2026-09-24). Aquí son cuatro
     # dimensiones en planta más el peralte, y el barrido además declara si se truncó.
@@ -1338,12 +1347,8 @@ def design_connected(
         ]
     ) if r_conn else (None, "")
 
-    escena = None
-    if ordenadas:
-        escena = schemas.ConnectedSceneOut.model_validate(
-            build_connected_scene(_build_connected_layout(request), ordenadas[0].alternative),
-            from_attributes=True,
-        )
+    # `scene` sigue siendo la de la recomendada: el mismo objeto que lleva aceptadas[0].
+    escena = aceptadas[0].scene if aceptadas else None
 
     # La traza que se sirve es la de la MEJOR por costo, con `scope` y `open_tbd`
     # intactos: es lo que permite a la UI separar un hueco normativo de un dato que

@@ -304,7 +304,11 @@ CATALOG = TypologyCatalog(
                 "que no hay una segunda fuente de posiciones que pueda divergir; no dibuja "
                 "armado, porque el motor no lo resuelve para esta tipología. La paridad de "
                 "presentación entre las tres tipologías queda completa. Detalle en "
-                "docs/pendiente3_vista_3d.md."
+                "docs/pendiente3_vista_3d.md. Actualización 2026-10-22/23 (decisión del "
+                "proyectista): la parte 3D pasó al visor principal (`ui/src/viewer3d/model.ts`), "
+                "que lee el MISMO DTO, deja elegir cualquier alternativa del Top-N y dibuja el "
+                "armado que entrega el motor —orientativo en la combinada y en la viga de la "
+                "conectada—; `BoxScene3D` se eliminó."
             ),
         ),
     ],

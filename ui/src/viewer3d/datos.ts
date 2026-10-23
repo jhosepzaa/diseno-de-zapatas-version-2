@@ -124,8 +124,29 @@ export function modeloCombinada(
   }, cargas, lon(fmt));
 }
 
+/**
+ * La terna de la conectada que se muestra: la elegida del Top-N (`accepted`), o la
+ * recomendada. Su escena la arma el motor para cada terna del Top-N (2026-10-23);
+ * `res.scene` es la de la recomendada y solo se usa con ella.
+ */
+export function alternativaConectada(res: ConnectedDesignResponse | null, sel: number) {
+  const alt = res?.accepted[sel] ?? res?.accepted[0] ?? null;
+  const escena = alt?.scene ?? (alt && alt.id === res?.scene?.alternative_id ? res.scene : null) ?? null;
+  return { alt, escena, indice: alt ? res!.accepted.indexOf(alt) : -1 };
+}
+
+/** Las ternas del Top-N, en el orden del motor, para el selector del visor. */
+export function alternativasConectada(res: ConnectedDesignResponse, fmt: Formateador): AlternativaVisor[] {
+  const L = (v: number) => fmt.texto(v, "length", 2);
+  return res.accepted.map((a, i) => ({
+    id: a.id,
+    texto: `${a.id} · Z1 ${L(a.exterior_B_m)}×${L(a.exterior_L_m)} · Z2 ${L(a.interior_B_m)}×${L(a.interior_L_m)} ${fmt.unidad("length")} · ` +
+      `${a.status_label}${i === 0 ? " · recomendada" : ""}`,
+  }));
+}
+
 export function modeloConectada(
-  req: ConnectedDesignRequest, res: ConnectedDesignResponse | null, fmt: Formateador,
+  req: ConnectedDesignRequest, res: ConnectedDesignResponse | null, sel: number, fmt: Formateador,
 ): ModeloVisor {
   const Df = fmt.si(req.soil.Df_m, "length") ?? req.soil.Df_m;
   const porCasos = req.combination_definitions != null;
@@ -133,7 +154,8 @@ export function modeloConectada(
     .map((c, i) => cargaMaxima(c.combinations, porCasos, fmt, `P${i + 1}`))
     .filter((q): q is NonNullable<typeof q> => q !== null);
   const entrada: DatosEntrada = { Df, cargas };
-  if (res?.scene) return conCotaDf(desdeConectada(res.scene, entrada, lon(fmt)), lon(fmt));
+  const { escena } = alternativaConectada(res, sel);
+  if (escena) return conCotaDf(desdeConectada(escena, entrada, lon(fmt)), lon(fmt));
   return esquema("conn", {
     Df,
     columnas: [
@@ -346,9 +368,12 @@ export function propiedadesCombinada(
   };
 }
 
-export function propiedadesConectada(req: ConnectedDesignRequest, res: ConnectedDesignResponse | null, fmt: Formateador): Propiedades {
-  const alt = (res?.comparison ?? res?.accepted ?? []).find((a) => a.id === res?.scene?.alternative_id)
-    ?? res?.accepted[0] ?? null;
+export function propiedadesConectada(
+  req: ConnectedDesignRequest, res: ConnectedDesignResponse | null, sel: number, fmt: Formateador,
+): Propiedades {
+  const { alt, escena, indice } = alternativaConectada(res, sel);
+  // Los pendientes abiertos viajan con la terna: un dibujo limpio no debe leerse como conforme.
+  const pendientes = escena?.open_tbds?.length ? escena.open_tbds : alt?.open_tbds ?? [];
   const u = req.units;
   const L = (v: number | undefined) => (alt && v !== undefined ? fmt.con(v, "length", 2) : SIN_CALCULO);
   // B y L siguen a los ejes (E.050 art. 28.1: X es la dirección de B); cuál de las dos
@@ -363,7 +388,8 @@ export function propiedadesConectada(req: ConnectedDesignRequest, res: Connected
     alternativa: alt?.id ?? null,
     estado: alt?.status_label ?? null,
     aviso: alt
-      ? "Se muestra la terna recomendada: el motor solo prepara el modelo 3D de esa."
+      ? `Terna ${indice + 1} de ${res!.accepted.length} del Top-N${indice === 0 ? " (la recomendada)" : ""}: elíjala en el visor.` +
+        (pendientes.length ? ` Pendientes abiertos: ${pendientes.join(", ")}.` : "")
       : "Sin alternativa calculada: la geometría la decide el motor.",
     secciones: [
       {

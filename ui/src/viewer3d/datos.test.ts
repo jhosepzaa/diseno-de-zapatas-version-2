@@ -3,6 +3,9 @@ import type { CombinedDesignResponse, CombinedSceneOut } from "../lib/api";
 import { crearFormateador } from "../lib/units";
 import { combinada, referencia } from "../test/fixtures";
 import { alternativaCombinada, alternativasCombinada, modeloCombinada, propiedadesCombinada } from "./datos";
+import type { ConnectedBarOut, ConnectedDesignResponse, ConnectedSceneOut } from "../lib/api";
+import { conectada } from "../test/fixtures";
+import { alternativaConectada, alternativasConectada, modeloConectada, propiedadesConectada } from "./datos";
 
 /**
  * Visor principal de la combinada con cualquier alternativa del Top-N (2026-10-22).
@@ -107,5 +110,75 @@ describe("alternativasCombinada: lo que ofrece el selector del visor", () => {
     );
     expect(opciones[0].texto.endsWith(" · recomendada")).toBe(true);
     expect(opciones.slice(1).some((o) => o.texto.includes("recomendada"))).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Conectada (fase 5, 2026-10-23): cualquier terna del Top-N en el visor principal
+// ---------------------------------------------------------------------------
+
+const fmtC = crearFormateador(conectada.peticion.units, referencia.respuesta);
+const escenaC = conectada.respuesta.scene as ConnectedSceneOut;
+
+function conEscenasC(): ConnectedDesignResponse {
+  const res = structuredClone(conectada.respuesta);
+  res.accepted = res.accepted.map((a, i) => ({
+    ...a,
+    scene: {
+      ...escenaC, alternative_id: a.id,
+      exterior_footing: { ...escenaC.exterior_footing, size: { ...escenaC.exterior_footing.size, y: escenaC.exterior_footing.size.y + i } },
+      open_tbds: i === 1 ? ["TBD-C11"] : [],
+    },
+  }));
+  res.scene = res.accepted[0].scene!;
+  return res;
+}
+
+describe("conectada: el visor y las propiedades siguen a la terna elegida", () => {
+  it("cada terna dibuja SU escena; fuera del Top-N vuelve a la recomendada", () => {
+    const res = conEscenasC();
+    expect(res.accepted.length).toBeGreaterThan(1);
+    const base = modeloConectada(conectada.peticion, res, 0, fmtC).foot1;
+    const m1 = modeloConectada(conectada.peticion, res, 1, fmtC);
+    expect(m1.id).toBe(res.accepted[1].id);
+    expect(m1.foot1.sz).toBeCloseTo(base.sz + 1, 12);
+    expect(alternativaConectada(res, 99).alt?.id).toBe(res.accepted[0].id);
+  });
+
+  it("sin escena por terna, la de la respuesta solo sirve para la recomendada", () => {
+    const res = structuredClone(conectada.respuesta);
+    expect(alternativaConectada(res, 0).escena?.alternative_id).toBe(res.accepted[0].id);
+    if (res.accepted.length > 1) expect(modeloConectada(conectada.peticion, res, 1, fmtC).esquema).toBe(true);
+  });
+
+  it("las propiedades dicen la posición en el Top-N y los pendientes abiertos de la terna", () => {
+    const res = conEscenasC();
+    const p1 = propiedadesConectada(conectada.peticion, res, 1, fmtC);
+    expect(p1.alternativa).toBe(res.accepted[1].id);
+    expect(p1.aviso).toContain(`Terna 2 de ${res.accepted.length}`);
+    expect(p1.aviso).toContain("Pendientes abiertos: TBD-C11");
+    expect(propiedadesConectada(conectada.peticion, res, 0, fmtC).aviso).toContain("(la recomendada)");
+  });
+
+  it("el selector ofrece todas las ternas del Top-N, en el orden del motor", () => {
+    const res = conEscenasC();
+    const op = alternativasConectada(res, fmtC);
+    expect(op.map((o) => o.id)).toEqual(res.accepted.map((a) => a.id));
+    expect(op[0].texto.endsWith(" · recomendada")).toBe(true);
+  });
+
+  it("las barras de la escena llegan al modelo con la misma conversión que las cajas", () => {
+    const barra = (element: ConnectedBarOut["element"], x: number): ConnectedBarOut => ({
+      index: 0, direction: "X", layer: "inferior", diameter_m: 0.0159, length_m: 1,
+      start: { x, y: 0.2, z: 0.1 }, end: { x: x + 1, y: 0.2, z: 0.1 },
+      has_hook: false, hook_type: "ninguno", element, orientative: element === "viga",
+    });
+    const res = conEscenasC();
+    res.accepted[0].scene = { ...res.accepted[0].scene!, bars: [barra("exterior", 0.5), barra("viga", 2)], bars_note: "Armado de la viga orientativo: prueba" };
+    const m = modeloConectada(conectada.peticion, res, 0, fmtC);
+    expect(m.barras.map((b) => b.nombre)).toEqual(["Z1_inf_B_1", "VC1_inf_1"]);
+    expect(m.barras[0].a).toEqual([0.5, 0.1 - m.Df, -0.2]);
+    expect(m.avisoArmado).toBe("Armado de la viga orientativo: prueba");
+    expect(m.notaArmado).toBeNull();
   });
 });

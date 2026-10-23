@@ -19,6 +19,7 @@ import MetradosView from "./components/MetradosView";
 import ExploradorTraza, { type FuenteTraza } from "./components/ExploradorTraza";
 import {
   alternativasCombinada,
+  alternativasConectada,
   modeloAislada,
   modeloCombinada,
   modeloConectada,
@@ -334,6 +335,8 @@ export default function App() {
   // Alternativa de la combinada que muestran el visor, las propiedades y la traza: una sola
   // selección, como `selAislada` (2026-10-22).
   const [selCombinada, setSelCombinada] = useState(0);
+  // Terna de la conectada que muestran el visor y las propiedades (fase 5, 2026-10-23).
+  const [selConectada, setSelConectada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
   const [detailSession, setDetailSession] = useState(emptySession);
@@ -573,7 +576,7 @@ export default function App() {
   }, []);
   useEffect(() => { if (result) { setSelAislada(0); alLlegarResultado(); } }, [result, alLlegarResultado]);
   useEffect(() => { if (combResult) { setSelCombinada(0); alLlegarResultado(); } }, [combResult, alLlegarResultado]);
-  useEffect(() => { if (connResult) alLlegarResultado(); }, [connResult, alLlegarResultado]);
+  useEffect(() => { if (connResult) { setSelConectada(0); alLlegarResultado(); } }, [connResult, alLlegarResultado]);
   useEffect(() => { if (beamResult) alLlegarResultado(); }, [beamResult, alLlegarResultado]);
 
   // Modelo del visor y panel de propiedades de la tipología activa. Solo adaptan datos
@@ -582,21 +585,21 @@ export default function App() {
     switch (tipologia) {
       case "aislada": return modeloAislada(request, result, selAislada, fmtAislada);
       case "combinada": return modeloCombinada(combRequest, combResult, selCombinada, fmtCombinada);
-      case "conectada": return modeloConectada(connRequest, connResult, fmtConectada);
+      case "conectada": return modeloConectada(connRequest, connResult, selConectada, fmtConectada);
       default: return modeloViga(beamRequest, beamResult, fmtViga);
     }
   }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, selCombinada, fmtCombinada,
-    connRequest, connResult, fmtConectada, beamRequest, beamResult, fmtViga]);
+    connRequest, connResult, selConectada, fmtConectada, beamRequest, beamResult, fmtViga]);
 
   const propiedades = useMemo(() => {
     switch (tipologia) {
       case "aislada": return propiedadesAislada(request, result, selAislada, fmtAislada);
       case "combinada": return propiedadesCombinada(combRequest, combResult, selCombinada, fmtCombinada);
-      case "conectada": return propiedadesConectada(connRequest, connResult, fmtConectada);
+      case "conectada": return propiedadesConectada(connRequest, connResult, selConectada, fmtConectada);
       default: return propiedadesViga(beamRequest, beamResult, fmtViga);
     }
   }, [tipologia, request, result, selAislada, fmtAislada, combRequest, combResult, selCombinada, fmtCombinada,
-    connRequest, connResult, fmtConectada, beamRequest, beamResult, fmtViga]);
+    connRequest, connResult, selConectada, fmtConectada, beamRequest, beamResult, fmtViga]);
 
   const calcular: Record<Tipologia, () => void> = {
     aislada: run, combinada: runCombinada, conectada: runConectada, viga: runViga,
@@ -760,7 +763,7 @@ export default function App() {
   const idsConEscena =
     tipologia === "aislada" ? (result?.top.map((a) => a.id) ?? [])
       : tipologia === "combinada" ? (combResult?.top.filter((a, i) => a.scene || (i === 0 && combResult.scene)).map((a) => a.id) ?? [])
-        : tipologia === "conectada" ? (connResult?.scene ? [connResult.scene.alternative_id] : [])
+        : tipologia === "conectada" ? (connResult?.accepted.filter((a, i) => a.scene || (i === 0 && connResult.scene)).map((a) => a.id) ?? [])
           : [];
   const verEnModelo = (id: string) => {
     if (tipologia === "aislada" && result) {
@@ -770,6 +773,10 @@ export default function App() {
     if (tipologia === "combinada" && combResult) {
       const i = combResult.top.findIndex((a) => a.id === id);
       if (i >= 0) setSelCombinada(i);
+    }
+    if (tipologia === "conectada" && connResult) {
+      const i = connResult.accepted.findIndex((a) => a.id === id);
+      if (i >= 0) setSelConectada(i);
     }
     setDock("medio");
     setPanelDock("resultados");
@@ -932,6 +939,10 @@ export default function App() {
             alternativas: alternativasCombinada(combResult, fmtCombinada),
             seleccion: selCombinada,
             onSeleccion: setSelCombinada,
+          } : tipologia === "conectada" && connResult && connResult.accepted.length > 0 ? {
+            alternativas: alternativasConectada(connResult, fmtConectada),
+            seleccion: selConectada,
+            onSeleccion: setSelConectada,
           } : {})} /></Suspense>
 
         <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock} pestanas={pestanasDock}>
@@ -987,6 +998,13 @@ export default function App() {
                 </label>
                 <p className="hint">Es la misma alternativa que muestra el modelo 3D.</p>
               </div>
+            )}
+            {tipologia === "conectada" && connResult && selConectada !== 0 && connResult.accepted[selConectada] && (
+              <p className="note warn" role="status">
+                La traza es la de la terna recomendada ({connResult.accepted[0]?.id}); el modelo 3D
+                muestra {connResult.accepted[selConectada].id}. La memoria de cada terna se abre desde
+                Alternativas.
+              </p>
             )}
             <ExploradorTraza fuente={fuenteTraza} sinTraza={sinTraza} />
           </>}

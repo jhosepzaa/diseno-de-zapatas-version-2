@@ -408,6 +408,13 @@ export default function CombinedInputPanel({
       <div className="panel">
         <h2>Búsqueda de geometría</h2>
         <div className="panel-body">
+          <div className="combo-field">
+            <label htmlFor="comb-top-n" title="Cuántas alternativas detalla el motor —con su escena 3D, su traza y su memoria—, en el orden de la puntuación. Las demás aceptadas siguen en la tabla comparativa. Entre 1 y 20.">
+              Alternativas a detallar (Top-N)<span className="hint-mark" aria-hidden="true">?</span>
+            </label>
+            <input id="comb-top-n" type="number" min={1} max={20} step={1} value={value.top_n}
+              onChange={(e) => onChange({ ...value, top_n: Math.min(20, Math.max(1, Math.round(Number(e.target.value) || 1))) })} />
+          </div>
           <div className="checkbox">
             <input
               id="comb-auto"

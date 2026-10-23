@@ -17,7 +17,13 @@ dimensiones B y L se asignan con la misma regla que usa el solver.
 
 LO QUE NO SE DIBUJA, Y SE DECLARA
 =================================
-- El armado: sus posiciones no se resuelven para el sistema conectado.
+- El armado de las dos ZAPATAS se dibuja desde el 2026-10-23 (`bars`): es la parrilla que
+  el motor resolvió para cada zapata (`FootingRebarGeometry`), colocada con la MISMA función
+  que la zapata aislada (`scene_dto._bars_for_layer`) y llevada al sistema local de la viga.
+- El de la VIGA es ORIENTATIVO (decisión del proyectista, 2026-10-23): el motor da las
+  áreas de acero, no la disposición. Se dibujan barras de 3/4" —diámetro convencional de
+  dibujo—, n = ⌈As / A_barra⌉ en cada cara, rectas entre los ejes de las columnas, a la cota
+  del peralte efectivo declarado y sin estribos (`BEAM_VISUAL_REBAR_NOTE`).
 - La cota vertical de la viga respecto de las zapatas: el motor no la calcula. La viga se
   apoya en la base común por convención de dibujo, no por un dato de diseño.
 """
@@ -30,13 +36,84 @@ from engine.domain.connected_layout import ConnectedFootingLayout
 from engine.optimization.connected_generator import ConnectedAlternative
 from engine.reports.connected_report import alternative_label
 from engine.results.status import CheckStatus
-from engine.visualization.scene_dto import COLUMN_STUB_HEIGHT_M, BoxDTO, DimensionDTO, Vec3
+from engine.visualization.scene_dto import (
+    COLUMN_STUB_HEIGHT_M,
+    BarDTO,
+    BoxDTO,
+    DimensionDTO,
+    Vec3,
+    _bars_for_layer,
+)
 
 CONNECTED_SCOPE_NOTE = (
     "Esquema del sistema conectado dibujado con las huellas y distancias que usó el "
-    "cálculo. No representa el armado. La posición vertical de la viga respecto de las "
-    "zapatas es una convención de dibujo: el motor no la calcula."
+    "cálculo. Las barras de las zapatas son las que resolvió el motor; el armado de la viga "
+    "no se dibuja (el motor da sus áreas, no la disposición). La posición vertical de la "
+    "viga respecto de las zapatas es una convención de dibujo: el motor no la calcula."
 )
+
+
+BEAM_VISUAL_BAR = '3/4"'
+BEAM_VISUAL_REBAR_NOTE = (
+    "Armado de la viga orientativo: el cálculo da las áreas de acero superior e inferior, no "
+    "la disposición. Se dibujan barras de 3/4\" (convención de dibujo), tantas como cubren "
+    "cada área, rectas entre los ejes de las columnas y sin estribos. Las parrillas de las "
+    "zapatas sí son las del cálculo. No es plano de construcción."
+)
+
+
+class ConnectedBarDTO(BarDTO):
+    """Una barra del sistema conectado, en el sistema local de la viga."""
+
+    element: str = Field(..., description='"exterior", "interior" o "viga"')
+    orientative: bool = Field(default=False, description="True en la viga: posición y diámetro de dibujo")
+
+
+def _beam_bars(layout, alternative, x_ext: float, x_int: float) -> list[ConnectedBarDTO]:
+    """Barras orientativas de la viga (2026-10-23): 3/4\", n = ⌈As/A_barra⌉ por cara."""
+    import math
+
+    from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+    viga = getattr(alternative.result, "beam", None)
+    if viga is None:
+        return []
+    barra = rebar_by_designation(BEAM_VISUAL_BAR)
+    db = barra.diameter_mm / 1000.0
+    area = barra.area_mm2 * 1e-6
+    b, h, d = layout.beam.b_m, layout.beam.h_m, layout.beam.d_m
+    recubrimiento_eje = max(h - d, db / 2.0)   # del borde al eje de la barra, el del cálculo
+    largo = x_int - x_ext
+    barras: list[ConnectedBarDTO] = []
+    for capa, As, z in (("superior", viga.As_negative_m2, d), ("inferior", viga.As_positive_m2, h - d)):
+        n = math.ceil(As / area - 1e-9) if As > 0 else 0
+        if n <= 0:
+            continue
+        util = b - 2.0 * recubrimiento_eje
+        ys = [0.0] if n == 1 or util <= 0 else [-util / 2.0 + i * util / (n - 1) for i in range(n)]
+        for i, y in enumerate(ys):
+            barras.append(ConnectedBarDTO(
+                index=i, direction="X", layer=capa, diameter_m=db, length_m=largo,
+                start=Vec3(x=x_ext, y=y, z=z), end=Vec3(x=x_int, y=y, z=z),
+                has_hook=False, hook_type="ninguno", element="viga", orientative=True,
+            ))
+    return barras
+
+
+def _footing_bars(candidate, centro_x: float, viga_sobre_y: bool, cual: str) -> list[ConnectedBarDTO]:
+    """La parrilla del motor, del sistema de la zapata (X a lo largo de B) al de la viga."""
+    g = getattr(candidate, "rebar_geometry", None)
+    if g is None:
+        return []
+    barras = []
+    for layer in (g.layer_x, g.layer_y):
+        for b in _bars_for_layer(layer, candidate.B_m, candidate.L_m):
+            def a_viga(v: Vec3) -> Vec3:
+                return Vec3(x=centro_x + (v.y if viga_sobre_y else v.x),
+                            y=(v.x if viga_sobre_y else v.y), z=v.z)
+            barras.append(ConnectedBarDTO(**{**b.model_dump(), "start": a_viga(b.start),
+                                             "end": a_viga(b.end)}, element=cual))
+    return barras
 
 
 class ConnectedSceneDTO(BaseModel):
@@ -63,6 +140,11 @@ class ConnectedSceneDTO(BaseModel):
 
     dimensions: list[DimensionDTO]
     scope_note: str = CONNECTED_SCOPE_NOTE
+    bars: list[ConnectedBarDTO] = Field(
+        default_factory=list,
+        description="2026-10-23: parrillas de las zapatas (del cálculo) y viga orientativa",
+    )
+    bars_note: str = BEAM_VISUAL_REBAR_NOTE
 
 
 def _box(x0: float, x1: float, width: float, z0: float, height: float) -> BoxDTO:
@@ -135,4 +217,9 @@ def build_connected_scene(
         free_span_end_x_m=fi.start_m,
         system_length_m=fi.end_m - fe.start_m,
         dimensions=dims,
+        bars=(
+            _footing_bars(alternative.result.exterior, (fe.start_m + fe.end_m) / 2.0, not eje_x, "exterior")
+            + _footing_bars(alternative.result.interior, (fi.start_m + fi.end_m) / 2.0, not eje_x, "interior")
+            + _beam_bars(layout, alternative, a, x_int)
+        ),
     )

@@ -63,6 +63,18 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
         if "summary" in datos:
             datos["summary"].pop("elapsed_seconds", None)
     if tipo == "conectada":
+        # Fase 5 (2026-10-23): campos ADITIVOS de presentación posteriores a la referencia
+        # —escena por terna del Top-N, parrillas y viga orientativa— y el texto de alcance
+        # de la escena, que es prosa. Ningún número ni estado cambia; la referencia no se
+        # regenera sin aprobación y el resto se compara íntegro.
+        assert "bars" not in anterior["scene"] and actual["scene"]["bars"]
+        for fila in actual["accepted"]:
+            assert fila.pop("scene") is not None
+        for fila in actual["comparison"]:
+            assert fila.pop("scene") is None
+        actual["scene"].pop("bars")
+        actual["scene"].pop("bars_note")
+        actual["scene"]["scope_note"] = anterior["scene"]["scope_note"]
         # La referencia histórica no se regenera. C6 corrigió SOLO esta hipótesis
         # de presentación obsoleta sobre H2 ya aprobado. La igualdad íntegra abajo
         # sigue exigiendo todos los números, estados y demás campos sin tolerancia.

@@ -8,8 +8,10 @@ Fecha: 2026-09-18. Estado: **cerrado**, sin cambios de baseline.
 > mismo `CombinedSceneDTO`. El motor entrega ahora una escena por alternativa del Top-N, y el
 > visor deja elegir cuál mostrar. Ese mismo día se añadió un armado ORIENTATIVO, con cantidad
 > y diámetro del cálculo y posición por convención de dibujo
-> (`engine/visualization/combined_visual_rebar.py`). Lo que sigue describe el estado del
-> 2026-09-18; para la conectada sigue vigente.
+> (`engine/visualization/combined_visual_rebar.py`). El 2026-10-23 (fase 5) lo mismo con la
+> CONECTADA: Top-N en el visor principal, parrillas de las zapatas del cálculo y viga
+> orientativa de 3/4"; `ConnectedScene3D` y `BoxScene3D` se eliminaron. Lo que sigue describe
+> el estado del 2026-09-18, como historia.
 
 Cierra la última asimetría de presentación entre las tres tipologías. La zapata aislada ya
 tenía visor 3D desde la Fase 1; la combinada y la conectada solo tenían planta y alzado.

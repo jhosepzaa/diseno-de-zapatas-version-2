@@ -1128,6 +1128,14 @@ export interface ConnectedAlternativeOut {
   max_plan_dimension_m?: number;
   /** Frente no dominado por costo; no determina la conformidad de la alternativa. */
   in_pareto?: boolean;
+  /** 2026-10-23: escena 3D de ESTA terna del Top-N (null en la tabla comparativa). */
+  scene?: ConnectedSceneOut | null;
+}
+
+/** Barra del sistema conectado: de una zapata (del cálculo) o de la viga (orientativa). */
+export interface ConnectedBarOut extends BarOut {
+  element: "exterior" | "interior" | "viga";
+  orientative: boolean;
 }
 
 /** Esquema del sistema conectado. Posiciones resueltas por el motor (Fase 4G). */
@@ -1150,6 +1158,9 @@ export interface ConnectedSceneOut {
   system_length_m: number;
   dimensions: DimensionOut[];
   scope_note: string;
+  /** 2026-10-23: parrillas de las zapatas y armado orientativo de la viga. */
+  bars?: ConnectedBarOut[];
+  bars_note?: string;
 }
 
 export interface ConnectedRejectionOut {

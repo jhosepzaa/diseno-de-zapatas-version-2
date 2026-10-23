@@ -4,7 +4,6 @@ import ConnectedResultsView from "./ConnectedResultsView";
 import { conectada, referencia } from "../test/fixtures";
 import { crearFormateador } from "../lib/units";
 
-vi.mock("./ConnectedScene3D", () => ({ default: () => null }));
 vi.mock("./ConnectedSystemDiagram", () => ({ default: () => null }));
 
 describe("pendientes de la conectada con respuesta real del motor", () => {

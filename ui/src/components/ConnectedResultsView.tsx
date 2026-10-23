@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from "react";
+import { useState } from "react";
 import type { Formateador } from "../lib/units";
 import type {
   ConnectedDesignRequest,
@@ -7,8 +7,8 @@ import type {
 } from "../lib/api";
 import { useMemoria } from "../lib/useMemoria";
 import ConnectedSystemDiagram from "./ConnectedSystemDiagram";
-// Carga diferida: three y @react-three se descargan solo al dibujar.
-const ConnectedScene3D = lazy(() => import("./ConnectedScene3D"));
+// La vista 3D de la terna salió de Resultados (fase 5, 2026-10-23): el visor principal la
+// muestra, con el acero, y deja elegir cualquier terna del Top-N.
 
 /**
  * Resultados de cimentación conectada.
@@ -238,13 +238,9 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
          ------------------------------------------------------------------ */}
       {data.scene && (
         <div className="panel">
-          <h2>Esquema de la mejor alternativa por costo ({data.scene.alternative_id})</h2>
+          <h2>Esquema de la terna recomendada ({data.scene.alternative_id})</h2>
           <div className="panel-body">
             <ConnectedSystemDiagram scene={data.scene} />
-            <div className="eq-label" style={{ marginTop: 14 }}>
-              Vista 3D
-            </div>
-            <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><ConnectedScene3D scene={data.scene} /></Suspense>
           </div>
         </div>
       )}

@@ -1392,6 +1392,15 @@ class ConnectedAlternativeOut(BaseModel):
             "COSTO, no de conformidad: una alternativa del frente sigue NO VERIFICADA."
         ),
     )
+    # 2026-10-23 (fase 5): escena 3D de ESTA terna del Top-N; None en la tabla comparativa.
+    scene: "ConnectedSceneOut | None" = None
+
+
+class ConnectedBarOut(BarOut):
+    """Barra del sistema conectado (2026-10-23): de una zapata, o de la viga (orientativa)."""
+
+    element: str
+    orientative: bool = False
 
 
 class ConnectedSceneOut(BaseModel):
@@ -1415,7 +1424,13 @@ class ConnectedSceneOut(BaseModel):
     system_length_m: float
     dimensions: list[DimensionOut]
     scope_note: str
+    # 2026-10-23 (fase 5): parrillas de las zapatas (del cálculo) y viga orientativa.
+    bars: list["ConnectedBarOut"] = Field(default_factory=list)
+    bars_note: str = ""
 
+
+
+ConnectedAlternativeOut.model_rebuild()
 
 class ConnectedRejectionOut(BaseModel):
     exterior_B_m: float

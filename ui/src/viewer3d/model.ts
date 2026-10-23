@@ -14,7 +14,8 @@
  *     En la combinada, las de `CombinedSceneDTO.bars`: armado ORIENTATIVO (decisión del
  *     proyectista, 2026-10-22), con cantidad y diámetro del cálculo y posición por
  *     convención de dibujo, que el motor también resuelve y declara (`bars_note`). En la
- *     conectada el motor no resuelve el armado, y el visor no se lo inventa.
+ *     conectada, desde el 2026-10-23, las parrillas de las dos zapatas (las del cálculo) y
+ *     la viga ORIENTATIVA de 3/4" (`ConnectedSceneDTO.bars`), también resueltas por el motor.
  *   - Cotas: las del motor (`dimensions`), rotuladas en la unidad del usuario.
  *   - Df y cargas: datos de ENTRADA del usuario, no resultados.
  *
@@ -321,6 +322,20 @@ export function desdeConectada(
   const beam = desdeMotor(s.beam, Df);
   const tope = Math.max(foot1.cy + foot1.sy / 2, foot2.cy + foot2.sy / 2);
 
+  const bars = s.bars ?? [];
+  const barras: Barra[] = bars.map((bar, i) => ({
+    a: punto(bar.start, Df),
+    b: punto(bar.end, Df),
+    diametro: bar.diameter_m,
+    // Z1_inf_B_3 · Z2_sup_L_1 · VC1_sup_2, útiles al exportar.
+    nombre: bar.element === "viga"
+      ? `VC1_${bar.layer === "inferior" ? "inf" : "sup"}_${bar.index + 1}`
+      : `${bar.element === "exterior" ? "Z1" : "Z2"}_${bar.layer === "inferior" ? "inf" : "sup"}_${bar.direction === "X" ? "B" : "L"}_${bar.index + 1}`,
+    retardo: (bar.element === "viga" ? 0.16 : bar.element === "interior" ? 0.08 : 0) + (i / Math.max(1, bars.length)) * 0.45,
+    estribo: false,
+  }));
+  const hayViga = bars.some((b) => b.element === "viga");
+
   const etiquetas: ModeloVisor["etiquetas"] = [
     etiquetaColumna("C1", col1, fmtL),
     etiquetaColumna("C2", col2, fmtL),
@@ -345,13 +360,13 @@ export function desdeConectada(
     beam,
     Df,
     recubrimiento: null,
-    barras: [],
+    barras,
     cotas: cotasDesdeMotor(s.dimensions, Df, tope, fmtL),
     cargas: cargasSobre([col1, col2], entrada),
     etiquetas,
-    notaArmado:
-      "El motor no resuelve la posición de las barras del sistema conectado. El visor no " +
-      "las inventa: el diseño de cada zapata y de la viga está en Resultados.",
+    notaArmado: barras.length ? null :
+      "Esta terna no trae armado para dibujar: el diseño de cada zapata y de la viga está en Resultados.",
+    avisoArmado: hayViga ? (s.bars_note || null) : null,
     notaAlcance: s.scope_note,
   };
 }

@@ -90,6 +90,25 @@ de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación 
   motor coincide con los dos baselines (igualdad del JSON completo; 30 + 18 casos).
   tests/freeze + golden_cases + validation: 315 aprobadas. R1 se volvió a medir (pendiente
   1 de abajo): **no está cerrado** con los rangos automáticos.
+- **Fase 5 · hecha (2026-10-23).** Presentación de la conectada, como la combinada:
+  - una escena por terna del Top-N (`accepted[i].scene`, aditivo; la tabla comparativa
+    no la lleva), con el selector «Alternativa en el modelo» en el visor principal;
+  - las propiedades dicen la posición en el Top-N y los pendientes abiertos de la terna;
+  - la vista 3D sale de Resultados: `ConnectedScene3D` y `BoxScene3D` se eliminaron, y el
+    esquema 2D se conserva;
+  - acero en el modelo: las parrillas de las dos zapatas son las del cálculo, con la misma
+    función de colocación que la aislada; la viga es ORIENTATIVA con 3/4" (decisión del
+    proyectista), con n = ⌈As/A_barra⌉ por cara;
+  - Top-N editable (1 a 20) en la combinada y la conectada.
+
+  Pruebas: `tests/test_connected_escena_acero.py`, `tests/test_vista_3d_pendiente3.py`
+  (reescrito sobre el visor principal) y `ui/src/viewer3d/datos.test.ts`.
+  **Hallazgo, sin cambiar:** los datos de EJEMPLO de la conectada no dan ninguna terna
+  aceptada, ni con ARTICULADO ni con CUERPO_RIGIDO, y tampoco con el ejemplo directo
+  anterior. Falla la presión y el punzonamiento de la zapata de lindero. Pendiente
+  proponer otro ejemplo.
+- Corrección de registro: el commit `0c5b989` dice «Vitest 124/124»; la cifra de ese
+  commit era 119/119. Con la fase 5 son 124.
 - **Fase 4 · hecha (2026-10-23), aprobada («apruebo ambas»).** Regeneración dirigida de
   K1–K4 en `baseline.json`, solo por adiciones, y de `docs/contratos/ejemplos/combinada.respuesta.json`.
   Pendiente para la fase 6: los fixtures de la interfaz.
