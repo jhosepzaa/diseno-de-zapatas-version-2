@@ -62,17 +62,6 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
         datos.pop("elapsed_seconds", None)
         if "summary" in datos:
             datos["summary"].pop("elapsed_seconds", None)
-    if tipo == "combinada":
-        # 2026-10-22: armado ORIENTATIVO del visor, campo aditivo de presentación posterior
-        # a la referencia (`combined_visual_rebar.py`). No toca números ni estados; la
-        # referencia no se regenera y el resto de la respuesta se compara íntegro.
-        assert "bars" not in anterior["scene"] and actual["scene"]["bars"]
-        actual["scene"].pop("bars")
-        actual["scene"].pop("bars_note")
-        # 2026-10-22: escena por alternativa del Top-N, también aditiva y de presentación.
-        for alt in actual["top"]:
-            assert "scene" not in next(a for a in anterior["top"] if a["id"] == alt["id"])
-            alt.pop("scene")
     if tipo == "conectada":
         # La referencia histórica no se regenera. C6 corrigió SOLO esta hipótesis
         # de presentación obsoleta sobre H2 ya aprobado. La igualdad íntegra abajo
@@ -93,7 +82,9 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
 
 def test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2():
     hashes = {
-        "baseline.json": "3e5b4c38b09d513ca47dabc8124bd85c921cc980c8a766879ff7e62346ecd270",
+        # Regenerado con aprobación en la fase 4 de la ronda del 2026-10-22: solo K1–K4
+        # (docs/decisiones_ronda_2026_10_22.md). Hash anterior 3e5b4c38….
+        "baseline.json": "a4269e948c7cbaba305f3ddd3996a98cf2a610ecb38a69fcd0dafe001f20d0f2",
         "baseline_connected.json": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
         "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
     }

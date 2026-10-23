@@ -42,6 +42,19 @@
         "development_ok": true,
         "status": "PASS"
       },
+      "transverse_outside_strips": {
+        "length_m": 5.1995000000000005,
+        "rho_min": 0.0018,
+        "As_min_cm2": 70.19324999999999,
+        "As_provided_cm2": 83.58000000000001,
+        "bar_designation": "5/8\"",
+        "spacing_m": 0.125,
+        "n_bars": 42,
+        "ld_required_m": 0.5604842580753682,
+        "ld_available_m": 1.675,
+        "development_ok": true,
+        "status": "PASS"
+      },
       "punching": [
         {
           "column_label": "C1",
@@ -151,6 +164,57 @@
           "open_tbd": null
         },
         {
+          "id": "self_weight",
+          "scope": null,
+          "description": "Peso propio de la zapata y del relleno de suelo sobre ella",
+          "equation_symbolic": "W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+          "equation_substituted": "W = 24.0*7.2*4.0*0.75 + 18.0*7.2*4.0*max(1.5-0.75,0) = 907.20 kN",
+          "result_value": 907.2,
+          "result_unit": "kN",
+          "hypotheses": [
+            "Peso propio de la huella completa B×L, concreto más relleno, calculado para este h (engine/foundation/self_weight.py). Entra en la presión de contacto y en la estabilidad; no se vuelve a sumar en otro sitio."
+          ],
+          "governing_combo": null,
+          "code_name": "N/A",
+          "code_reference": "N/A (geometría + peso unitario, no es una ecuación normativa numerada)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "column_placement_C1",
+          "scope": null,
+          "description": "Posición de la columna C1 sobre la zapata",
+          "equation_symbolic": "voladizo = dim/2 ± offset − b/2 (desde el centroide de la zapata)",
+          "equation_substituted": "offset = (-3.3500, +0.0000) m | voladizos X = (0.0000, 6.7000) m, Y = (1.7500, 1.7500) m | holgura mínima = 0.0000 m",
+          "result_value": 0.0,
+          "result_unit": "m",
+          "hypotheses": [
+            "Posición resuelta por el layout de la combinada, que valida que la columna quepa en la zapata y que no se superponga con otra (D-3). Es la que usan el diagrama, las franjas y el punzonamiento."
+          ],
+          "governing_combo": null,
+          "code_name": "N/A",
+          "code_reference": "N/A (geometría)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "column_placement_C2",
+          "scope": null,
+          "description": "Posición de la columna C2 sobre la zapata",
+          "equation_symbolic": "voladizo = dim/2 ± offset − b/2 (desde el centroide de la zapata)",
+          "equation_substituted": "offset = (+1.6500, +0.0000) m | voladizos X = (5.0000, 1.7000) m, Y = (1.7500, 1.7500) m | holgura mínima = 1.7000 m",
+          "result_value": 1.7000000000000002,
+          "result_unit": "m",
+          "hypotheses": [
+            "Posición resuelta por el layout de la combinada, que valida que la columna quepa en la zapata y que no se superponga con otra (D-3). Es la que usan el diagrama, las franjas y el punzonamiento."
+          ],
+          "governing_combo": null,
+          "code_name": "N/A",
+          "code_reference": "N/A (geometría)",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
           "id": "contact_pressure",
           "scope": null,
           "description": "Presión de contacto bajo la zapata combinada (modelo KernCheck)",
@@ -254,12 +318,13 @@
           "id": "transverse_strip_C1",
           "scope": null,
           "description": "Franja transversal bajo la columna C1",
-          "equation_symbolic": "Mu = q·b_franja·c²/2 sobre el voladizo transversal",
-          "equation_substituted": "ancho de franja 1.1670 m, voladizo 1.7500 m, Mu=598.34 kN·m -> As=24.65 cm²",
+          "equation_symbolic": "Mu = máx sobre las factorizadas y los dos voladizos de ∫ q(s)·|s − s_cara| ds, con q la carga de la columna sobre la franja y su excentricidad transversal e = (M_transversal + P·desplazamiento)/P; con e = 0, Mu = P·c²/(2·W)",
+          "equation_substituted": "ancho de franja 1.1670 m, voladizo 1.7500 m (lado +Y), e = +0.0000 m, Mu=598.34 kN·m -> As=24.65 cm²",
           "result_value": 24.649994511067465,
           "result_unit": "cm²",
           "hypotheses": [
-            "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE MODELACIÓN tomado de los apuntes de Aragón, «Concreto Armado 2» §3.5, NO una exigencia normativa: E.060 §15.4 no fija ancho de franja para zapatas de varias columnas, y §15.4.4 solo cubre el reparto en la dirección corta de una zapata rectangular AISLADA.",
+            "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con UNA sola columna. El momento de la franja no depende de este ancho —toda la carga de la columna se reparte en ella—: el ancho fija el acero mínimo de la franja y dónde se concentra el refuerzo. La misma cifra aparece en los apuntes de Aragón §3.5, que son benchmark del programa y no su fuente.",
+            "Momento de la franja con la carga de SU columna en equilibrio (decisión D-1b, 2026-10-22): envolvente de todas las combinaciones factorizadas y de los dos voladizos, con la excentricidad transversal e = (M_transversal + P·desplazamiento)/P y el campo de presión de `moment_at_critical_section` (contacto total o bloque triangular), el mismo de la zapata aislada. Hasta entonces se tomaba solo la combinación de mayor P con la carga uniforme, que ignoraba el momento transversal (del lado inseguro) y el desplazamiento (del lado conservador). Hipótesis que se mantiene: toda la carga de la columna se reparte en su franja.",
             "Cumple As requerido con separación constructiva. Separación 12.5 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
             "ld = 83.4 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.1·1.0·4.5826) · 19.1 mm = 833.6 mm"
           ],
@@ -273,18 +338,38 @@
           "id": "transverse_strip_C2",
           "scope": null,
           "description": "Franja transversal bajo la columna C2",
-          "equation_symbolic": "Mu = q·b_franja·c²/2 sobre el voladizo transversal",
-          "equation_substituted": "ancho de franja 1.1670 m, voladizo 1.7500 m, Mu=1197.44 kN·m -> As=51.50 cm²",
+          "equation_symbolic": "Mu = máx sobre las factorizadas y los dos voladizos de ∫ q(s)·|s − s_cara| ds, con q la carga de la columna sobre la franja y su excentricidad transversal e = (M_transversal + P·desplazamiento)/P; con e = 0, Mu = P·c²/(2·W)",
+          "equation_substituted": "ancho de franja 1.1670 m, voladizo 1.7500 m (lado +Y), e = +0.0000 m, Mu=1197.44 kN·m -> As=51.50 cm²",
           "result_value": 51.50268949620141,
           "result_unit": "cm²",
           "hypotheses": [
-            "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE MODELACIÓN tomado de los apuntes de Aragón, «Concreto Armado 2» §3.5, NO una exigencia normativa: E.060 §15.4 no fija ancho de franja para zapatas de varias columnas, y §15.4.4 solo cubre el reparto en la dirección corta de una zapata rectangular AISLADA.",
+            "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con UNA sola columna. El momento de la franja no depende de este ancho —toda la carga de la columna se reparte en ella—: el ancho fija el acero mínimo de la franja y dónde se concentra el refuerzo. La misma cifra aparece en los apuntes de Aragón §3.5, que son benchmark del programa y no su fuente.",
+            "Momento de la franja con la carga de SU columna en equilibrio (decisión D-1b, 2026-10-22): envolvente de todas las combinaciones factorizadas y de los dos voladizos, con la excentricidad transversal e = (M_transversal + P·desplazamiento)/P y el campo de presión de `moment_at_critical_section` (contacto total o bloque triangular), el mismo de la zapata aislada. Hasta entonces se tomaba solo la combinación de mayor P con la carga uniforme, que ignoraba el momento transversal (del lado inseguro) y el desplazamiento (del lado conservador). Hipótesis que se mantiene: toda la carga de la columna se reparte en su franja.",
             "Cumple As requerido con separación constructiva. Separación 10.0 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
             "ld = 110.9 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.1·1.0·4.5826) · 25.4 mm = 1108.5 mm"
           ],
           "governing_combo": "U1",
           "code_name": "E.060",
           "code_reference": "§10.2 (diseño de la sección); ancho de franja: CRITERIO",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "transverse_outside_strips",
+          "scope": null,
+          "description": "Acero transversal mínimo fuera de las franjas",
+          "equation_symbolic": "As_min = ρ·L_fuera·h  (L_fuera = longitud no cubierta por las franjas)",
+          "equation_substituted": "ρ = 0.0018, L_fuera = 5.1995 m, h = 0.750 m -> As_min = 70.19 cm² -> 5/8\" @ 12.5 cm",
+          "result_value": 70.19324999999999,
+          "result_unit": "cm²",
+          "hypotheses": [
+            "Acero transversal mínimo fuera de las franjas (decisión D-1c, 2026-10-22). E.060 §15.10.4 exige en las zapatas combinadas el refuerzo mínimo de §10.5.4, y §10.5.4 lo pide «en la dirección de la luz» con la cuantía de §9.7: la dirección transversal trabaja a flexión (voladizos), de modo que también la tiene. Se dispone en la cara inferior, sobre la longitud que no cubre la unión de las franjas, con As = ρ(§9.7.2)·L_fuera·h —la misma sección bruta que el mínimo de cada franja—. Interpretación declarada: la «dirección de la luz» incluye la transversal. Separación máxima de §10.5.4. Desarrollo exigido por §9.7.6 con `development_length_available` sin cara gobernante —esa zona no tiene demanda de momento propia: toda la carga de cada columna va a su franja—, en la columna más restrictiva.",
+            "Cumple As requerido con separación constructiva. Separación 12.5 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
+            "ld = 56.0 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm"
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.10.4 -> §10.5.4 -> §9.7.2; separación §10.5.4; desarrollo §9.7.6",
           "status": "PASS",
           "open_tbd": null
         },
@@ -347,7 +432,2920 @@
       ],
       "stability": null,
       "status": "PASS",
-      "status_label": "CONFORME"
+      "status_label": "CONFORME",
+      "scene": {
+        "alternative_id": "COMB-001",
+        "status": "PASS",
+        "status_label": "CONFORME",
+        "status_note": "",
+        "longitudinal_direction": "X",
+        "B_m": 7.2,
+        "L_m": 4.0,
+        "h_m": 0.75,
+        "footing": {
+          "center": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.375
+          },
+          "size": {
+            "x": 7.2,
+            "y": 4.0,
+            "z": 0.75
+          }
+        },
+        "columns": [
+          {
+            "label": "C1",
+            "x_m": -3.35,
+            "y_m": 0.0,
+            "box": {
+              "center": {
+                "x": -3.35,
+                "y": 0.0,
+                "z": 1.05
+              },
+              "size": {
+                "x": 0.5,
+                "y": 0.5,
+                "z": 0.6
+              }
+            }
+          },
+          {
+            "label": "C2",
+            "x_m": 1.65,
+            "y_m": 0.0,
+            "box": {
+              "center": {
+                "x": 1.65,
+                "y": 0.0,
+                "z": 1.05
+              },
+              "size": {
+                "x": 0.5,
+                "y": 0.5,
+                "z": 0.6
+              }
+            }
+          }
+        ],
+        "dimensions": [
+          {
+            "id": "B",
+            "label": "B = 7.20 m",
+            "start": {
+              "x": -3.6,
+              "y": -2.4,
+              "z": 0.0
+            },
+            "end": {
+              "x": 3.6,
+              "y": -2.4,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "L",
+            "label": "L = 4.00 m",
+            "start": {
+              "x": -4.0,
+              "y": -2.0,
+              "z": 0.0
+            },
+            "end": {
+              "x": -4.0,
+              "y": 2.0,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "voladizo_inicial",
+            "label": "0.25 m al eje de C1",
+            "start": {
+              "x": -3.6,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "end": {
+              "x": -3.35,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "entre_C1_C2",
+            "label": "5.00 m entre ejes",
+            "start": {
+              "x": -3.35,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "end": {
+              "x": 1.65,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "voladizo_final",
+            "label": "1.95 m al extremo",
+            "start": {
+              "x": 1.65,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "end": {
+              "x": 3.6,
+              "y": -2.8,
+              "z": 0.0
+            },
+            "plane": "XY"
+          }
+        ],
+        "scope_note": "Esquema de la zapata combinada dibujado con la geometría que usó el cálculo: huella, peralte y posición de cada columna. No representa el armado ni el relleno sobre la zapata, y el tramo de columna que emerge es una convención de dibujo.",
+        "bars": [
+          {
+            "group": "long_inf",
+            "index": 0,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.91865,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.91865,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 1,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.8227175,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.8227175,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 2,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.726785,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.726785,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 3,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.6308525,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.6308525,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 4,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.53492,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.53492,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 5,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.4389875,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.4389875,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 6,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.3430549999999999,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.3430549999999999,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 7,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.2471225,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.2471225,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 8,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.15119,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.15119,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 9,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.0552575,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.0552575,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 10,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.959325,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.959325,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 11,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.8633925,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.8633925,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 12,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.7674599999999998,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.7674599999999998,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 13,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.6715274999999998,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.6715274999999998,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 14,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.5755949999999999,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.5755949999999999,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 15,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.4796624999999999,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.4796624999999999,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 16,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.3837299999999999,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.3837299999999999,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 17,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.28779749999999993,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.28779749999999993,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 18,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.19186499999999995,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.19186499999999995,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 19,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.09593249999999998,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.09593249999999998,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 20,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.0,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.0,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 21,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.09593249999999998,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.09593249999999998,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 22,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.19186499999999995,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.19186499999999995,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 23,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.28779749999999993,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.28779749999999993,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 24,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.38373000000000035,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.38373000000000035,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 25,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.4796625000000003,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.4796625000000003,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 26,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.5755950000000003,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.5755950000000003,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 27,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.6715275000000003,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.6715275000000003,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 28,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.7674600000000003,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.7674600000000003,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 29,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.8633925000000002,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.8633925000000002,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 30,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.9593250000000002,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.9593250000000002,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 31,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.0552575000000002,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.0552575000000002,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 32,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.1511900000000002,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.1511900000000002,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 33,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.2471225000000001,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.2471225000000001,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 34,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.343055,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.343055,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 35,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.4389875,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.4389875,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 36,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.53492,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.53492,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 37,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.6308525,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.6308525,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 38,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.726785,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.726785,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 39,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.8227175,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.8227175,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_inf",
+            "index": 40,
+            "direction": "X",
+            "layer": "inferior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.91865,
+              "z": 0.08134999999999999
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.91865,
+              "z": 0.08134999999999999
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 0,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.91865,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.91865,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 1,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.8227175,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.8227175,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 2,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.726785,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.726785,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 3,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.6308525,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.6308525,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 4,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.53492,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.53492,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 5,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.4389875,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.4389875,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 6,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.3430549999999999,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.3430549999999999,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 7,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.2471225,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.2471225,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 8,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.15119,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.15119,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 9,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -1.0552575,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -1.0552575,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 10,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.959325,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.959325,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 11,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.8633925,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.8633925,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 12,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.7674599999999998,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.7674599999999998,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 13,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.6715274999999998,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.6715274999999998,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 14,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.5755949999999999,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.5755949999999999,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 15,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.4796624999999999,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.4796624999999999,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 16,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.3837299999999999,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.3837299999999999,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 17,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.28779749999999993,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.28779749999999993,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 18,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.19186499999999995,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.19186499999999995,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 19,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": -0.09593249999999998,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": -0.09593249999999998,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 20,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.0,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.0,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 21,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.09593249999999998,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.09593249999999998,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 22,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.19186499999999995,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.19186499999999995,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 23,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.28779749999999993,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.28779749999999993,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 24,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.38373000000000035,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.38373000000000035,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 25,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.4796625000000003,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.4796625000000003,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 26,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.5755950000000003,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.5755950000000003,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 27,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.6715275000000003,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.6715275000000003,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 28,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.7674600000000003,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.7674600000000003,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 29,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.8633925000000002,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.8633925000000002,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 30,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 0.9593250000000002,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 0.9593250000000002,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 31,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.0552575000000002,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.0552575000000002,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 32,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.1511900000000002,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.1511900000000002,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 33,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.2471225000000001,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.2471225000000001,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 34,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.343055,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.343055,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 35,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.4389875,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.4389875,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 36,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.53492,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.53492,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 37,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.6308525,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.6308525,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 38,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.726785,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.726785,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 39,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.8227175,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.8227175,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "long_sup",
+            "index": 40,
+            "direction": "X",
+            "layer": "superior",
+            "designation": "1/2\"",
+            "diameter_m": 0.0127,
+            "length_m": 7.05,
+            "start": {
+              "x": -3.525,
+              "y": 1.91865,
+              "z": 0.70365
+            },
+            "end": {
+              "x": 3.525,
+              "y": 1.91865,
+              "z": 0.70365
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 0,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -3.51545,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -3.51545,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 1,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -3.3879055555555553,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -3.3879055555555553,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 2,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -3.260361111111111,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -3.260361111111111,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 3,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -3.132816666666667,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -3.132816666666667,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 4,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -3.005272222222222,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -3.005272222222222,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 5,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.8777277777777774,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -2.8777277777777774,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 6,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.750183333333333,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -2.750183333333333,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 7,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.622638888888889,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -2.622638888888889,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 8,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.4950944444444443,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -2.4950944444444443,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C1",
+            "index": 9,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "3/4\"",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.3675499999999996,
+              "y": -1.925,
+              "z": 0.09725
+            },
+            "end": {
+              "x": -2.3675499999999996,
+              "y": 1.925,
+              "z": 0.09725
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 0,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.0792,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.0792,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 1,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.1829818181818181,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.1829818181818181,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 2,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.2867636363636363,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.2867636363636363,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 3,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.3905454545454545,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.3905454545454545,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 4,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.4943272727272727,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.4943272727272727,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 5,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.598109090909091,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.598109090909091,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 6,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.701890909090909,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.701890909090909,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 7,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.8056727272727273,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.8056727272727273,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 8,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.9094545454545453,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 1.9094545454545453,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 9,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.0132363636363637,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 2.0132363636363637,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 10,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.1170181818181817,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 2.1170181818181817,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "franja:C2",
+            "index": 11,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "1\"",
+            "diameter_m": 0.0254,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.2207999999999997,
+              "y": -1.925,
+              "z": 0.1004
+            },
+            "end": {
+              "x": 2.2207999999999997,
+              "y": 1.925,
+              "z": 0.1004
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 0,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.300925,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -2.300925,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 1,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.186775,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -2.186775,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 2,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -2.072625,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -2.072625,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 3,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.9584750000000002,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.9584750000000002,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 4,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.844325,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.844325,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 5,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.730175,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.730175,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 6,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.616025,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.616025,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 7,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.501875,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.501875,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 8,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.387725,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.387725,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 9,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.2735750000000001,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.2735750000000001,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 10,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.159425,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.159425,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 11,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -1.045275,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -1.045275,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 12,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.9311250000000002,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.9311250000000002,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 13,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.816975,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.816975,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 14,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.702825,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.702825,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 15,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.5886750000000001,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.5886750000000001,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 16,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.4745250000000001,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.4745250000000001,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 17,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.3603750000000001,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.3603750000000001,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 18,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.24622499999999992,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.24622499999999992,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 19,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.1320750000000004,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.1320750000000004,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 20,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": -0.01792499999999997,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": -0.01792499999999997,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 21,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.096225,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.096225,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 22,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.21037499999999998,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.21037499999999998,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 23,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.32452499999999995,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.32452499999999995,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 24,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.4386749999999999,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.4386749999999999,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 25,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.5528250000000003,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.5528250000000003,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 26,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.6669749999999999,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.6669749999999999,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 27,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.7811249999999998,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.7811249999999998,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 28,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 0.8952750000000003,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 0.8952750000000003,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 29,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 1.0094249999999998,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 1.0094249999999998,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 30,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.2873124999999996,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.2873124999999996,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 31,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.3949374999999997,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.3949374999999997,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 32,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.5025625,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.5025625,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 33,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.6101875,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.6101875,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 34,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.7178125,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.7178125,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 35,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.8254375,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.8254375,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 36,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 2.9330624999999997,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 2.9330624999999997,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 37,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 3.0406874999999998,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 3.0406874999999998,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 38,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 3.1483125,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 3.1483125,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 39,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 3.2559375,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 3.2559375,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 40,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 3.3635624999999996,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 3.3635624999999996,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          },
+          {
+            "group": "fuera_franjas",
+            "index": 41,
+            "direction": "Y",
+            "layer": "inferior",
+            "designation": "5/8\"",
+            "diameter_m": 0.0159,
+            "length_m": 3.85,
+            "start": {
+              "x": 3.4711875,
+              "y": -1.925,
+              "z": 0.09565
+            },
+            "end": {
+              "x": 3.4711875,
+              "y": 1.925,
+              "z": 0.09565
+            }
+          }
+        ],
+        "bars_note": "Armado orientativo: cantidad y diámetro de barras son los del cálculo, pero su posición es una convención de dibujo (reparto uniforme, longitudinal inferior debajo, franjas centradas en su columna). No es plano de construcción; la propuesta física está en Acero."
+      }
     }
   ],
   "evaluated_count": 1,
@@ -367,7 +3365,7 @@
       "first_column_edge_distance_m": 0.25,
       "transverse_shift_m": 0.0,
       "concrete_volume_m3": 21.6,
-      "steel_mass_kg": 859.1128705,
+      "steel_mass_kg": 1111.7125254999999,
       "footing_area_m2": 28.8,
       "max_plan_dimension_m": 7.2,
       "score": 0.0,
@@ -533,6 +3531,2783 @@
         "plane": "XY"
       }
     ],
-    "scope_note": "Esquema de la zapata combinada dibujado con la geometría que usó el cálculo: huella, peralte y posición de cada columna. No representa el armado ni el relleno sobre la zapata, y el tramo de columna que emerge es una convención de dibujo."
+    "scope_note": "Esquema de la zapata combinada dibujado con la geometría que usó el cálculo: huella, peralte y posición de cada columna. No representa el armado ni el relleno sobre la zapata, y el tramo de columna que emerge es una convención de dibujo.",
+    "bars": [
+      {
+        "group": "long_inf",
+        "index": 0,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.91865,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.91865,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 1,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.8227175,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.8227175,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 2,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.726785,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.726785,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 3,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.6308525,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.6308525,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 4,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.53492,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.53492,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 5,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.4389875,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.4389875,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 6,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.3430549999999999,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.3430549999999999,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 7,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.2471225,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.2471225,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 8,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.15119,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.15119,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 9,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.0552575,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.0552575,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 10,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.959325,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.959325,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 11,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.8633925,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.8633925,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 12,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.7674599999999998,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.7674599999999998,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 13,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.6715274999999998,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.6715274999999998,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 14,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.5755949999999999,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.5755949999999999,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 15,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.4796624999999999,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.4796624999999999,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 16,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.3837299999999999,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.3837299999999999,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 17,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.28779749999999993,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.28779749999999993,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 18,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.19186499999999995,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.19186499999999995,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 19,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.09593249999999998,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.09593249999999998,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 20,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.0,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.0,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 21,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.09593249999999998,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.09593249999999998,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 22,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.19186499999999995,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.19186499999999995,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 23,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.28779749999999993,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.28779749999999993,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 24,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.38373000000000035,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.38373000000000035,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 25,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.4796625000000003,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.4796625000000003,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 26,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.5755950000000003,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.5755950000000003,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 27,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.6715275000000003,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.6715275000000003,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 28,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.7674600000000003,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.7674600000000003,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 29,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.8633925000000002,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.8633925000000002,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 30,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.9593250000000002,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.9593250000000002,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 31,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.0552575000000002,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.0552575000000002,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 32,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.1511900000000002,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.1511900000000002,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 33,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.2471225000000001,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.2471225000000001,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 34,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.343055,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.343055,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 35,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.4389875,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.4389875,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 36,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.53492,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.53492,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 37,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.6308525,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.6308525,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 38,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.726785,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.726785,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 39,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.8227175,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.8227175,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_inf",
+        "index": 40,
+        "direction": "X",
+        "layer": "inferior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.91865,
+          "z": 0.08134999999999999
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.91865,
+          "z": 0.08134999999999999
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 0,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.91865,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.91865,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 1,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.8227175,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.8227175,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 2,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.726785,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.726785,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 3,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.6308525,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.6308525,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 4,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.53492,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.53492,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 5,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.4389875,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.4389875,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 6,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.3430549999999999,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.3430549999999999,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 7,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.2471225,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.2471225,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 8,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.15119,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.15119,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 9,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -1.0552575,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -1.0552575,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 10,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.959325,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.959325,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 11,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.8633925,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.8633925,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 12,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.7674599999999998,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.7674599999999998,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 13,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.6715274999999998,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.6715274999999998,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 14,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.5755949999999999,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.5755949999999999,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 15,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.4796624999999999,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.4796624999999999,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 16,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.3837299999999999,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.3837299999999999,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 17,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.28779749999999993,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.28779749999999993,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 18,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.19186499999999995,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.19186499999999995,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 19,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": -0.09593249999999998,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": -0.09593249999999998,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 20,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.0,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.0,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 21,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.09593249999999998,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.09593249999999998,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 22,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.19186499999999995,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.19186499999999995,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 23,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.28779749999999993,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.28779749999999993,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 24,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.38373000000000035,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.38373000000000035,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 25,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.4796625000000003,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.4796625000000003,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 26,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.5755950000000003,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.5755950000000003,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 27,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.6715275000000003,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.6715275000000003,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 28,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.7674600000000003,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.7674600000000003,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 29,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.8633925000000002,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.8633925000000002,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 30,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 0.9593250000000002,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 0.9593250000000002,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 31,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.0552575000000002,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.0552575000000002,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 32,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.1511900000000002,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.1511900000000002,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 33,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.2471225000000001,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.2471225000000001,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 34,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.343055,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.343055,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 35,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.4389875,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.4389875,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 36,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.53492,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.53492,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 37,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.6308525,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.6308525,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 38,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.726785,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.726785,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 39,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.8227175,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.8227175,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "long_sup",
+        "index": 40,
+        "direction": "X",
+        "layer": "superior",
+        "designation": "1/2\"",
+        "diameter_m": 0.0127,
+        "length_m": 7.05,
+        "start": {
+          "x": -3.525,
+          "y": 1.91865,
+          "z": 0.70365
+        },
+        "end": {
+          "x": 3.525,
+          "y": 1.91865,
+          "z": 0.70365
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 0,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -3.51545,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -3.51545,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 1,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -3.3879055555555553,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -3.3879055555555553,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 2,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -3.260361111111111,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -3.260361111111111,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 3,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -3.132816666666667,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -3.132816666666667,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 4,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -3.005272222222222,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -3.005272222222222,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 5,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.8777277777777774,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -2.8777277777777774,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 6,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.750183333333333,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -2.750183333333333,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 7,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.622638888888889,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -2.622638888888889,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 8,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.4950944444444443,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -2.4950944444444443,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C1",
+        "index": 9,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "3/4\"",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.3675499999999996,
+          "y": -1.925,
+          "z": 0.09725
+        },
+        "end": {
+          "x": -2.3675499999999996,
+          "y": 1.925,
+          "z": 0.09725
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 0,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.0792,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.0792,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 1,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.1829818181818181,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.1829818181818181,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 2,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.2867636363636363,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.2867636363636363,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 3,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.3905454545454545,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.3905454545454545,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 4,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.4943272727272727,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.4943272727272727,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 5,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.598109090909091,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.598109090909091,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 6,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.701890909090909,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.701890909090909,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 7,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.8056727272727273,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.8056727272727273,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 8,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.9094545454545453,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 1.9094545454545453,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 9,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.0132363636363637,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 2.0132363636363637,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 10,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.1170181818181817,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 2.1170181818181817,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "franja:C2",
+        "index": 11,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "1\"",
+        "diameter_m": 0.0254,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.2207999999999997,
+          "y": -1.925,
+          "z": 0.1004
+        },
+        "end": {
+          "x": 2.2207999999999997,
+          "y": 1.925,
+          "z": 0.1004
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 0,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.300925,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -2.300925,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 1,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.186775,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -2.186775,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 2,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -2.072625,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -2.072625,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 3,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.9584750000000002,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.9584750000000002,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 4,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.844325,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.844325,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 5,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.730175,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.730175,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 6,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.616025,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.616025,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 7,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.501875,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.501875,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 8,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.387725,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.387725,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 9,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.2735750000000001,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.2735750000000001,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 10,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.159425,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.159425,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 11,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -1.045275,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -1.045275,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 12,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.9311250000000002,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.9311250000000002,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 13,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.816975,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.816975,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 14,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.702825,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.702825,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 15,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.5886750000000001,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.5886750000000001,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 16,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.4745250000000001,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.4745250000000001,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 17,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.3603750000000001,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.3603750000000001,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 18,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.24622499999999992,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.24622499999999992,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 19,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.1320750000000004,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.1320750000000004,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 20,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": -0.01792499999999997,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": -0.01792499999999997,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 21,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.096225,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.096225,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 22,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.21037499999999998,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.21037499999999998,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 23,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.32452499999999995,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.32452499999999995,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 24,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.4386749999999999,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.4386749999999999,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 25,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.5528250000000003,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.5528250000000003,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 26,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.6669749999999999,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.6669749999999999,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 27,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.7811249999999998,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.7811249999999998,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 28,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 0.8952750000000003,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 0.8952750000000003,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 29,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 1.0094249999999998,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 1.0094249999999998,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 30,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.2873124999999996,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.2873124999999996,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 31,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.3949374999999997,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.3949374999999997,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 32,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.5025625,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.5025625,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 33,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.6101875,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.6101875,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 34,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.7178125,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.7178125,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 35,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.8254375,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.8254375,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 36,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 2.9330624999999997,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 2.9330624999999997,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 37,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 3.0406874999999998,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 3.0406874999999998,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 38,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 3.1483125,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 3.1483125,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 39,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 3.2559375,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 3.2559375,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 40,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 3.3635624999999996,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 3.3635624999999996,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      },
+      {
+        "group": "fuera_franjas",
+        "index": 41,
+        "direction": "Y",
+        "layer": "inferior",
+        "designation": "5/8\"",
+        "diameter_m": 0.0159,
+        "length_m": 3.85,
+        "start": {
+          "x": 3.4711875,
+          "y": -1.925,
+          "z": 0.09565
+        },
+        "end": {
+          "x": 3.4711875,
+          "y": 1.925,
+          "z": 0.09565
+        }
+      }
+    ],
+    "bars_note": "Armado orientativo: cantidad y diámetro de barras son los del cálculo, pero su posición es una convención de dibujo (reparto uniforme, longitudinal inferior debajo, franjas centradas en su columna). No es plano de construcción; la propuesta física está en Acero."
   }
 }

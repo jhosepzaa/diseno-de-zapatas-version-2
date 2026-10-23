@@ -332,6 +332,36 @@ aprobación (CLAUDE.md §11): 12 de `tests/freeze`, de K1–K4 (números, estado
 `test_d9…[combinada]`, contra `docs/contratos/ejemplos/combinada.respuesta.json`. Todo lo
 demás pasa: 2615 de pytest, Vitest 114/114, tsc, ESLint y build.
 
+### Fase 4 · congelamiento dirigido · 2026-10-23
+
+**Aprobación del proyectista: «apruebo ambas»**, (1) regenerar K1–K4 en `baseline.json` y
+(2) actualizar `docs/contratos/ejemplos/combinada.respuesta.json`.
+
+- **Cómo:** `docs/analisis/ronda_2026_10_22/freeze_fase4_dirigido.py`, no `FREEZE_REGEN`.
+  Sustituye solo las cuatro entradas aprobadas y aborta si cambia cualquier otro caso o la
+  conectada. Escribe con el `dumps` del congelamiento y finales LF: `FREEZE_REGEN` usa
+  `write_text`, que en Windows pasaría el archivo a CRLF entero.
+- **Qué cambió en `baseline.json`:** K1, K2, K3 y K4, solo por ADICIONES. Por cada caso entra
+  el grupo `transverse_outside_strips` (D-1c) y las entradas de traza `self_weight`,
+  `column_placement_*` (H5) y `transverse_outside_strips`, todas PASS, y crece `traza.orden`.
+  Comprobado contra el `HEAD` anterior: ninguna clave existente se pierde ni cambia de valor.
+  Los otros 26 casos quedan idénticos. `baseline_connected.json` no se tocó.
+- **Por qué es intencional:** D-1c añade el mínimo de §15.10.4 que la norma exige y el motor no
+  ponía; H5 añade a la traza lo que la aislada ya emitía. D-1b y D-1a no mueven K1–K4, que no
+  tienen excentricidad transversal.
+- **Invariantes que se mantienen:** estados de K1–K4 (PASS), sus números anteriores, todo
+  número de la aislada, la viga y la conectada, y las 30 + 18 claves de caso.
+- **Referencia de la API:** `combinada.respuesta.json` regenerada con la respuesta actual, en
+  el formato de siempre (UTF-8, sangría 2, CRLF). Cambia `steel_mass_kg` (859,1 → 1111,7 kg),
+  se añaden los campos aditivos `scene.bars`, `scene.bars_note`, `top[i].scene` y
+  `top[i].transverse_outside_strips`, y la traza crece de 15 a 19 entradas. Estado y
+  recomendada iguales.
+- **Consecuencia en las pruebas:** `test_d9…` fija el hash de `baseline.json`, que se actualiza
+  al nuevo valor (`a4269e94…`, antes `3e5b4c38…`). Se retiran las exclusiones temporales de la
+  combinada, porque la referencia ya contiene esos campos y vuelve a compararse íntegra.
+- **Pendiente para la fase 6:** volver a capturar las respuestas de prueba de la interfaz
+  (`ui/src/test/fixtures/`), que son otra referencia y no se tocan aquí.
+
 ## Orden de implementación tras la aprobación
 
 1. Fase 2 · D-4 y D-3 (validación de entrada), con pruebas de regresión.

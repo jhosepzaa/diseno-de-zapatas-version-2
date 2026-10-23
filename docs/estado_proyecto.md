@@ -90,7 +90,10 @@ de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación 
   motor coincide con los dos baselines (igualdad del JSON completo; 30 + 18 casos).
   tests/freeze + golden_cases + validation: 315 aprobadas. R1 se volvió a medir (pendiente
   1 de abajo): **no está cerrado** con los rangos automáticos.
-- **Fase 3 · hecha, en la rama `ronda-2026-10-22`; ESPERA APROBACIÓN DEL DIFF (fase 4).**
+- **Fase 4 · hecha (2026-10-23), aprobada («apruebo ambas»).** Regeneración dirigida de
+  K1–K4 en `baseline.json`, solo por adiciones, y de `docs/contratos/ejemplos/combinada.respuesta.json`.
+  Pendiente para la fase 6: los fixtures de la interfaz.
+- **Fase 3 · hecha.**
   D-2, D-1b, D-1a, D-1c y H5. Solo K1–K4 cambian, y solo por adiciones; detalle y pruebas
   pendientes en el registro de `docs/decisiones_ronda_2026_10_22.md`. La deuda H5 queda
   cerrada.
