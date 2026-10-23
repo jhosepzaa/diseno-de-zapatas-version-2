@@ -23,12 +23,11 @@ sin interfaz, Playwright 1.64.1) contra la API y la interfaz actuales.
 | E1 | La prueba de la combinada fijaba el id `COMB-008` | Con los datos de ejemplo en el modo por tipos, COMB-008 sigue aceptada pero ya no está en el Top-5 de tarjetas | Falso fallo de la prueba, no del programa | baja | **Corregido**: la prueba toma el id de la 2.ª alternativa del propio selector |
 | E2 | «C3 asociación real desde conectada» es sensible al tiempo | 4,0 min (agotó el límite) en una corrida; 1,1 min sola; 3,6 s en la corrida final | Fallos intermitentes cuando la máquina está cargada | baja | Vigilar; si se repite sin carga, perfilar la búsqueda conectada de esa petición |
 | E3 | Una corrida quedó atascada 55 min en la prueba 23, con la API respondiendo | El worker y su Edge sin interfaz no avanzaban; se detuvieron y la repetición pasó entera | Ninguno en el programa: atasco del navegador de pruebas | baja | Ninguna, salvo que se repita |
-| E4 | Los datos de EJEMPLO de la conectada no dan ninguna terna aceptada | 0 de 4320 con ARTICULADO y con CUERPO_RIGIDO; también con el ejemplo directo anterior. Falla la presión y el punzonamiento de la zapata de lindero. La propia prueba ya lo anotaba | El usuario que prueba el ejemplo no ve resultados | media (experiencia de uso) | Proponer un ejemplo con resultados, p. ej. el de Aragón P2 en el modo por tipos; requiere visto bueno del proyectista |
+| E4 | Los datos de EJEMPLO de la conectada no dan ninguna terna aceptada | 0 de 4320 con ARTICULADO y con CUERPO_RIGIDO; también con el ejemplo directo anterior. Falla la presión y el punzonamiento de la zapata de lindero. La propia prueba ya lo anotaba | El usuario que prueba el ejemplo no ve resultados | media (experiencia de uso) | **Diagnosticado** (`docs/diagnostico_conectada_ejemplo_2026_10_23.md`): el ejemplo no declara gancho en la zapata de lindero y ninguna barra recta se desarrolla en 425 mm (ld mínima 448 mm). Con gancho de 90°: 166 ternas. Corrección del ejemplo y diagnóstico aditivo pendientes de aprobación |
 
 ## Pendientes que requieren aprobación
 
-- Regenerar `docs/contratos/ejemplos/conectada.respuesta.json` con los campos aditivos de la
-  fase 5. Hoy la prueba D9 los retira y compara el resto íntegro; no cambia ningún número
-  ni estado.
+- ~~Regenerar `docs/contratos/ejemplos/conectada.respuesta.json`~~ **hecho** con aprobación
+  (2026-10-23, commit `156305b`): solo se añadieron los campos de la fase 5.
 - Volver a capturar las respuestas de prueba de la interfaz (`ui/src/test/fixtures/`),
   que siguen siendo las anteriores al modo por tipos.
