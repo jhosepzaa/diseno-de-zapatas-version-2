@@ -32,7 +32,1942 @@
       "status_label": "NO VERIFICADA",
       "footing_area_m2": 9.64,
       "max_plan_dimension_m": 7.35,
-      "in_pareto": true
+      "in_pareto": true,
+      "scene": {
+        "alternative_id": "CONN-001",
+        "status": "NO VERIFICADO",
+        "status_label": "NO VERIFICADA",
+        "open_tbds": [
+          "TBD-C1"
+        ],
+        "longitudinal_axis": "X",
+        "exterior_footing": {
+          "center": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.4
+          },
+          "size": {
+            "x": 2.0,
+            "y": 2.4,
+            "z": 0.8
+          }
+        },
+        "interior_footing": {
+          "center": {
+            "x": 6.25,
+            "y": 0.0,
+            "z": 0.4
+          },
+          "size": {
+            "x": 2.2,
+            "y": 2.2,
+            "z": 0.8
+          }
+        },
+        "beam": {
+          "center": {
+            "x": 3.575,
+            "y": 0.0,
+            "z": 0.6
+          },
+          "size": {
+            "x": 3.1500000000000004,
+            "y": 0.35,
+            "z": 1.2
+          }
+        },
+        "exterior_column": {
+          "center": {
+            "x": 0.25,
+            "y": 0.0,
+            "z": 1.1
+          },
+          "size": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.6
+          }
+        },
+        "interior_column": {
+          "center": {
+            "x": 6.25,
+            "y": 0.0,
+            "z": 1.1
+          },
+          "size": {
+            "x": 0.5,
+            "y": 0.5,
+            "z": 0.6
+          }
+        },
+        "property_line_x_m": 0.0,
+        "exterior_column_axis_x_m": 0.25,
+        "interior_column_axis_x_m": 6.25,
+        "free_span_start_x_m": 2.0,
+        "free_span_end_x_m": 5.15,
+        "system_length_m": 7.3500000000000005,
+        "dimensions": [
+          {
+            "id": "L1",
+            "label": "zapata de lindero = 2.00 m",
+            "start": {
+              "x": 0.0,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "end": {
+              "x": 2.0,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "S",
+            "label": "entre ejes = 6.00 m",
+            "start": {
+              "x": 0.25,
+              "y": -2.0,
+              "z": 0.0
+            },
+            "end": {
+              "x": 6.25,
+              "y": -2.0,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "vano",
+            "label": "vano libre = 3.15 m",
+            "start": {
+              "x": 2.0,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "end": {
+              "x": 5.15,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "L2",
+            "label": "zapata interior = 2.20 m",
+            "start": {
+              "x": 5.15,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "end": {
+              "x": 7.3500000000000005,
+              "y": -1.6,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "B1",
+            "label": "2.40 m",
+            "start": {
+              "x": -0.4,
+              "y": -1.2,
+              "z": 0.0
+            },
+            "end": {
+              "x": -0.4,
+              "y": 1.2,
+              "z": 0.0
+            },
+            "plane": "XY"
+          },
+          {
+            "id": "B2",
+            "label": "2.20 m",
+            "start": {
+              "x": 7.750000000000001,
+              "y": -1.1,
+              "z": 0.0
+            },
+            "end": {
+              "x": 7.750000000000001,
+              "y": 1.1,
+              "z": 0.0
+            },
+            "plane": "XY"
+          }
+        ],
+        "scope_note": "Esquema del sistema conectado dibujado con las huellas y distancias que usó el cálculo. Las barras de las zapatas son las que resolvió el motor; el armado de la viga no se dibuja (el motor da sus áreas, no la disposición). La posición vertical de la viga respecto de las zapatas es una convención de dibujo: el motor no la calcula.",
+        "bars": [
+          {
+            "index": 0,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -1.125,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -1.125,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 1,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -1.006578947368421,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -1.006578947368421,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 2,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.8881578947368421,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.8881578947368421,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 3,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.7697368421052632,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.7697368421052632,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 4,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.6513157894736843,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.6513157894736843,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 5,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.5328947368421053,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.5328947368421053,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 6,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.4144736842105263,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.4144736842105263,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 7,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.29605263157894746,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.29605263157894746,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 8,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.17763157894736847,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.17763157894736847,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 9,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -0.0592105263157896,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": -0.0592105263157896,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 10,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.05921052631578938,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.05921052631578938,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 11,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.17763157894736836,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.17763157894736836,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 12,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.29605263157894735,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.29605263157894735,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 13,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.4144736842105263,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.4144736842105263,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 14,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.5328947368421051,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.5328947368421051,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 15,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.6513157894736841,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.6513157894736841,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 16,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.769736842105263,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.769736842105263,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 17,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 0.888157894736842,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 0.888157894736842,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 18,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 1.0065789473684208,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 1.0065789473684208,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 19,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 1.85,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": 1.125,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 1.925,
+              "y": 1.125,
+              "z": 0.09885
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 0,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.07499999999999996,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.07499999999999996,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 1,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.19062499999999993,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.19062499999999993,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 2,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.3062499999999999,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.3062499999999999,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 3,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.421875,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.421875,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 4,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.5375,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.5375,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 5,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.653125,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.653125,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 6,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.76875,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.76875,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 7,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 0.884375,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 0.884375,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 8,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.0,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.0,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 9,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.115625,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.115625,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 10,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.23125,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.23125,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 11,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.346875,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.346875,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 12,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.4625000000000001,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.4625000000000001,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 13,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.578125,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.578125,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 14,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.69375,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.69375,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 15,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.809375,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.809375,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 16,
+            "direction": "Y",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.25,
+            "start": {
+              "x": 1.925,
+              "y": -1.125,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 1.925,
+              "y": 1.125,
+              "z": 0.08295
+            },
+            "has_hook": true,
+            "hook_type": "90",
+            "element": "exterior",
+            "orientative": false
+          },
+          {
+            "index": 0,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -1.0250000000000001,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -1.0250000000000001,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 1,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.9044117647058825,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.9044117647058825,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 2,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.7838235294117648,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.7838235294117648,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 3,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.6632352941176471,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.6632352941176471,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 4,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.5426470588235295,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.5426470588235295,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 5,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.4220588235294118,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.4220588235294118,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 6,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.30147058823529416,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.30147058823529416,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 7,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.1808823529411765,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.1808823529411765,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 8,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -0.06029411764705883,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": -0.06029411764705883,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 9,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.06029411764705883,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.06029411764705883,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 10,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.1808823529411765,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.1808823529411765,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 11,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.30147058823529416,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.30147058823529416,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 12,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.4220588235294118,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.4220588235294118,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 13,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.5426470588235295,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.5426470588235295,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 14,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.6632352941176471,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.6632352941176471,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 15,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.7838235294117648,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.7838235294117648,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 16,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 0.9044117647058825,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 0.9044117647058825,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 17,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": 1.0250000000000001,
+              "z": 0.08295
+            },
+            "end": {
+              "x": 7.275,
+              "y": 1.0250000000000001,
+              "z": 0.08295
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 0,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.225,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.225,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 1,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.345588235294118,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.345588235294118,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 2,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.466176470588235,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.466176470588235,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 3,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.586764705882353,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.586764705882353,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 4,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.70735294117647,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.70735294117647,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 5,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.827941176470588,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.827941176470588,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 6,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 5.948529411764706,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 5.948529411764706,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 7,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.069117647058824,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.069117647058824,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 8,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.189705882352941,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.189705882352941,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 9,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.310294117647059,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.310294117647059,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 10,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.430882352941176,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.430882352941176,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 11,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.551470588235294,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.551470588235294,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 12,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.672058823529412,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.672058823529412,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 13,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.79264705882353,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.79264705882353,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 14,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 6.913235294117647,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 6.913235294117647,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 15,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 7.033823529411765,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 7.033823529411765,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 16,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 7.154411764705882,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 7.154411764705882,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 17,
+            "direction": "Y",
+            "layer": "superior",
+            "diameter_m": 0.0159,
+            "length_m": 2.0500000000000003,
+            "start": {
+              "x": 7.275,
+              "y": -1.0250000000000001,
+              "z": 0.09885
+            },
+            "end": {
+              "x": 7.275,
+              "y": 1.0250000000000001,
+              "z": 0.09885
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "interior",
+            "orientative": false
+          },
+          {
+            "index": 0,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": -0.07500000000000012,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": -0.07500000000000012,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 1,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": -0.050000000000000086,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": -0.050000000000000086,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 2,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": -0.025000000000000043,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": -0.025000000000000043,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 3,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.0,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.0,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 4,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.025000000000000036,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.025000000000000036,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 5,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.05000000000000007,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.05000000000000007,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 6,
+            "direction": "X",
+            "layer": "superior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.07500000000000012,
+              "z": 1.1
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.07500000000000012,
+              "z": 1.1
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 0,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": -0.07500000000000012,
+              "z": 0.09999999999999987
+            },
+            "end": {
+              "x": 6.25,
+              "y": -0.07500000000000012,
+              "z": 0.09999999999999987
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 1,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": -0.025000000000000043,
+              "z": 0.09999999999999987
+            },
+            "end": {
+              "x": 6.25,
+              "y": -0.025000000000000043,
+              "z": 0.09999999999999987
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 2,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.025000000000000036,
+              "z": 0.09999999999999987
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.025000000000000036,
+              "z": 0.09999999999999987
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          },
+          {
+            "index": 3,
+            "direction": "X",
+            "layer": "inferior",
+            "diameter_m": 0.019100000000000002,
+            "length_m": 6.0,
+            "start": {
+              "x": 0.25,
+              "y": 0.07500000000000012,
+              "z": 0.09999999999999987
+            },
+            "end": {
+              "x": 6.25,
+              "y": 0.07500000000000012,
+              "z": 0.09999999999999987
+            },
+            "has_hook": false,
+            "hook_type": "ninguno",
+            "element": "viga",
+            "orientative": true
+          }
+        ],
+        "bars_note": "Armado de la viga orientativo: el cálculo da las áreas de acero superior e inferior, no la disposición. Se dibujan barras de 3/4\" (convención de dibujo), tantas como cubren cada área, rectas entre los ejes de las columnas y sin estribos. Las parrillas de las zapatas sí son las del cálculo. No es plano de construcción."
+      }
     }
   ],
   "not_verified": [
@@ -268,7 +2203,7 @@
       "result_unit": "m",
       "hypotheses": [
         "Columna DESCENTRADA: la excentricidad geométrica se suma a la de carga (ex = (Mx + P·offset_x)/(P+W)) y los voladizos de cada dirección son distintos, por lo que ambos lados se evalúan y gobierna el peor.",
-        "Holgura menor que d/2: el perímetro se truncaría, caso fuera del alcance de esta fase (ver punzonamiento)."
+        "Holgura menor que d/2: el perímetro resistente es abierto. La verificación de punzonamiento evalúa sus lados resistentes y el momento local; allí se indica el estado y el alcance aplicable."
       ],
       "governing_combo": null,
       "code_name": "E.060",
@@ -1203,7 +3138,8 @@
       "status_label": "NO VERIFICADA",
       "footing_area_m2": 9.64,
       "max_plan_dimension_m": 7.35,
-      "in_pareto": true
+      "in_pareto": true,
+      "scene": null
     }
   ],
   "pareto_objectives": [
@@ -1378,6 +3314,1773 @@
         "plane": "XY"
       }
     ],
-    "scope_note": "Esquema del sistema conectado dibujado con las huellas y distancias que usó el cálculo. No representa el armado. La posición vertical de la viga respecto de las zapatas es una convención de dibujo: el motor no la calcula."
+    "scope_note": "Esquema del sistema conectado dibujado con las huellas y distancias que usó el cálculo. Las barras de las zapatas son las que resolvió el motor; el armado de la viga no se dibuja (el motor da sus áreas, no la disposición). La posición vertical de la viga respecto de las zapatas es una convención de dibujo: el motor no la calcula.",
+    "bars": [
+      {
+        "index": 0,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -1.125,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -1.125,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 1,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -1.006578947368421,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -1.006578947368421,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 2,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.8881578947368421,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.8881578947368421,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 3,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.7697368421052632,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.7697368421052632,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 4,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.6513157894736843,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.6513157894736843,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 5,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.5328947368421053,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.5328947368421053,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 6,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.4144736842105263,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.4144736842105263,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 7,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.29605263157894746,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.29605263157894746,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 8,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.17763157894736847,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.17763157894736847,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 9,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -0.0592105263157896,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": -0.0592105263157896,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 10,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.05921052631578938,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.05921052631578938,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 11,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.17763157894736836,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.17763157894736836,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 12,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.29605263157894735,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.29605263157894735,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 13,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.4144736842105263,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.4144736842105263,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 14,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.5328947368421051,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.5328947368421051,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 15,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.6513157894736841,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.6513157894736841,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 16,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.769736842105263,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.769736842105263,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 17,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 0.888157894736842,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 0.888157894736842,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 18,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 1.0065789473684208,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 1.0065789473684208,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 19,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 1.85,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": 1.125,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 1.925,
+          "y": 1.125,
+          "z": 0.09885
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 0,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.07499999999999996,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.07499999999999996,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 1,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.19062499999999993,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.19062499999999993,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 2,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.3062499999999999,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.3062499999999999,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 3,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.421875,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.421875,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 4,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.5375,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.5375,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 5,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.653125,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.653125,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 6,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.76875,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.76875,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 7,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 0.884375,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 0.884375,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 8,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.0,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.0,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 9,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.115625,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.115625,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 10,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.23125,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.23125,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 11,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.346875,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.346875,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 12,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.4625000000000001,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.4625000000000001,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 13,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.578125,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.578125,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 14,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.69375,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.69375,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 15,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.809375,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.809375,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 16,
+        "direction": "Y",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.25,
+        "start": {
+          "x": 1.925,
+          "y": -1.125,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 1.925,
+          "y": 1.125,
+          "z": 0.08295
+        },
+        "has_hook": true,
+        "hook_type": "90",
+        "element": "exterior",
+        "orientative": false
+      },
+      {
+        "index": 0,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -1.0250000000000001,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -1.0250000000000001,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 1,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.9044117647058825,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.9044117647058825,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 2,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.7838235294117648,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.7838235294117648,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 3,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.6632352941176471,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.6632352941176471,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 4,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.5426470588235295,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.5426470588235295,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 5,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.4220588235294118,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.4220588235294118,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 6,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.30147058823529416,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.30147058823529416,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 7,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.1808823529411765,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.1808823529411765,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 8,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -0.06029411764705883,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": -0.06029411764705883,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 9,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.06029411764705883,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.06029411764705883,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 10,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.1808823529411765,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.1808823529411765,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 11,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.30147058823529416,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.30147058823529416,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 12,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.4220588235294118,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.4220588235294118,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 13,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.5426470588235295,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.5426470588235295,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 14,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.6632352941176471,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.6632352941176471,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 15,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.7838235294117648,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.7838235294117648,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 16,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 0.9044117647058825,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 0.9044117647058825,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 17,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": 1.0250000000000001,
+          "z": 0.08295
+        },
+        "end": {
+          "x": 7.275,
+          "y": 1.0250000000000001,
+          "z": 0.08295
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 0,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.225,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.225,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 1,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.345588235294118,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.345588235294118,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 2,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.466176470588235,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.466176470588235,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 3,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.586764705882353,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.586764705882353,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 4,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.70735294117647,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.70735294117647,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 5,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.827941176470588,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.827941176470588,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 6,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 5.948529411764706,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 5.948529411764706,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 7,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.069117647058824,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.069117647058824,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 8,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.189705882352941,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.189705882352941,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 9,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.310294117647059,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.310294117647059,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 10,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.430882352941176,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.430882352941176,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 11,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.551470588235294,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.551470588235294,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 12,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.672058823529412,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.672058823529412,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 13,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.79264705882353,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.79264705882353,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 14,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 6.913235294117647,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 6.913235294117647,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 15,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 7.033823529411765,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 7.033823529411765,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 16,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 7.154411764705882,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 7.154411764705882,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 17,
+        "direction": "Y",
+        "layer": "superior",
+        "diameter_m": 0.0159,
+        "length_m": 2.0500000000000003,
+        "start": {
+          "x": 7.275,
+          "y": -1.0250000000000001,
+          "z": 0.09885
+        },
+        "end": {
+          "x": 7.275,
+          "y": 1.0250000000000001,
+          "z": 0.09885
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "interior",
+        "orientative": false
+      },
+      {
+        "index": 0,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": -0.07500000000000012,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": -0.07500000000000012,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 1,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": -0.050000000000000086,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": -0.050000000000000086,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 2,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": -0.025000000000000043,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": -0.025000000000000043,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 3,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.0,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.0,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 4,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.025000000000000036,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.025000000000000036,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 5,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.05000000000000007,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.05000000000000007,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 6,
+        "direction": "X",
+        "layer": "superior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.07500000000000012,
+          "z": 1.1
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.07500000000000012,
+          "z": 1.1
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 0,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": -0.07500000000000012,
+          "z": 0.09999999999999987
+        },
+        "end": {
+          "x": 6.25,
+          "y": -0.07500000000000012,
+          "z": 0.09999999999999987
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 1,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": -0.025000000000000043,
+          "z": 0.09999999999999987
+        },
+        "end": {
+          "x": 6.25,
+          "y": -0.025000000000000043,
+          "z": 0.09999999999999987
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 2,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.025000000000000036,
+          "z": 0.09999999999999987
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.025000000000000036,
+          "z": 0.09999999999999987
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      },
+      {
+        "index": 3,
+        "direction": "X",
+        "layer": "inferior",
+        "diameter_m": 0.019100000000000002,
+        "length_m": 6.0,
+        "start": {
+          "x": 0.25,
+          "y": 0.07500000000000012,
+          "z": 0.09999999999999987
+        },
+        "end": {
+          "x": 6.25,
+          "y": 0.07500000000000012,
+          "z": 0.09999999999999987
+        },
+        "has_hook": false,
+        "hook_type": "ninguno",
+        "element": "viga",
+        "orientative": true
+      }
+    ],
+    "bars_note": "Armado de la viga orientativo: el cálculo da las áreas de acero superior e inferior, no la disposición. Se dibujan barras de 3/4\" (convención de dibujo), tantas como cubren cada área, rectas entre los ejes de las columnas y sin estribos. Las parrillas de las zapatas sí son las del cálculo. No es plano de construcción."
   }
 }
