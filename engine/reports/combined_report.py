@@ -151,7 +151,8 @@ def _combo_de(result: CombinedFootingResult, check_id: str) -> str:
 
 
 def render_combined_report_html(
-    result: CombinedFootingResult, titulo: str, units: ReportUnits | None = None
+    result: CombinedFootingResult, titulo: str, units: ReportUnits | None = None,
+    *, loads: "list[tuple[str, object]] | None" = None, combinations_note: str | None = None,
 ) -> str:
     """Memoria de cálculo autocontenida de una zapata combinada.
 
@@ -167,6 +168,14 @@ def render_combined_report_html(
     # Unidades de PRESENTACIÓN (2026-09-23). Por omisión, las SI del motor, que es como
     # se emitía esta memoria hasta esa fecha. La traza sigue en SI: ver `report_units`.
     u = units or ReportUnits()
+    # 2026-10-23: combinaciones de cada columna y la que gobierna cada verificación.
+    from engine.reports.load_envelope import envelope_section_html
+
+    envolvente = (
+        envelope_section_html(loads, result.trace.entries, u, combinations_note,
+                              "1b. Combinaciones de carga y envolvente")
+        if loads else ""
+    )
 
     tbd_abiertos = sorted({e.open_tbd for e in result.trace.entries if e.open_tbd})
     rotulo = status_label(result.overall_status, tuple(tbd_abiertos))
@@ -316,6 +325,7 @@ la cara de la columna, está escrito «para una zapata aislada».
 <p>E.050 <b>art. 23.3</b> limita la zapata combinada a L ≤ 10·B: la proporción de esta zapata es
 <b>{result.shape_ratio:.2f}</b> ({'admisible' if result.shape_ok else 'FUERA DE RANGO'}).</p>
 
+{envolvente}
 <h2>2. Diagramas de cortante y momento</h2>
 {_diagram_svg(result)}
 <p>Reacción del suelo de {result.diagram.w_start_kNm:.1f} a {result.diagram.w_end_kNm:.1f} kN/m.

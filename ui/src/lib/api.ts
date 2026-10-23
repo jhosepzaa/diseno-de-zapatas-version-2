@@ -379,6 +379,8 @@ export interface DesignRequest {
   combinations: LoadCombinationInput[];
   load_cases?: LoadCaseInput[] | null;
   combination_definitions?: CombinationDefinitionInput[] | null;
+  /** 2026-10-23: «E060_E030» = el programa forma las combinaciones desde CM, CV y sismo. */
+  combination_set?: "E060_E030" | null;
   top_n: number;
   min_depth_interpretation: string;
 }
@@ -409,6 +411,19 @@ export interface ReferenceData {
 export type Tipologia = "aislada" | "combinada" | "conectada" | "viga";
 
 const BASE = "/api";
+
+/** Combinaciones que formará el programa con estos casos (`/api/load-combinations/standard`). */
+export async function fetchStandardCombinations(
+  cases: { name: string; kind: string; level: string | null }[],
+): Promise<{ combination_set: string; definitions: CombinationDefinitionInput[]; note: string }> {
+  const res = await fetch(`${BASE}/load-combinations/standard`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cases }),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}
 
 export async function fetchReference(): Promise<ReferenceData> {
   const res = await fetch(`${BASE}/reference`);
@@ -529,6 +544,8 @@ export interface CombinedDesignRequest {
   project_name: string;
   columns: CombinedColumnInput[];
   combination_definitions?: CombinationDefinitionInput[] | null;
+  /** 2026-10-23: «E060_E030» = el programa forma las combinaciones desde CM, CV y sismo. */
+  combination_set?: "E060_E030" | null;
   materials: MaterialsInput;
   soil: SoilInput;
   search: CombinedSearchInput;
@@ -1059,6 +1076,8 @@ export interface ConnectedSearchInput {
 export interface ConnectedDesignRequest {
   project_name: string;
   combination_definitions?: CombinationDefinitionInput[] | null;
+  /** 2026-10-23: «E060_E030» = el programa forma las combinaciones desde CM, CV y sismo. */
+  combination_set?: "E060_E030" | null;
   /** Obligatorio, sin valor por defecto: ARTICULADO | CUERPO_RIGIDO */
   analysis_model: string;
   /** TBD-C11, obligatorio: EQUILIBRIO_EN_CIMENTACION | PAR_PURO_EN_ZAPATA */

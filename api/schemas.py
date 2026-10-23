@@ -17,7 +17,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 from engine.domain.column import ColumnShape
 from engine.domain.soil import PressureBasis
@@ -57,6 +59,55 @@ class LoadCaseInput(BaseModel):
     Hx_kN: float = 0.0
     Hy_kN: float = 0.0
     description: str = ""
+
+
+COMBINATION_SET_DESCRIPTION = (
+    "2026-10-23: «E060_E030» = el programa forma TODAS las combinaciones a partir de los casos "
+    "CM, CV y sismo (CS a nivel de resistencia, uno por dirección) de cada columna: servicio "
+    "CM + CV, CM + CV ± S y CM ± S; factorizadas E.060 §9.2 ec. 9-1, 9-4 y 9-5. Activa la "
+    "reducción del sismo al 80 % para el suelo (E.030 arts. 29 y 62.2). Ver "
+    "engine/domain/load_templates.py::standard_combination_set."
+)
+
+
+def _expandir_conjunto_estandar(req, casos_por_elemento, soil) -> None:
+    """Expande `combination_set` en `combination_definitions`, generadas por el MOTOR.
+
+    Una sola implementación para las tres peticiones. Idempotente: si ya trae definiciones,
+    solo se aceptan si son exactamente las generadas (así una petición reenviada —memoria,
+    propuesta de acero— no cambia); cualquier otra es mezclar dos modos y se rechaza."""
+    if req.combination_set is None:
+        return
+    from engine.domain.load_templates import CaseIdentity, standard_combination_set
+
+    if any(not casos for casos in casos_por_elemento):
+        raise ValueError(
+            "El conjunto de combinaciones del programa necesita los casos de carga (CM, CV y "
+            "sismo) de cada columna en `load_cases`."
+        )
+    firmas = [sorted((c.name, c.kind, c.level or "") for c in casos) for casos in casos_por_elemento]
+    if any(f != firmas[0] for f in firmas[1:]):
+        raise ValueError(
+            "Todas las columnas deben declarar los mismos casos de carga —nombre, tipo y nivel—, "
+            "aunque alguno valga cero."
+        )
+    generadas = [
+        CombinationDefinitionInput(name=d.name, type=d.type.value, factors=dict(d.factors),
+                                   description=d.description)
+        for d in standard_combination_set(
+            [CaseIdentity(name=c.name, kind=c.kind, level=c.level) for c in casos_por_elemento[0]]
+        )
+    ]
+    if req.combination_definitions is None:
+        req.combination_definitions = generadas
+    elif [d.model_dump() for d in req.combination_definitions] != [g.model_dump() for g in generadas]:
+        raise ValueError(
+            "Con `combination_set` el programa forma las combinaciones: no declare "
+            "`combination_definitions` propias. Use uno de los dos modos."
+        )
+    if any(c.kind == "CS" for c in casos_por_elemento[0]):
+        # E.030 art. 29: «las fuerzas sísmicas … se multiplican por 0,8» en esfuerzos admisibles.
+        soil.allow_seismic_reduction_80pct = True
 
 
 class CombinationDefinitionInput(BaseModel):
@@ -203,8 +254,14 @@ class DesignRequest(BaseModel):
     # --- Fase 10B: modo de cargas por casos (aditivo) ---
     load_cases: list[LoadCaseInput] | None = None
     combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
     top_n: int = 5
     min_depth_interpretation: str = "EFFECTIVE_DEPTH"
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "DesignRequest":
+        _expandir_conjunto_estandar(self, [self.load_cases], self.soil)
+        return self
 
 
 # ============================ SALIDA ============================
@@ -608,6 +665,7 @@ class CombinedDesignRequest(BaseModel):
     columns: list[CombinedColumnInput]
     # Fase 10B: definiciones comunes a todas las columnas (coherencia por construcción).
     combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
     materials: MaterialsInput
     soil: SoilInput
     search: CombinedSearchInput
@@ -615,6 +673,11 @@ class CombinedDesignRequest(BaseModel):
     units: UnitsInput = Field(default_factory=UnitsInput)
     top_n: int = 5
     site_limits: SiteLimitsInput | None = None
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "CombinedDesignRequest":
+        _expandir_conjunto_estandar(self, [c.load_cases for c in self.columns], self.soil)
+        return self
 
 
 class CombinedOutsideStripsOut(BaseModel):
@@ -1235,6 +1298,7 @@ class ConnectedDesignRequest(BaseModel):
     project_name: str = "Cimentación conectada sin nombre"
     # Fase 10B: definiciones comunes a las dos columnas en el modo por casos.
     combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
 
     analysis_model: str = Field(
         ...,
@@ -1262,6 +1326,11 @@ class ConnectedDesignRequest(BaseModel):
     top_n: int = 5
     # 2026-09-28: linderos del fondo y laterales (el del inicio lo da `anchor`).
     site_limits: SiteLimitsInput | None = None
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "ConnectedDesignRequest":
+        _expandir_conjunto_estandar(self, [self.exterior.load_cases, self.interior.load_cases], self.soil)
+        return self
 
 
 class OpenTbdOut(BaseModel):

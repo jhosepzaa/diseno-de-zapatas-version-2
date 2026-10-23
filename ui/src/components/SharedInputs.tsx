@@ -185,12 +185,14 @@ export function MaterialsPanel({
  * página; sin él, pulsar una etiqueta activaría la casilla de la otra tipología.
  */
 export function SoilPanel({
-  soil, units, onChange, missingStability = false, prefijo = "",
+  soil, units, onChange, missingStability = false, prefijo = "", reduccionFija = false,
 }: {
   soil: SoilInput; units: UnitsInput;
   onChange: (patch: Partial<SoilInput>) => void;
   missingStability?: boolean;
   prefijo?: string;
+  /** Con las combinaciones del programa la reducción del 80 % la aplica el motor siempre. */
+  reduccionFija?: boolean;
 }) {
   const id = (n: string) => `${prefijo}${n}`;
 
@@ -252,10 +254,13 @@ export function SoilPanel({
           <label htmlFor={id("inc30")}>Incrementar qadm 30 % en combinaciones con sismo/viento</label>
         </div>
         <div className="checkbox">
-          <input id={id("red80")} type="checkbox" checked={soil.allow_seismic_reduction_80pct}
+          <input id={id("red80")} type="checkbox" checked={reduccionFija || soil.allow_seismic_reduction_80pct}
+            disabled={reduccionFija}
             onChange={(e) => onChange({ allow_seismic_reduction_80pct: e.target.checked })} />
           <label htmlFor={id("red80")}>
-            Solicitar reducción sísmica al 80 % (E.030 art. 29; solo con el modo por casos)
+            {reduccionFija
+              ? "Reducción sísmica al 80 % para el suelo: siempre activa con las combinaciones del programa (E.030 art. 29, «se multiplican por 0,8»)"
+              : "Solicitar reducción sísmica al 80 % (E.030 art. 29; solo con el modo por casos)"}
           </label>
         </div>
 

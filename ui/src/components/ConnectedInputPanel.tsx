@@ -12,7 +12,8 @@ import type {
 } from "../lib/api";
 import { coupleModeCompatible } from "../lib/api";
 import { MaterialsPanel, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
-import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales } from "./LoadCasesEditor";
+import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales, modoDeCargas, type ModoCargas } from "./LoadCasesEditor";
+import CargasPorTipo, { COMBINATION_SET, casosPorTipo } from "./CargasPorTipo";
 
 /**
  * Panel de entrada de cimentación conectada.
@@ -129,19 +130,25 @@ export default function ConnectedInputPanel({
       },
     });
 
-  // Fase 10B: modo de cargas por casos, común a las dos columnas.
-  const porCasos = value.combination_definitions != null;
+  // Modo de cargas, común a las dos columnas (2026-10-23: «tipos» es el predeterminado).
+  const modo = modoDeCargas({
+    combination_set: value.combination_set,
+    combination_definitions: value.combination_definitions,
+    load_cases: value.exterior.load_cases,
+  });
   const combinacionesEjemplo = (P: number): LoadCombinationInput[] => [
     { name: "S1", type: "SERVICIO", P_kN: P, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: false, includes_wind_loads: false },
     { name: "U1", type: "FACTORIZADA", P_kN: 1.4 * P, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: false, includes_wind_loads: false },
   ];
-  const cambiarModo = (aCasos: boolean) => {
-    if (aCasos === porCasos) return;
+  const cambiarModo = (nuevo: ModoCargas) => {
+    if (nuevo === modo) return;
+    const casos = () => (nuevo === "tipos" ? casosPorTipo() : nuevo === "casos" ? casosIniciales() : null);
     onChange({
       ...value,
-      combination_definitions: aCasos ? definicionesIniciales() : null,
-      exterior: { ...value.exterior, combinations: aCasos ? [] : combinacionesEjemplo(850), load_cases: aCasos ? casosIniciales() : null },
-      interior: { ...value.interior, combinations: aCasos ? [] : combinacionesEjemplo(1100), load_cases: aCasos ? casosIniciales() : null },
+      combination_set: nuevo === "tipos" ? COMBINATION_SET : null,
+      combination_definitions: nuevo === "casos" ? definicionesIniciales() : null,
+      exterior: { ...value.exterior, combinations: nuevo === "directo" ? combinacionesEjemplo(850) : [], load_cases: casos() },
+      interior: { ...value.interior, combinations: nuevo === "directo" ? combinacionesEjemplo(1100) : [], load_cases: casos() },
     });
   };
 
@@ -239,7 +246,7 @@ export default function ConnectedInputPanel({
             );
           })}
         </div>
-        {!porCasos && c.combinations.map((k, j) => (
+        {modo === "directo" && c.combinations.map((k, j) => (
           <div className="combo-fields" key={j}>
             <div className="combo-field">
               <label>{k.type === "SERVICIO" ? "Servicio" : "Factorizada"}</label>
@@ -287,6 +294,7 @@ export default function ConnectedInputPanel({
         onChange={setSuelo}
         missingStability={hayHorizontales && value.soil.mu_friction_soil_concrete === null}
         prefijo="conn-"
+        reduccionFija={modo === "tipos"}
       />
 
       <div className="panel">
@@ -365,8 +373,23 @@ export default function ConnectedInputPanel({
             "Zapata interior",
             "Concéntrica sobre su zapata. Recibe —o cede— la transferencia ΔP que llega por la viga."
           )}
-          <SelectorModoCargas porCasos={porCasos} onChange={cambiarModo} />
-          {porCasos && (
+          <SelectorModoCargas modo={modo} onChange={cambiarModo} />
+          {modo === "tipos" && (
+            <CargasPorTipo
+              etiquetas={[value.exterior.label, value.interior.label]}
+              casos={[value.exterior.load_cases ?? [], value.interior.load_cases ?? []]}
+              onChange={(casos) =>
+                onChange({
+                  ...value,
+                  exterior: { ...value.exterior, load_cases: casos[0] },
+                  interior: { ...value.interior, load_cases: casos[1] },
+                })
+              }
+              unidadFuerza={u.force}
+              unidadMomento={u.moment}
+            />
+          )}
+          {modo === "casos" && (
             <LoadCasesEditor
               etiquetas={[value.exterior.label, value.interior.label]}
               casos={[value.exterior.load_cases ?? [], value.interior.load_cases ?? []]}

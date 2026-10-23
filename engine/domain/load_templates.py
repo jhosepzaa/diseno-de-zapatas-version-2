@@ -160,3 +160,123 @@ def preview(template_id: str, cases: list[CaseIdentity], bindings: dict[LoadCase
     return TemplatePreview(template=template, definitions=definitions,
                            unused_case_names=[c.name for c in cases if c.name not in selected],
                            explicitly_absent_kinds=absent)
+
+
+# ---------------------------------------------------------------------------------------
+# Conjunto estándar generado por el programa (decisión del proyectista, 2026-10-23)
+# ---------------------------------------------------------------------------------------
+#
+# El proyectista declara por columna CM, CV y uno o varios casos de sismo (uno por
+# dirección, a nivel de RESISTENCIA: son las fuerzas del análisis E.030) y el programa
+# forma TODAS las combinaciones. Decidido por el proyectista el 2026-10-23
+# (`docs/combinaciones_automaticas_e060_e030.md`):
+#
+#   Servicio (E.060 §15.2.2, criterio E.060 + E.030):
+#     S1        CM + CV
+#     S2 ±S     CM + CV ± S          (por cada sismo)
+#     S3 ±S     CM ± S               (por cada sismo; cubre la falta de carga viva)
+#   Factorizadas (E.060 §9.2, plantillas verificadas 9-1, 9-4 y 9-5):
+#     U1        1,4 CM + 1,7 CV
+#     U2 ±S     1,25 (CM + CV) ± S
+#     U3 ±S     0,9 CM ± S
+#
+# El sismo entra con factor 1 también en servicio. La reducción al 80 % para el SUELO la
+# aplica `depth_solver.soil_actions` (E.030 arts. 29 y 62.2; E.060 §15.2.5), única
+# implementación; la estabilidad lo usa sin reducir (E.030 art. 64.2). Los factores de las
+# factorizadas se toman de las plantillas, no se vuelven a escribir.
+
+STANDARD_SET_E060_E030 = "E060_E030"
+
+STANDARD_SET_NOTE = (
+    "Combinaciones generadas por el programa con el criterio E.060 + E.030 adoptado por el "
+    "proyectista (2026-10-23). Servicio, para el suelo (E.060 §15.2.2): CM + CV, CM + CV ± S y "
+    "CM ± S por cada sismo; el sismo se multiplica por 0,8 en las presiones de suelo (E.030 "
+    "arts. 29 y 62.2, E.060 §15.2.5) y se usa sin reducir en la estabilidad (E.030 art. 64.2). "
+    "Factorizadas (E.060 §9.2): 1,4 CM + 1,7 CV (ec. 9-1), 1,25 (CM + CV) ± S (ec. 9-4) y "
+    "0,9 CM ± S (ec. 9-5), con el sismo a nivel de resistencia. Cada sismo, en una sola "
+    "dirección, en sus dos sentidos; los sismos de direcciones distintas no se combinan entre sí."
+)
+
+
+def _template_by_id(template_id: str) -> LoadTemplate:
+    return next(t for t in _TEMPLATES if t.id == template_id)
+
+
+def standard_combination_set(cases: list[CaseIdentity]) -> list[CombinationDefinition]:
+    """Todas las combinaciones del conjunto estándar E.060 + E.030 para estos casos.
+
+    Admite solo CM (al menos uno), CV y CS a nivel de RESISTENCIA: es lo que el proyectista
+    declara en este modo. Cualquier otro tipo de caso exige el modo de definiciones propias,
+    porque este conjunto no tiene criterio para él. Varios casos de un mismo tipo
+    gravitatorio se suman con el mismo factor; cada CS es una dirección y se combina por
+    separado."""
+    nombres = [c.name for c in cases]
+    if len(set(nombres)) != len(nombres):
+        raise TemplateBindingError("cases", "Los nombres de casos deben ser únicos.")
+    cm = [c.name for c in cases if c.kind is LoadCaseKind.CM]
+    cv = [c.name for c in cases if c.kind is LoadCaseKind.CV]
+    cs = [c for c in cases if c.kind is LoadCaseKind.CS]
+    otros = sorted({c.kind.value for c in cases} - {"CM", "CV", "CS"})
+    if not cm:
+        raise TemplateBindingError("cases", "El conjunto estándar necesita al menos un caso de carga muerta (CM).")
+    if otros:
+        raise TemplateBindingError(
+            "cases", f"El conjunto estándar E.060 + E.030 solo admite CM, CV y sismo (CS); "
+            f"recibidos {otros}. Para otras acciones declare sus propias combinaciones.")
+    for c in cs:
+        if c.level is not ActionLevel.RESISTENCIA:
+            raise TemplateBindingError(
+                "cases", f"El sismo {c.name} debe declararse a nivel de RESISTENCIA: el conjunto "
+                f"estándar toma las fuerzas del análisis E.030 y reduce al 80 % para el suelo.")
+
+    def factores(por_tipo: dict[str, float], sismo: str | None = None, signo: float = 1.0,
+                 factor_sismo: float = 1.0) -> dict[str, float]:
+        f: dict[str, float] = {}
+        for nombre in cm:
+            f[nombre] = por_tipo["CM"]
+        for nombre in cv:
+            if por_tipo.get("CV"):
+                f[nombre] = por_tipo["CV"]
+        if sismo is not None:
+            f[sismo] = signo * factor_sismo
+        return f
+
+    def ec(template_id: str) -> dict[str, float]:
+        return {k.value: v for k, v in _template_by_id(template_id).factors_by_kind.items()}
+
+    servicio_cm_cv = {"CM": 1.0, "CV": 1.0}
+    servicio_cm = {"CM": 1.0}
+    definiciones: list[CombinationDefinition] = [
+        CombinationDefinition(name="S1", type=LoadCombinationType.SERVICIO,
+                              factors=factores(servicio_cm_cv),
+                              description="Servicio: CM + CV (E.060 §15.2.2)."),
+    ]
+    for c in cs:
+        for signo, s in ((1.0, "+"), (-1.0, "−")):
+            definiciones.append(CombinationDefinition(
+                name=f"S2 {s}{c.name}", type=LoadCombinationType.SERVICIO,
+                factors=factores(servicio_cm_cv, c.name, signo),
+                description=f"Servicio: CM + CV {s} {c.name} (E.060 §15.2.2; sismo ×0,8 en el suelo, E.030 art. 29)."))
+        if cv:  # sin CV, CM ± S coincide con S2 y no se repite
+            for signo, s in ((1.0, "+"), (-1.0, "−")):
+                definiciones.append(CombinationDefinition(
+                    name=f"S3 {s}{c.name}", type=LoadCombinationType.SERVICIO,
+                    factors=factores(servicio_cm, c.name, signo),
+                    description=f"Servicio: CM {s} {c.name}, sin carga viva (sismo ×0,8 en el suelo, E.030 art. 29)."))
+    u1 = ec("e060-9-1")
+    definiciones.append(CombinationDefinition(
+        name="U1", type=LoadCombinationType.FACTORIZADA, factors=factores(u1),
+        description="E.060 §9.2.1, ec. 9-1: 1,4 CM + 1,7 CV."))
+    u2, u3 = ec("e060-9-4"), ec("e060-9-5")
+    for c in cs:
+        for signo, s in ((1.0, "+"), (-1.0, "−")):
+            definiciones.append(CombinationDefinition(
+                name=f"U2 {s}{c.name}", type=LoadCombinationType.FACTORIZADA,
+                factors=factores(u2, c.name, signo, u2["CS"]),
+                description=f"E.060 §9.2.3, ec. 9-4: 1,25 (CM + CV) {s} {c.name}."))
+        for signo, s in ((1.0, "+"), (-1.0, "−")):
+            definiciones.append(CombinationDefinition(
+                name=f"U3 {s}{c.name}", type=LoadCombinationType.FACTORIZADA,
+                factors=factores(u3, c.name, signo, u3["CS"]),
+                description=f"E.060 §9.2.3, ec. 9-5: 0,9 CM {s} {c.name}."))
+    return definiciones

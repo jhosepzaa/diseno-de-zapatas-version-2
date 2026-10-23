@@ -238,7 +238,19 @@ normas—, pero no puede comprobar que diga lo que se afirma: eso se contrasta a
 
 ## 9. Cargas y servicio / factorizado
 
-Hay **dos modos de entrada**, excluyentes por petición (Fase 10B, `docs/fase10_alineacion_e060_y_contrato_cargas.md`):
+Hay **tres modos de entrada**, excluyentes por petición (Fase 10B, `docs/fase10_alineacion_e060_y_contrato_cargas.md`;
+el tercero, 2026-10-23, `docs/combinaciones_automaticas_e060_e030.md`):
+
+- **Combinaciones del programa (predeterminado en pantalla desde el 2026-10-23):** casos CM,
+  CV y un sismo por dirección (CS a nivel de RESISTENCIA) con `combination_set = "E060_E030"`.
+  El programa forma TODAS las combinaciones, por decisión del proyectista: servicio CM + CV,
+  CM + CV ± S y CM ± S; factorizadas §9.2 ec. 9-1, 9-4 y 9-5, con los factores de las
+  plantillas verificadas. Una sola implementación:
+  `engine/domain/load_templates.py::standard_combination_set`, expandida por el validador de
+  la petición en `api/schemas.py`. Activa la reducción del sismo al 80 % para el suelo (E.030
+  art. 29: «se multiplican por 0,8»). Los solvers no cambian: reciben combinaciones derivadas
+  como en el modo por casos. Este es el ÚNICO caso en que el programa forma combinaciones, y
+  solo con este conjunto; no se amplía a otras acciones sin decisión nueva.
 
 - **Directo:** combinaciones ya formadas (`LoadCombination`: P, Mx, My, Hx, Hy, de servicio o
   factorizada; `composition = None`). Solo declaran si incluyen sismo o viento. El motor
@@ -246,7 +258,8 @@ Hay **dos modos de entrada**, excluyentes por petición (Fase 10B, `docs/fase10_
 - **Por casos:** `LoadCase` sin factorizar (E.060 §9.2: CM, CV, CVi, CS, CE, CL, CT; nivel
   SERVICIO | RESISTENCIA obligatorio para CVi y CS) + `CombinationDefinition` con los factores
   **declarados por el usuario**. `engine/domain/load_cases.py` deriva `LoadCombination` con su
-  `LoadComposition`. Los solvers no generan ni aplican combinaciones automáticamente.
+  `LoadComposition`. Los solvers no generan ni aplican combinaciones automáticamente (en el
+  modo de combinaciones del programa las genera el dominio, antes de los solvers).
   Desde el ciclo de desarrollo del 14-10, `engine/domain/load_templates.py` ofrece
   propuestas editables de §9.2 por API, con nivel y vinculación explícitos, para que el
   proyectista las revise y confirme antes de incorporarlas a esa declaración. No

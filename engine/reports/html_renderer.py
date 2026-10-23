@@ -187,6 +187,7 @@ def render_report_html(report: FootingReport) -> str:
 
     combos_rows = "".join(
         f"<tr><td><strong>{_e(c.name)}</strong></td><td>{_e(c.type)}</td>"
+        f"<td>{_e(c.description or '—')}</td>"
         f"<td class='num'>{u.fmt(c.P_kN, 'force', 1)}</td>"
         f"<td class='num'>{u.fmt(c.Mx_kNm, 'moment', 1)}</td>"
         f"<td class='num'>{u.fmt(c.My_kNm, 'moment', 1)}</td>"
@@ -332,7 +333,7 @@ el que flexiona la zapata en la dirección de <i>B</i>: <code>ex = Mx / P</code>
 <code>ey = My / P</code>. No es «momento alrededor del eje X»: mecánicamente
 <code>Mx</code> es el momento <i>alrededor del eje Y</i>.</div>
 <table>
-<thead><tr><th>Nombre</th><th>Tipo</th><th class="num">P ({_e(u.label('force'))})</th>
+<thead><tr><th>Nombre</th><th>Tipo</th><th>Expresión</th><th class="num">P ({_e(u.label('force'))})</th>
 <th class="num" title="Momento que desplaza la resultante a lo largo de X (E.050 art. 28.1: ex = Mx/P)">Mx ({_e(u.label('moment'))})</th>
 <th class="num" title="Momento que desplaza la resultante a lo largo de Y (E.050 art. 28.1: ey = My/P)">My ({_e(u.label('moment'))})</th>
 <th class="num">Hx ({_e(u.label('force'))})</th><th class="num">Hy ({_e(u.label('force'))})</th>

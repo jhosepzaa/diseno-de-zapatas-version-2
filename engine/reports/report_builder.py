@@ -56,7 +56,8 @@ def _combination_rows(load_case_set: LoadCaseSet, factored: bool) -> list[LoadCo
     source = load_case_set.factored if factored else load_case_set.service
     return [
         LoadCombinationRow(
-            name=c.name, type=c.type.value, P_kN=c.P_kN, Mx_kNm=c.Mx_kNm, My_kNm=c.My_kNm,
+            name=c.name, type=c.type.value, description=c.description,
+            P_kN=c.P_kN, Mx_kNm=c.Mx_kNm, My_kNm=c.My_kNm,
             Hx_kN=c.Hx_kN, Hy_kN=c.Hy_kN, seismic=c.includes_seismic_loads,
         )
         for c in source
@@ -229,6 +230,7 @@ def build_report(
     elapsed_seconds: float,
     generated_at: datetime | None = None,
     units: ReportUnits | None = None,
+    combinations_origin_note: str | None = None,
 ) -> FootingReport:
     # `units` solo decide en qué unidad se ESCRIBE cada número (2026-09-23). Por
     # omisión son las SI del motor, que es como se emitía la memoria hasta esa fecha.
@@ -305,6 +307,7 @@ def build_report(
             "Las combinaciones de SERVICIO dimensionan la zapata frente al suelo (E.060 §15.2 y "
             "E.050 art. 17.1); las FACTORIZADAS diseñan el elemento de concreto. El motor las "
             "mantiene separadas y nunca las mezcla."
+            + (f" {combinations_origin_note}" if combinations_origin_note else "")
         ),
         hypotheses=_collect_hypotheses(alternative),
         geometry_rows=[

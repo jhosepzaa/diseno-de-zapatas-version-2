@@ -17,7 +17,10 @@ import LoadCasesEditor, {
   casosConEstructura,
   casosIniciales,
   definicionesIniciales,
+  modoDeCargas,
+  type ModoCargas,
 } from "./LoadCasesEditor";
+import CargasPorTipo, { COMBINATION_SET, casosPorTipo } from "./CargasPorTipo";
 
 /**
  * Panel de entrada de zapata combinada.
@@ -118,17 +121,23 @@ export default function CombinedInputPanel({
     onChange({ ...value, columns });
   };
 
-  // Fase 10B: modo de cargas por casos, común a todas las columnas.
-  const porCasos = value.combination_definitions != null;
-  const cambiarModo = (aCasos: boolean) => {
-    if (aCasos === porCasos) return;
+  // Modo de cargas, común a todas las columnas (2026-10-23: «tipos» es el predeterminado).
+  const modo = modoDeCargas({
+    combination_set: value.combination_set,
+    combination_definitions: value.combination_definitions,
+    load_cases: value.columns[0]?.load_cases,
+  });
+  const conCasos = modo !== "directo";
+  const cambiarModo = (nuevo: ModoCargas) => {
+    if (nuevo === modo) return;
     onChange({
       ...value,
-      combination_definitions: aCasos ? definicionesIniciales() : null,
+      combination_set: nuevo === "tipos" ? COMBINATION_SET : null,
+      combination_definitions: nuevo === "casos" ? definicionesIniciales() : null,
       columns: value.columns.map((c) => ({
         ...c,
-        combinations: aCasos ? [] : nuevaColumna(0).combinations,
-        load_cases: aCasos ? casosIniciales() : null,
+        combinations: nuevo === "directo" ? nuevaColumna(0).combinations : [],
+        load_cases: nuevo === "tipos" ? casosPorTipo() : nuevo === "casos" ? casosIniciales() : null,
       })),
     });
   };
@@ -136,9 +145,9 @@ export default function CombinedInputPanel({
   const addColumna = () => {
     // La nueva columna va al final y repite la última separación entre ejes.
     const nueva = nuevaColumna(value.columns.length, distanciaParaNueva(value.columns, 5));
-    if (porCasos) {
+    if (conCasos) {
       nueva.combinations = [];
-      nueva.load_cases = casosConEstructura(value.columns[0]?.load_cases ?? casosIniciales());
+      nueva.load_cases = casosConEstructura(value.columns[0]?.load_cases ?? (modo === "tipos" ? casosPorTipo() : casosIniciales()));
     }
     onChange({ ...value, columns: [...value.columns, nueva] });
   };
@@ -204,6 +213,7 @@ export default function CombinedInputPanel({
         onChange={setSuelo}
         missingStability={hayHorizontales && value.soil.mu_friction_soil_concrete === null}
         prefijo="comb-"
+        reduccionFija={modo === "tipos"}
       />
 
       <div className="panel">
@@ -278,7 +288,7 @@ export default function CombinedInputPanel({
                 {num(`by (${u.length})`, c.by_m, (n) => setColumna(i, conDimension(c, { by_m: n })))}
               </div>
 
-              {!porCasos && c.combinations.map((k, j) => (
+              {modo === "directo" && c.combinations.map((k, j) => (
                 <div className="combo-fields" key={j}>
                   <div className="combo-field">
                     <label>{k.type === "SERVICIO" ? "Servicio" : "Factorizada"}</label>
@@ -308,8 +318,19 @@ export default function CombinedInputPanel({
             + Añadir columna
           </button>
 
-          <SelectorModoCargas porCasos={porCasos} onChange={cambiarModo} />
-          {porCasos && (
+          <SelectorModoCargas modo={modo} onChange={cambiarModo} />
+          {modo === "tipos" && (
+            <CargasPorTipo
+              etiquetas={value.columns.map((c) => c.label)}
+              casos={value.columns.map((c) => c.load_cases ?? [])}
+              onChange={(casos) =>
+                onChange({ ...value, columns: value.columns.map((c, i) => ({ ...c, load_cases: casos[i] })) })
+              }
+              unidadFuerza={u.force}
+              unidadMomento={u.moment}
+            />
+          )}
+          {modo === "casos" && (
             <LoadCasesEditor
               etiquetas={value.columns.map((c) => c.label)}
               casos={value.columns.map((c) => c.load_cases ?? [])}

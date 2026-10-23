@@ -7,8 +7,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from engine.domain.load_cases import LoadCaseKind
+from engine.domain.load_cases import CombinationDefinition
 from engine.domain.load_templates import (
-    CaseIdentity, LoadTemplate, REVIEW_NOTE, TemplateBindingError, TemplatePreview, preview, templates,
+    CaseIdentity, LoadTemplate, REVIEW_NOTE, STANDARD_SET_E060_E030, STANDARD_SET_NOTE,
+    TemplateBindingError, TemplatePreview, preview, standard_combination_set, templates,
 )
 
 router = APIRouter(prefix="/api", tags=["Productividad"])
@@ -43,6 +45,32 @@ def load_templates():
 def preview_load_template(request: TemplatePreviewRequest):
     try:
         return preview(request.template_id, request.cases, request.bindings, request.name_prefix)
+    except TemplateBindingError as error:
+        raise HTTPException(422, detail=[{
+            "loc": ["body", *error.field.split(".")],
+            "msg": str(error), "type": "template_binding",
+        }]) from error
+
+
+class StandardSetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cases: list[CaseIdentity] = Field(min_length=1, max_length=128)
+
+
+class StandardSetResponse(BaseModel):
+    combination_set: Literal["E060_E030"] = STANDARD_SET_E060_E030
+    definitions: list[CombinationDefinition]
+    note: str = STANDARD_SET_NOTE
+
+
+@router.post("/load-combinations/standard", response_model=StandardSetResponse)
+def standard_load_combinations(request: StandardSetRequest):
+    """Las combinaciones que formará el programa con estos casos (2026-10-23).
+
+    Es la MISMA función que expande `combination_set` en las peticiones de diseño: la
+    interfaz las muestra para que el proyectista vea qué se va a calcular, sin formarlas."""
+    try:
+        return StandardSetResponse(definitions=standard_combination_set(request.cases))
     except TemplateBindingError as error:
         raise HTTPException(422, detail=[{
             "loc": ["body", *error.field.split(".")],

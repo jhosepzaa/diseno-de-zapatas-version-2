@@ -147,7 +147,32 @@ def rewrite_units_endpoint(payload: schemas.UnitsRewriteRequest) -> dict:
         raise HTTPException(422, detail=errors) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    return {"request": reescrita.model_dump(mode="json"), "rounding_note": ROUNDING_NOTE}
+    return {"request": _solo_lo_declarado(reescrita.model_dump(mode="json"), payload.request),
+            "rounding_note": ROUNDING_NOTE}
+
+
+def _solo_lo_declarado(salida: dict, original: dict) -> dict:
+    """La petición reescrita, sin lo que el modelo DERIVA de ella (2026-10-23).
+
+    Con `combination_set` el validador expande las combinaciones del programa y activa la
+    reducción sísmica: son consecuencias del modo, no datos del proyectista, y no deben
+    volver a la interfaz ni quedar guardadas en el proyecto como si los hubiera escrito él.
+    Un campo nuevo que la petición no traía tampoco se añade: abrir un proyecto con sus
+    propias unidades lo devuelve idéntico."""
+    if "combination_set" not in original:
+        salida.pop("combination_set", None)
+    if original.get("combination_set"):
+        if "combination_definitions" in original:
+            salida["combination_definitions"] = original["combination_definitions"]
+        else:
+            salida.pop("combination_definitions", None)
+        suelo = original.get("soil") or {}
+        if isinstance(salida.get("soil"), dict):
+            if "allow_seismic_reduction_80pct" in suelo:
+                salida["soil"]["allow_seismic_reduction_80pct"] = suelo["allow_seismic_reduction_80pct"]
+            else:
+                salida["soil"].pop("allow_seismic_reduction_80pct", None)
+    return salida
 
 
 def _estimate_geometry_count(g: GeometrySearchParameters) -> int:
@@ -450,6 +475,7 @@ def report(request: ReportRequest) -> HTMLResponse:
         pass_conditions=mapping.PASS_CONDITIONS, cover_mm=cover_mm,
         elapsed_seconds=elapsed,
         units=ReportUnits.from_input(request.units),
+        combinations_origin_note=_nota_conjunto(request),
     )
     built.alternative_rank = chosen.rank
     return HTMLResponse(content=render_report_html(built))
@@ -499,6 +525,15 @@ def _outside_out(fuera) -> schemas.CombinedOutsideStripsOut | None:
         development_ok=rb.development_ok if rb else None,
         status=fuera.status.value,
     )
+
+
+def _nota_conjunto(request) -> str | None:
+    """La nota del conjunto de combinaciones generado por el programa, si se pidió."""
+    if getattr(request, "combination_set", None):
+        from engine.domain.load_templates import STANDARD_SET_NOTE
+
+        return STANDARD_SET_NOTE
+    return None
 
 
 @app.post("/api/design-combined", response_model=schemas.CombinedDesignResponse)
@@ -909,6 +944,8 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
             resultado,
             f"{request.project_name} — alternativa {elegido.id}",
             units=ReportUnits.from_input(request.units),
+            loads=[(f"Columna {sp.label}", sp.loads) for sp in specs],
+            combinations_note=_nota_conjunto(request),
         )
     )
 
@@ -1409,12 +1446,18 @@ def report_connected(request: ConnectedReportRequest) -> HTMLResponse:
             },
         )
 
+    _layout_memoria = _build_connected_layout(request)
     return HTMLResponse(
         render_connected_report_html(
             conjunto,
             titulo=f"Memoria de cálculo — {request.project_name}",
             selected_id=request.alternative_id,
             units=ReportUnits.from_input(request.units),
+            loads=[
+                ("Columna exterior (zapata de lindero)", _layout_memoria.exterior.loads),
+                ("Columna interior", _layout_memoria.interior.loads),
+            ],
+            combinations_note=_nota_conjunto(request),
         )
     )
 

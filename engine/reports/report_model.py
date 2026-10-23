@@ -42,6 +42,7 @@ class ReportTable(BaseModel):
 class LoadCombinationRow(BaseModel):
     name: str
     type: str
+    description: str = ""  # 2026-10-23: expresión de la combinación
     P_kN: float
     Mx_kNm: float
     My_kNm: float

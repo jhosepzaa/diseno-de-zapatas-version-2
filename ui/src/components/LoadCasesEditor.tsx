@@ -50,15 +50,25 @@ export function casosConEstructura(plantilla: LoadCaseInput[]): LoadCaseInput[] 
   return plantilla.map((c) => ({ ...c, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0 }));
 }
 
-export function SelectorModoCargas({ porCasos, onChange }: { porCasos: boolean; onChange: (porCasos: boolean) => void }) {
+/** Los tres modos de ingreso de cargas. «tipos» es el predeterminado desde el 2026-10-23. */
+export type ModoCargas = "tipos" | "casos" | "directo";
+
+/** El modo se lee de la propia petición: no hay estado paralelo que pueda desincronizarse. */
+export function modoDeCargas(p: { combination_set?: string | null; combination_definitions?: unknown; load_cases?: unknown }): ModoCargas {
+  if (p.combination_set) return "tipos";
+  return p.combination_definitions != null || p.load_cases != null ? "casos" : "directo";
+}
+
+export function SelectorModoCargas({ modo, onChange }: { modo: ModoCargas; onChange: (modo: ModoCargas) => void }) {
   return (
     <div className="combo-field">
-      <label title="Con casos y combinaciones el programa conoce la composición de cada combinación: factoriza el peso propio de la viga, puede reducir solo el sismo para el suelo y cuenta solo la carga muerta en la estabilidad (E.020 art. 20.1).">
+      <label title="Con cargas por tipo el programa forma todas las combinaciones de E.060 y E.030. Los otros dos modos, avanzados, dejan declararlas: ya formadas, o como factores sobre casos.">
         Modo de cargas<span className="hint-mark" aria-hidden="true">?</span>
       </label>
-      <select value={porCasos ? "casos" : "directo"} onChange={(e) => onChange(e.target.value === "casos")}>
-        <option value="directo">Combinaciones ya formadas</option>
-        <option value="casos">Casos y combinaciones (E.060 §9.2)</option>
+      <select value={modo} onChange={(e) => onChange(e.target.value as ModoCargas)}>
+        <option value="tipos">CM, CV y sismo — combinaciones del programa</option>
+        <option value="casos">Avanzado: casos y combinaciones propias (E.060 §9.2)</option>
+        <option value="directo">Avanzado: combinaciones ya formadas</option>
       </select>
     </div>
   );

@@ -489,6 +489,8 @@ def render_connected_report_html(
     selected_id: str | None = None,
     detail_limit: int = 20,
     units: ReportUnits | None = None,
+    loads: "list[tuple[str, object]] | None" = None,
+    combinations_note: str | None = None,
 ) -> str:
     """Memoria autocontenida de un barrido de zapata conectada.
 
@@ -517,6 +519,14 @@ def render_connected_report_html(
         vv = beam_volume_breakdown(elegida.result)
         hipotesis_metrica = "".join(f"<li>{_e(h)}</li>" for h in vv.hypotheses)
         composicion = _tabla_composicion(elegida)
+        # 2026-10-23: combinaciones de cada columna y la que gobierna cada verificación.
+        from engine.reports.load_envelope import envelope_section_html
+
+        envolvente = (
+            envelope_section_html(loads, elegida.result.trace.entries, u, combinations_note,
+                                  "Combinaciones de carga y envolvente", nivel="h3")
+            if loads else ""
+        )
         detalle = f"""
 <h2>Memoria de la alternativa {_e(elegida.id)}</h2>
 <p>Estado <span class="{_ESTADO_CLASE.get(elegida.overall_status, 'info')}">
@@ -551,6 +561,7 @@ salió mal. El estado dice si el motor puede pronunciarse. Que la primera sea PA
 <p class="aviso">Hipótesis de las métricas (no intervienen en la estática, las cargas ni el diseño):</p>
 <ul>{hipotesis_metrica}</ul>
 {composicion}
+{envolvente}
 
 <h3>Traza de cálculo</h3>
 {_tabla_traza(elegida)}

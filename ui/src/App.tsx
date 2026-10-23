@@ -73,11 +73,20 @@ const NOMBRE_TIPOLOGIA: Record<Tipologia, string> = {
   viga: "Viga de conexión",
 };
 
-function comboPorDefecto(nombre: string, tipo: "SERVICIO" | "FACTORIZADA", P: number, M: number) {
-  return {
-    name: nombre, type: tipo, P_kN: P, Mx_kNm: M, My_kNm: 0,
-    Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: false, includes_wind_loads: false,
-  };
+/**
+ * Casos de ejemplo del modo por tipos (2026-10-23): CM, CV y sismo en X y en Y, cada uno con
+ * P, Mx y My. Son datos de EJEMPLO, no de un proyecto real; las combinaciones las forma el
+ * motor (`combination_set = "E060_E030"`).
+ */
+type Terna = [number, number, number];
+function casosEjemplo(cm: Terna, cv: Terna, sx: Terna, sy: Terna) {
+  const caso = (name: string, kind: string, level: string | null, [P, Mx, My]: Terna) => ({
+    name, kind, level, P_kN: P, Mx_kNm: Mx, My_kNm: My, Hx_kN: 0, Hy_kN: 0,
+  });
+  return [
+    caso("CM", "CM", null, cm), caso("CV", "CV", null, cv),
+    caso("SX", "CS", "RESISTENCIA", sx), caso("SY", "CS", "RESISTENCIA", sy),
+  ];
 }
 
 const DEFAULT_COMBINED: CombinedDesignRequest = {
@@ -86,20 +95,17 @@ const DEFAULT_COMBINED: CombinedDesignRequest = {
     {
       label: "C1", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
       distance_from_first_m: 0, transverse_offset_m: 0,
-      combinations: [
-        comboPorDefecto("S1", "SERVICIO", 1078, 83),
-        comboPorDefecto("U1", "FACTORIZADA", 1563, 120),
-      ],
+      combinations: [],
+      load_cases: casosEjemplo([830, 64, 0], [248, 19, 0], [60, 150, 0], [40, 0, 110]),
     },
     {
       label: "C2", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
       distance_from_first_m: 5, transverse_offset_m: 0,
-      combinations: [
-        comboPorDefecto("S1", "SERVICIO", 2157, -24.5),
-        comboPorDefecto("U1", "FACTORIZADA", 3128, -35.5),
-      ],
+      combinations: [],
+      load_cases: casosEjemplo([1660, -19, 0], [497, -5.5, 0], [90, 200, 0], [60, 0, 150]),
     },
   ],
+  combination_set: "E060_E030",
   materials: { fc_MPa: 21, fy_MPa: 420, bar_type: "corrugada", concrete_unit_weight_kNm3: 24 },
   soil: {
     qadm_kPa: 150, pressure_basis: "BRUTA", gamma_kNm3: 18, Df_m: 1.5,
@@ -145,18 +151,15 @@ const DEFAULT_CONNECTED: ConnectedDesignRequest = {
   couple_transfer_mode: "",
   exterior: {
     label: "Z1", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
-    combinations: [
-      comboPorDefecto("S1", "SERVICIO", 850, 0),
-      comboPorDefecto("U1", "FACTORIZADA", 1190, 0),
-    ],
+    combinations: [],
+    load_cases: casosEjemplo([640, 0, 0], [210, 0, 0], [50, 90, 0], [30, 0, 70]),
   },
   interior: {
     label: "Z2", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
-    combinations: [
-      comboPorDefecto("S1", "SERVICIO", 1100, 0),
-      comboPorDefecto("U1", "FACTORIZADA", 1540, 0),
-    ],
+    combinations: [],
+    load_cases: casosEjemplo([830, 0, 0], [270, 0, 0], [60, 110, 0], [40, 0, 80]),
   },
+  combination_set: "E060_E030",
   anchor: { edge: "X_MIN", face_clearance_m: 0 },
   beam: { b_m: 0.35, h_m: 1.2, d_m: 1.1, support_mode: "", self_weight_mode: "",
     stiffness_declaration: null,
@@ -274,12 +277,9 @@ const DEFAULT_REQUEST: DesignRequest = {
     w_concrete_volume: 0.35, w_steel_mass: 0.3,
     w_max_dimension: 0.2, w_constructive_complexity: 0.15,
   },
-  combinations: [
-    { name: "S1", type: "SERVICIO", P_kN: 450, Mx_kNm: 40, My_kNm: 25, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: false, includes_wind_loads: false },
-    { name: "S2", type: "SERVICIO", P_kN: 380, Mx_kNm: 75, My_kNm: 20, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: true, includes_wind_loads: false },
-    { name: "U1", type: "FACTORIZADA", P_kN: 630, Mx_kNm: 56, My_kNm: 35, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: false, includes_wind_loads: false },
-    { name: "U2", type: "FACTORIZADA", P_kN: 520, Mx_kNm: 110, My_kNm: 28, Hx_kN: 0, Hy_kN: 0, includes_seismic_loads: true, includes_wind_loads: false },
-  ],
+  combinations: [],
+  load_cases: casosEjemplo([320, 28, 18], [130, 12, 7], [20, 45, 4], [15, 4, 40]),
+  combination_set: "E060_E030",
   top_n: 5,
   min_depth_interpretation: "EFFECTIVE_DEPTH",
 };

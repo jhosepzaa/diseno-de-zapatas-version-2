@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { conDimension, conForma } from "../lib/columna";
 import type { DesignRequest, LoadCombinationInput, ReferenceData, UnitsInput } from "../lib/api";
-import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales } from "./LoadCasesEditor";
+import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales, modoDeCargas, type ModoCargas } from "./LoadCasesEditor";
+import CargasPorTipo, { COMBINATION_SET, casosPorTipo } from "./CargasPorTipo";
 import { MaterialsPanel, Num, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
 
 /**
@@ -69,16 +70,19 @@ export default function InputPanel({
   const removeCombo = (i: number) =>
     set("combinations", value.combinations.filter((_, j) => j !== i));
 
-  // Fase 10B: modo de cargas por casos. Las combinaciones directas se guardan para poder volver.
-  const porCasos = value.load_cases != null;
+  // Modos de cargas (2026-10-23: «tipos» es el predeterminado). Las combinaciones directas
+  // se guardan para poder volver a ellas.
+  const modo = modoDeCargas(value);
   const [guardadas, setGuardadas] = useState<LoadCombinationInput[]>(value.combinations);
-  const cambiarModo = (aCasos: boolean) => {
-    if (aCasos === porCasos) return;
-    if (aCasos) {
-      setGuardadas(value.combinations);
-      onChange({ ...value, combinations: [], load_cases: casosIniciales(), combination_definitions: definicionesIniciales() });
+  const cambiarModo = (nuevo: ModoCargas) => {
+    if (nuevo === modo) return;
+    if (modo === "directo") setGuardadas(value.combinations);
+    if (nuevo === "directo") {
+      onChange({ ...value, combinations: guardadas, load_cases: null, combination_definitions: null, combination_set: null });
+    } else if (nuevo === "casos") {
+      onChange({ ...value, combinations: [], load_cases: casosIniciales(), combination_definitions: definicionesIniciales(), combination_set: null });
     } else {
-      onChange({ ...value, combinations: guardadas, load_cases: null, combination_definitions: null });
+      onChange({ ...value, combinations: [], load_cases: casosPorTipo(), combination_definitions: null, combination_set: COMBINATION_SET });
     }
   };
 
@@ -234,6 +238,7 @@ export default function InputPanel({
         onChange={setSoil}
         missingStability={missingStability}
         prefijo="aislada-"
+        reduccionFija={modo === "tipos"}
       />
 
       <div className="panel">
@@ -257,9 +262,17 @@ export default function InputPanel({
             bibliografía peruana.
           </div>
 
-          <SelectorModoCargas porCasos={porCasos} onChange={cambiarModo} />
+          <SelectorModoCargas modo={modo} onChange={cambiarModo} />
 
-          {porCasos ? (
+          {modo === "tipos" ? (
+            <CargasPorTipo
+              etiquetas={["Columna"]}
+              casos={[value.load_cases ?? []]}
+              onChange={(casos) => onChange({ ...value, load_cases: casos[0] })}
+              unidadFuerza={u.force}
+              unidadMomento={u.moment}
+            />
+          ) : modo === "casos" ? (
             <LoadCasesEditor
               etiquetas={["Columna"]}
               casos={[value.load_cases ?? []]}
