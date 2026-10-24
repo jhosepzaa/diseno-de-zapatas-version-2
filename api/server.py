@@ -1140,6 +1140,12 @@ def _run_connected_search(request: schemas.ConnectedDesignRequest):
             _connected_cache.move_to_end(clave)
             return _connected_cache[clave]
     conjunto = _compute_connected_search(request)
+    # E4 (2026-10-23): diagnóstico para el titular cuando no hay ternas aceptadas.
+    from engine.optimization.connected_diagnosis import edge_development_diagnosis
+
+    conjunto.diagnosis_note = edge_development_diagnosis(
+        conjunto, _build_connected_layout(request)
+    )
     with _connected_cache_lock:
         _connected_cache[clave] = conjunto
         _connected_cache.move_to_end(clave)

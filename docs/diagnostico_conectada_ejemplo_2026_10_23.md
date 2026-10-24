@@ -1,7 +1,7 @@
 # Diagnóstico · la conectada de ejemplo no da ninguna terna (hallazgo E4) · 2026-10-23
 
-Tipo de tarea: **análisis** (CLAUDE.md §17). No se cambió código del motor ni datos de
-ejemplo; las correcciones propuestas esperan la aprobación del proyectista.
+Tipo de tarea: **análisis** (CLAUDE.md §17). Las correcciones 1 y 2 se **aprobaron y
+aplicaron** el mismo día («Aplica las correcciones 1 y 2»): ver el registro al final.
 
 ## Síntoma
 
@@ -76,3 +76,34 @@ El motor diseña cada zapata de la conectada como una aislada con la sección cr
 de la COLUMNA (E.060 §15.4.2 nombra «columna, pedestal o muro»). No toma la viga como apoyo de
 la zapata en la dirección longitudinal. Cambiarlo sería otro modelo de flexión: es una decisión
 de ingeniería, y aquí no se propone.
+
+## Registro de implementación (2026-10-23)
+
+- **Corrección 1.** `DEFAULT_CONNECTED` (`ui/src/App.tsx`) declara `hook_type_x = hook_type_y
+  = "90"` en Z1, como la petición de contrato. Resultado: 166 ternas aceptadas, todas NO
+  VERIFICADAS por TBD-C1. La rigidez de §15.2.6 sigue sin declarar.
+- **Corrección 2.**
+  - Motor: `engine/optimization/connected_diagnosis.py::edge_development_diagnosis`. Se
+    pronuncia solo si no hay ternas aceptadas, la zapata de lindero no declara gancho en la
+    dirección de la viga y ese desarrollo falla en al menos la mitad de los sistemas
+    `NO_CUMPLE`. El umbral es de presentación. Cita el déficit menor que escribieron los
+    descartes.
+  - La nota viaja en `ConnectedAlternativeSet.diagnosis_note` y
+    `ConnectedStatusSummary.diagnosis_note`, y se añade al TITULAR solo cuando no hay
+    aceptadas. La API no gana campos, y las respuestas con ternas no cambian ni una letra:
+    la referencia de contrato sigue idéntica.
+  - Se calcula en un solo sitio, `api/server.py::_run_connected_search`, antes de guardar el
+    resultado en caché; el informe usa el mismo conjunto.
+  - Interfaz: aviso en la tarjeta de la zapata de lindero cuando el gancho de la dirección
+    de la viga es «Sin gancho» (`ui/src/lib/ganchoLindero.ts`). No calcula nada.
+- **Lo que no cambia:** estados, números, motivos estructurados, textos de descarte y
+  baselines.
+- **Pruebas:**
+  - `tests/test_connected_diagnostico_e4.py` (9). Una mutación que retira la nota del
+    titular la detectan 3 de ellas.
+  - `ui/src/lib/ganchoLindero.test.ts` (3).
+  - Comprobación en el navegador: el ejemplo trae el gancho, y el aviso aparece al quitarlo.
+- **Observado y no resuelto (E5):** con gancho, el ejemplo de la pantalla tarda 80–150 s
+  (82 s, 129 s y 149 s en tres corridas). El perfil muestra la espera del barrido paralelo y
+  unos 21 s en deserializar resultados devueltos por los procesos. No afecta a las pruebas
+  E2E, que cargan proyectos propios.

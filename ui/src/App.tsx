@@ -152,6 +152,10 @@ const DEFAULT_CONNECTED: ConnectedDesignRequest = {
   couple_transfer_mode: "",
   exterior: {
     label: "Z1", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
+    // Gancho declarado en la zapata de lindero, como la petición de contrato: sin él
+    // ninguna barra recta se desarrolla hacia el lindero (E.060 §15.6.2) y el ejemplo no
+    // tenía solución (docs/diagnostico_conectada_ejemplo_2026_10_23.md).
+    hook_type_x: "90", hook_type_y: "90",
     combinations: [],
     load_cases: casosEjemplo([640, 0, 0], [210, 0, 0], [50, 90, 0], [30, 0, 70]),
   },

@@ -168,6 +168,8 @@ class ConnectedStatusSummary(BaseModel):
 
     truncated: bool = False
     search_note: str = ""
+    # 2026-10-23 (E4): solo se usa en el titular cuando no hay ternas aceptadas.
+    diagnosis_note: str = ""
 
     @property
     def can_claim_compliance(self) -> bool:
@@ -216,6 +218,7 @@ class ConnectedStatusSummary(BaseModel):
             return (
                 "Ninguna alternativa fue aceptada: los "
                 f"{self.rejected_count} sistemas evaluados resultaron RECHAZADOS.{motivo}"
+                f"{self.diagnosis_note}"
             )
         if not self.can_claim_compliance:
             pendientes = ", ".join(t.id for t in self.open_tbds)
@@ -275,6 +278,7 @@ def build_connected_status_summary(
         rejections_by_reason=alternatives.rejections_by_reason(),
         truncated=alternatives.truncated,
         search_note=alternatives.search_note,
+        diagnosis_note=alternatives.diagnosis_note,
     )
 
 

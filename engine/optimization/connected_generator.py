@@ -187,6 +187,9 @@ class ConnectedAlternativeSet(BaseModel):
     evaluated_count: int = 0
     truncated: bool = False
     search_note: str = ""
+    # 2026-10-23 (E4): nota de diagnóstico cuando no hay ternas aceptadas; la redacta
+    # `connected_diagnosis.edge_development_diagnosis`. No altera estados ni números.
+    diagnosis_note: str = ""
     # 2026-09-28: los rangos EFECTIVOS del barrido, en SI y ya recortados por los linderos
     # (o estimados por el programa). El aviso de borde tiene que compararse con esto, no
     # con lo que trajo la petición.

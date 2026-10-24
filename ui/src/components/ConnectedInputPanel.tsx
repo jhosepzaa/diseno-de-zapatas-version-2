@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import SiteLimitsPanel from "./SiteLimitsPanel";
 import { conDimension, conForma } from "../lib/columna";
+import { AVISO_SIN_GANCHO_LINDERO, sinGanchoHaciaLindero } from "../lib/ganchoLindero";
 import type {
   ConnectedDesignRequest,
   ConnectedColumnInput,
@@ -246,6 +247,11 @@ export default function ConnectedInputPanel({
             );
           })}
         </div>
+        {cual === "exterior" && sinGanchoHaciaLindero(value) && (
+          <div className="note warn" role="note">
+            {AVISO_SIN_GANCHO_LINDERO}
+          </div>
+        )}
         {modo === "directo" && c.combinations.map((k, j) => (
           <div className="combo-fields" key={j}>
             <div className="combo-field">

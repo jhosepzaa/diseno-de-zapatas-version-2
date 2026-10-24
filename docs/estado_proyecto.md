@@ -103,10 +103,16 @@ de entrada → 3 motor → 4 un solo congelamiento dirigido → 5 presentación 
 
   Pruebas: `tests/test_connected_escena_acero.py`, `tests/test_vista_3d_pendiente3.py`
   (reescrito sobre el visor principal) y `ui/src/viewer3d/datos.test.ts`.
-  **Hallazgo, sin cambiar:** los datos de EJEMPLO de la conectada no dan ninguna terna
-  aceptada, ni con ARTICULADO ni con CUERPO_RIGIDO, y tampoco con el ejemplo directo
-  anterior. Falla la presión y el punzonamiento de la zapata de lindero. Pendiente
-  proponer otro ejemplo.
+  **Hallazgo E4, corregido el 2026-10-23 con aprobación:** los datos de EJEMPLO de la
+  conectada no daban ninguna terna porque la zapata de lindero no declaraba gancho y ninguna
+  barra recta se desarrolla hacia el lindero (E.060 §15.6.2: 425 mm disponibles, 448 mm de
+  ld mínima). El ejemplo declara ahora gancho de 90° en Z1 (166 ternas, NO VERIFICADAS por
+  TBD-C1), y el titular y el panel de entrada diagnostican el caso
+  (`docs/diagnostico_conectada_ejemplo_2026_10_23.md`). `conectada.respuesta.json` se
+  regeneró con aprobación (solo campos de la fase 5).
+  **Abierto (E5):** con gancho, el ejemplo de la pantalla tarda 80–150 s en esta máquina;
+  sin perfilar a fondo, el tiempo está en el barrido paralelo y en devolver resultados
+  pesados entre procesos.
 - Corrección de registro: el commit `0c5b989` dice «Vitest 124/124»; la cifra de ese
   commit era 119/119. Con la fase 5 son 124.
 - **Fase 4 · hecha (2026-10-23), aprobada («apruebo ambas»).** Regeneración dirigida de
