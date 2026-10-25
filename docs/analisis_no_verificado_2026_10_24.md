@@ -169,3 +169,15 @@ estados, y en algunos casos números y baselines.
 La reconstrucción independiente de la viga rígida de la Fase 5A
 (`tests/test_connected_beam_statics_phase5a.py`) se actualizó con el relleno y vuelve a
 coincidir con el motor en V y M de las estaciones (rel 1e-9).
+
+### Congelamiento dirigido · aprobado el 2026-10-24 («apruebo aquello que mencionas»)
+
+Script: `docs/analisis/no_verificado_2026_10_24/freeze_b2_dirigido.py`. Antes de escribir
+comprobó:
+- que los otros 16 casos de la conectada y los 30 de `baseline.json` siguen idénticos;
+- que Z8 y Z15 conservan estados, estados blandos y rechazo;
+- que la respuesta de la aislada solo difiere en la entrada de la limitación.
+
+Se regeneraron Z8 y Z15 en `baseline_connected.json` (hash nuevo `15cc406a…`, el anterior era
+`9ac23c21…`) y la entrada `connected_beam_fill_over_span` de
+`docs/contratos/ejemplos/aislada.respuesta.json`. `baseline.json` no se tocó.

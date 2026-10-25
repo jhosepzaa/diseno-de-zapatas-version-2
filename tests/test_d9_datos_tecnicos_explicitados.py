@@ -74,7 +74,9 @@ def test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2():
         # Regenerado con aprobación en la fase 4 de la ronda del 2026-10-22: solo K1–K4
         # (docs/decisiones_ronda_2026_10_22.md). Hash anterior 3e5b4c38….
         "baseline.json": "a4269e948c7cbaba305f3ddd3996a98cf2a610ecb38a69fcd0dafe001f20d0f2",
-        "baseline_connected.json": "9ac23c21466772ac8f3988084493afd010f69f7beae518bc4d5a01d9baff9a8e",
+        # Regenerado con aprobación el 2026-10-24: solo Z8 y Z15, por el relleno sobre la viga
+        # en el vano (B2, docs/analisis_no_verificado_2026_10_24.md). Hash anterior 9ac23c21….
+        "baseline_connected.json": "15cc406a7b1c2ab5d8a9a9cef013c4536cd6a7241e84a5457826438067a450e6",
         "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
     }
     for nombre, esperado in hashes.items():
