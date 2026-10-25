@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import PendientesNoVerificado from "./PendientesNoVerificado";
+import { modoDeCargas } from "./LoadCasesEditor";
 import type { ComparisonRow, DesignRequest, DesignResponse } from "../lib/api";
 import { useMemoria } from "../lib/useMemoria";
 import type { Formateador } from "../lib/units";
@@ -101,6 +103,15 @@ export default function ResultsView({
               <span key={k}><span className={`badge ${k}`}>{k}</span> {v}</span>
             ))}
           </div>
+
+          <PendientesNoVerificado
+            traza={data.top[selected]?.trace}
+            titulo={`Por qué ${data.top[selected]?.id ?? "la alternativa"} dice NO VERIFICADO y cómo se resuelve`}
+            ctx={{
+              modoDirecto: modoDeCargas(request) === "directo",
+              muDeclarado: request.soil.mu_friction_soil_concrete != null,
+            }}
+          />
 
           {s.pruned_note && (
             <div className="note info" style={{ marginTop: 12 }}>

@@ -14,6 +14,9 @@ HV-1  z_b = 0,00 → z_t = 1,20: sobre cada zapata la viga ocupa 0,90 de concret
       contado) y 0,30 de relleno → Δw = 0,35·0,30·(24 − 18) = 0,63 kN/m.
 HV-2  z_b = 0,30 → z_t = 1,50: 0,60 de concreto y 0,60 de relleno → Δw = 1,26 kN/m.
 
+Relleno sobre la viga en el vano libre (B2, 2026-10-24): HV-1 deja Df − z_t = 0,30 m →
+w_r = 0,35·0,30·18 = 1,89 kN/m; HV-2 no deja relleno (z_t = Df).
+
 Ver `docs/fase9ac_peso_propio_viga.md`.
 """
 
@@ -24,7 +27,7 @@ from fastapi.testclient import TestClient
 
 from api.server import app
 from engine.analysis.connected_statics import (
-    FILL_OVER_SPAN_PENDING,
+    FILL_OVER_SPAN_INCLUDED,
     beam_self_weight_breakdown,
     distribute_couple,
 )
@@ -54,7 +57,8 @@ KERN = KernCheckModel()
 POR_NOMBRE = {c.name: c for c in CONNECTED_CASES}
 
 # --- Referencias a mano -------------------------------------------------------
-W_V = 0.35 * 1.20 * 24.0 * (5.15 - 2.00)          # 31,752 kN
+# W_V = concreto del vano + relleno sobre la viga (B2): 31,752 + 5,9535 / 31,752 + 0 kN.
+W_V = {0.0: (10.08 + 1.89) * (5.15 - 2.00), 0.30: 10.08 * (5.15 - 2.00)}
 X_V = (2.00 + 5.15) / 2.0                          # 3,575 m
 DW_E = {0.0: 0.63 * 1.50, 0.30: 1.26 * 1.50}       # 0,945 / 1,890 kN sobre [0,50 ; 2,00]
 DW_I = {0.0: 0.63 * 0.85, 0.30: 1.26 * 0.85}       # 0,5355 / 1,071 kN sobre [5,15 ; 6,00]
@@ -128,14 +132,16 @@ def test_descomposicion_hv(z_b):
     assert (bw.s_exterior_face_m, bw.s_span_start_m, bw.s_span_end_m, bw.s_interior_face_m) == \
         pytest.approx((0.50, L1, F_I, 6.00), abs=1e-12)
     assert bw.exterior_increment_kN == pytest.approx(DW_E[z_b], rel=1e-12)
-    assert bw.span_kN == pytest.approx(W_V, rel=1e-12)
+    assert bw.span_kN == pytest.approx(W_V[z_b], rel=1e-12)
+    assert bw.span_concrete_kN == pytest.approx(10.08 * (5.15 - 2.00), rel=1e-12)
+    assert bw.span_fill_kN == pytest.approx({0.0: 1.89 * 3.15, 0.30: 0.0}[z_b], rel=1e-12, abs=1e-12)
     assert bw.interior_increment_kN == pytest.approx(DW_I[z_b], rel=1e-12)
     assert (bw.s_exterior_increment_m, bw.s_span_m, bw.s_interior_increment_m) == \
         pytest.approx((X_E, X_V, X_I), abs=1e-12)
     assert bw.exterior_contact and bw.interior_contact
     d = _reparto(lay)
-    assert d.beam_self_weight_kN == pytest.approx(DW_E[z_b] + W_V + DW_I[z_b], rel=1e-12)
-    assert d.beam_self_weight_kN == pytest.approx({0.0: 33.2325, 0.30: 34.713}[z_b], rel=1e-12)
+    assert d.beam_self_weight_kN == pytest.approx(DW_E[z_b] + W_V[z_b] + DW_I[z_b], rel=1e-12)
+    assert d.beam_self_weight_kN == pytest.approx({0.0: 39.186, 0.30: 34.713}[z_b], rel=1e-12)
 
 
 def test_s_corte_no_es_limite_de_peso():
@@ -147,28 +153,35 @@ def test_s_corte_no_es_limite_de_peso():
     geo = GEO_REF.model_copy(update={"interior_B_m": 2.60})   # f_i = 6,25 − 1,30 = 4,95
     d2 = _reparto(lay, geo=geo)
     assert d2.s_cut_m == d.s_cut_m
-    assert d2.beam_self_weight_breakdown.span_kN == pytest.approx(10.08 * (4.95 - 2.00), rel=1e-12)
+    assert d2.beam_self_weight_breakdown.span_kN == pytest.approx((10.08 + 1.89) * (4.95 - 2.00), rel=1e-12)
 
 
-def test_el_relleno_sobre_el_vano_queda_fuera_y_declarado():
-    """HV-1 deja 0,30 m de relleno sobre la viga en el vano: no se suma y la entrada
-    queda NO VERIFICADA. HV-2 no deja relleno: la entrada queda INFO."""
+def test_el_relleno_sobre_el_vano_se_incluye_y_se_declara():
+    """B2 (2026-10-24): HV-1 deja 0,30 m de relleno sobre la viga en el vano y se SUMA a W_V
+    como carga muerta; deja de ser motivo de NO VERIFICADO. HV-2 no deja relleno."""
     r1 = _resolver(_layout(z_b=0.0))
     e1 = r1.trace.by_id("beam_self_weight_mode", scope="sistema")
     assert r1.statics[0].beam_self_weight_breakdown.fill_over_span
-    assert e1.status is CheckStatus.NOT_VERIFIED and e1.open_tbd is None
-    assert FILL_OVER_SPAN_PENDING in e1.hypotheses
-    # El relleno no está en el peso: 33,2325 kN, sin los 0,35·0,30·18·3,15 = 5,954 kN.
-    assert r1.statics[0].beam_self_weight_kN == pytest.approx(33.2325, rel=1e-12)
+    assert FILL_OVER_SPAN_INCLUDED in e1.hypotheses
+    assert all("relleno" not in m for m in r1.discard_reasons)
+    # 33,2325 kN de concreto + 0,35·0,30·18·3,15 = 5,9535 kN de relleno.
+    assert r1.statics[0].beam_self_weight_kN == pytest.approx(33.2325 + 5.9535, rel=1e-12)
 
     r2 = _resolver(_layout(z_b=0.30))
     e2 = r2.trace.by_id("beam_self_weight_mode", scope="sistema")
     assert not r2.statics[0].beam_self_weight_breakdown.fill_over_span
-    assert FILL_OVER_SPAN_PENDING not in e2.hypotheses
-    # ACTUALIZADO en TBD-C13 A': sin relleno la entrada sigue degradada, pero por otro
-    # motivo —falta el factor de CM del peso de la viga en modo directo—. Lo que este test
-    # fija es que el pendiente del RELLENO desaparece; el de C13 tiene su propio archivo.
+    assert FILL_OVER_SPAN_INCLUDED not in e2.hypotheses
+    # Sin relleno, la entrada sigue degradada en modo directo por TBD-C13 (factor de CM sin
+    # declarar), que tiene su propio archivo; aquí solo importa que el relleno no aparezca.
     assert all("relleno" not in m for m in r2.discard_reasons)
+
+
+def test_con_relleno_y_factor_declarado_la_entrada_deja_de_ser_no_verificada():
+    """Con el factor de CM declarado (TBD-C13) el relleno ya no deja nada pendiente."""
+    lay = _layout(z_b=0.0)
+    lay = lay.model_copy(update={"beam": lay.beam.model_copy(update={"self_weight_dead_load_factor": 1.4})})
+    e = _resolver(lay).trace.by_id("beam_self_weight_mode", scope="sistema")
+    assert e.status is CheckStatus.INFO
 
 
 def test_viga_sin_contacto_con_la_zapata_queda_no_verificada():
@@ -189,13 +202,13 @@ def test_viga_sin_contacto_con_la_zapata_queda_no_verificada():
 def test_reparto_articulado_equilibrio_a_mano(z_b):
     d = _reparto(_layout(z_b=z_b))
     # ΣM en s_corte sobre {zapata exterior + viga}: ΔW_i NO está en el cuerpo.
-    R = (850.0 * (S_CUT - A) + DW_E[z_b] * (S_CUT - X_E) + W_V * (S_CUT - X_V)) / (S_CUT - L1 / 2)
+    R = (850.0 * (S_CUT - A) + DW_E[z_b] * (S_CUT - X_E) + W_V[z_b] * (S_CUT - X_V)) / (S_CUT - L1 / 2)
     assert d.R_ext_kN == pytest.approx(R, rel=1e-12)
     assert d.P_ext_corrected_kN == pytest.approx(R, rel=1e-12)
     assert d.P_int_corrected_kN == pytest.approx(
-        1100.0 + 850.0 + DW_E[z_b] + W_V - R + DW_I[z_b], rel=1e-12)
+        1100.0 + 850.0 + DW_E[z_b] + W_V[z_b] - R + DW_I[z_b], rel=1e-12)
     if z_b == 0.0:
-        assert d.R_ext_kN == pytest.approx(988.506971, abs=5e-7)
+        assert d.R_ext_kN == pytest.approx(991.540421, abs=5e-7)
 
 
 # =========================================================================
@@ -212,7 +225,7 @@ def test_reparto_articulado_equilibrio_a_mano(z_b):
 @pytest.mark.parametrize("combo", ["S1", "U1"])
 def test_conservacion_de_carga(modelo, modo, z_b, combo):
     d = _reparto(_layout(modelo=modelo, modo=modo, z_b=z_b, M_ext=120.0), combo)
-    W = DW_E[z_b] + W_V + DW_I[z_b]
+    W = DW_E[z_b] + W_V[z_b] + DW_I[z_b]
     suma = d.P_ext_corrected_kN + d.P_int_corrected_kN - d.P_ext_kN - d.P_int_kN
     if modo is CoupleTransferMode.PAR_PURO_EN_ZAPATA:
         # Falta EXACTAMENTE la rama del par; el peso de la viga llega entero.
@@ -232,7 +245,7 @@ def test_conservacion_de_carga(modelo, modo, z_b, combo):
 @pytest.mark.parametrize("z_b", [0.0, 0.30])
 def test_b_estrella_a_mano(z_b):
     d = _reparto(_layout(modo=CoupleTransferMode.PAR_PURO_EN_ZAPATA, z_b=z_b))
-    N_a = W_V * (S_CUT - X_V) / S
+    N_a = W_V[z_b] * (S_CUT - X_V) / S
     assert d.beam_node_reaction_kN == pytest.approx(N_a, rel=1e-12)
     # El peso del vano NO se suma entero a P_ext: solo su reacción en el nudo.
     R = 850.0 + N_a + DW_E[z_b]
@@ -242,10 +255,10 @@ def test_b_estrella_a_mano(z_b):
     dP = -C_Z / S
     assert d.delta_P_kN == pytest.approx(dP, rel=1e-12)
     assert d.P_int_corrected_kN == pytest.approx(
-        1100.0 - dP + W_V * (X_V - A) / S + DW_I[z_b], rel=1e-12)
+        1100.0 - dP + W_V[z_b] * (X_V - A) / S + DW_I[z_b], rel=1e-12)
     if z_b == 0.0:
         assert (d.R_ext_kN, d.M_couple_kNm, d.delta_P_kN, d.P_int_corrected_kN) == pytest.approx(
-            (865.1011, -647.880825, 107.980137, 1010.15126), abs=5e-6)
+            (867.755369, -649.871527, 108.311921, 1013.118710), abs=5e-6)
 
 
 def test_b_estrella_coincide_con_equilibrio_cuando_el_par_es_nulo():
@@ -254,7 +267,7 @@ def test_b_estrella_coincide_con_equilibrio_cuando_el_par_es_nulo():
     lectura literal «fuerza neta nula» (C), que mandaría peso al pórtico igualmente.
 
     M_E050 que anula C_Z, a mano: e1·(P + N_a) − (x_e − L1/2)·ΔW_e."""
-    N_a = W_V * (S_CUT - X_V) / S
+    N_a = W_V[0.0] * (S_CUT - X_V) / S
     M = (L1 / 2 - A) * (850.0 + N_a) - (X_E - L1 / 2) * DW_E[0.0]
     pp = _reparto(_layout(modo=CoupleTransferMode.PAR_PURO_EN_ZAPATA, M_ext=M))
     eq = _reparto(_layout(modo=CoupleTransferMode.EQUILIBRIO_EN_CIMENTACION, M_ext=M))
@@ -317,27 +330,27 @@ def test_estaciones_articulado_equilibrio():
         # [c_e, L1]: reacción uniforme hacia arriba menos ΔW_e.
         assert v_l1 - v_ce == pytest.approx(bs.w_up_kNm * (L1 - 0.50) - DW_E[0.0], abs=1e-9)
         # Vano libre: baja exactamente W_V.
-        assert e_fi.V_kN - v_l1 == pytest.approx(-W_V, abs=1e-9)
+        assert e_fi.V_kN - v_l1 == pytest.approx(-W_V[0.0], abs=1e-9)
         # Sobre la huella interior la viga no lleva peso: ΔW_i es de la zapata interior.
         assert e_cut.V_kN == pytest.approx(e_fi.V_kN, abs=1e-9)
         M_l1 = _estacion(bs, L1).M_kNm
-        assert e_fi.M_kNm == pytest.approx(M_l1 + v_l1 * (F_I - L1) - W_V * (F_I - L1) / 2, abs=1e-9)
+        assert e_fi.M_kNm == pytest.approx(M_l1 + v_l1 * (F_I - L1) - W_V[0.0] * (F_I - L1) / 2, abs=1e-9)
         assert e_cut.M_kNm == pytest.approx(0.0, abs=1e-6)
         assert bs.cut_moment_consistent
 
 
 def test_estaciones_par_puro_b_estrella():
     r = _resolver(_layout(modo=CoupleTransferMode.PAR_PURO_EN_ZAPATA, z_b=0.0))
-    N_a = W_V * (S_CUT - X_V) / S
+    N_a = W_V[0.0] * (S_CUT - X_V) / S
     repartos = {d.combo_name: d for d in r.statics}
     for bs in r.beam_statics:
         d = repartos[bs.combo_name]
         V_a = -d.M_couple_kNm / S + N_a
         assert _estacion(bs, A).V_kN == pytest.approx(V_a, rel=1e-12)
         assert _estacion(bs, L1).V_kN == pytest.approx(V_a, rel=1e-12)
-        assert _estacion(bs, F_I).V_kN == pytest.approx(V_a - W_V, rel=1e-12)
-        assert _estacion(bs, S_CUT).V_kN == pytest.approx(V_a - W_V, rel=1e-12)
-        M_fi = d.M_couple_kNm * (1 - (F_I - A) / S) + N_a * (F_I - A) - W_V * (F_I - X_V)
+        assert _estacion(bs, F_I).V_kN == pytest.approx(V_a - W_V[0.0], rel=1e-12)
+        assert _estacion(bs, S_CUT).V_kN == pytest.approx(V_a - W_V[0.0], rel=1e-12)
+        M_fi = d.M_couple_kNm * (1 - (F_I - A) / S) + N_a * (F_I - A) - W_V[0.0] * (F_I - X_V)
         assert _estacion(bs, F_I).M_kNm == pytest.approx(M_fi, rel=1e-12)
         assert _estacion(bs, S_CUT).M_kNm == pytest.approx(0.0, abs=1e-6)
         assert bs.cut_moment_consistent
@@ -347,7 +360,7 @@ def test_estaciones_par_puro_b_estrella():
 def test_estaciones_cuerpo_rigido():
     r = _resolver(_layout(modelo=AnalysisModel.CUERPO_RIGIDO, z_b=0.30, M_ext=150.0))
     for bs in r.beam_statics:
-        assert _estacion(bs, F_I).V_kN - _estacion(bs, L1).V_kN == pytest.approx(-W_V, abs=1e-9)
+        assert _estacion(bs, F_I).V_kN - _estacion(bs, L1).V_kN == pytest.approx(-W_V[0.30], abs=1e-9)
         assert bs.cut_moment_consistent
 
 

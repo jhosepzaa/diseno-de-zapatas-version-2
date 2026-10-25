@@ -2,7 +2,7 @@ import hook90 from "../steel/hook90.json";
 import hook180 from "../steel/hook180.json";
 import SteelDetailView from "../steel/SteelDetailView";
 import type { SteelScene } from "../steel/types";
-import { post } from "./client";
+import { post, type Check } from "./client";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { SchemaField, blank, type Schema } from "./SchemaForm";
 import { associatedBody, check, context, copySupport, download, report, type Context, type Mode, type RecordValue, type Result, type Source } from "./client";
@@ -68,9 +68,38 @@ export default function DetailChecks({ source, onClose, session, onSessionChange
     {done && <section className="detalle-result" aria-label="Resultado del detalle"><h2>Resultado: {done.result.status_label}</h2><p>Estado del motor: <strong>{done.result.overall_status}</strong> · {names[done.mode]}</p>{stale && <div role="status" className="note warn">Los datos cambiaron después de esta verificación. El resultado y su memoria conservan la petición calculada.</div>}<div className="detalle-actions"><button disabled={busy} onClick={async () => { setBusy(true); setError(null); try { await report(done.mode, done.body); } catch (e) { setError(message(e)); } finally { setBusy(false); } }}>Memoria del detalle calculado</button><button onClick={() => download("CIMA-resultado-detalle.json", done)}>Descargar resultado y petición calculada</button></div>
       <button disabled={busy} onClick={async () => { setBusy(true); setError(null); try { const routes = { transfer: "/api/column-transfer/scene", associated: "/api/column-transfer/associated/scene", beam: "/api/beam-layout/scene" }; const scene = await post<SteelScene>(routes[done.mode],done.body); setDone({ ...done, scene }); } catch(e) { setError(message(e)); } finally { setBusy(false); } }}>Ver disposición y anclajes</button>
       {done.scene && <><button disabled={busy} onClick={async () => { setBusy(true);setError(null);try { await report(done.mode,done.body,true); } catch(e) {setError(message(e));} finally {setBusy(false);} }}>Memoria gráfica del acero</button><SteelDetailView scene={done.scene} /></>}
+      <ResumenNoVerificado checks={checks} faltantes={done.result.missing_data ?? []} />
       <div className="detalle-table"><table><thead><tr><th>Mecanismo / combinación</th><th>Estado</th><th>Demanda</th><th>Capacidad</th><th>Detalle del motor</th></tr></thead><tbody>{checks.map(c => <tr key={`${c.scope}:${c.id}`}><td>{c.mechanism}<br />{c.combination ?? "Sin combinación"}<br /><code>{c.scope}:{c.id}</code></td><td>{c.status}<br />{c.open_tbd}</td><td>{c.demand ?? "—"} {c.demand === null ? "" : c.unit}</td><td>{c.capacity ?? "—"} {c.capacity === null ? "" : c.unit}</td><td><details><summary>{c.message || "Ver cálculo e hipótesis"}</summary><p>{c.equation_symbolic}</p><p>{c.equation_substituted}</p><p>{c.code_reference}</p>{c.hypotheses.map((x, i) => <p key={i}>{x}</p>)}{c.missing_data.map(x => <p key={x}>Falta: {x}</p>)}</details></td></tr>)}</tbody></table></div>
       {[...done.result.limitations, ...(done.result.verification?.limitations ?? []), ...(done.result.missing_data ?? [])].map((x, i) => <p key={i} className="hint">{x}</p>)}
       {done.result.provenance !== undefined && <details><summary>Procedencia de la asociación</summary><pre>{JSON.stringify(done.result.provenance, null, 2)}</pre></details>}<details><summary>Traza completa del motor (SI)</summary><pre>{JSON.stringify(done.result.trace, null, 2)}</pre></details>
     </section>}
   </main>;
+}
+
+/**
+ * Resumen de los NO VERIFICADO del detalle (2026-10-24, A9). Los datos que faltan ya los entrega
+ * el motor en `missing_data` de cada verificación, pero quedaban dentro de un desplegable. Aquí
+ * se juntan arriba; lo que no depende de un dato se dice aparte. No cambia ningún estado.
+ */
+function ResumenNoVerificado({ checks, faltantes }: { checks: Check[]; faltantes: string[] }) {
+  const datos = [...new Set([...faltantes, ...checks.flatMap((c) => c.missing_data)])];
+  const sinDato = checks.filter((c) => c.status === "NO VERIFICADO" && c.missing_data.length === 0);
+  if (datos.length === 0 && sinDato.length === 0) return null;
+  return (
+    <div className="note nv" role="region" aria-label="Pendientes NO VERIFICADO del detalle">
+      <strong>Por qué hay NO VERIFICADO y cómo se resuelve</strong>
+      {datos.length > 0 && (
+        <p>
+          Faltan datos (declárelos en el formulario y vuelva a verificar):{" "}
+          {datos.map((d, i) => <span key={d}>{i > 0 && ", "}<code>{d}</code></span>)}.
+        </p>
+      )}
+      {sinDato.length > 0 && (
+        <p>
+          {sinDato.length} verificación(es) NO VERIFICADA(s) no dependen de un dato: son mecanismos
+          que el programa todavía no tiene implementados ({[...new Set(sinDato.map((c) => c.open_tbd).filter(Boolean))].join(", ") || "alcance pendiente"}).
+        </p>
+      )}
+    </div>
+  );
 }

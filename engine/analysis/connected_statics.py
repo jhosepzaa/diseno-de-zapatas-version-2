@@ -418,14 +418,15 @@ class FreeBody(BaseModel):
         return sf, sm
 
 
-# Fase 9a — pendiente declarado: el relleno SOBRE la viga en el vano libre.
-FILL_OVER_SPAN_PENDING = (
-    "PENDIENTE (Fase 9a) — el relleno que queda SOBRE la viga en el vano libre, entre su "
-    "cara superior y el nivel de terreno, NO está incluido en el cálculo. No es peso "
-    "propio de la viga: es una carga permanente de suelo que, con la viga sin apoyo en el "
-    "terreno, cargaría sobre ella y llegaría a las dos zapatas. Omitirla subestima las "
-    "cargas de ambas; por eso, cuando la geometría declarada deja relleno sobre la viga, "
-    "la entrada queda NO VERIFICADA."
+# Fase 9a dejó pendiente el relleno SOBRE la viga en el vano libre; se incluye desde el
+# 2026-10-24 (decisión del proyectista, B2 de docs/analisis_no_verificado_2026_10_24.md).
+FILL_OVER_SPAN_INCLUDED = (
+    "Relleno sobre la viga en el vano libre INCLUIDO (2026-10-24): entre la cara superior "
+    "de la viga y el nivel de terreno queda suelo que, con la viga sin apoyo en el "
+    "terreno, carga sobre ella y llega a las dos zapatas. Se toma como carga muerta "
+    "uniforme sobre el mismo tramo [L1, f_i] que el peso de la viga: w_r = b·(Df − z_t)·γs, "
+    "con el γs y el Df del suelo declarado —los mismos del relleno sobre las zapatas— y "
+    "sin ningún parámetro nuevo. Se suma a W_V y recibe su mismo factor de carga muerta."
 )
 
 
@@ -463,9 +464,12 @@ class BeamSelfWeightBreakdown(BaseModel):
 
         Δw = b·[(γc_viga − γc_zapata)·t_f + (γc_viga − γs)·t_r + γc_viga·t_a]
 
-    En el vano libre no hay nada contabilizado bajo ni sobre la viga: W_V = b·h_v·γc·(f_i −
-    L1), independiente de la cota. El relleno sobre la viga en el vano NO se incluye
-    (`FILL_OVER_SPAN_PENDING`).
+    En el vano libre no hay nada contabilizado bajo ni sobre la viga: el concreto pesa
+    b·h_v·γc·(f_i − L1), independiente de la cota. Desde el 2026-10-24 W_V incluye además el
+    relleno que queda SOBRE la viga en el vano, b·max(Df − z_t, 0)·γs·(f_i − L1)
+    (`FILL_OVER_SPAN_INCLUDED`): es carga muerta de suelo sobre el mismo tramo, de modo que
+    entra en la estática, las reacciones y los diagramas de la viga exactamente como el
+    concreto. Los dos sumandos quedan separados en `span_concrete_kN` y `span_fill_kN`.
 
     VALIDEZ
     =======
@@ -496,7 +500,16 @@ class BeamSelfWeightBreakdown(BaseModel):
     exterior_contact: bool
     interior_contact: bool
     fill_over_span: bool = Field(
-        ..., description="¿Queda relleno sobre la viga en el vano? NO incluido (pendiente)"
+        ..., description="¿Queda relleno sobre la viga en el vano? Desde 2026-10-24, incluido en W_V"
+    )
+    span_fill_height_m: float = Field(
+        default=0.0, description="Df − z_t: espesor de relleno sobre la viga en el vano (≥ 0)"
+    )
+    span_concrete_kN: float = Field(
+        default=0.0, description="Parte de W_V que es concreto de la viga: b·h_v·γc·(f_i − L1)"
+    )
+    span_fill_kN: float = Field(
+        default=0.0, description="Parte de W_V que es relleno sobre la viga: b·(Df − z_t)·γs·(f_i − L1)"
     )
 
     load_factor: float | None = Field(
@@ -519,6 +532,8 @@ class BeamSelfWeightBreakdown(BaseModel):
             span_kN_per_m=factor * self.span_kN_per_m,
             exterior_increment_kN=factor * self.exterior_increment_kN,
             span_kN=factor * self.span_kN,
+            span_concrete_kN=factor * self.span_concrete_kN,
+            span_fill_kN=factor * self.span_fill_kN,
             interior_increment_kN=factor * self.interior_increment_kN,
             load_factor=factor,
         ))
@@ -711,12 +726,17 @@ def beam_self_weight_breakdown(
     )
     dw_e = _increment_per_m(h_f=fe.h_m, **comunes)
     dw_i = _increment_per_m(h_f=fi.h_m, **comunes)
-    w_v = beam.b_m * beam.h_m * g_b
+    tol = 1e-9
+    # Vano libre: concreto de la viga más el relleno que queda sobre ella hasta el nivel de
+    # terreno (Df sobre la base), con el mismo γs del relleno sobre las zapatas.
+    w_concreto = beam.b_m * beam.h_m * g_b
+    espesor_relleno = soil.Df_m - z_t if soil.Df_m - z_t > tol else 0.0
+    w_relleno = beam.b_m * espesor_relleno * soil.gamma_kNm3
+    w_v = w_concreto + w_relleno
 
     largo_e = max(L1 - c_e, 0.0)
     largo_v = max(f_i - L1, 0.0)
     largo_i = max(c_i - f_i, 0.0)
-    tol = 1e-9
     return BeamSelfWeightBreakdown(
         soffit_above_base_m=z_b, top_above_base_m=z_t,
         s_exterior_face_m=c_e, s_span_start_m=L1, s_span_end_m=f_i, s_interior_face_m=c_i,
@@ -726,7 +746,10 @@ def beam_self_weight_breakdown(
         interior_increment_kN=dw_i * largo_i, s_interior_increment_m=(f_i + c_i) / 2.0,
         exterior_contact=z_b <= fe.h_m + tol,
         interior_contact=z_b <= fi.h_m + tol,
-        fill_over_span=z_t < soil.Df_m - tol,
+        fill_over_span=espesor_relleno > 0.0,
+        span_fill_height_m=espesor_relleno,
+        span_concrete_kN=w_concreto * largo_v,
+        span_fill_kN=w_relleno * largo_v,
     )
 
 
@@ -741,7 +764,9 @@ def beam_self_weight_note(layout: ConnectedFootingLayout, bw: BeamSelfWeightBrea
         f"{bw.top_above_base_m:.3f} m sobre la base). ΔW_e = {bw.exterior_increment_kN:.3f} kN "
         f"sobre [{bw.s_exterior_face_m:.3f}, {bw.s_span_start_m:.3f}] m; W_V = "
         f"{bw.span_kN:.3f} kN en el vano libre [{bw.s_span_start_m:.3f}, "
-        f"{bw.s_span_end_m:.3f}] m; ΔW_i = {bw.interior_increment_kN:.3f} kN sobre "
+        f"{bw.s_span_end_m:.3f}] m (concreto {bw.span_concrete_kN:.3f} + relleno sobre la viga "
+        f"{bw.span_fill_kN:.3f} kN, espesor Df − z_t = {bw.span_fill_height_m:.3f} m); "
+        f"ΔW_i = {bw.interior_increment_kN:.3f} kN sobre "
         f"[{bw.s_span_end_m:.3f}, {bw.s_interior_face_m:.3f}] m. Sobre cada zapata la viga "
         f"solo agrega lo que no cuentan ya su concreto y su relleno; la zona de las columnas "
         f"no es viga."
@@ -1184,7 +1209,7 @@ def _distribute_articulated(
     ]
     hipotesis.append(beam_self_weight_note(layout, bw))
     if bw is not None and bw.fill_over_span:
-        hipotesis.append(FILL_OVER_SPAN_PENDING)
+        hipotesis.append(FILL_OVER_SPAN_INCLUDED)
     if factoring_pending_applies(combo_ext, W_viga):
         hipotesis.append(BEAM_SELF_WEIGHT_FACTORING_PENDING)
     if bw is not None and bw.load_factor is not None:
@@ -1491,7 +1516,7 @@ def _distribute_rigid_body(
         BEAM_SUPPORT_NOTES[layout.beam.support_mode],
     ]
     if bw is not None and bw.fill_over_span:
-        hipotesis.append(FILL_OVER_SPAN_PENDING)
+        hipotesis.append(FILL_OVER_SPAN_INCLUDED)
     if factoring_pending_applies(combo_ext, W_viga):
         hipotesis.append(BEAM_SELF_WEIGHT_FACTORING_PENDING)
     if bw is not None and bw.load_factor is not None:

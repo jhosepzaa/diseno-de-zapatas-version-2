@@ -173,7 +173,9 @@ class _Rigido:
             col_i = layout.interior.column
             ci = self.s_cut - (col_i.bx_m if eje_x else col_i.by_m) / 2.0
             self.dWe = incremento(geometry.exterior_h_m) * (self.Le - self.ce)
-            self.WV = viga.b_m * viga.h_m * gc * (self.s_fin - self.Le)
+            # B2 (2026-10-24): en el vano, concreto de la viga más el relleno que queda sobre
+            # ella hasta el nivel de terreno, con el γs del suelo.
+            self.WV = viga.b_m * (viga.h_m * gc + max(0.0, Df - zt) * gs) * (self.s_fin - self.Le)
             self.dWi = incremento(geometry.interior_h_m) * (ci - self.s_fin)
             assert self.dWe + self.WV + self.dWi == pytest.approx(self.W_viga, rel=1e-12)
             cargas += [((self.ce + self.Le) / 2.0, self.dWe),

@@ -1,4 +1,6 @@
 import type { Formateador } from "../lib/units";
+import PendientesNoVerificado from "./PendientesNoVerificado";
+import { modoDeCargas } from "./LoadCasesEditor";
 import type {
   CombinedDesignRequest,
   CombinedDesignResponse,
@@ -282,6 +284,15 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
       )}
 
       <EstadoAceptacion data={data} />
+
+      <PendientesNoVerificado
+        traza={data.top[0]?.trace}
+        titulo={`Por qué la recomendada (${data.top[0]?.id}) dice NO VERIFICADO y cómo se resuelve`}
+        ctx={{
+          modoDirecto: modoDeCargas(request) === "directo",
+          muDeclarado: request.soil.mu_friction_soil_concrete != null,
+        }}
+      />
 
       <div className="note info">
         <strong>Convención de momentos (E.050 art. 28.1)</strong>

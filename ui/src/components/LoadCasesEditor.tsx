@@ -70,6 +70,14 @@ export function SelectorModoCargas({ modo, onChange }: { modo: ModoCargas; onCha
         <option value="casos">Avanzado: casos y combinaciones propias (E.060 §9.2)</option>
         <option value="directo">Avanzado: combinaciones ya formadas</option>
       </select>
+      {modo === "directo" && (
+        <p className="hint" role="note">
+          Con combinaciones ya formadas el programa no sabe qué parte de cada carga es muerta. Por
+          eso un cumplimiento de deslizamiento o volteo queda NO VERIFICADO (E.020 art. 20.1: solo
+          la carga muerta estabiliza) y, en la conectada con peso explícito de la viga, hace falta
+          declarar su factor de carga muerta. El modo «CM, CV y sismo» no tiene esa limitación.
+        </p>
+      )}
     </div>
   );
 }

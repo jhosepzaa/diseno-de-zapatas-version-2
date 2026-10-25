@@ -42,7 +42,7 @@ from engine.analysis.connected_statics import (
     BEAM_SELF_WEIGHT_FACTOR_DECLARED,
     BEAM_SELF_WEIGHT_FACTORING_PENDING,
     COUPLE_TRANSFER_NOTES,
-    FILL_OVER_SPAN_PENDING,
+    FILL_OVER_SPAN_INCLUDED,
     RIGID_BODY_PREMISE,
     STIFFNESS_DECLARED_NOTE,
     STIFFNESS_NOT_DECLARED_NOTE,
@@ -492,12 +492,9 @@ def _system_trace(
                 f"tramo no descansa sobre la zapata y su camino de carga no es el modelado."
             )
         if bw.fill_over_span:
-            hipotesis_pp.append(FILL_OVER_SPAN_PENDING)
-            motivos_pp.append(
-                f"Peso propio de viga: la cara superior de la viga (z_t = "
-                f"{bw.top_above_base_m:.3f} m) queda bajo el nivel de desplante y el relleno "
-                f"sobre ella en el vano libre no está incluido (pendiente de la Fase 9a)."
-            )
+            # B2 (2026-10-24): el relleno sobre la viga en el vano ya entra en W_V. Se
+            # declara en la hipótesis; deja de ser motivo de NO VERIFICADO.
+            hipotesis_pp.append(FILL_OVER_SPAN_INCLUDED)
     # TBD-C13 (decisión A′): el factor de CM del peso propio de la viga en las combinaciones
     # FACTORIZADAS del modo directo es un DATO DEL PROYECTISTA. Declarado, se aplica y se
     # traza. Sin declarar, el peso entra sin amplificar y la entrada queda NO VERIFICADA:
@@ -543,8 +540,8 @@ def _system_trace(
             hypotheses=hipotesis_pp + motivos_pp,
             code_name="N/A (criterio de modelación)",
             code_reference="Sin respaldo normativo: ni E.060 ni E.050 lo prescriben",
-            # NO VERIFICADO sin `open_tbd`: no falta un criterio normativo, falta
-            # funcionalidad (relleno sobre el vano, viga sin contacto con una zapata).
+            # NO VERIFICADO sin `open_tbd`: no falta un criterio normativo, falta un dato o
+            # funcionalidad (viga sin contacto con una zapata, factor de CM en modo directo).
             status=CheckStatus.NOT_VERIFIED if motivos_pp else CheckStatus.INFO,
         )
     )

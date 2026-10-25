@@ -270,22 +270,21 @@ LIMITATION_REGISTRY: list[EngineLimitation] = [
     EngineLimitation(
         id="connected_beam_fill_over_span",
         title="Relleno sobre la viga de conexión en el vano libre",
-        kind=LimitationKind.NOT_IMPLEMENTED,
+        kind=LimitationKind.IMPLEMENTED,
         code_reference="Sin respaldo normativo: es una carga derivada de la geometría declarada",
         description=(
-            "Con peso propio de viga EXPLICITO, el motor calcula el peso de la viga por "
-            "geometría física (Fase 9a) pero NO incluye el relleno que queda sobre ella en el "
-            "vano libre cuando su cara superior está por debajo del nivel de desplante. Es "
-            "un pendiente declarado, no un peso propio de la viga."
+            "IMPLEMENTADO el 2026-10-24 (B2, docs/analisis_no_verificado_2026_10_24.md); era un "
+            "pendiente de la Fase 9a. Con peso propio de viga EXPLICITO, el relleno que queda "
+            "sobre la viga en el vano libre se suma a W_V como carga muerta uniforme sobre el "
+            "mismo tramo: w_r = b·max(Df − z_t, 0)·γs, con el γs y el Df del suelo declarado."
         ),
         impact=(
-            "Omitir esa carga subestima las cargas corregidas de las dos zapatas y los "
-            "esfuerzos de la viga. Puede producir un falso PASS, y por eso la entrada "
-            "`beam_self_weight_mode` queda NO VERIFICADA cuando la geometría declarada deja "
-            "relleno sobre la viga."
+            "Entra en las cargas corregidas de las dos zapatas y en los esfuerzos de la viga, "
+            "con el mismo factor de carga muerta que el peso de la viga. Deja de degradar "
+            "`beam_self_weight_mode` a NO VERIFICADO."
         ),
         enforced_by="beam_self_weight_mode",
-        can_cause_false_pass=True,
+        can_cause_false_pass=False,
     ),
     EngineLimitation(
         id="connected_beam_weight_factoring",

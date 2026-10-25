@@ -8,6 +8,7 @@ import type {
 } from "../lib/api";
 import { useMemoria } from "../lib/useMemoria";
 import TraceView, { type TraceGroup } from "./TraceView";
+import PendientesNoVerificado from "./PendientesNoVerificado";
 
 /**
  * Resultados de la viga de conexión.
@@ -269,6 +270,16 @@ export default function BeamResultsView({ data, request, fmt }: Props) {
               </div>
             )}
           </div>
+
+          <PendientesNoVerificado
+            traza={data.trace}
+            ctx={{
+              modoDirecto: false,
+              muDeclarado: true,
+              sistemaLateralDeclarado:
+                !request.seismic.part_of_lateral_force_system || request.seismic.lateral_system != null,
+            }}
+          />
 
           <div className="tabs">
             <button

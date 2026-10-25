@@ -271,6 +271,9 @@ export default function InputPanel({
               onChange={(casos) => onChange({ ...value, load_cases: casos[0] })}
               unidadFuerza={u.force}
               unidadMomento={u.moment}
+              suelo={value.soil}
+              onSuelo={setSoil}
+              unidadPresion={u.pressure}
             />
           ) : modo === "casos" ? (
             <LoadCasesEditor

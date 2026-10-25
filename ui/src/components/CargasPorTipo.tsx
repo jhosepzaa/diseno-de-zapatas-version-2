@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CombinationDefinitionInput, LoadCaseInput } from "../lib/api";
+import type { CombinationDefinitionInput, LoadCaseInput, SoilInput } from "../lib/api";
 import { fetchStandardCombinations } from "../lib/api";
 
 /**
@@ -41,9 +41,19 @@ interface Props {
   onChange: (casos: LoadCaseInput[][]) => void;
   unidadFuerza: string;
   unidadMomento: string;
+  /**
+   * Suelo, para pedir μ —y la cohesión— junto a la casilla de estabilidad (2026-10-24, A2):
+   * sin μ el deslizamiento queda NO VERIFICADO, y el dato estaba lejos, en Suelo. Es el MISMO
+   * campo de la petición; no hay una segunda copia.
+   */
+  suelo?: Pick<SoilInput, "mu_friction_soil_concrete" | "cohesion_kPa">;
+  onSuelo?: (patch: Partial<SoilInput>) => void;
+  unidadPresion?: string;
 }
 
-export default function CargasPorTipo({ etiquetas, casos, onChange, unidadFuerza, unidadMomento }: Props) {
+export default function CargasPorTipo({
+  etiquetas, casos, onChange, unidadFuerza, unidadMomento, suelo, onSuelo, unidadPresion,
+}: Props) {
   const [estabilidad, setEstabilidad] = useState(() => tieneCortante(casos));
   const [definiciones, setDefiniciones] = useState<CombinationDefinitionInput[] | null>(null);
   const [nota, setNota] = useState("");
@@ -127,8 +137,30 @@ export default function CargasPorTipo({ etiquetas, casos, onChange, unidadFuerza
       {estabilidad && (
         <p className="hint">
           Escriba la cortante en la base de la columna para cada sismo. Hace falta también el
-          coeficiente de fricción μ del estudio de suelos, en el apartado Suelo.
+          coeficiente de fricción μ del estudio de suelos: sin él, el deslizamiento queda NO
+          VERIFICADO, porque el programa no lo supone (E.020 art. 22.2).
         </p>
+      )}
+      {estabilidad && suelo && onSuelo && (
+        <div className="combo-fields">
+          <div className="combo-field">
+            <label htmlFor="cargas-tipo-mu">μ suelo-concreto (estudio de suelos)</label>
+            <input
+              id="cargas-tipo-mu" type="number" step="0.01" min="0"
+              value={suelo.mu_friction_soil_concrete ?? ""}
+              aria-invalid={suelo.mu_friction_soil_concrete == null}
+              onChange={(e) => onSuelo({ mu_friction_soil_concrete: e.target.value === "" ? null : Number(e.target.value) })}
+            />
+          </div>
+          <div className="combo-field">
+            <label htmlFor="cargas-tipo-cohesion">Cohesión, si la hay ({unidadPresion ?? "kPa"})</label>
+            <input
+              id="cargas-tipo-cohesion" type="number" step="any" min="0"
+              value={suelo.cohesion_kPa ?? ""}
+              onChange={(e) => onSuelo({ cohesion_kPa: e.target.value === "" ? null : Number(e.target.value) })}
+            />
+          </div>
+        </div>
       )}
 
       <details className="cargas-tipo-combos">

@@ -94,3 +94,78 @@ estados, y en algunos casos números y baselines.
 2. **B1 y B2:** decisiones acotadas, con impacto conocido.
 3. **B3/B4, B7/B8:** proyectos aparte; cada uno con su análisis normativo previo.
 4. **B5 y B6:** casos raros; mantener NO VERIFICADO salvo decisión contraria.
+
+## Registro de implementación (2026-10-24)
+
+### Grupo A — interfaz (no cambia ningún estado del motor)
+
+- **Panel «Por qué dice NO VERIFICADO y cómo se resuelve»** en Resultados de la aislada (para
+  la alternativa elegida), la combinada y la conectada (para la recomendada) y en la viga.
+  - Una sola tabla, `ui/src/lib/pendientes.ts`, toma cada entrada NO VERIFICADO de la traza
+    y dice si se resuelve con un dato —y en qué apartado se declara— o si es una verificación
+    no implementada. La explicación técnica es la primera hipótesis del motor.
+  - El estado solo cambia cuando el motor recalcula con el dato.
+  - Lo usan `components/PendientesNoVerificado.tsx` y las cuatro vistas de resultados.
+- **A1, rigidez §15.2.6:** el panel dirige a «Rigidez de la viga (§15.2.6)». Comprobado en el
+  navegador con el ejemplo de la conectada.
+- **A2, μ:** al marcar «Verificar deslizamiento y volteo», μ y la cohesión se piden ahí
+  mismo (`CargasPorTipo`). Es el mismo campo de `soil`, no una copia. Comprobado en el
+  navegador: sin μ el panel lo pide; con μ = 0,45 la aislada sale PASS y el panel desaparece.
+- **A3/A4, modo directo:** el selector de modo explica que la estabilidad no podrá salir
+  conforme y que el peso explícito de la viga exige su factor.
+- **A5, área efectiva:** ya existía el aviso en Suelo; el panel remite a él.
+- **A6, z_b:** la ayuda del campo explica la relación con el canto de las zapatas. Se retiró
+  el «no se incluye todavía» del relleno, que B2 deja obsoleto.
+- **A7, sistema sísmico de la viga:** ya existía el aviso; el panel distingue «falta
+  declarar el sistema» de «§21.4/§21.5 no implementados».
+- **A8, estribos:** el motor siempre fija la separación; si apareciera, el panel la presenta
+  como limitación.
+- **A9/A10, C3/C4:** resumen arriba de los datos que faltan (`missing_data` del motor) y de
+  los NO VERIFICADO que no dependen de un dato (TBD-C14/C15).
+
+### B1 — par puro en opciones avanzadas
+
+- `ConnectedInputPanel`: «Par puro en la zapata» solo se ofrece al marcar «Opciones
+  avanzadas del reparto del par», con la explicación de TBD-C11.
+- Si un proyecto ya lo tiene elegido, se muestra siempre.
+- El motor no cambia.
+
+### B2 — relleno sobre la viga en el vano libre
+
+- **Modelo.** `connected_statics.beam_self_weight_breakdown`:
+  W_V = b·(h_v·γc + max(Df − z_t, 0)·γs)·(f_i − L1). Es carga muerta uniforme sobre el mismo
+  tramo que el concreto, con el γs y el Df del suelo declarado; sin parámetros nuevos.
+  - Entra en la estática, las reacciones, B*, la conservación de carga y los diagramas de la
+    viga por el mismo camino que el concreto.
+  - Recibe el mismo factor de carga muerta (`scaled`).
+  - Campos nuevos de traza: `span_concrete_kN`, `span_fill_kN` y `span_fill_height_m`.
+- **Estado.** El relleno deja de ser motivo de NO VERIFICADO en `beam_self_weight_mode`.
+  - La limitación `connected_beam_fill_over_span` se CONSERVA en el registro como
+    IMPLEMENTADO, igual que las demás ya resueltas, sin borrar su historia.
+  - Ese registro viaja entero en la respuesta de la aislada, de modo que
+    `docs/contratos/ejemplos/aislada.respuesta.json` difiere SOLO en el texto de esa entrada
+    (kind, description, impact y can_cause_false_pass). Comprobado por script.
+- **Reconstrucción a mano** (`tests/test_beam_self_weight_phase9ac.py`). Con HV-1, 0,30 m de
+  relleno da w_r = 0,35·0,30·18 = 1,89 kN/m y W_V = 37,7055 kN; el total del peso pasa de
+  33,2325 a 39,186 kN. Las demás cifras de esa reconstrucción:
+  - R_ext = 991,540421 kN;
+  - con B*: R_ext = 867,755369, M_par = −649,871527, ΔP = 108,311921 y
+    P_int = 1013,118710 kN.
+- **Congelamiento.** Cambian solo Z8 y Z15, y solo en números; estados, estados blandos y
+  rechazos iguales. Siguen NO VERIFICADOS por TBD-C13 (modo directo sin factor) y Z15
+  además por TBD-C11.
+  - Variaciones: W = +17,9 %, cargas corregidas +0,2 a +0,3 %, qmax +0,25 % y Mu⁻ de la viga
+    −0,43 % (Z8) / +0,22 % (Z15).
+  - Diff completo: `docs/analisis/no_verificado_2026_10_24/diff_b2_relleno.txt`.
+  - **Pendiente de aprobación** la regeneración dirigida de Z8 y Z15.
+
+### Referencias que esperan aprobación (§11)
+
+| Referencia | Qué cambia | Pruebas que fallan hasta regenerarla |
+|---|---|---|
+| `tests/freeze/baseline_connected.json`: Z8 y Z15 | Números por el relleno (diff en `docs/analisis/no_verificado_2026_10_24/diff_b2_relleno.txt`); `n_descartes` 2 → 1 (Z8) y 3 → 2 (Z15), porque desaparece el motivo del relleno | `test_freeze_connected::test_numeros_congelados[Z8, Z15]`, `test_punching_failure_cause_phase5b::test_n_descartes_coincide_con_los_baselines` |
+| `docs/contratos/ejemplos/aislada.respuesta.json` | Texto de la entrada `connected_beam_fill_over_span` del registro de limitaciones | `test_d9…[aislada]` |
+
+La reconstrucción independiente de la viga rígida de la Fase 5A
+(`tests/test_connected_beam_statics_phase5a.py`) se actualizó con el relleno y vuelve a
+coincidir con el motor en V y M de las estaciones (rel 1e-9).

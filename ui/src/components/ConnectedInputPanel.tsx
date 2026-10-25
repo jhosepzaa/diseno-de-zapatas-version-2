@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import SiteLimitsPanel from "./SiteLimitsPanel";
 import { conDimension, conForma } from "../lib/columna";
 import { AVISO_SIN_GANCHO_LINDERO, sinGanchoHaciaLindero } from "../lib/ganchoLindero";
@@ -106,6 +106,12 @@ export default function ConnectedInputPanel({
     onChange({ ...value, materials: { ...value.materials, ...patch } });
   const setSuelo = (patch: Partial<SoilInput>) =>
     onChange({ ...value, soil: { ...value.soil, ...patch } });
+
+  // B1 (2026-10-24): el par puro queda en opciones avanzadas. Sigue disponible —y se muestra
+  // siempre si ya está elegido—, pero no se ofrece de entrada porque la rama del pórtico no
+  // se puede verificar aquí y el resultado sale NO VERIFICADO (TBD-C11).
+  const [parAvanzado, setParAvanzado] = useState(false);
+  const parPuroVisible = parAvanzado || value.couple_transfer_mode === "PAR_PURO_EN_ZAPATA";
 
   const hayHorizontales = [value.exterior, value.interior].some(
     (c) =>
@@ -340,7 +346,7 @@ export default function ConnectedInputPanel({
               value={value.couple_transfer_mode}
               onChange={(e) => onChange({ ...value, couple_transfer_mode: e.target.value })}
             >
-              {MODOS_PAR.map((o) => (
+              {MODOS_PAR.filter((o) => o.value !== "PAR_PURO_EN_ZAPATA" || parPuroVisible).map((o) => (
                 <option
                   key={o.value}
                   value={o.value}
@@ -353,6 +359,23 @@ export default function ConnectedInputPanel({
                 </option>
               ))}
             </select>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={parPuroVisible}
+                disabled={value.couple_transfer_mode === "PAR_PURO_EN_ZAPATA"}
+                onChange={(e) => setParAvanzado(e.target.checked)}
+              />
+              Opciones avanzadas del reparto del par
+            </label>
+            {parPuroVisible && (
+              <div className="hint">
+                «Par puro en la zapata» supone que el pórtico recoge una parte del par. Este
+                programa no tiene el pórtico y no puede verificar esa parte: el resultado queda NO
+                VERIFICADO (TBD-C11). Úselo solo para reproducir un procedimiento de referencia;
+                «El par se cierra en la cimentación» resuelve sin ese pendiente.
+              </div>
+            )}
           </div>
           {combinacionIncompatible && (
             <div className="note fail">
@@ -393,6 +416,9 @@ export default function ConnectedInputPanel({
               }
               unidadFuerza={u.force}
               unidadMomento={u.moment}
+              suelo={value.soil}
+              onSuelo={setSuelo}
+              unidadPresion={u.pressure}
             />
           )}
           {modo === "casos" && (
@@ -513,12 +539,13 @@ export default function ConnectedInputPanel({
                   })
                 }
               />
-              {faltaCotaViga && (
-                <div className="hint">
-                  Obligatoria con peso propio explícito. 0 = fondo de la viga en la base de
-                  las zapatas. El relleno sobre la viga en el vano no se incluye todavía.
-                </div>
-              )}
+              <div className="hint">
+                {faltaCotaViga && "Obligatoria con peso propio explícito. "}
+                0 = fondo de la viga en la base de las zapatas. Debe quedar a la altura del canto
+                de cada zapata o por debajo: si el fondo queda por encima, ese tramo no descansa
+                sobre la zapata y el resultado sale NO VERIFICADO. El relleno que queda sobre la
+                viga en el vano se cuenta como carga muerta con el γ y el Df del suelo.
+              </div>
             </div>
           )}
 

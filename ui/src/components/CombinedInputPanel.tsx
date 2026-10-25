@@ -328,6 +328,9 @@ export default function CombinedInputPanel({
               }
               unidadFuerza={u.force}
               unidadMomento={u.moment}
+              suelo={value.soil}
+              onSuelo={setSuelo}
+              unidadPresion={u.pressure}
             />
           )}
           {modo === "casos" && (

@@ -85,4 +85,22 @@ describe("modoDeCargas: el modo se lee de la petición", () => {
     expect(modoDeCargas({ load_cases: [] })).toBe("casos");
     expect(modoDeCargas({})).toBe("directo");
   });
+
+  it("con la estabilidad activa pide μ y cohesión ahí mismo, sobre el mismo campo del suelo", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(respuestaMotor), { status: 200 })));
+    const onSuelo = vi.fn();
+    render(
+      <CargasPorTipo etiquetas={["C1"]} casos={[casosPorTipo()]} onChange={() => {}}
+        unidadFuerza="kN" unidadMomento="kN·m"
+        suelo={{ mu_friction_soil_concrete: null, cohesion_kPa: null }} onSuelo={onSuelo} unidadPresion="kPa" />,
+    );
+    expect(screen.queryByLabelText("μ suelo-concreto (estudio de suelos)")).toBeNull();
+    await userEvent.click(screen.getByLabelText(/Verificar deslizamiento y volteo/));
+    const mu = screen.getByLabelText("μ suelo-concreto (estudio de suelos)");
+    expect(mu.getAttribute("aria-invalid")).toBe("true");
+    await userEvent.type(mu, "5");
+    expect(onSuelo).toHaveBeenLastCalledWith({ mu_friction_soil_concrete: 5 });
+    await userEvent.type(screen.getByLabelText("Cohesión, si la hay (kPa)"), "8");
+    expect(onSuelo).toHaveBeenLastCalledWith({ cohesion_kPa: 8 });
+  });
 });

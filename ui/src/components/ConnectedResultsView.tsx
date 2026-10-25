@@ -1,4 +1,6 @@
 import { useState } from "react";
+import PendientesNoVerificado from "./PendientesNoVerificado";
+import { modoDeCargas } from "./LoadCasesEditor";
 import type { Formateador } from "../lib/units";
 import type {
   ConnectedDesignRequest,
@@ -95,6 +97,20 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
         </strong>
         {data.headline}
       </div>
+
+      <PendientesNoVerificado
+        traza={data.trace}
+        titulo="Por qué la terna recomendada dice NO VERIFICADO y cómo se resuelve"
+        ctx={{
+          modoDirecto: modoDeCargas({
+            combination_set: request.combination_set,
+            combination_definitions: request.combination_definitions,
+            load_cases: request.exterior.load_cases,
+          }) === "directo",
+          muDeclarado: request.soil.mu_friction_soil_concrete != null,
+          factorPesoVigaDeclarado: request.beam.self_weight_dead_load_factor != null,
+        }}
+      />
 
       <div className="panel">
         <h2>Pendientes abiertos</h2>

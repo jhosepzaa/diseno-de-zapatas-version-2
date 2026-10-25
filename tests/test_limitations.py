@@ -81,7 +81,8 @@ CONNECTED_LIMITATION_IDS = {
     "connected_uniform_pressure_premise",
     "connected_beam_bearing_on_soil",
     "connected_uplift_partial_contact",
-    # Fase 9a: pendiente declarado del peso propio EXPLICITO de la viga.
+    # Fase 9a; IMPLEMENTADO desde el 2026-10-24 (B2): el relleno sobre la viga en el vano
+    # ya se incluye en W_V.
     "connected_beam_fill_over_span",
     # Fase 10B.
     "connected_footing_stability_composition",
