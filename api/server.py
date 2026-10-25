@@ -488,7 +488,10 @@ if _UI_DIST.is_dir():
 
     @app.get("/")
     def serve_index() -> FileResponse:
-        return FileResponse(_UI_DIST / "index.html")
+        # `no-cache`: el navegador revalida la página en cada visita. Sin esto podía seguir
+        # mostrando una versión anterior de la interfaz tras recompilarla (2026-10-24). Los
+        # archivos de /assets llevan el hash en el nombre y no lo necesitan.
+        return FileResponse(_UI_DIST / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 # =========================================================================

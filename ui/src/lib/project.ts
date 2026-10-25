@@ -141,10 +141,22 @@ export async function abrirProyecto(
 // Vive SOLO en este navegador y no sustituye a guardar el archivo: si el formato cambia
 // o el almacenamiento está bloqueado, se descarta en silencio y la pantalla arranca con
 // el ejemplo, que es lo que hacía antes.
+//
+// El EJEMPLO INTACTO no se guarda (2026-10-24): se toma siempre de la versión vigente del
+// programa. Antes se guardaba también, y un navegador que había abierto el programa una
+// vez se quedaba para siempre con el ejemplo de entonces —p. ej. cargas de servicio y
+// últimas en vez de cargas por tipo, o la conectada sin gancho—. Por eso la clave cambió:
+// la anterior, `zapata:proyecto:…`, ya no se lee (no se borra). Nada se pierde: lo que el
+// usuario había modificado quedó también anotado en «Proyectos recientes» (`recientes.ts`).
 
-const CLAVE = (tipologia: Tipologia) => `zapata:proyecto:${tipologia}:v${VERSION_FORMATO}`;
+export const CLAVE_ANTERIOR = (tipologia: Tipologia) => `zapata:proyecto:${tipologia}:v${VERSION_FORMATO}`;
+export const CLAVE = (tipologia: Tipologia) => `zapata:ultimo:${tipologia}:v${VERSION_FORMATO}`;
 
-export function recordar<T>(tipologia: Tipologia, peticion: T): void {
+export function recordar<T>(tipologia: Tipologia, peticion: T, esEjemplo = false): void {
+  if (esEjemplo) {
+    olvidar(tipologia);
+    return;
+  }
   try {
     localStorage.setItem(CLAVE(tipologia), JSON.stringify(peticion));
   } catch {

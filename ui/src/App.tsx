@@ -504,12 +504,13 @@ export default function App() {
   // Lo último escrito en cada tipología se recupera en el ESTADO INICIAL de cada petición
   // (más arriba), no en un efecto: un efecto de montaje corre dos veces en modo estricto y
   // el segundo leía lo que `recordar` ya había pisado con el ejemplo. Si no hay nada
-  // guardado —o el navegador no lo permite— se queda el ejemplo, como antes.
+  // guardado —o el navegador no lo permite— se queda el ejemplo, como antes. El ejemplo
+  // intacto no se guarda: así un ejemplo nuevo del programa llega a todos los navegadores.
 
-  useEffect(() => { recordar("aislada", request); }, [request]);
-  useEffect(() => { recordar("combinada", combRequest); }, [combRequest]);
-  useEffect(() => { recordar("conectada", connRequest); }, [connRequest]);
-  useEffect(() => { recordar("viga", beamRequest); }, [beamRequest]);
+  useEffect(() => { recordar("aislada", request, esEjemplo("aislada", request)); }, [request]);
+  useEffect(() => { recordar("combinada", combRequest, esEjemplo("combinada", combRequest)); }, [combRequest]);
+  useEffect(() => { recordar("conectada", connRequest, esEjemplo("conectada", connRequest)); }, [connRequest]);
+  useEffect(() => { recordar("viga", beamRequest, esEjemplo("viga", beamRequest)); }, [beamRequest]);
 
   // Proyectos recientes: se anota la petición vigente con una pausa, para no escribir en
   // cada tecla. Los datos de ejemplo intactos no se anotan: no son un proyecto.
