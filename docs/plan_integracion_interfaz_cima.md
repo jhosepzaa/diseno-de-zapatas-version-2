@@ -188,6 +188,9 @@ Un documento con evidencia y alternativas para cada una, como en la ronda del 20
 
 - Perfilar y reducir el tiempo de la búsqueda conectada (hoy 80–150 s con el ejemplo) y de
   la combinada con 18 combinaciones: lo que devuelven los procesos, el refinado y la caché.
+- Incluir la aislada (hallazgo F0-2 de `docs/fase0_interfaz_cima.md`): la misma petición tarda
+  16 s por curl directo y 61 s dentro de la interfaz, y una vez no respondió en 180 s, con los
+  procesos del barrido conectado ya levantados.
 - Regla: **ningún número cambia**. Los congelamientos lo comprueban y, si alguno se moviera,
   se detiene y se consulta.
 
