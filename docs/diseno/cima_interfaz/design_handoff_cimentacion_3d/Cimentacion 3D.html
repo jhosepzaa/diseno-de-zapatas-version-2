@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIMA — Cimentación paramétrica</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
+    "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js",
+    "three/addons/exporters/OBJExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js",
+    "three/addons/exporters/GLTFExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js"
+  },
+  "integrity": {
+    "https://unpkg.com/three@0.184.0/build/three.module.js": "sha384-8FCZ1eVO6it4+pbec2aDtnTrwjWXZLJRC+MAGCIPDgsYnUrl/E0A2YlF8ioMKI/J",
+    "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT",
+    "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js": "sha384-4rziNxOBZKQ69i+w+f89KJ55TCYquwchVbByQwmaOeIOXdOU2PLDn3kOfXHwIJC9",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js": "sha384-nbwtoZENJD3Vq+ACK0CuGQdPMuDWHkamC2KJD70EV5nfg6jQjfppKOea07YJN+N3",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js": "sha384-VofkvpG6HERhFCYbsUOHeNXBCqID2nfqkQqnVzE1jc/oPcz+qJ13ADdXH08hE+cQ"
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f5; --panel:#fff; --line:#e3e5e8; --line2:#eceef0;
+  --ink:#1b1f24; --mute:#69717b; --faint:#9aa1a9;
+  --acc:oklch(0.55 0.13 250); --acc-soft:oklch(0.955 0.018 250);
+  --steel:oklch(0.62 0.13 45); --view:#eceef0;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 13px/1.4 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)} a:hover{color:oklch(0.45 0.13 250)}
+button{font:inherit;color:inherit}
+three-d-stage:not(:defined){visibility:hidden}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:56px minmax(0,1fr);height:100vh}
+header{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.mark{width:22px;height:22px;border:2px solid var(--ink);position:relative;flex:none}
+.mark::after{content:"";position:absolute;left:5px;top:5px;width:8px;height:8px;background:var(--ink)}
+.brand b{font-weight:600;letter-spacing:.08em;font-size:13px}
+.brand .sub{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .div{width:1px;height:18px;background:var(--line)}
+.typo{display:flex;align-items:center;gap:12px}
+.typo .cap{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.units{justify-self:end;font:400 11px var(--mono);color:var(--mute);white-space:nowrap}
+.seg{display:flex;gap:2px;background:#eef0f2;border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{appearance:none;border:0;background:transparent;border-radius:6px;padding:6px 11px;font-size:12.5px;font-weight:500;color:var(--mute);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(20,24,30,.1),0 0 0 1px rgba(20,24,30,.04)}
+.seg.big button{padding:7px 14px;font-size:13px}
+.seg.big button.on{color:var(--acc)}
+.seg.sm button{padding:4px 9px;font-size:11.5px}
+.gl{position:relative;width:30px;height:18px;flex:none}
+.gl i{position:absolute;display:block}
+.gl .f{border:1.5px solid currentColor;border-radius:1px;top:3px;height:12px;opacity:.75}
+.gl .c{background:currentColor;width:4px;height:4px;top:7px}
+.gl .b{background:currentColor;height:2px;top:8px;opacity:.75}
+.view{position:relative;overflow:hidden;background:var(--view);min-height:0;container-type:size}
+three-d-stage{position:absolute;inset:0;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:500 11px/1 var(--mono);will-change:transform}
+.lbl.dim{background:rgba(255,255,255,.94);color:var(--acc);padding:3px 5px;border-radius:3px;box-shadow:0 0 0 1px oklch(0.85 0.05 250)}
+.lbl.tag{background:var(--ink);color:#fff;padding:4px 6px;border-radius:3px;font-size:10.5px}
+.lbl.tag.vc{background:#55636f}
+.lbl.ntn{color:var(--mute);font-size:10.5px}
+.lbl.ax{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);background:#fff;color:var(--acc);display:grid;place-items:center;font-weight:600}
+.lbl.load{color:var(--ink);font-weight:600;font-size:11px;background:rgba(236,238,240,.85);padding:2px 4px;border-radius:3px}
+.lbl.res{color:var(--acc);font-weight:600;background:rgba(255,255,255,.9);padding:2px 5px;border-radius:3px}
+.lbl.cg{color:var(--acc);font-size:10px;font-weight:600}
+.lbl.cut{background:var(--steel);color:#fff;padding:4px 6px;border-radius:3px;font-size:10.5px}
+.ov{position:absolute;z-index:2}
+.tl{left:16px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.toggles{display:flex;gap:6px;flex-wrap:wrap}
+.tg{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.9);border-radius:7px;padding:5px 9px 5px 7px;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:7px;cursor:pointer}
+.tg i{width:12px;height:12px;border-radius:3px;border:1.5px solid #b7bdc4;display:block;position:relative}
+.tg.on{color:var(--ink)}
+.tg.on i{background:var(--acc);border-color:var(--acc)}
+.tg.on i::after{content:"";position:absolute;left:3px;top:0px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.tr{right:16px;top:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#gizmo{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.vbtns{display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;padding:3px}
+.vbtns button{appearance:none;border:0;background:transparent;border-radius:5px;padding:5px 10px;font-size:11.5px;color:var(--mute);text-align:right;cursor:pointer}
+.vbtns button:hover{background:#f1f3f5;color:var(--ink)}
+.vbtns hr{border:0;border-top:1px solid var(--line2);margin:2px 4px}
+.bc{left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 32px)}
+#steps{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 4px 16px rgba(20,24,30,.06);transition:opacity .6s;overflow-x:auto;scrollbar-width:none}
+#steps::-webkit-scrollbar{display:none}
+#steps.idle{opacity:.72}
+#steps .hint{font-size:12px;color:var(--mute);padding:3px 8px;white-space:nowrap}
+#steps .ep{font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border-radius:6px;color:var(--mute);white-space:nowrap}
+#steps .ep.on{color:var(--acc);background:var(--acc-soft)}
+#steps .ar{width:14px;height:1px;background:#c9ced4;flex:none}
+#steps .st{position:relative;overflow:hidden;font-size:12px;padding:5px 9px;border-radius:6px;color:var(--faint);white-space:nowrap}
+#steps .st b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc-soft);z-index:-1}
+#steps .st{z-index:0}
+#steps .st.on{color:var(--acc);font-weight:500}
+#steps .st.done{color:var(--ink)}
+.bl{left:16px;bottom:62px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mute)}
+.bl span{display:flex;align-items:center;gap:6px}
+.bl i{width:10px;height:10px;border-radius:2px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;min-height:0}
+.ph{padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.ph .k{font:500 10.5px var(--mono);letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.ph .t{font-size:17px;font-weight:600;margin-top:4px}
+.ph .d{color:var(--mute);font-size:12.5px;margin-top:4px;text-wrap:pretty}
+.props section{padding:14px 18px 12px;border-bottom:1px solid var(--line2)}
+.props h3{margin:0 0 8px;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:32px}
+.sym{font:600 12px var(--mono);color:var(--ink)}
+.lb{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:#fafbfb;height:28px;padding:0 8px 0 0;width:108px}
+.inp:focus-within{border-color:var(--acc);background:#fff;box-shadow:0 0 0 3px var(--acc-soft)}
+.inp input,.inp select{appearance:none;-moz-appearance:textfield;border:0;background:transparent;font:500 12.5px var(--mono);color:var(--ink);width:100%;min-width:0;text-align:right;padding:0 6px;outline:none;height:100%}
+.inp select{text-align:left;cursor:pointer;padding-left:8px}
+.inp input::-webkit-inner-spin-button{opacity:.4}
+.inp em{font:400 11px var(--mono);color:var(--faint);font-style:normal}
+.ro{font:500 12.5px var(--mono);color:var(--ink);text-align:right;white-space:nowrap}
+.ro.note{color:var(--mute);font-weight:400;font-size:11.5px}
+.props section.sum .ro{color:var(--acc)}
+@container (max-width:900px){.bc{left:16px;transform:none;bottom:62px;max-width:calc(100% - 32px)}.bl{bottom:104px}}
+@container (max-width:640px){.bl{display:none}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 38vh}
+  header{grid-template-columns:1fr;justify-items:start;padding:10px 12px;gap:8px}
+  .units{display:none}
+  .props{border-left:0;border-top:1px solid var(--line)}
+  .bl{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="mark"></div><b>CIMA</b><div class="div"></div>
+      <span class="sub">Proyecto demo · Ejes 1–2 · Nivel de cimentación</span>
+    </div>
+    <div class="typo">
+      <span class="cap">Tipo de cimentación</span>
+      <div class="seg big" id="typo">
+        <button data-t="iso" class="on"><span class="gl"><i class="f" style="left:9px;width:12px"></i><i class="c" style="left:13px"></i></span>Aislada</button>
+        <button data-t="comb"><span class="gl"><i class="f" style="left:1px;width:28px"></i><i class="c" style="left:6px"></i><i class="c" style="left:20px"></i></span>Combinada</button>
+        <button data-t="conn"><span class="gl"><i class="f" style="left:0;width:10px"></i><i class="f" style="left:20px;width:10px"></i><i class="b" style="left:10px;width:10px"></i><i class="c" style="left:3px"></i><i class="c" style="left:23px"></i></span>Conectada</button>
+      </div>
+    </div>
+    <div class="units">SI · m · kN · MPa</div>
+  </header>
+
+  <main class="view" id="view">
+    <three-d-stage name="cimentacion" background="#eceef0"></three-d-stage>
+    <div id="labels"></div>
+    <div class="ov tl">
+      <div class="seg" id="modes">
+        <button data-m="modelo" title="Tecla 1">Modelo</button>
+        <button data-m="transparente" class="on" title="Tecla 2">Transparente</button>
+        <button data-m="armadura" title="Tecla 3">Armadura</button>
+        <button data-m="seccion" title="Tecla 4">Sección</button>
+      </div>
+      <div class="seg sm" id="secax" hidden>
+        <button data-a="long" class="on">Longitudinal A–A</button>
+        <button data-a="trans">Transversal</button>
+      </div>
+      <div class="toggles" id="toggles">
+        <button class="tg on" data-f="dims" title="Tecla D"><i></i>Cotas</button>
+        <button class="tg on" data-f="soil" title="Tecla S"><i></i>Suelo</button>
+        <button class="tg on" data-f="axes"><i></i>Ejes</button>
+        <button class="tg on" data-f="loads"><i></i>Cargas</button>
+      </div>
+    </div>
+    <div class="ov tr">
+      <canvas id="gizmo" title="Clic en un eje para alinear la vista"></canvas>
+      <div class="vbtns">
+        <button data-v="iso">Isométrica</button>
+        <button data-v="planta">Planta</button>
+        <button data-v="frontal">Frontal</button>
+        <button data-v="lateral">Lateral</button>
+        <hr>
+        <button data-v="reset" title="Tecla R">Restablecer</button>
+      </div>
+    </div>
+    <div class="ov bc"><div id="steps"><span class="hint">Seleccione una tipología para transformar el modelo · arrastrar para orbitar, rueda para zoom</span></div></div>
+    <div class="ov bl">
+      <span><i style="background:#d6d3cc"></i>Concreto</span>
+      <span><i style="background:#a9b5c1"></i>Viga</span>
+      <span><i style="background:#c4683f"></i>Acero principal</span>
+      <span><i style="background:#8f5a44"></i>Estribos</span>
+      <span><i style="background:#cdbd9f"></i>Suelo</span>
+    </div>
+  </main>
+
+  <aside class="props" id="props"></aside>
+</div>
+
+<script src="three-d-stage.js"></script>
+<script type="module">
+import * as THREE from 'three';
+const stage = document.querySelector('three-d-stage');
+await stage.ready;
+const scene = stage._scene, camera = stage._camera, controls = stage._controls, renderer = stage._renderer;
+renderer.localClippingEnabled = true;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const now = () => performance.now() / 1000;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const c01 = v => clamp(v, 0, 1);
+const f2 = v => v.toFixed(2);
+
+// ---------- Parámetros (listos para enlazar al motor de cálculo) ----------
+const P = {
+  columnWidth: 0.30, columnDepth: 0.30, columnHeight: 1.20, columnPosition: 2.40,
+  footingLength: 1.80, footingWidth: 1.80, footingThickness: 0.45, footingDepth: 1.50, footingOffsetX: 0, footingOffsetY: 0,
+  beamLength: 3.50, beamWidth: 0.30, beamDepth: 0.60,
+  barDiameter: 0.012, barSpacing: 0.20, concreteCover: 0.075,
+  colBarDiameter: 0.016, tieDiameter: 0.008, tieSpacing: 0.15, beamBarDiameter: 0.016,
+  fc: 21, fy: 420, P1: 620, P2: 780,
+};
+window.FOUNDATION_PARAMS = P;
+function sanitize() {
+  P.footingLength = clamp(P.footingLength, P.columnWidth + 0.3, 12);
+  P.footingWidth = clamp(P.footingWidth, P.columnDepth + 0.3, 6);
+  P.footingThickness = clamp(P.footingThickness, 0.25, 1.5);
+  P.footingDepth = clamp(P.footingDepth, P.footingThickness + 0.2, 5);
+  const mx = (P.footingLength - P.columnWidth) / 2 - 0.05, mz = (P.footingWidth - P.columnDepth) / 2 - 0.05;
+  P.footingOffsetX = clamp(P.footingOffsetX, -mx, mx);
+  P.footingOffsetY = clamp(P.footingOffsetY, -mz, mz);
+  P.columnWidth = clamp(P.columnWidth, 0.2, 1.2); P.columnDepth = clamp(P.columnDepth, 0.2, 1.2);
+  P.columnHeight = clamp(P.columnHeight, 0.3, 4);
+  P.columnPosition = clamp(P.columnPosition, P.columnWidth + 0.5, 10);
+  P.beamDepth = clamp(P.beamDepth, 0.3, Math.min(1.5, P.footingDepth - 0.05));
+  P.beamWidth = clamp(P.beamWidth, 0.2, Math.min(1, P.footingWidth - 0.2));
+  P.beamLength = clamp(P.beamLength, 0.5, 12);
+  P.barSpacing = clamp(P.barSpacing, 0.08, 0.4);
+  P.concreteCover = clamp(P.concreteCover, 0.04, 0.12);
+  P.P1 = clamp(P.P1, 0, 5000); P.P2 = clamp(P.P2, 0, 5000);
+}
+const sConn = () => P.footingLength + P.footingOffsetX + P.beamLength;
+
+// ---------- Layouts: cada tipología es un conjunto de cajas interpolables ----------
+function layout(k) {
+  const L = P.footingLength, B = P.footingWidth, h = P.footingThickness, Df = P.footingDepth;
+  const ex = P.footingOffsetX, ez = -P.footingOffsetY;
+  const cw = P.columnWidth, cd = P.columnDepth, H = P.columnHeight, bw = P.beamWidth, bd = P.beamDepth;
+  const yb = -Df, yt = yb + h, fy = (yb + yt) / 2;
+  const sC = P.columnPosition, sK = sConn();
+  const box = (cx, cy, cz, sx, sy, sz, o = 1) => ({ cx, cy, cz, sx, sy, sz, o });
+  const col = (x, o = 1, dy = 0) => box(x, (yt + 0.001 + H) / 2 + dy, 0, cw, H - yt - 0.001, cd, o);
+  const beamY = yb + bd / 2 + 0.001, beamH = bd - 0.002;
+  const beamHidden = box(cw / 2, beamY, 0, 0, beamH, bw, 0);
+  const iso1 = box(ex, fy, ez, L, h, B);
+  const S = { col1: col(0) };
+  switch (k) {
+    case 'iso': Object.assign(S, { foot1: iso1, col2: col(sC, 0, 1.6), foot2: box(sC, fy, ez, L, h, B, 0), beam: beamHidden }); break;
+    case 'comb_pre': Object.assign(S, { foot1: iso1, col2: col(sC), foot2: box(sC, fy, ez, L, h, B, 0), beam: beamHidden }); break;
+    case 'comb': Object.assign(S, { foot1: box(ex + sC / 2, fy, ez, L + sC, h, B), col2: col(sC), foot2: box(sC, fy, ez, L, h, B, 0), beam: beamHidden }); break;
+    case 'split': Object.assign(S, { foot1: iso1, col2: col(sC), foot2: box(sC, fy, ez, L, h, B), beam: beamHidden }); break;
+    case 'conn0': Object.assign(S, { foot1: iso1, col2: col(sK), foot2: box(sK, fy, ez, L, h, B), beam: box(cw / 2, beamY, 0, 0, beamH, bw, 1) }); break;
+    case 'conn': Object.assign(S, { foot1: iso1, col2: col(sK), foot2: box(sK, fy, ez, L, h, B), beam: box(sK / 2, beamY, 0, sK - cw, beamH, bw, 1) }); break;
+  }
+  const fs = [S.foot1].concat(S.foot2.o > 0.5 ? [S.foot2] : []);
+  const x0 = Math.min(...fs.map(f => f.cx - f.sx / 2)) - 1.3, x1 = Math.max(...fs.map(f => f.cx + f.sx / 2), S.col2.o > 0.5 ? S.col2.cx : -99) + 1.3;
+  const zh = B / 2 + Math.abs(ez) + 1.3, sy0 = yb - 0.9;
+  S.soil = box((x0 + x1) / 2, sy0 / 2, 0, x1 - x0, -sy0, zh * 2, 1);
+  return S;
+}
+function lerpS(A, B, t) { const R = {}; for (const k in A) { R[k] = {}; for (const f in A[k]) R[k][f] = A[k][f] + (B[k][f] - A[k][f]) * t; } return R; }
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+const PATHS = {
+  'iso>comb': ['iso', 'comb_pre', 'comb'], 'comb>iso': ['comb', 'comb_pre', 'iso'],
+  'comb>conn': ['comb', 'split', 'conn0', 'conn'], 'conn>comb': ['conn', 'conn0', 'split', 'comb'],
+  'iso>conn': ['iso', 'comb_pre', 'split', 'conn0', 'conn'], 'conn>iso': ['conn', 'conn0', 'split', 'comb_pre', 'iso'],
+};
+const SEGL = {
+  'iso>comb_pre': 'Agregar columna C2', 'comb_pre>comb': 'Unificar zapata', 'comb>split': 'Separar cimentaciones',
+  'split>conn0': 'Zapatas independientes', 'conn0>conn': 'Viga de conexión', 'comb_pre>split': 'Zapata para C2',
+  'conn>conn0': 'Retirar viga', 'conn0>split': 'Acercar zapatas', 'split>comb': 'Unificar zapata',
+  'comb>comb_pre': 'Reducir zapata', 'comb_pre>iso': 'Retirar columna C2', 'split>comb_pre': 'Retirar zapata Z-2',
+};
+const TN = { iso: 'Aislada', comb: 'Combinada', conn: 'Conectada' };
+
+// ---------- Materiales y geometría ----------
+const COL = { foot: 0xd6d3cc, col: 0xc3bfb7, beam: 0xa9b5c1, steel: 0xc4683f, tie: 0x8f5a44, soil: 0xcdbd9f, edge: 0x353b43, acc: 0x2f6fae, ink: 0x22272e };
+const U = new THREE.BoxGeometry(1, 1, 1), EG = new THREE.EdgesGeometry(U), PG = new THREE.PlaneGeometry(1, 1);
+const CY = new THREE.CylinderGeometry(1, 1, 1, 12, 1);
+function hatch(bg, fg, step = 16) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, 64, 64); x.strokeStyle = fg; x.lineWidth = 1.6;
+  for (let i = -64; i <= 128; i += step) { x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 64, 0); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const HT = { foot: hatch('#bdb9b1', '#8e8981'), col: hatch('#b3aea6', '#86817a'), beam: hatch('#9fabb7', '#77838f'), soil: hatch('#d6c8ac', '#b9a887', 10) };
+const steelMain = new THREE.MeshStandardMaterial({ name: 'acero_principal', color: COL.steel, roughness: 0.42, metalness: 0.3 });
+const steelTie = new THREE.MeshStandardMaterial({ name: 'acero_estribos', color: COL.tie, roughness: 0.5, metalness: 0.25 });
+
+const model = new THREE.Group(); model.name = 'cimentacion';
+const concreteGroup = new THREE.Group(); concreteGroup.name = 'concreto'; model.add(concreteGroup);
+const rebarGroup = new THREE.Group(); rebarGroup.name = 'armadura'; model.add(rebarGroup);
+const env = new THREE.Group(); scene.add(env);
+const annot = new THREE.Group(); scene.add(annot);
+
+const DEF = { foot1: ['zapata_Z1', 'foot'], foot2: ['zapata_Z2', 'foot'], col1: ['columna_C1', 'col'], col2: ['columna_C2', 'col'], beam: ['viga_conexion_VC1', 'beam'] };
+const E = {};
+function makeCap(k, opacity = 1) {
+  const m = new THREE.MeshBasicMaterial({ map: HT[k].clone(), transparent: opacity < 1, opacity, polygonOffset: true, polygonOffsetFactor: k === 'soil' ? 0 : -2, polygonOffsetUnits: k === 'soil' ? 0 : -2, side: THREE.DoubleSide, depthWrite: k !== 'soil' });
+  m.map.needsUpdate = true;
+  const c = new THREE.Mesh(PG, m); c.visible = false; annot.add(c); return c;
+}
+for (const id in DEF) {
+  const [nm, k] = DEF[id];
+  const mat = new THREE.MeshStandardMaterial({ name: 'concreto_' + nm, color: COL[k], roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const mesh = new THREE.Mesh(U, mat); mesh.name = nm;
+  const em = new THREE.LineBasicMaterial({ color: COL.edge, transparent: true, opacity: 0.4 });
+  const ed = new THREE.LineSegments(EG, em); ed.userData.noExport = true; ed.name = nm + '_aristas'; mesh.add(ed);
+  concreteGroup.add(mesh);
+  E[id] = { mesh, mat, em, cap: makeCap(k), k };
+}
+const soilMat = new THREE.MeshStandardMaterial({ color: COL.soil, roughness: 1, transparent: true, opacity: 0.16, depthWrite: false });
+const soil = new THREE.Mesh(U, soilMat); soil.renderOrder = 2;
+const soilEM = new THREE.LineBasicMaterial({ color: 0xa8987a, transparent: true, opacity: 0.55 });
+soil.add(new THREE.LineSegments(EG, soilEM)); env.add(soil);
+const soilCap = makeCap('soil', 0.8); soilCap.renderOrder = 3;
+const grid = new THREE.GridHelper(40, 80, 0xc3c8ce, 0xd7dbe0); grid.position.set(3, 0.004, 0);
+grid.material.transparent = true; grid.material.opacity = 0.75; grid.material.depthWrite = false; env.add(grid);
+
+const clipPlane = new THREE.Plane(V(0, 0, -1), 0);
+const clipMats = [...Object.values(E).flatMap(e => [e.mat, e.em]), soilMat, soilEM, steelMain, steelTie];
+function setClip(on) { clipMats.forEach(m => { m.clippingPlanes = on ? [clipPlane] : []; m.needsUpdate = true; }); steelMain.side = steelTie.side = on ? THREE.DoubleSide : THREE.FrontSide; }
+
+// ---------- Armadura ----------
+let bars = [], steelKg = 0, reveal = { t0: -1e9, dur: 0 }, barStats = {};
+function addBar(g, mat, ax, x, y, z, len, d, delay, name) {
+  if (len <= 0.005) return;
+  const m = new THREE.Mesh(CY, mat); m.name = name;
+  if (ax === 'x') m.rotation.z = Math.PI / 2; else if (ax === 'z') m.rotation.x = Math.PI / 2;
+  m.position.set(x, y, z); m.scale.set(d / 2, len, d / 2); m.userData = { len, delay };
+  g.add(m); bars.push(m); steelKg += len * Math.PI * d * d / 4 * 7850;
+}
+const spread = (a, b, s) => { const span = b - a, n = Math.max(2, Math.round(span / s) + 1); return Array.from({ length: n }, (_, i) => a + span * i / (n - 1)); };
+function footMat(f, nm, d0, opt = {}) {
+  const g = new THREE.Group(); g.name = 'armadura_' + nm; rebarGroup.add(g);
+  const r = P.concreteCover, d = P.barDiameter, s = P.barSpacing;
+  const x0 = f.cx - f.sx / 2 + r, x1 = f.cx + f.sx / 2 - r, z0 = f.cz - f.sz / 2 + r, z1 = f.cz + f.sz / 2 - r;
+  const yb = f.cy - f.sy / 2, yt = f.cy + f.sy / 2, y1 = yb + r + d / 2, y2 = y1 + d, yl = yt - r;
+  const zs = spread(z0 + 1.5 * d, z1 - 1.5 * d, s), xs = spread(x0 + 1.5 * d, x1 - 1.5 * d, s);
+  const xa = x0 + d / 2, xb = x1 - d / 2, za = z0 + d / 2, zb = z1 - d / 2;
+  const inBeam = z => opt.beamW && Math.abs(z) < opt.beamW / 2 + 0.02;
+  zs.forEach((z, i) => {
+    const dl = d0 + i / zs.length * 0.35, hl = yl - y1;
+    addBar(g, steelMain, 'x', (xa + xb) / 2, y1, z, xb - xa, d, dl, `${nm}_inf_L_${i + 1}`);
+    if (!(opt.skipXm && inBeam(z))) addBar(g, steelMain, 'y', xa, y1 + hl / 2, z, hl, d, dl + 0.12, `${nm}_inf_L_${i + 1}_gancho_a`);
+    if (!(opt.skipXp && inBeam(z))) addBar(g, steelMain, 'y', xb, y1 + hl / 2, z, hl, d, dl + 0.12, `${nm}_inf_L_${i + 1}_gancho_b`);
+  });
+  xs.forEach((x, i) => {
+    const dl = d0 + 0.08 + i / xs.length * 0.35, hl = yl - y2;
+    addBar(g, steelMain, 'z', x, y2, (za + zb) / 2, zb - za, d, dl, `${nm}_inf_B_${i + 1}`);
+    addBar(g, steelMain, 'y', x, y2 + hl / 2, za, hl, d, dl + 0.12, `${nm}_inf_B_${i + 1}_gancho_a`);
+    addBar(g, steelMain, 'y', x, y2 + hl / 2, zb, hl, d, dl + 0.12, `${nm}_inf_B_${i + 1}_gancho_b`);
+  });
+  let nTop = 0;
+  if (opt.top) {
+    zs.filter(z => Math.abs(z) > P.columnDepth / 2 + 0.02).forEach((z, i) => {
+      addBar(g, steelMain, 'x', (xa + xb) / 2, yt - r - d / 2, z, xb - xa - 2 * d, d, d0 + 0.3 + i * 0.03, `${nm}_sup_L_${i + 1}`); nTop++;
+    });
+  }
+  return { nx: zs.length, nz: xs.length, nTop };
+}
+function colBars(c, f, nm, d0) {
+  const g = new THREE.Group(); g.name = 'armadura_' + nm; rebarGroup.add(g);
+  const cc = 0.04, dt = P.tieDiameter, dc = P.colBarDiameter, r = P.concreteCover, d = P.barDiameter;
+  const ox = c.sx / 2 - cc - dt - dc / 2, oz = c.sz / 2 - cc - dt - dc / 2;
+  const fb = f.cy - f.sy / 2, ft = f.cy + f.sy / 2;
+  const yF = fb + r + 2 * d + dc / 2, yTop = c.cy + c.sy / 2 - 0.03, len = yTop - yF;
+  [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([a, b], i) => {
+    const x = c.cx + a * ox, z = c.cz + b * oz, dl = d0 + i * 0.025;
+    addBar(g, steelMain, 'y', x, yF + len / 2, z, len, dc, dl, `${nm}_long_${i + 1}`);
+    if (b !== 0) { const lim = b > 0 ? (f.cz + f.sz / 2 - r - 0.02) - z : z - (f.cz - f.sz / 2 + r + 0.02); const fl = Math.min(0.25, lim); addBar(g, steelMain, 'z', x, yF, z + b * fl / 2, fl, dc, dl + 0.1, `${nm}_long_${i + 1}_pata`); }
+    else { const lim = a > 0 ? (f.cx + f.sx / 2 - r - 0.02) - x : x - (f.cx - f.sx / 2 + r + 0.02); const fl = Math.min(0.25, lim); addBar(g, steelMain, 'x', x + a * fl / 2, yF, z, fl, dc, dl + 0.1, `${nm}_long_${i + 1}_pata`); }
+  });
+  const tx = c.sx / 2 - cc - dt / 2, tz = c.sz / 2 - cc - dt / 2;
+  let i = 0;
+  for (let y = ft + 0.05; y < yTop - 0.04; y += P.tieSpacing, i++) {
+    const dl = d0 + 0.2 + i * 0.03;
+    addBar(g, steelTie, 'x', c.cx, y, c.cz - tz, 2 * tx + dt, dt, dl, `${nm}_estribo_${i + 1}_a`);
+    addBar(g, steelTie, 'x', c.cx, y, c.cz + tz, 2 * tx + dt, dt, dl, `${nm}_estribo_${i + 1}_b`);
+    addBar(g, steelTie, 'z', c.cx - tx, y, c.cz, 2 * tz + dt, dt, dl, `${nm}_estribo_${i + 1}_c`);
+    addBar(g, steelTie, 'z', c.cx + tx, y, c.cz, 2 * tz + dt, dt, dl, `${nm}_estribo_${i + 1}_d`);
+  }
+}
+function beamBars(b, fa, fb, d0) {
+  const g = new THREE.Group(); g.name = 'armadura_VC1'; rebarGroup.add(g);
+  const rb = 0.04, dt = P.tieDiameter, db = P.beamBarDiameter;
+  const x0 = b.cx - b.sx / 2 + 0.01, x1 = b.cx + b.sx / 2 - 0.01, top = b.cy + b.sy / 2;
+  const yTop = top - rb - dt - db / 2;
+  let yBot = (fa.cy - fa.sy / 2) + P.concreteCover + 2 * P.barDiameter + P.colBarDiameter + dt + db / 2 + 0.004;
+  yBot = Math.min(yBot, yTop - 0.08);
+  const zb = b.sz / 2 - rb - dt - db / 2;
+  [-zb, 0, zb].forEach((z, i) => {
+    addBar(g, steelMain, 'x', (x0 + x1) / 2, yBot, z, x1 - x0, db, d0 + i * 0.04, `VC1_inf_${i + 1}`);
+    addBar(g, steelMain, 'x', (x0 + x1) / 2, yTop, z, x1 - x0, db, d0 + 0.12 + i * 0.04, `VC1_sup_${i + 1}`);
+  });
+  const xs0 = fa.cx + fa.sx / 2 + 0.05, xs1 = fb.cx - fb.sx / 2 - 0.05;
+  const tz = b.sz / 2 - rb - dt / 2, ys0 = yBot - db / 2 - dt / 2, ys1 = yTop + db / 2 + dt / 2, hl = ys1 - ys0 + dt;
+  let n = 0;
+  if (xs1 > xs0) for (const x of spread(xs0, xs1, 0.2)) {
+    const dl = d0 + 0.3 + (x - xs0) / (xs1 - xs0) * 0.4; n++;
+    addBar(g, steelTie, 'y', x, (ys0 + ys1) / 2, -tz, hl, dt, dl, `VC1_estribo_${n}_a`);
+    addBar(g, steelTie, 'y', x, (ys0 + ys1) / 2, tz, hl, dt, dl, `VC1_estribo_${n}_b`);
+    addBar(g, steelTie, 'z', x, ys0, 0, 2 * tz + dt, dt, dl, `VC1_estribo_${n}_c`);
+    addBar(g, steelTie, 'z', x, ys1, 0, 2 * tz + dt, dt, dl, `VC1_estribo_${n}_d`);
+  }
+  return n;
+}
+function buildRebar(t, animate) {
+  while (rebarGroup.children.length) rebarGroup.remove(rebarGroup.children[0]);
+  bars = []; steelKg = 0;
+  const S = layout(t);
+  if (t === 'iso') { barStats.m1 = footMat(S.foot1, 'Z1', 0); colBars(S.col1, S.foot1, 'C1', 0.45); }
+  if (t === 'comb') { barStats.m1 = footMat(S.foot1, 'Z1', 0, { top: true }); colBars(S.col1, S.foot1, 'C1', 0.5); colBars(S.col2, S.foot1, 'C2', 0.6); }
+  if (t === 'conn') {
+    barStats.m1 = footMat(S.foot1, 'Z1', 0, { skipXp: true, beamW: P.beamWidth });
+    footMat(S.foot2, 'Z2', 0.1, { skipXm: true, beamW: P.beamWidth });
+    colBars(S.col1, S.foot1, 'C1', 0.45); colBars(S.col2, S.foot2, 'C2', 0.55);
+    barStats.st = beamBars(S.beam, S.foot1, S.foot2, 0.65);
+  }
+  reveal.t0 = animate ? now() : -1e9;
+  reveal.dur = Math.max(...bars.map(b => b.userData.delay)) + 0.35;
+  if (!animate) bars.forEach(b => { b.visible = true; b.scale.y = b.userData.len; });
+}
+
+// ---------- Anotaciones ----------
+function makeLines(max, mat) {
+  const pos = new Float32Array(max * 6), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const l = new THREE.LineSegments(g, mat); l.frustumCulled = false; annot.add(l);
+  return { l, g, pos, n: 0 };
+}
+const DL = makeLines(160, new THREE.LineBasicMaterial({ color: COL.acc, transparent: true, opacity: 0.95, depthTest: false }));
+DL.l.renderOrder = 20;
+const AL = makeLines(40, new THREE.LineDashedMaterial({ color: COL.acc, dashSize: 0.14, gapSize: 0.08, transparent: true, opacity: 0.6 }));
+function seg(B, a, b) { B.pos.set([a.x, a.y, a.z, b.x, b.y, b.z], B.n * 6); B.n++; }
+function dim(a, b, off, text, labels) {
+  const on = off.clone().normalize(), A = a.clone().add(off), Bp = b.clone().add(off);
+  seg(DL, a.clone().addScaledVector(on, 0.06), A.clone().addScaledVector(on, 0.08));
+  seg(DL, b.clone().addScaledVector(on, 0.06), Bp.clone().addScaledVector(on, 0.08));
+  seg(DL, A, Bp);
+  const tk = Bp.clone().sub(A).normalize().add(on).normalize().multiplyScalar(0.05);
+  seg(DL, A.clone().sub(tk), A.clone().add(tk)); seg(DL, Bp.clone().sub(tk), Bp.clone().add(tk));
+  labels.push({ p: A.add(Bp).multiplyScalar(0.5), text, cls: 'dim' });
+}
+const arrows = [0, 1, 2].map(i => { const a = new THREE.ArrowHelper(V(0, -1, 0), V(), 1, i === 2 ? COL.acc : COL.ink, 0.14, 0.08); annot.add(a); return a; });
+const labelLayer = document.getElementById('labels'), pool = [];
+const tmpV = new THREE.Vector3();
+function setLabels(list) {
+  const w = labelLayer.clientWidth, h = labelLayer.clientHeight;
+  list.forEach((it, i) => {
+    let el = pool[i]; if (!el) { el = document.createElement('div'); labelLayer.appendChild(el); pool.push(el); }
+    if (el._c !== it.cls) { el.className = 'lbl ' + it.cls; el._c = it.cls; }
+    if (el._t !== it.text) { el.textContent = it.text; el._t = it.text; }
+    tmpV.copy(it.p).project(camera);
+    const vis = tmpV.z < 1 && tmpV.z > -1;
+    el.style.display = vis ? '' : 'none';
+    if (vis) el.style.transform = `translate(${((tmpV.x + 1) / 2 * w).toFixed(1)}px,${((1 - tmpV.y) / 2 * h).toFixed(1)}px) translate(-50%,-50%)`;
+  });
+  for (let i = list.length; i < pool.length; i++) pool[i].style.display = 'none';
+}
+
+// ---------- Estado de vista ----------
+let type = 'iso', mode = 'transparente', secAxis = 'long', tr = null, pending = null, steelFade = 1;
+const flags = { dims: true, soil: true, axes: true, loads: true };
+const CO = { modelo: 1, transparente: 0.2, armadura: 0, seccion: 1 };
+const EO = { modelo: 0.38, transparente: 0.55, armadura: 0.28, seccion: 0.38 };
+
+function applyState(S, t) {
+  const sec = mode === 'seccion';
+  let cutX = 0;
+  if (sec && secAxis === 'trans') cutX = S.col2.o > 0.5 ? S.col2.cx : S.col1.cx;
+  if (sec) { if (secAxis === 'long') clipPlane.set(V(0, 0, -1), 0); else clipPlane.set(V(-1, 0, 0), cutX); }
+  const place = (s, mesh, cap) => {
+    const vis = s.o > 0.01 && s.sx > 0.005 && s.sy > 0.005 && s.sz > 0.005;
+    mesh.visible = vis; mesh.position.set(s.cx, s.cy, s.cz); mesh.scale.set(Math.max(s.sx, 1e-3), Math.max(s.sy, 1e-3), Math.max(s.sz, 1e-3));
+    let cv = false;
+    if (sec && vis && s.o > 0.5) {
+      if (secAxis === 'long' && s.cz - s.sz / 2 < 0 && s.cz + s.sz / 2 > 0) { cap.position.set(s.cx, s.cy, 0); cap.rotation.set(0, 0, 0); cap.scale.set(s.sx, s.sy, 1); cv = true; }
+      if (secAxis === 'trans' && s.cx - s.sx / 2 < cutX && s.cx + s.sx / 2 > cutX) { cap.position.set(cutX, s.cy, s.cz); cap.rotation.set(0, Math.PI / 2, 0); cap.scale.set(s.sz, s.sy, 1); cv = true; }
+      if (cv) cap.material.map.repeat.set(cap.scale.x / 0.16, cap.scale.y / 0.16);
+    }
+    cap.visible = cv; return vis;
+  };
+  for (const id in E) {
+    const e = E[id], s = S[id];
+    place(s, e.mesh, e.cap);
+    const op = s.o * CO[mode];
+    e.mat.visible = op > 0.002; e.mat.opacity = op; e.mat.transparent = op < 0.999; e.mat.depthWrite = op >= 0.999;
+    e.em.opacity = s.o * EO[mode];
+  }
+  soil.visible = flags.soil;
+  place(S.soil, soil, soilCap); soilCap.visible = soilCap.visible && flags.soil;
+  soilMat.opacity = sec ? 0.1 : mode === 'armadura' ? 0.08 : 0.16;
+  // armadura
+  rebarGroup.visible = mode !== 'modelo';
+  const sf = steelFade;
+  [steelMain, steelTie].forEach(m => { m.opacity = sf; m.transparent = sf < 0.999; m.depthWrite = sf > 0.5; });
+  if (t < reveal.t0 + reveal.dur + 0.2) {
+    const rt = t - reveal.t0;
+    for (const m of bars) { const f = c01((rt - m.userData.delay) / 0.3), e = 1 - Math.pow(1 - f, 3); m.visible = f > 0; m.scale.y = m.userData.len * Math.max(e, 0.001); }
+  }
+}
+
+function annotations(S) {
+  DL.n = 0; AL.n = 0; const labels = [];
+  const f1 = S.foot1, fB = S.foot2, c1 = S.col1, c2 = S.col2, bm = S.beam, so = S.soil;
+  const on = s => s.o > 0.5 && s.sx > 0.02;
+  const X0 = f => f.cx - f.sx / 2, X1 = f => f.cx + f.sx / 2, Z0 = f => f.cz - f.sz / 2, Z1 = f => f.cz + f.sz / 2, Y0 = f => f.cy - f.sy / 2, Y1 = f => f.cy + f.sy / 2;
+  const f2on = on(fB) && X0(fB) > X1(f1) - 0.002;
+  const yT = Y1(f1), c2on = on(c2);
+  if (flags.dims) {
+    dim(V(X0(f1), yT, Z1(f1)), V(X1(f1), yT, Z1(f1)), V(0, 0, 0.5), 'L = ' + f2(f1.sx), labels);
+    if (f2on) dim(V(X0(fB), yT, Z1(fB)), V(X1(fB), yT, Z1(fB)), V(0, 0, 0.5), 'L = ' + f2(fB.sx), labels);
+    const fr = f2on ? fB : f1;
+    dim(V(X1(fr), yT, Z0(fr)), V(X1(fr), yT, Z1(fr)), V(0.5, 0, 0), 'B = ' + f2(fr.sz), labels);
+    dim(V(X0(f1), Y0(f1), Z1(f1)), V(X0(f1), yT, Z1(f1)), V(-0.45, 0, 0), 'h = ' + f2(f1.sy), labels);
+    dim(V(X0(f1), 0, Z1(f1)), V(X0(f1), Y0(f1), Z1(f1)), V(-1.05, 0, 0), 'Df = ' + f2(-Y0(f1)), labels);
+    if (c2on) dim(V(c1.cx, Y1(c1), 0), V(c2.cx, Y1(c1), 0), V(0, 0.38, 0), 's = ' + f2(c2.cx - c1.cx), labels);
+    if (on(bm) && f2on && X0(fB) - X1(f1) > 0.15 && bm.o > 0.5) {
+      const yb = Y1(bm), xm = (X1(f1) + X0(fB)) / 2;
+      if (bm.sx > (X0(fB) - c1.cx) - 0.01) dim(V(X1(f1), yb, Z1(bm)), V(X0(fB), yb, Z1(bm)), V(0, 0, 0.4), 'Lv = ' + f2(X0(fB) - X1(f1)), labels);
+      labels.push({ p: V(Math.min(xm, X0(bm) + bm.sx / 2), yb + 0.16, 0), text: `VC-1  ${f2(bm.sz)}×${f2(P.beamDepth)}`, cls: 'tag vc' });
+    }
+    labels.push({ p: V(c1.cx, Y1(c1) + 0.14, 0), text: `C1  ${f2(c1.sx)}×${f2(c1.sz)}`, cls: 'tag' });
+    if (c2on) labels.push({ p: V(c2.cx, Y1(c2) + 0.14, 0), text: `C2  ${f2(c2.sx)}×${f2(c2.sz)}`, cls: 'tag' });
+    if (flags.soil) labels.push({ p: V(X0(so) + 0.45, 0.02, Z1(so)), text: 'NTN ±0.00', cls: 'ntn' });
+    if (mode === 'seccion') {
+      const r = P.concreteCover;
+      if (secAxis === 'long') labels.push({ p: V(X0(f1) + 0.28, Y0(f1) + r / 2, 0), text: `r = ${(r * 100).toFixed(1)} cm`, cls: 'dim' });
+      else labels.push({ p: V(c2on ? c2.cx : c1.cx, Y0(f1) + r / 2, Z0(f1) + 0.3), text: `r = ${(r * 100).toFixed(1)} cm`, cls: 'dim' });
+    }
+  }
+  if (mode === 'seccion') {
+    const lx = secAxis === 'long' ? X1(so) - 0.5 : (c2on ? c2.cx : c1.cx);
+    labels.push({ p: V(lx, 0.25, secAxis === 'long' ? 0 : Z1(so) - 0.4), text: secAxis === 'long' ? 'CORTE A–A' : (c2on ? 'CORTE 2–2' : 'CORTE 1–1'), cls: 'cut' });
+  }
+  if (flags.axes) {
+    const ext = f1.sz / 2 + Math.abs(f1.cz) + 0.95;
+    const cols = [c1].concat(c2on ? [c2] : []);
+    cols.forEach((c, i) => {
+      seg(AL, V(c.cx, 0.006, ext), V(c.cx, 0.006, -ext));
+      seg(AL, V(c.cx, Y0(f1) - 0.2, c.cz), V(c.cx, Y1(c) + 0.28, c.cz));
+      labels.push({ p: V(c.cx, 0.006, -ext - 0.26), text: String(i + 1), cls: 'ax' });
+    });
+    const xa = X0(f1) - 0.95, xb = Math.max(X1(f1), f2on ? X1(fB) : -99) + 0.95;
+    seg(AL, V(xa, 0.006, 0), V(xb, 0.006, 0));
+    labels.push({ p: V(xa - 0.26, 0.006, 0), text: 'A', cls: 'ax' });
+  }
+  arrows.forEach(a => a.visible = false);
+  if (flags.loads) {
+    const put = (a, x, yTip, z, len, lbl, cls) => { a.visible = true; a.position.set(x, yTip + len, z); a.setLength(len, 0.14, 0.08); labels.push({ p: V(x, yTip + len + 0.13, z), text: lbl, cls }); };
+    put(arrows[0], c1.cx, Y1(c1) + 0.06, 0, 0.3 + P.P1 / 1000 * 0.5, `P1 = ${P.P1} kN`, 'load');
+    if (c2on) put(arrows[1], c2.cx, Y1(c2) + 0.06, 0, 0.3 + P.P2 / 1000 * 0.5, `P2 = ${P.P2} kN`, 'load');
+    const combined = c2on && !f2on && f1.sx > (c2.cx - c1.cx) + 0.05 && fB.o < 0.5;
+    if (combined && P.P1 + P.P2 > 0) {
+      const xR = c1.cx + P.P2 * (c2.cx - c1.cx) / (P.P1 + P.P2), zc = Z1(f1) - 0.35;
+      put(arrows[2], xR, yT + 0.02, zc, 0.75, `R = ${P.P1 + P.P2} kN`, 'res');
+      const y = yT + 0.004, k = 0.12;
+      seg(DL, V(f1.cx - k, y, zc), V(f1.cx + k, y, zc)); seg(DL, V(f1.cx, y, zc - k), V(f1.cx, y, zc + k));
+      labels.push({ p: V(f1.cx + 0.2, y, zc + 0.18), text: 'CG', cls: 'cg' });
+    }
+  }
+  DL.l.visible = DL.n > 0; DL.g.setDrawRange(0, DL.n * 2); DL.g.attributes.position.needsUpdate = true;
+  AL.l.visible = AL.n > 0; AL.g.setDrawRange(0, AL.n * 2); AL.g.attributes.position.needsUpdate = true;
+  if (AL.n) AL.l.computeLineDistances();
+  setLabels(labels);
+}
+
+// ---------- Cámara ----------
+let camTw = null;
+const DIRS = { iso: V(1.05, 0.78, 1.4), planta: V(0, 1, 0.0008), frontal: V(0, 0.02, 1), lateral: V(1, 0.02, 0) };
+function bboxOf(S) {
+  const b = new THREE.Box3();
+  ['foot1', 'foot2', 'col1', 'col2', 'beam'].forEach(k => { const s = S[k]; if (s.o > 0.5 && s.sx > 0.01) { b.expandByPoint(V(s.cx - s.sx / 2, s.cy - s.sy / 2, s.cz - s.sz / 2)); b.expandByPoint(V(s.cx + s.sx / 2, s.cy + s.sy / 2, s.cz + s.sz / 2)); } });
+  b.max.y += 0.9; b.min.x -= 1.1; b.max.x += 0.6; b.max.z += 0.6;
+  return b;
+}
+function frameTo(box, dir, dur) {
+  const center = box.getCenter(V()), r = box.getBoundingSphere(new THREE.Sphere()).radius;
+  const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+  const dist = r / Math.sin(Math.min(vf, hf) / 2) * 1.12;
+  const d = (dir || camera.position.clone().sub(controls.target)).clone().normalize();
+  const p1 = center.clone().addScaledVector(d, dist);
+  if (!dur) { camera.position.copy(p1); controls.target.copy(center); camTw = null; return; }
+  const off0 = camera.position.clone().sub(controls.target);
+  camTw = { t0: controls.target.clone(), t1: center, u0: off0.clone().normalize(), l0: off0.length(), u1: d, l1: dist, s: now(), dur };
+}
+function stepCam(t) {
+  if (!camTw) return;
+  const e = ease(c01((t - camTw.s) / camTw.dur));
+  const q = new THREE.Quaternion().setFromUnitVectors(camTw.u0, camTw.u1), qe = new THREE.Quaternion().slerp(q, e);
+  const u = camTw.u0.clone().applyQuaternion(qe);
+  controls.target.lerpVectors(camTw.t0, camTw.t1, e);
+  camera.position.copy(controls.target).addScaledVector(u, camTw.l0 + (camTw.l1 - camTw.l0) * e);
+  if (e >= 1) camTw = null;
+}
+controls.addEventListener('start', () => { camTw = null; });
+function setView(v) { frameTo(bboxOf(layout(tr ? tr.to : type)), DIRS[v === 'reset' ? 'iso' : v], 0.9); }
+
+// ---------- Gizmo de orientación ----------
+const gz = document.getElementById('gizmo'), gx = gz.getContext('2d');
+const dpr = Math.min(2, window.devicePixelRatio || 1); gz.width = gz.height = 96 * dpr;
+const GAX = [{ v: V(1, 0, 0), c: '#c4533f', l: 'X' }, { v: V(0, 0, -1), c: '#4f9a5b', l: 'Y' }, { v: V(0, 1, 0), c: '#3a74b3', l: 'Z' }];
+let gHits = [];
+function drawGizmo() {
+  const q = camera.quaternion.clone().invert(), c = 48, R = 30;
+  gx.setTransform(dpr, 0, 0, dpr, 0, 0); gx.clearRect(0, 0, 96, 96);
+  const items = GAX.flatMap(a => { const p = a.v.clone().applyQuaternion(q); return [{ ...a, p, pos: true }, { ...a, p: p.clone().negate(), pos: false }]; }).sort((a, b) => a.p.z - b.p.z);
+  gHits = [];
+  gx.font = '600 10px "IBM Plex Mono", monospace'; gx.textAlign = 'center'; gx.textBaseline = 'middle';
+  for (const it of items) {
+    const x = c + it.p.x * R, y = c - it.p.y * R;
+    if (it.pos) {
+      gx.strokeStyle = it.c; gx.lineWidth = 2; gx.beginPath(); gx.moveTo(c, c); gx.lineTo(x, y); gx.stroke();
+      gx.fillStyle = it.c; gx.beginPath(); gx.arc(x, y, 8.5, 0, 7); gx.fill(); gx.fillStyle = '#fff'; gx.fillText(it.l, x, y + 0.5);
+    } else { gx.strokeStyle = it.c; gx.globalAlpha = 0.45; gx.lineWidth = 1.5; gx.beginPath(); gx.arc(x, y, 5, 0, 7); gx.stroke(); gx.globalAlpha = 1; }
+    gHits.push({ x, y, d: it.v.clone().multiplyScalar(it.pos ? 1 : -1) });
+  }
+}
+gz.addEventListener('click', e => {
+  const r = gz.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  let best = null, bd = 14;
+  gHits.forEach(h => { const d = Math.hypot(h.x - mx, h.y - my); if (d < bd) { bd = d; best = h; } });
+  if (best) { const d = best.d.clone(); if (Math.abs(d.y) > 0.9) d.z = 0.0008; frameTo(bboxOf(layout(tr ? tr.to : type)), d, 0.8); }
+  else setView('iso');
+});
+
+// ---------- Pasos de transición ----------
+const stepsEl = document.getElementById('steps');
+let SM = null, idleTimer = 0;
+function renderSteps() {
+  stepsEl.classList.remove('idle');
+  stepsEl.innerHTML = `<span class="ep">${TN[SM.from]}</span><i class="ar"></i>` + SM.labels.map((l, i) => `<span class="st" data-i="${i}"><b></b>${l}</span>`).join('<i class="ar"></i>') + `<i class="ar"></i><span class="ep to">${TN[SM.to]}</span>`;
+  SM.els = [...stepsEl.querySelectorAll('.st')]; SM.bars = SM.els.map(e => e.querySelector('b')); SM.last = -2;
+}
+function updateSteps(active, prog) {
+  if (!SM) return;
+  SM.els.forEach((el, i) => { const st = i < active ? 'st done' : i === active ? 'st on' : 'st'; if (el.className !== st) el.className = st; SM.bars[i].style.width = (i < active ? 0 : i === active ? prog * 100 : 0) + '%'; });
+  const to = stepsEl.querySelector('.ep.to'); if (to) to.classList.toggle('on', active >= SM.els.length);
+}
+
+// ---------- Transiciones ----------
+const TYPO = document.getElementById('typo');
+function goTo(t) {
+  if (tr) { pending = t; setTypoUI(t); return; }
+  if (t === type) return;
+  const keys = PATHS[type + '>' + t];
+  tr = { keys, from: type, to: t, t0: now(), seg: 0.9 };
+  SM = { from: type, to: t, labels: keys.slice(1).map((k, i) => SEGL[keys[i] + '>' + k]).concat(['Armadura']) };
+  renderSteps(); setTypoUI(t); renderPanel(t);
+  frameTo(bboxOf(layout(t)), null, 1.4);
+}
+function setTypoUI(t) { TYPO.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+TYPO.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(b.dataset.t); });
+
+// ---------- Bucle ----------
+let revealing = false;
+function tick() {
+  const t = now();
+  let S;
+  if (tr) {
+    const n = tr.keys.length - 1, T = t - tr.t0, i = Math.floor(T / tr.seg);
+    steelFade = Math.max(0, 1 - T / 0.3);
+    if (i >= n) {
+      S = layout(tr.keys[n]); type = tr.to; tr = null; steelFade = 1;
+      buildRebar(type, true); revealing = true; updatePanel();
+    } else {
+      S = lerpS(layout(tr.keys[i]), layout(tr.keys[i + 1]), ease(c01((T - i * tr.seg) / tr.seg)));
+      updateSteps(i, (T - i * tr.seg) / tr.seg);
+    }
+  } else S = layout(type);
+  if (revealing && SM) {
+    const p = (t - reveal.t0) / reveal.dur;
+    if (p >= 1) { revealing = false; updateSteps(SM.labels.length, 0); clearTimeout(idleTimer); idleTimer = setTimeout(() => stepsEl.classList.add('idle'), 3500); if (pending) { const p2 = pending; pending = null; goTo(p2); } }
+    else updateSteps(SM.labels.length - 1, p);
+  }
+  applyState(S, t);
+  stepCam(t);
+  controls.update();
+  renderer.render(scene, camera);
+  annotations(S);
+  drawGizmo();
+}
+
+// ---------- Panel de propiedades ----------
+const propsEl = document.getElementById('props');
+const DESC = {
+  iso: ['Z-1', 'Zapata aislada', 'Una columna transmite su carga a una zapata propia.'],
+  comb: ['Z-1', 'Zapata combinada', 'Dos columnas comparten una única base de cimentación.'],
+  conn: ['Z-1 · Z-2 · VC-1', 'Zapata conectada', 'Dos zapatas independientes unidas por una viga de conexión.'],
+};
+function areaVol(t) {
+  const L = P.footingLength, B = P.footingWidth, h = P.footingThickness;
+  if (t === 'iso') return [L * B, L * B * h];
+  if (t === 'comb') return [(L + P.columnPosition) * B, (L + P.columnPosition) * B * h];
+  const S = layout('conn'), bw = P.beamWidth, bd = P.beamDepth, bl = S.beam.sx;
+  const inside = (P.footingOffsetX + L / 2 - P.columnWidth / 2) + (L / 2 - P.columnWidth / 2);
+  return [2 * L * B, 2 * L * B * h + bw * bd * bl - inside * bw * Math.min(h, bd)];
+}
+function schema(t) {
+  const G = [];
+  const geo = { title: t === 'conn' ? 'Geometría · Z-1 = Z-2' : t === 'comb' ? 'Geometría · Zapata combinada' : 'Geometría · Zapata', rows: [] };
+  if (t === 'comb') geo.rows.push({ sym: 's', lbl: 'Separación entre ejes', k: 'columnPosition', step: 0.05 });
+  geo.rows.push(
+    t === 'comb' ? { sym: 'L', lbl: 'Largo total', get: () => P.footingLength + P.columnPosition, set: v => P.footingLength = v - P.columnPosition, step: 0.05 } : { sym: 'L', lbl: 'Largo', k: 'footingLength', step: 0.05 },
+    { sym: 'B', lbl: 'Ancho', k: 'footingWidth', step: 0.05 },
+    { sym: 'h', lbl: 'Espesor', k: 'footingThickness', step: 0.05 },
+    { sym: 'Df', lbl: 'Profundidad de desplante', k: 'footingDepth', step: 0.05 },
+    { sym: 'eₓ', lbl: t === 'conn' ? 'Excentricidad X (Z-1)' : 'Excentricidad X', k: 'footingOffsetX', step: 0.05 },
+    { sym: 'eᵧ', lbl: 'Excentricidad Y', k: 'footingOffsetY', step: 0.05 });
+  if (t === 'conn') geo.rows.push({ sym: 's', lbl: 'Separación entre ejes', ro: () => f2(sConn()) + ' m' });
+  G.push(geo);
+  G.push({ title: t === 'iso' ? 'Columna C1' : 'Columnas C1 · C2', rows: [
+    { sym: 'b', lbl: 'Ancho', k: 'columnWidth', step: 0.05 },
+    { sym: 't', lbl: 'Fondo', k: 'columnDepth', step: 0.05 },
+    { sym: 'H', lbl: 'Altura sobre NTN', k: 'columnHeight', step: 0.1 },
+    { sym: '', lbl: 'Refuerzo', ro: () => `8Ø${P.colBarDiameter * 1000} · E Ø${P.tieDiameter * 1000}@${f2(P.tieSpacing)}`, cls: 'note' }] });
+  if (t === 'conn') G.push({ title: 'Viga de conexión VC-1', rows: [
+    { sym: 'b', lbl: 'Ancho', k: 'beamWidth', step: 0.05 },
+    { sym: 'h', lbl: 'Peralte', k: 'beamDepth', step: 0.05 },
+    { sym: 'L', lbl: 'Luz libre entre zapatas', k: 'beamLength', step: 0.1 },
+    { sym: '', lbl: 'Refuerzo', ro: () => `3Ø16 sup · 3Ø16 inf · E Ø8@0.20 (${barStats.st || 0})`, cls: 'note' }] });
+  G.push({ title: 'Material', rows: [
+    { sym: "f'c", lbl: 'Concreto', k: 'fc', opts: [[21, '21 MPa'], [28, '28 MPa'], [35, '35 MPa']] },
+    { sym: 'fy', lbl: 'Acero', k: 'fy', opts: [[420, '420 MPa'], [280, '280 MPa']] }] });
+  G.push({ title: 'Armadura de zapata', rows: [
+    { sym: 'Ø', lbl: 'Diámetro de barra', k: 'barDiameter', opts: [[0.010, 'Ø10 mm'], [0.012, 'Ø12 mm'], [0.016, 'Ø16 mm'], [0.020, 'Ø20 mm']] },
+    { sym: '@', lbl: 'Separación', k: 'barSpacing', step: 0.025, dec: 3 },
+    { sym: 'r', lbl: 'Recubrimiento', k: 'concreteCover', step: 0.005, dec: 3 },
+    { sym: 'n', lbl: 'Barras (malla inf.)', ro: () => { const m = barStats.m1 || { nx: 0, nz: 0 }; return `${m.nx} × ${m.nz}${m.nTop ? ` + ${m.nTop} sup` : ''}`; } }] });
+  if (t !== 'iso') G.push({ title: 'Cargas de servicio', rows: [
+    { sym: 'P1', lbl: 'Columna C1', k: 'P1', step: 10, dec: 0, unit: 'kN' },
+    { sym: 'P2', lbl: 'Columna C2', k: 'P2', step: 10, dec: 0, unit: 'kN' },
+    ...(t === 'comb' ? [{ sym: 'e', lbl: 'Excentricidad R – CG', ro: () => { const xR = P.P2 * P.columnPosition / Math.max(1, P.P1 + P.P2), xg = P.footingOffsetX + P.columnPosition / 2; return f2(xR - xg) + ' m'; } }] : [])] });
+  G.push({ title: 'Resumen', cls: 'sum', rows: [
+    { sym: 'A', lbl: 'Área de apoyo', ro: () => f2(areaVol(t)[0]) + ' m²' },
+    { sym: 'V', lbl: 'Concreto', ro: () => f2(areaVol(t)[1]) + ' m³' },
+    { sym: 'W', lbl: 'Acero (est.)', ro: () => Math.round(steelKg) + ' kg' }] });
+  return G;
+}
+let ROWS = [];
+function renderPanel(t) {
+  ROWS = [];
+  const [k, ti, d] = DESC[t];
+  let h = `<div class="ph"><div class="k">${k}</div><div class="t">${ti}</div><div class="d">${d}</div></div>`;
+  for (const g of schema(t)) {
+    h += `<section class="${g.cls || ''}"><h3>${g.title}</h3>`;
+    for (const r of g.rows) {
+      r.get = r.get || (() => P[r.k]); r.set = r.set || (v => P[r.k] = v);
+      const i = ROWS.push(r) - 1;
+      h += `<div class="row"><span class="sym">${r.sym}</span><span class="lb">${r.lbl}</span>`;
+      if (r.ro) h += `<span class="ro ${r.cls || ''}" data-ro="${i}"></span>`;
+      else if (r.opts) h += `<label class="inp"><select data-i="${i}">${r.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>`;
+      else h += `<label class="inp"><input type="number" data-i="${i}" step="${r.step}"><em>${r.unit || 'm'}</em></label>`;
+      h += `</div>`;
+    }
+    h += `</section>`;
+  }
+  propsEl.innerHTML = h;
+  updatePanel(true);
+}
+function updatePanel(force) {
+  propsEl.querySelectorAll('[data-i]').forEach(el => { const r = ROWS[+el.dataset.i]; if (force || document.activeElement !== el) el.value = el.tagName === 'SELECT' ? String(r.get()) : r.get().toFixed(r.dec ?? 2); });
+  propsEl.querySelectorAll('[data-ro]').forEach(el => { el.textContent = ROWS[+el.dataset.ro].ro(); });
+}
+function onParams() { if (!tr) buildRebar(type, false); updatePanel(); }
+propsEl.addEventListener('input', e => { const el = e.target; if (!el.dataset.i) return; const v = parseFloat(el.value); if (!isFinite(v)) return; ROWS[+el.dataset.i].set(v); sanitize(); onParams(); });
+propsEl.addEventListener('change', () => updatePanel(true));
+
+// ---------- Controles de vista ----------
+const modesEl = document.getElementById('modes'), secEl = document.getElementById('secax');
+function setMode(m) {
+  const wasSec = mode === 'seccion'; mode = m;
+  modesEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  secEl.hidden = m !== 'seccion';
+  if (wasSec !== (m === 'seccion')) setClip(m === 'seccion');
+}
+modesEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); });
+secEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; secAxis = b.dataset.a; secEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+const togEl = document.getElementById('toggles');
+function toggle(f) { flags[f] = !flags[f]; togEl.querySelector(`[data-f="${f}"]`).classList.toggle('on', flags[f]); }
+togEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) toggle(b.dataset.f); });
+document.querySelector('.vbtns').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+window.addEventListener('keydown', e => {
+  if (e.target.matches('input,select,textarea')) return;
+  const m = { '1': 'modelo', '2': 'transparente', '3': 'armadura', '4': 'seccion' }[e.key];
+  if (m) setMode(m);
+  else if (e.key === 'd' || e.key === 'D') toggle('dims');
+  else if (e.key === 's' || e.key === 'S') toggle('soil');
+  else if (e.key === 'r' || e.key === 'R') setView('reset');
+});
+
+// ---------- Arranque ----------
+applyState(layout('iso'), now());
+stage.setObject(model);
+stage._ground.visible = false;
+soil.castShadow = soil.receiveShadow = false;
+const k = stage._key; k.shadow.camera.left = k.shadow.camera.bottom = -12; k.shadow.camera.right = k.shadow.camera.top = 12; k.shadow.camera.updateProjectionMatrix(); k.intensity = 1.9;
+buildRebar('iso', true);
+renderPanel('iso');
+frameTo(bboxOf(layout('iso')), DIRS.iso, 0);
+stage._loop = tick;
+renderer.setAnimationLoop(tick);
+</script>
+</body>
+</html>

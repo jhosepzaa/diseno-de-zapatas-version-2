@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#f3f4f5;color:#1b1f24;font:400 13px/1.4 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:#2f6fae;text-decoration:none}a:hover{color:#1f5490}
+button{font:inherit;color:inherit}
+*{box-sizing:border-box}
+</style>
+</helmet>
+<div style="height:100vh;display:grid;grid-template-rows:46px 38px 100px minmax(0,1fr) 28px;min-width:0;position:relative">
+
+  <header style="display:flex;align-items:center;gap:14px;padding:0 14px;background:#1b1f24;color:#fff;min-width:0">
+    <div style="width:20px;height:20px;border:2px solid #fff;position:relative;flex:none"><div style="position:absolute;left:4px;top:4px;width:8px;height:8px;background:#fff"></div></div>
+    <b style="font-weight:600;letter-spacing:.1em;font-size:13px">CIMA</b>
+    <div style="width:1px;height:18px;background:#3a4048"></div>
+    <div style="display:flex;flex-direction:column;line-height:1.15;min-width:0">
+      <span style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Edificio Multifamiliar · Lote 14</span>
+      <span style="font:400 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nivel de cimentación · N.T.N. ±0.00</span>
+    </div>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:4px">
+      <button onClick="{{ undo }}" title="Deshacer (Ctrl+Z)" style="appearance:none;border:0;background:#272c33;color:#d5d9de;border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;opacity:{{ undoOp }}" style-hover="background:#323841">Deshacer</button>
+      <button onClick="{{ redo }}" title="Rehacer (Ctrl+Y)" style="appearance:none;border:0;background:#272c33;color:#d5d9de;border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;opacity:{{ redoOp }}" style-hover="background:#323841">Rehacer</button>
+    </div>
+    <span style="font:400 11px 'IBM Plex Mono',monospace;color:#9aa1a9;white-space:nowrap">SI · m · kN · kPa</span>
+  </header>
+
+  <nav style="display:flex;align-items:flex-end;gap:2px;padding:0 10px;background:#e7e9ec;border-bottom:1px solid #d9dce0">
+    <button onClick="{{ goTerreno }}" style="appearance:none;border:1px solid {{ tabT.bd }};border-bottom:0;background:{{ tabT.bg }};color:{{ tabT.fg }};border-radius:8px 8px 0 0;height:32px;padding:0 18px;margin-bottom:-1px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px">
+      <span style="font:600 10px 'IBM Plex Mono',monospace;color:{{ tabT.num }}">01</span>Terreno
+    </button>
+    <button onClick="{{ goCols }}" style="appearance:none;border:1px solid {{ tabC.bd }};border-bottom:0;background:{{ tabC.bg }};color:{{ tabC.fg }};border-radius:8px 8px 0 0;height:32px;padding:0 18px;margin-bottom:-1px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap">
+      <span style="font:600 10px 'IBM Plex Mono',monospace;color:{{ tabC.num }}">02</span>Columnas y Placas
+    </button>
+    <a href="Cimentacion 3D.html" style="height:32px;padding:0 16px;display:flex;align-items:center;gap:8px;color:#69717b;font-size:13px;font-weight:500;border-radius:8px 8px 0 0" style-hover="color:#1b1f24;background:#dfe2e6">
+      <span style="font:600 10px 'IBM Plex Mono',monospace;color:#9aa1a9">03</span>Cimentación 3D
+      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M3 1h6v6M9 1L2 8" style="fill:none;stroke:currentColor;stroke-width:1.4"></path></svg>
+    </a>
+  </nav>
+
+  <section style="background:#fff;border-bottom:1px solid #e3e5e8;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:none">
+    <sc-if value="{{ isT }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:flex;gap:6px;flex:1">
+          <sc-for list="{{ soilTiles }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.click }}" title="{{ t.name }}" style="appearance:none;width:76px;border:1px solid {{ t.bd }};background:{{ t.bg }};border-radius:8px;padding:6px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between">
+              <span style="font:600 15px 'IBM Plex Mono',monospace;color:{{ t.fg }}">{{ t.code }}</span>
+              <span style="font-size:10.5px;line-height:1.15;color:#69717b">{{ t.short }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ selSuelo }}" style="appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:{{ grpSuelo }}">Tipo de suelo</button>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:flex;gap:6px;flex:1">
+          <sc-for list="{{ zoneTiles }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.click }}" title="{{ t.name }}" style="appearance:none;width:66px;border:1px solid {{ t.bd }};background:{{ t.bg }};border-radius:8px;padding:6px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between">
+              <span style="font:600 15px 'IBM Plex Mono',monospace;color:{{ t.fg }}">{{ t.code }}</span>
+              <span style="font:400 10.5px 'IBM Plex Mono',monospace;color:#69717b">Z={{ t.z }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ selZona }}" style="appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:{{ grpZona }}">Zona sísmica</button>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:flex;gap:10px;flex:1;align-items:stretch">
+          <div style="display:flex;gap:4px">
+            <button onClick="{{ presetRect }}" title="Rectangular" style="appearance:none;width:52px;border:1px solid #e3e5e8;background:#fff;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:#69717b" style-hover="border-color:#2f6fae;color:#1b1f24">
+              <svg width="26" height="20" viewBox="0 0 26 20"><rect x="2" y="2" width="22" height="16" style="fill:#eef3f9;stroke:#2f6fae;stroke-width:1.5"></rect></svg>Rect.
+            </button>
+            <button onClick="{{ presetL }}" title="En L" style="appearance:none;width:52px;border:1px solid #e3e5e8;background:#fff;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:#69717b" style-hover="border-color:#2f6fae;color:#1b1f24">
+              <svg width="26" height="20" viewBox="0 0 26 20"><path d="M2 2H24V12H17V18H2Z" style="fill:#eef3f9;stroke:#2f6fae;stroke-width:1.5"></path></svg>En L
+            </button>
+            <button onClick="{{ presetTrap }}" title="Trapecio" style="appearance:none;width:52px;border:1px solid #e3e5e8;background:#fff;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:#69717b" style-hover="border-color:#2f6fae;color:#1b1f24">
+              <svg width="26" height="20" viewBox="0 0 26 20"><path d="M5 2H21L24 18H2Z" style="fill:#eef3f9;stroke:#2f6fae;stroke-width:1.5"></path></svg>Trapecio
+            </button>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;gap:4px">
+            <sc-for list="{{ dimFields }}" as="f" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="width:42px;font-size:11.5px;color:#69717b">{{ f.label }}</span>
+                <label style="display:flex;align-items:center;border:1px solid #e3e5e8;border-radius:6px;background:#fafbfb;height:26px;width:96px;padding-right:7px">
+                  <input type="text" inputmode="decimal" value="{{ f.value }}" onFocus="{{ f.onFocus }}" onChange="{{ f.onChange }}" onBlur="{{ f.onBlur }}" onKeyDown="{{ f.onKeyDown }}" style="appearance:none;border:0;background:transparent;font:500 12.5px 'IBM Plex Mono',monospace;width:100%;min-width:0;text-align:right;padding:0 6px;outline:none;height:100%">
+                  <span style="font:400 11px 'IBM Plex Mono',monospace;color:#9aa1a9">{{ f.unit }}</span>
+                </label>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;gap:2px;padding-left:4px">
+            <span style="font:400 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9">ÁREA</span>
+            <span style="font:600 15px 'IBM Plex Mono',monospace;color:#2f6fae">{{ areaTxt }}</span>
+            <span style="font:400 10.5px 'IBM Plex Mono',monospace;color:#69717b">{{ nVertTxt }}</span>
+          </div>
+        </div>
+        <button onClick="{{ selDims }}" style="appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:{{ grpDims }}">Dimensiones del terreno</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:flex;gap:6px;flex:1">
+          <button onClick="{{ toolCol }}" title="Insertar columna (C)" style="appearance:none;width:78px;border:1px solid {{ tCol.bd }};background:{{ tCol.bg }};color:{{ tCol.fg }};border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:500">
+            <svg width="28" height="22" viewBox="0 0 28 22"><rect x="2" y="2" width="24" height="18" style="fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:2 2;opacity:.5"></rect><rect x="9" y="6" width="10" height="10" style="fill:currentColor"></rect></svg>Columna
+          </button>
+          <button onClick="{{ toolPlaca }}" title="Insertar placa (P)" style="appearance:none;width:78px;border:1px solid {{ tPl.bd }};background:{{ tPl.bg }};color:{{ tPl.fg }};border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:500">
+            <svg width="28" height="22" viewBox="0 0 28 22"><rect x="2" y="2" width="24" height="18" style="fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:2 2;opacity:.5"></rect><rect x="4" y="9" width="20" height="4" style="fill:currentColor"></rect></svg>Placa
+          </button>
+          <button onClick="{{ toolL }}" title="Insertar placa en L (L)" style="appearance:none;width:78px;border:1px solid {{ tL.bd }};background:{{ tL.bg }};color:{{ tL.fg }};border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:11.5px;font-weight:500">
+            <svg width="28" height="22" viewBox="0 0 28 22"><rect x="2" y="2" width="24" height="18" style="fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:2 2;opacity:.5"></rect><path d="M6 4H10V14H22V18H6Z" style="fill:currentColor"></path></svg>Placa en L
+          </button>
+        </div>
+        <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Insertar</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:grid;grid-template-columns:auto auto;gap:4px;flex:1;align-content:center">
+          <button onClick="{{ toolSel }}" title="Seleccionar (V)" style="appearance:none;border:1px solid {{ tSel.bd }};background:{{ tSel.bg }};color:{{ tSel.fg }};border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap">Seleccionar<span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.6;white-space:nowrap">V</span></button>
+          <button onClick="{{ rotate }}" title="Rotar 90° (R)" style="appearance:none;border:1px solid #e3e5e8;background:#fff;border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap" style-hover="border-color:#c9ced4">Rotar 90°<span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.6;white-space:nowrap">R</span></button>
+          <button onClick="{{ duplicate }}" title="Duplicar (Ctrl+D)" style="appearance:none;border:1px solid #e3e5e8;background:#fff;border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;opacity:{{ selOp }}" style-hover="border-color:#c9ced4">Duplicar<span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.6;white-space:nowrap">Ctrl D</span></button>
+          <button onClick="{{ delSel }}" title="Eliminar (Supr)" style="appearance:none;border:1px solid #e3e5e8;background:#fff;border-radius:6px;height:28px;padding:0 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;color:#b0413a;opacity:{{ selOp }}" style-hover="border-color:#e2b3ae">Eliminar<span style="font:500 10px 'IBM Plex Mono',monospace;opacity:.6;white-space:nowrap">Supr</span></button>
+        </div>
+        <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Editar</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:grid;grid-template-columns:auto auto;gap:4px 12px;flex:1;align-content:center">
+          <sc-for list="{{ defFields }}" as="f" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="width:54px;font-size:11.5px;color:#69717b;white-space:nowrap">{{ f.label }}</span>
+              <label style="display:flex;align-items:center;border:1px solid #e3e5e8;border-radius:6px;background:#fafbfb;height:26px;width:76px;padding-right:7px">
+                <input type="text" inputmode="decimal" value="{{ f.value }}" onFocus="{{ f.onFocus }}" onChange="{{ f.onChange }}" onBlur="{{ f.onBlur }}" onKeyDown="{{ f.onKeyDown }}" style="appearance:none;border:0;background:transparent;font:500 12px 'IBM Plex Mono',monospace;width:100%;min-width:0;text-align:right;padding:0 5px;outline:none;height:100%">
+                <span style="font:400 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9">m</span>
+              </label>
+            </div>
+          </sc-for>
+        </div>
+        <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Sección por defecto</span>
+      </div>
+      <div style="display:flex;flex-direction:column;padding:10px 14px 6px;border-right:1px solid #eceef0;gap:6px;flex:none">
+        <div style="display:flex;flex-direction:column;gap:3px;flex:1;justify-content:center">
+          <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.click }}" style="appearance:none;border:0;background:transparent;padding:2px 0;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;color:{{ t.fg }}">
+              <span style="width:13px;height:13px;border-radius:3px;border:1.5px solid {{ t.bd }};background:{{ t.bg }};display:grid;place-items:center;color:#fff;font-size:9px;line-height:1">{{ t.mark }}</span>{{ t.label }}
+            </button>
+          </sc-for>
+        </div>
+        <span style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Mostrar</span>
+      </div>
+    </sc-if>
+  </section>
+
+  <div style="display:grid;grid-template-columns:312px minmax(0,1fr);min-height:0">
+    <aside style="background:#fff;border-right:1px solid #e3e5e8;display:flex;flex-direction:column;min-height:0">
+      <div style="padding:14px 18px 12px;border-bottom:1px solid #e3e5e8">
+        <div style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#9aa1a9">Contenido seleccionado</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px">
+          <span style="font:600 11px 'IBM Plex Mono',monospace;color:#2f6fae">{{ panel.code }}</span>
+          <span style="font-size:16px;font-weight:600">{{ panel.title }}</span>
+        </div>
+        <div style="color:#69717b;font-size:12.5px;margin-top:3px;text-wrap:pretty">{{ panel.desc }}</div>
+        <sc-if value="{{ isT }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:2px;background:#eef0f2;border:1px solid #e3e5e8;border-radius:8px;padding:3px;margin-top:10px">
+            <sc-for list="{{ terrSegs }}" as="s" hint-placeholder-count="3">
+              <button onClick="{{ s.click }}" style="appearance:none;flex:1;border:0;border-radius:5px;padding:5px 0;font-size:12px;font-weight:500;cursor:pointer;background:{{ s.bg }};color:{{ s.fg }};box-shadow:{{ s.sh }}">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="flex:1;overflow:auto;min-height:0">
+        <sc-if value="{{ showMatrix }}" hint-placeholder-val="{{ false }}">
+          <section style="padding:14px 18px 12px;border-bottom:1px solid #eceef0">
+            <h3 style="margin:0 0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Factor de suelo S</h3>
+            <div style="display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:3px;font:500 11.5px 'IBM Plex Mono',monospace">
+              <span></span>
+              <sc-for list="{{ matrixHead }}" as="h" hint-placeholder-count="4"><span style="text-align:center;color:{{ h.fg }};padding:2px 0">{{ h.code }}</span></sc-for>
+              <sc-for list="{{ matrix }}" as="r" hint-placeholder-count="4">
+                <span style="color:{{ r.fg }};display:flex;align-items:center">{{ r.code }}</span>
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4">
+                  <button onClick="{{ c.click }}" style="appearance:none;border:0;border-radius:5px;height:28px;cursor:pointer;font:500 11.5px 'IBM Plex Mono',monospace;background:{{ c.bg }};color:{{ c.fg }}">{{ c.v }}</button>
+                </sc-for>
+              </sc-for>
+            </div>
+            <div style="font-size:11.5px;color:#9aa1a9;margin-top:8px">Clic en una celda para asignar zona y suelo.</div>
+          </section>
+        </sc-if>
+
+        <sc-for list="{{ sections }}" as="g" hint-placeholder-count="2">
+          <section style="padding:14px 18px 10px;border-bottom:1px solid #eceef0">
+            <h3 style="margin:0 0 6px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">{{ g.title }}</h3>
+            <sc-for list="{{ g.fields }}" as="f" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:34px minmax(0,1fr) 112px;align-items:center;gap:8px;min-height:32px">
+                <span style="font:600 12px 'IBM Plex Mono',monospace">{{ f.sym }}</span>
+                <span style="color:#69717b;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.label }}</span>
+                <label style="display:flex;align-items:center;border:1px solid {{ f.bd }};border-radius:6px;background:#fafbfb;height:28px;padding-right:8px">
+                  <input type="text" inputmode="decimal" placeholder="—" value="{{ f.value }}" onFocus="{{ f.onFocus }}" onChange="{{ f.onChange }}" onBlur="{{ f.onBlur }}" onKeyDown="{{ f.onKeyDown }}" style="appearance:none;border:0;background:transparent;font:500 12.5px 'IBM Plex Mono',monospace;color:#1b1f24;width:100%;min-width:0;text-align:right;padding:0 6px;outline:none;height:100%">
+                  <span style="font:400 11px 'IBM Plex Mono',monospace;color:#9aa1a9">{{ f.unit }}</span>
+                </label>
+              </div>
+            </sc-for>
+            <sc-for list="{{ g.reads }}" as="r" hint-placeholder-count="0">
+              <div style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:28px">
+                <span style="font:600 12px 'IBM Plex Mono',monospace">{{ r.sym }}</span>
+                <span style="color:#69717b;font-size:12.5px">{{ r.label }}</span>
+                <span style="font:500 12.5px 'IBM Plex Mono',monospace;color:{{ r.fg }};text-align:right;white-space:nowrap">{{ r.value }}</span>
+              </div>
+            </sc-for>
+          </section>
+        </sc-for>
+
+        <sc-if value="{{ showVerts }}" hint-placeholder-val="{{ false }}">
+          <section style="padding:14px 18px 12px">
+            <h3 style="margin:0 0 8px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Vértices del límite</h3>
+            <div style="display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr) 22px;gap:4px 6px;align-items:center">
+              <span style="font:500 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9"></span>
+              <span style="font:500 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9;text-align:right;padding-right:6px">X (m)</span>
+              <span style="font:500 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9;text-align:right;padding-right:6px">Y (m)</span>
+              <span></span>
+              <sc-for list="{{ vertRows }}" as="v" hint-placeholder-count="6">
+                <button onClick="{{ v.click }}" style="appearance:none;border:0;border-radius:5px;height:26px;cursor:pointer;font:600 11.5px 'IBM Plex Mono',monospace;background:{{ v.bg }};color:{{ v.fg }}">{{ v.label }}</button>
+                <input type="text" inputmode="decimal" value="{{ v.fx.value }}" onFocus="{{ v.fx.onFocus }}" onChange="{{ v.fx.onChange }}" onBlur="{{ v.fx.onBlur }}" onKeyDown="{{ v.fx.onKeyDown }}" style="appearance:none;border:1px solid #e3e5e8;border-radius:5px;background:#fafbfb;height:26px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;padding:0 6px;outline:none;width:100%;min-width:0" style-focus="border-color:#2f6fae;background:#fff">
+                <input type="text" inputmode="decimal" value="{{ v.fy.value }}" onFocus="{{ v.fy.onFocus }}" onChange="{{ v.fy.onChange }}" onBlur="{{ v.fy.onBlur }}" onKeyDown="{{ v.fy.onKeyDown }}" style="appearance:none;border:1px solid #e3e5e8;border-radius:5px;background:#fafbfb;height:26px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;padding:0 6px;outline:none;width:100%;min-width:0" style-focus="border-color:#2f6fae;background:#fff">
+                <button onClick="{{ v.del }}" title="Eliminar vértice" style="appearance:none;border:0;background:transparent;color:#b7bdc4;cursor:pointer;font-size:15px;line-height:1;padding:0" style-hover="color:#b0413a">×</button>
+              </sc-for>
+            </div>
+            <div style="font-size:11.5px;color:#9aa1a9;margin-top:10px;text-wrap:pretty">Arrastre vértices en la planta. Clic en «+» de un lado para añadir uno; doble clic sobre un vértice para eliminarlo.</div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ showLoadsT }}" hint-placeholder-val="{{ false }}">
+          <section style="padding:14px 12px 10px 18px;border-bottom:1px solid #eceef0">
+            <h3 style="margin:0 0 8px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Cargas</h3>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:5px 5px;align-items:center">
+              <span style="font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#9aa1a9">CASO</span>
+              <span style="font:500 10px 'IBM Plex Mono',monospace;color:#9aa1a9;text-align:center;white-space:nowrap">P (kN)</span>
+              <span style="font:500 10px 'IBM Plex Mono',monospace;color:#9aa1a9;text-align:center;white-space:nowrap">Mx (kN·m)</span>
+              <span style="font:500 10px 'IBM Plex Mono',monospace;color:#9aa1a9;text-align:center;white-space:nowrap">My (kN·m)</span>
+              <sc-for list="{{ loadRows }}" as="r" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;line-height:1.2;min-width:0">
+                  <span style="font:600 11.5px 'IBM Plex Mono',monospace">{{ r.code }}</span>
+                  <span style="font-size:11px;color:#69717b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span>
+                </div>
+                <sc-for list="{{ r.cells }}" as="f" hint-placeholder-count="3">
+                  <input type="text" inputmode="decimal" placeholder="—" value="{{ f.value }}" onFocus="{{ f.onFocus }}" onChange="{{ f.onChange }}" onBlur="{{ f.onBlur }}" onKeyDown="{{ f.onKeyDown }}" style="appearance:none;border:1px solid {{ f.bd }};border-radius:6px;background:#fafbfb;height:32px;font:500 12.5px 'IBM Plex Mono',monospace;color:#1b1f24;text-align:right;padding:0 7px;outline:none;width:100%;min-width:0" style-focus="background:#fff">
+                </sc-for>
+              </sc-for>
+            </div>
+            <div style="margin-top:8px">
+              <sc-for list="{{ loadReads }}" as="r" hint-placeholder-count="3">
+                <div style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:28px">
+                  <span style="font:600 12px 'IBM Plex Mono',monospace">{{ r.sym }}</span>
+                  <span style="color:#69717b;font-size:12.5px">{{ r.label }}</span>
+                  <span style="font:500 12.5px 'IBM Plex Mono',monospace;color:{{ r.fg }};text-align:right;white-space:nowrap">{{ r.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ showCombos }}" hint-placeholder-val="{{ false }}">
+          <section style="padding:14px 12px 12px 18px;border-bottom:1px solid #eceef0">
+            <h3 style="margin:0 0 8px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b">Combinaciones · E.060</h3>
+            <div style="display:grid;grid-template-columns:30px minmax(0,1fr) 54px 54px 54px;gap:8px;padding:0 6px 4px;font:500 10px 'IBM Plex Mono',monospace;color:#9aa1a9">
+              <span></span><span></span><span style="text-align:right">Pu</span><span style="text-align:right">Mux</span><span style="text-align:right">Muy</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <sc-for list="{{ combos }}" as="c" hint-placeholder-count="9">
+                <div title="{{ c.expr }}" style="display:grid;grid-template-columns:30px minmax(0,1fr) 54px 54px 54px;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;background:{{ c.bg }};font:500 11.5px 'IBM Plex Mono',monospace">
+                  <span style="font-weight:600;color:{{ c.fg }}">{{ c.name }}</span>
+                  <span style="font-weight:400;font-size:10.5px;color:#69717b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.expr }}</span>
+                  <span style="text-align:right;color:{{ c.fg }}">{{ c.p }}</span>
+                  <span style="text-align:right">{{ c.mx }}</span>
+                  <span style="text-align:right">{{ c.my }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+          <section style="padding:12px 10px">
+            <div style="display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:0 8px 6px;font:500 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9">
+              <span>ID</span><span>SECCIÓN</span><span style="white-space:nowrap">P serv.</span>
+            </div>
+            <sc-for list="{{ elemRows }}" as="r" hint-placeholder-count="8">
+              <button onClick="{{ r.click }}" style="appearance:none;border:0;background:transparent;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer;text-align:left" style-hover="background:#f3f5f7">
+                <span style="font:600 12px 'IBM Plex Mono',monospace">{{ r.id }}</span>
+                <span style="font-size:12px;color:#69717b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sec }}</span>
+                <span style="font:500 12px 'IBM Plex Mono',monospace;color:{{ r.fg }}">{{ r.p }}</span>
+              </button>
+            </sc-for>
+          </section>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ isC }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:12px 18px 14px;border-top:1px solid #e3e5e8;display:flex;flex-direction:column;gap:8px">
+          <button onClick="{{ openEtabs }}" style="appearance:none;border:0;background:#1b1f24;color:#fff;border-radius:8px;height:40px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px" style-hover="background:#2f6fae">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M2.5 13.5h11" style="fill:none;stroke:currentColor;stroke-width:1.5"></path></svg>Extraer cargas de ETABS
+          </button>
+          <span style="font-size:11.5px;color:#9aa1a9;text-align:center">{{ etabsHint }}</span>
+        </div>
+      </sc-if>
+    </aside>
+
+    <main style="display:flex;flex-direction:column;min-width:0;min-height:0;background:#f7f8f9">
+      <div style="display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #eceef0;background:#fff;min-width:0;flex-wrap:wrap">
+        <span style="font-size:13.5px;font-weight:600;white-space:nowrap">Vista en planta</span>
+        <span style="font:400 11px 'IBM Plex Mono',monospace;color:#69717b;white-space:nowrap">{{ planSub }}</span>
+        <span style="flex:1"></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3">
+            <span style="font:500 11px 'IBM Plex Mono',monospace;background:#f7f8f9;border:1px solid #e3e5e8;border-radius:5px;padding:3px 7px;white-space:nowrap;color:{{ c.fg }}">{{ c.text }}</span>
+          </sc-for>
+        </div>
+      </div>
+      <div ref="{{ wrapRef }}" style="position:relative;overflow:hidden;flex:1;min-height:0">
+      <svg ref="{{ svgRef }}" width="100%" height="100%" onPointerDown="{{ onBgDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerLeave="{{ onLeave }}" style="display:block;touch-action:none;user-select:none;cursor:{{ cursorCss }};font-family:'IBM Plex Mono',monospace">
+        <defs>
+          <pattern id="gMin" patternUnits="userSpaceOnUse" width="{{ g.minor }}" height="{{ g.minor }}" x="{{ g.ox }}" y="{{ g.oy }}"><path d="{{ g.minorPath }}" style="fill:none;stroke:#e9ebee;stroke-width:1"></path></pattern>
+          <pattern id="gMaj" patternUnits="userSpaceOnUse" width="{{ g.major }}" height="{{ g.major }}" x="{{ g.ox }}" y="{{ g.oy }}"><path d="{{ g.majorPath }}" style="fill:none;stroke:#d9dde2;stroke-width:1"></path></pattern>
+          <pattern id="soilH" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:#e4d8c4;stroke-width:1.2"></line></pattern>
+        </defs>
+        <rect width="100%" height="100%" style="fill:url(#gMin)"></rect>
+        <rect width="100%" height="100%" style="fill:url(#gMaj)"></rect>
+
+        <polygon points="{{ terr.pts }}" style="fill:#f6f1e8;stroke:none"></polygon>
+        <polygon points="{{ terr.pts }}" style="fill:url(#soilH);stroke:none;opacity:{{ terr.hatchOp }}"></polygon>
+        <polygon points="{{ terr.pts }}" style="fill:none;stroke:#2f6fae;stroke-width:2;stroke-linejoin:round"></polygon>
+        <text x="{{ terr.lx }}" y="{{ terr.ly }}" opacity="{{ terr.op }}" style="font-size:12px;font-weight:600;fill:#2f6fae;text-anchor:middle;font-family:'IBM Plex Sans',sans-serif;letter-spacing:.02em;pointer-events:none">Límite del terreno</text>
+        
+
+        <sc-for list="{{ axes }}" as="a" hint-placeholder-count="0">
+          <line x1="{{ a.x1 }}" y1="{{ a.y1 }}" x2="{{ a.x2 }}" y2="{{ a.y2 }}" style="stroke:#2f6fae;stroke-width:1;stroke-dasharray:8 4 2 4;opacity:.45;pointer-events:none"></line>
+          <circle cx="{{ a.bx }}" cy="{{ a.by }}" r="11" style="fill:#fff;stroke:#2f6fae;stroke-width:1.5;pointer-events:none"></circle>
+          
+        </sc-for>
+
+        <sc-for list="{{ cotas }}" as="c" hint-placeholder-count="0">
+          <path d="{{ c.d }}" style="fill:none;stroke:#69717b;stroke-width:1;pointer-events:none"></path>
+          
+        </sc-for>
+
+        <g style="opacity:{{ elOp }};pointer-events:{{ elPE }}">
+          <sc-for list="{{ trib }}" as="t" hint-placeholder-count="0">
+            <circle cx="{{ t.x }}" cy="{{ t.y }}" r="{{ t.r }}" style="fill:#2f6fae;opacity:.07;pointer-events:none"></circle>
+          </sc-for>
+          <sc-for list="{{ els }}" as="e" hint-placeholder-count="10">
+            <polygon points="{{ e.pts }}" style="fill:none;stroke:{{ e.halo }};stroke-width:9;stroke-linejoin:round;pointer-events:none"></polygon>
+            <polygon points="{{ e.pts }}" data-id="{{ e.id }}" onPointerDown="{{ onElDown }}" style="fill:{{ e.fill }};stroke:{{ e.stroke }};stroke-width:1.2;stroke-dasharray:{{ e.dash }};cursor:{{ e.cur }}"></polygon>
+            
+          </sc-for>
+        </g>
+
+        <sc-if value="{{ ghost.on }}" hint-placeholder-val="{{ false }}">
+          <polygon points="{{ ghost.pts }}" style="fill:#2f6fae;opacity:.35;stroke:#2f6fae;stroke-width:1.5;pointer-events:none"></polygon>
+          <line x1="{{ ghost.cx }}" y1="0" x2="{{ ghost.cx }}" y2="100%" style="stroke:#2f6fae;stroke-width:.6;opacity:.35;pointer-events:none"></line>
+          <line x1="0" y1="{{ ghost.cy }}" x2="100%" y2="{{ ghost.cy }}" style="stroke:#2f6fae;stroke-width:.6;opacity:.35;pointer-events:none"></line>
+        </sc-if>
+
+        <sc-for list="{{ edges }}" as="ed" hint-placeholder-count="0">
+          
+        </sc-for>
+        <sc-for list="{{ mids }}" as="m" hint-placeholder-count="0">
+          <g data-i="{{ m.i }}" onPointerDown="{{ onMidDown }}" style="cursor:copy">
+            <circle cx="{{ m.x }}" cy="{{ m.y }}" r="7" style="fill:#fff;stroke:#9fb6d0;stroke-width:1"></circle>
+            <path d="{{ m.d }}" style="stroke:#2f6fae;stroke-width:1.3"></path>
+          </g>
+        </sc-for>
+        <sc-for list="{{ verts }}" as="v" hint-placeholder-count="0">
+          <circle cx="{{ v.x }}" cy="{{ v.y }}" r="6" data-i="{{ v.i }}" onPointerDown="{{ onVDown }}" onDoubleClick="{{ onVDbl }}" style="fill:{{ v.fill }};stroke:#2f6fae;stroke-width:2;cursor:move"></circle>
+          
+        </sc-for>
+      </svg>
+      <div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:'IBM Plex Mono',monospace">
+        <sc-if value="{{ terr.show }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:0;top:0;transform:translate({{ terr.lx }}px,{{ terr.ly2 }}px) translate(-50%,-50%);font-size:11px;color:#69717b;white-space:nowrap">{{ terr.areaTxt }}</div></sc-if>
+        <sc-for list="{{ cotas }}" as="c" hint-placeholder-count="0">
+          <div style="position:absolute;left:0;top:0;transform:translate({{ c.tx }}px,{{ c.cy }}px) translate(-50%,-50%);background:#f7f8f9;padding:1px 5px;border-radius:3px;font-size:11px;font-weight:500;color:#1b1f24;white-space:nowrap">{{ c.text }}</div>
+        </sc-for>
+        <sc-for list="{{ axes }}" as="a" hint-placeholder-count="0">
+          <div style="position:absolute;left:0;top:0;transform:translate({{ a.bx }}px,{{ a.by }}px) translate(-50%,-50%);font-size:11px;font-weight:600;color:#2f6fae;line-height:1">{{ a.label }}</div>
+        </sc-for>
+        <sc-for list="{{ elsLbl }}" as="e" hint-placeholder-count="0">
+          <div style="position:absolute;left:0;top:0;transform:translate({{ e.lx }}px,{{ e.ly }}px) translate(0,-100%);display:flex;flex-direction:column;line-height:1.15;white-space:nowrap">
+            <span style="font-size:11px;font-weight:600;color:{{ e.lfill }}">{{ e.id }}</span>
+            <span style="font-size:10px;color:{{ e.pfill }}">{{ e.ptxt }}</span>
+          </div>
+        </sc-for>
+        <sc-for list="{{ edges }}" as="ed" hint-placeholder-count="0">
+          <div style="position:absolute;left:0;top:0;transform:translate({{ ed.x }}px,{{ ed.y }}px) translate(-50%,-50%);background:#fff;border:1px solid #c9d7e8;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:500;color:#2f6fae;white-space:nowrap">{{ ed.text }}</div>
+        </sc-for>
+        <sc-for list="{{ verts }}" as="v" hint-placeholder-count="0">
+          <div style="position:absolute;left:0;top:0;transform:translate({{ v.lx }}px,{{ v.ly }}px) translate(-50%,-50%);font-size:10.5px;font-weight:600;color:#2f6fae;line-height:1">{{ v.label }}</div>
+        </sc-for>
+      </div>
+
+      <div style="position:absolute;right:14px;top:14px;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e5e8;border-radius:8px;overflow:hidden">
+        <button onClick="{{ zoomIn }}" title="Acercar" style="appearance:none;border:0;background:transparent;width:32px;height:30px;cursor:pointer;font-size:16px;color:#1b1f24" style-hover="background:#f1f3f5">+</button>
+        <div style="height:1px;background:#eceef0"></div>
+        <button onClick="{{ zoomOut }}" title="Alejar" style="appearance:none;border:0;background:transparent;width:32px;height:30px;cursor:pointer;font-size:16px;color:#1b1f24" style-hover="background:#f1f3f5">−</button>
+        <div style="height:1px;background:#eceef0"></div>
+        <button onClick="{{ fit }}" title="Ajustar vista (F)" style="appearance:none;border:0;background:transparent;width:32px;height:30px;cursor:pointer;display:grid;place-items:center" style-hover="background:#f1f3f5">
+          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" style="fill:none;stroke:#1b1f24;stroke-width:1.4"></path></svg>
+        </button>
+      </div>
+
+      <div style="position:absolute;left:16px;bottom:14px;display:flex;align-items:flex-end;gap:16px;pointer-events:none">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+          <svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2L18 26L11 20L4 26Z" style="fill:#1b1f24"></path><path d="M11 2L11 20L4 26Z" style="fill:#fff;stroke:#1b1f24;stroke-width:1"></path></svg>
+          <span style="font:600 10px 'IBM Plex Mono',monospace">N</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <div style="display:flex;height:6px;width:{{ scale.w }}px;border:1px solid #1b1f24">
+            <div style="flex:1;background:#1b1f24"></div><div style="flex:1;background:#fff"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;width:{{ scale.w }}px;font:500 10px 'IBM Plex Mono',monospace;color:#1b1f24"><span>0</span><span>{{ scale.label }}</span></div>
+        </div>
+      </div>
+
+      
+
+      <sc-if value="{{ toast.on }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;right:14px;bottom:14px;background:#fff;border:1px solid #cfe0d3;border-radius:8px;padding:9px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 20px rgba(20,24,30,.08)">
+          <span style="width:8px;height:8px;border-radius:50%;background:#3f9a5c"></span>{{ toast.text }}
+        </div>
+      </sc-if>
+      </div>
+    </main>
+  </div>
+
+  <footer style="display:flex;align-items:center;gap:18px;padding:0 14px;background:#fff;border-top:1px solid #e3e5e8;font:400 11px 'IBM Plex Mono',monospace;color:#69717b;white-space:nowrap;overflow:hidden">
+    <span style="min-width:150px;flex:none">{{ status.cursor }}</span>
+    <button onClick="{{ toggleSnap }}" style="appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font:500 11px 'IBM Plex Mono',monospace;color:{{ status.snapFg }}">SNAP 0.05 m · {{ status.snap }}</button>
+    <span>{{ status.counts }}</span>
+    <span style="color:{{ status.warnFg }}">{{ status.warn }}</span>
+    <span style="flex:1"></span>
+    <sc-if value="{{ hint.on }}" hint-placeholder-val="{{ true }}">
+      <span style="display:flex;gap:8px;min-width:0;overflow:hidden"><b style="font-weight:600;color:#2f6fae;flex:none">{{ hint.tag }}</b><span style="overflow:hidden;text-overflow:ellipsis;font-family:'IBM Plex Sans',sans-serif;font-size:11.5px">{{ hint.text }}</span></span>
+    </sc-if>
+    <span style="flex:none">{{ status.zoom }}</span>
+  </footer>
+
+  <sc-if value="{{ et.on }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(27,31,36,.38);display:grid;place-items:center;z-index:10">
+      <div style="width:min(520px,calc(100vw - 32px));background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(20,24,30,.25);overflow:hidden">
+        <div style="padding:18px 20px 14px;border-bottom:1px solid #eceef0;display:flex;align-items:center;gap:12px">
+          <div style="width:34px;height:34px;border-radius:8px;background:#eef3f9;display:grid;place-items:center;font:600 11px 'IBM Plex Mono',monospace;color:#2f6fae">ET</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:600">Extraer cargas de ETABS</div>
+            <div style="font-size:12px;color:#69717b">Reacciones P, Mx, My en la base, asignadas por coordenadas</div>
+          </div>
+          <button onClick="{{ closeEtabs }}" style="appearance:none;border:0;background:transparent;font-size:18px;color:#9aa1a9;cursor:pointer" style-hover="color:#1b1f24">×</button>
+        </div>
+
+        <sc-if value="{{ et.cfg }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center">
+              <span style="font-size:12.5px;color:#69717b">Modelo</span>
+              <div style="display:flex;align-items:center;gap:8px;border:1px solid #e3e5e8;border-radius:6px;height:32px;padding:0 10px;font:500 12.5px 'IBM Plex Mono',monospace">Edificio_Lote14.EDB<span style="flex:1"></span><span style="font:500 10.5px 'IBM Plex Sans',sans-serif;color:#3f9a5c;background:#ebf6ee;border-radius:4px;padding:2px 6px">Conectado</span></div>
+              <span style="font-size:12.5px;color:#69717b">Nivel de apoyo</span>
+              <div style="display:flex;align-items:center;border:1px solid #e3e5e8;border-radius:6px;height:32px;padding:0 10px;font:500 12.5px 'IBM Plex Mono',monospace">Base · z = 0.00</div>
+            </div>
+            <div>
+              <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#69717b;margin-bottom:6px">Casos de carga</div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <sc-for list="{{ etMap }}" as="m" hint-placeholder-count="4">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) 20px 120px;gap:8px;align-items:center;background:#f7f8f9;border-radius:6px;padding:6px 10px">
+                    <span style="font:500 12px 'IBM Plex Mono',monospace">{{ m.src }}</span>
+                    <span style="color:#9aa1a9">→</span>
+                    <span style="font:600 12px 'IBM Plex Mono',monospace;color:{{ m.fg }}">{{ m.dst }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ et.run }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:20px">
+            <div style="height:6px;background:#eceef0;border-radius:3px;overflow:hidden"><div style="height:100%;width:{{ et.pct }};background:#2f6fae;border-radius:3px"></div></div>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-top:14px;font:400 12px 'IBM Plex Mono',monospace">
+              <sc-for list="{{ et.log }}" as="l" hint-placeholder-count="3">
+                <div style="display:flex;gap:8px;color:{{ l.fg }}"><span style="width:12px">{{ l.mark }}</span>{{ l.text }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ et.done }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:12px 20px 4px;max-height:300px;overflow:auto">
+            <div style="display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr)) 60px;gap:6px;font:500 10.5px 'IBM Plex Mono',monospace;color:#9aa1a9;padding:4px 6px">
+              <span>ID</span><span style="text-align:right">CM</span><span style="text-align:right">CV</span><span style="text-align:right">SX</span><span style="text-align:right">SY</span><span></span>
+            </div>
+            <sc-for list="{{ et.rows }}" as="r" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr)) 60px;gap:6px;font:500 12px 'IBM Plex Mono',monospace;padding:5px 6px;border-top:1px solid #f0f1f3">
+                <span style="font-weight:600">{{ r.id }}</span><span style="text-align:right">{{ r.cm }}</span><span style="text-align:right">{{ r.cv }}</span><span style="text-align:right">{{ r.sx }}</span><span style="text-align:right">{{ r.sy }}</span>
+                <span style="font:500 10px 'IBM Plex Sans',sans-serif;color:{{ r.tagFg }};text-align:right">{{ r.tag }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="padding:14px 20px;border-top:1px solid #eceef0;display:flex;justify-content:flex-end;gap:8px;background:#fafbfb">
+          <button onClick="{{ closeEtabs }}" style="appearance:none;border:1px solid #e3e5e8;background:#fff;border-radius:7px;height:34px;padding:0 14px;cursor:pointer;font-size:13px">Cancelar</button>
+          <button onClick="{{ et.primary }}" style="appearance:none;border:0;background:#2f6fae;color:#fff;border-radius:7px;height:34px;padding:0 16px;cursor:pointer;font-size:13px;font-weight:500;opacity:{{ et.primOp }}" style-hover="background:#245d95">{{ et.primLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SOILS = [
+  { code: 'S0', short: 'Roca dura', name: 'Roca dura', vs: '> 1500 m/s', q: 600, tp: 0.3, tl: 3.0, desc: 'Roca sana, con ondas de corte muy rápidas.' },
+  { code: 'S1', short: 'Muy rígido', name: 'Roca o suelo muy rígido', vs: '500 – 1500 m/s', q: 400, tp: 0.4, tl: 2.5, desc: 'Roca fracturada, grava densa o arena muy densa.' },
+  { code: 'S2', short: 'Intermedio', name: 'Suelo intermedio', vs: '180 – 500 m/s', q: 200, tp: 0.6, tl: 2.0, desc: 'Arena medianamente densa o arcilla compacta.' },
+  { code: 'S3', short: 'Blando', name: 'Suelo blando', vs: '< 180 m/s', q: 100, tp: 1.0, tl: 1.6, desc: 'Arena suelta, arcilla blanda o limo.' },
+];
+const ZONES = [
+  { code: 'Z4', z: 0.45, name: 'Sismicidad muy alta' }, { code: 'Z3', z: 0.35, name: 'Sismicidad alta' },
+  { code: 'Z2', z: 0.25, name: 'Sismicidad media' }, { code: 'Z1', z: 0.10, name: 'Sismicidad baja' },
+];
+const SF = { Z4: [0.8, 1.0, 1.05, 1.10], Z3: [0.8, 1.0, 1.15, 1.20], Z2: [0.8, 1.0, 1.20, 1.40], Z1: [0.8, 1.0, 1.60, 2.00] };
+const ACC = '#2f6fae', SOFT = '#eaf1f9', INK = '#1b1f24', MUTE = '#69717b', LINE = '#e3e5e8', WARN = '#c77a1c', ERR = '#c0443a';
+const f2 = v => (+v).toFixed(2);
+function epoly(e) {
+  const r = e.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const T = (u, v) => [e.x + u * c - v * s, e.y + u * s + v * c];
+  if (e.type === 'col') return [T(-e.b / 2, -e.h / 2), T(e.b / 2, -e.h / 2), T(e.b / 2, e.h / 2), T(-e.b / 2, e.h / 2)];
+  if (e.type === 'placa') return [T(-e.L / 2, -e.t / 2), T(e.L / 2, -e.t / 2), T(e.L / 2, e.t / 2), T(-e.L / 2, e.t / 2)];
+  return [T(0, 0), T(e.a, 0), T(e.a, e.t), T(e.t, e.t), T(e.t, e.b2), T(0, e.b2)];
+}
+function ecenter(e) {
+  if (e.type !== 'placaL') return [e.x, e.y];
+  const r = e.rot * Math.PI / 180, u = e.t / 2;
+  return [e.x + u * Math.cos(r) - u * Math.sin(r), e.y + u * Math.sin(r) + u * Math.cos(r)];
+}
+const earea = e => e.type === 'col' ? e.b * e.h : e.type === 'placa' ? e.L * e.t : (e.a + e.b2 - e.t) * e.t;
+const esec = e => e.type === 'col' ? `Columna ${f2(e.b)}×${f2(e.h)}` : e.type === 'placa' ? `Placa ${f2(e.L)}×${f2(e.t)}` : `Placa L ${f2(e.a)}+${f2(e.b2)}×${f2(e.t)}`;
+function pip(p, poly) {
+  let ins = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (((yi > p[1]) !== (yj > p[1])) && (p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi)) ins = !ins;
+  }
+  return ins;
+}
+function sarea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; a += x1 * y2 - x2 * y1; } return a / 2; }
+function centroid(p) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length], k = x1 * y2 - x2 * y1; a += k; cx += (x1 + x2) * k; cy += (y1 + y2) * k; }
+  return a ? [cx / (3 * a), cy / (3 * a)] : p[0];
+}
+function bbox(p) { const xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
+function combos(e) {
+  const v = c => [0, 1, 2].map(k => lv(e, c, k));
+  const [CM, CV, SX, SY] = ['CM', 'CV', 'SX', 'SY'].map(v);
+  const lin = (a, b, c, d) => [0, 1, 2].map(k => a * CM[k] + b * CV[k] + c * SX[k] + d * SY[k]);
+  return [
+    ['U1', '1.4 CM + 1.7 CV', lin(1.4, 1.7, 0, 0)],
+    ['U2', '1.25 (CM+CV) + SX', lin(1.25, 1.25, 1, 0)], ['U3', '1.25 (CM+CV) − SX', lin(1.25, 1.25, -1, 0)],
+    ['U4', '1.25 (CM+CV) + SY', lin(1.25, 1.25, 0, 1)], ['U5', '1.25 (CM+CV) − SY', lin(1.25, 1.25, 0, -1)],
+    ['U6', '0.9 CM + SX', lin(0.9, 0, 1, 0)], ['U7', '0.9 CM − SX', lin(0.9, 0, -1, 0)],
+    ['U8', '0.9 CM + SY', lin(0.9, 0, 0, 1)], ['U9', '0.9 CM − SY', lin(0.9, 0, 0, -1)],
+  ].map(([name, expr, r]) => ({ name, expr, v: r[0], mx: r[1], my: r[2] }));
+}
+const CASES = [['CM', 'Carga muerta'], ['CV', 'Carga viva'], ['SX', 'Sismo X'], ['SY', 'Sismo Y']];
+const hasLoads = e => !!(e.ld && e.ld.CM[0] != null && e.ld.CV[0] != null);
+const lv = (e, c, k) => (e.ld && e.ld[c][k]) || 0;
+const mkLd = (cm, cv, cs) => cm == null ? null : ({
+  CM: [cm, Math.round(cm * 0.08), Math.round(cm * 0.05)], CV: [cv, Math.round(cv * 0.08), Math.round(cv * 0.05)],
+  SX: [cs, Math.round(cs * 2.4), 0], SY: [Math.round(cs * 0.75), 0, Math.round(cs * 1.9)] });
+const ps = e => lv(e, 'CM', 0) + lv(e, 'CV', 0);
+const INIT = [
+  { id: 'C1', type: 'col', x: 0.2, y: 11.8, b: 0.4, h: 0.4, rot: 0, ld: mkLd(180, 45, 20) },
+  { id: 'P1', type: 'placa', x: 6.0, y: 11.875, L: 3.0, t: 0.25, rot: 0, ld: mkLd(420, 110, 260) },
+  { id: 'P2', type: 'placa', x: 13.875, y: 11.1, L: 1.8, t: 0.25, rot: 90, ld: mkLd(260, 70, 190) },
+  { id: 'C2', type: 'col', x: 0.2, y: 7.5, b: 0.4, h: 0.6, rot: 0, ld: mkLd(310, 85, 35) },
+  { id: 'C3', type: 'col', x: 0.2, y: 4.5, b: 0.4, h: 0.5, rot: 0, ld: mkLd(290, 80, 30) },
+  { id: 'C4', type: 'col', x: 4.8, y: 7.5, b: 0.5, h: 0.5, rot: 0, ld: mkLd(640, 180, 45) },
+  { id: 'C5', type: 'col', x: 9.8, y: 7.5, b: 0.5, h: 0.5, rot: 0, ld: mkLd(600, 170, 42) },
+  { id: 'PL1', type: 'placaL', x: 14, y: 4.5, a: 1.5, b2: 1.5, t: 0.25, rot: 90, ld: null },
+  { id: 'P3', type: 'placa', x: 1.3, y: 0.125, L: 2.6, t: 0.25, rot: 0, ld: mkLd(300, 80, 210) },
+  { id: 'C6', type: 'col', x: 9.8, y: 0.2, b: 0.4, h: 0.4, rot: 0, ld: null },
+];
+
+class Component extends DCLogic {
+  state = {
+    tab: 'terreno', terrSel: 'suelo', soil: 'S2', zone: 'Z4', qadm: 200, gamma: 18, df: 1.5,
+    poly: [[0, 0], [10, 0], [10, 4.5], [14, 4.5], [14, 12], [0, 12]], selV: null,
+    elems: INIT, selE: null, tool: 'sel', ghostRot: 0,
+    defCol: { b: 0.4, h: 0.4 }, defPl: { L: 1.5, t: 0.25 }, defL: { a: 1.2, b2: 1.2, t: 0.25 },
+    view: { cx: 7, cy: 6, s: 36 }, size: { w: 900, h: 600 }, cur: null, snap: true,
+    showAxes: true, showDims: true, showLoads: true, showTrib: false, edit: null, etabs: null, toast: null,
+  };
+  svgRef = React.createRef(); wrapRef = React.createRef();
+  hist = []; fut = []; drag = null;
+
+  componentDidMount() {
+    const el = this.wrapRef.current;
+    this.ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      const first = !this.sized; this.sized = true;
+      this.setState({ size: { w: r.width, h: r.height } }, () => first && this.fit());
+    });
+    this.ro.observe(el);
+    this.wheel = e => this.onWheel(e);
+    this.svgRef.current.addEventListener('wheel', this.wheel, { passive: false });
+    this.key = e => this.onKey(e);
+    window.addEventListener('keydown', this.key);
+  }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); window.removeEventListener('keydown', this.key); clearInterval(this.etT); clearTimeout(this.toT); }
+
+  snapshot() { return JSON.stringify({ poly: this.state.poly, elems: this.state.elems }); }
+  pushHist() { this.hist.push(this.snapshot()); if (this.hist.length > 80) this.hist.shift(); this.fut = []; }
+  undo = () => { if (!this.hist.length) return; this.fut.push(this.snapshot()); const s = JSON.parse(this.hist.pop()); this.setState({ ...s, selV: null }); };
+  redo = () => { if (!this.fut.length) return; this.hist.push(this.snapshot()); const s = JSON.parse(this.fut.pop()); this.setState({ ...s, selV: null }); };
+
+  sn(v) { return this.state.snap ? Math.round(v / 0.05) * 0.05 : v; }
+  toWorld(e) {
+    const r = this.svgRef.current.getBoundingClientRect(), v = this.state.view;
+    return [v.cx + (e.clientX - r.left - r.width / 2) / v.s, v.cy - (e.clientY - r.top - r.height / 2) / v.s];
+  }
+  fit = () => {
+    const b = bbox(this.state.poly), { w, h } = this.state.size;
+    const top = 56, bot = 94, px = Math.min(220, w * 0.24);
+    const s = Math.max(6, Math.min((w - px) / (b.x1 - b.x0 || 1), (h - top - bot) / (b.y1 - b.y0 || 1)));
+    this.setState({ view: { s, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2 + (top - bot) / 2 / s } });
+  };
+  zoomBy(k) { const v = this.state.view; this.setState({ view: { ...v, s: Math.min(400, Math.max(6, v.s * k)) } }); }
+  onWheel(e) {
+    e.preventDefault();
+    const r = this.svgRef.current.getBoundingClientRect(), v = this.state.view;
+    const mx = e.clientX - r.left - r.width / 2, my = e.clientY - r.top - r.height / 2;
+    const wx = v.cx + mx / v.s, wy = v.cy - my / v.s;
+    const s = Math.min(400, Math.max(6, v.s * Math.exp(-e.deltaY * 0.0015)));
+    this.setState({ view: { s, cx: wx - mx / s, cy: wy + my / s } });
+  }
+  toast(text) { clearTimeout(this.toT); this.setState({ toast: text }); this.toT = setTimeout(() => this.setState({ toast: null }), 2800); }
+
+  updElem(id, patch) { this.setState(s => ({ elems: s.elems.map(e => e.id === id ? { ...e, ...patch } : e) })); }
+  nextId(pre) {
+    const re = new RegExp('^' + pre + '(\\d+)$'); let m = 0;
+    this.state.elems.forEach(e => { const r = re.exec(e.id); if (r) m = Math.max(m, +r[1]); });
+    return pre + (m + 1);
+  }
+  makeElem(t, x, y, rot) {
+    const st = this.state, pre = { col: 'C', placa: 'P', placaL: 'PL' }[t];
+    const e = { id: this.nextId(pre), type: t, x, y, rot, ld: null };
+    if (t === 'col') Object.assign(e, st.defCol);
+    if (t === 'placa') Object.assign(e, st.defPl);
+    if (t === 'placaL') Object.assign(e, st.defL);
+    return e;
+  }
+  place(wx, wy) {
+    const e = this.makeElem(this.state.tool, this.sn(wx), this.sn(wy), this.state.ghostRot);
+    this.pushHist(); this.setState(s => ({ elems: [...s.elems, e], selE: e.id }));
+  }
+  rotate = () => {
+    const st = this.state;
+    if (st.tab !== 'cols') return;
+    if (st.tool !== 'sel') { this.setState({ ghostRot: (st.ghostRot + 90) % 360 }); return; }
+    const e = st.elems.find(x => x.id === st.selE); if (!e) return;
+    this.pushHist(); this.updElem(e.id, { rot: (e.rot + 90) % 360 });
+  };
+  duplicate = () => {
+    const st = this.state, e = st.elems.find(x => x.id === st.selE); if (!e) return;
+    const pre = { col: 'C', placa: 'P', placaL: 'PL' }[e.type];
+    const n = { ...e, id: this.nextId(pre), x: e.x + 1, y: e.y - 1 };
+    this.pushHist(); this.setState({ elems: [...st.elems, n], selE: n.id });
+  };
+  delSel = () => {
+    const st = this.state; if (!st.selE) return;
+    this.pushHist(); this.setState({ elems: st.elems.filter(e => e.id !== st.selE), selE: null });
+  };
+  delVertex(i) {
+    const p = this.state.poly; if (i == null || p.length <= 3) return;
+    this.pushHist(); this.setState({ poly: p.filter((_, k) => k !== i), selV: null });
+  }
+  setPreset(kind) {
+    const b = bbox(this.state.poly), F = +(b.x1 - b.x0).toFixed(2), D = +(b.y1 - b.y0).toFixed(2);
+    const P = {
+      rect: [[0, 0], [F, 0], [F, D], [0, D]],
+      L: [[0, 0], [0.71 * F, 0], [0.71 * F, 0.375 * D], [F, 0.375 * D], [F, D], [0, D]],
+      trap: [[0, 0], [F, 0], [0.88 * F, D], [0.1 * F, D]],
+    }[kind].map(([x, y]) => [Math.round(x * 20) / 20, Math.round(y * 20) / 20]);
+    this.pushHist(); this.setState({ poly: P, selV: null, terrSel: 'dims' }, this.fit);
+  }
+  setBox(F, D) {
+    const p = this.state.poly, b = bbox(p), w = b.x1 - b.x0 || 1, h = b.y1 - b.y0 || 1;
+    this.setState({ poly: p.map(([x, y]) => [Math.round((b.x0 + (x - b.x0) * (F ?? w) / w) * 100) / 100, Math.round((b.y0 + (y - b.y0) * (D ?? h) / h) * 100) / 100]) });
+  }
+
+  onBgDown = e => {
+    if (e.button === 2) return;
+    const st = this.state, [wx, wy] = this.toWorld(e);
+    if (st.tab === 'cols' && st.tool !== 'sel' && e.button === 0) { this.place(wx, wy); return; }
+    this.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, v0: { ...st.view }, moved: false };
+    this.svgRef.current.setPointerCapture(e.pointerId);
+  };
+  onElDown = e => {
+    const st = this.state; if (st.tab !== 'cols' || st.tool !== 'sel') return;
+    e.stopPropagation();
+    const id = e.currentTarget.getAttribute('data-id'), el = st.elems.find(x => x.id === id), [wx, wy] = this.toWorld(e);
+    this.pushHist();
+    this.drag = { kind: 'e', id, ox: wx - el.x, oy: wy - el.y };
+    this.setState({ selE: id });
+    this.svgRef.current.setPointerCapture(e.pointerId);
+  };
+  onVDown = e => {
+    e.stopPropagation();
+    const i = +e.currentTarget.getAttribute('data-i');
+    this.pushHist(); this.drag = { kind: 'v', i };
+    this.setState({ selV: i, terrSel: 'dims' });
+    this.svgRef.current.setPointerCapture(e.pointerId);
+  };
+  onVDbl = e => { e.stopPropagation(); this.delVertex(+e.currentTarget.getAttribute('data-i')); };
+  onMidDown = e => {
+    e.stopPropagation();
+    const i = +e.currentTarget.getAttribute('data-i'), p = this.state.poly, a = p[i], b = p[(i + 1) % p.length];
+    const np = p.slice(); np.splice(i + 1, 0, [this.sn((a[0] + b[0]) / 2), this.sn((a[1] + b[1]) / 2)]);
+    this.pushHist(); this.drag = { kind: 'v', i: i + 1 };
+    this.setState({ poly: np, selV: i + 1, terrSel: 'dims' });
+    this.svgRef.current.setPointerCapture(e.pointerId);
+  };
+  onMove = e => {
+    const [wx, wy] = this.toWorld(e), d = this.drag;
+    if (!d) { this.setState({ cur: [wx, wy] }); return; }
+    if (d.kind === 'pan') {
+      const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
+      this.setState({ view: { ...d.v0, cx: d.v0.cx - dx / d.v0.s, cy: d.v0.cy + dy / d.v0.s }, cur: [wx, wy] });
+    } else if (d.kind === 'v') {
+      const p = this.state.poly.slice(), n = p.length;
+      let x = this.sn(wx), y = this.sn(wy);
+      const tol = 8 / this.state.view.s;
+      [p[(d.i + n - 1) % n], p[(d.i + 1) % n]].forEach(q => { if (Math.abs(q[0] - x) < tol) x = q[0]; if (Math.abs(q[1] - y) < tol) y = q[1]; });
+      p[d.i] = [x, y];
+      this.setState({ poly: p, cur: [wx, wy] });
+    } else if (d.kind === 'e') {
+      this.setState(s => ({ cur: [wx, wy], elems: s.elems.map(el => el.id === d.id ? { ...el, x: this.sn(wx - d.ox), y: this.sn(wy - d.oy) } : el) }));
+    }
+  };
+  onUp = () => {
+    const d = this.drag; this.drag = null;
+    if (d && d.kind === 'pan' && !d.moved) this.setState({ selE: null, selV: null });
+  };
+  onLeave = () => { if (!this.drag) this.setState({ cur: null }); };
+  onKey(e) {
+    if (e.target && e.target.matches && e.target.matches('input,select,textarea')) return;
+    const k = e.key.toLowerCase(), st = this.state, mod = e.ctrlKey || e.metaKey;
+    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); return; }
+    if (mod && k === 'y') { e.preventDefault(); this.redo(); return; }
+    if (mod && k === 'd') { e.preventDefault(); this.duplicate(); return; }
+    if (k === 'escape') { this.setState({ tool: 'sel', etabs: null, selE: null, selV: null }); return; }
+    if (k === 'f') { this.fit(); return; }
+    if (st.tab === 'cols') {
+      const tools = { v: 'sel', c: 'col', p: 'placa', l: 'placaL' };
+      if (tools[k]) this.setState({ tool: tools[k], ghostRot: 0 });
+      else if (k === 'r') this.rotate();
+      else if (k === 'delete' || k === 'backspace') this.delSel();
+    } else if ((k === 'delete' || k === 'backspace') && st.selV != null) this.delVertex(st.selV);
+  }
+
+  fld(key, sym, label, unit, get, set, dec = 2, nullable = false) {
+    const ed = this.state.edit, v = get();
+    return {
+      sym, label, unit, bd: ed && ed.key === key ? ACC : LINE,
+      value: ed && ed.key === key ? ed.text : (v == null ? '' : (+v).toFixed(dec)),
+      onFocus: e => { this.pushHist(); this.setState({ edit: { key, text: e.target.value } }); const t = e.target; setTimeout(() => t.select && t.select(), 0); },
+      onChange: e => {
+        const t = e.target.value; this.setState({ edit: { key, text: t } });
+        if (nullable && t.trim() === '') { set(null); return; }
+        const n = parseFloat(t.replace(',', '.')); if (isFinite(n)) set(n);
+      },
+      onBlur: () => this.setState({ edit: null }),
+      onKeyDown: e => { if (e.key === 'Enter') e.target.blur(); },
+    };
+  }
+
+  tribAreas() {
+    const { poly, elems } = this.state;
+    const key = JSON.stringify([poly, elems.map(e => [e.id, e.x, e.y, e.type, e.rot, e.t])]);
+    if (this._tk === key) return this._tv;
+    const b = bbox(poly), st = 0.25, A = {}, C = elems.map(e => [e.id, ecenter(e)]);
+    elems.forEach(e => A[e.id] = 0);
+    if (C.length) for (let x = b.x0 + st / 2; x < b.x1; x += st) for (let y = b.y0 + st / 2; y < b.y1; y += st) {
+      if (!pip([x, y], poly)) continue;
+      let bi = null, bd = 1e9;
+      for (const [id, c] of C) { const d = (c[0] - x) ** 2 + (c[1] - y) ** 2; if (d < bd) { bd = d; bi = id; } }
+      A[bi] += st * st;
+    }
+    this._tk = key; this._tv = A; return A;
+  }
+  isOutside(e) {
+    const c = ecenter(e), poly = this.state.poly;
+    return epoly(e).some(p => { const q = [p[0] + (c[0] - p[0]) * 0.02, p[1] + (c[1] - p[1]) * 0.02]; return !pip(q, poly); });
+  }
+
+  openEtabs = () => this.setState({ etabs: { step: 'cfg' } });
+  closeEtabs = () => { clearInterval(this.etT); this.setState({ etabs: null }); };
+  runEtabs = () => {
+    const t0 = performance.now();
+    this.setState({ etabs: { step: 'run', prog: 0 } });
+    clearInterval(this.etT);
+    this.etT = setInterval(() => {
+      const p = Math.min(1, (performance.now() - t0) / 2400);
+      if (p >= 1) {
+        clearInterval(this.etT);
+        const A = this.tribAreas();
+        const res = this.state.elems.map(e => {
+          const a = A[e.id] || 0, cm = Math.round(a * 5 * 7.2 + earea(e) * 24 * 15), cv = Math.round(a * 5 * 2.0);
+          const ld = mkLd(cm, cv, Math.round(cm * (e.type === 'col' ? 0.07 : 0.48)));
+          return { id: e.id, ld, cm: ld.CM[0], cv: ld.CV[0], sx: ld.SX[0], sy: ld.SY[0], was: hasLoads(e) };
+        });
+        this.setState({ etabs: { step: 'done', prog: 1, res } });
+      } else this.setState({ etabs: { step: 'run', prog: p } });
+    }, 50);
+  };
+  applyEtabs = () => {
+    const res = this.state.etabs.res, m = {}; res.forEach(r => m[r.id] = r);
+    this.pushHist();
+    this.setState(s => ({ elems: s.elems.map(e => m[e.id] ? { ...e, ld: m[e.id].ld } : e), etabs: null }));
+    this.toast(`Cargas importadas desde ETABS · ${res.length} elementos`);
+  };
+
+  renderVals() {
+    const st = this.state, { w, h } = st.size, { cx, cy, s } = st.view;
+    const X = x => w / 2 + (x - cx) * s, Y = y => h / 2 - (y - cy) * s;
+    const P = arr => arr.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+    const isT = st.tab === 'terreno', isC = !isT;
+    const poly = st.poly, soil = SOILS.find(x => x.code === st.soil), si = SOILS.indexOf(soil), zone = ZONES.find(z => z.code === st.zone);
+    const Sf = SF[st.zone][si], area = Math.abs(sarea(poly)), bb = bbox(poly);
+    let perim = 0; poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length]; perim += Math.hypot(q[0] - p[0], q[1] - p[1]); });
+    const ccw = sarea(poly) > 0;
+    const tile = (on) => ({ bd: on ? ACC : LINE, bg: on ? SOFT : '#fff', fg: on ? ACC : INK });
+
+    // grid
+    const minorM = s >= 28 ? 0.5 : s >= 12 ? 1 : 5, minor = minorM * s, major = 5 * s;
+    const g = { minor, major, ox: X(0), oy: Y(0), minorPath: `M ${minor} 0 L 0 0 0 ${minor}`, majorPath: `M ${major} 0 L 0 0 0 ${major}` };
+
+    const cen = centroid(poly);
+    const big = Math.min(bb.x1 - bb.x0, bb.y1 - bb.y0) * s >= 160;
+    const terr = { show: big, pts: P(poly), lx: X(cen[0]), ly: Y(cen[1]) - 4, ly2: Y(cen[1]) + 12, areaTxt: `${f2(area)} m²`, hatchOp: isT ? 1 : 0.5, op: big ? 1 : 0 };
+
+    // edges & vertices (terreno)
+    const edges = [], mids = [], verts = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (L < 0.01) return;
+      let nx = (q[1] - p[1]) / L, ny = -(q[0] - p[0]) / L; if (!ccw) { nx = -nx; ny = -ny; }
+      const mx = X((p[0] + q[0]) / 2), my = Y((p[1] + q[1]) / 2);
+      if ((isT || (st.showDims && !st.showAxes)) && L * s >= 60) {
+        const text = f2(L) + ' m', rw = text.length * 6.7 + 12, ex = mx + nx * 20, ey = my - ny * 20;
+        edges.push({ x: ex, y: ey, text });
+      }
+      if (isT && L * s >= 60) mids.push({ i, x: mx, y: my, d: `M ${mx - 3.5} ${my} H ${mx + 3.5} M ${mx} ${my - 3.5} V ${my + 3.5}` });
+    });
+    if (isT) poly.forEach((p, i) => {
+      const a = poly[(i + poly.length - 1) % poly.length], b = poly[(i + 1) % poly.length];
+      let dx = (p[0] - a[0]) / (Math.hypot(p[0] - a[0], p[1] - a[1]) || 1) - (b[0] - p[0]) / (Math.hypot(b[0] - p[0], b[1] - p[1]) || 1);
+      let dy = (p[1] - a[1]) / (Math.hypot(p[0] - a[0], p[1] - a[1]) || 1) - (b[1] - p[1]) / (Math.hypot(b[0] - p[0], b[1] - p[1]) || 1);
+      const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+      const sel = st.selV === i;
+      verts.push({ i, x: X(p[0]), y: Y(p[1]), fill: sel ? ACC : '#fff', label: 'V' + (i + 1), lx: X(p[0]) + dx * 16, ly: Y(p[1]) - dy * 16 });
+    });
+
+    // overall cotas
+    const cotas = [];
+    const fullX = poly.some((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.abs(Math.abs(q[0] - p[0]) - (bb.x1 - bb.x0)) < 0.01 && Math.abs(q[1] - p[1]) < 0.01; });
+    const fullY = poly.some((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.abs(Math.abs(q[1] - p[1]) - (bb.y1 - bb.y0)) < 0.01 && Math.abs(q[0] - p[0]) < 0.01; });
+    if (st.showDims) {
+      const yb = Y(bb.y0) + (isC && st.showAxes ? 72 : 48), xa = X(bb.x0), xb = X(bb.x1), xl = X(bb.x0) - 74, ya = Y(bb.y1), yc = Y(bb.y0);
+      const t1 = `${f2(bb.x1 - bb.x0)} m`, t2 = `${f2(bb.y1 - bb.y0)} m`;
+      if (!fullX) cotas.push({ d: `M ${xa} ${yb} H ${xb} M ${xa} ${yb - 6} V ${yb + 6} M ${xb} ${yb - 6} V ${yb + 6} M ${xa - 4} ${yb + 4} L ${xa + 4} ${yb - 4} M ${xb - 4} ${yb + 4} L ${xb + 4} ${yb - 4}`, tx: (xa + xb) / 2, cy: yb, rx: (xa + xb) / 2 - t1.length * 3.4 - 6, ry: yb - 9, rw: t1.length * 6.8 + 12, text: t1 });
+      if (!fullY) cotas.push({ d: `M ${xl} ${ya} V ${yc} M ${xl - 6} ${ya} H ${xl + 6} M ${xl - 6} ${yc} H ${xl + 6} M ${xl - 4} ${ya + 4} L ${xl + 4} ${ya - 4} M ${xl - 4} ${yc + 4} L ${xl + 4} ${yc - 4}`, tx: xl, cy: (ya + yc) / 2, rx: xl - t2.length * 3.4 - 6, ry: (ya + yc) / 2 - 9, rw: t2.length * 6.8 + 12, text: t2 });
+    }
+
+    // axes
+    const axes = [];
+    if (isC && st.showAxes) {
+      const pts = st.elems.filter(e => e.type !== 'placa').map(ecenter);
+      const uniq = arr => { const o = []; arr.sort((a, b) => a - b).forEach(v => { if (!o.length || v - o[o.length - 1].v > 0.35) o.push({ v, n: 1 }); }); return o.map(q => q.v); };
+      const xs = uniq(pts.map(p => p[0])), ys = uniq(pts.map(p => p[1]));
+      xs.forEach((x, i) => axes.push({ x1: X(x), y1: Y(bb.y1) - 22, x2: X(x), y2: Y(bb.y0) + 26, bx: X(x), by: Y(bb.y0) + 38, label: String(i + 1) }));
+      ys.forEach((y, i) => axes.push({ x1: X(bb.x0) - 26, y1: Y(y), x2: X(bb.x1) + 22, y2: Y(y), bx: X(bb.x0) - 38, by: Y(y), label: String.fromCharCode(65 + i) }));
+    }
+
+    // elements
+    const A = this.tribAreas();
+    let nMiss = 0, nOut = 0;
+    const els = st.elems.map(e => {
+      const pp = epoly(e), sel = st.selE === e.id && isC, out = this.isOutside(e), miss = !hasLoads(e);
+      if (miss) nMiss++; if (out) nOut++;
+      const sx = pp.map(p => X(p[0])), sy = pp.map(p => Y(p[1]));
+      const ptxt = (!st.showLoads || s < 30) ? '' : miss ? 'sin cargas' : `P ${Math.round(ps(e))} kN`;
+      return {
+        id: e.id, pts: P(pp), halo: sel ? 'rgba(47,111,174,.22)' : 'none',
+        fill: sel ? ACC : out ? ERR : e.type === 'col' ? '#4a5360' : '#2c333c',
+        stroke: out ? ERR : INK, dash: out ? '3 2' : 'none', cur: st.tool === 'sel' ? 'move' : 'crosshair',
+        lx: Math.max(...sx) + 4, ly: Math.min(...sy) + (st.showLoads ? 10 : 2),
+        lfill: sel ? ACC : out ? ERR : INK, pfill: miss ? WARN : MUTE, ptxt,
+      };
+    });
+    const trib = isC && st.showTrib ? st.elems.map(e => { const c = ecenter(e); return { x: X(c[0]), y: Y(c[1]), r: Math.sqrt((A[e.id] || 0) / Math.PI) * s }; }) : [];
+
+    // ghost
+    let ghost = { on: false, pts: '', cx: 0, cy: 0 };
+    if (isC && st.tool !== 'sel' && st.cur && !this.drag) {
+      const ge = this.makeElem(st.tool, this.sn(st.cur[0]), this.sn(st.cur[1]), st.ghostRot);
+      ghost = { on: true, pts: P(epoly(ge)), cx: X(ge.x), cy: Y(ge.y) };
+    }
+
+    // ribbon
+    const soilTiles = SOILS.map(x => ({ ...x, ...tile(x.code === st.soil), click: () => this.setState({ soil: x.code, qadm: x.q, terrSel: 'suelo' }) }));
+    const zoneTiles = ZONES.map(z => ({ code: z.code, name: z.name, z: z.z.toFixed(2), ...tile(z.code === st.zone), click: () => this.setState({ zone: z.code, terrSel: 'zona' }) }));
+    const dimFields = [
+      this.fld('F', '', 'Frente', 'm', () => bb.x1 - bb.x0, v => v > 1 && this.setBox(v, null)),
+      this.fld('D', '', 'Fondo', 'm', () => bb.y1 - bb.y0, v => v > 1 && this.setBox(null, v)),
+    ];
+    const tb = on => ({ bd: on ? ACC : LINE, bg: on ? SOFT : '#fff', fg: on ? ACC : INK });
+    const tg = (label, k) => ({ label, fg: st[k] ? INK : MUTE, bd: st[k] ? ACC : '#b7bdc4', bg: st[k] ? ACC : '#fff', mark: st[k] ? '✓' : '', click: () => this.setState({ [k]: !st[k] }) });
+    const defFields = [
+      this.fld('dcb', '', 'Col. b', 'm', () => st.defCol.b, v => v > 0.1 && this.setState(s => ({ defCol: { ...s.defCol, b: v } }))),
+      this.fld('dch', '', 'Col. h', 'm', () => st.defCol.h, v => v > 0.1 && this.setState(s => ({ defCol: { ...s.defCol, h: v } }))),
+      this.fld('dpl', '', 'Placa L', 'm', () => st.defPl.L, v => v > 0.3 && this.setState(s => ({ defPl: { ...s.defPl, L: v }, defL: { ...s.defL, a: v * 0.8, b2: v * 0.8 } }))),
+      this.fld('dpt', '', 'Placa t', 'm', () => st.defPl.t, v => v > 0.1 && this.setState(s => ({ defPl: { ...s.defPl, t: v }, defL: { ...s.defL, t: v } }))),
+    ];
+
+    // panel
+    let panel = {}, sections = [], showLoads = false, loadRows = [], loadReads = [], showMatrix = false, showVerts = false, showCombos = false, showList = false, combosL = [], elemRows = [], matrix = [], matrixHead = [], vertRows = [];
+    const rd = (sym, label, value, fg = INK) => ({ sym, label, value, fg });
+    if (isT) {
+      if (st.terrSel === 'suelo') {
+        panel = { code: soil.code, title: soil.name, desc: soil.desc };
+        sections = [
+          { title: 'Propiedades del suelo', fields: [
+            this.fld('qadm', 'qₐ', 'Capacidad admisible', 'kPa', () => st.qadm, v => this.setState({ qadm: Math.max(10, v) }), 0),
+            this.fld('gam', 'γ', 'Peso unitario', 'kN/m³', () => st.gamma, v => this.setState({ gamma: v }), 1),
+            this.fld('df', 'Df', 'Profundidad desplante', 'm', () => st.df, v => this.setState({ df: Math.max(0.5, v) })),
+          ], reads: [rd('Vs', 'Onda de corte', soil.vs), rd('', 'qₐ referencial', `${soil.q} kPa`, MUTE)] },
+          { title: 'Periodos del suelo', fields: [], reads: [rd('Tₚ', 'Periodo corto', `${f2(soil.tp)} s`), rd('Tₗ', 'Periodo largo', `${f2(soil.tl)} s`), rd('S', `Factor de suelo (${zone.code})`, f2(Sf), ACC)] },
+        ];
+      } else if (st.terrSel === 'zona') {
+        panel = { code: zone.code, title: `Zona ${zone.code.slice(1)}`, desc: `${zone.name}. Aceleración máxima horizontal en suelo rígido.` };
+        sections = [{ title: 'Parámetros sísmicos', fields: [], reads: [rd('Z', 'Factor de zona', f2(zone.z), ACC), rd('S', `Factor de suelo (${soil.code})`, f2(Sf)), rd('Tₚ', 'Periodo corto', `${f2(soil.tp)} s`), rd('Tₗ', 'Periodo largo', `${f2(soil.tl)} s`), rd('ZS', 'Producto Z·S', f2(zone.z * Sf))] }];
+        showMatrix = true;
+        matrixHead = SOILS.map(x => ({ code: x.code, fg: x.code === st.soil ? ACC : '#9aa1a9' }));
+        matrix = ZONES.map(z => ({ code: z.code, fg: z.code === st.zone ? ACC : '#9aa1a9', cells: SOILS.map((x, k) => {
+          const on = z.code === st.zone && x.code === st.soil, row = z.code === st.zone || x.code === st.soil;
+          return { v: SF[z.code][k].toFixed(2), bg: on ? ACC : row ? SOFT : '#f5f6f7', fg: on ? '#fff' : row ? ACC : MUTE, click: () => this.setState({ zone: z.code, soil: x.code, qadm: x.q }) };
+        }) }));
+      } else {
+        panel = { code: `${poly.length} vértices`, title: 'Límite del terreno', desc: 'Polígono del lote en planta. Edite numéricamente o directamente sobre la vista.' };
+        sections = [{ title: 'Resumen', fields: [], reads: [rd('A', 'Área', `${f2(area)} m²`, ACC), rd('p', 'Perímetro', `${f2(perim)} m`), rd('F', 'Frente máx.', `${f2(bb.x1 - bb.x0)} m`), rd('D', 'Fondo máx.', `${f2(bb.y1 - bb.y0)} m`)] }];
+        showVerts = true;
+        vertRows = poly.map((p, i) => {
+          const on = st.selV === i;
+          const setV = (k, v) => this.setState(s => ({ poly: s.poly.map((q, j) => j === i ? (k ? [q[0], v] : [v, q[1]]) : q) }));
+          return { label: 'V' + (i + 1), bg: on ? ACC : '#f1f3f5', fg: on ? '#fff' : INK, click: () => this.setState({ selV: i }),
+            del: () => this.delVertex(i), fx: this.fld('vx' + i, '', '', '', () => p[0], v => setV(0, v)), fy: this.fld('vy' + i, '', '', '', () => p[1], v => setV(1, v)) };
+        });
+      }
+    } else {
+      const e = st.elems.find(x => x.id === st.selE);
+      if (e) {
+        const up = (k, min = 0.1) => v => this.updElem(e.id, { [k]: Math.max(min, v) });
+        const sec = e.type === 'col' ? [this.fld('b', 'b', 'Ancho (X local)', 'm', () => e.b, up('b')), this.fld('h', 'h', 'Peralte (Y local)', 'm', () => e.h, up('h'))]
+          : e.type === 'placa' ? [this.fld('L', 'L', 'Longitud', 'm', () => e.L, up('L', 0.3)), this.fld('t', 't', 'Espesor', 'm', () => e.t, up('t'))]
+          : [this.fld('a', 'a', 'Ala 1', 'm', () => e.a, up('a', 0.3)), this.fld('b2', 'b', 'Ala 2', 'm', () => e.b2, up('b2', 0.3)), this.fld('t', 't', 'Espesor', 'm', () => e.t, up('t'))];
+        const out = this.isOutside(e), miss = !hasLoads(e);
+        const cb = combos(e), mx = Math.max(...cb.map(c => c.v)), Ps = ps(e);
+        const Areq = Ps * 1.08 / st.qadm, Bq = Math.sqrt(Areq);
+        panel = { code: e.id, title: e.type === 'col' ? 'Columna' : e.type === 'placa' ? 'Placa' : 'Placa en L', desc: out ? 'El elemento sobresale del límite del terreno.' : miss ? 'Sin cargas asignadas. Ingréselas o extráigalas de ETABS.' : esec(e) };
+        sections = [
+          { title: 'Sección', fields: sec, reads: [rd('Ag', 'Área de sección', `${earea(e).toFixed(3)} m²`)] },
+          { title: 'Ubicación', fields: [
+            this.fld('x', 'X', 'Coordenada X', 'm', () => e.x, v => this.updElem(e.id, { x: v })),
+            this.fld('y', 'Y', 'Coordenada Y', 'm', () => e.y, v => this.updElem(e.id, { y: v })),
+            this.fld('rot', 'θ', 'Rotación', '°', () => e.rot, v => this.updElem(e.id, { rot: ((v % 360) + 360) % 360 }), 0),
+          ], reads: [] },
+        ];
+        showLoads = true;
+        const setL = (c, k) => v => this.setState(s2 => ({ elems: s2.elems.map(x => {
+          if (x.id !== e.id) return x;
+          const ld = x.ld ? JSON.parse(JSON.stringify(x.ld)) : { CM: [null, null, null], CV: [null, null, null], SX: [null, null, null], SY: [null, null, null] };
+          ld[c][k] = v; return { ...x, ld };
+        }) }));
+        loadRows = CASES.map(([c, name]) => ({ code: c, name, cells: [0, 1, 2].map(k => this.fld(`ld_${c}_${k}`, '', '', '', () => e.ld ? e.ld[c][k] : null, setL(c, k), 0, true)) }));
+        loadReads = [rd('At', 'Área tributaria', `${f2(A[e.id] || 0)} m²`), rd('Ps', 'Servicio CM + CV', miss ? '—' : `${Math.round(Ps)} kN`), rd('Az', 'Zapata requerida', miss ? '—' : `${f2(Areq)} m² · ${f2(Bq)}×${f2(Bq)}`, ACC)];
+        showCombos = !miss;
+        combosL = cb.map(c => { const gov = c.v === mx; return { name: c.name, expr: c.expr, p: Math.round(c.v), mx: Math.round(c.mx), my: Math.round(c.my), bg: gov ? SOFT : 'transparent', fg: gov ? ACC : INK }; });
+      } else {
+        const nC = st.elems.filter(x => x.type === 'col').length;
+        panel = { code: `${st.elems.length} elementos`, title: 'Columnas y placas', desc: `${nC} columnas · ${st.elems.length - nC} placas. Seleccione un elemento en la planta o en la lista.` };
+        showList = true;
+        elemRows = st.elems.map(x => ({ id: x.id, sec: esec(x), p: hasLoads(x) ? `${Math.round(ps(x))} kN` : 'sin cargas', fg: this.isOutside(x) ? ERR : hasLoads(x) ? INK : WARN, click: () => this.setState({ selE: x.id, tool: 'sel' }) }));
+      }
+    }
+    const segOn = on => ({ bg: on ? '#fff' : 'transparent', fg: on ? INK : MUTE, sh: on ? '0 1px 2px rgba(20,24,30,.12)' : 'none' });
+    const terrSegs = [['suelo', 'Suelo'], ['zona', 'Zona'], ['dims', 'Terreno']].map(([k, l]) => ({ label: l, ...segOn(st.terrSel === k), click: () => this.setState({ terrSel: k }) }));
+
+    // overlays
+    const chips = [{ text: `${soil.code} · ${soil.short}`, fg: INK }, { text: `${zone.code} · Z = ${zone.z.toFixed(2)}`, fg: INK }, { text: `qₐ = ${st.qadm} kPa`, fg: ACC }];
+    if (isC && nMiss) chips.push({ text: `${nMiss} sin cargas`, fg: WARN });
+    if (isC && nOut) chips.push({ text: `${nOut} fuera del terreno`, fg: ERR });
+    const nice = [0.5, 1, 2, 5, 10, 20, 50], sl = nice.find(n => n * s >= 60) || 50;
+    const toolNames = { col: ['COLUMNA', `Clic para insertar ${f2(st.defCol.b)}×${f2(st.defCol.h)} · R rotar · Esc salir`], placa: ['PLACA', `Clic para insertar ${f2(st.defPl.L)}×${f2(st.defPl.t)} · R rotar (${st.ghostRot}°) · Esc salir`], placaL: ['PLACA L', `Clic en la esquina exterior · R rotar (${st.ghostRot}°) · Esc salir`] };
+    const hint = isT ? { on: true, tag: 'TERRENO', text: 'Arrastre vértices · «+» añade · doble clic elimina · rueda para zoom' }
+      : st.tool !== 'sel' ? { on: true, tag: toolNames[st.tool][0], text: toolNames[st.tool][1] }
+      : { on: !st.selE, tag: 'SELECCIÓN', text: 'Clic para seleccionar · arrastre para mover · C columna · P placa · L placa en L' };
+
+    const et = st.etabs, ep = et ? et.prog || 0 : 0;
+    const logs = ['Conectando con ETABS (API)', 'Modelo Edificio_Lote14.EDB', 'Leyendo reacciones · nivel Base', 'Combinando Dead + SDL → CM', `Asignando a ${st.elems.length} elementos por coordenadas`];
+    const etV = {
+      on: !!et, cfg: et && et.step === 'cfg', run: et && et.step === 'run', done: et && et.step === 'done', pct: (ep * 100).toFixed(0) + '%',
+      log: logs.map((t, i) => { const th = i / logs.length, d = ep > th + 1 / logs.length, a = ep > th; return { text: t, mark: d ? '✓' : a ? '›' : '', fg: d ? INK : a ? ACC : '#b7bdc4' }; }),
+      rows: et && et.res ? et.res.map(r => ({ ...r, tag: r.was ? 'actualiza' : 'nuevo', tagFg: r.was ? MUTE : '#3f9a5c' })) : [],
+      primary: et && et.step === 'cfg' ? this.runEtabs : et && et.step === 'done' ? this.applyEtabs : () => {},
+      primLabel: et && et.step === 'done' ? `Aplicar a ${et.res.length} elementos` : et && et.step === 'run' ? 'Extrayendo…' : 'Extraer cargas',
+      primOp: et && et.step === 'run' ? 0.5 : 1,
+    };
+    const etMap = [{ src: 'Dead', dst: 'CM · muerta', fg: INK }, { src: 'SDL', dst: 'CM · muerta', fg: INK }, { src: 'Live', dst: 'CV · viva', fg: INK }, { src: 'SismoXX (envolvente)', dst: 'SX · sismo X', fg: ACC }, { src: 'SismoYY (envolvente)', dst: 'SY · sismo Y', fg: ACC }];
+
+    const tabStyle = on => ({ bg: on ? '#fff' : 'transparent', fg: on ? INK : MUTE, bd: on ? '#d9dce0' : 'transparent', num: on ? ACC : '#9aa1a9' });
+    const grp = k => st.terrSel === k ? ACC : MUTE;
+
+    return {
+      isT, isC, tabT: tabStyle(isT), tabC: tabStyle(isC),
+      goTerreno: () => this.setState({ tab: 'terreno', tool: 'sel', selE: null }),
+      goCols: () => this.setState({ tab: 'cols', selV: null }),
+      undo: this.undo, redo: this.redo, undoOp: this.hist.length ? 1 : 0.4, redoOp: this.fut.length ? 1 : 0.4,
+      soilTiles, zoneTiles, dimFields, defFields,
+      grpSuelo: grp('suelo'), grpZona: grp('zona'), grpDims: grp('dims'),
+      selSuelo: () => this.setState({ terrSel: 'suelo' }), selZona: () => this.setState({ terrSel: 'zona' }), selDims: () => this.setState({ terrSel: 'dims' }),
+      presetRect: () => this.setPreset('rect'), presetL: () => this.setPreset('L'), presetTrap: () => this.setPreset('trap'),
+      areaTxt: `${f2(area)} m²`, nVertTxt: `${poly.length} vértices · ${f2(perim)} m`,
+      tCol: tb(st.tool === 'col'), tPl: tb(st.tool === 'placa'), tL: tb(st.tool === 'placaL'), tSel: tb(st.tool === 'sel'),
+      toolCol: () => this.setState({ tool: 'col', ghostRot: 0 }), toolPlaca: () => this.setState({ tool: 'placa', ghostRot: 0 }),
+      toolL: () => this.setState({ tool: 'placaL', ghostRot: 0 }), toolSel: () => this.setState({ tool: 'sel' }),
+      rotate: this.rotate, duplicate: this.duplicate, delSel: this.delSel, selOp: st.selE ? 1 : 0.45,
+      toggles: [tg('Ejes', 'showAxes'), tg('Cotas', 'showDims'), tg('Cargas', 'showLoads'), tg('Área tributaria', 'showTrib')],
+      panel, terrSegs, sections, showLoadsT: showLoads, loadRows, loadReads, showMatrix, matrix, matrixHead, showVerts, vertRows, showCombos, combos: combosL, showList, elemRows,
+      openEtabs: this.openEtabs, etabsHint: nMiss ? `${nMiss} elementos sin cargas asignadas` : 'Todos los elementos tienen cargas',
+      wrapRef: this.wrapRef, svgRef: this.svgRef, onBgDown: this.onBgDown, onMove: this.onMove, onUp: this.onUp, onLeave: this.onLeave,
+      onElDown: this.onElDown, onVDown: this.onVDown, onVDbl: this.onVDbl, onMidDown: this.onMidDown,
+      cursorCss: this.drag && this.drag.kind === 'pan' ? 'grabbing' : isC && st.tool !== 'sel' ? 'crosshair' : 'grab',
+      g, terr, axes, cotas, els, trib, ghost, edges, mids, verts,
+      elsLbl: isC ? (s < 16 ? els.filter(e => e.halo !== 'none') : els) : [], elOp: isT ? 0.28 : 1, elPE: isT ? 'none' : 'auto',
+      planSub: isT ? 'Edición del límite del terreno' : `${st.elems.length} elementos · ejes automáticos`,
+      chips, scale: { w: sl * s, label: `${sl} m` }, hint, toast: { on: !!st.toast, text: st.toast || '' },
+      zoomIn: () => this.zoomBy(1.25), zoomOut: () => this.zoomBy(0.8), fit: this.fit,
+      status: {
+        cursor: st.cur ? `X ${f2(st.cur[0])}  Y ${f2(st.cur[1])} m` : 'X —  Y —',
+        snap: st.snap ? 'ON' : 'OFF', snapFg: st.snap ? ACC : MUTE,
+        counts: `${st.elems.length} elementos · ${f2(area)} m²`,
+        warn: nOut ? `${nOut} fuera del límite` : nMiss ? `${nMiss} sin cargas` : 'Sin advertencias', warnFg: nOut ? ERR : nMiss ? WARN : '#3f9a5c',
+        zoom: `${Math.round(s)} px/m`,
+      },
+      toggleSnap: () => this.setState({ snap: !st.snap }),
+      et: etV, etMap, closeEtabs: this.closeEtabs,
+    };
+  }
+}
+</script>
+</body>
+</html>
