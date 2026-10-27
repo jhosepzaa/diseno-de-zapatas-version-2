@@ -2,7 +2,23 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-22.
+Última actualización: 2026-10-27.
+
+## Integración de la interfaz «CIMA Interfaz» y del agente de proyecto · 2026-10-27
+
+Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
+
+| Fase | Estado | Documento |
+|---|---|---|
+| 0 · Preparación | hecha: respaldo, inventario, línea base y capturas | `docs/fase0_interfaz_cima.md` |
+| 1 · Decisiones DI-1 a DI-13 | **cerrada el 2026-10-27**, aprobadas las recomendaciones. Un suelo por proyecto; el aviso de E.030 art. 65.1 solo informa; ETABS 16 y 22; tolerancia de asignación 0,05 m | `docs/fase1_decisiones_interfaz_cima.md` |
+| 2 · Sistema visual | siguiente | — |
+
+Abierto de la integración:
+- un modelo de prueba de ETABS 16 y de ETABS 22, con sus tablas exportadas, antes de la
+  fase 6;
+- las tablas de suelo del prototipo son de la E.030 anterior: la pestaña Terreno usará las de
+  la E.030 (2026), servidas por el motor (DI-6).
 
 ## Modo de trabajo vigente · 2026-10-22
 

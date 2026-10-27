@@ -425,7 +425,7 @@ clave?
 
 ---
 
-## Lo que se pide al proyectista
+## Lo que se pidió al proyectista
 
 1. Aprobar o cambiar cada recomendación, DI-1 a DI-13.
 2. Responder las sub-decisiones abiertas:
@@ -435,5 +435,21 @@ clave?
      exportadas?
    - **DI-10:** ¿la tolerancia de asignación de 0,05 m le parece bien?
 
-Con la aprobación se cierra la fase 1 y empieza la fase 2: el sistema visual, sin cambios de
+## Decisiones del proyectista · 2026-10-27
+
+El proyectista respondió las sub-decisiones sin objetar ninguna recomendación. Las
+recomendaciones DI-1 a DI-13 quedan **aprobadas tal como están escritas**, con estas
+respuestas:
+
+| DI | Decisión |
+|---|---|
+| DI-1 | **Un solo suelo por proyecto.** No se reserva `suelo_propio` por grupo. Un EMS con zonas de distinta qa queda fuera de esta versión: sería una decisión nueva |
+| DI-6 | **El aviso de E.030 art. 65.1 solo informa.** No cambia el estado del proyecto ni el de ningún grupo |
+| DI-7 | **ETABS 16 y ETABS 22.** Las tablas exportadas siguen siendo la primera vía. La lectura directa tendrá que cubrir las dos versiones; su librería de enlace y el formato de las tablas se confirman con archivos reales de cada versión, no se suponen |
+| DI-10 | **Tolerancia de asignación: 0,05 m**, editable y declarada como criterio del programa |
+
+Sigue abierto, y no bloquea las fases 2 a 5: **un modelo de prueba pequeño de ETABS y sus
+tablas exportadas, de cada versión**. Hace falta antes de empezar la fase 6.
+
+**Fase 1 cerrada.** La siguiente es la fase 2: el sistema visual, sin cambios de
 comportamiento.
