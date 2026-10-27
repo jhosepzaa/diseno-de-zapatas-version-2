@@ -57,7 +57,6 @@ from engine.foundation.combined_solver import CombinedFootingResult, solve_combi
 from engine.optimization.combined_discards import CombinedDiscardSummary
 from engine.optimization.combined_metrics import compute_combined_metrics
 from engine.optimization.metrics import AlternativeMetrics
-from engine.optimization.scoring import ScoreWeights
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import ContactPressureModel
@@ -527,32 +526,21 @@ def _con_nota_de_estados(
 
 
 # =========================================================================
-# Puntuación y ordenamiento
+# Ordenamiento
 # =========================================================================
 
 
-class ScoredCombinedAlternative(BaseModel):
+class RankedCombinedAlternative(BaseModel):
     alternative: CombinedAlternative
-    score: float = Field(..., description="Menor es mejor: todas las métricas son costos")
-    breakdown: dict
 
 
 def rank_combined_alternatives(
-    alternatives: list[CombinedAlternative], weights: "ScoreWeights | None" = None
-) -> list[ScoredCombinedAlternative]:
-    """Ordena las alternativas con el MISMO núcleo de puntuación que la zapata
-    aislada: normalización min-max y suma ponderada sobre las mismas métricas.
+    alternatives: list[CombinedAlternative],
+) -> list[RankedCombinedAlternative]:
+    """Ordena las alternativas con el MISMO criterio que las otras dos tipologías
+    (`engine.optimization.ordering`): menor volumen de concreto y, si empatan, menor masa de
+    acero. Desde el 2026-10-27 no hay pesos ni puntuación ponderada."""
+    from engine.optimization.ordering import order_alternatives
 
-    Ordenar por volumen de concreto —lo que hacía antes— es un caso particular de
-    esto, el de dar todo el peso a esa métrica. Reutilizar el núcleo evita que las
-    dos tipologías acaben puntuando con criterios distintos sin que nadie lo note."""
-    from engine.optimization.scoring import score_metric_sets
-
-    puntuadas = score_metric_sets([a.metrics for a in alternatives], weights)
-    resultado = [
-        ScoredCombinedAlternative(alternative=a, score=score, breakdown=breakdown)
-        for a, (score, breakdown) in zip(alternatives, puntuadas)
-    ]
-    # Desempate por id para que el orden sea determinista: dos alternativas con la
-    # misma puntuación deben salir siempre en el mismo orden.
-    return sorted(resultado, key=lambda s: (s.score, s.alternative.id))
+    ordenadas = order_alternatives(alternatives, lambda a: a.metrics, lambda a: a.id)
+    return [RankedCombinedAlternative(alternative=a) for a in ordenadas]

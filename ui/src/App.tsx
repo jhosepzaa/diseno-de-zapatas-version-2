@@ -278,10 +278,6 @@ const DEFAULT_REQUEST: DesignRequest = {
     force: "kN", moment: "kN·m", pressure: "kPa",
     strength: "MPa", length: "m", unit_weight: "kN/m³",
   },
-  weights: {
-    w_concrete_volume: 0.35, w_steel_mass: 0.3,
-    w_max_dimension: 0.2, w_constructive_complexity: 0.15,
-  },
   combinations: [],
   load_cases: casosEjemplo([320, 28, 18], [130, 12, 7], [20, 45, 4], [15, 4, 40]),
   combination_set: "E060_E030",

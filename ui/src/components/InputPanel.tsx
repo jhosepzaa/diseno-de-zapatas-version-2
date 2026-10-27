@@ -48,8 +48,6 @@ export default function InputPanel({
     onChange({ ...value, column: { ...value.column, ...patch } });
   const setMat = (patch: Partial<DesignRequest["materials"]>) =>
     onChange({ ...value, materials: { ...value.materials, ...patch } });
-  const setW = (patch: Partial<DesignRequest["weights"]>) =>
-    onChange({ ...value, weights: { ...value.weights, ...patch } });
 
   const u = value.units;
 
@@ -381,35 +379,6 @@ export default function InputPanel({
         </div>
       </div>
 
-      <div className="panel">
-        <h2>Criterio de optimización</h2>
-        <div className="panel-body">
-          <div className="grid2">
-            <Num label="Peso volumen concreto" value={value.weights.w_concrete_volume}
-              onChange={(v) => setW({ w_concrete_volume: v ?? 0 })} step={0.05} />
-            <Num label="Peso masa de acero" value={value.weights.w_steel_mass}
-              onChange={(v) => setW({ w_steel_mass: v ?? 0 })} step={0.05} />
-          </div>
-          <div className="grid2">
-            <Num label="Peso dimensión máx." value={value.weights.w_max_dimension}
-              onChange={(v) => setW({ w_max_dimension: v ?? 0 })} step={0.05} />
-            <Num label="Peso constructibilidad" value={value.weights.w_constructive_complexity}
-              onChange={(v) => setW({ w_constructive_complexity: v ?? 0 })} step={0.05} />
-          </div>
-          <div className="hint">
-            No incluye costo monetario: requiere una base de precios configurable que aún no existe.
-          </div>
-          <div className="field" style={{ marginTop: 10 }}>
-            <label>Interpretación de E.060 §15.7 (peralte mínimo)</label>
-            <select value={value.min_depth_interpretation}
-              onChange={(e) => set("min_depth_interpretation", e.target.value)}>
-              <option value="EFFECTIVE_DEPTH">d ≥ 300 mm (peralte efectivo)</option>
-              <option value="TOTAL_DEPTH">h ≥ 300 mm (peralte total)</option>
-            </select>
-            <div className="hint">Interpretación adoptada y documentada, no una certeza normativa.</div>
-          </div>
-        </div>
-      </div>
 
       <button className="primary" onClick={onRun} disabled={running}>
         {running ? <><span className="spinner" />Calculando…</> : "Generar alternativas"}

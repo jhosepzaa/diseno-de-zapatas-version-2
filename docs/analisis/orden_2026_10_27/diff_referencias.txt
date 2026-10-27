@@ -1,0 +1,24 @@
+
+=== aislada
+  recomendada: ALT-001 -> ALT-001
+  orden del Top: ['ALT-001'] -> ['ALT-001']
+  tabla, mismas filas: True
+  alternativas presentes en los dos Top con datos distintos (sin contar puntuación): ninguna
+  claves de primer nivel que cambian además de la puntuación: ['limitations']
+  estados: None -> None
+
+=== combinada
+  recomendada: COMB-001 -> COMB-001
+  orden del Top: ['COMB-001'] -> ['COMB-001']
+  tabla, mismas filas: True
+  alternativas presentes en los dos Top con datos distintos (sin contar puntuación): ninguna
+  claves de primer nivel que cambian además de la puntuación: ninguna
+  estados: None -> None
+
+=== conectada
+  recomendada: CONN-001 -> CONN-001
+  orden del Top: ['CONN-001'] -> ['CONN-001']
+  tabla, mismas filas: True
+  alternativas presentes en los dos Top con datos distintos (sin contar puntuación): ninguna
+  claves de primer nivel que cambian además de la puntuación: ninguna
+  estados: NO VERIFICADO -> NO VERIFICADO

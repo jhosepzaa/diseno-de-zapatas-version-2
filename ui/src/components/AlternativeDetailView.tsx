@@ -105,7 +105,6 @@ export default function AlternativeDetailView({
             <Stat k="d" v={fmt.texto(alt.d_m, "length", 3)} u={fmt.unidad("length")} />
             <Stat k="Concreto" v={alt.concrete_volume_m3.toFixed(2)} u="m³" />
             <Stat k="Acero" v={alt.steel_mass_kg.toFixed(0)} u="kg" />
-            <Stat k="Score" v={alt.score.toFixed(4)} />
           </div>
         </div>
       </div>
@@ -216,38 +215,6 @@ export default function AlternativeDetailView({
             </div>
           </div>
 
-          <div className="panel">
-            <h2>Cómo se calculó la puntuación</h2>
-            <div className="panel-body">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Métrica</th><th className="num">Valor</th><th className="num">Normalizado</th>
-                    <th className="num">Peso</th><th className="num">Aporte</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(alt.score_breakdown).map(([k, b]) => (
-                    <tr key={k}>
-                      <td>{k.replace(/_/g, " ")}</td>
-                      <td className="num">{b.raw.toFixed(3)}</td>
-                      <td className="num">{b.normalized.toFixed(4)}</td>
-                      <td className="num">{b.weight.toFixed(2)}</td>
-                      <td className="num">{b.contribution.toFixed(4)}</td>
-                    </tr>
-                  ))}
-                  <tr>
-                    <td colSpan={4}><strong>Score total</strong></td>
-                    <td className="num"><strong>{alt.score.toFixed(4)}</strong></td>
-                  </tr>
-                </tbody>
-              </table>
-              <div className="hint">
-                Normalización mín-máx dentro del conjunto evaluado: el score es relativo a las
-                alternativas generadas, no una medida absoluta. Menor es mejor.
-              </div>
-            </div>
-          </div>
         </>
       )}
 

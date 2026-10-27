@@ -212,7 +212,12 @@ export function SoilPanel({
               <option value="BRUTA">Bruta</option>
               <option value="NETA">Neta</option>
             </select>
-            <div className="hint">Declarar cuál entrega el EMS</div>
+            <div className="hint">
+              {soil.pressure_basis === "BRUTA"
+                ? "Bruta: presión total que llega al suelo en el nivel de desplante, con el peso de la zapata y del relleno sobre ella incluidos. Se compara directamente con q admisible."
+                : "Neta: presión que se agrega al suelo respecto de lo que ya soportaba antes de excavar; el programa le resta γ·Df a la presión bruta antes de compararla con q admisible."}{" "}
+              Declare la que entrega el estudio de suelos.
+            </div>
           </div>
         </div>
         <div className="grid2">
@@ -227,6 +232,9 @@ export function SoilPanel({
             onChange={(e) => onChange({ founded_on_rock: e.target.checked })} />
           <label htmlFor={id("roca")}>Cimentación sobre roca (E.050 art. 26.2)</label>
         </div>
+        {soil.founded_on_rock && (
+          <div className="hint" role="note">Se deja de exigir la profundidad mínima Df ≥ 0,80 m.</div>
+        )}
 
         <h4>Estabilidad (solo si hay fuerzas horizontales)</h4>
         <div className="grid3">

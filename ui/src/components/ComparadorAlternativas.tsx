@@ -72,7 +72,6 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       { clave: "ms", etiqueta: "Acero (kg)" },
       { clave: "dm", etiqueta: `Dim. máx. (${f.unidad("length")})` },
       { clave: "cx", etiqueta: "Complejidad" },
-      { clave: "sc", etiqueta: "Puntaje" },
     ],
     filas: d.table.map((r) => ({
       id: r.id,
@@ -87,7 +86,6 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
         q: f.texto(r.qmax_kPa, "pressure"),
         vc: r.concrete_volume_m3.toFixed(2), ms: r.steel_mass_kg.toFixed(0),
         dm: L(r.max_dimension_m), cx: String(r.complexity),
-        sc: r.score === null ? "—" : r.score.toFixed(3),
       },
     })),
     recuento: [
@@ -135,7 +133,6 @@ function vistaCombinada(d: CombinedDesignResponse, req: CombinedDesignRequest, f
       { clave: "vc", etiqueta: "Concreto (m³)" },
       { clave: "ms", etiqueta: "Acero (kg)" },
       { clave: "dm", etiqueta: `Dim. máx. (${f.unidad("length")})` },
-      { clave: "sc", etiqueta: "Puntaje" },
     ],
     filas: filas.map((r, i) => {
       return {
@@ -149,7 +146,7 @@ function vistaCombinada(d: CombinedDesignResponse, req: CombinedDesignRequest, f
           lg: L(r.length_m), an: L(r.width_m), h: L(r.h_m),
           pos: r.first_column_edge_distance_m == null ? "—" : L(r.first_column_edge_distance_m),
           ar: r.footing_area_m2.toFixed(2), vc: r.concrete_volume_m3.toFixed(2),
-          ms: r.steel_mass_kg.toFixed(0), dm: L(r.max_plan_dimension_m), sc: r.score.toFixed(3),
+          ms: r.steel_mass_kg.toFixed(0), dm: L(r.max_plan_dimension_m),
         },
       };
     }),
@@ -200,7 +197,6 @@ function vistaConectada(d: ConnectedDesignResponse, req: ConnectedDesignRequest,
       { clave: "imp", etiqueta: "Lo implementado" },
       { clave: "vc", etiqueta: "Concreto (m³)" },
       { clave: "ms", etiqueta: "Acero (kg)" },
-      { clave: "sc", etiqueta: "Puntaje" },
     ],
     filas: filas.map((a, i) => ({
       id: a.id,
@@ -215,7 +211,7 @@ function vistaConectada(d: ConnectedDesignResponse, req: ConnectedDesignRequest,
         vano: L(a.beam_span_m), lsis: L(a.system_length_m),
         dp: f.texto(a.delta_P_kN, "force"),
         imp: a.implemented_checks_status,
-        vc: a.concrete_volume_m3.toFixed(2), ms: a.steel_mass_kg.toFixed(0), sc: a.score.toFixed(3),
+        vc: a.concrete_volume_m3.toFixed(2), ms: a.steel_mass_kg.toFixed(0),
       },
     })),
     recuento: [

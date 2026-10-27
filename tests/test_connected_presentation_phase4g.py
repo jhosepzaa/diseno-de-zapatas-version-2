@@ -151,8 +151,9 @@ def respuesta():
 def test_la_comparacion_contiene_todas_las_aceptadas_en_orden_de_costo(respuesta):
     comp = respuesta["comparison"]
     assert len(comp) == respuesta["accepted_count"]
-    puntuaciones = [a["score"] for a in comp]
-    assert puntuaciones == sorted(puntuaciones)
+    # 2026-10-27: orden por menor volumen de concreto, luego menor acero (sin puntuación).
+    claves = [(a["concrete_volume_m3"], a["steel_mass_kg"], a["id"]) for a in comp]
+    assert claves == sorted(claves)
     assert [a["id"] for a in respuesta["accepted"]] == [a["id"] for a in comp[: len(respuesta["accepted"])]]
 
 

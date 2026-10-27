@@ -188,8 +188,9 @@ def test_la_combinada_entrega_tabla_comparativa_y_pareto():
     comp = d["comparison"]
     assert len(comp) >= len(d["top"]) >= 1
     assert [a["id"] for a in d["top"]] == [a["id"] for a in comp[: len(d["top"])]]
-    puntuaciones = [a["score"] for a in comp]
-    assert puntuaciones == sorted(puntuaciones)
+    # 2026-10-27: orden por menor volumen de concreto, luego menor acero (sin puntuación).
+    claves = [(a["concrete_volume_m3"], a["steel_mass_kg"], a["id"]) for a in comp]
+    assert claves == sorted(claves)
     assert d["pareto_objectives"] == list(DEFAULT_OBJECTIVES)
     assert d["pareto_size"] == sum(a["in_pareto"] for a in comp) >= 1
 

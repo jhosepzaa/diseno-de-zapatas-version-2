@@ -110,9 +110,11 @@ def con_rango_amplio() -> dict:
         json=_peticion(
             # Acotado a la zona donde está la solución: basta para que el óptimo quede
             # INTERIOR, que es lo que este test comprueba, y el barrido cuesta la décima
-            # parte que explorando de 1 a 8 m.
-            B_min_m=3.6, B_max_m=5.6, B_step_m=0.2,
-            L_min_m=3.6, L_max_m=5.6, L_step_m=0.2,
+            # parte que explorando de 1 a 8 m. Desde el 2026-10-27 la recomendada es la de
+            # menor volumen (sin pesos): 5,2 × 2,8 × 0,65 m, de modo que el mínimo bajó de
+            # 3,6 a 2,6 m para que siga quedando interior.
+            B_min_m=2.6, B_max_m=5.6, B_step_m=0.2,
+            L_min_m=2.6, L_max_m=5.6, L_step_m=0.2,
             h_min_m=0.5, h_max_m=1.0, h_step_m=0.05,
         ),
     ).json()["summary"]

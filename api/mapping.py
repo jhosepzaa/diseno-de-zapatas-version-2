@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from api import schemas
-from engine.codes.peru.e060_concrete import E060ConcreteCode, MinDepthInterpretation
+from engine.codes.peru.e060_concrete import E060ConcreteCode
 from engine.domain.column import Column
 from engine.domain.column_placement import ColumnPlacement
 from engine.domain.loads import LoadCaseSet, LoadCombination, LoadCombinationType
@@ -29,7 +29,6 @@ from engine.soil.stability import (
     ECCENTRICITY_TERM_NOTE,
     ENVELOPE_NOTE,
 )
-from engine.optimization.scoring import ScoreWeights
 from engine.units.unit_registry import (
     force_to_kN,
     length_to_m,
@@ -49,9 +48,9 @@ M2_TO_CM2 = 1e4
 
 
 def build_code(request: schemas.DesignRequest) -> E060ConcreteCode:
-    return E060ConcreteCode(
-        min_depth_interpretation=MinDepthInterpretation(request.min_depth_interpretation)
-    )
+    # E.060 §15.7 se aplica siempre al peralte efectivo (decisión del proyectista,
+    # 2026-10-27); la petición ya no puede pedir otra cosa.
+    return E060ConcreteCode()
 
 
 def build_column(dto: schemas.ColumnInput, units: schemas.UnitsInput) -> Column:
@@ -216,15 +215,6 @@ def build_search(
             hook_type_x=dto.hook_type_x, hook_type_y=dto.hook_type_y,
         ),
         auto,
-    )
-
-
-def build_weights(dto: schemas.WeightsInput) -> ScoreWeights:
-    return ScoreWeights(
-        w_concrete_volume=dto.w_concrete_volume,
-        w_steel_mass=dto.w_steel_mass,
-        w_max_dimension=dto.w_max_dimension,
-        w_constructive_complexity=dto.w_constructive_complexity,
     )
 
 

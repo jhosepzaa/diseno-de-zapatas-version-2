@@ -12,7 +12,7 @@ armarla no responden al mismo compromiso.
 Ninguno es normativo: son criterios de proyecto.
 
 La normalización min-max se hace DENTRO del conjunto que se está clasificando,
-igual que en `scoring.py`, para que los pesos sean comparables entre sí.
+(el mismo criterio que usaba el antiguo `scoring.py`), para que los pesos sean comparables.
 """
 
 from __future__ import annotations
@@ -20,9 +20,20 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, model_validator
 
 from engine.optimization.arming_solutions import ArmingSolution
-from engine.optimization.scoring import MetricBreakdown
 from engine.results.status import CheckStatus
 
+
+
+class MetricBreakdown(BaseModel):
+    """Aporte de cada métrica a la puntuación de una opción de ARMADO. Vivía en
+    `engine.optimization.scoring`, que se retiró el 2026-10-27 junto con los pesos de
+    optimización de las alternativas; este ranker de armado (interno, no expuesto en la API)
+    conserva los suyos."""
+
+    raw_value: float
+    normalized: float
+    weight: float
+    contribution: float
 
 class ArmingScoreWeights(BaseModel):
     w_steel_mass: float = Field(default=0.45, ge=0.0)

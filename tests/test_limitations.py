@@ -164,7 +164,7 @@ def test_min_depth_is_still_an_adopted_interpretation_not_a_certainty():
     lim = limitation_by_id("min_depth_interpretation")
     assert lim.kind is LimitationKind.INTERPRETATION_ADOPTED
     assert "NO una certeza normativa" in lim.description
-    assert "Parametrizada" in lim.description
+    assert "se aplica siempre" in lim.description  # 2026-10-27: sin opción de peralte total
 
 
 def test_unknown_limitation_id_raises():

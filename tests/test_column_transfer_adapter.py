@@ -238,3 +238,18 @@ def test_new_association_rejects_unsupported_fields_ignored_by_legacy(place):
     else:source['design']['soil']['unknown_parameter']=10
     response=client.post('/api/column-transfer/association-context',json=source)
     assert response.status_code==422 and 'campos no representados' in response.text
+
+
+def test_retired_weights_field_is_accepted_and_ignored_but_not_elsewhere():
+    """2026-10-27: los pesos de optimización se retiraron. Un proyecto anterior que todavía
+    trae `design.weights` describe el mismo modelo y se acepta; el mismo nombre en otro nivel
+    sigue siendo un campo no representado."""
+    source=source_payload('aislada')
+    source['design']['weights']={'w_concrete_volume':0.35,'w_steel_mass':0.3,'w_max_dimension':0.2,'w_constructive_complexity':0.15}
+    sin=source_payload('aislada'); sin['design'].pop('weights',None)
+    a=client.post('/api/column-transfer/association-context',json=source)
+    b=client.post('/api/column-transfer/association-context',json=sin)
+    assert a.status_code==200 and b.status_code==200
+    assert a.json()['calculation_key']==b.json()['calculation_key']
+    source['design']['soil']['weights']=1
+    assert client.post('/api/column-transfer/association-context',json=source).status_code==422

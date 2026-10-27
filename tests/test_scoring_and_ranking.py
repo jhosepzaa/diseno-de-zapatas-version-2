@@ -1,12 +1,11 @@
 import pytest
-from pydantic import ValidationError
 
 from engine.domain.loads import LoadCaseSet, LoadCombination, LoadCombinationType
 from engine.domain.search_parameters import GeometrySearchParameters
 from engine.optimization.alternative_generator import generate_alternatives
 from engine.optimization.pareto import PARETO_OBJECTIVES, pareto_front
 from engine.optimization.ranker import rank_alternatives, render_ranking_text
-from engine.optimization.scoring import ScoreWeights, score_alternatives
+from engine.optimization.ordering import ORDER_CRITERION_NOTE, order_key
 from tests.golden_cases.common import (
     CODE,
     COLUMN_40x40,
@@ -34,110 +33,54 @@ def _alternatives():
     )
 
 
-# --- Pesos -----------------------------------------------------------------------
-
-def test_default_weights_are_valid_and_positive():
-    w = ScoreWeights()
-    assert w.total() > 0
-    assert w.w_monetary_cost is None  # no hay base de precios en el MVP
+"""Orden de las alternativas (2026-10-27): menor volumen de concreto, luego menor masa de
+acero, luego id. Los pesos de optimización y la puntuación ponderada se retiraron del motor."""
 
 
-def test_monetary_cost_weight_is_rejected_until_price_base_exists():
-    with pytest.raises(ValidationError, match="base de precios"):
-        ScoreWeights(w_monetary_cost=0.5)
+# --- Criterio de orden -------------------------------------------------------------
 
-
-def test_all_zero_weights_rejected():
-    with pytest.raises(ValidationError):
-        ScoreWeights(
-            w_concrete_volume=0.0, w_steel_mass=0.0, w_max_dimension=0.0, w_constructive_complexity=0.0
-        )
-
-
-# --- Normalización y score --------------------------------------------------------
-
-def test_scores_are_bounded_in_unit_interval():
-    scored = score_alternatives(_alternatives().valid)
-    for s in scored:
-        assert 0.0 <= s.score <= 1.0 + 1e-12
-
-
-def test_breakdown_contributions_sum_to_score():
-    scored = score_alternatives(_alternatives().valid)
-    for s in scored:
-        total = sum(b.contribution for b in s.breakdown.values())
-        assert total == pytest.approx(s.score)
-
-
-def test_breakdown_exposes_raw_values_for_auditability():
-    scored = score_alternatives(_alternatives().valid)
-    s = scored[0]
-    assert s.breakdown["volumen_concreto"].raw_value == pytest.approx(
-        s.alternative.metrics.concrete_volume_m3
-    )
-    assert s.breakdown["masa_acero"].raw_value == pytest.approx(s.alternative.metrics.steel_mass_kg)
-
-
-def test_normalized_weights_sum_to_one():
-    scored = score_alternatives(_alternatives().valid)
-    weights_sum = sum(b.weight for b in scored[0].breakdown.values())
-    assert weights_sum == pytest.approx(1.0)
-
-
-def test_identical_metric_across_pool_does_not_divide_by_zero():
-    alts = _alternatives().valid[:1]  # un solo elemento -> min == max en todo
-    scored = score_alternatives(alts)
-    assert scored[0].score == pytest.approx(0.0)
-
-
-def test_empty_pool_returns_empty():
-    assert score_alternatives([]) == []
-
-
-# --- El peso cambia el resultado ---------------------------------------------------
-
-def test_weights_actually_change_the_winner():
-    """Si los pesos no cambiaran nada, la función de puntuación sería decorativa."""
+def test_la_primera_es_la_de_menor_volumen_de_concreto():
     alt_set = _alternatives()
-    only_volume = rank_alternatives(
-        alt_set,
-        ScoreWeights(w_concrete_volume=1.0, w_steel_mass=0.0, w_max_dimension=0.0, w_constructive_complexity=0.0),
-    )
-    only_steel = rank_alternatives(
-        alt_set,
-        ScoreWeights(w_concrete_volume=0.0, w_steel_mass=1.0, w_max_dimension=0.0, w_constructive_complexity=0.0),
-    )
-    # el mínimo de cada criterio debe coincidir con el ganador bajo ese criterio
-    assert only_volume.best().alternative.metrics.concrete_volume_m3 == pytest.approx(
-        min(a.metrics.concrete_volume_m3 for a in alt_set.valid)
-    )
-    assert only_steel.best().alternative.metrics.steel_mass_kg == pytest.approx(
-        min(a.metrics.steel_mass_kg for a in alt_set.valid)
-    )
+    mejor = rank_alternatives(alt_set).best().alternative
+    assert mejor.metrics.concrete_volume_m3 == min(a.metrics.concrete_volume_m3 for a in alt_set.valid)
 
 
-def test_balanced_weights_need_not_pick_the_smallest_footing():
-    """El usuario pidió explícitamente que el programa NO se limite a encontrar
-    'la zapata más pequeña'. Con pesos equilibrados, el ganador puede diferir del
-    de volumen mínimo -- este test documenta ese comportamiento sin exigirlo."""
+def test_el_orden_completo_es_volumen_luego_acero_luego_id():
+    """Reconstrucción independiente del orden, sin llamar a `order_key`."""
     alt_set = _alternatives()
-    balanced = rank_alternatives(alt_set)
-    smallest = min(alt_set.valid, key=lambda a: a.metrics.concrete_volume_m3)
-    # No se afirma desigualdad (depende del pool); se afirma que el score
-    # equilibrado considera efectivamente más de una métrica.
-    winner = balanced.best()
-    nonzero_metrics = [k for k, b in winner.breakdown.items() if b.weight > 0]
-    assert len(nonzero_metrics) >= 3
-    assert smallest is not None
+    esperado = sorted(alt_set.valid, key=lambda a: (a.metrics.concrete_volume_m3, a.metrics.steel_mass_kg, a.id))
+    obtenido = [s.alternative.id for s in rank_alternatives(alt_set).all_ranked]
+    assert obtenido == [a.id for a in esperado]
+
+
+def test_a_igual_volumen_desempata_el_acero_y_luego_el_id():
+    class M:
+        def __init__(self, v, s):
+            self.concrete_volume_m3, self.steel_mass_kg = v, s
+    claves = sorted([order_key(M(2.0, 90.0), "B"), order_key(M(2.0, 80.0), "C"), order_key(M(2.0, 80.0), "A"),
+                     order_key(M(1.5, 200.0), "Z")])
+    assert [c[2] for c in claves] == ["Z", "A", "C", "B"]
+
+
+def test_ya_no_hay_puntuacion_ni_pesos():
+    result = rank_alternatives(_alternatives())
+    assert not hasattr(result.top[0], "score") and not hasattr(result, "weights")
+    import importlib.util
+    assert importlib.util.find_spec("engine.optimization.scoring") is None
+
+
+def test_la_nota_del_criterio_dice_que_ordenar_no_aprueba():
+    assert "menor volumen de concreto" in ORDER_CRITERION_NOTE
+    assert "no aprueba" in ORDER_CRITERION_NOTE
 
 
 # --- Ranking ------------------------------------------------------------------------
 
 def test_ranking_is_sorted_and_ranks_are_sequential():
     result = rank_alternatives(_alternatives(), top_n=5)
-    scores = [s.score for s in result.all_scored]
-    assert scores == sorted(scores)
-    assert [s.rank for s in result.all_scored] == list(range(1, len(result.all_scored) + 1))
+    volumenes = [s.alternative.metrics.concrete_volume_m3 for s in result.all_ranked]
+    assert volumenes == sorted(volumenes)
+    assert [s.rank for s in result.all_ranked] == list(range(1, len(result.all_ranked) + 1))
 
 
 def test_top_n_respected():
@@ -155,7 +98,7 @@ def test_ranking_is_deterministic():
 def test_render_ranking_text_includes_top_rows():
     result = rank_alternatives(_alternatives(), top_n=5)
     text = render_ranking_text(result)
-    assert "SCORE" in text
+    assert "SCORE" not in text
     for item in result.top:
         assert item.alternative.id in text
 
@@ -201,4 +144,4 @@ def test_unknown_objective_rejected():
 def test_ranking_reports_how_many_alternatives_carry_warnings():
     result = rank_alternatives(_alternatives())
     assert result.n_with_warnings >= 0
-    assert result.n_with_warnings <= len(result.all_scored)
+    assert result.n_with_warnings <= len(result.all_ranked)

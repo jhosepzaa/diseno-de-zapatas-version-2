@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { NOTA_ORDEN } from "../lib/orden";
 import PendientesNoVerificado from "./PendientesNoVerificado";
 import { modoDeCargas } from "./LoadCasesEditor";
 import type { ComparisonRow, DesignRequest, DesignResponse } from "../lib/api";
@@ -17,11 +18,11 @@ import AlternativeDetailView from "./AlternativeDetailView";
 
 type SortKey = keyof Pick<
   ComparisonRow,
-  "score" | "concrete_volume_m3" | "steel_mass_kg" | "max_dimension_m" | "complexity" | "qmax_kPa" | "h_m"
+  "rank" | "concrete_volume_m3" | "steel_mass_kg" | "max_dimension_m" | "complexity" | "qmax_kPa" | "h_m"
 >;
 
 const SORT_LABELS: Record<SortKey, string> = {
-  score: "Puntuación",
+  rank: "Orden del motor",
   concrete_volume_m3: "Volumen de concreto",
   steel_mass_kg: "Masa de acero",
   max_dimension_m: "Dimensión máxima",
@@ -65,7 +66,7 @@ export default function ResultsView({
   const [seleccionLocal, setSeleccionLocal] = useState(0);
   const selected = Math.min(seleccion ?? seleccionLocal, Math.max(0, data.top.length - 1));
   const setSelected = (i: number) => { setSeleccionLocal(i); onSeleccion?.(i); };
-  const [sortBy, setSortBy] = useState<SortKey>("score");
+  const [sortBy, setSortBy] = useState<SortKey>("rank");
   const [onlyPareto, setOnlyPareto] = useState(false);
   const memoria = useMemoria("aislada", request);
   const reportBusy = memoria.generando !== null;
@@ -173,6 +174,7 @@ export default function ResultsView({
           <div className="panel">
             <h2>Seleccione una alternativa</h2>
             <div className="panel-body">
+              <p className="hint">{NOTA_ORDEN}</p>
               <div className="scroll-x">
                 <table>
                   <thead>
@@ -183,7 +185,7 @@ export default function ResultsView({
                       <th className="num">h ({fmt.unidad("length")})</th>
                       <th>Acero X</th><th>Acero Y</th>
                       <th className="num">Concreto</th><th className="num">Acero</th>
-                      <th className="num">Score</th><th>Estado</th>
+                      <th>Estado</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,7 +201,6 @@ export default function ResultsView({
                         <td className="mono">{a.rebar_y_label}</td>
                         <td className="num">{a.concrete_volume_m3.toFixed(2)} m³</td>
                         <td className="num">{a.steel_mass_kg.toFixed(0)} kg</td>
-                        <td className="num">{a.score.toFixed(4)}</td>
                         <td><span className={`badge ${a.status}`}>{a.status}</span></td>
                       </tr>
                     ))}
@@ -275,7 +276,7 @@ export default function ResultsView({
                     <th>Acero X</th><th>Acero Y</th>
                     <th className="num">q máx ({fmt.unidad("pressure")})</th>
                     <th className="num">Concreto (m³)</th><th className="num">Acero (kg)</th>
-                    <th className="num">Compl.</th><th className="num">Score</th><th>Estado</th>
+                    <th className="num">Compl.</th><th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -294,7 +295,6 @@ export default function ResultsView({
                       <td className="num">{r.concrete_volume_m3.toFixed(2)}</td>
                       <td className="num">{r.steel_mass_kg.toFixed(0)}</td>
                       <td className="num">{r.complexity.toFixed(2)}</td>
-                      <td className="num">{r.score?.toFixed(4) ?? "—"}</td>
                       <td><span className={`badge ${r.status}`}>{r.status}</span></td>
                     </tr>
                   ))}

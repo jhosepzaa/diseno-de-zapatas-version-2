@@ -32,9 +32,10 @@ presentación del análisis. Configurable (ver más abajo).
    norma no incluye cláusulas delimitadoras vacías de contenido.
 
 2. **Consistencia con la práctica constructiva peruana.** Combinada con el
-   recubrimiento de 70 mm que la propia E.060 §7.7(a) exige para concreto vaciado
-   contra el suelo, esta interpretación implica un peralte total mínimo práctico
-   de h ≈ 0,38–0,40 m. Esto es coherente con que en la práctica local no se
+   recubrimiento de 75 mm que la E.060 designada exige en §7.7.1 a) para concreto
+   colocado contra el suelo (corregido el 2026-10-27: este documento decía 70 mm, el
+   valor de la E.060 anterior), esta interpretación implica un peralte total mínimo
+   práctico de h ≈ 0,39–0,40 m. Esto es coherente con que en la práctica local no se
    construyen zapatas aisladas de menos de 0,40–0,50 m. La interpretación
    alternativa (`h_total >= 300 mm`) admitiría zapatas de 0,30 m, un espesor que
    la práctica no emplea.
@@ -52,20 +53,17 @@ y usar `d` queda del lado seguro.
 
 ## Implementación
 
-`engine/codes/peru/e060_concrete.py` NO codifica esta interpretación como una
-constante rígida. Se implementa como parámetro configurable:
+Hasta el 2026-10-27 la interpretación era configurable (`EFFECTIVE_DEPTH` por defecto y
+`TOTAL_DEPTH` como alternativa). **Desde esa fecha, por decisión del proyectista, §15.7 se
+aplica siempre al peralte efectivo `d`:**
+- la opción de peralte total se retiró del motor, de la API y de la pantalla;
+- `MinDepthInterpretation` conserva un solo valor, `EFFECTIVE_DEPTH`, para que el resumen y
+  la traza sigan diciendo qué se aplicó;
+- una petición que declare `TOTAL_DEPTH` recibe un 422 en vez de un recálculo silencioso;
+- la regla vale igual en las tres tipologías.
 
-```python
-class MinDepthInterpretation(str, Enum):
-    EFFECTIVE_DEPTH = "EFFECTIVE_DEPTH"  # d >= 300 mm  (POR DEFECTO)
-    TOTAL_DEPTH     = "TOTAL_DEPTH"      # h_total >= 300 mm
-```
-
-`E060ConcreteCode(min_depth_interpretation=...)` permite cambiarla sin tocar el
-resto del motor si en el futuro se confirma la otra lectura.
-
-En ambos modos, el `CalculationTrace` deja constancia explícita de qué
-interpretación se usó, para que quede registrado en el reporte de cálculo.
+El `CalculationTrace` deja constancia de la interpretación usada, de modo que queda
+registrada en el reporte de cálculo.
 
 Zapatas sobre pilotes (400 mm) siguen fuera del alcance del MVP.
 

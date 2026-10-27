@@ -145,11 +145,11 @@ def test_el_simbolo_importado_es_el_del_solver_original():
     assert generador.solve_connected_footing is solver_module.solve_connected_footing
 
 
-def test_la_puntuacion_reutiliza_el_nucleo_comun():
-    """Ninguna aritmética de puntuación propia: `score_metric_sets` opera sobre las
-    métricas y no sabe qué tipología las produjo."""
+def test_el_orden_reutiliza_el_criterio_comun():
+    """Ninguna aritmética de orden propia: `order_alternatives` (2026-10-27, sin pesos) opera
+    sobre las métricas y no sabe qué tipología las produjo."""
     fuente = inspect.getsource(generador.rank_connected_alternatives)
-    assert "score_metric_sets" in fuente
+    assert "order_alternatives" in fuente
     assert "min(" not in fuente and "max(" not in fuente
 
 
@@ -461,13 +461,14 @@ def test_el_ordenamiento_es_determinista():
 
 
 def test_la_mejor_alternativa_no_es_la_de_mayor_volumen():
-    """Todas las métricas son costos: menor puntuación es mejor."""
+    """2026-10-27: la primera es la de MENOR volumen de concreto del sistema completo."""
     aceptadas = _buscar().accepted
     orden = rank_connected_alternatives(aceptadas)
-    assert orden[0].score <= orden[-1].score
-    assert orden[0].alternative.concrete_volume_m3 <= max(
-        a.concrete_volume_m3 for a in aceptadas
+    assert orden[0].alternative.metrics.concrete_volume_m3 == min(
+        a.metrics.concrete_volume_m3 for a in aceptadas
     )
+    volumenes = [s.alternative.metrics.concrete_volume_m3 for s in orden]
+    assert volumenes == sorted(volumenes)
 
 
 def test_las_alternativas_se_numeran_de_forma_estable():

@@ -407,23 +407,23 @@ def _tabla_alternativas(
             f"{u.fmt(g.interior_h_m, 'length')}</td>"
             f"<td class='num'>{a.metrics.concrete_volume_m3:.2f}</td>"
             f"<td class='num'>{a.metrics.steel_mass_kg:.0f}</td>"
-            f"<td class='num'>{s.score:.4f}</td>"
             f"<td>{'◆' if a.id in en_frente else ''}</td>"
             f"<td class='{clase}'>{_e(alternative_label(a))}</td>"
             f"<td><code>{_e(', '.join(a.open_tbds) or '—')}</code></td></tr>"
         )
 
+    from engine.optimization.ordering import ORDER_CRITERION_NOTE
+
     nota = (
-        "El orden es por <b>costo</b>, no por conformidad: la primera de la lista está "
-        "tan NO VERIFICADA como el resto. Ordenar no aprueba."
+        f"{ORDER_CRITERION_NOTE} La primera de la lista está tan NO VERIFICADA como el resto."
         if not alternativas.accepted_and_compliant
-        else "El orden es por costo. Consúltese la columna de estado."
+        else f"{ORDER_CRITERION_NOTE} Consúltese la columna de estado."
     )
     return f"""
 <table>
 <thead><tr><th>#</th><th>Id</th><th>Zapata de lindero ({_e(u.label('length'))})</th>
 <th>Zapata interior ({_e(u.label('length'))})</th>
-<th>Concreto (m³)</th><th>Acero (kg)</th><th>Puntuación</th><th>Pareto</th><th>Estado</th>
+<th>Concreto (m³)</th><th>Acero (kg)</th><th>Pareto</th><th>Estado</th>
 <th>Pendientes</th></tr></thead>
 <tbody>{filas}</tbody></table>
 <p class="nota">{nota} Se muestran {len(ordenadas)} de {len(alternativas.accepted)}

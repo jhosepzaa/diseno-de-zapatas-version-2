@@ -1,4 +1,5 @@
 import type { Formateador } from "../lib/units";
+import { NOTA_ORDEN } from "../lib/orden";
 import PendientesNoVerificado from "./PendientesNoVerificado";
 import { modoDeCargas } from "./LoadCasesEditor";
 import type {
@@ -398,6 +399,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
         <div className="panel">
           <h2>Tabla comparativa</h2>
           <div className="panel-body">
+            <p className="hint">{NOTA_ORDEN}</p>
             <table className="mini">
               <thead>
                 <tr>
@@ -405,7 +407,6 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                   <th className="num">L × B × h ({fmt.unidad("length")})</th>
                   <th className="num">Concreto (m³)</th>
                   <th className="num">Acero (kg)</th>
-                  <th className="num">Puntuación</th>
                   <th>Pareto</th>
                   <th>Estado</th>
                 </tr>
@@ -420,7 +421,6 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                     </td>
                     <td className="num">{a.concrete_volume_m3.toFixed(2)}</td>
                     <td className="num">{a.steel_mass_kg.toFixed(0)}</td>
-                    <td className="num">{a.score.toFixed(4)}</td>
                     <td>{a.in_pareto ? "◆" : ""}</td>
                     <td className={CLASE_ESTADO[a.status] ?? "info"}>{a.status}</td>
                   </tr>

@@ -154,7 +154,6 @@ export interface FootingSceneOut {
 export interface AlternativeDetail {
   id: string;
   rank: number;
-  score: number;
   status: CheckStatus;
   status_label?: string;
   B_m: number;
@@ -167,7 +166,6 @@ export interface AlternativeDetail {
   footing_area_m2: number;
   excavation_volume_m3: number;
   constructive_complexity: number;
-  score_breakdown: Record<string, { raw: number; normalized: number; weight: number; contribution: number }>;
   self_weight_kN: number;
   qmax_kPa: number;
   qmin_kPa: number;
@@ -216,7 +214,6 @@ export interface ComparisonRow {
   steel_mass_kg: number;
   max_dimension_m: number;
   complexity: number;
-  score: number | null;
   status: CheckStatus;
   status_label?: string;
   in_pareto: boolean;
@@ -372,17 +369,14 @@ export interface DesignRequest {
     hook_type_x: string; hook_type_y: string;
   };
   units: UnitsInput;
-  weights: {
-    w_concrete_volume: number; w_steel_mass: number;
-    w_max_dimension: number; w_constructive_complexity: number;
-  };
   combinations: LoadCombinationInput[];
   load_cases?: LoadCaseInput[] | null;
   combination_definitions?: CombinationDefinitionInput[] | null;
   /** 2026-10-23: «E060_E030» = el programa forma las combinaciones desde CM, CV y sismo. */
   combination_set?: "E060_E030" | null;
   top_n: number;
-  min_depth_interpretation: string;
+  /** E.060 §15.7: siempre el peralte efectivo (2026-10-27). */
+  min_depth_interpretation: "EFFECTIVE_DEPTH";
 }
 
 export interface UnitOption {
@@ -652,7 +646,6 @@ export interface CombinedComparisonRowOut {
   steel_mass_kg: number;
   footing_area_m2: number;
   max_plan_dimension_m: number;
-  score: number;
   status: CheckStatus;
   status_label?: string;
   /** Frente no dominado por costo; no cambia el estado. */
@@ -1116,7 +1109,6 @@ export interface ConnectedAlternativeOut {
   system_length_m: number;
   beam_span_m: number;
   delta_P_kN: number;
-  score: number;
   /** Estado real que llega al informe, incluidos los pendientes de la alternativa. */
   overall_status: CheckStatus;
   /** De lo IMPLEMENTADO, el peor resultado. NO significa «cumple». */

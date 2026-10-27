@@ -397,6 +397,19 @@ cortante, flexión, acero mínimo, anclaje, estabilidad con H, traza y optimizac
 
 Su criterio de aceptación no se cambia por analogía con las otras tipologías.
 
+### Orden de las alternativas (las tres tipologías, 2026-10-27)
+
+**Sin pesos de optimización.** Se retiraron del motor, de la API y de la pantalla por decisión
+del proyectista: la preferencia de cada usuario la evaluará el agente de proyecto
+(`docs/plan_integracion_interfaz_cima.md`, fase 9).
+
+- **Criterio único:** `engine/optimization/ordering.py`. Menor volumen de concreto; si empatan,
+  menor masa de acero; luego el id. La primera es la «recomendada».
+- **Ordenar no aprueba.** El estado de cada alternativa es el que manda.
+- **Proyectos anteriores:** un `weights` se ignora. En la asociación C3 es un campo retirado
+  declarado (`RETIRED_FIELDS`), no un 422.
+- **E.060 §15.7** se aplica siempre al peralte efectivo `d`. Pedir `TOTAL_DEPTH` es un 422.
+
 ### Paridad entre tipologías
 
 Una exigencia que la norma impone a «las zapatas» **sin distinguir tipología** se verifica en
@@ -649,7 +662,7 @@ Decisiones cerradas (no reabrir sin decisión explícita):
   - `max_systems` es configurable (por defecto 1500) y es un límite de búsqueda, no
     físico;
   - si la búsqueda se trunca, se dice, y el resultado no se presenta como exhaustivo.
-- **Ranking:** `BEAM_COMPLEXITY_PENALTY = 0.0`. No se introducen penalizaciones
+- **Ranking:** el orden común de las tres tipologías (menor volumen de concreto, §13). `BEAM_COMPLEXITY_PENALTY = 0.0`. No se introducen penalizaciones
   arbitrarias para alterar el ranking.
 
 **EQUILIBRIO_EN_CIMENTACION:** la cimentación cierra el equilibrio por sí sola; al pórtico

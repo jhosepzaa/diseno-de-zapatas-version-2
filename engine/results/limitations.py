@@ -165,7 +165,8 @@ LIMITATION_REGISTRY: list[EngineLimitation] = [
         description=(
             "'Altura medida sobre el refuerzo inferior' se interpreta como el peralte efectivo d "
             "(d >= 300 mm). Es una lectura razonada y documentada, NO una certeza normativa. "
-            "Parametrizada en E060ConcreteCode(min_depth_interpretation=...)."
+            "Desde el 2026-10-27 se aplica siempre así, por decisión del proyectista: la opción "
+            "de peralte total se retiró."
         ),
         impact=(
             "Es la lectura MÁS EXIGENTE de las posibles: exige h total ~0.38 m en vez de 0.30 m. "

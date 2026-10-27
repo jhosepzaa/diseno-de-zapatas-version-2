@@ -622,16 +622,15 @@ def test_el_desarrollo_de_la_franja_se_mide_sobre_su_voladizo():
 
 
 # =========================================================================
-# 13. Puntuación y ordenamiento
+# 13. Métricas y ordenamiento
 # =========================================================================
 
 from engine.optimization.combined_generator import rank_combined_alternatives  # noqa: E402
 from engine.optimization.metrics import AlternativeMetrics  # noqa: E402
-from engine.optimization.scoring import ScoreWeights, score_metric_sets  # noqa: E402
 
 
 def test_la_combinada_produce_las_mismas_metricas_que_la_aislada():
-    """Mantener el tipo es lo que permite reutilizar scoring, pareto y ranker sin
+    """Mantener el tipo es lo que permite reutilizar el orden, pareto y ranker sin
     tocarlos: el optimizador nunca necesitó conocer la tipología."""
     r = _resolver()
     from engine.optimization.combined_metrics import compute_combined_metrics
@@ -653,24 +652,20 @@ def test_armar_dos_caras_penaliza_la_complejidad_constructiva():
     assert sin_sup.constructive_complexity_index < con_sup.constructive_complexity_index
 
 
-def test_el_nucleo_de_puntuacion_es_el_mismo_para_ambas_tipologias():
-    """Si divergieran, dos tipologías se ordenarían con criterios distintos sin que
-    nadie lo notara."""
-    from engine.optimization.combined_metrics import compute_combined_metrics
+def test_el_criterio_de_orden_es_el_mismo_para_las_tres_tipologias():
+    """2026-10-27: sin pesos. Las tres tipologías ordenan con `ordering.order_alternatives`;
+    si una divergiera, se ordenaría con otro criterio sin que nadie lo notara."""
+    import inspect
 
-    metricas = [compute_combined_metrics(_resolver(), Df_m=1.50)]
-    puntuadas = score_metric_sets(metricas, ScoreWeights())
-    assert len(puntuadas) == 1
-    score, desglose = puntuadas[0]
-    assert set(desglose) == {
-        "volumen_concreto", "masa_acero", "dimension_maxima", "complejidad_constructiva"
-    }
-    # Con una sola alternativa la normalización min-max da 0 en todo.
-    assert score == pytest.approx(0.0)
+    from engine.optimization import combined_generator, connected_generator, ranker
+
+    for modulo, funcion in ((ranker, "rank_alternatives"), (combined_generator, "rank_combined_alternatives"),
+                            (connected_generator, "rank_connected_alternatives")):
+        assert "order_alternatives" in inspect.getsource(getattr(modulo, funcion)), funcion
 
 
 def test_el_ordenamiento_es_determinista():
-    """Dos alternativas con la misma puntuación deben salir siempre igual."""
+    """El orden es determinista y va de menor a mayor volumen de concreto."""
     r = generate_combined_alternatives(
         _specs(),
         CombinedSearchParameters(
@@ -687,8 +682,10 @@ def test_el_ordenamiento_es_determinista():
     a = [s.alternative.id for s in rank_combined_alternatives(r.valid)]
     b = [s.alternative.id for s in rank_combined_alternatives(r.valid)]
     assert a == b
-    puntuaciones = [s.score for s in rank_combined_alternatives(r.valid)]
-    assert puntuaciones == sorted(puntuaciones), "Menor puntuación primero"
+    orden = rank_combined_alternatives(r.valid)
+    claves = [(s.alternative.metrics.concrete_volume_m3, s.alternative.metrics.steel_mass_kg, s.alternative.id)
+              for s in orden]
+    assert claves == sorted(claves), "Menor volumen primero; luego menor acero; luego id"
 
 
 # =========================================================================

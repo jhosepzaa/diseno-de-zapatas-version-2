@@ -233,20 +233,12 @@ class SearchInput(BaseModel):
     hook_type_y: str = "ninguno"
 
 
-class WeightsInput(BaseModel):
-    w_concrete_volume: float = 0.35
-    w_steel_mass: float = 0.30
-    w_max_dimension: float = 0.20
-    w_constructive_complexity: float = 0.15
-
-
 class DesignRequest(BaseModel):
     project_name: str = "Proyecto sin nombre"
     column: ColumnInput = Field(default_factory=ColumnInput)
     materials: MaterialsInput
     soil: SoilInput
     search: SearchInput = Field(default_factory=SearchInput)
-    weights: WeightsInput = Field(default_factory=WeightsInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
     combinations: list[LoadCombinationInput] = Field(
         default_factory=list, description="Modo directo. Vacío si se usa el modo por casos."
@@ -256,7 +248,16 @@ class DesignRequest(BaseModel):
     combination_definitions: list[CombinationDefinitionInput] | None = None
     combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
     top_n: int = 5
-    min_depth_interpretation: str = "EFFECTIVE_DEPTH"
+    # E.060 §15.7 se aplica siempre al peralte efectivo d (decisión del proyectista,
+    # 2026-10-27). Se conserva el campo para que los proyectos anteriores que lo declaran
+    # sigan abriéndose; uno que pida el peralte total recibe un 422 en vez de un recálculo
+    # silencioso con otra interpretación. Los pesos de optimización (`weights`) se
+    # retiraron: un proyecto anterior que los traiga los ve ignorados, como cualquier campo
+    # desconocido.
+    min_depth_interpretation: Literal["EFFECTIVE_DEPTH"] = Field(
+        default="EFFECTIVE_DEPTH",
+        description="Siempre el peralte efectivo: E.060 §15.7, altura medida sobre el refuerzo inferior.",
+    )
 
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "DesignRequest":
@@ -445,7 +446,6 @@ class AlternativeDetailOut(BaseModel):
 
     id: str
     rank: int
-    score: float
     status: str
     status_label: str = Field(default="", description="Rótulo del vocabulario único del motor.")
 
@@ -461,7 +461,6 @@ class AlternativeDetailOut(BaseModel):
     footing_area_m2: float
     excavation_volume_m3: float
     constructive_complexity: float
-    score_breakdown: dict[str, dict[str, float]]
 
     # Resultados de ingeniería (valores, no ecuaciones: esas van en el trace)
     self_weight_kN: float
@@ -518,7 +517,6 @@ class ComparisonRowOut(BaseModel):
     steel_mass_kg: float
     max_dimension_m: float
     complexity: float
-    score: float | None
     status: str
     status_label: str = Field(default="", description="Rótulo del vocabulario único del motor.")
     in_pareto: bool
@@ -814,7 +812,6 @@ class CombinedComparisonRowOut(BaseModel):
     steel_mass_kg: float
     footing_area_m2: float
     max_plan_dimension_m: float
-    score: float
     status: str = Field(..., description="CheckStatus crudo: el que usan los criterios")
     status_label: str = Field(
         default="",
@@ -1354,7 +1351,6 @@ class ConnectedAlternativeOut(BaseModel):
     system_length_m: float
     beam_span_m: float
     delta_P_kN: float
-    score: float
 
     overall_status: str = Field(
         ..., description="Estado que llega al informe. Hoy, siempre NO VERIFICADO."

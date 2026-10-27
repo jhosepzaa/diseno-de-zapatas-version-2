@@ -85,23 +85,14 @@ def test_min_depth_rule_default_uses_effective_depth():
     assert "EFFECTIVE_DEPTH" in result.code_reference
 
 
-def test_min_depth_rule_configurable_to_total_depth():
-    alt_code = E060ConcreteCode(min_depth_interpretation=MinDepthInterpretation.TOTAL_DEPTH)
-    result = alt_code.min_depth_rule(h_total_m=0.5, d_m=0.422, on_soil=True)
-    assert result.value == pytest.approx(0.5)
-    assert "TOTAL_DEPTH" in result.code_reference
-
-
-def test_min_depth_interpretation_changes_verdict_in_the_ambiguous_band():
-    # h=0.35, d=0.272: cumple bajo TOTAL_DEPTH pero no bajo EFFECTIVE_DEPTH.
-    # Esta banda es exactamente la razón por la que la interpretación importa.
-    threshold = code.min_depth_threshold_m()
-    default_governing = code.min_depth_rule(0.35, 0.272, on_soil=True).value
-    total_governing = E060ConcreteCode(
-        min_depth_interpretation=MinDepthInterpretation.TOTAL_DEPTH
-    ).min_depth_rule(0.35, 0.272, on_soil=True).value
-    assert default_governing < threshold  # FAIL con la interpretación adoptada
-    assert total_governing >= threshold  # PASS con la alternativa
+def test_el_peralte_minimo_se_aplica_siempre_al_peralte_efectivo():
+    """2026-10-27, decisión del proyectista: §15.7 siempre sobre d; la opción de peralte
+    total se retiró. h = 0,35 y d = 0,272 ya no puede pasar por la vía de h."""
+    assert [m.value for m in MinDepthInterpretation] == ["EFFECTIVE_DEPTH"]
+    r = code.min_depth_rule(0.35, 0.272, on_soil=True)
+    assert r.value == pytest.approx(0.272)
+    assert r.value < code.min_depth_threshold_m()
+    assert "EFFECTIVE_DEPTH" in r.code_reference
 
 
 def test_min_depth_rule_rejects_pile_supported_footings():

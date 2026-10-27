@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NOTA_ORDEN } from "../lib/orden";
 import PendientesNoVerificado from "./PendientesNoVerificado";
 import { modoDeCargas } from "./LoadCasesEditor";
 import type { Formateador } from "../lib/units";
@@ -267,6 +268,7 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
       <div className="panel">
         <h2>Alternativas aceptadas</h2>
         <div className="panel-body">
+          <p className="hint">{NOTA_ORDEN}</p>
           {data.accepted.length === 0 ? (
             <p>No hay alternativas aceptadas que listar.</p>
           ) : (
@@ -367,7 +369,6 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
                   <th className="num">Acero (kg)</th>
                   <th className="num">Área (m²)</th>
                   <th className="num">Longitud sistema ({fmt.unidad("length")})</th>
-                  <th className="num">Puntuación</th>
                   <th>Pareto</th>
                   <th>Estado</th>
                 </tr>
@@ -380,7 +381,6 @@ export default function ConnectedResultsView({ data, request, fmt }: Props) {
                     <td className="num">{a.steel_mass_kg.toFixed(0)}</td>
                     <td className="num">{(a.footing_area_m2 ?? 0).toFixed(2)}</td>
                     <td className="num">{fmt.texto(a.system_length_m, "length", 2)}</td>
-                    <td className="num">{a.score.toFixed(4)}</td>
                     <td>{a.in_pareto ? "◆" : ""}</td>
                     <td>
                       <span className={`badge ${a.overall_status}`}>{a.status_label}</span>

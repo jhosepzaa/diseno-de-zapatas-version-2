@@ -166,15 +166,11 @@ _ADIMENSIONALES_SUELO = {
     "soil.FS_sliding_required": "factor de seguridad, adimensional",
     "soil.FS_overturning_required": "factor de seguridad, adimensional",
 }
-_PESOS = {
-    f"weights.{k}": "peso del criterio de optimización, adimensional"
-    for k in ("w_concrete_volume", "w_steel_mass", "w_max_dimension", "w_constructive_complexity")
-}
+# Los pesos de optimización (`weights.*`) se retiraron el 2026-10-27.
 
 EXEMPT_FIELDS: dict[str, dict[str, str]] = {
     "DesignRequest": {
         **_ADIMENSIONALES_SUELO,
-        **_PESOS,
         "search.max_LB_ratio": "cociente de dos longitudes, adimensional",
         "search.cover_override_mm": "recubrimiento SIEMPRE en mm (E.060 §7.7); no pasa por units.length",
         "top_n": "número de alternativas a devolver",

@@ -98,7 +98,7 @@ def test_ui_never_needs_to_compute_a_ratio_or_a_conversion():
     alt = _design()["top"][0]
     for key in (
         "shear_x_ratio", "shear_y_ratio", "punching_ratio",
-        "As_req_x_cm2", "As_min_x_cm2", "qmax_kPa", "score",
+        "As_req_x_cm2", "As_min_x_cm2", "qmax_kPa",
         "concrete_volume_m3", "steel_mass_kg",
     ):
         assert isinstance(alt[key], (int, float)), key
@@ -108,10 +108,11 @@ def test_ui_never_needs_to_compute_a_ratio_or_a_conversion():
         assert option["label"]
 
 
-def test_score_breakdown_is_auditable():
-    alt = _design()["top"][0]
-    total = sum(b["contribution"] for b in alt["score_breakdown"].values())
-    assert total == pytest.approx(alt["score"], rel=1e-9)
+def test_la_respuesta_ya_no_trae_puntuacion():
+    """2026-10-27: los pesos de optimización y la puntuación se retiraron del motor."""
+    data = _design()
+    assert "score" not in data["top"][0] and "score_breakdown" not in data["top"][0]
+    assert all("score" not in r for r in data["table"])
 
 
 def test_governing_combination_is_reported_per_check():
@@ -207,23 +208,23 @@ def test_oversized_search_grid_is_rejected_before_running():
     assert "geometrías" in response.json()["detail"]
 
 
-def test_min_depth_interpretation_is_configurable_through_the_api():
-    effective = _design(min_depth_interpretation="EFFECTIVE_DEPTH")
-    total = _design(min_depth_interpretation="TOTAL_DEPTH")
-    assert effective["summary"]["min_depth_interpretation"] == "EFFECTIVE_DEPTH"
-    assert total["summary"]["min_depth_interpretation"] == "TOTAL_DEPTH"
+def test_el_peralte_minimo_se_aplica_siempre_al_peralte_efectivo():
+    """2026-10-27: E.060 §15.7 siempre sobre d. Pedir el peralte total es un 422 explícito,
+    no un recálculo silencioso con otra interpretación."""
+    assert _design()["summary"]["min_depth_interpretation"] == "EFFECTIVE_DEPTH"
+    assert _design(min_depth_interpretation="EFFECTIVE_DEPTH")["summary"]["min_depth_interpretation"] == "EFFECTIVE_DEPTH"
+    payload = _request(min_depth_interpretation="TOTAL_DEPTH")
+    r = client.post("/api/design", json=payload)
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"] == ["body", "min_depth_interpretation"]
 
 
-def test_weights_change_the_winner_through_the_api():
-    volume_only = _design(weights={
-        "w_concrete_volume": 1.0, "w_steel_mass": 0.0,
-        "w_max_dimension": 0.0, "w_constructive_complexity": 0.0,
-    })
-    steel_only = _design(weights={
-        "w_concrete_volume": 0.0, "w_steel_mass": 1.0,
-        "w_max_dimension": 0.0, "w_constructive_complexity": 0.0,
-    })
-    best_volume = min(r["concrete_volume_m3"] for r in volume_only["table"])
-    best_steel = min(r["steel_mass_kg"] for r in steel_only["table"])
-    assert volume_only["top"][0]["concrete_volume_m3"] == pytest.approx(best_volume)
-    assert steel_only["top"][0]["steel_mass_kg"] == pytest.approx(best_steel)
+def test_la_recomendada_es_la_de_menor_volumen_y_los_pesos_se_ignoran():
+    """2026-10-27: orden por menor volumen de concreto. Un proyecto anterior que todavía trae
+    `weights` se abre igual y los pesos no cambian nada."""
+    sin_pesos = _design()
+    con_pesos = _design(weights={"w_concrete_volume": 0.0, "w_steel_mass": 1.0,
+                                 "w_max_dimension": 0.0, "w_constructive_complexity": 0.0})
+    best_volume = min(r["concrete_volume_m3"] for r in sin_pesos["table"])
+    assert sin_pesos["top"][0]["concrete_volume_m3"] == pytest.approx(best_volume)
+    assert [a["id"] for a in sin_pesos["top"]] == [a["id"] for a in con_pesos["top"]]

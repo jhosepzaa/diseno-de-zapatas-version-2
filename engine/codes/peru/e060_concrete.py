@@ -34,14 +34,13 @@ FC_MIN_MPA = 17.0  # E.060 §9.4
 class MinDepthInterpretation(str, Enum):
     """Cuál magnitud geométrica se compara contra el límite de §15.7.
 
-    EFFECTIVE_DEPTH es la interpretación adoptada por defecto (ver
-    docs/normativa/peralte_minimo_zapatas.md): "altura medida sobre el refuerzo
-    inferior" = peralte efectivo d. Se mantiene configurable porque es una
-    interpretación de ingeniería razonada, no una certeza normativa.
+    Desde el 2026-10-27, por decisión del proyectista, §15.7 se aplica SIEMPRE al peralte
+    efectivo d: "altura medida sobre el refuerzo inferior" (ver
+    docs/normativa/peralte_minimo_zapatas.md). La opción de peralte total se retiró; el
+    enumerado conserva el único valor para que el resumen y la traza sigan diciéndolo.
     """
 
     EFFECTIVE_DEPTH = "EFFECTIVE_DEPTH"
-    TOTAL_DEPTH = "TOTAL_DEPTH"
 
 
 class E060ConcreteCode(IConcreteCode):
@@ -192,14 +191,9 @@ class E060ConcreteCode(IConcreteCode):
                 "fuera del alcance del MVP."
             )
         threshold = MIN_DEPTH_ON_SOIL_M
-        if self.min_depth_interpretation is MinDepthInterpretation.EFFECTIVE_DEPTH:
-            governing_value = d_m
-            symbolic = "d >= 0.300 m"
-            interp_note = "interpretación EFFECTIVE_DEPTH: 'altura medida sobre el refuerzo inferior' = peralte efectivo d"
-        else:
-            governing_value = h_total_m
-            symbolic = "h_total >= 0.300 m"
-            interp_note = "interpretación TOTAL_DEPTH: la disposición se aplica al peralte total h"
+        governing_value = d_m
+        symbolic = "d >= 0.300 m"
+        interp_note = "interpretación EFFECTIVE_DEPTH: 'altura medida sobre el refuerzo inferior' = peralte efectivo d"
         return EquationResult(
             value=governing_value,
             unit="m",

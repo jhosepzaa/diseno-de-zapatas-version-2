@@ -77,7 +77,6 @@ from engine.foundation.connected_solver import (
 )
 from engine.optimization.connected_metrics import compute_connected_metrics
 from engine.optimization.metrics import AlternativeMetrics
-from engine.optimization.scoring import ScoreWeights
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import ContactPressureModel
 
@@ -710,37 +709,25 @@ def _acumular(
 
 
 # =========================================================================
-# Puntuación y ordenamiento
+# Ordenamiento
 # =========================================================================
 
 
-class ScoredConnectedAlternative(BaseModel):
+class RankedConnectedAlternative(BaseModel):
     alternative: ConnectedAlternative
-    score: float = Field(..., description="Menor es mejor: todas las métricas son costos")
-    breakdown: dict
 
 
 def rank_connected_alternatives(
-    alternatives: list[ConnectedAlternative], weights: ScoreWeights | None = None
-) -> list[ScoredConnectedAlternative]:
-    """Ordena ALTERNATIVAS ACEPTADAS por costo, con el mismo núcleo que las otras dos
-    tipologías.
+    alternatives: list[ConnectedAlternative],
+) -> list[RankedConnectedAlternative]:
+    """Ordena ALTERNATIVAS ACEPTADAS con el mismo criterio que las otras dos tipologías
+    (`engine.optimization.ordering`): menor volumen de concreto y, si empatan, menor masa de
+    acero. Desde el 2026-10-27 no hay pesos ni puntuación ponderada.
 
-    El orden es por costo y nada más. NO significa recomendación: la primera de la
-    lista sigue siendo NO VERIFICADO como todas las demás, y quien la presente tiene
-    que decirlo. Ordenar no aprueba.
+    El orden NO significa recomendación: la primera de la lista sigue siendo NO VERIFICADA
+    como todas las demás cuando lo es, y quien la presente tiene que decirlo. Ordenar no
+    aprueba."""
+    from engine.optimization.ordering import order_alternatives
 
-    No hay aquí ninguna aritmética de puntuación: `score_metric_sets` opera sobre las
-    métricas y no sabe qué tipología las produjo. Duplicarla habría sido la vía directa a
-    que las tres tipologías acabaran puntuando con criterios distintos sin que nadie lo
-    note."""
-    from engine.optimization.scoring import score_metric_sets
-
-    puntuadas = score_metric_sets([a.metrics for a in alternatives], weights)
-    resultado = [
-        ScoredConnectedAlternative(alternative=a, score=score, breakdown=breakdown)
-        for a, (score, breakdown) in zip(alternatives, puntuadas)
-    ]
-    # Desempate por id: dos alternativas con la misma puntuación deben salir siempre en
-    # el mismo orden.
-    return sorted(resultado, key=lambda s: (s.score, s.alternative.id))
+    ordenadas = order_alternatives(alternatives, lambda a: a.metrics, lambda a: a.id)
+    return [RankedConnectedAlternative(alternative=a) for a in ordenadas]

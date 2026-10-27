@@ -17,18 +17,28 @@ from engine.units.unit_registry import length_to_m
 from engine.results.status import CheckStatus as S
 
 
+# Campos que el contrato tuvo y RETIRÓ a propósito. Un proyecto anterior que todavía los trae
+# no describe otro modelo: describe el mismo con un dato que el motor ya no usa. Se aceptan y
+# se ignoran; cualquier otro campo desconocido sigue siendo un 422.
+#   design.weights — pesos de optimización, retirados el 2026-10-27 (el orden es por menor
+#   volumen de concreto, `engine/optimization/ordering.py`).
+RETIRED_FIELDS = {"design": {"weights"}}
+
+
 def _reject_unknown_fields(value, annotation, path='design'):
     """El endpoint nuevo no hereda extra=ignore de los DTO históricos.
 
     Un usuario que declara apoyos/identidades no representados debe recibir 422;
     ignorar esos datos permitiría asociar un modelo distinto del que presentó.
+    Los campos de `RETIRED_FIELDS` son la excepción declarada.
     """
     if isinstance(annotation,type) and issubclass(annotation,BaseModel) and isinstance(value,dict):
-        unknown=value.keys()-annotation.model_fields.keys()
+        unknown=value.keys()-annotation.model_fields.keys()-RETIRED_FIELDS.get(path,set())
         if unknown:
             raise ValueError(path+': campos no representados: '+', '.join(sorted(unknown)))
         for key,item in value.items():
-            _reject_unknown_fields(item,annotation.model_fields[key].annotation,path+'.'+key)
+            if key in annotation.model_fields:
+                _reject_unknown_fields(item,annotation.model_fields[key].annotation,path+'.'+key)
         return
     origin=get_origin(annotation)
     args=get_args(annotation)

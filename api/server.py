@@ -208,7 +208,6 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
         geometry_params, depth_params, auto_range = mapping.build_search(
             request.search, request.units, loads, soil, column
         )
-        weights = mapping.build_weights(request.weights)
     except ValidationError as exc:
         first = exc.errors()[0]
         raise HTTPException(
@@ -242,11 +241,11 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
         load_case_set=loads, code=code, contact_model=mapping.contact_model_for(request.soil),
         geometry_params=geometry_params, depth_params=depth_params,
     )
-    ranking = rank_alternatives(result, weights, top_n=request.top_n)
+    ranking = rank_alternatives(result, top_n=request.top_n)
     elapsed = time.perf_counter() - started
 
     pareto_ids = {a.id for a in ranking.pareto.front}
-    score_by_id = {s.alternative.id: s for s in ranking.all_scored}
+    rank_by_id = {s.alternative.id: s.rank for s in ranking.all_ranked}
 
     top: list[schemas.AlternativeDetailOut] = []
     for scored in ranking.top:
@@ -258,19 +257,12 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
         )
         top.append(
             schemas.AlternativeDetailOut(
-                id=alt.id, rank=scored.rank, score=scored.score, status=c.overall_status.value,
+                id=alt.id, rank=scored.rank, status=c.overall_status.value,
                 status_label=vocabulary_status_label(c.overall_status),
                 B_m=c.B_m, L_m=c.L_m, h_m=c.h_m, d_m=c.d_m, cover_mm=cover_mm,
                 concrete_volume_m3=m.concrete_volume_m3, steel_mass_kg=m.steel_mass_kg,
                 footing_area_m2=m.footing_area_m2, excavation_volume_m3=m.excavation_volume_m3,
                 constructive_complexity=m.constructive_complexity_index,
-                score_breakdown={
-                    k: {
-                        "raw": b.raw_value, "normalized": b.normalized,
-                        "weight": b.weight, "contribution": b.contribution,
-                    }
-                    for k, b in scored.breakdown.items()
-                },
                 self_weight_kN=c.self_weight.W_total_kN,
                 qmax_kPa=c.contact_pressure.qmax_kPa, qmin_kPa=c.contact_pressure.qmin_kPa,
                 qavg_kPa=c.contact_pressure.qavg_kPa, within_kern=c.contact_pressure.within_kern,
@@ -320,7 +312,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
     table = [
         schemas.ComparisonRowOut(
             id=a.id,
-            rank=score_by_id[a.id].rank if a.id in score_by_id else None,
+            rank=rank_by_id.get(a.id),
             B_m=a.candidate.B_m, L_m=a.candidate.L_m, h_m=a.candidate.h_m, d_m=a.candidate.d_m,
             steel_x=f"{a.candidate.rebar_x.bar_designation} @ {a.candidate.rebar_x.spacing_m * 100:.1f} cm",
             steel_y=f"{a.candidate.rebar_y.bar_designation} @ {a.candidate.rebar_y.spacing_m * 100:.1f} cm",
@@ -329,7 +321,6 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
             steel_mass_kg=a.metrics.steel_mass_kg,
             max_dimension_m=a.metrics.max_plan_dimension_m,
             complexity=a.metrics.constructive_complexity_index,
-            score=score_by_id[a.id].score if a.id in score_by_id else None,
             status=a.candidate.overall_status.value,
             status_label=vocabulary_status_label(a.candidate.overall_status),
             in_pareto=a.id in pareto_ids,
@@ -432,7 +423,6 @@ def report(request: ReportRequest) -> HTMLResponse:
         geometry_params, depth_params, auto_range = mapping.build_search(
             request.search, request.units, loads, soil, column
         )
-        weights = mapping.build_weights(request.weights)
     except (ValidationError, ValueError) as exc:
         raise HTTPException(422, detail={"error": "Datos de entrada inválidos", "detail": str(exc)})
 
@@ -442,7 +432,7 @@ def report(request: ReportRequest) -> HTMLResponse:
         load_case_set=loads, code=code, contact_model=mapping.contact_model_for(request.soil),
         geometry_params=geometry_params, depth_params=depth_params,
     )
-    ranking = rank_alternatives(result, weights, top_n=max(request.top_n, 1))
+    ranking = rank_alternatives(result, top_n=max(request.top_n, 1))
     elapsed = time.perf_counter() - started
 
     if not ranking.top:
@@ -456,7 +446,7 @@ def report(request: ReportRequest) -> HTMLResponse:
 
     chosen = ranking.top[0]
     if request.alternative_id:
-        match = next((s for s in ranking.all_scored if s.alternative.id == request.alternative_id), None)
+        match = next((s for s in ranking.all_ranked if s.alternative.id == request.alternative_id), None)
         if match is None:
             raise HTTPException(404, f"La alternativa {request.alternative_id} no está entre las válidas.")
         chosen = match
@@ -697,8 +687,8 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     f"invierte, no puede centrarse en los dos sentidos a la vez."
                 )
 
-        # Ordenamiento por el MISMO núcleo de puntuación que la zapata aislada,
-        # no por volumen a secas: así las dos tipologías no divergen de criterio.
+        # Orden con el MISMO criterio que las otras dos tipologías
+        # (`engine.optimization.ordering`): menor volumen de concreto, luego menor acero.
         ordenadas = rank_combined_alternatives(resultado.valid)
         mejores = [s.alternative for s in ordenadas][: request.top_n]
 
@@ -717,7 +707,6 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                 steel_mass_kg=s.alternative.metrics.steel_mass_kg,
                 footing_area_m2=s.alternative.metrics.footing_area_m2,
                 max_plan_dimension_m=s.alternative.metrics.max_plan_dimension_m,
-                score=s.score,
                 status=s.alternative.result.overall_status.value,
                 status_label=status_label(s.alternative.result.overall_status),
                 in_pareto=en_frente,
@@ -1303,7 +1292,6 @@ def design_connected(
                 system_length_m=a.result.system_length_m,
                 beam_span_m=a.result.beam_span_m,
                 delta_P_kN=a.result.statics[0].delta_P_kN if a.result.statics else 0.0,
-                score=s.score,
                 overall_status=a.overall_status.value,
                 implemented_checks_status=a.implemented_checks_status.value,
                 open_tbds=list(a.open_tbds),
