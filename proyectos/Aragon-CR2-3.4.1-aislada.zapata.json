@@ -1,0 +1,105 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "aislada",
+  "guardado_en": "2026-10-27",
+  "peticion": {
+    "project_name": "Aragón CR2 §3.4.1 — zapata aislada",
+    "column": {
+      "shape": "cuadrada",
+      "bx_m": 0.45,
+      "by_m": 0.45
+    },
+    "materials": {
+      "fc_MPa": 210,
+      "fy_MPa": 4200,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 2.4
+    },
+    "soil": {
+      "qadm_kPa": 2.2,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 1.8,
+      "Df_m": 1.0,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "allow_temporary_increase_30pct": true,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "source_notes": "Aragón CR2 §3.4.1: σadm = 2,2 kg/cm² a 1 m de profundidad. Sismo del enunciado en condición última."
+    },
+    "search": {
+      "B_min_m": null,
+      "B_max_m": null,
+      "B_step_m": 0.1,
+      "L_min_m": null,
+      "L_max_m": null,
+      "L_step_m": 0.1,
+      "max_LB_ratio": 2.0,
+      "h_min_m": null,
+      "h_max_m": null,
+      "h_step_m": 0.05,
+      "cover_override_mm": null,
+      "hook_type_x": "ninguno",
+      "hook_type_y": "ninguno"
+    },
+    "units": {
+      "force": "tonf",
+      "moment": "tonf·m",
+      "pressure": "kgf/cm²",
+      "strength": "kgf/cm²",
+      "length": "m",
+      "unit_weight": "tonf/m³"
+    },
+    "combinations": [],
+    "load_cases": [
+      {
+        "name": "CM",
+        "kind": "CM",
+        "level": null,
+        "P_kN": 100,
+        "Mx_kNm": 8,
+        "My_kNm": 0,
+        "Hx_kN": 0,
+        "Hy_kN": 0
+      },
+      {
+        "name": "CV",
+        "kind": "CV",
+        "level": null,
+        "P_kN": 60,
+        "Mx_kNm": 5,
+        "My_kNm": 0,
+        "Hx_kN": 0,
+        "Hy_kN": 0
+      },
+      {
+        "name": "SX",
+        "kind": "CS",
+        "level": "RESISTENCIA",
+        "P_kN": 15,
+        "Mx_kNm": 65,
+        "My_kNm": 0,
+        "Hx_kN": 0,
+        "Hy_kN": 0
+      },
+      {
+        "name": "SY",
+        "kind": "CS",
+        "level": "RESISTENCIA",
+        "P_kN": 10,
+        "Mx_kNm": 0,
+        "My_kNm": 50,
+        "Hx_kN": 0,
+        "Hy_kN": 0
+      }
+    ],
+    "combination_set": "E060_E030",
+    "top_n": 5,
+    "min_depth_interpretation": "EFFECTIVE_DEPTH"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "conectada",
+  "guardado_en": "2026-10-27",
+  "peticion": {
+    "project_name": "Aragón CR2 §3.6 problema 1 — zapata conectada",
+    "analysis_model": "",
+    "couple_transfer_mode": "",
+    "exterior": {
+      "label": "Z1",
+      "shape": "cuadrada",
+      "bx_m": 0.5,
+      "by_m": 0.5,
+      "hook_type_x": "90",
+      "hook_type_y": "90",
+      "combinations": [],
+      "load_cases": [
+        {
+          "name": "CM",
+          "kind": "CM",
+          "level": null,
+          "P_kN": 60,
+          "Mx_kNm": 4,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "CV",
+          "kind": "CV",
+          "level": null,
+          "P_kN": 25,
+          "Mx_kNm": 1.5,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "SX",
+          "kind": "CS",
+          "level": "RESISTENCIA",
+          "P_kN": 0.0,
+          "Mx_kNm": 112.5,
+          "My_kNm": 0.0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "SY",
+          "kind": "CS",
+          "level": "RESISTENCIA",
+          "P_kN": 0,
+          "Mx_kNm": 0,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        }
+      ]
+    },
+    "interior": {
+      "label": "Z2",
+      "shape": "cuadrada",
+      "bx_m": 0.5,
+      "by_m": 0.5,
+      "combinations": [],
+      "load_cases": [
+        {
+          "name": "CM",
+          "kind": "CM",
+          "level": null,
+          "P_kN": 120,
+          "Mx_kNm": 0,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "CV",
+          "kind": "CV",
+          "level": null,
+          "P_kN": 50,
+          "Mx_kNm": 0,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "SX",
+          "kind": "CS",
+          "level": "RESISTENCIA",
+          "P_kN": 0,
+          "Mx_kNm": 0,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        },
+        {
+          "name": "SY",
+          "kind": "CS",
+          "level": "RESISTENCIA",
+          "P_kN": 0,
+          "Mx_kNm": 0,
+          "My_kNm": 0,
+          "Hx_kN": 0,
+          "Hy_kN": 0
+        }
+      ]
+    },
+    "combination_set": "E060_E030",
+    "anchor": {
+      "edge": "X_MIN",
+      "face_clearance_m": 0
+    },
+    "beam": {
+      "b_m": 0.35,
+      "h_m": 1.2,
+      "d_m": 1.1,
+      "support_mode": "",
+      "self_weight_mode": "",
+      "stiffness_declaration": null,
+      "concrete_unit_weight_kNm3": 2.4,
+      "soffit_above_base_m": null
+    },
+    "axis_distance_m": 6,
+    "longitudinal_axis": "X",
+    "materials": {
+      "fc_MPa": 210,
+      "fy_MPa": 4200,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 2.4
+    },
+    "soil": {
+      "qadm_kPa": 1.8,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 1.8,
+      "Df_m": 0.8,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "allow_temporary_increase_30pct": true,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "source_notes": "Aragón CR2 §3.6 problema 1: σadm = 1,8 kg/cm². El enunciado no da Df: se usa 0,80 m, el mínimo de E.050 art. 26.2. Sismo en servicio, cargado como CS_res = 1,25·CS_serv (E.060 §9.2.3)."
+    },
+    "search": {
+      "ext_long_min_m": 1.2,
+      "ext_long_max_m": 2.0,
+      "ext_long_step_m": 0.2,
+      "ext_transv_min_m": 3.6,
+      "ext_transv_max_m": 5.0,
+      "ext_transv_step_m": 0.2,
+      "int_long_min_m": 2.8,
+      "int_long_max_m": 3.6,
+      "int_long_step_m": 0.2,
+      "int_transv_min_m": 2.8,
+      "int_transv_max_m": 3.6,
+      "int_transv_step_m": 0.2,
+      "h_min_m": 0.6,
+      "h_max_m": 0.8,
+      "h_step_m": 0.1,
+      "max_systems": 3000,
+      "same_depth_both_footings": true,
+      "auto_ranges": false
+    },
+    "units": {
+      "force": "tonf",
+      "moment": "tonf·m",
+      "pressure": "kgf/cm²",
+      "strength": "kgf/cm²",
+      "length": "m",
+      "unit_weight": "tonf/m³"
+    },
+    "top_n": 5
+  }
+}

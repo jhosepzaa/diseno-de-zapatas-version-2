@@ -959,10 +959,19 @@ class DepthSolverResult(BaseModel):
     prune_reason: str | None = None
 
 
-def _bearing_is_hopeless(candidate: FootingCandidate, qadm_kPa: float) -> bool:
+def _bearing_is_hopeless(candidate: FootingCandidate) -> bool:
     """¿Aumentar h puede llegar a salvar la presión de contacto de esta geometría?
 
-    NO, cuando la resultante ya cae dentro del núcleo y aun así qmax > qadm:
+    DEFECTO CORREGIDO (2026-10-27, ejemplo de Aragón §3.4.1). Antes se comparaba el qmax
+    BRUTO con el qadm declarado tal cual, y no con el criterio de la propia verificación de
+    presión: se ignoraba el incremento del 30 % de §15.2.4 en las combinaciones con sismo
+    (`effective_qadm`) y la conversión a base NETA. La poda descartaba geometrías cuya
+    presión SÍ cumplía (3,40 × 3,40 m se cortaba en h = 0,50 m y con h = 0,65 m es
+    CONFORME). No podía aprobar nada inseguro —lo aceptado se verifica entero—, pero perdía
+    soluciones y agrandaba la recomendada. Ahora se poda solo si la verificación de presión
+    de ESTE candidato resultó FAIL, con el mismo qadm por combinación y la misma base.
+
+    NO puede salvarse, cuando la resultante ya cae dentro del núcleo y aun así qmax > qadm:
 
         qmax = P_total/A + 6*M/(A*B)
 
@@ -974,8 +983,17 @@ def _bearing_is_hopeless(candidate: FootingCandidate, qadm_kPa: float) -> bool:
     SÍ puede salvarse, en cambio, cuando la falla es por estar FUERA del núcleo:
     ahí e = M/P_total sí disminuye al crecer P_total, de modo que un h mayor puede
     devolver la resultante al núcleo. Ese caso NO se poda.
+
+    El argumento vale combinación por combinación: el qadm de cada una (con o sin el 30 %) no
+    depende de h, y pasar a base neta resta γ·Df, que tampoco depende de h. Si la peor razón
+    qmax/qadm ya supera 1 dentro del núcleo, al crecer h solo puede aumentar.
     """
-    return candidate.contact_pressure.within_kern and candidate.contact_pressure.qmax_kPa > qadm_kPa
+    entrada = candidate.trace.by_id("contact_pressure")
+    return (
+        candidate.contact_pressure.within_kern
+        and entrada is not None
+        and entrada.status is CheckStatus.FAIL
+    )
 
 
 def solve_depth(
@@ -1023,7 +1041,7 @@ def solve_depth(
         if candidate.overall_status is not CheckStatus.FAIL:
             accepted = candidate
             break
-        if _bearing_is_hopeless(candidate, soil.qadm_kPa):
+        if _bearing_is_hopeless(candidate):
             pruned_early = True
             prune_reason = (
                 f"Búsqueda de h interrumpida en h={candidate.h_m:.2f} m: la presión de contacto ya "

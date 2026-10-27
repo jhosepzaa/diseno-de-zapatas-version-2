@@ -1,0 +1,163 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "combinada",
+  "guardado_en": "2026-10-27",
+  "peticion": {
+    "project_name": "Aragón CR2 §3.5 — zapata combinada",
+    "columns": [
+      {
+        "label": "C1",
+        "shape": "cuadrada",
+        "bx_m": 0.5,
+        "by_m": 0.5,
+        "distance_from_first_m": 0,
+        "transverse_offset_m": 0,
+        "combinations": [],
+        "load_cases": [
+          {
+            "name": "CM",
+            "kind": "CM",
+            "level": null,
+            "P_kN": 80,
+            "Mx_kNm": 6,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "CV",
+            "kind": "CV",
+            "level": null,
+            "P_kN": 30,
+            "Mx_kNm": 2.5,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "SX",
+            "kind": "CS",
+            "level": "RESISTENCIA",
+            "P_kN": -12.5,
+            "Mx_kNm": 62.5,
+            "My_kNm": 0.0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "SY",
+            "kind": "CS",
+            "level": "RESISTENCIA",
+            "P_kN": 0,
+            "Mx_kNm": 0,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          }
+        ]
+      },
+      {
+        "label": "C2",
+        "shape": "cuadrada",
+        "bx_m": 0.5,
+        "by_m": 0.5,
+        "distance_from_first_m": 5,
+        "transverse_offset_m": 0,
+        "combinations": [],
+        "load_cases": [
+          {
+            "name": "CM",
+            "kind": "CM",
+            "level": null,
+            "P_kN": 160,
+            "Mx_kNm": -2,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "CV",
+            "kind": "CV",
+            "level": null,
+            "P_kN": 60,
+            "Mx_kNm": -0.5,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "SX",
+            "kind": "CS",
+            "level": "RESISTENCIA",
+            "P_kN": 12.5,
+            "Mx_kNm": 87.5,
+            "My_kNm": 0.0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          },
+          {
+            "name": "SY",
+            "kind": "CS",
+            "level": "RESISTENCIA",
+            "P_kN": 0,
+            "Mx_kNm": 0,
+            "My_kNm": 0,
+            "Hx_kN": 0,
+            "Hy_kN": 0
+          }
+        ]
+      }
+    ],
+    "combination_set": "E060_E030",
+    "materials": {
+      "fc_MPa": 210,
+      "fy_MPa": 4200,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 2.4
+    },
+    "soil": {
+      "qadm_kPa": 1.5,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 1.8,
+      "Df_m": 1.5,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "allow_temporary_increase_30pct": true,
+      "allow_seismic_reduction_80pct": false,
+      "founded_on_rock": false,
+      "source_notes": "Aragón CR2 §3.5: σadm = 1,5 kg/cm² a 1,50 m. Sismo del enunciado en servicio, cargado como CS_res = 1,25·CS_serv (E.060 §9.2.3)."
+    },
+    "search": {
+      "length_min_m": 6.8,
+      "length_max_m": 7.8,
+      "length_step_m": 0.2,
+      "width_min_m": 3.6,
+      "width_max_m": 4.4,
+      "width_step_m": 0.2,
+      "h_min_m": 0.65,
+      "h_max_m": 0.95,
+      "h_step_m": 0.05,
+      "first_column_edge_distance_m": 0.25,
+      "longitudinal_direction": "X",
+      "auto_ranges": true
+    },
+    "top_cover": {
+      "case": null,
+      "explicit_mm": null
+    },
+    "units": {
+      "force": "tonf",
+      "moment": "tonf·m",
+      "pressure": "kgf/cm²",
+      "strength": "kgf/cm²",
+      "length": "m",
+      "unit_weight": "tonf/m³"
+    },
+    "top_n": 5
+  }
+}

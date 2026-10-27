@@ -1,0 +1,154 @@
+{
+  "libro": {
+    "aislada": {
+      "geometria": "B × L × h = 3,40 × 3,40 × 0,60 m",
+      "acero": "As X = 60 cm² (13 Ø1\" @ 0,275), As Y = 51,7 cm²"
+    },
+    "combinada": {
+      "geometria": "L × B × h = 7,20 × 3,80 × 0,80 m"
+    },
+    "conectada_p1": {
+      "geometria": "exterior 1,40 × 3,70 × 0,60; interior 3,20 × 3,20 × 0,60 m",
+      "acero": "viga 35 × 120: As(−) = 37,7 cm², As(+) = 16,5 cm²"
+    }
+  },
+  "declaraciones_evaluadas_conectada": {
+    "analysis_model": "ARTICULADO",
+    "couple_transfer_mode": "EQUILIBRIO_EN_CIMENTACION",
+    "beam_support": "SIN_APOYO",
+    "beam_weight": "DESPRECIADO"
+  },
+  "tapa_combinada_evaluada": {
+    "case": "contacto_suelo_barras_grandes",
+    "explicit_mm": null
+  },
+  "aislada": {
+    "busqueda": {
+      "segundos": 50.0,
+      "aceptadas": 354,
+      "evaluadas": 481,
+      "estados": {
+        "PASS": 354
+      },
+      "recomendada": {
+        "id": "ALT-081",
+        "B": 3.9,
+        "L": 2.7,
+        "h": 0.65,
+        "d": 0.5495500000000001,
+        "estado": "CONFORME",
+        "acero_x": "3/4\" @ 12.5 cm",
+        "acero_y": "1/2\" @ 10.0 cm",
+        "As_req_x_cm2": 58.4,
+        "As_req_y_cm2": 33.4,
+        "qmax_kPa": 279.345,
+        "volumen_m3": 6.845
+      }
+    },
+    "geometria_del_libro": {
+      "segundos": 0.0,
+      "aceptadas": 0,
+      "evaluadas": 1,
+      "estados": {},
+      "descartes": [
+        {
+          "motivo": "Punzonamiento no cumple.",
+          "n": 1
+        }
+      ]
+    }
+  },
+  "combinada": {
+    "busqueda": {
+      "segundos": 26.1,
+      "aceptadas": 58,
+      "evaluadas": 871,
+      "conformes": 58,
+      "recomendada": {
+        "id": "COMB-021",
+        "L": 7.2,
+        "B": 4.1,
+        "h": 0.9,
+        "estado": "CONFORME",
+        "volumen_m3": 26.568
+      }
+    },
+    "geometria_del_libro": {
+      "segundos": 0.0,
+      "aceptadas": 0,
+      "evaluadas": 1,
+      "conformes": 0,
+      "descartes": [
+        {
+          "motivo": "PRESION_CONTACTO",
+          "n": 1
+        },
+        {
+          "motivo": "PUNZONAMIENTO",
+          "n": 1
+        }
+      ]
+    }
+  },
+  "conectada_p1": {
+    "busqueda": {
+      "segundos": 30.4,
+      "aceptadas": 445,
+      "evaluadas": 2795,
+      "estado": "NO VERIFICADO",
+      "titular": "445 alternativa(s) aceptada(s): 445 NO VERIFICADA(s) y 0 ACEPTADA(s) CON OBSERVACIONES. Este informe NO declara que ninguna cumpla. Quedan pendientes de evaluación o de implementación (TBD-C1). El resultado es un predimensionamiento trazable, no una verificación normativa completa.",
+      "rechazos": {
+        "NO_CUMPLE": 2350
+      },
+      "recomendada": {
+        "id": "CONN-096",
+        "ext": [
+          1.6,
+          3.6,
+          0.7
+        ],
+        "int": [
+          3.6,
+          2.8,
+          0.7
+        ],
+        "estado": "NO VERIFICADA",
+        "volumen_m3": 12.749
+      }
+    },
+    "busqueda_automatica": {
+      "segundos": 24.0,
+      "aceptadas": 0,
+      "evaluadas": 2560,
+      "estado": "FAIL",
+      "titular": "Ninguna alternativa fue aceptada: los 2560 sistemas evaluados resultaron RECHAZADOS. El motivo dominante es NO_CUMPLE: los sistemas se resolvieron enteros y alguna verificación resultó FAIL.",
+      "rechazos": {
+        "NO_CUMPLE": 2080,
+        "GEOMETRIA_IMPOSIBLE": 480
+      },
+      "detalle_rechazo": "[Z1] qmax > qadm en la combinación de servicio gobernante \"S1\".; [Z1] Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.; [Z1] Longitud de desarrollo insuficiente en dirección Y: faltan 102 mm."
+    },
+    "geometria_del_libro": {
+      "segundos": 0.1,
+      "aceptadas": 0,
+      "evaluadas": 1,
+      "estado": "FAIL",
+      "titular": "Ninguna alternativa fue aceptada: los 1 sistemas evaluados resultaron RECHAZADOS. El motivo dominante es NO_CUMPLE: los sistemas se resolvieron enteros y alguna verificación resultó FAIL.",
+      "rechazos": {
+        "NO_CUMPLE": 1
+      },
+      "detalle_rechazo": "[Z1] qmax > qadm en la combinación de servicio gobernante \"S1\".; [Z1] Punzonamiento no cumple."
+    },
+    "geometria_del_libro_par_puro": {
+      "segundos": 0.0,
+      "aceptadas": 0,
+      "evaluadas": 1,
+      "estado": "FAIL",
+      "titular": "Ninguna alternativa fue aceptada: los 1 sistemas evaluados resultaron RECHAZADOS. El motivo dominante es NO_CUMPLE: los sistemas se resolvieron enteros y alguna verificación resultó FAIL.",
+      "rechazos": {
+        "NO_CUMPLE": 1
+      },
+      "detalle_rechazo": "TBD-C11: con PAR_PURO_EN_ZAPATA la carga vertical no se cierra dentro de la cimentación. Que el pórtico recoja la rama cercana del par es una hipótesis sobre la superestructura que este motor no comprueba, y deja la zapata interior más aliviada.; [Z1] qmax > qadm en la combinación de servicio gobernante \"S1\".; [Z1] Punzonamiento no cumple."
+    }
+  }
+}

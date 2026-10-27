@@ -75,9 +75,40 @@ const NOMBRE_TIPOLOGIA: Record<Tipologia, string> = {
 };
 
 /**
+ * Unidades por defecto (2026-10-27): las de los apuntes de Aragón CR2, de donde salen los
+ * ejemplos. Son una preferencia de entrada y presentación; el motor calcula en SI
+ * (CLAUDE.md §9 bis).
+ */
+const UNIDADES_APUNTES = {
+  force: "tonf", moment: "tonf·m", pressure: "kgf/cm²",
+  strength: "kgf/cm²", length: "m", unit_weight: "tonf/m³",
+};
+
+/** Materiales de los apuntes: f'c = 210 y fy = 4200 kgf/cm², concreto de 2,4 tonf/m³. */
+const MATERIALES_APUNTES = { fc_MPa: 210, fy_MPa: 4200, bar_type: "corrugada", concrete_unit_weight_kNm3: 2.4 };
+
+/**
+ * Suelo de los ejemplos de los apuntes: σadm bruta, γ = 1,8 tonf/m³ y el +30 % de σadm en
+ * los estados con sismo que aplican los apuntes (E.060 §15.2.4).
+ */
+function sueloApuntes(qadm: number, Df: number, notas: string) {
+  return {
+    qadm_kPa: qadm, pressure_basis: "BRUTA" as const, gamma_kNm3: 1.8, Df_m: Df,
+    mu_friction_soil_concrete: null, cohesion_kPa: null,
+    FS_sliding_required: null, FS_overturning_required: null,
+    use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
+    allow_temporary_increase_30pct: true, allow_seismic_reduction_80pct: false,
+    founded_on_rock: false,
+    source_notes: notas,
+  };
+}
+
+/**
  * Casos de ejemplo del modo por tipos (2026-10-23): CM, CV y sismo en X y en Y, cada uno con
- * P, Mx y My. Son datos de EJEMPLO, no de un proyecto real; las combinaciones las forma el
- * motor (`combination_set = "E060_E030"`).
+ * P, Mx y My, en las unidades de la petición. Desde el 2026-10-27 los ejemplos son los
+ * problemas resueltos de Aragón CR2 (proyectos en `proyectos/Aragon-CR2-*`, contraste en
+ * `docs/aragon_ejemplos_2026_10_27.md`). El sismo va a nivel de RESISTENCIA: cuando los
+ * apuntes lo dan en servicio, se carga ×1,25, que reproduce E.060 §9.2.3 (9-4a) y (9-4b).
  */
 type Terna = [number, number, number];
 function casosEjemplo(cm: Terna, cv: Terna, sx: Terna, sy: Terna) {
@@ -91,49 +122,39 @@ function casosEjemplo(cm: Terna, cv: Terna, sx: Terna, sy: Terna) {
 }
 
 const DEFAULT_COMBINED: CombinedDesignRequest = {
-  project_name: "Zapata combinada sin nombre",
+  project_name: "Aragón CR2 §3.5 — zapata combinada",
   columns: [
     {
       label: "C1", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
       distance_from_first_m: 0, transverse_offset_m: 0,
       combinations: [],
-      load_cases: casosEjemplo([830, 64, 0], [248, 19, 0], [60, 150, 0], [40, 0, 110]),
+      // Sismo de servicio de los apuntes (P −10, M 50) ×1,25.
+      load_cases: casosEjemplo([80, 6, 0], [30, 2.5, 0], [-12.5, 62.5, 0], [0, 0, 0]),
     },
     {
       label: "C2", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
       distance_from_first_m: 5, transverse_offset_m: 0,
       combinations: [],
-      load_cases: casosEjemplo([1660, -19, 0], [497, -5.5, 0], [90, 200, 0], [60, 0, 150]),
+      // Sismo de servicio de los apuntes (P 10, M 70) ×1,25.
+      load_cases: casosEjemplo([160, -2, 0], [60, -0.5, 0], [12.5, 87.5, 0], [0, 0, 0]),
     },
   ],
   combination_set: "E060_E030",
-  materials: { fc_MPa: 21, fy_MPa: 420, bar_type: "corrugada", concrete_unit_weight_kNm3: 24 },
-  soil: {
-    qadm_kPa: 150, pressure_basis: "BRUTA", gamma_kNm3: 18, Df_m: 1.5,
-    mu_friction_soil_concrete: null, cohesion_kPa: null,
-    FS_sliding_required: null, FS_overturning_required: null,
-    use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
-    allow_temporary_increase_30pct: false, allow_seismic_reduction_80pct: false,
-    founded_on_rock: false,
-    source_notes: "",
-  },
+  materials: MATERIALES_APUNTES,
+  soil: sueloApuntes(1.5, 1.5, "Aragón CR2 §3.5: σadm = 1,5 kg/cm² a 1,50 m. Sismo de los apuntes en servicio, cargado ×1,25 (E.060 §9.2.3)."),
   search: {
     length_min_m: 6.8, length_max_m: 7.8, length_step_m: 0.2,
     width_min_m: 3.6, width_max_m: 4.4, width_step_m: 0.2,
     h_min_m: 0.65, h_max_m: 0.95, h_step_m: 0.05,
-    // null (2026-09-28): la posición la decide el programa, centrando la resultante y
-    // respetando los linderos. Los rangos de arriba solo se usan en modo manual.
-    first_column_edge_distance_m: null,
+    // C1 al ras del lindero, como en los apuntes: su cara exterior es el borde de la zapata.
+    first_column_edge_distance_m: 0.25,
     longitudinal_direction: "X",
     auto_ranges: true,
   },
   // Sin declarar a propósito: la tabla de §7.7.1 no da un valor único para la cara
   // superior, así que el usuario debe elegir antes de poder calcular.
   top_cover: { case: null, explicit_mm: null },
-  units: {
-    force: "kN", moment: "kN·m", pressure: "kPa",
-    strength: "MPa", length: "m", unit_weight: "kN/m³",
-  },
+  units: UNIDADES_APUNTES,
   top_n: 5,
 };
 
@@ -147,7 +168,7 @@ const DEFAULT_COMBINED: CombinedDesignRequest = {
  * Rellenarlas con un valor por defecto seria decidir por el sin decirselo.
  */
 const DEFAULT_CONNECTED: ConnectedDesignRequest = {
-  project_name: "Cimentacion conectada sin nombre",
+  project_name: "Aragón CR2 §3.6 problema 1 — zapata conectada",
   analysis_model: "",
   couple_transfer_mode: "",
   exterior: {
@@ -157,48 +178,38 @@ const DEFAULT_CONNECTED: ConnectedDesignRequest = {
     // tenía solución (docs/diagnostico_conectada_ejemplo_2026_10_23.md).
     hook_type_x: "90", hook_type_y: "90",
     combinations: [],
-    load_cases: casosEjemplo([640, 0, 0], [210, 0, 0], [50, 90, 0], [30, 0, 70]),
+    // Sismo de servicio de los apuntes (Ms = 90 tonf·m) ×1,25.
+    load_cases: casosEjemplo([60, 4, 0], [25, 1.5, 0], [0, 112.5, 0], [0, 0, 0]),
   },
   interior: {
     label: "Z2", shape: "cuadrada", bx_m: 0.5, by_m: 0.5,
     combinations: [],
-    load_cases: casosEjemplo([830, 0, 0], [270, 0, 0], [60, 110, 0], [40, 0, 80]),
+    load_cases: casosEjemplo([120, 0, 0], [50, 0, 0], [0, 0, 0], [0, 0, 0]),
   },
   combination_set: "E060_E030",
   anchor: { edge: "X_MIN", face_clearance_m: 0 },
   beam: { b_m: 0.35, h_m: 1.2, d_m: 1.1, support_mode: "", self_weight_mode: "",
     stiffness_declaration: null,
-          concrete_unit_weight_kNm3: 24 },
+          concrete_unit_weight_kNm3: 2.4 },
   axis_distance_m: 6,
   longitudinal_axis: "X",
-  materials: { fc_MPa: 21, fy_MPa: 420, bar_type: "corrugada", concrete_unit_weight_kNm3: 24 },
-  soil: {
-    qadm_kPa: 250, pressure_basis: "BRUTA", gamma_kNm3: 18, Df_m: 1.5,
-    mu_friction_soil_concrete: null, cohesion_kPa: null,
-    FS_sliding_required: null, FS_overturning_required: null,
-    use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
-    allow_temporary_increase_30pct: false, allow_seismic_reduction_80pct: false,
-    founded_on_rock: false,
-    source_notes: "",
-  },
+  materials: MATERIALES_APUNTES,
+  soil: sueloApuntes(1.8, 0.8, "Aragón CR2 §3.6 problema 1: σadm = 1,8 kg/cm². Los apuntes no dan Df: se usa 0,80 m, el mínimo de E.050 art. 26.2. Sismo en servicio, cargado ×1,25 (E.060 §9.2.3)."),
   search: {
-    ext_long_min_m: 2.0, ext_long_max_m: 2.8, ext_long_step_m: 0.4,
-    ext_transv_min_m: 2.4, ext_transv_max_m: 2.8, ext_transv_step_m: 0.4,
-    int_long_min_m: 2.2, int_long_max_m: 2.6, int_long_step_m: 0.4,
-    int_transv_min_m: 2.2, int_transv_max_m: 2.6, int_transv_step_m: 0.4,
-    h_min_m: 0.6, h_max_m: 1.0, h_step_m: 0.2,
+    // Rango MANUAL alrededor de la geometría de los apuntes: la búsqueda automática de la
+    // conectada no encuentra ternas en este problema (hallazgo AR-3,
+    // docs/aragon_ejemplos_2026_10_27.md). Mismo peralte en las dos zapatas, como el libro.
+    ext_long_min_m: 1.2, ext_long_max_m: 2.0, ext_long_step_m: 0.2,
+    ext_transv_min_m: 3.6, ext_transv_max_m: 5.0, ext_transv_step_m: 0.2,
+    int_long_min_m: 2.8, int_long_max_m: 3.6, int_long_step_m: 0.2,
+    int_transv_min_m: 2.8, int_transv_max_m: 3.6, int_transv_step_m: 0.2,
+    h_min_m: 0.6, h_max_m: 0.8, h_step_m: 0.1,
     // Editable, y a la vista en el panel: no es un limite del producto.
-    max_systems: 1500,
-    // Falso por defecto: igualar peraltes es practica constructiva, no supuesto
-    // del programa, y puede dejar fuera el optimo.
-    same_depth_both_footings: false,
-    // 2026-09-28: el programa estima los rangos; los de arriba son el modo manual.
-    auto_ranges: true,
+    max_systems: 3000,
+    same_depth_both_footings: true,
+    auto_ranges: false,
   },
-  units: {
-    force: "kN", moment: "kN·m", pressure: "kPa",
-    strength: "MPa", length: "m", unit_weight: "kN/m³",
-  },
+  units: UNIDADES_APUNTES,
   top_n: 5,
 };
 
@@ -216,55 +227,31 @@ const DEFAULT_BEAM: BeamDesignRequest = {
   h_m: 1.2,
   d_m: 1.1,
   clear_span_m: 5.5,
-  Mu_negative_kNm: 1379,
-  Mu_positive_kNm: 300,
-  Vu_kN: 220,
-  sum_Pu_kN: 1240,
+  // Valores físicos de siempre, expresados en tonf (Mu⁻ = 140,6 tonf·m, el de los apuntes).
+  Mu_negative_kNm: 140.6,
+  Mu_positive_kNm: 30.6,
+  Vu_kN: 22.4,
+  sum_Pu_kN: 126.4,
   longitudinal_db_mm: 25.4,
   stirrup_diameter_mm: 9.525,
   n_legs: 2,
   fyt_MPa: null,
-  materials: { fc_MPa: 21, fy_MPa: 420, bar_type: "corrugada", concrete_unit_weight_kNm3: 24 },
-  soil: {
-    qadm_kPa: 150, pressure_basis: "BRUTA", gamma_kNm3: 18, Df_m: 1.5,
-    mu_friction_soil_concrete: null, cohesion_kPa: null,
-    FS_sliding_required: null, FS_overturning_required: null,
-    use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
-    allow_temporary_increase_30pct: false, allow_seismic_reduction_80pct: false,
-    founded_on_rock: false,
-    source_notes: "",
-  },
+  materials: MATERIALES_APUNTES,
+  soil: sueloApuntes(1.8, 0.8, "Aragón CR2 §3.6 problema 1."),
   seismic: {
     soil_profile: null,
     seismic_zone: null,
     part_of_lateral_force_system: false,
     lateral_system: null,
   },
-  units: {
-    force: "kN", moment: "kN·m", pressure: "kPa",
-    strength: "MPa", length: "m", unit_weight: "kN/m³",
-  },
+  units: UNIDADES_APUNTES,
 };
 
 const DEFAULT_REQUEST: DesignRequest = {
-  project_name: "Zapata aislada — ejemplo",
-  column: { shape: "cuadrada", bx_m: 0.4, by_m: 0.4 },
-  materials: { fc_MPa: 21, fy_MPa: 420, bar_type: "corrugada", concrete_unit_weight_kNm3: 24 },
-  soil: {
-    qadm_kPa: 150,
-    pressure_basis: "BRUTA",
-    gamma_kNm3: 18,
-    Df_m: 1.2,
-    mu_friction_soil_concrete: null,
-    cohesion_kPa: null,
-    FS_sliding_required: null,
-    FS_overturning_required: null,
-    use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
-    allow_temporary_increase_30pct: false,
-    allow_seismic_reduction_80pct: false,
-    founded_on_rock: false,
-    source_notes: "",
-  },
+  project_name: "Aragón CR2 §3.4.1 — zapata aislada",
+  column: { shape: "cuadrada", bx_m: 0.45, by_m: 0.45 },
+  materials: MATERIALES_APUNTES,
+  soil: sueloApuntes(2.2, 1.0, "Aragón CR2 §3.4.1: σadm = 2,2 kg/cm² a 1 m de profundidad. Sismo del enunciado en condición última."),
   search: {
     // null = automatico. Por defecto se dejan libres B, L y h.
     B_min_m: null, B_max_m: null, B_step_m: 0.1,
@@ -274,12 +261,10 @@ const DEFAULT_REQUEST: DesignRequest = {
     cover_override_mm: null,
     hook_type_x: "ninguno", hook_type_y: "ninguno",
   },
-  units: {
-    force: "kN", moment: "kN·m", pressure: "kPa",
-    strength: "MPa", length: "m", unit_weight: "kN/m³",
-  },
+  units: UNIDADES_APUNTES,
   combinations: [],
-  load_cases: casosEjemplo([320, 28, 18], [130, 12, 7], [20, 45, 4], [15, 4, 40]),
+  // Sismo del enunciado en condición ÚLTIMA: entra tal cual.
+  load_cases: casosEjemplo([100, 8, 0], [60, 5, 0], [15, 65, 0], [10, 0, 50]),
   combination_set: "E060_E030",
   top_n: 5,
   min_depth_interpretation: "EFFECTIVE_DEPTH",
