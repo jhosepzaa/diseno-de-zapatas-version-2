@@ -451,9 +451,10 @@ respuestas:
 Ajustes del 2026-10-29:
 - **DI-12:** el agente **propone por ahora**. Que más adelante aplique cambios por sí mismo,
   cuando el programa esté más desarrollado, será una decisión nueva.
-- **DI-12:** el agente usa **un modelo de OpenAI**, y su clave va en la variable de entorno
-  `OPENAI_API_KEY` del servidor local.
-- **Reparto:** Codex construye el modelo de proyecto (DI-1), la contención en el lote (DI-5),
+- **DI-12:** el agente usa **un modelo de Claude** (API de Anthropic), y su clave va en la
+  variable de entorno `ANTHROPIC_API_KEY` del servidor local. Ese mismo día se había elegido
+  OpenAI, y se volvió a Claude.
+- **Reparto:** una segunda sesión de Claude, la sesión de planta, construye el modelo de proyecto (DI-1), la contención en el lote (DI-5),
   las interferencias (DI-11), el lector de ETABS (DI-7, DI-9, DI-10), las herramientas de
   planta (DI-4) y el agente (DI-12). Ver `docs/encargo_codex_agente.md`.
 

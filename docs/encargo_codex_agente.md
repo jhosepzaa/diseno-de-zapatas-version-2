@@ -1,16 +1,21 @@
-# Encargo para Codex · planta de cimentaciones y agente de proyecto · 2026-10-29
+# Encargo de la sesión de planta · planta de cimentaciones y agente de proyecto · 2026-10-29
+
+El nombre del archivo es histórico: el 2026-10-29 este encargo se escribió para Codex y, ese
+mismo día, el proyectista decidió que lo ejecute **una segunda sesión de Claude** y que el
+agente use **un modelo de Claude**. En este documento, «sesión de planta» es esa segunda
+sesión y «sesión principal» la que trabaja en `main`.
 
 Decisión del proyectista (2026-10-29):
-- Codex construye:
+- La sesión de planta construye:
   - el modelo de proyecto;
   - las verificaciones de contención en el lote y de interferencia entre cimentaciones;
   - el lector de ETABS;
   - las herramientas de planta;
   - el agente.
-- El agente usa **un modelo de OpenAI** y, **por ahora, solo propone**.
+- El agente usa **un modelo de Claude** (API de Anthropic) y, **por ahora, solo propone**.
 
 Este documento es el encargo completo. Las reglas del proyecto están en `CLAUDE.md`; aquí se
-dice cuáles le tocan más de cerca a este trabajo y cómo se reparte con Claude.
+dice cuáles le tocan más de cerca a este trabajo y cómo se reparte con la sesión principal.
 
 **Leer antes de empezar, en este orden:**
 1. `CLAUDE.md` completo. Manda sobre este documento.
@@ -29,7 +34,7 @@ ETABS 16 / 22 ──► etabs/ (lector) ──► planta/ (modelo de proyecto)
                                             │  importa o llama por HTTP
                      engine/ + api/ actuales (NO se modifican)
                                             │
-                     agente/ (modelo de OpenAI): usa las herramientas, recomienda, explica
+                     agente/ (modelo de Claude): usa las herramientas, recomienda, explica
                                             │
                      Proyectista: Aceptar / Rechazar
 ```
@@ -46,7 +51,7 @@ modelo de lenguaje no lo garantiza.
 
 ## 2. Carpetas y propiedad
 
-| Codex es dueño de | Claude es dueño de |
+| La sesión de planta es dueña de | La sesión principal es dueña de |
 |---|---|
 | `planta/`, `etabs/` y `agente/` | `engine/` |
 | Rutas nuevas `api/planta_*.py` | La API existente: `api/schemas.py`, `api/mapping.py`, los endpoints actuales |
@@ -61,16 +66,16 @@ modelo de lenguaje no lo garantiza.
   `tests/test_api_unit_fields.py` falla;
 - `requirements.txt`.
 
-**Codex no modifica `engine/`, ni un contrato existente de `api/`, ni `tests/freeze/`.** Usa
+**La sesión de planta no modifica `engine/`, ni un contrato existente de `api/`, ni `tests/freeze/`.** Usa
 el motor como librería (lo importa) o por HTTP. Si necesita un cambio ahí —un campo nuevo en
-una respuesta, por ejemplo—, lo pide en el documento de coordinación con el motivo, y Claude
-lo hace con su proceso de congelamiento.
+una respuesta, por ejemplo—, lo pide en el documento de coordinación con el motivo, y la
+sesión principal lo hace con su proceso de congelamiento.
 
 **Rama y copia de trabajo:**
-- `codex/agente`, en `D:/zapata-codex`.
-- Codex nunca escribe en `main`, nunca reescribe commits publicados y no hace push salvo que
+- `claude/agente`, en `D:/zapata-codex` (el nombre de la carpeta es histórico).
+- La sesión de planta nunca escribe en `main`, nunca reescribe commits publicados y no hace push salvo que
   el proyectista lo pida.
-- Claude integra `codex/agente` en `main` al cerrar cada etapa, con la batería completa en
+- La sesión principal integra `claude/agente` en `main` al cerrar cada etapa, con la batería completa en
   verde.
 
 ## 3. Reglas que más pesan en este trabajo
@@ -111,7 +116,7 @@ Todas están en `CLAUDE.md`. Estas son las que este encargo pone a prueba:
 
 ## 4. Etapas
 
-Cada etapa termina en un commit en `codex/agente` y una entrada en el documento de
+Cada etapa termina en un commit en `claude/agente` y una entrada en el documento de
 coordinación: qué se hizo, pruebas y qué queda abierto.
 
 ### C0 · Contratos (antes de cualquier otra cosa)
@@ -133,8 +138,8 @@ coordinación: qué se hizo, pruebas y qué queda abierto.
   La prueba de ida y vuelta no debe perder ni un campo.
 - **Esquema de cada herramienta**, entradas y salidas, en `planta/herramientas.py`. El agente
   solo verá estos esquemas.
-- **Entregar a Claude** el esquema del proyecto antes de seguir: las pestañas Terreno y
-  Columnas y Placas, que hace Claude, lo consumen.
+- **Entregar a la sesión principal** el esquema del proyecto antes de seguir: las pestañas
+  Terreno y Columnas y Placas, que hace ella, lo consumen.
 
 ### C1 · Lector de ETABS (DI-7, DI-9, DI-10), sin IA
 
@@ -179,7 +184,7 @@ coordinación: qué se hizo, pruebas y qué queda abierto.
   - Fuera del polígono, la alternativa queda RECHAZADA, con la traza del vértice que sale.
   - La huella en coordenadas del proyecto sale de la geometría y la posición que entrega el
     motor. Si para alguna tipología no se puede reconstruir sin ambigüedad, se pide el campo a
-    Claude: **no se supone**.
+    la sesión principal: **no se supone**.
 - **Interferencias entre grupos (DI-11):**
   - Huellas de grupos distintos que se superponen → RECHAZADA, por imposibilidad geométrica.
   - Holgura menor que la que declara el proyectista → ACEPTADA CON OBSERVACIONES, y se propone
@@ -205,15 +210,17 @@ coordinación: qué se hizo, pruebas y qué queda abierto.
 - **Aviso de E.030 art. 65.1** (DI-6): con S3 o S4 en las zonas 3 y 4, o qa < 0,10 MPa, el
   proyecto informa que hacen falta elementos de conexión en las dos direcciones. **Solo
   informa** (decidido): no cambia ningún estado.
-- **Rendimiento.** Hoy una conectada tarda 80–150 s y una aislada de 16 a 61 s. Claude
+- **Rendimiento.** Hoy una conectada tarda 80–150 s y una aislada de 16 a 61 s. La sesión principal
   resuelve la velocidad del barrido en la fase 7. Hasta entonces, el diseño por lotes se
   prueba con plantas pequeñas y rangos manuales, sin paralelizar llamadas al motor por cuenta
   propia.
 
-### C3 · El agente (modelo de OpenAI)
+### C3 · El agente (modelo de Claude)
 
 - **Configuración:**
-  - la clave, en la variable de entorno `OPENAI_API_KEY` del servidor local; nunca en el
+  - la librería `anthropic` (SDK oficial de Anthropic para Python), con el bucle de
+    herramientas dirigido por el servidor local;
+  - la clave, en la variable de entorno `ANTHROPIC_API_KEY` del servidor local; nunca en el
     archivo de proyecto, en el navegador ni en git;
   - el modelo concreto es un ajuste de configuración, no está fijado en el código;
   - las herramientas, con esquemas estrictos.
@@ -262,7 +269,7 @@ coordinación: qué se hizo, pruebas y qué queda abierto.
   geometría, cargas y resultados del proyecto.
 - **Sin clave o sin conexión,** el programa sigue completo en modo manual.
 - **Interfaz** (`ui/src/agente/`): panel de conversación, tarjetas de propuesta e indicador de
-  qué herramienta está usando. Las pestañas y el dock son de Claude: el panel se integra con
+  qué herramienta está usando. Las pestañas y el dock son de la sesión principal: el panel se integra con
   ellos por contrato, sin modificarlos.
 
 ### C4 · Evaluación del agente
@@ -278,10 +285,10 @@ coordinación: qué se hizo, pruebas y qué queda abierto.
 - **Costo real por planta**, medido con la facturación de la API. No se afirman cifras sin
   medir.
 
-## 5. Coordinación con Claude
+## 5. Coordinación con la sesión principal
 
 Todo pasa por `docs/coordinacion_claude_codex_agente.md`:
-- **Pedidos de Codex a Claude:** un campo nuevo en una respuesta del motor, un cambio en un
+- **Pedidos de la sesión de planta a la principal:** un campo nuevo en una respuesta del motor, un cambio en un
   archivo compartido, una duda de ingeniería. Cada uno con el motivo y la evidencia.
 - **Entregas de cada etapa:** commit, pruebas y lo que queda abierto.
 - **Decisiones que esperan al proyectista.**
@@ -295,7 +302,7 @@ Antes de integrar, la batería completa tiene que estar en verde:
 
 - Un modelo de prueba pequeño de **ETABS 16** y otro de **ETABS 22**, con sus tablas
   exportadas. Hacen falta para cerrar C1.
-- La clave de API de OpenAI, que el proyectista pone él mismo en la variable de entorno.
-- El modelo de OpenAI que quiere usar.
+- La clave de API de Anthropic, que el proyectista pone él mismo en la variable de entorno.
+  Se paga aparte del plan de Claude que usa para programar.
 - La holgura mínima entre cimentaciones y los umbrales de las reglas R1–R3. Sin ellos, las
   herramientas los piden; no los suponen.

@@ -6,14 +6,15 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 ## Vuelta a dos agentes · 2026-10-29
 
-Decisión del proyectista: **Codex** construye en `codex/agente` (`D:/zapata-codex`):
+Decisión del proyectista: una **segunda sesión de Claude**, la sesión de planta, construye
+en `claude/agente` (`D:/zapata-codex`). Ese mismo día se pensó en Codex y se descartó:
 - el modelo de proyecto;
 - la contención en el lote y las interferencias;
 - el lector de ETABS 16 y 22;
 - las herramientas de planta;
-- el agente, con un modelo de OpenAI, que por ahora **solo propone**.
+- el agente, con un modelo de **Claude** (API de Anthropic), que por ahora **solo propone**.
 
-**Claude** conserva `engine/`, la API existente, el resto de la interfaz, el congelamiento y
+La **sesión principal** conserva `engine/`, la API existente, el resto de la interfaz, el congelamiento y
 las fases 2, 4, 5, 7, 10 y 11.
 
 Reparto en `CLAUDE.md` §15. Encargo: `docs/encargo_codex_agente.md`. Canal entre los dos:
