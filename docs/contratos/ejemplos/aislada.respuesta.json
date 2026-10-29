@@ -28,7 +28,6 @@
     {
       "id": "ALT-001",
       "rank": 1,
-      "score": 0.0,
       "status": "NO VERIFICADO",
       "status_label": "NO VERIFICADA",
       "B_m": 2.0,
@@ -41,32 +40,6 @@
       "footing_area_m2": 5.2,
       "excavation_volume_m3": 6.24,
       "constructive_complexity": 1.4,
-      "score_breakdown": {
-        "volumen_concreto": {
-          "raw": 2.08,
-          "normalized": 0.0,
-          "weight": 0.35000000000000003,
-          "contribution": 0.0
-        },
-        "masa_acero": {
-          "raw": 56.515290000000014,
-          "normalized": 0.0,
-          "weight": 0.30000000000000004,
-          "contribution": 0.0
-        },
-        "dimension_maxima": {
-          "raw": 2.6,
-          "normalized": 0.0,
-          "weight": 0.20000000000000004,
-          "contribution": 0.0
-        },
-        "complejidad_constructiva": {
-          "raw": 1.4,
-          "normalized": 0.0,
-          "weight": 0.15000000000000002,
-          "contribution": 0.0
-        }
-      },
       "self_weight_kN": 124.80000000000001,
       "qmax_kPa": 144.71005917159763,
       "qmin_kPa": 76.36686390532543,
@@ -1725,7 +1698,6 @@
       "steel_mass_kg": 56.515290000000014,
       "max_dimension_m": 2.6,
       "complexity": 1.4,
-      "score": 0.0,
       "status": "NO VERIFICADO",
       "status_label": "NO VERIFICADA",
       "in_pareto": true
@@ -1778,7 +1750,7 @@
       "title": "Interpretación de §15.7 (peralte mínimo)",
       "kind": "INTERPRETACIÓN ADOPTADA",
       "code_reference": "E.060 §15.7",
-      "description": "'Altura medida sobre el refuerzo inferior' se interpreta como el peralte efectivo d (d >= 300 mm). Es una lectura razonada y documentada, NO una certeza normativa. Parametrizada en E060ConcreteCode(min_depth_interpretation=...).",
+      "description": "'Altura medida sobre el refuerzo inferior' se interpreta como el peralte efectivo d (d >= 300 mm). Es una lectura razonada y documentada, NO una certeza normativa. Desde el 2026-10-27 se aplica siempre así, por decisión del proyectista: la opción de peralte total se retiró.",
       "impact": "Es la lectura MÁS EXIGENTE de las posibles: exige h total ~0.38 m en vez de 0.30 m. Puede rechazar zapatas que otra interpretación aceptaría, nunca al revés. Rige en las TRES tipologías: §15.7 habla de «las zapatas» sin distinguir y §15.10.1 remite a los requisitos de esta Norma para las que soportan más de una columna (auditoría de paridad, 2026-09-19).",
       "can_cause_false_pass": false,
       "enforced_by": "min_depth"

@@ -23,7 +23,6 @@
       "system_length_m": 7.35,
       "beam_span_m": 3.1500000000000004,
       "delta_P_kN": 121.42857142857143,
-      "score": 0.0,
       "overall_status": "NO VERIFICADO",
       "implemented_checks_status": "PASS",
       "open_tbds": [
@@ -3129,7 +3128,6 @@
       "system_length_m": 7.35,
       "beam_span_m": 3.1500000000000004,
       "delta_P_kN": 121.42857142857143,
-      "score": 0.0,
       "overall_status": "NO VERIFICADO",
       "implemented_checks_status": "PASS",
       "open_tbds": [

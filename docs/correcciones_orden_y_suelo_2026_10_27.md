@@ -59,7 +59,7 @@ Prueba: `ui/src/components/SharedInputs.test.tsx`.
 - **Documentación:** `docs/normativa/peralte_minimo_zapatas.md` actualizado, y corregido el
   recubrimiento que citaba (75 mm, no 70).
 
-## Referencias que esperan aprobación (§11)
+## Referencias de contrato (§11) · regeneradas el 2026-10-29 con aprobación
 
 Diff en `docs/analisis/orden_2026_10_27/diff_referencias.txt`:
 - `docs/contratos/ejemplos/{aislada,combinada,conectada}.respuesta.json` pierden `score` y
@@ -73,3 +73,14 @@ Diff en `docs/analisis/orden_2026_10_27/diff_referencias.txt`:
 Pruebas que fallan hasta regenerarlas:
 - `test_d9…[aislada, combinada, conectada]`;
 - `test_contratos_primer_entregable::test_abrir_proyecto…[aislada]`.
+
+**Regeneradas el 2026-10-29**, con la aprobación del proyectista del mismo día, por
+`docs/analisis/orden_2026_10_27/regenerar_referencias_contrato.py`:
+- **Qué cambió:** lo enumerado arriba y nada más. El script se detiene ante cualquier otra
+  diferencia, y no encontró ninguna:
+  - aislada, 4 diferencias;
+  - combinada, 1;
+  - conectada, 2.
+- **Qué se conserva:** `elapsed_seconds` y los finales de línea CRLF de las referencias.
+- **Resultado:** las 4 pruebas pasan, y las 233 pruebas que leen estos ejemplos también.
+- **Congelamientos:** `tests/freeze/` no se tocó.

@@ -3368,7 +3368,6 @@
       "steel_mass_kg": 1111.7125254999999,
       "footing_area_m2": 28.8,
       "max_plan_dimension_m": 7.2,
-      "score": 0.0,
       "status": "PASS",
       "status_label": "CONFORME",
       "in_pareto": true
