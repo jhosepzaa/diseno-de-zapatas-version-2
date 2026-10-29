@@ -31,7 +31,10 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 |---|---|---|
 | 0 · Preparación | hecha: respaldo, inventario, línea base y capturas | `docs/fase0_interfaz_cima.md` |
 | 1 · Decisiones DI-1 a DI-13 | **cerrada el 2026-10-27**, aprobadas las recomendaciones. Un suelo por proyecto; el aviso de E.030 art. 65.1 solo informa; ETABS 16 y 22; tolerancia de asignación 0,05 m | `docs/fase1_decisiones_interfaz_cima.md` |
-| 2 · Sistema visual | siguiente | — |
+| 2 · Sistema visual | **cerrada el 2026-10-29**: cabecera oscura, pestañas, cinta, barra de estado, tema oscuro y teléfono. E2E 25/25 | `docs/fase2_sistema_visual_cima.md` |
+| 3 · Modelo de proyecto | **cubierta por la C0 de la sesión de planta**, revisada e integrada (merge `53fad94`) | `docs/coordinacion_claude_codex_agente.md` |
+| 4 · Pestaña Terreno | **hecha el 2026-10-29**, salvo el cambio de unidades del proyecto, que espera la ruta pedida a la sesión de planta | `docs/fase4_pestana_terreno.md` |
+| 5 · Columnas y Placas | siguiente | — |
 
 Abierto de la integración:
 - un modelo de prueba de ETABS 16 y de ETABS 22, con sus tablas exportadas, antes de la

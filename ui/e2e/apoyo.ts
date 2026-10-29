@@ -30,6 +30,10 @@ export function vigilar(page: Page): string[] {
   return problemas;
 }
 
+/** La cinta de herramientas de la pestaña 03 (fase 2): ahí están el tipo de cimentación, Datos,
+ * Guardar, Abrir y el botón de cálculo, que antes vivían en la cabecera. */
+export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" });
+
 /** Desde Inicio, entra en la tipología con sus datos de ejemplo. */
 export async function entrar(page: Page, t: Tipologia): Promise<void> {
   await page.goto("/");
@@ -48,7 +52,7 @@ export async function abrirProyecto(page: Page, ruta: string): Promise<void> {
   await page.goto("/");
   await expect(page.getByText("Motor conectado")).toBeVisible();
   await page.locator('input[type="file"]').first().setInputFiles(path.resolve(ruta));
-  await expect(page.locator("header").getByRole("button", { name: "Calcular" })).toBeVisible();
+  await expect(cinta(page).getByRole("button", { name: "Calcular" })).toBeVisible();
 }
 
 async function elegir(page: Page, etiqueta: string, valor: string | { index: number }): Promise<void> {
@@ -81,13 +85,13 @@ const TEXTO_CALCULAR: Record<Tipologia, string> = {
   aislada: "Generar alternativas", combinada: "Calcular", conectada: "Calcular", viga: "Diseñar viga",
 };
 
-/** Pulsa el botón de cálculo de la cabecera y espera a que el motor responda. */
+/** Pulsa el botón de cálculo de la cinta y espera a que el motor responda. */
 export async function calcular(page: Page, t: Tipologia): Promise<void> {
   await cerrarDatos(page);
-  const boton = page.locator("header").getByRole("button", { name: TEXTO_CALCULAR[t] });
+  const boton = cinta(page).getByRole("button", { name: TEXTO_CALCULAR[t] });
   await expect(boton).toBeEnabled();
   await boton.click();
-  await expect(page.locator("header").getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 300_000 });
+  await expect(cinta(page).getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 300_000 });
 }
 
 export async function abrirDock(page: Page, pestana: "Resultados" | "Alternativas" | "Metrados" | "Traza"): Promise<void> {

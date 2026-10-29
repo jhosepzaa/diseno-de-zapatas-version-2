@@ -46,8 +46,8 @@ for (const type of ["aislada", "combinada", "conectada"]) test(`C3 asociación r
   const input = JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_asociada_entrada.json`), "utf-8"));
   await page.goto("/"); await expect(page.getByText("Motor conectado")).toBeVisible();
   await page.locator('input[type="file"]').first().setInputFiles({ name: "proyecto.zapata.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ formato: "zapata-proyecto", version: 1, tipologia: type, peticion: input.source.design })) });
-  const calculate = page.locator("header").getByRole("button", { name: type === "aislada" ? "Generar alternativas" : "Calcular", exact: true });
-  await expect(calculate).toBeEnabled(); await calculate.click(); await expect(page.locator("header").getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 180_000 });
+  const calculate = page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" }).getByRole("button", { name: type === "aislada" ? "Generar alternativas" : "Calcular", exact: true });
+  await expect(calculate).toBeEnabled(); await calculate.click(); await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" }).getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 180_000 });
   await detail(page);
   await page.locator('.detalle-import input').setInputFiles({ name: "detalle.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ format: "CIMA-detalle-1", mode: "associated", input: input.transfer })) });
   const context = page.waitForResponse(r => r.url().endsWith("/api/column-transfer/association-context"));

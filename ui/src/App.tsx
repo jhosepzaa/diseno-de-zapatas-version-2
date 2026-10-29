@@ -1,3 +1,4 @@
+import { UNIDADES_APUNTES } from "./lib/unidadesPredeterminadas";
 import SteelWorkspace, { emptySteel } from "./steel/SteelWorkspace";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import DetailChecks, { emptySession } from "./detail/DetailChecks";
@@ -9,7 +10,10 @@ import CombinedResultsView from "./components/CombinedResultsView";
 import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
-import { CajonDatos, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock } from "./components/Cima";
+import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
+import Terreno from "./components/Terreno";
+import { deshacer, historial, registrar, rehacer } from "./lib/lote";
+import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import Inicio, { type SaludUI } from "./components/Inicio";
@@ -74,15 +78,6 @@ const NOMBRE_TIPOLOGIA: Record<Tipologia, string> = {
   viga: "Viga de conexión",
 };
 
-/**
- * Unidades por defecto (2026-10-27): las de los apuntes de Aragón CR2, de donde salen los
- * ejemplos. Son una preferencia de entrada y presentación; el motor calcula en SI
- * (CLAUDE.md §9 bis).
- */
-const UNIDADES_APUNTES = {
-  force: "tonf", moment: "tonf·m", pressure: "kgf/cm²",
-  strength: "kgf/cm²", length: "m", unit_weight: "tonf/m³",
-};
 
 /** Materiales de los apuntes: f'c = 210 y fy = 4200 kgf/cm², concreto de 2,4 tonf/m³. */
 const MATERIALES_APUNTES = { fc_MPa: 210, fy_MPa: 4200, bar_type: "corrugada", concrete_unit_weight_kNm3: 2.4 };
@@ -324,6 +319,11 @@ export default function App() {
   const [selConectada, setSelConectada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
   const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
+  // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
+  // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
+  const [pestana, setPestana] = useState<Pestana>("cimentacion");
+  const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
+  useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
   const [detailSession, setDetailSession] = useState(emptySession);
   const [steelSession, setSteelSession] = useState(emptySteel);
   const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle" | "acero">("resultados");
@@ -829,9 +829,10 @@ export default function App() {
   );
 
   return (
-    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"}`}>
+    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana === "terreno" ? "en-terreno" : ""}`}>
       <CimaHeader
-        proyecto={peticionDe[tipologia].project_name}
+        proyecto={pestana === "terreno" ? planta.presente.nombre : peticionDe[tipologia].project_name}
+        subtitulo={pestana === "terreno" ? "Proyecto en planta · se diseña en la fase 8; la pestaña 03 sigue siendo el diseño individual" : undefined}
         tipologia={tipologia}
         onTipologia={setTipologia}
         unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
@@ -848,9 +849,23 @@ export default function App() {
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
         salud={salud}
-        ejemplo={esEjemplo(tipologia, peticionDe[tipologia])}
+        ejemplo={pestana !== "terreno" && esEjemplo(tipologia, peticionDe[tipologia])}
         onInicio={() => setVista("inicio")}
+        pestana={pestana}
+        onPestana={setPestana}
       />
+
+      {pestana === "terreno" && (
+        <Terreno
+          borrador={planta.presente}
+          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          onDeshacer={() => setPlanta(deshacer)}
+          onRehacer={() => setPlanta(rehacer)}
+          puedeDeshacer={planta.pasado.length > 0}
+          puedeRehacer={planta.futuro.length > 0}
+          reference={reference}
+        />
+      )}
 
       <RielTecnico
         activos={activosRiel}
@@ -1181,6 +1196,15 @@ export default function App() {
       </main>
 
       {propsVisibles && <PanelPropiedades p={propiedades} onEditar={() => setDatosAbiertos(true)} />}
+
+      {pestana === "cimentacion" && <CimaEstado
+        tipologia={tipologia}
+        unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
+        listo={listo[tipologia]}
+        avisos={avisosDatos}
+        ejemplo={esEjemplo(tipologia, peticionDe[tipologia])}
+        conResultado={resultadoDe[tipologia] != null}
+      />}
     </div>
   );
 }

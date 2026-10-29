@@ -1239,3 +1239,53 @@ export async function openConnectedReport(
     win.document.close();
   }
 }
+
+// --- E.030 (2026): parámetros de sitio para la pestaña Terreno (fase 4) --------------------
+// Solo informan (DI-6). Los calcula el motor: `engine/codes/peru/e030_site.py`.
+
+export type CeldaE030 = number | [number, number] | null;
+
+export interface TablasE030 {
+  fuente: string;
+  nombre_perfil: Record<string, string>;
+  texto_S5: string;
+  factor_Z: Record<string, number>;
+  vs30_m_s: Record<string, [number | null, number | null]>;
+  factor_S: Record<string, Record<string, CeldaE030>>;
+  TP_s: Record<string, CeldaE030>;
+  TL_s: Record<string, CeldaE030>;
+  texto_S_sin_valor: string;
+  convencion_intervalos: string;
+}
+
+export interface SitioE030 {
+  zona: number;
+  perfil: string;
+  Z: number;
+  S: number | null;
+  TP_s: number;
+  TL_s: number;
+  vs30_m_s: number | null;
+  origen: "tabla" | "interpolado" | "sin_vs";
+  nota: string;
+  referencias: string[];
+  art_65_1: { aplica: boolean; motivo: string; referencia: string; efecto: string };
+}
+
+export async function fetchTablasE030(): Promise<TablasE030> {
+  const res = await fetch(`${BASE}/e030/tablas`);
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}
+
+export async function fetchSitioE030(datos: {
+  zona: number; perfil: string; vs30_m_s: number | null; qadm: number | null; unidad_presion: string;
+}): Promise<SitioE030> {
+  const res = await fetch(`${BASE}/e030/sitio`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}

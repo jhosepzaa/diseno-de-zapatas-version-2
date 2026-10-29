@@ -4,8 +4,9 @@ import type { Propiedades } from "../viewer3d/datos";
 import IndiceSecciones from "./IndiceSecciones";
 
 /**
- * Armazón con el formato del handoff «Cimentación 3D» (CIMA): cabecera con el selector
- * de tipología, panel de propiedades, dock de resultados y cajón de datos.
+ * Armazón con el formato del diseño CIMA: cabecera oscura, pestañas del proyecto, cinta de
+ * herramientas con el selector de tipología, barra de estado, panel de propiedades, dock de
+ * resultados y cajón de datos (fase 2 de docs/plan_integracion_interfaz_cima.md).
  *
  * Solo presenta. Toda la lógica —qué tipología, qué resultado, qué alternativa— vive en
  * `App.tsx`; los datos del panel llegan ya resueltos de `viewer3d/datos.ts`.
@@ -54,6 +55,23 @@ const NOMBRES: Record<Tipologia, string> = {
   viga: "Viga",
 };
 
+const DESCRIPCION: Record<Tipologia, string> = {
+  aislada: "Zapata aislada",
+  combinada: "Zapata combinada",
+  conectada: "Zapata conectada",
+  viga: "Viga de conexión",
+};
+
+export type Pestana = "terreno" | "columnas" | "cimentacion";
+
+/** Pestañas del diseño CIMA. Columnas y Placas llega con la fase 5: hasta entonces se ve
+ * deshabilitada, para que la estructura ya sea la definitiva. */
+const PESTANAS: { id: Pestana; num: string; nombre: string; lista: boolean }[] = [
+  { id: "terreno", num: "01", nombre: "Terreno", lista: true },
+  { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: false },
+  { id: "cimentacion", num: "03", nombre: "Cimentación 3D", lista: true },
+];
+
 // --- Cabecera -----------------------------------------------------------------
 
 export function CimaHeader({
@@ -73,6 +91,9 @@ export function CimaHeader({
   salud,
   ejemplo,
   onInicio,
+  pestana = "cimentacion",
+  onPestana,
+  subtitulo,
 }: {
   proyecto: string;
   tipologia: Tipologia;
@@ -92,81 +113,158 @@ export function CimaHeader({
   /** true mientras la petición de la tipología activa sea la de ejemplo. */
   ejemplo?: boolean;
   onInicio?: () => void;
+  /** Pestaña visible. Con otra que no sea la 03, su cinta la pone la propia pestaña. */
+  pestana?: Pestana;
+  onPestana?: (p: Pestana) => void;
+  /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
+  subtitulo?: string;
 }) {
   return (
-    <header className="cima-header">
-      <div className="brand">
-        <div className="mark" aria-hidden="true" />
-        {onInicio ? (
-          <button className="brand-btn" onClick={onInicio} title="Volver al inicio"><b>CIMA</b></button>
-        ) : (
-          <b>CIMA</b>
-        )}
-        <div className="div" />
-        <span className="sub" title={proyecto}>{proyecto || "Proyecto sin nombre"}</span>
-        {ejemplo && (
-          <span className="marca-ejemplo" title="La petición es la de ejemplo que trae el programa: no es un proyecto real">
-            Datos de ejemplo
-          </span>
-        )}
-      </div>
-
-      <div className="typo">
-        <span className="cap">Tipo de cimentación</span>
-        <div className="seg big" role="tablist" aria-label="Tipo de cimentación">
-          {(Object.keys(NOMBRES) as Tipologia[]).map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tipologia === t}
-              className={tipologia === t ? "on" : ""}
-              onClick={() => onTipologia(t)}
-            >
-              {GLIFOS[t]}
-              {NOMBRES[t]}
-              {conResultado[t] && <span className="hecho" title="Con resultado" />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="acciones">
-        {salud && (
-          <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
-            <span className="led" aria-hidden="true" />
-            <span className="salud-txt">
-              {salud.estado === "ok" ? "Motor" : salud.estado === "error" ? "Sin motor" : "…"}
+    <>
+      <header className="cima-header">
+        <div className="brand">
+          <div className="mark" aria-hidden="true" />
+          {onInicio ? (
+            <button className="brand-btn" onClick={onInicio} title="Volver al inicio"><b>CIMA</b></button>
+          ) : (
+            <b>CIMA</b>
+          )}
+          <div className="div" />
+          <div className="brand-proyecto">
+            <span className="sub" title={proyecto}>{proyecto || "Proyecto sin nombre"}</span>
+            <span className="sub2">{subtitulo ?? `Diseño individual · ${DESCRIPCION[tipologia]}`}</span>
+          </div>
+          {ejemplo && (
+            <span className="marca-ejemplo" title="La petición es la de ejemplo que trae el programa: no es un proyecto real">
+              Datos de ejemplo
             </span>
-          </span>
-        )}
-        <span className="units">{unidades}</span>
-        <button className={`cima-btn datos ${datosAbiertos ? "on" : ""}`} onClick={onDatos} aria-pressed={datosAbiertos}>
-          Datos
-        </button>
-        <button className="cima-btn ghost solo-ancho" onClick={onGuardar} title="Guardar el proyecto en un archivo">Guardar</button>
-        <label className="cima-btn ghost solo-ancho" title="Abrir un proyecto guardado">
-          Abrir
-          <input
-            type="file"
-            accept=".json,application/json"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) onAbrir(f);
-            }}
-          />
-        </label>
-        <button
-          className="cima-btn acento"
-          onClick={onCalcular}
-          disabled={!puedeCalcular || calculando}
-          title={puedeCalcular ? undefined : "Faltan datos obligatorios: el cajón Datos indica cuáles"}
-        >
-          {calculando ? "Calculando…" : textoCalcular}
-        </button>
-      </div>
-    </header>
+          )}
+        </div>
+
+        <div className="acciones">
+          {salud && (
+            <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
+              <span className="led" aria-hidden="true" />
+              <span className="salud-txt">
+                {salud.estado === "ok" ? "Motor" : salud.estado === "error" ? "Sin motor" : "…"}
+              </span>
+            </span>
+          )}
+          <span className="units">{unidades}</span>
+        </div>
+      </header>
+
+      <nav className="cima-pestanas" role="tablist" aria-label="Pestañas del proyecto">
+        {PESTANAS.map((p) => (
+          <button
+            key={p.num}
+            role="tab"
+            aria-selected={pestana === p.id}
+            disabled={!p.lista || !onPestana && p.id !== pestana}
+            title={p.lista ? undefined : "Llega con la fase 5 del plan"}
+            onClick={() => onPestana?.(p.id)}
+          >
+            <span className="num">{p.num}</span>
+            {p.nombre}
+          </button>
+        ))}
+      </nav>
+
+      {pestana === "cimentacion" && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentación 3D">
+        <div className="cinta-grupo">
+          <div className="cinta-fila">
+            <div className="seg big" role="tablist" aria-label="Tipo de cimentación">
+              {(Object.keys(NOMBRES) as Tipologia[]).map((t) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={tipologia === t}
+                  className={tipologia === t ? "on" : ""}
+                  onClick={() => onTipologia(t)}
+                >
+                  {GLIFOS[t]}
+                  {NOMBRES[t]}
+                  {conResultado[t] && <span className="hecho" title="Con resultado" />}
+                </button>
+              ))}
+            </div>
+          </div>
+          <span className="cinta-rotulo">Tipo de cimentación</span>
+        </div>
+
+        <div className="cinta-grupo">
+          <div className="cinta-fila">
+            <button className={`cima-btn datos ${datosAbiertos ? "on" : ""}`} onClick={onDatos} aria-pressed={datosAbiertos}>
+              Datos
+            </button>
+            <button className="cima-btn ghost" onClick={onGuardar} title="Guardar el proyecto en un archivo">Guardar</button>
+            <label className="cima-btn ghost" title="Abrir un proyecto guardado">
+              Abrir
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) onAbrir(f);
+                }}
+              />
+            </label>
+          </div>
+          <span className="cinta-rotulo">Proyecto</span>
+        </div>
+
+        <div className="cinta-grupo empuja">
+          <div className="cinta-fila">
+            <button
+              className="cima-btn acento"
+              onClick={onCalcular}
+              disabled={!puedeCalcular || calculando}
+              title={puedeCalcular ? undefined : "Faltan datos obligatorios: el cajón Datos indica cuáles"}
+            >
+              {calculando ? "Calculando…" : textoCalcular}
+            </button>
+          </div>
+          <span className="cinta-rotulo">Cálculo</span>
+        </div>
+      </div>}
+    </>
+  );
+}
+
+// --- Barra de estado ---------------------------------------------------------------
+
+/** Barra inferior del diseño CIMA. Solo repite estados que la aplicación ya conoce: no
+ * calcula nada ni interpreta resultados. */
+export function CimaEstado({
+  tipologia,
+  unidades,
+  listo,
+  avisos,
+  ejemplo,
+  conResultado,
+}: {
+  tipologia: Tipologia;
+  unidades: string;
+  /** Hay datos suficientes para calcular (el mismo criterio que habilita «Calcular»). */
+  listo: boolean;
+  /** Avisos de datos del cajón, si los hay. */
+  avisos: number;
+  ejemplo: boolean;
+  conResultado: boolean;
+}) {
+  return (
+    <footer className="cima-estado" aria-label="Barra de estado">
+      <span className="acento">{DESCRIPCION[tipologia].toUpperCase()}</span>
+      <span>{unidades}</span>
+      <span className={listo ? "bien" : "aviso"}>
+        {listo ? "Datos suficientes para calcular" : "Faltan datos obligatorios"}
+        {avisos > 0 ? ` · ${avisos} aviso${avisos === 1 ? "" : "s"}` : ""}
+      </span>
+      {ejemplo && <span className="aviso">Datos de ejemplo</span>}
+      <span className="derecha">{conResultado ? "Con resultado" : "Sin resultado"}</span>
+    </footer>
   );
 }
 
