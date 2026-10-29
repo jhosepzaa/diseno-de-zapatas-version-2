@@ -15,7 +15,7 @@ Este documento es el único canal entre las dos sesiones:
 |---|---|---|---|
 | C0 · Contratos | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `53fad94`) | `3b36485` | Tres notas de la revisión para C2: petición derivada de los elementos, reescritura de unidades del proyecto y C1 a la espera de los archivos de ETABS |
 | C1 · Lector de ETABS | por empezar | — | Necesita los modelos de prueba de ETABS 16 y 22 del proyectista |
-| C2 · Herramientas de planta | **entregada, espera revisión** (2026-10-29) | ver «Entrega C2» | `docs/c2_herramientas_de_planta.md` |
+| C2 · Herramientas de planta | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `ae86ea5`; batería 2808 aprobadas, 2 omitidas). Las tres lecturas pedidas, aprobadas: zapata exterior al ras con `face_clearance_m` = rayo − media columna; sin holgura, la superposición sigue siendo FAIL y la holgura queda NO VERIFICADO; un elemento sin cimentación aprobada deja el proyecto NO VERIFICADO, con su motivo en `pendientes`. `claude/agente` puesta al día con `main` | `315536b` | `docs/c2_herramientas_de_planta.md` |
 | C3 · Agente (Claude) | por empezar | — | — |
 | C4 · Evaluación | por empezar | — | — |
 
