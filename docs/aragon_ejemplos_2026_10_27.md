@@ -84,11 +84,38 @@ Son diferencias de **método**, ya documentadas en los contrastes previos, no de
 |---|---|---|---|---|
 | AR-1 | **La búsqueda de h de la aislada se cortaba antes de la solución.** La poda «la presión ya excede qadm» comparaba el qmax bruto con el qadm declarado, sin el +30 % de §15.2.4 ni la base neta | 3,40 × 3,40 se cortaba en h = 0,50 m y con h = 0,65 m es CONFORME. Con el ejemplo, las aceptadas pasan de 302 a 354 y la recomendada, de 9,33 a 6,85 m³ | **alta** (perdía soluciones y agrandaba la recomendada; no podía aprobar nada inseguro) | **Corregido**: la poda usa el estado de la verificación de presión del propio candidato. `tests/test_poda_presion_peralte.py`, y una mutación que revierte la corrección la detecta. Congelamientos sin cambios |
 | AR-2 | La malla automática de la aislada va de 1,70 a 6,50 m con paso 0,20: solo décimas impares, y **3,40 m no se evalúa nunca** | Nota del rango del propio motor | baja (heurística; con el paso de 0,20 la solución vecina aparece) | Sin cambio. Se puede pedir el rango a mano |
-| AR-3 | **La búsqueda automática de la conectada no encuentra ninguna terna en el problema 1**, aunque las hay | Pasada gruesa de 1 m en 1 m; sin aceptadas «no se refinó». Con rango manual cada 0,20 m: 445 aceptadas | **media** (el usuario ve «ninguna alternativa» cuando sí existen) | **Pendiente de decisión.** El ejemplo usa rango manual |
+| AR-3 | **La búsqueda automática de la conectada no encuentra ninguna terna en el problema 1**, aunque las hay | Pasada gruesa de 1 m en 1 m; sin aceptadas «no se refinó». Con rango manual cada 0,20 m: 445 aceptadas | **media** (el usuario ve «ninguna alternativa» cuando sí existen) | **Corregido el 2026-10-29 (opción A)**: si la gruesa no encuentra nada, se repite con la malla corrida medio paso antes de rendirse. Ver §3.1 |
 
 Propuesta para AR-3, una heurística de búsqueda que no toca ninguna verificación: cuando la
 pasada gruesa no encuentra aceptadas, repetirla con el paso fino siguiente de la escala antes
 de rendirse. Otra opción es refinar alrededor de la terna que falló «por menos».
+
+### 3.1 Corrección de AR-3 (2026-10-29)
+
+El proyectista aprobó la opción A: repetir la búsqueda antes de rendirse.
+
+**Lo implementado** (`engine/optimization/auto_search.py::shift_half_step`):
+- La segunda pasada usa **la misma malla corrida medio paso** en cada eje, peralte incluido, y
+  sin salir del rango estimado.
+- La malla siguiente de la escala (0,50 m) habría multiplicado por once las ternas del
+  problema 1: 42 525 frente a 3 840. La malla corrida cuesta lo mismo que la gruesa, que es el
+  costo con que se presentó la opción A.
+
+**Efecto:**
+- Solo cambia la búsqueda cuando la gruesa da cero aceptadas. Todo caso que ya encontraba
+  alternativas da el mismo resultado: la batería completa pasa, congelamientos incluidos.
+- Ninguna verificación cambia.
+
+**Problema 1 en automático:**
+- antes: 0 aceptadas en 19 s;
+- ahora: 230 aceptadas en unos 80 s. La recomendada es exterior 1,50 × 4,00 × 0,70 e interior
+  3,50 × 3,00 × 0,70 m, NO VERIFICADA solo por TBD-C1.
+
+El rango manual alrededor del libro sigue dando una algo menor (1,60 × 3,60 y 3,60 × 2,80):
+la búsqueda automática es heurística, y la óptima lo es dentro de lo explorado.
+
+Pruebas en `tests/test_busqueda_conectada_medio_paso.py`, con reconstrucción a mano de la malla
+corrida, el caso de Aragón y una mutación que la anula y que la prueba detecta.
 
 ## 4. Cómo revisarlo a mano
 

@@ -504,7 +504,9 @@ demanda sigue siendo la ld completa a fy. Detalle y diff por caso en
 ### Búsqueda automática y linderos (combinada y conectada, 2026-09-28)
 
 Sin rangos —o con `auto_ranges`— el motor los estima (`engine/optimization/auto_search.py`)
-y busca en dos pasadas: malla gruesa y malla fina alrededor de la mejor. Es HEURÍSTICA DE
+y busca en dos pasadas: malla gruesa y malla fina alrededor de la mejor. En la conectada, si la
+gruesa no encuentra nada, se repite antes con la misma malla corrida medio paso (AR-3,
+2026-10-29). Es HEURÍSTICA DE
 BÚSQUEDA, declarada en `search_note`: cada geometría se verifica igual y el aviso de borde
 sigue midiéndose contra los rangos efectivos. En la combinada, con
 `first_column_edge_distance_m = None` la posición la elige el programa (centra la resultante
