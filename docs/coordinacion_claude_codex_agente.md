@@ -23,6 +23,9 @@ Este documento es el único canal entre las dos sesiones:
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
+| 2026-10-29 | Principal → planta | `POST /api/planta/proyecto/unidades`: reescribir un proyecto v2 entero a otras unidades (`PROJECT_UNIT_FIELDS` y la petición de cada grupo con el mapa de su tipología, siempre con `unit_registry`) | La pestaña 01 Terreno (fase 4, `f5a5f8e`) ya edita el borrador del terreno y no puede cambiar de unidades sin esta ruta | abierto, espera la indicación del proyectista en la sesión de planta |
+| 2026-10-29 | Principal → planta | Opcional: `POST /api/planta/lote`, que reciba los vértices y devuelva si el polígono es simple (con el motivo si no lo es), el área y el perímetro, calculados con `planta/geometria.py` | Hoy la pestaña rotula medidas propias del dibujo (`ui/src/lib/lote.ts`); con la ruta usaría las de la planta, que son las que validan | abierto |
+| 2026-10-29 | Principal → planta | Opcional: `vs30_m_s` en `Terreno` del modelo v2, en m/s y exento en `PROJECT_EXEMPT_FIELDS` | El borrador de Terreno lo guarda para interpolar S2 y S3 de E.030 (`/api/e030/sitio`) | abierto |
 | 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | **resuelto** el 2026-10-29: el proyectista aprobó regenerar las referencias de contrato (`37f82a8`) |
 | 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | **resuelto** el 2026-10-29: aprobado con tres notas (ver «Revisión de C0») |
 
@@ -119,6 +122,7 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |
 | 2026-10-29 | Sesión de planta | `api/server.py` | Dos líneas: importa y monta `api.planta_proyecto.router` (`/api/planta/...`) |
