@@ -301,6 +301,25 @@ def refine_around(
     return campos  # pragma: no cover
 
 
+def shift_half_step(campos: dict, ejes: list[str]) -> dict:
+    """La misma malla gruesa corrida MEDIO PASO en cada eje, peralte incluido, sin salir del
+    rango estimado: barre los puntos intermedios con el mismo costo que la gruesa.
+
+    Hallazgo AR-3 (2026-10-27, `docs/aragon_ejemplos_2026_10_27.md`): en el problema 1 de
+    Aragón la malla de 1,00 m salta por encima de la franja donde están las soluciones (la
+    zapata exterior pasa entre 1,40 y 2,00 m), no encuentra ninguna terna y la búsqueda se
+    rendía. Barrer con el paso siguiente de la escala (0,50 m) multiplicaba por once las
+    ternas de ese caso. Un eje de un solo punto se queda como está."""
+    nuevos = {}
+    for eje in [*ejes, "h"]:
+        lo, hi, paso = campos[f"{eje}_min_m"], campos[f"{eje}_max_m"], campos[f"{eje}_step_m"]
+        corrido = lo + paso / 2.0
+        if corrido <= hi + 1e-9:
+            nuevos[f"{eje}_min_m"] = round(corrido, 6)
+            nuevos[f"{eje}_max_m"] = round(corrido + _redondear_abajo(hi - corrido, paso), 6)
+    return {**campos, **nuevos}
+
+
 def _nota_refino(campos: dict, ejes: list[str]) -> str:
     return (
         " Segunda pasada, alrededor de la mejor de la primera, con paso "
@@ -314,11 +333,29 @@ def auto_connected_search(layout, soil, limits, ejecutar, rank) -> tuple[object,
     `ejecutar(campos)` corre un barrido con esos rangos y devuelve el conjunto;
     `rank(aceptadas)` las ordena (el mismo ordenamiento que presenta la API). Si la pasada
     fina no encuentra nada —no debería, porque contiene a la mejor de la gruesa en su
-    vecindad— se devuelve la gruesa."""
+    vecindad— se devuelve la gruesa.
+
+    Si la gruesa no encuentra ninguna terna, se repite una vez con la malla corrida medio
+    paso (`shift_half_step`, hallazgo AR-3, opción A aprobada el 2026-10-29) antes de
+    rendirse. Cuando la gruesa encuentra alternativas nada de esto ocurre, y el resultado es
+    el de siempre."""
+    ejes = ["ext_long", "ext_transv", "int_long", "int_transv"]
     campos, nota = estimate_connected_search(layout, soil, limits, PRESUPUESTO_GRUESO, grueso=True)
     grueso = ejecutar(campos)
     if not grueso.accepted:
-        return grueso, nota + " La pasada gruesa no encontró alternativas y no se refinó."
+        corridos = shift_half_step(campos, ejes)
+        segundo = ejecutar(corridos)
+        if not segundo.accepted:
+            return grueso, nota + (
+                " La pasada gruesa no encontró alternativas, tampoco la misma malla corrida "
+                "medio paso, y no se refinó."
+            )
+        grueso, campos = segundo, corridos
+        nota += (
+            " La pasada gruesa no encontró alternativas; se repitió con la malla corrida medio "
+            f"paso (desde {campos['ext_long_min_m']:.2f} m en planta y {campos['h_min_m']:.2f} m "
+            "en peralte)."
+        )
     g = rank(grueso.accepted)[0].alternative.geometry
     X = layout.longitudinal_axis == "X"
     centro = {
@@ -328,7 +365,6 @@ def auto_connected_search(layout, soil, limits, ejecutar, rank) -> tuple[object,
         "int_transv": g.interior_L_m if X else g.interior_B_m,
         "h": g.exterior_h_m,
     }
-    ejes = ["ext_long", "ext_transv", "int_long", "int_transv"]
     fino_campos = refine_around(campos, centro, ejes, PRESUPUESTO_FINO, campos["h_max_m"] + campos["h_step_m"])
     fino = ejecutar(fino_campos)
     if not fino.accepted:
