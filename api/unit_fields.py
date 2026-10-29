@@ -220,13 +220,13 @@ PROJECT_UNIT_FIELDS: dict[str, str] = {
     "elementos[].y_m": "length",
     **_con_prefijo("elementos[].cargas[]", _CARGAS),
     "criterios.holgura_minima_m": "length",
-    "criterios.r1_distancia_vecino_m": "length",
-    "criterios.r2_distancia_busqueda_m": "length",
+    "criterios.distancia_busqueda_vecino_m": "length",
     "criterios.tolerancia_asignacion_etabs_m": "length",
 }
 PROJECT_EXEMPT_FIELDS: dict[str, str] = {
     **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _ADIMENSIONALES_SUELO.items()},
     "elementos[].theta_deg": "ángulo de giro en planta, SIEMPRE en grados sexagesimales",
+    "terreno.vs30_m_s": "velocidad de onda de corte SIEMPRE en m/s (E.030 Tabla N° 3); no es una unidad que se elija",
 }
 
 

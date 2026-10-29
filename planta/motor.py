@@ -1,0 +1,80 @@
+"""Llamada al motor por tipología: los endpoints de hoy, importados (no se modifican).
+
+Devuelve las alternativas ACEPTADAS por el motor en SU orden (`engine/optimization/
+ordering.py`, menor volumen de concreto): la planta no reordena. Cada una con su estado
+crudo y sus pendientes, que es lo que necesita `status_label` del vocabulario único.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from fastapi import HTTPException
+from pydantic import BaseModel, ValidationError
+
+from engine.results.status import CheckStatus
+from planta.modelo import PETICION_POR_TIPOLOGIA
+
+
+@dataclass
+class Aceptada:
+    id: str
+    status: CheckStatus
+    status_label: str
+    open_tbds: list[str]
+    volumen_m3: float
+    acero_kg: float
+    fila: dict
+
+
+@dataclass
+class Resultado:
+    tipologia: str
+    aceptadas: list[Aceptada] = field(default_factory=list)
+    evaluadas: int = 0
+    truncado: bool = False
+    nota: str = ""
+    error: str | None = None
+    respuesta: dict | None = None
+
+
+def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, list[str]]:
+    """El DTO de la petición, o la lista de lo que falta (rutas del contrato)."""
+    try:
+        return PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion), []
+    except ValidationError as exc:
+        return None, [
+            ".".join(str(p) for p in e["loc"]) + f": {e['msg']}"
+            for e in exc.errors(include_context=False, include_input=False, include_url=False)
+        ]
+
+
+def disenar(tipologia: str, dto: BaseModel) -> Resultado:
+    from api import server
+
+    funcion = {"aislada": server.design, "combinada": server.design_combined,
+               "conectada": server.design_connected}[tipologia]
+    try:
+        respuesta = funcion(dto)
+    except HTTPException as exc:
+        return Resultado(tipologia, error=str(exc.detail))
+    r = Resultado(tipologia, respuesta=respuesta.model_dump(mode="json"))
+    if tipologia == "aislada":
+        r.evaluadas = respuesta.summary.n_evaluated
+        r.nota = respuesta.summary.search_range_note
+        # La tabla de la aislada va en el orden del barrido; el orden del motor es `rank`.
+        filas = sorted(respuesta.table, key=lambda f: (f.rank is None, f.rank or 0))
+        for f in filas:
+            r.aceptadas.append(Aceptada(f.id, CheckStatus(f.status), f.status_label, [],
+                                        f.concrete_volume_m3, f.steel_mass_kg, f.model_dump(mode="json")))
+    elif tipologia == "combinada":
+        r.evaluadas, r.truncado, r.nota = respuesta.evaluated_count, respuesta.truncated, respuesta.search_note
+        for f in respuesta.comparison:
+            r.aceptadas.append(Aceptada(f.id, CheckStatus(f.status), f.status_label, [],
+                                        f.concrete_volume_m3, f.steel_mass_kg, f.model_dump(mode="json")))
+    else:
+        r.evaluadas, r.truncado, r.nota = respuesta.evaluated_count, respuesta.truncated, respuesta.search_note
+        for f in respuesta.comparison:
+            r.aceptadas.append(Aceptada(f.id, CheckStatus(f.overall_status), f.status_label, list(f.open_tbds),
+                                        f.concrete_volume_m3, f.steel_mass_kg, f.model_dump(mode="json")))
+    return r

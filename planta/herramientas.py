@@ -59,7 +59,9 @@ class AlternativaDePrueba(_Estricto):
 
 
 class CompararAlternativasEntrada(_Estricto):
-    alternativas: list[AlternativaDePrueba] = Field(min_length=1)
+    opciones: list[list[AlternativaDePrueba]] = Field(
+        min_length=1,
+        description="Cada opción, una forma de cimentar: p. ej. [[aislada C1], [aislada C2]] frente a [[combinada C1 C2]].")
 
 
 class DisenarPlantaEntrada(_Estricto):
@@ -159,23 +161,46 @@ class EstadoMotor(_Estricto):
     status_label: str = Field(description="Rótulo del vocabulario único, tal como lo entrega la API.")
 
 
-class FilaComparador(_Estricto):
+class GrupoEvaluado(_Estricto):
+    """Salida de `planta.evaluacion.fila`. Volúmenes y huellas en SI."""
+
     tipologia: Literal["aislada", "combinada", "conectada"]
     miembros: list[str]
     alternativa: str | None
-    estado: EstadoMotor | None
+    estado_motor: EstadoMotor | None
+    estado: str | None = Field(description="Peor de motor y planta (CheckStatus crudo). None: no se pudo diseñar.")
+    status_label: str | None
+    open_tbds: list[str]
     volumen_concreto_m3: float | None
     masa_acero_kg: float | None
-    contencion: EstadoMotor | None = Field(description="Huella dentro del lote (DI-5). None: sin lote declarado.")
-    interferencias: EstadoMotor | None = Field(description="Con otros grupos (DI-11).")
-    motivos_rechazo: list[str]
+    posicion_en_orden_del_motor: int | None = Field(description="0 = la primera del motor; otra, se apartó y `motivos` dice por qué.")
+    aceptadas_por_el_motor: int
+    descartadas_por_planta: int
+    motivos: list[str]
     datos_faltantes: list[str] = Field(description="Datos del proyectista que impiden diseñar; nunca se suponen.")
     fuera_de_alcance: str | None
+    error_motor: Any
+    truncado: bool
+    nota_busqueda: str
+    huellas: list[dict[str, Any]]
+    traza: list[dict[str, Any]] = Field(description="CalculationTraceEntry de planta, scope «proyecto».")
+
+
+class Opcion(_Estricto):
+    opcion: int
+    grupos: list[GrupoEvaluado]
+    interferencias: list[dict[str, Any]]
+    estado: str | None
+    status_label: str | None
+    volumen_concreto_m3: float | None
+    masa_acero_kg: float | None
 
 
 class CompararAlternativasSalida(_Estricto):
-    filas: list[FilaComparador]
-    orden_del_motor: list[int] = Field(description="Índices de `filas` en el orden del motor (menor volumen de concreto).")
+    opciones: list[Opcion]
+    orden_del_motor: list[int] = Field(description="Números de opción en el orden del motor (menor volumen de concreto).")
+    criterio_de_orden: str
+    sin_orden: list[int] = Field(description="Opciones con algún grupo sin diseñar: sin totales ni estado.")
 
 
 class Candidata(_Estricto):
@@ -190,6 +215,7 @@ class Candidata(_Estricto):
 class ListarCandidatasSalida(_Estricto):
     candidatas: list[Candidata]
     umbrales_faltantes: list[str]
+    notas: list[str]
 
 
 class Pendiente(_Estricto):
@@ -233,8 +259,13 @@ class LeerEtabsSalida(_Estricto):
 
 
 class DisenarPlantaSalida(_Estricto):
-    grupos: dict[str, EstadoMotor | None]
+    grupos: dict[str, GrupoEvaluado]
     no_disenados: dict[str, str]
+    interferencias: list[dict[str, Any]]
+    estado_proyecto: str | None
+    status_label: str | None
+    pendientes: list[str] = Field(description="Lo que impide dar la planta por resuelta: elementos sin grupo, placas, grupos sin diseñar.")
+    aviso_e030_65_1: dict[str, Any] = Field(description="DI-6: solo informa, no cambia ningún estado.")
 
 
 class ProponerSalida(_Estricto):
