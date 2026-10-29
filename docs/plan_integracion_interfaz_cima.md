@@ -74,12 +74,14 @@ proyectista. Es CLAUDE.md §2 y §3 aplicado al agente.
 | **Trazable** | Cada propuesta del agente, su justificación y la respuesta del proyectista quedan en la traza y en la memoria («propuesto por el agente, aprobado por el proyectista el …») |
 | **Fuera de alcance se dice** | Si la planta pide algo que el motor no modela, como una losa o una cimentación de placa, el agente lo dice y no diseña un sustituto |
 
-Tecnología:
-- **Claude Opus 5.5** (`claude-opus-5-5`) por la API de Anthropic, con *tool use*: las
-  herramientas son las funciones del motor y de la API, con `strict: true` en sus esquemas,
-  y el bucle lo dirige el servidor Python (`anthropic`, Tool Runner).
-- Requiere una clave de API, conexión a internet y la librería `anthropic`.
-- Los datos del proyecto que el agente consulta se envían a la API de Anthropic.
+Tecnología (cambiada el 2026-10-29 por decisión del proyectista; antes decía Claude Opus 5.5):
+- **Un modelo de OpenAI** con llamadas a funciones. Las herramientas son las funciones de
+  `planta/`, `etabs/` y de la API, con esquemas estrictos. El bucle lo dirige el servidor
+  Python local.
+- El modelo concreto es configuración, no código, y lo elige el proyectista.
+- Lo construye **Codex**: `docs/encargo_codex_agente.md`.
+- Requiere una clave de API de OpenAI, conexión a internet y la librería de OpenAI.
+- Los datos del proyecto que el agente consulta se envían a la API de OpenAI.
 
 ## 4. Limitaciones conocidas
 
@@ -93,7 +95,7 @@ El agente no las elimina.
 | Respuestas del agente no deterministas | Dos consultas iguales pueden dar propuestas distintas | Toda propuesta se registra y se aprueba. El motor sí es determinista |
 | ETABS: licencia activa y modelo abierto en la misma máquina; cambios de API entre versiones; modelos con varios niveles de base, resortes o pilotes | La lectura directa puede no aplicar a todos los modelos | Lectura por API y, como alternativa, por tablas exportadas; versiones soportadas declaradas |
 | Sin internet o sin clave de API | No hay agente | El programa sigue completo en modo manual |
-| Costo de uso: Opus 5.5 a 4 USD por millón de tokens de entrada y 20 USD por millón de salida | Estimado de 1 a 5 USD por planta de unas 30 columnas; **sin medir** | Medirlo con un proyecto real antes de afirmar cifras; caché de instrucciones |
+| Costo de uso del modelo de OpenAI | **Sin medir**. La estimación anterior era para otro proveedor y ya no vale | Medirlo con un proyecto real antes de afirmar cifras |
 | Velocidad: una conectada tarda 80–150 s (hallazgo E5) | Una planta con muchos grupos sería impracticable | Resolver E5 **antes** del diseño por lotes (fase 7) |
 | Privacidad | Los datos del proyecto salen de la máquina al usar el agente | Avisarlo en pantalla; el agente es opcional |
 

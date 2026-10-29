@@ -722,10 +722,36 @@ ni estribos. Detalle en `docs/fase9b_vano_libre_y_metricas_viga.md`.
 - Python: `py -3`. Ejecutar desde la raíz del proyecto. Los scripts sueltos necesitan
   `PYTHONPATH` en la raíz o `sys.path.insert`.
 - **Repositorio git** en esta carpeta, rama de trabajo `main`, con remoto privado en GitHub
-  (`origin` = `jhosepzaa/diseno-de-zapatas-version-2`). Desde el 2026-10-22 trabaja **un solo
-  agente** (Claude) sobre todo el proyecto —`engine/`, `api/`, `ui/`, `tests/` y `docs/`—; el
-  reparto Claude/Codex por capas y sus worktrees quedaron cerrados, y los documentos de
-  coordinación de esa etapa son históricos (`docs/estado_proyecto.md`).
+  (`origin` = `jhosepzaa/diseno-de-zapatas-version-2`).
+- **Dos agentes desde el 2026-10-29** (decisión del proyectista; del 2026-10-22 al 2026-10-29
+  trabajó uno solo). El reparto es **por carpeta**, y el encargo completo está en
+  `docs/encargo_codex_agente.md`:
+  - **Codex**, en la rama `codex/agente` y su copia de trabajo `D:/zapata-codex`. Es dueño de
+    lo nuevo de la planta:
+    - `planta/`: modelo de proyecto, contención en el lote, interferencias, candidatas,
+      comparador y lotes;
+    - `etabs/`: lector de ETABS 16 y 22;
+    - `agente/`: el agente de proyecto, con un modelo de OpenAI;
+    - las rutas nuevas `api/planta_*.py`;
+    - `ui/src/agente/`;
+    - sus pruebas en `tests/planta/`, `tests/etabs/` y `tests/agente/`.
+  - **Claude**, en `main`. Es dueño de:
+    - `engine/`;
+    - la API existente;
+    - el resto de `ui/`;
+    - las pruebas existentes y `tests/freeze/`;
+    - las fases 2, 4, 5, 7, 10 y 11 del plan;
+    - la integración de `codex/agente` en `main`.
+  - **Codex usa el motor sin modificarlo**: lo importa o lo llama por HTTP. Si necesita un
+    cambio en `engine/`, en un contrato existente de `api/` o en `tests/freeze/`, lo pide en
+    `docs/coordinacion_claude_codex_agente.md` y lo hace Claude.
+  - **Archivos compartidos**, con cambios mínimos y anotados en ese mismo documento:
+    - `CLAUDE.md`, `AGENTS.md` y `docs/estado_proyecto.md`;
+    - `api/server.py`, solo para montar las rutas nuevas;
+    - `api/unit_fields.py`, porque todo campo nuevo se clasifica;
+    - `requirements.txt`.
+  - Las reglas de este archivo valen igual para los dos. Los documentos de coordinación de la
+    etapa anterior con Codex (hasta el 2026-10-22) siguen siendo históricos.
 - Cada tarea termina en un commit local con mensaje descriptivo. **Push solo cuando el usuario
   lo pida.** Antes de tocar `main` para algo arriesgado, crear una rama o una etiqueta de
   respaldo. Nunca reescribir commits publicados ni forzar el push.

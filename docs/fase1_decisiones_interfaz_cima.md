@@ -448,6 +448,15 @@ respuestas:
 | DI-7 | **ETABS 16 y ETABS 22.** Las tablas exportadas siguen siendo la primera vía. La lectura directa tendrá que cubrir las dos versiones; su librería de enlace y el formato de las tablas se confirman con archivos reales de cada versión, no se suponen |
 | DI-10 | **Tolerancia de asignación: 0,05 m**, editable y declarada como criterio del programa |
 
+Ajustes del 2026-10-29:
+- **DI-12:** el agente **propone por ahora**. Que más adelante aplique cambios por sí mismo,
+  cuando el programa esté más desarrollado, será una decisión nueva.
+- **DI-12:** el agente usa **un modelo de OpenAI**, y su clave va en la variable de entorno
+  `OPENAI_API_KEY` del servidor local.
+- **Reparto:** Codex construye el modelo de proyecto (DI-1), la contención en el lote (DI-5),
+  las interferencias (DI-11), el lector de ETABS (DI-7, DI-9, DI-10), las herramientas de
+  planta (DI-4) y el agente (DI-12). Ver `docs/encargo_codex_agente.md`.
+
 Sigue abierto, y no bloquea las fases 2 a 5: **un modelo de prueba pequeño de ETABS y sus
 tablas exportadas, de cada versión**. Hace falta antes de empezar la fase 6.
 

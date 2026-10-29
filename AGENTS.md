@@ -47,6 +47,24 @@ abre ningún otro, tiene que salir sabiendo esto.
    VERIFICADO no se presenta como conforme, y «aceptada» no significa «cumple»
    (`CLAUDE.md` §5 y §18).
 
+## Si eres Codex (desde el 2026-10-29)
+
+Trabajas en la rama `codex/agente`, en la copia de trabajo `D:/zapata-codex`. Construyes:
+- el modelo de proyecto;
+- la contención en el lote y las interferencias;
+- el lector de ETABS;
+- las herramientas de planta;
+- el agente de proyecto, con un modelo de OpenAI.
+
+1. **Tu encargo completo:** [`docs/encargo_codex_agente.md`](docs/encargo_codex_agente.md).
+2. **Qué es tuyo y qué no:** `CLAUDE.md` §15.
+   - Tuyo: `planta/`, `etabs/`, `agente/`, `api/planta_*.py`, `ui/src/agente/` y sus pruebas.
+   - No modificas `engine/`, ni un contrato existente de `api/`, ni `tests/freeze/`.
+3. **Todo pedido a Claude y todo cambio en un archivo compartido** se anota en
+   [`docs/coordinacion_claude_codex_agente.md`](docs/coordinacion_claude_codex_agente.md).
+4. **El agente que construyes propone; no aplica.** Ninguna herramienta suya escribe un número
+   de ingeniería, ni completa un dato que es del proyectista.
+
 ## Entorno
 
 Windows, `py -3`, desde la raíz del proyecto. Tests: `py -3 -m pytest -q`. Interfaz:

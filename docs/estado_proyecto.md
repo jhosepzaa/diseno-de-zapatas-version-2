@@ -2,7 +2,25 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-27.
+Última actualización: 2026-10-29.
+
+## Vuelta a dos agentes · 2026-10-29
+
+Decisión del proyectista: **Codex** construye en `codex/agente` (`D:/zapata-codex`):
+- el modelo de proyecto;
+- la contención en el lote y las interferencias;
+- el lector de ETABS 16 y 22;
+- las herramientas de planta;
+- el agente, con un modelo de OpenAI, que por ahora **solo propone**.
+
+**Claude** conserva `engine/`, la API existente, el resto de la interfaz, el congelamiento y
+las fases 2, 4, 5, 7, 10 y 11.
+
+Reparto en `CLAUDE.md` §15. Encargo: `docs/encargo_codex_agente.md`. Canal entre los dos:
+`docs/coordinacion_claude_codex_agente.md`.
+
+La sección «Modo de trabajo vigente · 2026-10-22» de abajo, con un solo agente, queda
+histórica.
 
 ## Integración de la interfaz «CIMA Interfaz» y del agente de proyecto · 2026-10-27
 
