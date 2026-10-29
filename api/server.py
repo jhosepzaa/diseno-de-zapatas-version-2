@@ -24,6 +24,7 @@ from api import mapping, schemas, unit_fields
 from api.productivity import router as productivity_router
 from api.column_transfer import router as column_transfer_router
 from api.planta_proyecto import router as planta_proyecto_router
+from api.sitio_e030 import router as sitio_e030_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
 from engine.optimization.alternative_generator import generate_alternatives
 from engine.optimization.discard_explainer import explain_discarded
@@ -57,6 +58,7 @@ app = FastAPI(
 app.include_router(productivity_router)
 app.include_router(column_transfer_router)
 app.include_router(planta_proyecto_router)
+app.include_router(sitio_e030_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -104,7 +106,7 @@ def reference() -> dict:
             "cover": "E.060 §7.7.1 a): 75 mm para concreto colocado contra el suelo.",
             "phi_flexure": "E.060 §9.4: φ = 0.90 (flexión sin carga axial).",
             "phi_shear": "E.060 §9.4: φ = 0.85 (cortante y torsión).",
-            "min_depth": "E.060 §15.7: 300 mm — interpretación adoptada sobre d, parametrizable.",
+            "min_depth": "E.060 §15.7: 300 mm, comparado siempre con el peralte efectivo d.",
             "as_min": "E.060 §9.7 vía §10.6; §10.5.1 excluye zapatas del criterio Mcr.",
             "service_loads": "E.060 §15.2 y E.050 art. 17.1: geometría con cargas de SERVICIO.",
         },
