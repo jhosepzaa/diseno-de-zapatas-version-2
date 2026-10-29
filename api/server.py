@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from api import mapping, schemas, unit_fields
 from api.productivity import router as productivity_router
 from api.column_transfer import router as column_transfer_router
+from api.planta_proyecto import router as planta_proyecto_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
 from engine.optimization.alternative_generator import generate_alternatives
 from engine.optimization.discard_explainer import explain_discarded
@@ -55,6 +56,7 @@ app = FastAPI(
 )
 app.include_router(productivity_router)
 app.include_router(column_transfer_router)
+app.include_router(planta_proyecto_router)
 
 app.add_middleware(
     CORSMiddleware,

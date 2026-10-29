@@ -199,6 +199,37 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
 }
 
 
+# --- Proyecto en planta (archivo v2, 2026-10-29, sesión de planta) ------------
+# Anotado en docs/coordinacion_claude_codex_agente.md. La petición de cada grupo
+# (`grupos[].peticion`) no se recorre aquí: la clasifica el mapa de su tipología.
+# Va en diccionarios propios y no como quinta clave de UNIT_FIELDS, que enumera las
+# PETICIONES de cálculo (tests/test_api_unit_fields.py::test_las_cuatro_tipologias_tienen_mapa).
+
+PROJECT_UNIT_FIELDS: dict[str, str] = {
+    **{k.replace("materials.", "materiales.", 1): v for k, v in _MATERIALES.items()},
+    **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _SUELO.items()},
+    "terreno.lote.vertices[].x_m": "length",
+    "terreno.lote.vertices[].y_m": "length",
+    "elementos[].seccion.bx_m": "length",
+    "elementos[].seccion.by_m": "length",
+    "elementos[].seccion.alas[].cx_m": "length",
+    "elementos[].seccion.alas[].cy_m": "length",
+    "elementos[].seccion.alas[].bx_m": "length",
+    "elementos[].seccion.alas[].by_m": "length",
+    "elementos[].x_m": "length",
+    "elementos[].y_m": "length",
+    **_con_prefijo("elementos[].cargas[]", _CARGAS),
+    "criterios.holgura_minima_m": "length",
+    "criterios.r1_distancia_vecino_m": "length",
+    "criterios.r2_distancia_busqueda_m": "length",
+    "criterios.tolerancia_asignacion_etabs_m": "length",
+}
+PROJECT_EXEMPT_FIELDS: dict[str, str] = {
+    **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _ADIMENSIONALES_SUELO.items()},
+    "elementos[].theta_deg": "ángulo de giro en planta, SIEMPRE en grados sexagesimales",
+}
+
+
 # --- Reescritura de una petición a otras unidades -------------------------------
 
 
