@@ -13,7 +13,7 @@ Este documento es el único canal entre las dos sesiones:
 
 | Etapa | Estado | Commit | Notas |
 |---|---|---|---|
-| C0 · Contratos | entregada, espera revisión | ver «Entregas» | Esquema del proyecto entregado a la sesión principal |
+| C0 · Contratos | entregada, espera revisión | `3b36485` | Esquema del proyecto entregado a la sesión principal |
 | C1 · Lector de ETABS | por empezar | — | Necesita los modelos de prueba de ETABS 16 y 22 del proyectista |
 | C2 · Herramientas de planta | por empezar | — | — |
 | C3 · Agente (Claude) | por empezar | — | — |
