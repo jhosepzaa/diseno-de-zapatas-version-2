@@ -8,3 +8,6 @@ uvicorn[standard]==0.52.3
 pytest==9.1.1
 # Cliente HTTP de las pruebas (fastapi.testclient).
 httpx2==2.10.0
+# Lector de ETABS 22 por su API (.NET): solo lo usa etabs/prueba_signos.py y la lectura
+# directa, no las pruebas. Ver etabs/api22.py.
+pythonnet==3.2.1
