@@ -1,0 +1,300 @@
+"""Esquemas de las herramientas del agente: entradas y salidas (C0).
+
+El agente SOLO ve estos esquemas (encargo §4, C3). Son exactamente las ocho herramientas
+del encargo, y ninguna escribe un número de ingeniería:
+
+| Herramienta            | Nivel (DI-12)       |
+|------------------------|---------------------|
+| leer_proyecto          | sin preguntar       |
+| leer_etabs             | sin preguntar       |
+| listar_candidatas      | sin preguntar       |
+| comparar_alternativas  | sin preguntar (no guarda nada en el proyecto) |
+| disenar_planta         | sin preguntar (solo lo APROBADO por el proyectista) |
+| leer_pendientes        | sin preguntar       |
+| explicar_rechazo       | sin preguntar       |
+| proponer               | crea una tarjeta Aceptar / Rechazar; no aplica nada |
+
+Las implementaciones llegan en C1–C3; aquí solo está el contrato. El formato de salida
+de `definiciones_para_anthropic` es el de la API de Anthropic (`name`, `description`,
+`input_schema`), con `additionalProperties: false` en todo objeto.
+
+Los estados se entregan como los da la API: `status` (CheckStatus crudo) y
+`status_label` (vocabulario único, `engine/results/vocabulary.py`). Estos esquemas no
+reescriben el mapa.
+"""
+
+from __future__ import annotations
+
+import copy
+import fnmatch
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class _Estricto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ============================================================== ENTRADAS
+
+
+class LeerProyectoEntrada(_Estricto):
+    secciones: list[Literal["terreno", "elementos", "grupos", "criterios", "registro"]] | None = Field(
+        default=None, description="Qué partes del proyecto leer. Sin indicar: todas.")
+
+
+class LeerEtabsEntrada(_Estricto):
+    archivo: str = Field(min_length=1, description="Tabla exportada de ETABS (Excel o CSV) en la máquina local.")
+    version: Literal["16", "22"]
+
+
+class ListarCandidatasEntrada(_Estricto):
+    elementos: list[str] | None = Field(default=None, description="Restringe a estos elementos. Sin indicar: todos.")
+
+
+class AlternativaDePrueba(_Estricto):
+    tipologia: Literal["aislada", "combinada", "conectada"]
+    miembros: list[str] = Field(min_length=1, description="En la conectada: [exterior, interior].")
+
+
+class CompararAlternativasEntrada(_Estricto):
+    alternativas: list[AlternativaDePrueba] = Field(min_length=1)
+
+
+class DisenarPlantaEntrada(_Estricto):
+    grupos: list[str] | None = Field(default=None, description="Grupos APROBADOS a diseñar. Sin indicar: todos los aprobados.")
+
+
+class LeerPendientesEntrada(_Estricto):
+    grupo: str | None = None
+
+
+class ExplicarRechazoEntrada(_Estricto):
+    grupo: str = Field(min_length=1)
+    alternativa: str = Field(min_length=1, description="alternative_id tal como lo entrega el motor.")
+
+
+AccionPropuesta = Literal[
+    "aplicar_cargas_etabs",
+    "confirmar_correspondencia",
+    "crear_grupo",
+    "deshacer_grupo",
+    "elegir_alternativa",
+    "cambiar_dato",
+]
+
+# Rutas del proyecto que el agente NUNCA propone cambiar (DI-12, CLAUDE.md §13): datos del
+# EMS, factores de seguridad, holguras y umbrales, ganchos, rigidez de la viga y toda
+# declaración obligatoria sin valor por defecto. Patrones `fnmatch` sobre la ruta con puntos.
+RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
+    "terreno.suelo*",
+    "criterios*",
+    "materiales*",
+    "grupos.*.peticion.soil*",
+    "grupos.*.peticion.materials*",
+    "grupos.*.peticion.*hook_type*",
+    "grupos.*.peticion.analysis_model",
+    "grupos.*.peticion.couple_transfer_mode",
+    "grupos.*.peticion.beam*",
+    "grupos.*.peticion.anchor*",
+    "grupos.*.peticion.search.cover_override_mm",
+    "grupos.*.peticion.top_cover*",
+    "grupos.*.aprobacion*",
+    "elementos.*.cargas*",
+)
+
+
+def ruta_prohibida_al_agente(ruta: str) -> bool:
+    return any(fnmatch.fnmatchcase(ruta, p) for p in RUTAS_PROHIBIDAS_AL_AGENTE)
+
+
+class CambioPropuesto(_Estricto):
+    ruta: str = Field(min_length=1, description="Ruta con puntos dentro del proyecto, p. ej. grupos.G2.peticion.search.h_max_m")
+    valor: str | float | int | bool | None
+
+
+class ProponerEntrada(_Estricto):
+    """Una tarjeta para el proyectista. No cambia el proyecto: lo cambia su «Aceptar»."""
+
+    accion: AccionPropuesta
+    resumen: str = Field(min_length=1, max_length=300)
+    justificacion: str = Field(min_length=1, description="Con la evidencia del motor: estados, volúmenes, motivos.")
+    lectura_etabs: str | None = Field(default=None, description="aplicar_cargas_etabs: id de la lectura de leer_etabs.")
+    correspondencia: dict[str, Literal["CM", "CV", "SX", "SY", "ignorar"]] | None = Field(
+        default=None, description="confirmar_correspondencia: caso de ETABS → tipo.")
+    grupo: str | None = None
+    tipologia: Literal["aislada", "combinada", "conectada"] | None = None
+    miembros: list[str] | None = None
+    alternativa: str | None = None
+    cambios: list[CambioPropuesto] | None = None
+
+    @model_validator(mode="after")
+    def _completa_y_permitida(self) -> "ProponerEntrada":
+        requeridos = {
+            "aplicar_cargas_etabs": ("lectura_etabs",),
+            "confirmar_correspondencia": ("lectura_etabs", "correspondencia"),
+            "crear_grupo": ("tipologia", "miembros"),
+            "deshacer_grupo": ("grupo",),
+            "elegir_alternativa": ("grupo", "alternativa"),
+            "cambiar_dato": ("cambios",),
+        }[self.accion]
+        faltan = [c for c in requeridos if not getattr(self, c)]
+        if faltan:
+            raise ValueError(f"La propuesta «{self.accion}» necesita {faltan}.")
+        for cambio in self.cambios or []:
+            if ruta_prohibida_al_agente(cambio.ruta):
+                raise ValueError(
+                    f"El agente no propone valores para «{cambio.ruta}»: es un dato del proyectista "
+                    "(DI-12). Puede señalar que falta, no completarlo."
+                )
+        return self
+
+
+# =============================================================== SALIDAS
+
+
+class EstadoMotor(_Estricto):
+    status: str = Field(description="CheckStatus crudo de la API.")
+    status_label: str = Field(description="Rótulo del vocabulario único, tal como lo entrega la API.")
+
+
+class FilaComparador(_Estricto):
+    tipologia: Literal["aislada", "combinada", "conectada"]
+    miembros: list[str]
+    alternativa: str | None
+    estado: EstadoMotor | None
+    volumen_concreto_m3: float | None
+    masa_acero_kg: float | None
+    contencion: EstadoMotor | None = Field(description="Huella dentro del lote (DI-5). None: sin lote declarado.")
+    interferencias: EstadoMotor | None = Field(description="Con otros grupos (DI-11).")
+    motivos_rechazo: list[str]
+    datos_faltantes: list[str] = Field(description="Datos del proyectista que impiden diseñar; nunca se suponen.")
+    fuera_de_alcance: str | None
+
+
+class CompararAlternativasSalida(_Estricto):
+    filas: list[FilaComparador]
+    orden_del_motor: list[int] = Field(description="Índices de `filas` en el orden del motor (menor volumen de concreto).")
+
+
+class Candidata(_Estricto):
+    id: str
+    regla: Literal["R1", "R2", "R3"]
+    tipologia: Literal["combinada", "conectada"]
+    miembros: list[str]
+    motivo: str
+    fuera_de_alcance: str | None = None
+
+
+class ListarCandidatasSalida(_Estricto):
+    candidatas: list[Candidata]
+    umbrales_faltantes: list[str]
+
+
+class Pendiente(_Estricto):
+    grupo: str
+    scope: str
+    id: str
+    descripcion: str
+    open_tbd: str | None
+    accion_que_lo_resuelve: str
+
+
+class LeerPendientesSalida(_Estricto):
+    pendientes: list[Pendiente]
+
+
+class ExplicarRechazoSalida(_Estricto):
+    grupo: str
+    alternativa: str
+    estado: EstadoMotor
+    entradas_de_traza: list[dict[str, Any]] = Field(description="TraceEntryOut del motor, sin reescribir.")
+    motivos: list[str]
+
+
+class ApoyoLeido(_Estricto):
+    apoyo: str
+    x_m: float
+    y_m: float
+    elemento: str | None
+    casos: list[str]
+
+
+class LeerEtabsSalida(_Estricto):
+    lectura: str
+    version: Literal["16", "22"]
+    unidades: dict[str, str]
+    apoyos: list[ApoyoLeido]
+    apoyos_sin_elemento: list[str]
+    elementos_sin_apoyo: list[str]
+    correspondencia_propuesta: dict[str, Literal["CM", "CV", "SX", "SY", "ignorar"]]
+    habilitada: bool = Field(description="False mientras la conversión de signos no esté confirmada (DI-10).")
+
+
+class DisenarPlantaSalida(_Estricto):
+    grupos: dict[str, EstadoMotor | None]
+    no_disenados: dict[str, str]
+
+
+class ProponerSalida(_Estricto):
+    tarjeta: str = Field(description="id de la entrada del registro, en estado pendiente.")
+
+
+# ============================================================ CATÁLOGO
+
+
+class Herramienta(_Estricto):
+    nombre: str
+    descripcion: str
+    entrada: type[BaseModel]
+    salida: type[BaseModel] | None
+    nivel: Literal["sin_preguntar", "tarjeta"]
+
+
+HERRAMIENTAS: tuple[Herramienta, ...] = (
+    Herramienta(nombre="leer_proyecto", entrada=LeerProyectoEntrada, salida=None, nivel="sin_preguntar",
+                descripcion="Lee el proyecto: terreno, elementos, grupos, criterios declarados y registro."),
+    Herramienta(nombre="leer_etabs", entrada=LeerEtabsEntrada, salida=LeerEtabsSalida, nivel="sin_preguntar",
+                descripcion="Lee las reacciones de ETABS y PROPONE la correspondencia de casos. No aplica nada."),
+    Herramienta(nombre="listar_candidatas", entrada=ListarCandidatasEntrada, salida=ListarCandidatasSalida,
+                nivel="sin_preguntar",
+                descripcion="Candidatas de agrupación de las reglas R1–R3, con la regla que las originó."),
+    Herramienta(nombre="comparar_alternativas", entrada=CompararAlternativasEntrada,
+                salida=CompararAlternativasSalida, nivel="sin_preguntar",
+                descripcion="Diseña alternativas de prueba con el motor, sin guardarlas, y aplica contención e interferencias."),
+    Herramienta(nombre="disenar_planta", entrada=DisenarPlantaEntrada, salida=DisenarPlantaSalida,
+                nivel="sin_preguntar", descripcion="Diseño por lotes de los grupos APROBADOS por el proyectista."),
+    Herramienta(nombre="leer_pendientes", entrada=LeerPendientesEntrada, salida=LeerPendientesSalida,
+                nivel="sin_preguntar",
+                descripcion="Entradas NO VERIFICADO de las trazas, con la acción del proyectista que las resuelve."),
+    Herramienta(nombre="explicar_rechazo", entrada=ExplicarRechazoEntrada, salida=ExplicarRechazoSalida,
+                nivel="sin_preguntar", descripcion="Las entradas de traza que rechazan una alternativa."),
+    Herramienta(nombre="proponer", entrada=ProponerEntrada, salida=ProponerSalida, nivel="tarjeta",
+                descripcion="Crea una tarjeta Aceptar / Rechazar para el proyectista. No cambia el proyecto."),
+)
+
+
+def _cerrar_objetos(esquema: Any) -> Any:
+    """`additionalProperties: false` en todo objeto con propiedades."""
+    if isinstance(esquema, dict):
+        if esquema.get("type") == "object" and "properties" in esquema:
+            esquema.setdefault("additionalProperties", False)
+        for v in esquema.values():
+            _cerrar_objetos(v)
+    elif isinstance(esquema, list):
+        for v in esquema:
+            _cerrar_objetos(v)
+    return esquema
+
+
+def definiciones_para_anthropic() -> list[dict[str, Any]]:
+    """Las herramientas en el formato `tools` de la API de Anthropic."""
+    return [
+        {
+            "name": h.nombre,
+            "description": h.descripcion,
+            "input_schema": _cerrar_objetos(copy.deepcopy(h.entrada.model_json_schema())),
+        }
+        for h in HERRAMIENTAS
+    ]

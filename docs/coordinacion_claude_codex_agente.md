@@ -13,7 +13,7 @@ Este documento es el único canal entre las dos sesiones:
 
 | Etapa | Estado | Commit | Notas |
 |---|---|---|---|
-| C0 · Contratos | por empezar | — | El esquema del proyecto se entrega a la sesión principal antes de seguir |
+| C0 · Contratos | entregada, espera revisión | ver «Entregas» | Esquema del proyecto entregado a la sesión principal |
 | C1 · Lector de ETABS | por empezar | — | Necesita los modelos de prueba de ETABS 16 y 22 del proyectista |
 | C2 · Herramientas de planta | por empezar | — | — |
 | C3 · Agente (Claude) | por empezar | — | — |
@@ -23,7 +23,85 @@ Este documento es el único canal entre las dos sesiones:
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | abierto |
+| 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | abierto |
+
+## Entregas
+
+### Entrega C0 · Contratos · 2026-10-29 · sesión de planta
+
+**Qué hay** (rama `claude/agente`):
+- `planta/modelo.py`: proyecto v2 (`Proyecto`) = `unidades` + `materiales` + `terreno`
+  (`lote`, `perfil_suelo`, `zona_sismica`, `suelo: SoilInput`) + `elementos` + `grupos` +
+  `criterios` + `registro` + `origen_v1`. Funciones `abrir`, `guardar`, `migrar_v1` y
+  `exportar_v1`.
+- `planta/geometria.py`: polígono simple, punto en polígono cerrado, contención EXACTA de
+  una huella convexa en un lote no convexo y superposición por eje separador. Tocarse no es
+  superponerse.
+- `planta/herramientas.py`: entradas y salidas de las ocho herramientas del agente, en el
+  formato `tools` de la API de Anthropic, con `additionalProperties: false`.
+- `api/planta_proyecto.py`: `GET /api/planta/proyecto/esquema` (JSON Schema),
+  `POST /api/planta/proyecto/abrir` (valida un v2 o migra un v1; 422 con el motivo) y
+  `GET /api/planta/herramientas`.
+
+**El esquema, en lo que importa a las pestañas Terreno y Columnas y Placas:**
+- **Unidades:** los números van en las unidades de `unidades`, como en las peticiones de hoy.
+  El ángulo `theta_deg` va siempre en grados.
+- **Lote:** `terreno.lote.vertices[]` con `x_m`, `y_m`. Polígono simple de 3 vértices o más;
+  si no, 422. Solo un v1 migrado puede no tenerlo, hasta que se dibuje.
+- **Elemento:**
+  - `id`, `tipo` (`columna` | `placa` | `placa_L`), `seccion`, `x_m`, `y_m` y `theta_deg`;
+  - la sección es `forma` + `bx_m`/`by_m`; la placa en L se declara con sus dos `alas`
+    rectangulares, en ejes locales respecto del punto del elemento;
+  - `cargas[]`, una por `tipo` (`CM`, `CV`, `SX`, `SY`; SX y SY a nivel de RESISTENCIA),
+    con P, Mx, My, Hx y Hy, y `origen` `manual` | `etabs` (con `etabs.casos` y
+    `etabs.apoyos`).
+- **Validaciones 422:** el elemento fuera del lote y dos elementos superpuestos.
+- **Grupo:**
+  - `tipologia`, `miembros` (en el orden de la petición: `columns`, o [exterior, interior]),
+    `propuesta` (origen y regla) y `aprobacion` (con fecha);
+  - `peticion`: la de hoy, **literal**;
+  - la petición debe declarar el MISMO suelo, los mismos materiales y las mismas unidades que
+    el proyecto (DI-1). Si no, 422.
+- **Placas:** pueden estar en el proyecto, pero no en un grupo (DI-3).
+- **Criterios:** `holgura_minima_m`, `r1_distancia_vecino_m` y `r2_distancia_busqueda_m`
+  valen `None` hasta que el proyectista los declara. `tolerancia_asignacion_etabs_m = None`
+  significa 0,05 m, criterio del programa (DI-10).
+
+**Decisión de contrato que conviene conocer:** la petición se guarda LITERAL y no la versión
+validada, porque el validador de la API expande `combination_set` en
+`combination_definitions`. Guardada expandida, el archivo ya no se vuelve a abrir. Es lo mismo
+que hace hoy `project.ts`.
+
+**Migración v1:** los cuatro proyectos de `proyectos/` se migran y vuelven a v1 idénticos.
+- Un v1 no tiene planta: las posiciones quedan RELATIVAS, con la primera columna en el
+  origen, y se dice en `origen_v1.notas`.
+- Las cargas por tipo solo se derivan si los casos son exactamente CM, CV, SX y SY. Por
+  ejemplo, el «CS» sin dirección de Aragón P2 se queda en la petición, sin adivinar la
+  dirección.
+- Un v1 de viga se rechaza: es diseño individual (DI-2).
+
+**Pruebas:** `tests/planta/` (71):
+- geometría reconstruida a mano;
+- las validaciones, también por la API;
+- la ida y vuelta de los cuatro v1;
+- las herramientas;
+- la auditoría de unidades.
+
+Siete mutaciones deliberadas (contención, superposición, centroide, suelo único, petición
+literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
+
+**Queda abierto:**
+1. **Coherencia elemento ↔ petición.** C0 solo comprueba que el número de miembros sea el
+   de columnas de la petición. Que la sección, la posición y las cargas de los elementos
+   sean las de la petición lo garantizará el constructor de peticiones de C2.
+2. **Ejes del grupo (θ).** El grupo aún no tiene giro propio; hace falta para proyectar
+   momentos (C1) y para medir linderos (C2). Será un campo aditivo.
+3. **Cambio de unidades de un proyecto entero.** Los campos están clasificados, pero la
+   reescritura, que también tiene que reescribir cada petición, aún no existe.
+4. **Rutas que el agente nunca propone** (`RUTAS_PROHIBIDAS_AL_AGENTE`). Es mi lectura de
+   la DI-12, y es conservadora: también excluye las cargas, los materiales y las
+   declaraciones de la viga y del lindero. Espera la confirmación del proyectista.
 
 ## Cambios en archivos compartidos
 
@@ -31,10 +109,13 @@ Este documento es el único canal entre las dos sesiones:
 |---|---|---|---|
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |
+| 2026-10-29 | Sesión de planta | `api/server.py` | Dos líneas: importa y monta `api.planta_proyecto.router` (`/api/planta/...`) |
+| 2026-10-29 | Sesión de planta | `api/unit_fields.py` | Bloque aditivo `PROJECT_UNIT_FIELDS` y `PROJECT_EXEMPT_FIELDS`; no toca los mapas de las cuatro peticiones. Auditado por `tests/planta/test_unidades_proyecto.py` |
 | 2026-10-29 | Sesión principal | `CLAUDE.md` §15, `AGENTS.md`, el encargo, el plan y la DI-12 | Ya no hay Codex: la segunda línea la lleva una sesión de Claude, y el agente usa un modelo de Claude. La rama `codex/agente` pasa a llamarse `claude/agente` |
 
 ## Decisiones que esperan al proyectista
 
 | Fecha | Tema | Pregunta | Estado |
 |---|---|---|---|
+| 2026-10-29 | DI-12 | ¿Confirma la lista de rutas que el agente nunca propone cambiar (`planta/herramientas.py`, `RUTAS_PROHIBIDAS_AL_AGENTE`)? | abierta |
 | 2026-10-29 | Datos | Modelos de prueba de ETABS 16 y 22, la clave de API de Anthropic, la holgura mínima entre cimentaciones y los umbrales de R1–R3 | abierta |
