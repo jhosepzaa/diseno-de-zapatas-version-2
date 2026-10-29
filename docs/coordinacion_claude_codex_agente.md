@@ -13,7 +13,7 @@ Este documento es el único canal entre las dos sesiones:
 
 | Etapa | Estado | Commit | Notas |
 |---|---|---|---|
-| C0 · Contratos | entregada, espera revisión | `3b36485` | Esquema del proyecto entregado a la sesión principal |
+| C0 · Contratos | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `53fad94`) | `3b36485` | Tres notas de la revisión para C2: petición derivada de los elementos, reescritura de unidades del proyecto y C1 a la espera de los archivos de ETABS |
 | C1 · Lector de ETABS | por empezar | — | Necesita los modelos de prueba de ETABS 16 y 22 del proyectista |
 | C2 · Herramientas de planta | por empezar | — | — |
 | C3 · Agente (Claude) | por empezar | — | — |
@@ -23,8 +23,20 @@ Este documento es el único canal entre las dos sesiones:
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
-| 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | abierto |
-| 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | abierto |
+| 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | **resuelto** el 2026-10-29: el proyectista aprobó regenerar las referencias de contrato (`37f82a8`) |
+| 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | **resuelto** el 2026-10-29: aprobado con tres notas (ver «Revisión de C0») |
+
+## Revisión de C0 · 2026-10-29 · sesión principal
+
+Aprobada. No toca `engine/` ni `tests/freeze/`; los dos cambios en archivos compartidos son
+mínimos y están anotados. Notas para C2:
+1. **Dos fuentes de la misma verdad.** El 422 por un suelo, unos materiales o unas unidades
+   distintas está bien. Las cargas y secciones de los elementos frente a la petición del grupo
+   necesitan la misma regla: la petición se **deriva** de los elementos y del proyecto, y un
+   archivo que no case da 422.
+2. **Reescritura de unidades de un proyecto v2**, en una ruta propia de la planta, antes de la
+   fase 4.
+3. **C1** espera los archivos reales de ETABS 16 y 22 del proyectista.
 
 ## Entregas
 
