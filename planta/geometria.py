@@ -265,3 +265,38 @@ def distancia_entre_convexos(a: Sequence[Punto], b: Sequence[Punto]) -> float:
         min(d_punto_segmento(p, b[j], b[(j + 1) % nb]) for p in a for j in range(nb)),
         min(d_punto_segmento(p, a[i], a[(i + 1) % na]) for p in b for i in range(na)),
     )
+
+
+def distancia_por_rayo(origen: Punto, direccion: Punto, poligono: Sequence[Punto]) -> float | None:
+    """Distancia desde `origen` hasta el primer lado del polígono en la `direccion` dada.
+
+    `direccion` no necesita ser unitaria: se normaliza. Con el origen dentro del polígono
+    el rayo siempre corta su borde; None si no lo corta (origen fuera y rayo que se aleja).
+    Un origen sobre el borde, mirando hacia fuera, da 0."""
+    largo = math.hypot(*direccion)
+    if largo == 0:
+        raise ValueError("La dirección del rayo no puede ser nula.")
+    ux, uy = direccion[0] / largo, direccion[1] / largo
+    tol = _escala(poligono, [origen])
+    mejor: float | None = None
+    n = len(poligono)
+    for i in range(n):
+        a, b = poligono[i], poligono[(i + 1) % n]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        den = ux * ey - uy * ex
+        wx, wy = a[0] - origen[0], a[1] - origen[1]
+        if abs(den) <= 1e-15 * max(math.hypot(ex, ey), 1.0):
+            # Lado paralelo al rayo: solo cuenta si es colineal (el rayo corre sobre él).
+            if abs(wx * uy - wy * ux) <= tol:
+                proy = [wx * ux + wy * uy, (b[0] - origen[0]) * ux + (b[1] - origen[1]) * uy]
+                delante = [t for t in proy if t >= -tol]
+                if delante:
+                    t = max(0.0, min(delante))
+                    mejor = t if mejor is None else min(mejor, t)
+            continue
+        t = (wx * ey - wy * ex) / den          # parámetro sobre el rayo
+        s = (wx * uy - wy * ux) / den          # parámetro sobre el lado, en [0, 1]
+        if t >= -tol and -1e-12 <= s <= 1 + 1e-12:
+            t = max(t, 0.0)
+            mejor = t if mejor is None else min(mejor, t)
+    return mejor

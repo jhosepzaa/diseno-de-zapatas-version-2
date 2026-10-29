@@ -44,7 +44,7 @@ from api.schemas import (
     UnitsInput,
 )
 from engine.domain.column import ColumnShape
-from planta import geometria
+from planta import derivacion, geometria
 
 FORMATO = "zapata-proyecto"
 VERSION = 2
@@ -103,6 +103,9 @@ class Terreno(_Estricto):
     # E.030 (2026), Tabla N° 3 y Tabla Nº 1. Solo informan (DI-6): entran por el art. 65.1.
     perfil_suelo: Literal["S0", "S1", "S2", "S3", "S4"] | None = None
     zona_sismica: Literal[1, 2, 3, 4] | None = None
+    # Vs̄30 en m/s, siempre (no es una unidad que el proyectista elija). Solo para interpolar
+    # S, TP y TL de E.030 (2026) en S2 y S3 (`/api/e030/sitio`); la cimentación no lo usa.
+    vs30_m_s: float | None = Field(default=None, gt=0)
     # EL suelo del proyecto (DI-1: uno solo). Los mismos datos que `SoilInput` hoy.
     suelo: SoilInput
 
@@ -313,9 +316,10 @@ class Criterios(_Estricto):
     """Datos que declara el proyectista para las herramientas de planta. Sin valores por
     defecto: hasta que se declaran, las herramientas que los necesitan los piden."""
 
-    holgura_minima_m: float | None = Field(default=None, ge=0, description="DI-11")
-    r1_distancia_vecino_m: float | None = Field(default=None, ge=0, description="DI-4, R1")
-    r2_distancia_busqueda_m: float | None = Field(default=None, gt=0, description="DI-4, R2")
+    # DI-11, y umbral de R1 (DI-4): «queda a menos de la holgura declarada».
+    holgura_minima_m: float | None = Field(default=None, ge=0, description="DI-11 y DI-4 R1")
+    # DI-4, R2 y R3: hasta qué distancia se busca el vecino interior perpendicular al lindero.
+    distancia_busqueda_vecino_m: float | None = Field(default=None, gt=0, description="DI-4 R2 y R3")
     tolerancia_asignacion_etabs_m: float | None = Field(
         default=None, gt=0,
         description="DI-10. None = 0,05 m, criterio del programa declarado.",
@@ -359,6 +363,11 @@ class Proyecto(_Estricto):
     grupos: list[Grupo] = Field(default_factory=list)
     criterios: Criterios = Field(default_factory=Criterios)
     registro: list[EntradaRegistro] = Field(default_factory=list)
+    # Lo que el proyectista declara UNA VEZ por tipología para las alternativas de prueba que
+    # aún no son grupos (candidatas, comparador): la parte de la petición que es del grupo
+    # —búsqueda, ganchos, viga, declaraciones de la conectada—. Lo derivado de los elementos
+    # y del lote se escribe encima. Sin plantilla, el comparador dice qué falta; no lo completa.
+    plantillas: dict[Tipologia, dict[str, Any]] = Field(default_factory=dict)
     # Solo en proyectos migrados: un v1 no guardaba lote ni posiciones en planta.
     origen_v1: OrigenV1 | None = None
 
@@ -392,6 +401,11 @@ class Proyecto(_Estricto):
                 for m in g.miembros:
                     aprobados_por_elemento.setdefault(m, []).append(g.id)
             errores.extend(self._mismos_datos_de_proyecto(g))
+            if not faltan and not placas:
+                errores.extend(
+                    f"El grupo {g.id} no casa con sus elementos o con el lote — {d}."
+                    for d in derivacion.diferencias(self, g.tipologia, g.miembros, g.peticion, g.peticion_validada())
+                )
         for elemento, grupos in aprobados_por_elemento.items():
             if len(grupos) > 1:
                 errores.append(f"El elemento {elemento} está en más de un grupo aprobado: {grupos}.")

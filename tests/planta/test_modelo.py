@@ -150,7 +150,7 @@ def test_carga_de_etabs_conserva_su_origen():
 
 def test_criterios_sin_valores_por_defecto():
     c = modelo.Criterios()
-    assert c.holgura_minima_m is None and c.r1_distancia_vecino_m is None and c.r2_distancia_busqueda_m is None
+    assert c.holgura_minima_m is None and c.distancia_busqueda_vecino_m is None
 
 
 # ----------------------------------------------------------------- migración v1
