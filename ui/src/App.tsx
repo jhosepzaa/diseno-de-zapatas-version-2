@@ -94,6 +94,7 @@ function sueloApuntes(qadm: number, Df: number, notas: string) {
     use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
     allow_temporary_increase_30pct: true, allow_seismic_reduction_80pct: false,
     founded_on_rock: false,
+    surcharge_kPa: 0,
     source_notes: notas,
   };
 }

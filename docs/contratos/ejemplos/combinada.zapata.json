@@ -98,7 +98,8 @@
       "founded_on_rock": false,
       "use_effective_area_e050_art28": false,
       "qadm_declared_for_effective_area": false,
-      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra.",
+      "surcharge_kPa": 0.0
     },
     "search": {
       "length_min_m": 7.2,

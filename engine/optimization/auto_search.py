@@ -58,9 +58,10 @@ def _puntos(lo: float, hi: float, paso: float) -> int:
 
 
 def _presion_disponible(soil: SoilProfile) -> float:
+    # OV-2: la sobrecarga sobre el terreno también consume capacidad.
     return convert_pressure(
         soil.qadm_kPa, soil.pressure_basis, PressureBasis.NETA, soil.gamma_kNm3, soil.Df_m
-    )
+    ) - soil.surcharge_kPa
 
 
 def _rango(lo: float, hi: float, paso: float) -> tuple[float, float]:

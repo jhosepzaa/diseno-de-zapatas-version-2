@@ -67,7 +67,7 @@ from engine.foundation.punching_shear import (
     PunchingShearResult,
     check_punching_shear,
 )
-from engine.foundation.self_weight import compute_self_weight
+from engine.foundation.self_weight import compute_self_weight, surcharge_trace_entry, surface_surcharge_kN
 from engine.soil.contact_pressure import (
     EFFECTIVE_AREA_CANNOT_AFFIRM_NOTE,
     contact_pressure_equation_symbolic,
@@ -152,7 +152,8 @@ TRANSVERSE_SHEAR_SECTION_NOTE = (
 
 TRANSVERSE_STRIP_EXTENSION_FACTOR = 0.5
 TRANSVERSE_STRIP_NOTE = (
-    "Ancho de la franja transversal = ancho de columna + d/2 a cada lado. Es un CRITERIO DE "
+    "Ancho de la franja transversal = lado de la columna paralelo al eje longitudinal + d/2 a "
+    "cada lado, sin pasar del largo de la zapata (OV-1, 2026-10-29). Es un CRITERIO DE "
     "MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una "
     "exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de "
     "franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una "
@@ -654,6 +655,13 @@ def solve_combined_footing(
             status=CheckStatus.PASS,
         )
     )
+    # OV-2: sobrecarga sobre el terreno, solo en la presión de contacto de servicio; la
+    # estabilidad sigue con W sin ella (carga viva, E.020 art. 20.1).
+    surcharge_kN = surface_surcharge_kN(B, L, soil.surcharge_kPa)
+    entrada_sc = surcharge_trace_entry(B, L, soil.surcharge_kPa)
+    if entrada_sc is not None:
+        trace.add(entrada_sc)
+    W_presion = self_weight.W_total_kN + surcharge_kN
     for col in layout.columns:
         pl = col.placement
         cx0, cxB = pl.cantilevers_x(B)
@@ -710,8 +718,8 @@ def solve_combined_footing(
             # produce la carga por estar descentrada.
             Mx_tot += Mx_s + P_s * col.offset_x_m
             My_tot += My_s + P_s * col.offset_y_m
-        P_total = P_col + self_weight.W_total_kN
-        ecc = compute_total_eccentricity(P_col, self_weight.W_total_kN, Mx_tot, My_tot)
+        P_total = P_col + W_presion
+        ecc = compute_total_eccentricity(P_col, W_presion, Mx_tot, My_tot)
         # Ojo: los offsets ya están dentro de Mx_tot/My_tot, así que aquí van a cero.
         res = contact_model.compute(B, L, P_total, ecc.ex_m, ecc.ey_m)
         q_base = convert_pressure(
@@ -1048,8 +1056,16 @@ def solve_combined_footing(
     for col in layout.columns:
         if not col.loads.factored:
             continue
+        # El voladizo se mide con el lado de la columna EN la dirección transversal; el ancho
+        # de la franja, con el lado PARALELO al eje longitudinal, que es la dirección en que
+        # la franja tiene ancho (OV-1, aprobada el 2026-10-29: antes se usaba el lado
+        # transversal para las dos cosas, y con columnas rectangulares la franja salía de otro
+        # ancho). Es la misma dirección en que D-1c mide la longitud cubierta por las franjas.
         b_col = layout.column_width_along(col, transversal)
-        ancho_franja = min(b_col + 2.0 * TRANSVERSE_STRIP_EXTENSION_FACTOR * d_bottom, dim_transversal)
+        longitudinal = layout.longitudinal_direction
+        c_long = layout.column_width_along(col, longitudinal)
+        dim_longitudinal = layout.longitudinal_length_m
+        ancho_franja = min(c_long + 2.0 * TRANSVERSE_STRIP_EXTENSION_FACTOR * d_bottom, dim_longitudinal)
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
         cants = (dim_transversal / 2.0 + off - b_col / 2.0, dim_transversal / 2.0 - off - b_col / 2.0)
         combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(

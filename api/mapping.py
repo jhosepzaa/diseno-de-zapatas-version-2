@@ -100,6 +100,7 @@ def build_soil(dto: schemas.SoilInput, units: schemas.UnitsInput) -> SoilProfile
         allow_temporary_increase_30pct=dto.allow_temporary_increase_30pct,
         allow_seismic_reduction_80pct=dto.allow_seismic_reduction_80pct,
         founded_on_rock=dto.founded_on_rock,
+        surcharge_kPa=pressure_to_kPa(dto.surcharge_kPa, units.pressure),
         source_notes=dto.source_notes,
     )
 

@@ -39,3 +39,48 @@ def compute_self_weight(
         W_soil_backfill_kN=W_soil,
         W_total_kN=W_footing + W_soil,
     )
+
+
+# --- Sobrecarga sobre el terreno (OV-2, aprobada el 2026-10-29) --------------------------
+
+SURCHARGE_HYPOTHESES = [
+    "Sobrecarga uniforme s/c sobre el terreno, encima de TODA la huella de la zapata: se suma "
+    "como una carga vertical centrada, igual que el relleno, en la presión de contacto de "
+    "TODAS las combinaciones de servicio, también en las que no tienen carga viva y en las de "
+    "sismo. Es la forma en que la restan los textos de diseño (σneto = σt − γm·Df − s/c).",
+    "NO entra en la estabilidad: es carga viva, y la fuerza estabilizante es solo carga muerta "
+    "(E.020 art. 20.1).",
+    "NO entra en el diseño factorizado (punzonamiento, flexión, cortante): actúa sobre la "
+    "zapata y la reacción del suelo que produce la equilibra en el mismo sitio, como el "
+    "relleno.",
+    "NO entra en el despegue del sistema conectado: omitir una carga hacia abajo deja ese "
+    "control del lado desfavorable, es decir, conservador.",
+]
+
+
+def surface_surcharge_kN(B_m: float, L_m: float, surcharge_kPa: float) -> float:
+    """Resultante de la sobrecarga sobre la huella B × L. Una sola implementación (OV-2)."""
+    return surcharge_kPa * B_m * L_m
+
+
+def surcharge_trace_entry(B_m: float, L_m: float, surcharge_kPa: float):
+    """Entrada de traza de la sobrecarga, solo si se declaró una (s/c > 0). Sin sobrecarga no
+    se emite nada: la traza de las geometrías sin s/c queda idéntica a la de antes."""
+    if surcharge_kPa <= 0.0:
+        return None
+    from engine.results.calculation_trace import CalculationTraceEntry
+    from engine.results.status import CheckStatus
+
+    S = surface_surcharge_kN(B_m, L_m, surcharge_kPa)
+    return CalculationTraceEntry(
+        id="surcharge",
+        description="Sobrecarga sobre el terreno encima de la zapata (s/c)",
+        equation_symbolic="S = s/c * B * L",
+        equation_substituted=f"S = {surcharge_kPa:.3f}*{B_m}*{L_m} = {S:.2f} kN",
+        result_value=S,
+        result_unit="kN",
+        hypotheses=list(SURCHARGE_HYPOTHESES),
+        code_name="N/A",
+        code_reference="N/A (carga declarada por el proyectista; no es una ecuación normativa)",
+        status=CheckStatus.INFO,
+    )

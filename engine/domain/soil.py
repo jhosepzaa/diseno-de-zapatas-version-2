@@ -73,6 +73,15 @@ class SoilProfile(BaseModel):
         default="", description="Referencia al estudio de mecánica de suelos (EMS) de origen"
     )
 
+    # OV-2 (aprobado el 2026-10-29): sobrecarga sobre el terreno, la «s/c» de piso del EMS o
+    # del proyecto. Es un dato del proyectista; 0 es «sin sobrecarga declarada», que es lo que
+    # el motor hacía antes de existir el campo. Solo entra en la presión de contacto de
+    # servicio: `engine.foundation.self_weight.surface_surcharge_kN`, una sola implementación.
+    surcharge_kPa: float = Field(
+        default=0.0, ge=0,
+        description="Sobrecarga uniforme sobre el terreno encima de la zapata [kPa]",
+    )
+
     # E.060 §15.2 -- disposiciones opcionales, default apagado (validado con el usuario).
     allow_temporary_increase_30pct: bool = Field(default=False)
     allow_seismic_reduction_80pct: bool = Field(default=False)

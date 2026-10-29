@@ -337,6 +337,8 @@ export interface SoilInput {
   allow_seismic_reduction_80pct: boolean;
   /** E.050 art. 26.2 — única excepción al mínimo de Df = 0,80 m. */
   founded_on_rock: boolean;
+  /** OV-2: sobrecarga sobre el terreno (s/c), en la unidad de presión. Opcional; 0 = ninguna. */
+  surcharge_kPa?: number;
   /** E.050 art. 28 — método del área efectiva. Por defecto APAGADO. */
   use_effective_area_e050_art28: boolean;
   /** Declara que el qadm vale para las dimensiones efectivas B'×L'. */
