@@ -68,8 +68,26 @@ mínimos y están anotados. Notas para C2:
   - La lectura se habilita solo si `etabs.conversion.confirmada(versión)` lo dice.
 - **Archivo compartido:** `requirements.txt` + `pythonnet==3.2.1`, solo para la API de
   ETABS 22; las pruebas no lo necesitan.
+- **2026-10-30, cambio de modelo y de vía, por decisión del proyectista:**
+  - el modelo de trabajo pasa a ser `MOD 01 1908 V1 PLACA 1a.EDB`;
+  - las reacciones las obtiene el propio programa, por la API de ETABS 22, sin exportar
+    tablas.
+- **Lector por la API** (`etabs/lector_api22.py`):
+  - copia el modelo a una carpeta temporal, lo analiza si hace falta y lee apoyos, casos,
+    combinaciones y reacciones;
+  - produce el objeto común `etabs/lectura.py::LecturaEtabs`, de reacciones por apoyo y por
+    caso;
+  - con este modelo: 92 apoyos (32 empotrados), análisis de 124 a 204 s la primera vez y
+    lectura de unos 50 s.
+- **Conservación:** la suma de fuerzas y momentos de los apoyos coincide con la tabla «Base
+  Reactions» de ETABS en los cinco casos estáticos. La comprobación es la función pura
+  `contrastar_base`; las pruebas detectan un apoyo que falta, una coordenada desplazada y un
+  momento con el signo cambiado.
 - **Queda:**
-  - el lector de tablas, cuyo formato se confirma con el archivo real;
+  - la asignación de apoyos a elementos, incluidas las placas;
+  - la correspondencia de casos, que declara el proyectista;
+  - la vista previa;
+  - el lector de tablas, ya secundario;
   - el objeto «reacciones por apoyo y por caso»;
   - la asignación por coordenadas;
   - la correspondencia de casos y la vista previa.
