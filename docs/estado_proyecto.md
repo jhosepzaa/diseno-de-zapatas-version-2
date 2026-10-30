@@ -34,7 +34,9 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 2 · Sistema visual | **cerrada el 2026-10-29**: cabecera oscura, pestañas, cinta, barra de estado, tema oscuro y teléfono. E2E 25/25 | `docs/fase2_sistema_visual_cima.md` |
 | 3 · Modelo de proyecto | **cubierta por la C0 de la sesión de planta**, revisada e integrada (merge `53fad94`) | `docs/coordinacion_claude_codex_agente.md` |
 | 4 · Pestaña Terreno | **hecha el 2026-10-29**, salvo el cambio de unidades del proyecto, que espera la ruta pedida a la sesión de planta | `docs/fase4_pestana_terreno.md` |
-| 5 · Columnas y Placas | siguiente | — |
+| 5 · Columnas y Placas | **hecha el 2026-10-30**, salvo los avisos de «fuera del terreno» y superposición, que esperan la ruta pedida a la sesión de planta | `docs/fase5_pestana_columnas_placas.md` |
+| 6 · Lectura de ETABS | espera los archivos de ETABS 16 y 22 del proyectista (sesión de planta, C1) | — |
+| 7 · Rendimiento del barrido | siguiente de esta sesión | — |
 
 Abierto de la integración:
 - un modelo de prueba de ETABS 16 y de ETABS 22, con sus tablas exportadas, antes de la

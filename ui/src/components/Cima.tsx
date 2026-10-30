@@ -64,11 +64,11 @@ const DESCRIPCION: Record<Tipologia, string> = {
 
 export type Pestana = "terreno" | "columnas" | "cimentacion";
 
-/** Pestañas del diseño CIMA. Columnas y Placas llega con la fase 5: hasta entonces se ve
- * deshabilitada, para que la estructura ya sea la definitiva. */
+/** Pestañas del diseño CIMA. 01 y 02 editan el proyecto en planta; 03 es el diseño individual
+ * hasta la fase 8. */
 const PESTANAS: { id: Pestana; num: string; nombre: string; lista: boolean }[] = [
   { id: "terreno", num: "01", nombre: "Terreno", lista: true },
-  { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: false },
+  { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: true },
   { id: "cimentacion", num: "03", nombre: "Cimentación 3D", lista: true },
 ];
 

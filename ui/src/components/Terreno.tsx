@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as PE, type ReactElement, type WheelEvent as WE } from "react";
+import { useEffect, useState } from "react";
 import {
   fetchSitioE030, fetchTablasE030,
   type ReferenceData, type SitioE030, type SoilInput, type TablasE030,
@@ -8,6 +8,7 @@ import {
   type FormaLote, type Vertice,
 } from "../lib/lote";
 import { faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
+import Plano, { useAtajosHistorial } from "./Plano";
 import { Num, SoilPanel } from "./SharedInputs";
 
 /**
@@ -280,143 +281,65 @@ function TablaVertices({ lote, paso, unidad, onLote }: {
   );
 }
 
-/** Planta del lote en SVG: X a la derecha, Y hacia arriba (norte). */
+/** Planta del lote, sobre la planta común (`Plano`). */
 function PlanoLote({ lote, paso, aMetro, unidad, onLote, onCursor, onDeshacer, onRehacer }: {
   lote: Vertice[]; paso: number; aMetro: number; unidad: string;
   onLote: (v: Vertice[]) => void;
   onCursor: (c: { x: number; y: number } | null) => void;
   onDeshacer: () => void; onRehacer: () => void;
 }) {
-  const svgRef = useRef<SVGSVGElement>(null);
   const [arrastre, setArrastre] = useState<{ i: number; v: Vertice[] } | null>(null);
-  const [vista, setVista] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  const [paneo, setPaneo] = useState<{ cx: number; cy: number; vx: number; vy: number } | null>(null);
   const dibujado = arrastre?.v ?? lote;
-
-  const ajustada = useMemo(() => {
-    const b = limites(lote.length ? lote : [{ x_m: 0, y_m: 0 }, { x_m: 20 / aMetro, y_m: 15 / aMetro }]);
-    const w = Math.max(b.x1 - b.x0, 1 / aMetro), h = Math.max(b.y1 - b.y0, 1 / aMetro);
-    const m = Math.max(w, h) * 0.18;
-    return { x: b.x0 - m, y: -(b.y1 + m), w: w + 2 * m, h: h + 2 * m };
-  }, [lote, aMetro]);
-  const v = vista ?? ajustada;
-  const esc = Math.max(v.w, v.h);
-  const fuente = esc / 55, radio = esc / 110;
-
-  // Atajos de la planta; no actúan mientras se escribe en un campo.
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === "INPUT" || el.tagName === "SELECT" || el.tagName === "TEXTAREA")) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); onDeshacer(); }
-      else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.key.toLowerCase() === "z" && e.shiftKey))) { e.preventDefault(); onRehacer(); }
-      else if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "f") setVista(null);
-    };
-    window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
-  }, [onDeshacer, onRehacer]);
-
-  const mundo = (e: { clientX: number; clientY: number }) => {
-    const svg = svgRef.current;
-    const m = svg?.getScreenCTM();
-    if (!svg || !m) return { x: 0, y: 0 };
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    return { x: p.x, y: -p.y };
-  };
-
-  const alMover = (e: PE<SVGSVGElement>) => {
-    const p = mundo(e);
-    onCursor({ x: ajustar(p.x, paso), y: ajustar(p.y, paso) });
-    if (arrastre) setArrastre({ ...arrastre, v: mover(arrastre.v, arrastre.i, ajustar(p.x, paso), ajustar(p.y, paso)) });
-    else if (paneo) {
-      const svg = svgRef.current!;
-      const k = v.w / svg.clientWidth;
-      setVista({ ...v, x: paneo.vx - (e.clientX - paneo.cx) * k, y: paneo.vy - (e.clientY - paneo.cy) * k });
-    }
-  };
-  const alSoltar = () => {
-    // Un clic sin mover no es un paso del historial.
-    if (arrastre) { if (arrastre.v !== lote) onLote(arrastre.v); setArrastre(null); }
-    setPaneo(null);
-  };
-  const rueda = (e: WE<SVGSVGElement>) => {
-    const p = mundo(e);
-    const f = e.deltaY > 0 ? 1.15 : 1 / 1.15;
-    const px = p.x, py = -p.y;
-    setVista({ x: px - (px - v.x) * f, y: py - (py - v.y) * f, w: v.w * f, h: v.h * f });
-  };
-
-  const rejilla = 1 / aMetro; // 1 m
-  const lineas: ReactElement[] = [];
-  if (esc / rejilla < 400) {
-    for (let x = Math.floor(v.x / rejilla) * rejilla; x <= v.x + v.w; x += rejilla)
-      lineas.push(<line key={`x${x}`} x1={x} y1={v.y} x2={x} y2={v.y + v.h} className="rej" />);
-    for (let y = Math.floor(v.y / rejilla) * rejilla; y <= v.y + v.h; y += rejilla)
-      lineas.push(<line key={`y${y}`} x1={v.x} y1={y} x2={v.x + v.w} y2={y} className="rej" />);
-  }
+  useAtajosHistorial(onDeshacer, onRehacer);
   const b = limites(dibujado);
-  const barra = Math.pow(10, Math.floor(Math.log10(esc / 4)));
 
   return (
-    <div className="terreno-plano">
-      <div className="plano-cab">
-        <b>Vista en planta</b><span>Edición del límite del terreno</span>
-        <button className="cima-btn ghost" onClick={() => setVista(null)} title="Ajustar la vista (F)">Ajustar</button>
-      </div>
-      <svg ref={svgRef} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio="xMidYMid meet"
-        role="img" aria-label={dibujado.length >= 3 ? `Límite del terreno de ${dibujado.length} vértices` : "Planta sin lote"}
-        onPointerMove={alMover} onPointerUp={alSoltar} onPointerLeave={() => { onCursor(null); alSoltar(); }}
-        onPointerDown={(e) => { if (e.target === svgRef.current || (e.target as Element).classList.contains("rej")) setPaneo({ cx: e.clientX, cy: e.clientY, vx: v.x, vy: v.y }); }}
-        onWheel={rueda}>
-        {lineas}
-        {dibujado.length >= 3 && (
-          <>
-            <polygon className="lote" points={dibujado.map((p) => `${p.x_m},${-p.y_m}`).join(" ")} />
-            {dibujado.map((p, i) => {
-              const q = dibujado[(i + 1) % dibujado.length];
-              const mx = (p.x_m + q.x_m) / 2, my = -(p.y_m + q.y_m) / 2;
-              return (
-                <g key={`l${i}`}>
-                  <text x={mx} y={my - fuente * 0.6} fontSize={fuente} className="cota" textAnchor="middle">
-                    {lado(dibujado, i).toFixed(2)} {unidad}
-                  </text>
-                  <g className="mas" role="button" aria-label={`Añadir un vértice entre V${i + 1} y V${(i + 1) % dibujado.length + 1}`}
-                    onPointerDown={(e) => { e.stopPropagation(); onLote(insertarEnLado(lote, i, paso)); }}>
-                    <circle cx={mx} cy={my} r={radio * 0.9} />
-                    <text x={mx} y={my + fuente * 0.32} fontSize={fuente} textAnchor="middle">+</text>
-                  </g>
+    <Plano encuadre={lote} aMetro={aMetro} unidad={unidad}
+      titulo="Vista en planta" subtitulo="Edición del límite del terreno"
+      ariaLabel={dibujado.length >= 3 ? `Límite del terreno de ${dibujado.length} vértices` : "Planta sin lote"}
+      vacio={dibujado.length < 3 ? "Elija una forma en la cinta —rectángulo, en L o trapecio— para empezar el lote." : null}
+      onMover={(p) => {
+        onCursor({ x: ajustar(p.x, paso), y: ajustar(p.y, paso) });
+        if (arrastre) setArrastre({ ...arrastre, v: mover(arrastre.v, arrastre.i, ajustar(p.x, paso), ajustar(p.y, paso)) });
+      }}
+      // Un clic sin mover no es un paso del historial.
+      onSoltar={() => { if (arrastre) { if (arrastre.v !== lote) onLote(arrastre.v); setArrastre(null); } }}
+      onSalir={() => onCursor(null)}>
+      {({ fuente, radio }) => dibujado.length >= 3 && (
+        <>
+          <polygon className="lote" points={dibujado.map((p) => `${p.x_m},${-p.y_m}`).join(" ")} />
+          {dibujado.map((p, i) => {
+            const q = dibujado[(i + 1) % dibujado.length];
+            const mx = (p.x_m + q.x_m) / 2, my = -(p.y_m + q.y_m) / 2;
+            return (
+              <g key={`l${i}`}>
+                <text x={mx} y={my - fuente * 0.6} fontSize={fuente} className="cota" textAnchor="middle">
+                  {lado(dibujado, i).toFixed(2)} {unidad}
+                </text>
+                <g className="mas" role="button" aria-label={`Añadir un vértice entre V${i + 1} y V${(i + 1) % dibujado.length + 1}`}
+                  onPointerDown={(e) => { e.stopPropagation(); onLote(insertarEnLado(lote, i, paso)); }}>
+                  <circle cx={mx} cy={my} r={radio * 0.9} />
+                  <text x={mx} y={my + fuente * 0.32} fontSize={fuente} textAnchor="middle">+</text>
                 </g>
-              );
-            })}
-            {dibujado.map((p, i) => (
-              <g key={`v${i}`} className="vertice" role="button" aria-label={`Vértice V${i + 1}`}
-                onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture?.(e.pointerId); setArrastre({ i, v: lote }); }}
-                onDoubleClick={(e) => { e.stopPropagation(); onLote(quitar(lote, i)); }}>
-                <circle cx={p.x_m} cy={-p.y_m} r={radio} />
-                <text x={p.x_m + radio * 1.4} y={-p.y_m - radio * 1.4} fontSize={fuente * 0.9}>V{i + 1}</text>
               </g>
-            ))}
-            <text x={(b.x0 + b.x1) / 2} y={-(b.y0 + b.y1) / 2} fontSize={fuente * 1.1} textAnchor="middle" className="rotulo-lote">
-              Límite del terreno
-            </text>
-            <text x={(b.x0 + b.x1) / 2} y={-(b.y0 + b.y1) / 2 + fuente * 1.4} fontSize={fuente} textAnchor="middle" className="cota">
-              {area(dibujado).toFixed(2)} {unidad}²
-            </text>
-          </>
-        )}
-        {/* Norte y escala gráfica, en la esquina inferior izquierda de la vista */}
-        <g className="norte">
-          <path d={`M ${v.x + esc * 0.04} ${v.y + v.h - esc * 0.06} l ${esc * 0.012} ${-esc * 0.05} l ${esc * 0.012} ${esc * 0.05} z`} />
-          <text x={v.x + esc * 0.052} y={v.y + v.h - esc * 0.015} fontSize={fuente * 0.9} textAnchor="middle">N</text>
-          <line x1={v.x + esc * 0.09} y1={v.y + v.h - esc * 0.03} x2={v.x + esc * 0.09 + barra} y2={v.y + v.h - esc * 0.03} />
-          <text x={v.x + esc * 0.09 + barra / 2} y={v.y + v.h - esc * 0.012} fontSize={fuente * 0.8} textAnchor="middle">
-            {barra} {unidad}
+            );
+          })}
+          {dibujado.map((p, i) => (
+            <g key={`v${i}`} className="vertice" role="button" aria-label={`Vértice V${i + 1}`}
+              onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture?.(e.pointerId); setArrastre({ i, v: lote }); }}
+              onDoubleClick={(e) => { e.stopPropagation(); onLote(quitar(lote, i)); }}>
+              <circle cx={p.x_m} cy={-p.y_m} r={radio} />
+              <text x={p.x_m + radio * 1.4} y={-p.y_m - radio * 1.4} fontSize={fuente * 0.9}>V{i + 1}</text>
+            </g>
+          ))}
+          <text x={(b.x0 + b.x1) / 2} y={-(b.y0 + b.y1) / 2} fontSize={fuente * 1.1} textAnchor="middle" className="rotulo-lote">
+            Límite del terreno
           </text>
-        </g>
-      </svg>
-      {dibujado.length < 3 && (
-        <div className="plano-vacio">Elija una forma en la cinta —rectángulo, en L o trapecio— para empezar el lote.</div>
+          <text x={(b.x0 + b.x1) / 2} y={-(b.y0 + b.y1) / 2 + fuente * 1.4} fontSize={fuente} textAnchor="middle" className="cota">
+            {area(dibujado).toFixed(2)} {unidad}²
+          </text>
+        </>
       )}
-    </div>
+    </Plano>
   );
 }
