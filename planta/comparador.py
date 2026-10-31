@@ -59,13 +59,16 @@ def _estado_conjunto(evs: list[Evaluacion], interferencias) -> tuple[CheckStatus
     return estado, tbds
 
 
-def comparar(proyecto, opciones: list[list[dict]]) -> dict:
-    """`opciones`: cada una, una lista de {tipologia, miembros}. Devuelve la tabla."""
+def comparar(proyecto, opciones: list[list[dict]], registro: dict | None = None) -> dict:
+    """`opciones`: cada una, una lista de {tipologia, miembros}. Devuelve la tabla.
+    `registro`, si se da, recibe cada evaluación por su clave (para explicarla después)."""
     holgura = _holgura_m(proyecto)
     salida = []
     for n, opcion in enumerate(opciones, 1):
         evs = [evaluar(proyecto, f"O{n}.{i}", g["tipologia"], list(g["miembros"]))
                for i, g in enumerate(opcion, 1)]
+        if registro is not None:
+            registro.update({e.clave: e for e in evs})
         inter = _interferencias(evs, holgura)
         estado, tbds = _estado_conjunto(evs, inter)
         completa = all(e.elegida is not None for e in evs)
@@ -106,7 +109,7 @@ def aviso_e030_65_1(proyecto) -> dict:
     }
 
 
-def disenar_planta(proyecto, grupos: list[str] | None = None) -> dict:
+def disenar_planta(proyecto, grupos: list[str] | None = None, registro: dict | None = None) -> dict:
     """Diseña los grupos aprobados (o los indicados, que deben estarlo) y da el estado."""
     aprobados = [g for g in proyecto.grupos if g.aprobacion.estado == "aprobado"]
     no_disenados: dict[str, str] = {}
@@ -120,6 +123,8 @@ def disenar_planta(proyecto, grupos: list[str] | None = None) -> dict:
         aprobados = [g for g in aprobados if g.id in grupos]
     evs = [evaluar(proyecto, g.id, g.tipologia, g.miembros, base=g.peticion,
                    alternativa_elegida=g.alternativa_elegida) for g in aprobados]
+    if registro is not None:
+        registro.update({e.clave: e for e in evs})
     inter = _interferencias(evs, _holgura_m(proyecto))
 
     cubiertos = {m for g in proyecto.grupos if g.aprobacion.estado == "aprobado" for m in g.miembros}

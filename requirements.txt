@@ -11,3 +11,5 @@ httpx2==2.10.0
 # Lector de ETABS 22 por su API (.NET): solo lo usa etabs/prueba_signos.py y la lectura
 # directa, no las pruebas. Ver etabs/api22.py.
 pythonnet==3.2.1
+# Agente de proyecto (C3): SDK oficial de Anthropic. Ver agente/bucle.py.
+anthropic==2.3.0

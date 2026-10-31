@@ -25,6 +25,7 @@ from api.productivity import router as productivity_router
 from api.column_transfer import router as column_transfer_router
 from api.planta_proyecto import router as planta_proyecto_router
 from api.planta_etabs import router as planta_etabs_router
+from api.planta_agente import router as planta_agente_router
 from api.sitio_e030 import router as sitio_e030_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
 from engine.optimization.alternative_generator import generate_alternatives
@@ -60,6 +61,7 @@ app.include_router(productivity_router)
 app.include_router(column_transfer_router)
 app.include_router(planta_proyecto_router)
 app.include_router(planta_etabs_router)
+app.include_router(planta_agente_router)
 app.include_router(sitio_e030_router)
 
 app.add_middleware(

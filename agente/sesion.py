@@ -1,0 +1,281 @@
+"""Sesión del agente: el proyecto, lo que leyó y comparó, sus tarjetas, y las ocho herramientas.
+
+Cada herramienta valida su entrada con el modelo de `planta/herramientas.py` (el mismo esquema
+que ve el modelo de lenguaje) y llama a una función determinista de `planta/` o `etabs/`.
+Ninguna escribe en el proyecto: solo `responder_tarjeta`, que es la acción del proyectista
+(Aceptar / Rechazar), lo cambia y deja el registro (DI-12).
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any
+
+from pydantic import ValidationError
+
+from engine.results.status import CheckStatus
+from planta import candidatas, comparador, derivacion, herramientas, modelo
+from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
+
+NOTA_ACCION_MOTOR = (
+    "La explicación es la del motor (su primera hipótesis). La tabla que dice dónde declara el "
+    "proyectista cada dato vive hoy en la interfaz (ui/src/lib/pendientes.ts) y aún no la sirve "
+    "el motor: pedida a la sesión principal."
+)
+
+
+def _ahora() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class ErrorHerramienta(Exception):
+    """Error que vuelve al modelo como `tool_result` con `is_error`."""
+
+
+@dataclass
+class Tarjeta:
+    id: str
+    propuesta: herramientas.ProponerEntrada
+    creada_en: datetime
+    estado: str = "pendiente"       # pendiente | aceptada | rechazada
+    respondida_en: datetime | None = None
+    error: str | None = None
+
+    def a_json(self) -> dict:
+        return {"id": self.id, "estado": self.estado, "creada_en": self.creada_en.isoformat(),
+                "respondida_en": self.respondida_en.isoformat() if self.respondida_en else None,
+                "error": self.error, **self.propuesta.model_dump(mode="json")}
+
+
+@dataclass
+class Sesion:
+    proyecto: dict
+    lecturas: dict[str, Any] = field(default_factory=dict)            # id → LecturaEtabs
+    correspondencias: dict[str, Any] = field(default_factory=dict)    # id de lectura → Correspondencia confirmada
+    evaluaciones: dict[str, Evaluacion] = field(default_factory=dict)
+    tarjetas: dict[str, Tarjeta] = field(default_factory=dict)
+    mensajes: list = field(default_factory=list)                      # historial con el modelo
+    en_curso: str | None = None                                       # herramienta que corre ahora (indicador)
+
+    def __post_init__(self):
+        self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
+
+    def _p(self) -> modelo.Proyecto:
+        return modelo.abrir(self.proyecto)
+
+    # ------------------------------------------------------------ herramientas
+
+    def ejecutar(self, nombre: str, entrada: dict) -> dict:
+        h = {x.nombre: x for x in herramientas.HERRAMIENTAS}.get(nombre)
+        if h is None:
+            raise ErrorHerramienta(f"La herramienta «{nombre}» no existe.")
+        try:
+            datos = h.entrada.model_validate(entrada)
+        except ValidationError as exc:
+            raise ErrorHerramienta(f"Entrada no válida para {nombre}: {exc.errors(include_url=False, include_context=False)}")
+        return getattr(self, "_" + nombre)(datos)
+
+    def _leer_proyecto(self, d: herramientas.LeerProyectoEntrada) -> dict:
+        p = self._p()
+        salida = {k: v for k, v in self.proyecto.items()
+                  if d.secciones is None or k in d.secciones or k in ("nombre", "unidades")}
+        salida["aviso_e030_65_1"] = comparador.aviso_e030_65_1(p)
+        salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]
+        salida["sin_cargas"] = [e.id for e in p.elementos if not e.cargas]
+        salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
+        return salida
+
+    def _leer_etabs(self, d: herramientas.LeerEtabsEntrada) -> dict:
+        from etabs import correspondencia
+        from etabs.lector_api22 import leer
+
+        try:
+            lectura = leer(d.archivo, d.casos)
+        except (PermissionError, ValueError, FileNotFoundError, RuntimeError) as exc:
+            raise ErrorHerramienta(str(exc))
+        lid = f"L{len(self.lecturas) + 1}"
+        self.lecturas[lid] = lectura
+        return {"lectura": lid, "resumen": lectura.resumen(), "propuesta": correspondencia.proponer(lectura)}
+
+    def _listar_candidatas(self, d: herramientas.ListarCandidatasEntrada) -> dict:
+        p = self._p()
+        ids = d.elementos or [e.id for e in p.elementos]
+        aisladas = {}
+        for i in ids:
+            try:
+                e = p.elemento(i)
+            except KeyError:
+                raise ErrorHerramienta(f"El elemento «{i}» no existe.")
+            if e.fuera_de_alcance:
+                continue
+            ev = evaluar(p, f"A.{i}", "aislada", [i])
+            aisladas[i] = self.evaluaciones[ev.clave] = ev
+        return candidatas.listar(p, aisladas)
+
+    def _comparar_alternativas(self, d: herramientas.CompararAlternativasEntrada) -> dict:
+        opciones = [[a.model_dump() for a in o] for o in d.opciones]
+        return comparador.comparar(self._p(), opciones, registro=self.evaluaciones)
+
+    def _disenar_planta(self, d: herramientas.DisenarPlantaEntrada) -> dict:
+        return comparador.disenar_planta(self._p(), d.grupos, registro=self.evaluaciones)
+
+    def _leer_pendientes(self, d: herramientas.LeerPendientesEntrada) -> dict:
+        evs = ([self._evaluacion(d.grupo)] if d.grupo else list(self.evaluaciones.values()))
+        pendientes = []
+        for ev in evs:
+            for t in ev.traza:
+                if t.status is CheckStatus.NOT_VERIFIED:
+                    pendientes.append({"grupo": ev.clave, "scope": t.scope, "id": t.id, "descripcion": t.description,
+                                       "open_tbd": t.open_tbd, "accion_que_lo_resuelve": t.hypotheses[-1]})
+            for t in _traza_motor(ev):
+                if t.get("status") == "NO VERIFICADO":
+                    pendientes.append({"grupo": ev.clave, "scope": t.get("scope") or "", "id": t["id"],
+                                       "descripcion": t["description"], "open_tbd": t.get("open_tbd"),
+                                       "accion_que_lo_resuelve": (t["hypotheses"] or [""])[0] + " — " + NOTA_ACCION_MOTOR})
+        return {"pendientes": pendientes}
+
+    def _explicar_rechazo(self, d: herramientas.ExplicarRechazoEntrada) -> dict:
+        ev = self._evaluacion(d.grupo)
+        if ev.resultado is None:
+            raise ErrorHerramienta(f"El grupo {d.grupo} no llegó al motor: {ev.fuera_de_alcance or ev.datos_faltantes or ev.error_motor}.")
+        alt = next((a for a in ev.resultado.aceptadas if a.id == d.alternativa), None)
+        if alt is None:
+            raise ErrorHerramienta(
+                f"«{d.alternativa}» no está entre las {len(ev.resultado.aceptadas)} aceptadas por el motor en {d.grupo}. "
+                "Las geometrías que el motor descartó se agrupan por motivo en su respuesta; no se sustituye por otra.")
+        planta = ev.traza if ev.elegida and ev.elegida.id == alt.id else ev.traza_descartadas.get(alt.id, [])
+        motor_traza = [t for t in _traza_motor(ev, alt.id)]
+        entradas = [t.model_dump(mode="json") for t in planta] + motor_traza
+        malas = [t for t in entradas if t.get("status") in ("FAIL", "NO VERIFICADO", "WARNING")]
+        motivos = [f"{t['description']}: {t['equation_substituted']}" for t in malas if t.get("status") == "FAIL"]
+        if not motor_traza:
+            motivos.append("La traza completa del motor solo viaja para las mejores alternativas (top_n); "
+                           "de esta se tienen su estado y la verificación de planta.")
+        return {"grupo": d.grupo, "alternativa": alt.id,
+                "estado": {"status": alt.status.value, "status_label": alt.status_label},
+                "entradas_de_traza": malas or entradas, "motivos": motivos}
+
+    def _proponer(self, d: herramientas.ProponerEntrada) -> dict:
+        p = self._p()
+        ids = {e.id for e in p.elementos}
+        grupos = {g.id for g in p.grupos}
+        if d.miembros and set(d.miembros) - ids:
+            raise ErrorHerramienta(f"Elementos que no existen: {sorted(set(d.miembros) - ids)}.")
+        if d.accion in ("deshacer_grupo", "elegir_alternativa") and d.grupo not in grupos:
+            raise ErrorHerramienta(f"El grupo «{d.grupo}» no existe en el proyecto.")
+        if d.accion in ("aplicar_cargas_etabs", "confirmar_correspondencia") and d.lectura_etabs not in self.lecturas:
+            raise ErrorHerramienta(f"La lectura «{d.lectura_etabs}» no existe: usa leer_etabs primero.")
+        if d.accion == "aplicar_cargas_etabs" and d.lectura_etabs not in self.correspondencias:
+            raise ErrorHerramienta("La correspondencia de casos de esa lectura no está confirmada por el proyectista: "
+                                   "propón primero confirmar_correspondencia.")
+        if d.accion == "confirmar_correspondencia":
+            from etabs import correspondencia as co
+
+            errores = co.validar(self.lecturas[d.lectura_etabs], co.Correspondencia(**d.correspondencia.model_dump()))
+            if errores:
+                raise ErrorHerramienta(" ".join(errores))
+        tid = f"T{len(self.tarjetas) + 1}"
+        self.tarjetas[tid] = Tarjeta(tid, d, _ahora())
+        return {"tarjeta": tid}
+
+    def _evaluacion(self, clave: str) -> Evaluacion:
+        if clave not in self.evaluaciones:
+            raise ErrorHerramienta(f"No hay evaluación «{clave}» en esta sesión. Claves: {sorted(self.evaluaciones)}.")
+        return self.evaluaciones[clave]
+
+    # --------------------------------------------------------------- tarjetas
+
+    def responder_tarjeta(self, tid: str, aceptar: bool) -> dict:
+        """La respuesta del PROYECTISTA. Aceptar aplica la propuesta; las dos quedan en el registro."""
+        t = self.tarjetas.get(tid)
+        if t is None or t.estado != "pendiente":
+            raise ValueError(f"La tarjeta «{tid}» no existe o ya fue respondida.")
+        nuevo = copy.deepcopy(self.proyecto)
+        if aceptar:
+            nuevo = self._aplicar(t.propuesta, nuevo)
+        t.estado, t.respondida_en = ("aceptada" if aceptar else "rechazada"), _ahora()
+        nuevo.setdefault("registro", []).append({
+            "id": f"agente.{tid}.{t.creada_en.strftime('%Y%m%dT%H%M%S')}",
+            "fecha": t.creada_en.isoformat(), "autor": "agente", "accion": t.propuesta.accion,
+            "resumen": t.propuesta.resumen,
+            "justificacion": t.propuesta.justificacion, "respuesta": t.estado,
+            "respondida_en": t.respondida_en.isoformat(),
+        })
+        self.proyecto = modelo.guardar(modelo.abrir(nuevo))
+        return self.proyecto
+
+    def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
+        if d.accion == "crear_grupo":
+            p = modelo.abrir(datos)
+            base = base_de(p, d.tipologia, d.miembros)
+            miembros = ordenar_miembros(p, d.tipologia, d.miembros, base)
+            usados = {g["id"] for g in datos.get("grupos", [])}
+            gid = next(f"G{n}" for n in range(1, 10_000) if f"G{n}" not in usados)
+            datos.setdefault("grupos", []).append({
+                "id": gid, "tipologia": d.tipologia, "miembros": miembros,
+                "propuesta": {"origen": "agente", "justificacion": d.justificacion, "propuesto_en": _ahora().isoformat()},
+                "aprobacion": {"estado": "aprobado", "decidido_en": _ahora().isoformat(),
+                               "nota": "Propuesto por el agente, aprobado por el proyectista."},
+                "peticion": derivacion.peticion_efectiva(p, d.tipologia, miembros, base),
+            })
+        elif d.accion == "deshacer_grupo":
+            datos["grupos"] = [g for g in datos.get("grupos", []) if g["id"] != d.grupo]
+        elif d.accion == "elegir_alternativa":
+            for g in datos.get("grupos", []):
+                if g["id"] == d.grupo:
+                    g["alternativa_elegida"] = d.alternativa
+        elif d.accion == "confirmar_correspondencia":
+            from etabs import correspondencia as co
+
+            self.correspondencias[d.lectura_etabs] = co.Correspondencia(
+                **d.correspondencia.model_dump(), confirmada_en=_ahora())
+        elif d.accion == "aplicar_cargas_etabs":
+            from etabs import asignacion
+
+            lectura, corr = self.lecturas[d.lectura_etabs], self.correspondencias[d.lectura_etabs]
+            vista = asignacion.vista_previa(modelo.abrir(datos), lectura, corr)
+            datos = asignacion.aplicar(datos, vista, d.elementos)
+        elif d.accion == "cambiar_dato":
+            for cambio in d.cambios:
+                if herramientas.ruta_prohibida_al_agente(cambio.ruta):
+                    raise ValueError(f"Ruta prohibida al agente: {cambio.ruta}")
+                _asignar_ruta(datos, cambio.ruta, cambio.valor)
+            if any(c.ruta.startswith("grupos.") for c in d.cambios) or any(c.ruta.startswith("elementos.") for c in d.cambios):
+                from planta.unidades import regenerar_peticiones
+
+                datos = regenerar_peticiones(datos)
+        return datos
+
+
+def _asignar_ruta(datos: dict, ruta: str, valor) -> None:
+    """`grupos.G1.peticion.search.h_max_m`: los grupos y elementos se nombran por su id."""
+    partes = ruta.split(".")
+    nodo: Any = datos
+    for i, k in enumerate(partes[:-1]):
+        if isinstance(nodo, list):
+            encontrados = [x for x in nodo if isinstance(x, dict) and x.get("id") == k]
+            if not encontrados:
+                raise ValueError(f"«{k}» no existe en {'.'.join(partes[:i])}.")
+            nodo = encontrados[0]
+        else:
+            if k not in nodo or nodo[k] is None:
+                nodo[k] = {}
+            nodo = nodo[k]
+    nodo[partes[-1]] = valor
+
+
+def _traza_motor(ev: Evaluacion, alternativa: str | None = None) -> list[dict]:
+    """La traza del MOTOR de la alternativa elegida (o de la pedida), si viaja en la respuesta."""
+    if ev.resultado is None or ev.resultado.respuesta is None:
+        return []
+    objetivo = alternativa or (ev.elegida.id if ev.elegida else None)
+    r = ev.resultado.respuesta
+    if ev.tipologia in ("aislada", "combinada"):
+        for a in r.get("top", []):
+            if a.get("id") == objetivo:
+                return a.get("trace", [])
+        return []
+    mejor = (r.get("accepted") or [{}])[0].get("id")
+    return r.get("trace", []) if objetivo == mejor else []
