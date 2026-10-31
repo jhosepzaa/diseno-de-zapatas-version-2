@@ -85,6 +85,48 @@ def lote(req: LoteEntrada) -> dict:
     }
 
 
+class VerificarEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lote: list[modelo.Vertice] | None = None
+    elementos: list[dict]
+    unidades: dict | None = None
+
+
+@router.post("/elementos/verificar")
+def verificar_elementos(req: VerificarEntrada) -> dict:
+    """Consulta de EDICIÓN (pestaña 02): ¿cada elemento cae en el lote?, ¿con quién se superpone?
+
+    No es la validación del archivo: acepta elementos sin cargas y un lote incompleto o que aún
+    no es simple, sin 422. `dentro_del_lote` es null mientras no hay un lote simple. Un elemento
+    que todavía no es válido (sección a medio escribir) se informa con `error` y no entra en las
+    superposiciones. Misma geometría que valida el archivo (`planta/geometria.py`); las
+    coordenadas van todas en la misma unidad, y el resultado no depende de cuál sea."""
+    lote = None
+    if req.lote is not None and len(req.lote) >= 3:
+        puntos = [(v.x_m, v.y_m) for v in req.lote]
+        if not geometria.defectos_de_poligono(puntos):
+            lote = puntos
+    validos, salida = [], []
+    for crudo in req.elementos:
+        id_ = str(crudo.get("id", "")) if isinstance(crudo, dict) else ""
+        try:
+            e = modelo.Elemento.model_validate(crudo)
+        except (ValidationError, ValueError) as exc:
+            mensaje = exc.errors(include_url=False, include_context=False, include_input=False)                 if isinstance(exc, ValidationError) else str(exc)
+            salida.append({"id": id_, "dentro_del_lote": None, "superpuesto_con": [], "error": str(mensaje)})
+            continue
+        validos.append(e)
+        dentro = None if lote is None else all(geometria.convexo_dentro_de_poligono(h, lote) for h in e.huellas())
+        salida.append({"id": e.id, "dentro_del_lote": dentro, "superpuesto_con": []})
+    por_id = {f["id"]: f for f in salida if "error" not in f}
+    for i, a in enumerate(validos):
+        for b in validos[i + 1:]:
+            if any(geometria.convexos_se_superponen(ha, hb) for ha in a.huellas() for hb in b.huellas()):
+                por_id[a.id]["superpuesto_con"].append(b.id)
+                por_id[b.id]["superpuesto_con"].append(a.id)
+    return {"elementos": salida}
+
+
 class GrupoDePrueba(BaseModel):
     model_config = ConfigDict(extra="forbid")
     tipologia: Literal["aislada", "combinada", "conectada"]

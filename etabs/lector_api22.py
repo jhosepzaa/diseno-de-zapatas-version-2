@@ -35,6 +35,55 @@ def _tabla(m, nombre: str) -> list[dict]:
     return [dict(zip(campos, datos[i * k:(i + 1) * k])) for i in range(n)]
 
 
+def _geometria(E, m, lectura: LecturaEtabs):
+    """Columnas (barras que llegan a un apoyo) y bordes inferiores de los muros con pier."""
+    from etabs.elementos import BordeMuro, ColumnaEtabs, GeometriaEtabs
+
+    apoyos = {a.nombre: a for a in lectura.apoyos}
+    geo = GeometriaEtabs()
+    for f in list(comprobar(m.FrameObj.GetNameList(0, []), "barras")[2]):
+        _, p1, p2 = comprobar(m.FrameObj.GetPoints(f, "", ""), "puntos de barra")
+        apoyo = p1 if p1 in apoyos else p2 if p2 in apoyos else None
+        if apoyo is None:
+            continue
+        a = apoyos[apoyo]
+        otro = p2 if apoyo == p1 else p1
+        c2 = comprobar(m.PointObj.GetCoordCartesian(otro, 0.0, 0.0, 0.0, "Global"), "coordenadas")
+        if abs(c2[1] - a.x_m) > 1e-6 or abs(c2[2] - a.y_m) > 1e-6:
+            lectura.avisos.append(f"La barra {f} llega al apoyo {apoyo} y no es vertical: no se importa como columna.")
+            continue
+        _, seccion, _ = comprobar(m.FrameObj.GetSection(f, "", ""), "sección")
+        etiqueta = comprobar(m.FrameObj.GetLabelFromName(f, "", ""), "rótulo")[1]
+        tipo = str(comprobar(m.PropFrame.GetTypeOAPI(seccion, E.eFramePropType.Rectangular), "tipo de sección")[1])
+        T3 = T2 = None
+        if tipo == "Rectangular":
+            r = comprobar(m.PropFrame.GetRectangle(seccion, "", "", 0.0, 0.0, 0, "", ""), "rectángulo")
+            T3, T2 = r[3], r[4]
+        _, matriz = comprobar(m.FrameObj.GetTransformationMatrix(f, [0.0] * 9, True), "ejes locales")
+        geo.columnas.append(ColumnaEtabs(f, etiqueta, apoyo, a.x_m, a.y_m, seccion, tipo, T3, T2, tuple(matriz)))
+    cotas = {round(a.z_m, 6) for a in lectura.apoyos}
+    for area in list(comprobar(m.AreaObj.GetNameList(0, []), "paños")[2]):
+        _, _, puntos = comprobar(m.AreaObj.GetPoints(area, 0, []), "puntos de paño")
+        if not any(p in apoyos for p in list(puntos)):
+            continue
+        base = []
+        for p in list(puntos):
+            c = comprobar(m.PointObj.GetCoordCartesian(p, 0.0, 0.0, 0.0, "Global"), "coordenadas")
+            if round(c[3], 6) in cotas:
+                base.append((c[1], c[2]))
+        if len(base) != 2:
+            lectura.avisos.append(f"El paño {area} toca la base con {len(base)} puntos: no se lee como muro.")
+            continue
+        pier = comprobar(m.AreaObj.GetPier(area, ""), "pier")[1]
+        prop = comprobar(m.AreaObj.GetProperty(area, ""), "propiedad")[1]
+        muro = m.PropArea.GetWall(prop, E.eWallPropType.Specified, E.eShellType.ShellThin, "", 0.0, 0, "", "")
+        if muro[0] != 0 or not pier or pier == "None":
+            lectura.avisos.append(f"El paño {area} no es un muro con pier: no se importa.")
+            continue
+        geo.bordes.append(BordeMuro(pier, area, float(muro[4]), base[0], base[1]))
+    return geo
+
+
 def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal: str | Path | None = None,
          analizar_si_falta: bool = True) -> LecturaEtabs:
     """Lee el modelo. `casos`: casos o combinaciones a leer; sin indicar, todos."""
@@ -71,6 +120,8 @@ def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal:
         niveles = sorted({round(a.z_m, 6) for a in lectura.apoyos})
         if len(niveles) > 1:
             lectura.avisos.append(f"Los apoyos están a {len(niveles)} niveles distintos: {niveles} m.")
+
+        lectura.geometria = _geometria(E, m, lectura)
 
         # Casos y combinaciones
         tipos_patron = {p: str(comprobar(m.LoadPatterns.GetLoadType(p, E.eLoadPatternType.Dead), "tipo patrón")[1])

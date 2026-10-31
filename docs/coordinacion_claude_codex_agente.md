@@ -17,13 +17,13 @@ Este documento es el único canal entre las dos sesiones:
 | C1 · Lector de ETABS | **revisada, aprobada e integrada en `main`** (2026-10-30). Solo ETABS 22, lectura directa por la API, decisión del proyectista | `9b64164` | `docs/c1_lector_etabs.md`; ver «Revisión de C1» |
 | C2 · Herramientas de planta | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `ae86ea5`; batería 2808 aprobadas, 2 omitidas). Las tres lecturas pedidas, aprobadas: zapata exterior al ras con `face_clearance_m` = rayo − media columna; sin holgura, la superposición sigue siendo FAIL y la holgura queda NO VERIFICADO; un elemento sin cimentación aprobada deja el proyecto NO VERIFICADO, con su motivo en `pendientes`. `claude/agente` puesta al día con `main` | `315536b` | `docs/c2_herramientas_de_planta.md` |
 | C3 · Agente (Claude) | **revisada, aprobada e integrada en `main`** (2026-10-30; batería 2864 aprobadas, 3 omitidas; Vitest 161) | `eb45158` | `docs/c3_agente_de_proyecto.md`. Falta montar el panel (sesión principal) y la prueba con la API real (C4, necesita la clave) |
-| C4 · Evaluación | por empezar | — | — |
+| C4 · Evaluación | **preparada, sin correr** (2026-10-30) | ver «C4 preparada» | `docs/c4_evaluacion_agente.md`. Se corre cuando el proyectista dé la clave |
 
 ## Pedidos abiertos
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
-| 2026-10-30 | Principal → planta | `POST /api/planta/elementos/verificar` con `{lote: [{x_m, y_m}] \| null, elementos: [Elemento v2], unidades}` → `{elementos: [{id, dentro_del_lote: bool \| null, superpuesto_con: [ids]}]}`, con `planta/geometria.py`. `dentro_del_lote = null` sin lote. Debe aceptar elementos sin cargas y un lote incompleto sin 422: es una consulta de edición, no la validación del archivo | La pestaña 02 (fase 5, `docs/fase5_pestana_columnas_placas.md`) avisa «fuera del terreno» y «se superpone con…» mientras se edita. El cliente ya existe (`ui/src/lib/api.ts::verificarElementos`) y tolera el 404 mientras la ruta no exista | abierto, espera la indicación del proyectista en la sesión de planta |
+| 2026-10-30 | Principal → planta | `POST /api/planta/elementos/verificar` con `{lote: [{x_m, y_m}] \| null, elementos: [Elemento v2], unidades}` → `{elementos: [{id, dentro_del_lote: bool \| null, superpuesto_con: [ids]}]}`, con `planta/geometria.py`. `dentro_del_lote = null` sin lote. Debe aceptar elementos sin cargas y un lote incompleto sin 422: es una consulta de edición, no la validación del archivo | La pestaña 02 (fase 5, `docs/fase5_pestana_columnas_placas.md`) avisa «fuera del terreno» y «se superpone con…» mientras se edita. El cliente ya existe (`ui/src/lib/api.ts::verificarElementos`) y tolera el 404 mientras la ruta no exista | **resuelto** el 2026-10-30 (indicación del proyectista: «realicemos todo lo posible»): `api/planta_proyecto.py::verificar_elementos`; un elemento a medio escribir sale con `error` y sin superposiciones; pruebas en `tests/planta/test_verificar_elementos.py` |
 | 2026-10-29 | Principal → planta | `POST /api/planta/proyecto/unidades`: reescribir un proyecto v2 entero a otras unidades (`PROJECT_UNIT_FIELDS` y la petición de cada grupo con el mapa de su tipología, siempre con `unit_registry`) | La pestaña 01 Terreno (fase 4, `f5a5f8e`) ya edita el borrador del terreno y no puede cambiar de unidades sin esta ruta | **resuelto** en C2: `POST /api/planta/proyecto/unidades` con `{proyecto, unidades}` |
 | 2026-10-29 | Principal → planta | Opcional: `POST /api/planta/lote`, que reciba los vértices y devuelva si el polígono es simple (con el motivo si no lo es), el área y el perímetro, calculados con `planta/geometria.py` | Hoy la pestaña rotula medidas propias del dibujo (`ui/src/lib/lote.ts`); con la ruta usaría las de la planta, que son las que validan | **resuelto** en C2: `POST /api/planta/lote` → `{simple, defectos, area, perimetro}` |
 | 2026-10-29 | Principal → planta | Opcional: `vs30_m_s` en `Terreno` del modelo v2, en m/s y exento en `PROJECT_EXEMPT_FIELDS` | El borrador de Terreno lo guarda para interpolar S2 y S3 de E.030 (`/api/e030/sitio`) | **resuelto** en C2: `terreno.vs30_m_s`, exento en `PROJECT_EXEMPT_FIELDS` |
@@ -33,6 +33,17 @@ Este documento es el único canal entre las dos sesiones:
 | 2026-10-29 | Planta → principal | Para la pestaña 02: después de cada edición de elementos o del lote, llamar a `POST /api/planta/proyecto/regenerar`; si no, el proyecto da 422 por petición que no casa | Una sola fuente de verdad (nota 1 de la revisión de C0) | **en espera**: la pestaña 02 todavía no arma grupos ni el archivo v2 completo; se aplicará cuando lo haga |
 | 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | **resuelto** el 2026-10-29: el proyectista aprobó regenerar las referencias de contrato (`37f82a8`) |
 | 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | **resuelto** el 2026-10-29: aprobado con tres notas (ver «Revisión de C0») |
+
+## Revisión de verificar, importar de ETABS y C4 preparada · 2026-10-30 · sesión principal
+
+Aprobadas e integradas (batería 2892 aprobadas, 3 omitidas). Sin cambios en `engine/` ni en
+`tests/freeze/`.
+- `POST /api/planta/elementos/verificar`: cumple el contrato pedido; la pestaña 02 lo usará.
+- **Importar elementos de ETABS**: la orientación `bx = T3` a lo largo del eje 2 y `θ` = ángulo
+  del eje 2 es la convención de las secciones rectangulares de ETABS, confirmada además con el
+  modelo de prueba. No importar las columnas en L y avisarlo es correcto: convertirlas sería
+  decidir por el proyectista.
+- **C4**: preparada, no se corre sin la clave.
 
 ## Revisión de C3 · 2026-10-30 · sesión principal
 
@@ -72,6 +83,35 @@ mínimos y están anotados. Notas para C2:
 3. **C1** espera los archivos reales de ETABS 16 y 22 del proyectista.
 
 ## Entregas
+
+### C4 preparada · 2026-10-30 · sesión de planta
+
+**Lo que hay:**
+- `agente/evaluacion.py`: seis casos, las cuatro trampas del encargo y dos plantas de Aragón,
+  con comprobaciones automáticas, informe y costo calculado con la tarifa publicada;
+- `tests/agente/test_evaluacion.py`: 13 pruebas con cliente simulado.
+
+**Sin correr con la API:** espera la clave del proyectista.
+
+
+### C1, ampliación · importar columnas y placas desde ETABS · 2026-10-30 · sesión de planta
+
+**Rutas:**
+- `POST /api/planta/etabs/elementos/propuesta` con `{lectura}`. Devuelve
+  `{elementos: [{elemento, origen}], superposiciones, no_importados, orientacion, hipotesis}`,
+  en m;
+- `POST /api/planta/etabs/elementos/aplicar` con `{proyecto, lectura, elementos: [ids]}`.
+  Añade los elegidos en las unidades del proyecto. Da 422 si se superponen o si ya existen.
+
+**La lectura de `/leer`** trae ahora `geometria`. La orientación de las secciones está
+confirmada con física en ETABS 22 (`etabs/confirmaciones/etabs22_secciones.json`).
+
+**Para la pantalla de ETABS de la pestaña 02:** mostrar `superposiciones` y `no_importados`
+con su motivo, y dejar elegir qué importar.
+
+**Abierto para el proyectista:** las columnas embebidas en el extremo de un muro. Detalle en
+`docs/c1_lector_etabs.md` §8.
+
 
 ### Entrega C3 · Agente de proyecto · 2026-10-30 · sesión de planta
 
