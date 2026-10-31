@@ -337,6 +337,8 @@ export interface SoilInput {
   allow_seismic_reduction_80pct: boolean;
   /** E.050 art. 26.2 — única excepción al mínimo de Df = 0,80 m. */
   founded_on_rock: boolean;
+  /** OV-2: sobrecarga sobre el terreno (s/c), en la unidad de presión. Opcional; 0 = ninguna. */
+  surcharge_kPa?: number;
   /** E.050 art. 28 — método del área efectiva. Por defecto APAGADO. */
   use_effective_area_e050_art28: boolean;
   /** Declara que el qadm vale para las dimensiones efectivas B'×L'. */
@@ -1288,4 +1290,29 @@ export async function fetchSitioE030(datos: {
   });
   if (!res.ok) throw await errorDeRespuesta(res);
   return res.json();
+}
+
+// --- Proyecto en planta: verificación de los elementos (fase 5) ----------------------------
+// La hace la planta (`planta/geometria.py`, contención exacta y superposición), no la interfaz.
+// Ruta pedida a la sesión de planta (`docs/coordinacion_claude_codex_agente.md`). Mientras no
+// exista, se devuelve null y la pestaña lo dice, en vez de verificarlo por su cuenta.
+
+export interface VerificacionElemento {
+  id: string;
+  /** null cuando todavía no hay lote. */
+  dentro_del_lote: boolean | null;
+  superpuesto_con: string[];
+}
+
+export async function verificarElementos(datos: {
+  lote: { x_m: number; y_m: number }[] | null; elementos: unknown[]; unidades: UnitsInput;
+}): Promise<VerificacionElemento[] | null> {
+  const res = await fetch(`${BASE}/planta/elementos/verificar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  if (res.status === 404 || res.status === 405) return null;
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return (await res.json()).elementos as VerificacionElemento[];
 }

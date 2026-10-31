@@ -127,7 +127,7 @@ def estimate_search_range(
     # (`engine/soil/pressure_basis.convert_pressure`), no con una fórmula propia.
     q_disponible = convert_pressure(
         soil.qadm_kPa, soil.pressure_basis, PressureBasis.NETA, soil.gamma_kNm3, soil.Df_m
-    )
+    ) - soil.surcharge_kPa  # OV-2: la sobrecarga también consume capacidad
     if q_disponible <= 0:
         # El relleno se come toda la capacidad: no hay nada que estimar y abrir un rango
         # amplio es más honesto que dividir por un número sin sentido.

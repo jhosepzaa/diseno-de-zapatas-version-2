@@ -130,7 +130,8 @@
       "allow_temporary_increase_30pct": false,
       "allow_seismic_reduction_80pct": false,
       "founded_on_rock": false,
-      "source_notes": "Oviedo Ej. 02: σt = 2,00 kg/cm² a Df = 1,20 m, γs = 1,80 t/m³; s/c 200 kg/m² no tiene campo en el motor."
+      "source_notes": "Oviedo Ej. 02: σt = 2,00 kg/cm² a Df = 1,20 m, γs = 1,80 t/m³; s/c = 200 kg/m² = 0,02 kgf/cm².",
+      "surcharge_kPa": 0.02
     },
     "search": {
       "length_min_m": 6.8,

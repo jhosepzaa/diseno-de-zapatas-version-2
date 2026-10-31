@@ -11,6 +11,7 @@ import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
+import ColumnasPlacas from "./components/ColumnasPlacas";
 import Terreno from "./components/Terreno";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
 import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
@@ -94,6 +95,7 @@ function sueloApuntes(qadm: number, Df: number, notas: string) {
     use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
     allow_temporary_increase_30pct: true, allow_seismic_reduction_80pct: false,
     founded_on_rock: false,
+    surcharge_kPa: 0,
     source_notes: notas,
   };
 }
@@ -829,10 +831,10 @@ export default function App() {
   );
 
   return (
-    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana === "terreno" ? "en-terreno" : ""}`}>
+    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana !== "cimentacion" ? "en-terreno" : ""}`}>
       <CimaHeader
-        proyecto={pestana === "terreno" ? planta.presente.nombre : peticionDe[tipologia].project_name}
-        subtitulo={pestana === "terreno" ? "Proyecto en planta · se diseña en la fase 8; la pestaña 03 sigue siendo el diseño individual" : undefined}
+        proyecto={pestana !== "cimentacion" ? planta.presente.nombre : peticionDe[tipologia].project_name}
+        subtitulo={pestana !== "cimentacion" ? "Proyecto en planta · se diseña en la fase 8; la pestaña 03 sigue siendo el diseño individual" : undefined}
         tipologia={tipologia}
         onTipologia={setTipologia}
         unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
@@ -849,11 +851,23 @@ export default function App() {
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
         salud={salud}
-        ejemplo={pestana !== "terreno" && esEjemplo(tipologia, peticionDe[tipologia])}
+        ejemplo={pestana === "cimentacion" && esEjemplo(tipologia, peticionDe[tipologia])}
         onInicio={() => setVista("inicio")}
         pestana={pestana}
         onPestana={setPestana}
       />
+
+      {pestana === "columnas" && (
+        <ColumnasPlacas
+          borrador={planta.presente}
+          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          onDeshacer={() => setPlanta(deshacer)}
+          onRehacer={() => setPlanta(rehacer)}
+          puedeDeshacer={planta.pasado.length > 0}
+          puedeRehacer={planta.futuro.length > 0}
+          reference={reference}
+        />
+      )}
 
       {pestana === "terreno" && (
         <Terreno

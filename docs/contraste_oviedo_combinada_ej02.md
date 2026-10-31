@@ -100,6 +100,43 @@ Barrido de h con la planta del libro (`docs/analisis/oviedo_ej02/oviedo_h.py`):
 
 | # | Hallazgo | Evidencia | Severidad | Estado |
 |---|---|---|---|---|
-| OV-1 | **Ancho de la franja transversal con columnas rectangulares.** El motor toma `c + d` con c = la dimensión de la columna **en la dirección de la franja** (`column_width_along(col, transversal)`, `engine/foundation/combined_solver.py`). Geométricamente, el ancho de una franja transversal se mide a lo largo del eje longitudinal: para C2 sería 0,80 + d = 1,37 m, no 0,35 + d = 0,92 m. D-1a dice «c + d» sin precisar qué c | C2: franja de 0,917 m. As = 36,1 cm² concentrada en ese ancho exige barras más gruesas y la longitud de desarrollo no alcanza a h = 0,65 y 0,70 m | **media**: Mu no cambia, pero sí el acero mínimo, el armado y el estado de la franja; con columnas cuadradas no influye | **Pendiente de decisión**: cambiaría resultados con columnas rectangulares. Los casos congelados K1–K4 usan columnas cuadradas de 50 × 50 y no cambiarían (`tests/freeze/cases.py`) |
-| OV-2 | **Sobrecarga sobre el terreno (s/c) sin campo en el motor.** El libro resta s/c = 0,2 t/m² de la presión disponible | Aquí, 1 % del área | baja-media: el motor queda del lado menos conservador cuando el proyecto tiene sobrecarga | **Pendiente de decisión**: sería un campo nuevo del suelo y una carga nueva en la presión de las tres tipologías |
+| OV-1 | **Ancho de la franja transversal con columnas rectangulares.** El motor toma `c + d` con c = la dimensión de la columna **en la dirección de la franja** (`column_width_along(col, transversal)`, `engine/foundation/combined_solver.py`). Geométricamente, el ancho de una franja transversal se mide a lo largo del eje longitudinal: para C2 sería 0,80 + d = 1,37 m, no 0,35 + d = 0,92 m. D-1a dice «c + d» sin precisar qué c | C2: franja de 0,917 m. As = 36,1 cm² concentrada en ese ancho exige barras más gruesas y la longitud de desarrollo no alcanza a h = 0,65 y 0,70 m | **media**: Mu no cambia, pero sí el acero mínimo, el armado y el estado de la franja; con columnas cuadradas no influye | **Corregido el 2026-10-29** (aprobado por el proyectista): el ancho usa el lado de la columna paralelo al eje longitudinal y se limita al largo de la zapata. Los casos congelados K1–K4, de columnas cuadradas, no cambian |
+| OV-2 | **Sobrecarga sobre el terreno (s/c) sin campo en el motor.** El libro resta s/c = 0,2 t/m² de la presión disponible | Aquí, 1 % del área | baja-media: el motor queda del lado menos conservador cuando el proyecto tiene sobrecarga | **Implementado el 2026-10-29** (aprobado por el proyectista): campo `soil.surcharge_kPa` (ver §6) |
 | OV-3 | **La separación se confunde fácilmente con la luz libre** | §3 | media (de uso) | Propuesta: que la pantalla muestre también la luz libre entre caras, calculada por el motor, junto a la separación entre ejes |
+
+## 6. OV-1 y OV-2 implementados · 2026-10-29
+
+**OV-1 · ancho de la franja transversal** (`engine/foundation/combined_solver.py`):
+- `ancho = lado de la columna paralelo al eje longitudinal + d`, sin pasar del largo de la
+  zapata. Es la misma dirección en que D-1c ya medía la longitud cubierta por las franjas.
+- El voladizo se sigue midiendo con el lado transversal.
+- El momento de la franja no cambia: recibe toda la carga de su columna. Cambian el acero
+  mínimo y cuántas barras caben.
+- Con columnas cuadradas nada se mueve.
+
+**OV-2 · sobrecarga sobre el terreno.** Campo nuevo `soil.surcharge_kPa`, en la unidad de
+presión de la petición. El valor 0 significa «sin sobrecarga», que es el comportamiento de
+siempre. Una sola implementación: `engine/foundation/self_weight.py::surface_surcharge_kN`.
+- **Entra** como carga uniforme y centrada sobre toda la huella, en la presión de contacto de
+  **todas** las combinaciones de servicio de las tres tipologías: aislada, combinada y cada
+  zapata de la conectada. Es la forma en que la restan los textos (σneto = σt − γm·Df − s/c).
+  También descuenta la presión disponible de la búsqueda automática.
+- **No entra:**
+  - en la estabilidad, porque es carga viva y la estabilizante es solo carga muerta (E.020
+    art. 20.1);
+  - en el diseño factorizado, porque la equilibra su propia reacción, como el relleno;
+  - en el despegue del sistema conectado, donde omitirla es conservador.
+- **Traza:** la entrada `surcharge` aparece solo cuando se declara s/c > 0, con estas
+  hipótesis. Sin sobrecarga, las trazas y los congelamientos no se mueven.
+- **Interfaz:** campo «Sobrecarga sobre el terreno s/c» en el formulario de suelo de las cuatro
+  pantallas y de la pestaña Terreno.
+
+**El ejemplo, con su s/c de 200 kg/m² (0,02 kgf/cm²)**, ya cargada en
+`proyectos/Oviedo-Ej02-combinada.zapata.json`: la recomendada pasa a **7,05 × 2,65 × 0,80 m**,
+CONFORME. El libro obtiene B = 18,23 / 7,00 = 2,604 m y lo redondea hacia abajo a 2,60, con un
+peso del relleno promediado. Con el peso real y la malla de 0,05 m sale 2,65.
+
+**Pruebas:** `tests/test_ov1_ov2_franja_y_sobrecarga.py`:
+- reconstrucción a mano del ancho y del voladizo, y presión + s en las tres tipologías;
+- el diseño factorizado no cambia;
+- una mutación de cada cambio se detecta.

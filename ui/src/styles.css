@@ -1823,6 +1823,8 @@ code.tbd, .tbd {
 .mosaico:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .cinta-num { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mute); }
 .cinta-num input { width: 64px; }
+/* Por debajo de 1600 px los campos de la cinta se estrechan para que quepa en una línea. */
+@media (max-width: 1600px) { .cinta-num input { width: 52px; } .cinta-grupo { padding: 0 10px; } }
 
 .terreno-plano { position: relative; min-height: 0; display: flex; flex-direction: column; background: var(--view); }
 .plano-cab { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -1844,6 +1846,7 @@ code.tbd, .tbd {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   max-width: 340px; text-align: center; color: var(--mute); background: var(--glass);
   border: 1px dashed var(--line-strong); border-radius: var(--r); padding: 14px 18px;
+  pointer-events: none;
 }
 
 @media (max-width: 900px) {
@@ -1852,3 +1855,29 @@ code.tbd, .tbd {
   .terreno-lateral { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .terreno-plano { min-height: 70vh; }
 }
+
+/* =========================================================================
+   Pestaña 02 · Columnas y Placas (fase 5)
+   ========================================================================= */
+
+.cinta-check { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink); white-space: nowrap; }
+.terreno-plano .lote.fondo { fill-opacity: 0.3; }
+.terreno-plano .elemento polygon { fill: var(--ink); fill-opacity: 0.78; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: grab; }
+.terreno-plano .elemento.placa polygon, .terreno-plano .elemento.placa_L polygon { fill: var(--mute); }
+.terreno-plano .elemento.sel polygon { fill: var(--acc); stroke: var(--acc); fill-opacity: 0.9; }
+.terreno-plano .elemento.mal polygon { stroke: var(--fail); stroke-width: 2.5; }
+.terreno-plano .rot-elemento { fill: var(--ink); font-family: var(--mono); font-weight: 600; pointer-events: none; }
+.terreno-plano .aviso-plano { fill: var(--warn); font-family: var(--mono); pointer-events: none; }
+.terreno-plano .elemento text.cota { pointer-events: none; }
+.terreno-plano .eje line { stroke: var(--acc); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; opacity: 0.55; pointer-events: none; }
+.terreno-plano .eje circle { fill: var(--panel); stroke: var(--acc); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.terreno-plano .eje text { fill: var(--acc); font-family: var(--mono); pointer-events: none; }
+.tabla-elementos td { font-size: 11.5px; vertical-align: top; }
+.tabla-elementos .fila-elemento { cursor: pointer; }
+.tabla-elementos .fila-elemento:hover td { background: var(--row-hover); }
+.tabla-elementos .aviso-lista { color: var(--warn); }
+.tabla-cargas-scroll { overflow-x: auto; }
+.tabla-cargas { min-width: 420px; }
+.tabla-cargas td small { display: block; font-size: 10px; color: var(--mute); }
+.tabla-cargas input { width: 100%; min-width: 56px; }
+.terreno-lateral > .cima-btn { align-self: stretch; }

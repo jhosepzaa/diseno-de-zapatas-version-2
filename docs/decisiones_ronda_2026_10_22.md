@@ -98,6 +98,12 @@ quita acero bajo la columna pesada).
 el acero donde la carga lo pide. A3 lo diluye bajo las columnas pesadas. A2 añade acero sin
 un respaldo normativo que A1 no tenga.
 
+**Precisión posterior (OV-1, 2026-10-29).** «c» es el lado de la columna PARALELO al eje
+longitudinal: la franja transversal tiene su ancho en esa dirección, que es la misma en que D-1c
+mide la longitud cubierta por las franjas. El código usaba el lado transversal, y con columnas
+rectangulares la franja salía de otro ancho. Lo corrigió la aprobación del proyectista
+(`docs/contraste_oviedo_combinada_ej02.md`). K1–K4 son de columnas cuadradas y no cambian.
+
 ### D-1b · Excentricidad transversal en la franja · **defecto**
 
 **El problema.** La franja toma una sola combinación (la de mayor P) y reparte su carga

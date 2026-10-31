@@ -1,4 +1,5 @@
 import type { SoilInput, UnitsInput } from "./api";
+import type { ElementoPlanta } from "./elementos";
 import type { Vertice } from "./lote";
 import { UNIDADES_APUNTES } from "./unidadesPredeterminadas";
 
@@ -36,6 +37,8 @@ export interface BorradorPlanta {
   nombre: string;
   unidades: UnitsInput;
   terreno: TerrenoBorrador;
+  /** Pestaña 02 (fase 5): columnas, placas y placas en L con sus cargas por tipo. */
+  elementos: ElementoPlanta[];
 }
 
 export function borradorVacio(): BorradorPlanta {
@@ -54,9 +57,11 @@ export function borradorVacio(): BorradorPlanta {
         use_effective_area_e050_art28: false, qadm_declared_for_effective_area: false,
         allow_temporary_increase_30pct: false, allow_seismic_reduction_80pct: false,
         founded_on_rock: false,
+        surcharge_kPa: 0,
         source_notes: "",
       },
     },
+    elementos: [],
   };
 }
 
@@ -94,7 +99,11 @@ export function recuperarPlanta(): BorradorPlanta | null {
     const b = JSON.parse(crudo) as BorradorPlanta;
     // Lo mínimo para no dejar la pantalla en un estado imposible; lo demás lo valida la planta.
     if (!b || !b.terreno || !Array.isArray(b.terreno.lote) || !b.unidades || !b.terreno.suelo) return null;
-    return { ...borradorVacio(), ...b, terreno: { ...borradorVacio().terreno, ...b.terreno } };
+    return {
+      ...borradorVacio(), ...b,
+      terreno: { ...borradorVacio().terreno, ...b.terreno },
+      elementos: Array.isArray(b.elementos) ? b.elementos : [],
+    };
   } catch {
     return null;
   }

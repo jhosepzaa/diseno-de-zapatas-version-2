@@ -151,6 +151,15 @@ class SoilInput(BaseModel):
     FS_overturning_required: float | None = None
     allow_temporary_increase_30pct: bool = False
     allow_seismic_reduction_80pct: bool = False
+    # OV-2: sobrecarga sobre el terreno encima de la zapata (s/c de piso), en la unidad de
+    # presión de la petición. 0 = sin sobrecarga declarada, el comportamiento de siempre.
+    surcharge_kPa: float = Field(
+        default=0.0, ge=0,
+        description=(
+            "Sobrecarga uniforme sobre el terreno encima de la zapata (s/c). Entra solo en la "
+            "presión de contacto de servicio; no en la estabilidad ni en el diseño factorizado."
+        ),
+    )
     # E.050 art. 26.2: única excepción al mínimo de 0,80 m. Por defecto FALSE, que es
     # la rama estricta: el motor no supone roca, porque suponerla relajaría un
     # requisito numérico explicito de la norma.

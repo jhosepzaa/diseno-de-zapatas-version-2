@@ -39,7 +39,7 @@ from engine.foundation.punching_shear import (
     check_punching_shear,
     punching_discard_reason,
 )
-from engine.foundation.self_weight import compute_self_weight
+from engine.foundation.self_weight import compute_self_weight, surcharge_trace_entry, surface_surcharge_kN
 from engine.foundation.shear_oneway import check_shear_oneway, shear_force_at_d_from_face
 from engine.reinforcement.development_check import check_development_length
 from engine.reinforcement.rebar_alternatives import generate_rebar_alternatives
@@ -361,9 +361,17 @@ def evaluate_candidate(
         )
     )
 
+    # OV-2: la sobrecarga sobre el terreno se suma al peso que carga el suelo SOLO en la
+    # presión de contacto de servicio. La estabilidad sigue usando W sin ella (es carga viva).
+    surcharge_kN = surface_surcharge_kN(B_m, L_m, soil.surcharge_kPa)
+    entrada_sc = surcharge_trace_entry(B_m, L_m, soil.surcharge_kPa)
+    if entrada_sc is not None:
+        trace.add(entrada_sc)
+    W_presion = self_weight.W_total_kN + surcharge_kN
+
     # --- Presión de contacto (combinaciones de SERVICIO) ---
     contact_result, contact_combo, contact_status, contact_hyps = _evaluate_contact_pressure(
-        B_m, L_m, self_weight.W_total_kN, soil, load_case_set, contact_model, placement
+        B_m, L_m, W_presion, soil, load_case_set, contact_model, placement
     )
     if not contact_result.usable:
         discard_reasons.append(contact_pressure_not_usable_reason(contact_result))
@@ -391,7 +399,7 @@ def evaluate_candidate(
     # Las mismas acciones con que se verificó el suelo (reducción sísmica incluida, Fase 10B).
     P_rep, Mx_rep, My_rep = soil_actions(contact_combo_obj, soil, [])
     ecc_for_report = compute_total_eccentricity(
-        P_rep, self_weight.W_total_kN, Mx_rep, My_rep,
+        P_rep, W_presion, Mx_rep, My_rep,
         placement.offset_x_m, placement.offset_y_m,
     )
 

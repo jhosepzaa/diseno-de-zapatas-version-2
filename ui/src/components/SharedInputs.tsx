@@ -226,6 +226,10 @@ export function SoilPanel({
           <Num label={`Df (${units.length})`} value={soil.Df_m}
             onChange={(v) => onChange({ Df_m: v ?? 0 })} />
         </div>
+        <Num label={`Sobrecarga sobre el terreno s/c (${units.pressure})`} value={soil.surcharge_kPa ?? 0}
+          step={0.01} min={0}
+          hint="Carga viva de piso sobre la zapata, si la hay. Solo entra en la presión de contacto; no en la estabilidad ni en el diseño factorizado. 0 = sin sobrecarga."
+          onChange={(v) => onChange({ surcharge_kPa: v != null && v > 0 ? v : 0 })} />
 
         <div className="checkbox">
           <input id={id("roca")} type="checkbox" checked={soil.founded_on_rock}

@@ -294,6 +294,12 @@ Reglas:
 - El peso propio de cada **zapata** (concreto más relleno sobre toda la huella) lo calcula
   `engine/foundation/self_weight.py` dentro de cada solver. No volver a sumarlo en otro
   sitio.
+- **Sobrecarga sobre el terreno** (`soil.surcharge_kPa`, OV-2, 2026-10-29): dato del
+  proyectista, 0 = ninguna. Se suma a la carga que recibe el suelo SOLO en la presión de
+  contacto de servicio de las tres tipologías, en todas las combinaciones de servicio. No entra
+  en la estabilidad (es carga viva), ni en el diseño factorizado, ni en el despegue de la
+  conectada. Una sola implementación: `self_weight.surface_surcharge_kN`
+  (`docs/contraste_oviedo_combinada_ej02.md` §6).
 
 ## 9 bis. Unidades (2026-09-24)
 
@@ -480,6 +486,10 @@ física real.
   «un plano a través del ancho total». `Vu` integra la presión neta factorizada de la
   RESULTANTE de todas las columnas, no la presión de franja —que es criterio de reparto del
   acero—. Con varias columnas gobierna el voladizo transversal mayor.
+- **Franja transversal (D-1, OV-1):** recibe toda la carga de su columna; su ancho es el lado
+  de la columna PARALELO al eje longitudinal + d, sin pasar del largo de la zapata, y el
+  voladizo se mide con el lado transversal. Antes de OV-1 (2026-10-29) el ancho usaba el lado
+  transversal; con columnas cuadradas no hay diferencia.
 - **Cortante longitudinal (C-V): criterio de concreto solo. CERRADO** (decisión 6,
   2026-09-20). Vu > φVc → FAIL y descarte. Es un criterio del programa, **más estricto** que
   E.060 (que admite Vn = Vc + Vs): no presentarlo como prohibición normativa **ni como

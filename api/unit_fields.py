@@ -58,6 +58,7 @@ _SUELO = {
     "soil.gamma_kNm3": "unit_weight",
     "soil.Df_m": "length",
     "soil.cohesion_kPa": "pressure",
+    "soil.surcharge_kPa": "pressure",
 }
 
 
