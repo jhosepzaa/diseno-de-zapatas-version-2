@@ -219,25 +219,25 @@ export default function ColumnasPlacas({
                 {capas.ejes && ejes.x.map((a) => (
                   <g key={`ex${a.rotulo}`} className="eje">
                     <line x1={a.pos} y1={-(b.y1 + margen * 0.5)} x2={a.pos} y2={-(b.y0 - margen)} />
-                    <circle cx={a.pos} cy={-(b.y0 - margen)} r={fuente * 0.85} />
+                    <circle cx={a.pos} cy={-(b.y0 - margen)} r={fuente * 0.8} />
                     <text x={a.pos} y={-(b.y0 - margen) + fuente * 0.35} fontSize={fuente} textAnchor="middle">{a.rotulo}</text>
                   </g>
                 ))}
                 {capas.ejes && ejes.y.map((a) => (
                   <g key={`ey${a.rotulo}`} className="eje">
                     <line x1={b.x0 - margen} y1={-a.pos} x2={b.x1 + margen * 0.5} y2={-a.pos} />
-                    <circle cx={b.x0 - margen} cy={-a.pos} r={fuente * 0.85} />
+                    <circle cx={b.x0 - margen} cy={-a.pos} r={fuente * 0.8} />
                     <text x={b.x0 - margen} y={-a.pos + fuente * 0.35} fontSize={fuente} textAnchor="middle">{a.rotulo}</text>
                   </g>
                 ))}
                 {capas.cotas && ejes.x.slice(1).map((a, i) => (
-                  <text key={`cx${i}`} className="cota" fontSize={fuente * 0.85} textAnchor="middle"
+                  <text key={`cx${i}`} className="cota" fontSize={fuente * 0.8} textAnchor="middle"
                     x={(a.pos + ejes.x[i].pos) / 2} y={-(b.y0 - margen) - fuente * 0.6}>
                     {(a.pos - ejes.x[i].pos).toFixed(2)}
                   </text>
                 ))}
                 {capas.cotas && ejes.y.slice(1).map((a, i) => (
-                  <text key={`cy${i}`} className="cota" fontSize={fuente * 0.85} textAnchor="middle"
+                  <text key={`cy${i}`} className="cota" fontSize={fuente * 0.8} textAnchor="middle"
                     transform={`rotate(-90 ${b.x0 - margen + fuente * 1.6} ${-(a.pos + ejes.y[i].pos) / 2})`}
                     x={b.x0 - margen + fuente * 1.6} y={-(a.pos + ejes.y[i].pos) / 2}>
                     {(a.pos - ejes.y[i].pos).toFixed(2)}
