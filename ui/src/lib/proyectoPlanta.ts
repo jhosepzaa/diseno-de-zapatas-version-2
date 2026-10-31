@@ -41,6 +41,9 @@ export interface BorradorPlanta {
   elementos: ElementoPlanta[];
   /** Materiales del proyecto, en la unidad de resistencia elegida. Sin valor por defecto. */
   materiales: MaterialesBorrador;
+  /** Lo del archivo v2 que estas pestañas no editan (grupos, criterios, registro, plantillas).
+   * Llega al aceptar una tarjeta del agente y se devuelve tal cual: la pantalla no lo pierde. */
+  resto: Record<string, unknown>;
 }
 
 export interface MaterialesBorrador {
@@ -70,6 +73,7 @@ export function borradorVacio(): BorradorPlanta {
     },
     elementos: [],
     materiales: { fc_MPa: null, fy_MPa: null },
+    resto: {},
   };
 }
 
@@ -104,6 +108,7 @@ export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
   if (faltantesProyecto(b).length > 0) return null;
   const t = b.terreno;
   return {
+    ...b.resto,
     formato: "zapata-proyecto",
     version: 2,
     nombre: b.nombre,
@@ -117,6 +122,34 @@ export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
       suelo: t.suelo,
     },
     elementos: b.elementos,
+  };
+}
+
+/** Partes del v2 que el borrador guarda aparte, en `resto`, sin editarlas. */
+const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1"];
+
+/** El borrador con lo que trae un archivo v2 (por ejemplo, el que devuelve una tarjeta del
+ * agente aceptada): elementos, lote, suelo y materiales, y el resto tal cual. */
+export function desdeProyectoV2(b: BorradorPlanta, p: Record<string, unknown>): BorradorPlanta {
+  const terreno = (p.terreno ?? {}) as Record<string, unknown>;
+  const lote = (terreno.lote as { vertices?: { x_m: number; y_m: number }[] } | null)?.vertices;
+  const materiales = (p.materiales ?? {}) as { fc_MPa?: number; fy_MPa?: number };
+  const resto: Record<string, unknown> = {};
+  for (const k of PARTES_RESTO) if (p[k] !== undefined) resto[k] = p[k];
+  return {
+    ...b,
+    nombre: typeof p.nombre === "string" ? p.nombre : b.nombre,
+    elementos: Array.isArray(p.elementos) ? (p.elementos as ElementoPlanta[]) : b.elementos,
+    terreno: {
+      ...b.terreno,
+      lote: Array.isArray(lote) ? lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) : b.terreno.lote,
+      suelo: terreno.suelo ? { ...b.terreno.suelo, ...(terreno.suelo as object) } : b.terreno.suelo,
+    },
+    materiales: {
+      fc_MPa: materiales.fc_MPa ?? b.materiales.fc_MPa,
+      fy_MPa: materiales.fy_MPa ?? b.materiales.fy_MPa,
+    },
+    resto,
   };
 }
 
@@ -146,6 +179,7 @@ export function recuperarPlanta(): BorradorPlanta | null {
       terreno: { ...borradorVacio().terreno, ...b.terreno },
       elementos: Array.isArray(b.elementos) ? b.elementos : [],
       materiales: { ...borradorVacio().materiales, ...(b.materiales ?? {}) },
+      resto: b.resto && typeof b.resto === "object" ? b.resto : {},
     };
   } catch {
     return null;

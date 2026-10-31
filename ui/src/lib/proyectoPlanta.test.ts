@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { conCarga, nuevoElemento, type ElementoPlanta } from "./elementos";
 import {
-  CLAVE_PLANTA, borradorVacio, faltantes, faltantesProyecto, olvidarPlanta, proyectoV2, recordarPlanta,
+  CLAVE_PLANTA, borradorVacio, desdeProyectoV2, faltantes, faltantesProyecto, olvidarPlanta, proyectoV2,
+  recordarPlanta,
   recuperarPlanta,
 } from "./proyectoPlanta";
 
@@ -74,5 +75,26 @@ describe("archivo v2 del borrador en planta", () => {
     expect(c.origen).toBe("manual");
     expect(c.etabs).toBeNull();
     expect(c.Mx_kNm).toBe(2);
+  });
+});
+
+
+describe("tarjeta del agente aceptada: el v2 vuelve al borrador", () => {
+  it("guarda grupos y registro aparte y los devuelve tal cual en el siguiente v2", () => {
+    const b = borradorVacio();
+    b.terreno.lote = [{ x_m: 0, y_m: 0 }, { x_m: 10, y_m: 0 }, { x_m: 10, y_m: 8 }];
+    b.terreno.suelo = { ...b.terreno.suelo, qadm_kPa: 2, gamma_kNm3: 1.8, Df_m: 1.5 };
+    b.materiales = { fc_MPa: 210, fy_MPa: 4200 };
+    const v2 = proyectoV2(b)!;
+    const grupos = [{ id: "G1", tipologia: "aislada", miembros: ["C1"] }];
+    const registro = [{ accion: "crear_grupo", tarjeta: "T1" }];
+    const nuevo = desdeProyectoV2(b, { ...v2, grupos, registro, elementos: [{ id: "C1" }] });
+    expect(nuevo.resto).toEqual({ grupos, registro });
+    expect(nuevo.elementos).toEqual([{ id: "C1" }]);
+    expect(nuevo.terreno.lote).toEqual(b.terreno.lote);
+    const otra = proyectoV2(nuevo)!;
+    expect(otra.grupos).toEqual(grupos);
+    expect(otra.registro).toEqual(registro);
+    expect(otra.formato).toBe("zapata-proyecto");
   });
 });

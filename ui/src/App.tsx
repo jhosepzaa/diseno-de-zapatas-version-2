@@ -12,6 +12,7 @@ import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
+import PestanaAgente from "./components/PestanaAgente";
 import Terreno from "./components/Terreno";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
 import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
@@ -866,6 +867,13 @@ export default function App() {
           puedeDeshacer={planta.pasado.length > 0}
           puedeRehacer={planta.futuro.length > 0}
           reference={reference}
+        />
+      )}
+
+      {pestana === "agente" && (
+        <PestanaAgente
+          borrador={planta.presente}
+          onCambio={(b) => setPlanta((h) => registrar(h, b))}
         />
       )}
 
