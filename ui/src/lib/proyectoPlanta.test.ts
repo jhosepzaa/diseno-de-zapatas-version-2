@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { CLAVE_PLANTA, borradorVacio, faltantes, olvidarPlanta, recordarPlanta, recuperarPlanta } from "./proyectoPlanta";
+import { conCarga, nuevoElemento, type ElementoPlanta } from "./elementos";
+import {
+  CLAVE_PLANTA, borradorVacio, faltantes, faltantesProyecto, olvidarPlanta, proyectoV2, recordarPlanta,
+  recuperarPlanta,
+} from "./proyectoPlanta";
 
 afterEach(() => olvidarPlanta());
 
@@ -35,5 +39,40 @@ describe("borrador del proyecto en planta", () => {
     expect(recuperarPlanta()).toBeNull();
     localStorage.setItem(CLAVE_PLANTA, JSON.stringify({ terreno: { lote: "x" } }));
     expect(recuperarPlanta()).toBeNull();
+  });
+});
+
+describe("archivo v2 del borrador en planta", () => {
+  it("sin lote, suelo ni materiales no se arma: la pantalla no completa datos", () => {
+    const b = borradorVacio();
+    expect(proyectoV2(b)).toBeNull();
+    expect(faltantesProyecto(b)).toEqual(["límite del lote", "qa", "γ", "Df", "f'c", "fy"]);
+  });
+
+  it("con los datos del proyectista se arma tal cual, sin pedir perfil ni zona", () => {
+    const b = borradorVacio();
+    b.terreno.lote = [{ x_m: 0, y_m: 0 }, { x_m: 10, y_m: 0 }, { x_m: 10, y_m: 8 }];
+    b.terreno.suelo = { ...b.terreno.suelo, qadm_kPa: 2, gamma_kNm3: 1.8, Df_m: 1.5 };
+    b.materiales = { fc_MPa: 210, fy_MPa: 4200 };
+    b.elementos = [nuevoElemento("columna", 5, 4, { col_b: 0.4, col_h: 0.4, placa_L: 1.5, placa_t: 0.25 }, [])];
+    expect(faltantesProyecto(b)).toEqual([]);
+    const p = proyectoV2(b)!;
+    expect(p.formato).toBe("zapata-proyecto");
+    expect(p.version).toBe(2);
+    expect(p.materiales).toEqual({ fc_MPa: 210, fy_MPa: 4200 });
+    expect((p.terreno as { lote: { vertices: unknown[] } }).lote.vertices).toHaveLength(3);
+    expect(p.elementos).toBe(b.elementos);
+  });
+
+  it("una carga de ETABS editada a mano pasa a ser manual", () => {
+    const e: ElementoPlanta = {
+      ...nuevoElemento("columna", 0, 0, { col_b: 0.4, col_h: 0.4, placa_L: 1.5, placa_t: 0.25 }, []),
+      cargas: [{ tipo: "CM", P_kN: 300, Mx_kNm: 2, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "etabs",
+        etabs: { version: "22", archivo: "m.EDB", casos: ["CM"], apoyos: ["279"] } }],
+    };
+    const c = conCarga(e, "CM", { P_kN: 310 }).cargas[0];
+    expect(c.origen).toBe("manual");
+    expect(c.etabs).toBeNull();
+    expect(c.Mx_kNm).toBe(2);
   });
 });

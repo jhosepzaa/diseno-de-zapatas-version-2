@@ -1316,3 +1316,112 @@ export async function verificarElementos(datos: {
   if (!res.ok) throw await errorDeRespuesta(res);
   return (await res.json()).elementos as VerificacionElemento[];
 }
+
+// --- Pendientes NO VERIFICADO (2026-10-31) --------------------------------------------------
+// La tabla «qué dato resuelve cada NO VERIFICADO» vive en la API (`api/pendientes.py`), una sola
+// para la pantalla y el agente. La interfaz solo la presenta.
+
+export type TipoPendiente = "dato" | "limitacion";
+
+export interface Pendiente {
+  clave: string;
+  ambito: string | null;
+  que: string;
+  porque: string;
+  comoResolver: string;
+  tipo: TipoPendiente;
+}
+
+/** Lo que la vista sabe de la petición; ninguna otra cosa entra en la decisión. */
+export interface ContextoPendientes {
+  /** Modo de cargas «directo»: combinaciones ya formadas, sin composición CM/CV/CS. */
+  modoDirecto: boolean;
+  muDeclarado: boolean;
+  /** Conectada: factor de CM del peso propio de la viga declarado (TBD-C13). */
+  factorPesoVigaDeclarado?: boolean;
+  /** Viga: sistema resistente a fuerzas laterales declarado (§21.2). */
+  sistemaLateralDeclarado?: boolean;
+}
+
+export async function fetchPendientes(traza: TraceEntry[], contexto: ContextoPendientes): Promise<Pendiente[]> {
+  const res = await fetch(`${BASE}/pendientes`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ traza, contexto }),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return (await res.json()).pendientes as Pendiente[];
+}
+
+// --- ETABS 22 (fase 6) ----------------------------------------------------------------------
+// Lector, correspondencia, asignación y conversión de signos son de la planta (`etabs/`,
+// `api/planta_etabs.py`). La pantalla solo presenta y manda lo que el proyectista elige.
+
+export type LecturaEtabs = Record<string, unknown>;
+export type Correspondencia = { CM: string[]; CV: string[]; SX: string[]; SY: string[] };
+
+export interface ResumenEtabs {
+  version_etabs: string;
+  archivo: string;
+  apoyos: number;
+  empotrados: number;
+  casos: [string, string][];
+  avisos: string[];
+}
+
+export interface PropuestaCorrespondencia {
+  propuesta: Correspondencia;
+  motivos: Partial<Record<keyof Correspondencia, string>>;
+  alternativas: Partial<Record<keyof Correspondencia, string[]>>;
+  nota: string;
+}
+
+export interface PropuestaElementos {
+  elementos: { elemento: Record<string, unknown> & { id: string; tipo: string }; origen: Record<string, string> }[];
+  superposiciones: [string, string][];
+  no_importados: { etabs: string; apoyo: string; motivo: string }[];
+  orientacion: string;
+  hipotesis: string[];
+}
+
+export interface FilaVistaEtabs {
+  elemento: string;
+  tipo: string;
+  apoyos: string[];
+  estado: "nuevo" | "actualiza" | "sin apoyo" | string;
+  cargas_actuales: Record<string, unknown>[];
+  cargas_nuevas: Record<string, unknown>[];
+  motivo?: string;
+}
+
+async function postPlanta<T>(ruta: string, cuerpo: unknown): Promise<T> {
+  const res = await fetch(`${BASE}/planta/etabs/${ruta}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}
+
+export function etabsLeer(ruta_edb: string) {
+  return postPlanta<{ lectura: LecturaEtabs; resumen: ResumenEtabs; propuesta: PropuestaCorrespondencia }>(
+    "leer", { ruta_edb });
+}
+
+export function etabsPropuestaElementos(lectura: LecturaEtabs) {
+  return postPlanta<PropuestaElementos>("elementos/propuesta", { lectura });
+}
+
+export function etabsAplicarElementos(proyecto: unknown, lectura: LecturaEtabs, elementos: string[]) {
+  return postPlanta<Record<string, unknown>>("elementos/aplicar", { proyecto, lectura, elementos });
+}
+
+export function etabsVistaPrevia(proyecto: unknown, lectura: LecturaEtabs, correspondencia: Correspondencia) {
+  return postPlanta<{ elementos: FilaVistaEtabs[] } & Record<string, unknown>>(
+    "vista-previa", { proyecto, lectura, correspondencia });
+}
+
+export function etabsAplicar(proyecto: unknown, lectura: LecturaEtabs, correspondencia: Correspondencia, elementos: string[]) {
+  return postPlanta<Record<string, unknown>>("aplicar", { proyecto, lectura, correspondencia, elementos });
+}

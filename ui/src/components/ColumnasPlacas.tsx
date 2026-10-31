@@ -7,6 +7,7 @@ import {
 } from "../lib/elementos";
 import { ajustar, limites } from "../lib/lote";
 import type { BorradorPlanta } from "../lib/proyectoPlanta";
+import EtabsPanel from "./EtabsPanel";
 import Plano, { useAtajosHistorial } from "./Plano";
 
 /**
@@ -56,6 +57,7 @@ export default function ColumnasPlacas({
   const [sel, setSel] = useState<string | null>(null);
   const [def, setDef] = useState<SeccionPorDefecto>({ col_b: 0.4 / aMetro, col_h: 0.4 / aMetro, placa_L: 1.5 / aMetro, placa_t: 0.25 / aMetro });
   const [capas, setCapas] = useState({ ejes: true, cotas: true, cargas: true });
+  const [etabs, setEtabs] = useState(false);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number; x: number; y: number } | null>(null);
   const [verif, setVerif] = useState<VerificacionElemento[] | null | "sin-ruta">(null);
@@ -170,7 +172,9 @@ export default function ColumnasPlacas({
       <section className="terreno" aria-label="Columnas y Placas">
         <aside className="terreno-lateral" aria-label="Contenido seleccionado">
           <span className="cinta-rotulo">Contenido seleccionado</span>
-          {elegido ? (
+          {etabs ? (
+            <EtabsPanel borrador={borrador} onCambio={onCambio} onCerrar={() => setEtabs(false)} />
+          ) : elegido ? (
             <PanelElemento e={elegido} u={u} paso={paso} verif={verifDe(elegido.id)}
               ids={elementos.map((x) => x.id)}
               onCambio={(e) => { cambiar(e); if (e.id !== sel) setSel(e.id); }}
@@ -179,9 +183,11 @@ export default function ColumnasPlacas({
             <ListaElementos elementos={elementos} u={u} verifDe={verifDe} sinRuta={verif === "sin-ruta"}
               onElegir={(id) => { setSel(id); setModo("seleccionar"); }} />
           )}
-          <button className="cima-btn" disabled title="La lectura de ETABS llega con la fase 6 del plan">
-            Extraer cargas de ETABS
-          </button>
+          {!etabs && (
+            <button className="cima-btn" onClick={() => { setEtabs(true); setSel(null); }}>
+              Extraer de ETABS 22
+            </button>
+          )}
         </aside>
 
         <Plano encuadre={puntosEncuadre} aMetro={aMetro} unidad={u.length}

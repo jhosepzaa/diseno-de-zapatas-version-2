@@ -39,6 +39,13 @@ export interface BorradorPlanta {
   terreno: TerrenoBorrador;
   /** Pestaña 02 (fase 5): columnas, placas y placas en L con sus cargas por tipo. */
   elementos: ElementoPlanta[];
+  /** Materiales del proyecto, en la unidad de resistencia elegida. Sin valor por defecto. */
+  materiales: MaterialesBorrador;
+}
+
+export interface MaterialesBorrador {
+  fc_MPa: number | null;
+  fy_MPa: number | null;
 }
 
 export function borradorVacio(): BorradorPlanta {
@@ -62,6 +69,7 @@ export function borradorVacio(): BorradorPlanta {
       },
     },
     elementos: [],
+    materiales: { fc_MPa: null, fy_MPa: null },
   };
 }
 
@@ -76,6 +84,40 @@ export function faltantes(b: BorradorPlanta): string[] {
   if (t.suelo.gamma_kNm3 == null || t.suelo.gamma_kNm3 <= 0) f.push("γ");
   if (t.suelo.Df_m == null || t.suelo.Df_m <= 0) f.push("Df");
   return f;
+}
+
+// --- Archivo v2 -----------------------------------------------------------------------
+// Las rutas de la planta que trabajan sobre el proyecto (las de ETABS, entre otras) reciben el
+// archivo v2, que exige lote, suelo y materiales. Se arma solo cuando el proyectista los dio:
+// la pantalla no completa datos.
+
+/** Lo que falta para armar el archivo v2, en el orden en que se piden en pantalla. */
+export function faltantesProyecto(b: BorradorPlanta): string[] {
+  const f = faltantes(b).filter((x) => x !== "tipo de suelo" && x !== "zona sísmica");
+  if (b.materiales.fc_MPa == null || b.materiales.fc_MPa <= 0) f.push("f'c");
+  if (b.materiales.fy_MPa == null || b.materiales.fy_MPa <= 0) f.push("fy");
+  return f;
+}
+
+/** El archivo v2 del borrador, o null si falta algún dato (`faltantesProyecto`). */
+export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
+  if (faltantesProyecto(b).length > 0) return null;
+  const t = b.terreno;
+  return {
+    formato: "zapata-proyecto",
+    version: 2,
+    nombre: b.nombre,
+    unidades: b.unidades,
+    materiales: { fc_MPa: b.materiales.fc_MPa, fy_MPa: b.materiales.fy_MPa },
+    terreno: {
+      lote: { vertices: t.lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) },
+      perfil_suelo: t.perfil_suelo,
+      zona_sismica: t.zona_sismica,
+      vs30_m_s: t.vs30_m_s,
+      suelo: t.suelo,
+    },
+    elementos: b.elementos,
+  };
 }
 
 // --- Memoria del navegador ------------------------------------------------------------
@@ -103,6 +145,7 @@ export function recuperarPlanta(): BorradorPlanta | null {
       ...borradorVacio(), ...b,
       terreno: { ...borradorVacio().terreno, ...b.terreno },
       elementos: Array.isArray(b.elementos) ? b.elementos : [],
+      materiales: { ...borradorVacio().materiales, ...(b.materiales ?? {}) },
     };
   } catch {
     return null;

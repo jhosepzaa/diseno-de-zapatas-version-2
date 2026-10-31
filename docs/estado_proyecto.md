@@ -35,7 +35,7 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 3 · Modelo de proyecto | **cubierta por la C0 de la sesión de planta**, revisada e integrada (merge `53fad94`) | `docs/coordinacion_claude_codex_agente.md` |
 | 4 · Pestaña Terreno | **hecha el 2026-10-29**, salvo el cambio de unidades del proyecto, que espera la ruta pedida a la sesión de planta | `docs/fase4_pestana_terreno.md` |
 | 5 · Columnas y Placas | **hecha el 2026-10-30**, salvo los avisos de «fuera del terreno» y superposición, que esperan la ruta pedida a la sesión de planta | `docs/fase5_pestana_columnas_placas.md` |
-| 6 · Lectura de ETABS | **lector hecho** (C1 de la sesión de planta, integrado el 2026-10-30): ETABS 22 por su API, signos confirmados, asignación por coordenadas y vista previa. Falta la pantalla en la pestaña 02 (botón «Extraer cargas de ETABS», correspondencia de casos y vista previa), que es de esta sesión | `docs/c1_lector_etabs.md` |
+| 6 · Lectura de ETABS | **hecha** (2026-10-31): lector de la sesión de planta (C1) y pantalla en la pestaña 02 (leer, importar columnas y placas, casos, vista previa y aplicar) | `docs/c1_lector_etabs.md`, `docs/fase6_pantalla_etabs.md` |
 | 7 · Rendimiento del barrido | siguiente de esta sesión | — |
 
 Abierto de la integración:

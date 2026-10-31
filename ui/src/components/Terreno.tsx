@@ -183,6 +183,17 @@ export default function Terreno({
                 qa, γ y Df son datos del estudio de mecánica de suelos: el tipo de suelo no los fija y
                 el programa no les da valor por defecto.
               </p>
+              <div className="panel">
+                <h2>Materiales del proyecto</h2>
+                <div className="panel-body">
+                  <Num label={`f'c (${u.strength})`} value={borrador.materiales.fc_MPa} step={1} min={0}
+                    onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fc_MPa: v != null && v > 0 ? v : null } })} />
+                  <Num label={`fy (${u.strength})`} value={borrador.materiales.fy_MPa} step={1} min={0}
+                    onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fy_MPa: v != null && v > 0 ? v : null } })} />
+                  <p className="hint">Sin valor por defecto. Los pide el archivo del proyecto, por ejemplo para
+                    importar de ETABS.</p>
+                </div>
+              </div>
             </>
           )}
 
