@@ -14,7 +14,7 @@ Este documento es el único canal entre las dos sesiones:
 | Etapa | Estado | Commit | Notas |
 |---|---|---|---|
 | C0 · Contratos | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `53fad94`) | `3b36485` | Tres notas de la revisión para C2: petición derivada de los elementos, reescritura de unidades del proyecto y C1 a la espera de los archivos de ETABS |
-| C1 · Lector de ETABS | por empezar | — | Necesita los modelos de prueba de ETABS 16 y 22 del proyectista |
+| C1 · Lector de ETABS | **revisada, aprobada e integrada en `main`** (2026-10-30). Solo ETABS 22, lectura directa por la API, decisión del proyectista | `9b64164` | `docs/c1_lector_etabs.md`; ver «Revisión de C1» |
 | C2 · Herramientas de planta | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `ae86ea5`; batería 2808 aprobadas, 2 omitidas). Las tres lecturas pedidas, aprobadas: zapata exterior al ras con `face_clearance_m` = rayo − media columna; sin holgura, la superposición sigue siendo FAIL y la holgura queda NO VERIFICADO; un elemento sin cimentación aprobada deja el proyecto NO VERIFICADO, con su motivo en `pendientes`. `claude/agente` puesta al día con `main` | `315536b` | `docs/c2_herramientas_de_planta.md` |
 | C3 · Agente (Claude) | por empezar | — | — |
 | C4 · Evaluación | por empezar | — | — |
@@ -32,6 +32,19 @@ Este documento es el único canal entre las dos sesiones:
 | 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | **resuelto** el 2026-10-29: el proyectista aprobó regenerar las referencias de contrato (`37f82a8`) |
 | 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | **resuelto** el 2026-10-29: aprobado con tres notas (ver «Revisión de C0») |
 
+## Revisión de C1 · 2026-10-30 · sesión principal
+
+Aprobada e integrada. No toca `engine/`, la API existente ni `tests/freeze/`; los archivos
+compartidos (`api/server.py`, dos líneas; `requirements.txt`, `pythonnet`) están anotados.
+- **Conversión de signos** `P = F3`, `Mx = −M2`, `My = +M1`, `Hx = −F1`, `Hy = −F2`:
+  reconstruida a mano con `r × F` y coincide con la convención del motor (`ex = Mx/P`,
+  E.050 art. 28.1). Confirmada además con el modelo de respuesta conocida.
+- **Suma en el punto de una placa** `Mx = Σ[Mx_i + P_i·(x_i − x_e)]`,
+  `My = Σ[My_i + P_i·(y_i − y_e)]`: correcta con la misma convención. Que las H no den
+  momento solo vale con los apoyos al mismo nivel, y así lo exige el código.
+- **Espectros y envolventes rechazados**: correcto. Son máximos sin signo por componente y
+  no reproducen ±S; admitirlos es una decisión de la DI-9 que no está tomada.
+
 ## Revisión de C0 · 2026-10-29 · sesión principal
 
 Aprobada. No toca `engine/` ni `tests/freeze/`; los dos cambios en archivos compartidos son
@@ -45,6 +58,81 @@ mínimos y están anotados. Notas para C2:
 3. **C1** espera los archivos reales de ETABS 16 y 22 del proyectista.
 
 ## Entregas
+
+### Entrega C1 · Lector de ETABS 22 · 2026-10-30 · sesión de planta
+
+Detalle completo en `docs/c1_lector_etabs.md`.
+
+**Lo que hay:**
+- **Lectura directa por la API .NET de ETABS 22**, que el proyectista eligió en lugar de
+  exportar tablas. Trabaja sobre una copia temporal del modelo.
+- **Objeto común** `LecturaEtabs`, de reacciones por apoyo y por caso.
+- **Conservación** contra la tabla «Base Reactions» de ETABS.
+- **Conversión de signos y ejes confirmada** en ETABS 22.
+- **Correspondencia de casos** declarada por el proyectista: CM = combinación «CM»
+  (Muerta + Peso Propio), CV = «CV», SX = «Sismox», SY = «Sismoy». La propuesta del programa
+  coincide con ella. Se rechazan el doble conteo, las combinaciones factorizadas, los
+  espectros y las envolventes.
+- **Asignación por coordenadas** con tolerancia de 0,05 m, suma de placas respecto de su
+  punto, vista previa y aplicación.
+
+**Rutas nuevas:** `api/planta_etabs.py`. Archivo compartido: dos líneas en `api/server.py`
+para montarla.
+
+**Para revisar, por la sesión principal:**
+1. Las cargas de una placa se suman en su punto con `Mx = Σ[Mx_i + P_i·(x_i − x_e)]`. Las
+   placas no se diseñan (DI-3), pero sus cargas quedan listas.
+2. Los espectros y las envolventes se rechazan como carga por tipo. Si un día se quieren,
+   es una decisión de la DI-9.
+
+
+### C1, avance · 2026-10-29 · sesión de planta
+
+- **Solo ETABS 22 por ahora**, por decisión del proyectista: «todavía no usemos etabs 2016».
+- **Modelo del proyectista para C1:** `D:\Practicas ING AYALA\MOD 01 1908 v1.0 PLACAS.EDB`
+  (ETABS 22.0.0, sin resultados guardados).
+  - El proyectista eligió la vía de **tablas exportadas**: él analiza y exporta.
+  - Su archivo no se toca.
+- **API de ETABS 22:** es .NET 8 (`ETABSv1.dll`). La vía COM con `comtypes` no sirve, porque
+  no hay biblioteca de tipos. Se usa `pythonnet` con `coreclr`, la vía que documenta CSI
+  (`etabs/api22.py`).
+- **Conversión de signos y ejes (DI-10) confirmada en ETABS 22:**
+  - Fórmulas: `P = F3`, `Mx = −M2`, `My = +M1`, `Hx = −F1`, `Hy = −F2`. La torsión M3 es
+    informativa. Están derivadas en `etabs/conversion.py`.
+  - Modelo de respuesta conocida: `etabs/prueba_signos.py`, armado desde cero por la API en
+    una carpeta temporal. Es una columna empotrada con brazos de 0,50 m en +X y 0,30 m en +Y,
+    y cuatro patrones.
+  - Las reacciones crudas quedan en `etabs/confirmaciones/etabs22.json`, y la estática a
+    mano en `tests/etabs/test_conversion.py`.
+  - Coinciden con error < 1e-11. Seis mutaciones de signo y de eje son detectadas, incluida
+    la confusión histórica entre `Mx` y `My`.
+  - La lectura se habilita solo si `etabs.conversion.confirmada(versión)` lo dice.
+- **Archivo compartido:** `requirements.txt` + `pythonnet==3.2.1`, solo para la API de
+  ETABS 22; las pruebas no lo necesitan.
+- **2026-10-30, cambio de modelo y de vía, por decisión del proyectista:**
+  - el modelo de trabajo pasa a ser `MOD 01 1908 V1 PLACA 1a.EDB`;
+  - las reacciones las obtiene el propio programa, por la API de ETABS 22, sin exportar
+    tablas.
+- **Lector por la API** (`etabs/lector_api22.py`):
+  - copia el modelo a una carpeta temporal, lo analiza si hace falta y lee apoyos, casos,
+    combinaciones y reacciones;
+  - produce el objeto común `etabs/lectura.py::LecturaEtabs`, de reacciones por apoyo y por
+    caso;
+  - con este modelo: 92 apoyos (32 empotrados), análisis de 124 a 204 s la primera vez y
+    lectura de unos 50 s.
+- **Conservación:** la suma de fuerzas y momentos de los apoyos coincide con la tabla «Base
+  Reactions» de ETABS en los cinco casos estáticos. La comprobación es la función pura
+  `contrastar_base`; las pruebas detectan un apoyo que falta, una coordenada desplazada y un
+  momento con el signo cambiado.
+- **Queda:**
+  - la asignación de apoyos a elementos, incluidas las placas;
+  - la correspondencia de casos, que declara el proyectista;
+  - la vista previa;
+  - el lector de tablas, ya secundario;
+  - el objeto «reacciones por apoyo y por caso»;
+  - la asignación por coordenadas;
+  - la correspondencia de casos y la vista previa.
+
 
 ### Entrega C2 · Herramientas de planta · 2026-10-29 · sesión de planta
 
@@ -158,6 +246,8 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |
+| 2026-10-30 | Sesión de planta | `api/server.py` | Dos líneas: monta `api.planta_etabs.router` (`/api/planta/etabs/...`) |
+| 2026-10-29 | Sesión de planta | `requirements.txt` | `pythonnet==3.2.1` para la API .NET de ETABS 22 (C1) |
 | 2026-10-29 | Sesión de planta | `api/unit_fields.py` | C2: `terreno.vs30_m_s` exento; `criterios.distancia_busqueda_vecino_m` en lugar de los dos umbrales anteriores |
 | 2026-10-29 | Sesión de planta | `api/server.py` | Dos líneas: importa y monta `api.planta_proyecto.router` (`/api/planta/...`) |
 | 2026-10-29 | Sesión de planta | `api/unit_fields.py` | Bloque aditivo `PROJECT_UNIT_FIELDS` y `PROJECT_EXEMPT_FIELDS`; no toca los mapas de las cuatro peticiones. Auditado por `tests/planta/test_unidades_proyecto.py` |

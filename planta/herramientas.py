@@ -45,8 +45,8 @@ class LeerProyectoEntrada(_Estricto):
 
 
 class LeerEtabsEntrada(_Estricto):
-    archivo: str = Field(min_length=1, description="Tabla exportada de ETABS (Excel o CSV) en la máquina local.")
-    version: Literal["16", "22"]
+    archivo: str = Field(min_length=1, description="Modelo .EDB de ETABS 22 en la máquina local. Se lee una copia.")
+    casos: list[str] | None = Field(default=None, description="Casos o combinaciones a leer; sin indicar, todos menos los modales.")
 
 
 class ListarCandidatasEntrada(_Estricto):
@@ -239,23 +239,13 @@ class ExplicarRechazoSalida(_Estricto):
     motivos: list[str]
 
 
-class ApoyoLeido(_Estricto):
-    apoyo: str
-    x_m: float
-    y_m: float
-    elemento: str | None
-    casos: list[str]
-
-
 class LeerEtabsSalida(_Estricto):
-    lectura: str
-    version: Literal["16", "22"]
-    unidades: dict[str, str]
-    apoyos: list[ApoyoLeido]
-    apoyos_sin_elemento: list[str]
-    elementos_sin_apoyo: list[str]
-    correspondencia_propuesta: dict[str, Literal["CM", "CV", "SX", "SY", "ignorar"]]
-    habilitada: bool = Field(description="False mientras la conversión de signos no esté confirmada (DI-10).")
+    """Salida de `POST /api/planta/etabs/leer`: la lectura completa, su resumen y la PROPUESTA de
+    correspondencia, que el agente presenta en una tarjeta y confirma el proyectista (DI-9)."""
+
+    lectura: dict[str, Any]
+    resumen: dict[str, Any]
+    propuesta: dict[str, Any]
 
 
 class DisenarPlantaSalida(_Estricto):

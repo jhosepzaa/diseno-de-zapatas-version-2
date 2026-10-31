@@ -10,7 +10,7 @@ Decisión del proyectista: una **segunda sesión de Claude**, la sesión de plan
 en `claude/agente` (`D:/zapata-codex`). Ese mismo día se pensó en Codex y se descartó:
 - el modelo de proyecto;
 - la contención en el lote y las interferencias;
-- el lector de ETABS 16 y 22;
+- el lector de ETABS 22 (el 16 queda para más adelante, decisión del proyectista del 2026-10-29);
 - las herramientas de planta;
 - el agente, con un modelo de **Claude** (API de Anthropic), que por ahora **solo propone**.
 
@@ -35,12 +35,12 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 3 · Modelo de proyecto | **cubierta por la C0 de la sesión de planta**, revisada e integrada (merge `53fad94`) | `docs/coordinacion_claude_codex_agente.md` |
 | 4 · Pestaña Terreno | **hecha el 2026-10-29**, salvo el cambio de unidades del proyecto, que espera la ruta pedida a la sesión de planta | `docs/fase4_pestana_terreno.md` |
 | 5 · Columnas y Placas | **hecha el 2026-10-30**, salvo los avisos de «fuera del terreno» y superposición, que esperan la ruta pedida a la sesión de planta | `docs/fase5_pestana_columnas_placas.md` |
-| 6 · Lectura de ETABS | espera los archivos de ETABS 16 y 22 del proyectista (sesión de planta, C1) | — |
+| 6 · Lectura de ETABS | **lector hecho** (C1 de la sesión de planta, integrado el 2026-10-30): ETABS 22 por su API, signos confirmados, asignación por coordenadas y vista previa. Falta la pantalla en la pestaña 02 (botón «Extraer cargas de ETABS», correspondencia de casos y vista previa), que es de esta sesión | `docs/c1_lector_etabs.md` |
 | 7 · Rendimiento del barrido | siguiente de esta sesión | — |
 
 Abierto de la integración:
-- un modelo de prueba de ETABS 16 y de ETABS 22, con sus tablas exportadas, antes de la
-  fase 6;
+- ~~un modelo de prueba de ETABS 16 y de ETABS 22~~: resuelto con el modelo «MOD 01 1908 V1
+  PLACA 1a» del proyectista en ETABS 22, leído por la API (C1);
 - las tablas de suelo del prototipo son de la E.030 anterior: la pestaña Terreno usará las de
   la E.030 (2026), servidas por el motor (DI-6).
 
