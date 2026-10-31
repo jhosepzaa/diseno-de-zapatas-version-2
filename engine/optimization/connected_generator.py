@@ -421,7 +421,10 @@ def _classify(exc: ValueError) -> tuple[RejectionReason, str]:
 # aparte calcula exactamente lo mismo.
 
 _UMBRAL_PARALELO = 400  # candidatos; por debajo, arrancar procesos cuesta más de lo que ahorra
-_MAX_PROCESOS = 8
+# Fase 7 (2026-10-31): antes 8. Con 12 núcleos lógicos, 11 procesos bajan la conectada
+# automática con 18 combinaciones de ~22 a ~20 s, con el mismo resultado bit a bit
+# (`docs/fase7_rendimiento_barrido.md`). El límite real es `os.cpu_count() − 1`.
+_MAX_PROCESOS = 16
 
 # Procesos reutilizados entre barridos. Arrancarlos cuesta medio segundo en Windows —un
 # 16 % de un barrido típico— y no hay razón para pagarlo en cada cálculo: son procesos
