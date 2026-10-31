@@ -157,7 +157,8 @@ class SoilInput(BaseModel):
         default=0.0, ge=0,
         description=(
             "Sobrecarga uniforme sobre el terreno encima de la zapata (s/c). Entra solo en la "
-            "presión de contacto de servicio; no en la estabilidad ni en el diseño factorizado."
+            "presión de contacto de servicio, en las combinaciones sin sismo; no en la estabilidad "
+            "ni en el diseño factorizado."
         ),
     )
     # E.050 art. 26.2: única excepción al mínimo de 0,80 m. Por defecto FALSE, que es
