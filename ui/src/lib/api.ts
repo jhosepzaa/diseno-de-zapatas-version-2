@@ -1425,3 +1425,134 @@ export function etabsVistaPrevia(proyecto: unknown, lectura: LecturaEtabs, corre
 export function etabsAplicar(proyecto: unknown, lectura: LecturaEtabs, correspondencia: Correspondencia, elementos: string[]) {
   return postPlanta<Record<string, unknown>>("aplicar", { proyecto, lectura, correspondencia, elementos });
 }
+
+// --- Proyecto en planta: grupos y diseño de la planta (fase 8) ----------------------------
+// Las herramientas son de la planta (`planta/`); `api/proyecto_planta.py` las envuelve para
+// esta pantalla. La interfaz solo presenta y manda lo que el proyectista decide.
+
+export type TipologiaPlanta = "aislada" | "combinada" | "conectada";
+
+export interface GrupoPlanta {
+  id: string;
+  tipologia: TipologiaPlanta;
+  miembros: string[];
+  propuesta: { origen: string; regla?: string | null; justificacion?: string; propuesto_en?: string | null };
+  aprobacion: { estado: "pendiente" | "aprobado" | "rechazado"; decidido_en?: string | null; nota?: string };
+  peticion: Record<string, unknown>;
+  alternativa_elegida?: string | null;
+}
+
+export interface FilaGrupoPlanta {
+  tipologia: TipologiaPlanta;
+  miembros: string[];
+  alternativa: string | null;
+  estado_motor: { status: string; status_label: string } | null;
+  estado: string | null;
+  status_label: string | null;
+  open_tbds: string[];
+  volumen_concreto_m3: number | null;
+  masa_acero_kg: number | null;
+  posicion_en_orden_del_motor: number | null;
+  aceptadas_por_el_motor: number;
+  descartadas_por_planta: number;
+  motivos: string[];
+  datos_faltantes: string[];
+  fuera_de_alcance: string | null;
+  error_motor: string | null;
+  truncado: boolean;
+  nota_busqueda: string;
+  huellas: { pieza: string; vertices_m: [number, number][] }[];
+  traza: TraceEntry[];
+}
+
+export interface Pieza3D {
+  pieza: "zapata" | "zapata_exterior" | "zapata_interior" | "viga" | "columna";
+  elemento?: string;
+  vertices_m: [number, number][];
+  z_inf_m: number;
+  z_sup_m: number;
+}
+
+export interface DisenoPlanta {
+  grupos: Record<string, FilaGrupoPlanta>;
+  no_disenados: Record<string, string>;
+  interferencias: TraceEntry[];
+  estado_proyecto: string | null;
+  status_label: string | null;
+  pendientes: string[];
+  aviso_e030_65_1: { aplica: boolean; motivo: string; referencia: string; efecto: string };
+  piezas: Record<string, Pieza3D[]>;
+  proyecto: Record<string, unknown>;
+}
+
+export interface CandidataPlanta {
+  id: string;
+  regla: "R1" | "R2" | "R3";
+  tipologia: TipologiaPlanta;
+  miembros: string[];
+  motivo: string;
+  fuera_de_alcance: string | null;
+}
+
+export interface CandidatasPlanta {
+  candidatas: CandidataPlanta[];
+  umbrales_faltantes: string[];
+  notas: string[];
+}
+
+export interface OpcionComparada {
+  opcion: number;
+  grupos: FilaGrupoPlanta[];
+  interferencias: TraceEntry[];
+  estado: string | null;
+  status_label: string | null;
+  volumen_concreto_m3: number | null;
+  masa_acero_kg: number | null;
+}
+
+export interface ComparacionPlanta {
+  opciones: OpcionComparada[];
+  orden_del_motor: number[];
+  criterio_de_orden: string;
+  sin_orden: number[];
+}
+
+async function postProyectoPlanta<T>(ruta: string, cuerpo: unknown): Promise<T> {
+  const res = await fetch(`${BASE}/proyecto-planta/${ruta}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}
+
+export function crearGrupoPlanta(proyecto: unknown, tipologia: TipologiaPlanta, miembros: string[],
+  propuesta: { origen: "proyectista" | "regla"; regla?: string | null; justificacion?: string } = { origen: "proyectista" }) {
+  return postProyectoPlanta<{ proyecto: Record<string, unknown>; grupo: string }>(
+    "grupos/crear", { proyecto, tipologia, miembros, origen: propuesta.origen, regla: propuesta.regla ?? null,
+      justificacion: propuesta.justificacion ?? "" });
+}
+
+export function disenarPlanta(proyecto: unknown) {
+  return postProyectoPlanta<DisenoPlanta>("disenar", { proyecto });
+}
+
+export function candidatasPlanta(proyecto: unknown) {
+  return postProyectoPlanta<CandidatasPlanta>("candidatas", { proyecto });
+}
+
+export function compararPlanta(proyecto: unknown, opciones: { tipologia: TipologiaPlanta; miembros: string[] }[][]) {
+  return postProyectoPlanta<ComparacionPlanta>("comparar", { proyecto, opciones });
+}
+
+/** El proyecto con la petición de cada grupo reescrita desde sus elementos y el lote. */
+export async function regenerarProyectoPlanta(proyecto: unknown): Promise<Record<string, unknown>> {
+  const res = await fetch(`${BASE}/planta/proyecto/regenerar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(proyecto),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
+}

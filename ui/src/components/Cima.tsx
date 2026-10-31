@@ -95,6 +95,8 @@ export function CimaHeader({
   onInicio,
   pestana = "cimentacion",
   onPestana,
+  vistaProyecto = false,
+  onVistaProyecto,
   subtitulo,
 }: {
   proyecto: string;
@@ -118,6 +120,10 @@ export function CimaHeader({
   /** Pestaña visible. Con otra que no sea la 03, su cinta la pone la propia pestaña. */
   pestana?: Pestana;
   onPestana?: (p: Pestana) => void;
+  /** Pestaña 03 en el proyecto en planta (fase 8): su cinta la pone esa pantalla. */
+  vistaProyecto?: boolean;
+  /** Vuelve del diseño individual al proyecto en planta. */
+  onVistaProyecto?: () => void;
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
 }) {
@@ -173,7 +179,17 @@ export function CimaHeader({
         ))}
       </nav>
 
-      {pestana === "cimentacion" && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentación 3D">
+      {pestana === "cimentacion" && !vistaProyecto && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentación 3D">
+        {onVistaProyecto && (
+          <div className="cinta-grupo">
+            <div className="cinta-fila">
+              <button className="cima-btn" onClick={onVistaProyecto} title="Todas las cimentaciones del proyecto en planta">
+                Proyecto en planta
+              </button>
+            </div>
+            <span className="cinta-rotulo">Proyecto</span>
+          </div>
+        )}
         <div className="cinta-grupo">
           <div className="cinta-fila">
             <div className="seg big" role="tablist" aria-label="Tipo de cimentación">

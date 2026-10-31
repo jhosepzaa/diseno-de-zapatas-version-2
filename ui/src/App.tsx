@@ -13,6 +13,7 @@ import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import PestanaAgente from "./components/PestanaAgente";
+import ProyectoCimentaciones from "./components/ProyectoCimentaciones";
 import Terreno from "./components/Terreno";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
 import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
@@ -325,6 +326,10 @@ export default function App() {
   // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
   // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
   const [pestana, setPestana] = useState<Pestana>("cimentacion");
+  // Pestaña 03 (fase 8): las cimentaciones del proyecto en planta, o el diseño individual de
+  // una cimentación. Arranca en el proyecto si ya tiene columnas.
+  const [vista03, setVista03] = useState<"proyecto" | "individual">(
+    () => (recuperarPlanta()?.elementos.length ? "proyecto" : "individual"));
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
   useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
   const [detailSession, setDetailSession] = useState(emptySession);
@@ -652,6 +657,20 @@ export default function App() {
     conectada: () => { setConnResult(null); setCalculada((c) => ({ ...c, conectada: undefined })); },
     viga: () => { setBeamResult(null); setCalculada((c) => ({ ...c, viga: undefined })); },
   };
+  // Fuera del diseño individual: las pestañas 01, 02 y 04, y la 03 en el proyecto en planta.
+  const enPlanta = pestana !== "cimentacion" || vista03 === "proyecto";
+  // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
+  // por el motor a sus propias unidades como cualquier proyecto que se abre.
+  const abrirGrupoEnIndividual = async (t: Tipologia, peticion: Record<string, unknown>) => {
+    const unidades = peticion.units as UnitsInput;
+    const validada = await rewriteUnits(t, peticion as { units: UnitsInput }, unidades);
+    aplicarPeticion[t](validada as never);
+    limpiarResultado[t]();
+    setError(null);
+    setTipologia(t);
+    setVista03("individual");
+    setDatosAbiertos(true);
+  };
   const entrarEnDiseno = (t: Tipologia) => {
     setTipologia(t);
     setVista("diseno");
@@ -832,10 +851,10 @@ export default function App() {
   );
 
   return (
-    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana !== "cimentacion" ? "en-terreno" : ""}`}>
+    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${enPlanta ? "en-terreno" : ""}`}>
       <CimaHeader
-        proyecto={pestana !== "cimentacion" ? planta.presente.nombre : peticionDe[tipologia].project_name}
-        subtitulo={pestana !== "cimentacion" ? "Proyecto en planta · se diseña en la fase 8; la pestaña 03 sigue siendo el diseño individual" : undefined}
+        proyecto={enPlanta ? planta.presente.nombre : peticionDe[tipologia].project_name}
+        subtitulo={enPlanta ? "Proyecto en planta" : undefined}
         tipologia={tipologia}
         onTipologia={setTipologia}
         unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
@@ -852,11 +871,23 @@ export default function App() {
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
         salud={salud}
-        ejemplo={pestana === "cimentacion" && esEjemplo(tipologia, peticionDe[tipologia])}
+        ejemplo={!enPlanta && esEjemplo(tipologia, peticionDe[tipologia])}
         onInicio={() => setVista("inicio")}
         pestana={pestana}
         onPestana={setPestana}
+        vistaProyecto={pestana === "cimentacion" && vista03 === "proyecto"}
+        onVistaProyecto={() => setVista03("proyecto")}
       />
+
+      {pestana === "cimentacion" && vista03 === "proyecto" && (
+        <ProyectoCimentaciones
+          borrador={planta.presente}
+          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          reference={reference}
+          onIndividual={abrirGrupoEnIndividual}
+          onDisenoIndividual={() => setVista03("individual")}
+        />
+      )}
 
       {pestana === "columnas" && (
         <ColumnasPlacas
@@ -1219,7 +1250,7 @@ export default function App() {
 
       {propsVisibles && <PanelPropiedades p={propiedades} onEditar={() => setDatosAbiertos(true)} />}
 
-      {pestana === "cimentacion" && <CimaEstado
+      {!enPlanta && <CimaEstado
         tipologia={tipologia}
         unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
         listo={listo[tipologia]}
