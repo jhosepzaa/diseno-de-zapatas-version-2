@@ -297,8 +297,8 @@ Reglas:
 - **Sobrecarga sobre el terreno** (`soil.surcharge_kPa`, OV-2, 2026-10-29): dato del
   proyectista, 0 = ninguna. Se suma a la carga que recibe el suelo SOLO en la presión de
   contacto de servicio de las tres tipologías, y solo en las combinaciones de servicio **sin
-  sismo** (decisión del proyectista, 2026-10-31: criterio del programa, no exigencia normativa;
-  las de viento sí la llevan). No entra en la estabilidad (es carga viva), ni en el diseño
+  sismo ni viento** (decisión del proyectista, 2026-10-31: son acciones momentáneas; criterio
+  del programa, no exigencia normativa). No entra en la estabilidad (es carga viva), ni en el diseño
   factorizado, ni en el despegue de la conectada. Una sola implementación:
   `self_weight.surface_surcharge_kN` y `self_weight.surcharge_applies`
   (`docs/contraste_oviedo_combinada_ej02.md` §6 y §7).

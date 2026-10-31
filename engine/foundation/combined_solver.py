@@ -658,7 +658,7 @@ def solve_combined_footing(
         )
     )
     # OV-2: sobrecarga sobre el terreno, solo en la presión de contacto de servicio y solo en
-    # las combinaciones sin sismo (2026-10-31); la estabilidad sigue con W sin ella (carga
+    # las combinaciones sin sismo ni viento (2026-10-31); la estabilidad sigue con W sin ella (carga
     # viva, E.020 art. 20.1).
     surcharge_kN = surface_surcharge_kN(B, L, soil.surcharge_kPa)
     entrada_sc = surcharge_trace_entry(B, L, soil.surcharge_kPa)
@@ -720,8 +720,9 @@ def solve_combined_footing(
             # produce la carga por estar descentrada.
             Mx_tot += Mx_s + P_s * col.offset_x_m
             My_tot += My_s + P_s * col.offset_y_m
-        con_sismo = temporal is not None and temporal.includes_seismic_loads
-        W_presion = self_weight.W_total_kN + (surcharge_kN if surcharge_applies(con_sismo) else 0.0)
+        lleva_sc = temporal is None or surcharge_applies(
+            temporal.includes_seismic_loads, temporal.includes_wind_loads)
+        W_presion = self_weight.W_total_kN + (surcharge_kN if lleva_sc else 0.0)
         P_total = P_col + W_presion
         ecc = compute_total_eccentricity(P_col, W_presion, Mx_tot, My_tot)
         # Ojo: los offsets ya están dentro de Mx_tot/My_tot, así que aquí van a cero.

@@ -43,16 +43,16 @@ def compute_self_weight(
 
 # --- Sobrecarga sobre el terreno (OV-2, aprobada el 2026-10-29) --------------------------
 # Decisión del proyectista del 2026-10-31: la s/c se evalúa SOLO en las combinaciones de
-# servicio SIN sismo. En las de sismo no se suma.
+# servicio de gravedad. En las que llevan sismo o viento —acciones momentáneas— no se suma.
 
 SURCHARGE_HYPOTHESES = [
     "Sobrecarga uniforme s/c sobre el terreno, encima de TODA la huella de la zapata: se suma "
     "como una carga vertical centrada, igual que el relleno, en la presión de contacto de las "
-    "combinaciones de servicio SIN sismo. Es la forma en que la restan los textos de diseño "
-    "(σneto = σt − γm·Df − s/c).",
-    "NO se suma en las combinaciones de servicio con sismo: criterio del proyectista "
-    "(2026-10-31), no exigencia normativa. El sismo es una acción eventual y sumarle además la "
-    "s/c agrandaría el área sin necesidad. Las combinaciones con viento sí la llevan.",
+    "combinaciones de servicio SIN sismo ni viento. Es la forma en que la restan los textos de "
+    "diseño (σneto = σt − γm·Df − s/c).",
+    "NO se suma en las combinaciones de servicio con sismo o viento: criterio del proyectista "
+    "(2026-10-31), no exigencia normativa. Son acciones momentáneas, y sumarles además la s/c "
+    "agrandaría el área sin necesidad.",
     "NO entra en la estabilidad: es carga viva, y la fuerza estabilizante es solo carga muerta "
     "(E.020 art. 20.1).",
     "NO entra en el diseño factorizado (punzonamiento, flexión, cortante): actúa sobre la "
@@ -68,9 +68,9 @@ def surface_surcharge_kN(B_m: float, L_m: float, surcharge_kPa: float) -> float:
     return surcharge_kPa * B_m * L_m
 
 
-def surcharge_applies(includes_seismic_loads: bool) -> bool:
-    """¿Lleva s/c esta combinación de servicio? Solo si no tiene sismo (2026-10-31)."""
-    return not includes_seismic_loads
+def surcharge_applies(includes_seismic_loads: bool, includes_wind_loads: bool) -> bool:
+    """¿Lleva s/c esta combinación de servicio? Solo si no tiene sismo ni viento (2026-10-31)."""
+    return not (includes_seismic_loads or includes_wind_loads)
 
 
 def surcharge_trace_entry(B_m: float, L_m: float, surcharge_kPa: float):

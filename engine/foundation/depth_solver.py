@@ -185,8 +185,9 @@ def _evaluate_contact_pressure(
     for combo in load_case_set.service:
         hyps: list[str] = []
         P_s, Mx_s, My_s = soil_actions(combo, soil, hyps)
-        # OV-2: la s/c solo en las combinaciones sin sismo (decisión del 2026-10-31).
-        W = self_weight_total_kN + (surcharge_kN if surcharge_applies(combo.includes_seismic_loads) else 0.0)
+        # OV-2: la s/c solo en las combinaciones sin sismo ni viento (decisión del 2026-10-31).
+        lleva_sc = surcharge_applies(combo.includes_seismic_loads, combo.includes_wind_loads)
+        W = self_weight_total_kN + (surcharge_kN if lleva_sc else 0.0)
         P_total = P_s + W
         # El peso propio actúa sobre el centroide de la zapata: suma carga vertical
         # pero no momento. Solo la carga de columna está descentrada.
@@ -367,7 +368,7 @@ def evaluate_candidate(
     )
 
     # OV-2: la sobrecarga sobre el terreno se suma al peso que carga el suelo SOLO en la
-    # presión de contacto de servicio y solo sin sismo (2026-10-31). La estabilidad sigue
+    # presión de contacto de servicio y solo sin sismo ni viento (2026-10-31). La estabilidad sigue
     # usando W sin ella (es carga viva).
     surcharge_kN = surface_surcharge_kN(B_m, L_m, soil.surcharge_kPa)
     entrada_sc = surcharge_trace_entry(B_m, L_m, soil.surcharge_kPa)
@@ -404,7 +405,9 @@ def evaluate_candidate(
     # Las mismas acciones con que se verificó el suelo (reducción sísmica incluida, Fase 10B).
     P_rep, Mx_rep, My_rep = soil_actions(contact_combo_obj, soil, [])
     W_presion = self_weight.W_total_kN + (
-        surcharge_kN if surcharge_applies(contact_combo_obj.includes_seismic_loads) else 0.0
+        surcharge_kN
+        if surcharge_applies(contact_combo_obj.includes_seismic_loads, contact_combo_obj.includes_wind_loads)
+        else 0.0
     )
     ecc_for_report = compute_total_eccentricity(
         P_rep, W_presion, Mx_rep, My_rep,

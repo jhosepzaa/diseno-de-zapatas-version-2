@@ -4,8 +4,8 @@ OV-1: el ancho de la franja transversal de la combinada se mide con el lado de l
 PARALELO al eje longitudinal (c + d), no con el transversal.
 
 OV-2: la sobrecarga sobre el terreno (s/c) entra en la presión de contacto de servicio de las
-tres tipologías, y en nada más. Desde el 2026-10-31, solo en las combinaciones SIN sismo
-(decisión del proyectista).
+tres tipologías, y en nada más. Desde el 2026-10-31, solo en las combinaciones SIN sismo ni
+viento (decisión del proyectista).
 """
 
 import copy
@@ -156,9 +156,9 @@ def test_la_sobrecarga_entra_en_la_presion_de_cada_zapata_de_la_conectada(client
     assert all(b - a == pytest.approx(5.0, rel=5e-2) for a, b in zip(sin, con))
 
 
-# --- s/c solo sin sismo (decisión del proyectista del 2026-10-31) ----------------------------
+# --- s/c solo sin sismo ni viento (decisión del proyectista del 2026-10-31) ------------------
 
-def test_la_sobrecarga_no_se_suma_en_las_combinaciones_con_sismo_de_la_aislada(cliente):
+def test_la_sobrecarga_no_se_suma_en_las_combinaciones_con_sismo_o_viento_de_la_aislada(cliente):
     def una(s, sismo=False, viento=False):
         p = copy.deepcopy(AISLADA)
         p["soil"]["surcharge_kPa"] = s
@@ -169,11 +169,11 @@ def test_la_sobrecarga_no_se_suma_en_las_combinaciones_con_sismo_de_la_aislada(c
         return j["top"][0]
 
     base = una(0.0)
-    # Con sismo, la presión es la misma con y sin s/c.
+    # Con sismo o con viento, la presión es la misma con y sin s/c.
     assert una(2.0, sismo=True)["qavg_kPa"] == pytest.approx(base["qavg_kPa"], abs=1e-12)
-    # Sin sismo, y también con viento, la s/c sube la presión media exactamente s.
+    assert una(2.0, viento=True)["qavg_kPa"] == pytest.approx(base["qavg_kPa"], abs=1e-12)
+    # Sin acciones momentáneas, la s/c sube la presión media exactamente s.
     assert una(2.0)["qavg_kPa"] - base["qavg_kPa"] == pytest.approx(2.0, abs=1e-9)
-    assert una(2.0, viento=True)["qavg_kPa"] - base["qavg_kPa"] == pytest.approx(2.0, abs=1e-9)
 
 
 def test_en_la_combinada_la_sobrecarga_hace_gobernar_la_combinacion_sin_sismo(cliente, monkeypatch):

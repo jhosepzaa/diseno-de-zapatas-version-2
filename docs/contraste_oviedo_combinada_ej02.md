@@ -119,7 +119,7 @@ presión de la petición. El valor 0 significa «sin sobrecarga», que es el com
 siempre. Una sola implementación: `engine/foundation/self_weight.py::surface_surcharge_kN`.
 - **Entra** como carga uniforme y centrada sobre toda la huella, en la presión de contacto de
   las combinaciones de servicio de las tres tipologías: aislada, combinada y cada zapata de la
-  conectada. Desde el 2026-10-31, **solo en las que no llevan sismo** (§7). Es la forma en que la restan los textos (σneto = σt − γm·Df − s/c).
+  conectada. Desde el 2026-10-31, **solo en las que no llevan sismo ni viento** (§7). Es la forma en que la restan los textos (σneto = σt − γm·Df − s/c).
   También descuenta la presión disponible de la búsqueda automática.
 - **No entra:**
   - en la estabilidad, porque es carga viva y la estabilizante es solo carga muerta (E.020
@@ -141,7 +141,7 @@ peso del relleno promediado. Con el peso real y la malla de 0,05 m sale 2,65.
 - el diseño factorizado no cambia;
 - una mutación de cada cambio se detecta.
 
-## 7. La s/c solo en combinaciones sin sismo · 2026-10-31
+## 7. La s/c solo en combinaciones sin sismo ni viento · 2026-10-31
 
 **Decisión del proyectista.** La sobrecarga sobre el terreno se evalúa solo con las cargas de
 servicio de gravedad. En las combinaciones con sismo no se suma: el sismo aporta un momento
@@ -151,12 +151,14 @@ programa**, no exigencia normativa.
 - **Implementación:** `self_weight.surcharge_applies(includes_seismic_loads)`, una sola
   función. La usan la aislada y cada zapata de la conectada (`depth_solver`), y la combinada,
   donde una combinación tiene sismo si alguna de sus columnas lo declara.
-- **Viento:** las combinaciones con viento sí llevan la s/c. La decisión habla del sismo y no
-  se extiende sin indicación.
-- **Qué cambia:** solo los proyectos con s/c > 0 y combinaciones de servicio con sismo, cuya
-  presión en esas combinaciones baja en s/c. Los congelamientos tienen s/c = 0 y no se
+- **Viento:** primero se dejó con s/c, porque la decisión hablaba del sismo. El mismo día el
+  proyectista la extendió al viento, «ya que son cargas momentáneas»: las combinaciones con
+  viento tampoco llevan s/c. `surcharge_applies(sismo, viento)`.
+- **Qué cambia:** solo los proyectos con s/c > 0 y combinaciones de servicio con sismo o
+  viento, cuya presión en esas combinaciones baja en s/c. Los congelamientos tienen s/c = 0 y no se
   mueven. El Oviedo Ej. 02 tampoco, porque gobierna CM + CV.
 - **Pruebas:** `tests/test_ov1_ov2_franja_y_sobrecarga.py`, dos nuevas. En la aislada, la
-  combinación con sismo da la misma presión con y sin s/c, y la de viento la sube en s. En
+  combinación con sismo y la de viento dan la misma presión con y sin s/c, y la de gravedad
+  la sube en s. En
   la combinada, una s/c grande hace gobernar la combinación sin sismo. Una mutación que
   devuelve la regla anterior hace fallar las dos.
