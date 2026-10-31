@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import type { Tipologia } from "../lib/api";
 import type { Propiedades } from "../viewer3d/datos";
+import BotonTema from "./BotonTema";
 import IndiceSecciones from "./IndiceSecciones";
 
 /**
@@ -152,6 +153,7 @@ export function CimaHeader({
             </span>
           )}
           <span className="units">{unidades}</span>
+          <BotonTema />
         </div>
       </header>
 

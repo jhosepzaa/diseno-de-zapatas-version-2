@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { Tipologia } from "../lib/api";
 import { NOMBRE_CAPACIDAD, type CatalogoTipologias, type TipologiaCatalogo } from "../lib/catalogo";
 import { resumenVigente, type ProyectoReciente } from "../lib/recientes";
+import BotonTema from "./BotonTema";
 import GlifoTipologia from "./GlifoTipologia";
 import DocumentacionEnlaces from "./DocumentacionEnlaces";
 
@@ -217,6 +218,7 @@ export default function Inicio({
           {salud.estado === "ok" && <>Motor conectado{salud.version ? <> · v{salud.version}</> : null}</>}
           {salud.estado === "error" && "Motor sin conexión"}
         </div>
+        <BotonTema />
       </header>
 
       <div className="inicio-cuerpo">
