@@ -116,6 +116,13 @@ class CambioPropuesto(_Estricto):
     valor: str | float | int | bool | None
 
 
+class CorrespondenciaPropuesta(_Estricto):
+    CM: list[str]
+    CV: list[str]
+    SX: list[str]
+    SY: list[str]
+
+
 class ProponerEntrada(_Estricto):
     """Una tarjeta para el proyectista. No cambia el proyecto: lo cambia su «Aceptar»."""
 
@@ -123,8 +130,10 @@ class ProponerEntrada(_Estricto):
     resumen: str = Field(min_length=1, max_length=300)
     justificacion: str = Field(min_length=1, description="Con la evidencia del motor: estados, volúmenes, motivos.")
     lectura_etabs: str | None = Field(default=None, description="aplicar_cargas_etabs: id de la lectura de leer_etabs.")
-    correspondencia: dict[str, Literal["CM", "CV", "SX", "SY", "ignorar"]] | None = Field(
-        default=None, description="confirmar_correspondencia: caso de ETABS → tipo.")
+    correspondencia: CorrespondenciaPropuesta | None = Field(
+        default=None, description="confirmar_correspondencia: casos o combinaciones de ETABS de cada tipo.")
+    elementos: list[str] | None = Field(
+        default=None, description="aplicar_cargas_etabs: elementos a los que se aplican; sin indicar, todos los asignados.")
     grupo: str | None = None
     tipologia: Literal["aislada", "combinada", "conectada"] | None = None
     miembros: list[str] | None = None
@@ -243,7 +252,8 @@ class LeerEtabsSalida(_Estricto):
     """Salida de `POST /api/planta/etabs/leer`: la lectura completa, su resumen y la PROPUESTA de
     correspondencia, que el agente presenta en una tarjeta y confirma el proyectista (DI-9)."""
 
-    lectura: dict[str, Any]
+    lectura: str | dict[str, Any] = Field(description="Para el agente, el id de la lectura en su sesión (p. ej. L1); "
+                                                       "la ruta de la API devuelve la lectura completa.")
     resumen: dict[str, Any]
     propuesta: dict[str, Any]
 

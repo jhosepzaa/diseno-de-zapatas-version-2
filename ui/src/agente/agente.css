@@ -1,0 +1,31 @@
+/* Panel del agente. Solo tokens del tema (styles.css): se adapta al modo oscuro sin más. */
+.agente { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--panel); color: var(--ink); }
+.agente h3 { margin: 0; font-size: 14px; }
+.agente p { margin: 0; line-height: 1.5; }
+.agente .note.error { border-color: var(--fail-line); background: var(--fail-bg); color: var(--fail); }
+
+.agente-conversacion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.agente-turno { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.agente-turno.proyectista { background: var(--panel-sunk); }
+.agente-turno p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.agente-rol { display: block; font-size: 11px; color: var(--mute); margin-bottom: 2px; }
+.agente-herramientas { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--mute); }
+.agente-herramientas li.error { color: var(--fail); }
+.agente-en-curso { font-size: 12px; color: var(--acc-strong); }
+
+.agente-tarjetas { display: flex; flex-direction: column; gap: 8px; }
+.agente-tarjeta { border: 1px solid var(--acc-ring); background: var(--acc-soft); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.agente-tarjeta.aceptada { border-color: var(--pass-line); background: var(--pass-bg); }
+.agente-tarjeta.rechazada { border-color: var(--line); background: var(--panel-sunk); }
+.agente-tarjeta header { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.agente-accion { font-weight: 600; }
+.agente-id { color: var(--mute); }
+.agente-justificacion { font-size: 13px; overflow-wrap: anywhere; }
+.agente-detalle { margin: 0; display: grid; gap: 2px; font-size: 12px; }
+.agente-detalle div { display: flex; gap: 8px; }
+.agente-detalle dt { color: var(--mute); min-width: 7em; }
+.agente-detalle dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.agente-botones { display: flex; gap: 8px; }
+
+.agente-entrada { display: flex; flex-direction: column; gap: 6px; }
+.agente-entrada textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }

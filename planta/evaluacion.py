@@ -40,6 +40,8 @@ class Evaluacion:
     descartadas_por_planta: int = 0
     huellas: list[Huella] = field(default_factory=list)
     traza: list[CalculationTraceEntry] = field(default_factory=list)
+    # Traza de planta de las aceptadas por el motor que la planta descartó (no caben, pisan…).
+    traza_descartadas: dict[str, list[CalculationTraceEntry]] = field(default_factory=dict)
     motivos: list[str] = field(default_factory=list)
 
     @property
@@ -122,6 +124,7 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
         traza.append(verificaciones.sobre_columnas_ajenas(f"{clave}.{a.id}", huellas, ajenas))
         if any(t.status is CheckStatus.FAIL for t in traza) and alternativa_elegida is None:
             ev.descartadas_por_planta += 1
+            ev.traza_descartadas[a.id] = traza
             continue
         ev.elegida, ev.huellas, ev.traza = a, huellas, traza
         ev.posicion_en_orden_del_motor = ev.resultado.aceptadas.index(a)
