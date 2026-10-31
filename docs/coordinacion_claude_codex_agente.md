@@ -17,7 +17,7 @@ Este documento es el único canal entre las dos sesiones:
 | C1 · Lector de ETABS | **revisada, aprobada e integrada en `main`** (2026-10-30). Solo ETABS 22, lectura directa por la API, decisión del proyectista | `9b64164` | `docs/c1_lector_etabs.md`; ver «Revisión de C1» |
 | C2 · Herramientas de planta | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `ae86ea5`; batería 2808 aprobadas, 2 omitidas). Las tres lecturas pedidas, aprobadas: zapata exterior al ras con `face_clearance_m` = rayo − media columna; sin holgura, la superposición sigue siendo FAIL y la holgura queda NO VERIFICADO; un elemento sin cimentación aprobada deja el proyecto NO VERIFICADO, con su motivo en `pendientes`. `claude/agente` puesta al día con `main` | `315536b` | `docs/c2_herramientas_de_planta.md` |
 | C3 · Agente (Claude) | **revisada, aprobada e integrada en `main`** (2026-10-30; batería 2864 aprobadas, 3 omitidas; Vitest 161) | `eb45158` | `docs/c3_agente_de_proyecto.md`. Falta montar el panel (sesión principal) y la prueba con la API real (C4, necesita la clave) |
-| C4 · Evaluación | por empezar | — | — |
+| C4 · Evaluación | **preparada, sin correr** (2026-10-30) | ver «C4 preparada» | `docs/c4_evaluacion_agente.md`. Se corre cuando el proyectista dé la clave |
 
 ## Pedidos abiertos
 
@@ -72,6 +72,16 @@ mínimos y están anotados. Notas para C2:
 3. **C1** espera los archivos reales de ETABS 16 y 22 del proyectista.
 
 ## Entregas
+
+### C4 preparada · 2026-10-30 · sesión de planta
+
+**Lo que hay:**
+- `agente/evaluacion.py`: seis casos, las cuatro trampas del encargo y dos plantas de Aragón,
+  con comprobaciones automáticas, informe y costo calculado con la tarifa publicada;
+- `tests/agente/test_evaluacion.py`: 13 pruebas con cliente simulado.
+
+**Sin correr con la API:** espera la clave del proyectista.
+
 
 ### C1, ampliación · importar columnas y placas desde ETABS · 2026-10-30 · sesión de planta
 
