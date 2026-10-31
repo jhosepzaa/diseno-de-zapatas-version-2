@@ -48,6 +48,7 @@ import {
   type CombinedDesignRequest,
   type CombinedDesignResponse,
   type ConnectedDesignRequest,
+  type DisenoPlanta,
   type ConnectedDesignResponse,
   type DesignRequest,
   type DesignResponse,
@@ -330,6 +331,8 @@ export default function App() {
   // una cimentación. Arranca en el proyecto si ya tiene columnas.
   const [vista03, setVista03] = useState<"proyecto" | "individual">(
     () => (recuperarPlanta()?.elementos.length ? "proyecto" : "individual"));
+  // Último diseño de la planta: sobrevive a ir y volver del diseño individual.
+  const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
   useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
   const [detailSession, setDetailSession] = useState(emptySession);
@@ -886,6 +889,8 @@ export default function App() {
           reference={reference}
           onIndividual={abrirGrupoEnIndividual}
           onDisenoIndividual={() => setVista03("individual")}
+          diseno={disenoPlanta}
+          onDiseno={setDisenoPlanta}
         />
       )}
 

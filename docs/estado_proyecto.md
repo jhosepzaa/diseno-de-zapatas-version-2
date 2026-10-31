@@ -37,6 +37,7 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 5 · Columnas y Placas | **hecha el 2026-10-30**, salvo los avisos de «fuera del terreno» y superposición, que esperan la ruta pedida a la sesión de planta | `docs/fase5_pestana_columnas_placas.md` |
 | 6 · Lectura de ETABS | **hecha** (2026-10-31): lector de la sesión de planta (C1) y pantalla en la pestaña 02 (leer, importar columnas y placas, casos, vista previa y aplicar) | `docs/c1_lector_etabs.md`, `docs/fase6_pantalla_etabs.md` |
 | 7 · Rendimiento del barrido | **hecha** (2026-10-31): conectada del ejemplo 11–13 s (E5 ya no se reproduce); aislada del ejemplo de 24 a 5–6,6 s con la primera pasada en paralelo (F0-2); tope de procesos a núcleos − 1; mismo resultado bit a bit. Después, el panel del agente: pestaña 04 «Agente» (`docs/pestana_agente.md`) | `docs/fase7_rendimiento_barrido.md` |
+| 8 · De la planta a las cimentaciones | **hecha** (2026-10-31): pestaña 03 «Proyecto en planta»: datos de grupo, propuestas R1–R3, comparador, grupos desde la planta, aprobación, diseño de la planta con estado del proyecto, planta y escena 3D de todas las cimentaciones, y paso de un grupo al diseño individual. Siguiente: fase 9 (agente, de la sesión de planta) y 10 (lotes) | `docs/fase8_proyecto_en_planta.md` |
 
 Abierto de la integración:
 - ~~un modelo de prueba de ETABS 16 y de ETABS 22~~: resuelto con el modelo «MOD 01 1908 V1

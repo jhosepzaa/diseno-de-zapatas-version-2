@@ -42,7 +42,7 @@ function Distintivo({ estado, rotulo }: { estado: string | null | undefined; rot
 
 const NOMBRE_APROBACION = { pendiente: "Pendiente", aprobado: "Aprobado", rechazado: "Rechazado" } as const;
 
-export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual }: {
+export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual, diseno, onDiseno }: {
   borrador: BorradorPlanta;
   /** Cada llamada es un paso del historial de deshacer. */
   onCambio: (b: BorradorPlanta) => void;
@@ -51,6 +51,10 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   onIndividual: (tipologia: TipologiaPlanta, peticion: Record<string, unknown>) => Promise<void>;
   /** Pasa al diseño individual sin abrir ningún grupo. */
   onDisenoIndividual: () => void;
+  /** El último diseño de la planta y la firma del proyecto con que se pidió. Vive en `App`
+   * para que no se pierda al ir y volver del diseño individual. */
+  diseno: { firma: string; r: DisenoPlanta } | null;
+  onDiseno: (d: { firma: string; r: DisenoPlanta } | null) => void;
 }) {
   const u = borrador.unidades;
   const aMetro = reference?.units.length?.find((o) => o.value === u.length)?.to_si ?? 1;
@@ -69,7 +73,6 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   const [grupoSel, setGrupoSel] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [diseno, setDiseno] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [propuestas, setPropuestas] = useState<CandidatasPlanta | null>(null);
   const [comparacion, setComparacion] = useState<{ ids: string[]; r: ComparacionPlanta } | null>(null);
 
@@ -99,7 +102,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   const disenar = () => ejecutar("Diseñando los grupos aprobados con el motor…", async () => {
     if (!proyecto) return;
     const r = await disenarPlanta(proyecto);
-    setDiseno({ firma, r });
+    onDiseno({ firma, r });
   });
 
   const proponer = () => ejecutar("Diseñando la aislada de cada columna y aplicando las reglas R1–R3…", async () => {
@@ -156,7 +159,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
         </div>
         <div className="cinta-grupo">
           <div className="cinta-fila">
-            <button className="primary" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
+            <button className="cima-btn acento" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
               Diseñar planta
             </button>
           </div>
@@ -275,7 +278,9 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
                     // La petición vigente del grupo: la guardada puede haber quedado vieja tras editar.
                     const fresco = await regenerarProyectoPlanta(proyecto);
                     const g = (fresco.grupos as GrupoPlanta[]).find((x) => x.id === elegido.id);
-                    if (g) await onIndividual(elegido.tipologia, g.peticion);
+                    // El nombre dice de qué proyecto y de qué grupo viene.
+                    if (g) await onIndividual(elegido.tipologia,
+                      { ...g.peticion, project_name: `${borrador.nombre} · ${elegido.id} (${NOMBRE_TIPOLOGIA_PLANTA[elegido.tipologia].toLowerCase()} ${elegido.miembros.join("+")})` });
                   })} />
               )}
 

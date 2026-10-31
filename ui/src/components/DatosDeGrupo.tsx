@@ -72,8 +72,10 @@ export default function DatosDeGrupo({ plantillas, criterios, unidades, onPlanti
   const int = (con.interior ?? {}) as Record<string, unknown>;
   const conBusqueda = (con.search ?? { auto_ranges: true }) as Record<string, unknown>;
 
+  // La conectada busca siempre en automático: la búsqueda se declara con el primer dato.
   const set = (t: string, patch: Record<string, unknown>) =>
-    onPlantillas({ ...plantillas, [t]: { ...(plantillas[t] ?? {}), ...patch } });
+    onPlantillas({ ...plantillas, [t]: {
+      ...(t === "conectada" ? { search: conBusqueda } : {}), ...(plantillas[t] ?? {}), ...patch } });
   const setViga = (patch: Record<string, unknown>) => set("conectada", { beam: { ...viga, ...patch } });
 
   return (

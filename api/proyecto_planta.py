@@ -61,6 +61,28 @@ def _ahora() -> str:
 # --------------------------------------------------------------------- crear un grupo
 
 
+# Nombre en pantalla de las rutas del contrato que suelen faltar en los datos de grupo.
+_NOMBRES = {
+    "analysis_model": "modelo de análisis",
+    "couple_transfer_mode": "reparto del par",
+    "beam": "viga de conexión",
+    "beam.support_mode": "apoyo de la viga",
+    "beam.self_weight_mode": "peso propio de la viga",
+    "beam.soffit_above_base_m": "z_b de la viga",
+    "search": "búsqueda",
+    "top_cover": "recubrimiento de la cara superior",
+}
+
+
+def _legible(falta: str) -> str:
+    """«analysis_model: Field required» → «modelo de análisis (analysis_model)»."""
+    ruta, _, motivo = falta.partition(": ")
+    nombre = _NOMBRES.get(ruta)
+    if nombre and motivo == "Field required":
+        return f"{nombre} ({ruta})"
+    return f"{nombre} ({ruta}): {motivo}" if nombre else falta
+
+
 class CrearGrupo(BaseModel):
     model_config = ConfigDict(extra="forbid")
     proyecto: dict
@@ -100,7 +122,7 @@ def crear_grupo(req: CrearGrupo) -> dict:
     if faltan:
         raise HTTPException(422, detail=(
             f"Faltan datos de grupo de la {req.tipologia} (pestaña 03 › Datos de grupo): "
-            + "; ".join(faltan)))
+            + "; ".join(_legible(f) for f in faltan) + "."))
 
     usados = {g.id for g in p.grupos}
     gid = next(f"G{n}" for n in range(1, 100_000) if f"G{n}" not in usados)
