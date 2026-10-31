@@ -113,11 +113,43 @@ Mutaciones detectadas:
 - en la correspondencia: doble conteo, envolvente y factor;
 - en la conservación: momento en la base.
 
-## 8. Pendiente
+## 8. Importar columnas y placas (2026-10-30)
 
-- **Importar los elementos desde ETABS** (columnas con su sección y placas por su etiqueta
-  de pier), para no dibujarlos a mano. Exige confirmar con un modelo de prueba cómo se
-  orientan T2 y T3 de la sección respecto de X e Y.
+`etabs/elementos.py` y las rutas `POST /api/planta/etabs/elementos/{propuesta, aplicar}`. La
+lectura trae ahora la geometría de la base:
+- las barras verticales que llegan a un apoyo, con su sección y su matriz de ejes locales;
+- el borde inferior de cada paño de muro con etiqueta de pier.
+
+**Orientación de las secciones, confirmada con física** (`etabs/prueba_secciones.py`):
+- el eje x local del elemento es el eje 2 de ETABS, con `bx = T3`, `by = T2` y
+  `theta_deg` = ángulo del eje 2;
+- la prueba usa dos voladizos de 0,30 × 0,60 m, a 0° y a 90°, empujados en X. ETABS da el
+  desplazamiento de Timoshenko de la regla exacto, a 6 cifras, y la hipótesis contraria se
+  equivoca por un factor de 4;
+- sin esa confirmación no se importa ninguna columna.
+
+**Con el modelo PLACA 1a:**
+- **Se proponen 29 elementos:** 17 columnas rectangulares, 10 placas rectas (dos inclinadas,
+  P4 y P6A) y la placa en L P8.
+- **No se importan:**
+  - C2 y C6, columnas de sección en L. El motor modela columnas rectangulares, y convertirlas
+    sería decidir por el proyectista;
+  - el pier P3, de forma no soportada.
+- **Superposiciones reales del edificio:**
+  - siete columnas en el extremo de un muro (C3, C4, C5, C18, C19, C20, C21 y C22 con su
+    placa);
+  - los muros que se cruzan (P1A con P1B…P1E, y P6A con P6B).
+  - El proyecto no admite elementos superpuestos (C0): la propuesta las lista, el proyectista
+    elige qué importar, y una elección que se superpone da 422.
+
+**Pregunta de ingeniería abierta para el proyectista:** una columna embebida en el extremo de
+un muro comparte su apoyo con él. Esa reacción mezcla las dos cargas, y la asignación la
+marca como ambigua. Diseñarle una aislada propia, ignorando el muro, no representa la
+estructura. Cómo cimentar ese conjunto (placa con columna de borde) está fuera de alcance
+hasta que se decida.
+
+## 9. Pendiente
+
 - **Espectros y envolventes como ±S:** decisión del proyectista si algún día se usan.
 - **ETABS 2016:** cuando el proyectista lo pida. Su API sí funciona con `comtypes`, pero la
   conversión tiene que confirmarse en esa versión.

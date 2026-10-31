@@ -93,3 +93,37 @@ def aplicar(req: AplicarEntrada) -> dict:
         return asignacion.aplicar(req.proyecto, vista, req.elementos)
     except (ValidationError, ValueError) as exc:
         raise _422(exc) from exc
+
+
+@router.post("/elementos/propuesta")
+def elementos_propuesta(req: LecturaEntrada) -> dict:
+    """Columnas y placas del proyecto propuestas desde la geometría de ETABS (en m), con las que
+    se superponen y las que no se importan, cada una con su motivo. No cambia nada."""
+    from etabs.elementos import proponer_elementos
+
+    lectura = desde_json(req.lectura)
+    if lectura.geometria is None:
+        raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
+    return proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0])
+
+
+class AplicarElementosEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    proyecto: dict
+    lectura: dict
+    elementos: list[str] = Field(min_length=1, description="Los que el proyectista eligió importar.")
+
+
+@router.post("/elementos/aplicar")
+def elementos_aplicar(req: AplicarElementosEntrada) -> dict:
+    """Añade los elementos elegidos, en las unidades del proyecto. 422 si se superponen o ya existen."""
+    from etabs.elementos import aplicar_elementos, proponer_elementos
+
+    lectura = desde_json(req.lectura)
+    if lectura.geometria is None:
+        raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
+    propuesta = proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0])
+    try:
+        return aplicar_elementos(req.proyecto, propuesta, req.elementos)
+    except (ValidationError, ValueError) as exc:
+        raise _422(exc) from exc

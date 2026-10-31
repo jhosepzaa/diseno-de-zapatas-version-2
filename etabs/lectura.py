@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from etabs.conversion import CargaZapata, Reaccion, confirmada, reaccion_a_carga
+from etabs.elementos import BordeMuro, ColumnaEtabs, GeometriaEtabs
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,8 @@ class LecturaEtabs:
     # Reacción en la base que calcula ETABS (tabla «Base Reactions»), y casos contrastados.
     base_etabs: list[dict] = field(default_factory=list)
     base_comprobada: list[str] = field(default_factory=list)
+    # Columnas y bordes de muro en la base (importación de elementos, `etabs/elementos.py`).
+    geometria: "GeometriaEtabs | None" = None
 
     def carga(self, apoyo: str, caso: str) -> list[tuple[str, CargaZapata]]:
         """La carga sobre la zapata de un apoyo y un caso. Solo con la conversión confirmada."""
@@ -135,6 +138,9 @@ def a_json(lectura: LecturaEtabs) -> dict:
         "reacciones": [{"apoyo": a, "caso": c, "paso": v.paso, **asdict(v.reaccion)}
                        for (a, c), vs in lectura.reacciones.items() for v in vs],
         "avisos": lectura.avisos, "base_etabs": lectura.base_etabs, "base_comprobada": lectura.base_comprobada,
+        "geometria": None if lectura.geometria is None else {
+            "columnas": [asdict(c) for c in lectura.geometria.columnas],
+            "bordes": [asdict(b) for b in lectura.geometria.bordes]},
     }
 
 
@@ -145,6 +151,11 @@ def desde_json(datos: dict) -> LecturaEtabs:
                                   for c in datos["casos"]],
                            avisos=list(datos["avisos"]), base_etabs=list(datos["base_etabs"]),
                            base_comprobada=list(datos["base_comprobada"]))
+    g = datos.get("geometria")
+    if g is not None:
+        lectura.geometria = GeometriaEtabs(
+            columnas=[ColumnaEtabs(**{**c, "matriz": tuple(c["matriz"])}) for c in g["columnas"]],
+            bordes=[BordeMuro(**{**b, "a": tuple(b["a"]), "b": tuple(b["b"])}) for b in g["bordes"]])
     for f in datos["reacciones"]:
         r = Reaccion(*(f[k] for k in ("F1", "F2", "F3", "M1", "M2", "M3")))
         lectura.reacciones.setdefault((f["apoyo"], f["caso"]), []).append(ValorReaccion(f["paso"], r))

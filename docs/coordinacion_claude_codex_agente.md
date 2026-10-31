@@ -73,6 +73,25 @@ mínimos y están anotados. Notas para C2:
 
 ## Entregas
 
+### C1, ampliación · importar columnas y placas desde ETABS · 2026-10-30 · sesión de planta
+
+**Rutas:**
+- `POST /api/planta/etabs/elementos/propuesta` con `{lectura}`. Devuelve
+  `{elementos: [{elemento, origen}], superposiciones, no_importados, orientacion, hipotesis}`,
+  en m;
+- `POST /api/planta/etabs/elementos/aplicar` con `{proyecto, lectura, elementos: [ids]}`.
+  Añade los elegidos en las unidades del proyecto. Da 422 si se superponen o si ya existen.
+
+**La lectura de `/leer`** trae ahora `geometria`. La orientación de las secciones está
+confirmada con física en ETABS 22 (`etabs/confirmaciones/etabs22_secciones.json`).
+
+**Para la pantalla de ETABS de la pestaña 02:** mostrar `superposiciones` y `no_importados`
+con su motivo, y dejar elegir qué importar.
+
+**Abierto para el proyectista:** las columnas embebidas en el extremo de un muro. Detalle en
+`docs/c1_lector_etabs.md` §8.
+
+
 ### Entrega C3 · Agente de proyecto · 2026-10-30 · sesión de planta
 
 Detalle completo en `docs/c3_agente_de_proyecto.md`.
