@@ -14,7 +14,7 @@ Este documento es el único canal entre las dos sesiones:
 | Etapa | Estado | Commit | Notas |
 |---|---|---|---|
 | C0 · Contratos | **revisada, aprobada e integrada en `main`** (2026-10-29, merge `53fad94`) | `3b36485` | Tres notas de la revisión para C2: petición derivada de los elementos, reescritura de unidades del proyecto y C1 a la espera de los archivos de ETABS |
-| C1 · Lector de ETABS | **en curso**: conversión de signos confirmada en ETABS 22 | ver «C1, avance» | Solo ETABS 22 por ahora (decisión del proyectista, 2026-10-29). Lector de tablas: espera las tablas exportadas de `MOD 01 1908 v1.0 PLACAS.EDB` |
+| C1 · Lector de ETABS | **entregada, espera revisión** (2026-10-30) | ver «Entrega C1» | `docs/c1_lector_etabs.md`. Solo ETABS 22; lectura directa por la API, decisión del proyectista |
 | C2 · Herramientas de planta | **entregada, espera revisión** (2026-10-29) | ver «Entrega C2» | `docs/c2_herramientas_de_planta.md` |
 | C3 · Agente (Claude) | por empezar | — | — |
 | C4 · Evaluación | por empezar | — | — |
@@ -44,6 +44,33 @@ mínimos y están anotados. Notas para C2:
 3. **C1** espera los archivos reales de ETABS 16 y 22 del proyectista.
 
 ## Entregas
+
+### Entrega C1 · Lector de ETABS 22 · 2026-10-30 · sesión de planta
+
+Detalle completo en `docs/c1_lector_etabs.md`.
+
+**Lo que hay:**
+- **Lectura directa por la API .NET de ETABS 22**, que el proyectista eligió en lugar de
+  exportar tablas. Trabaja sobre una copia temporal del modelo.
+- **Objeto común** `LecturaEtabs`, de reacciones por apoyo y por caso.
+- **Conservación** contra la tabla «Base Reactions» de ETABS.
+- **Conversión de signos y ejes confirmada** en ETABS 22.
+- **Correspondencia de casos** declarada por el proyectista: CM = combinación «CM»
+  (Muerta + Peso Propio), CV = «CV», SX = «Sismox», SY = «Sismoy». La propuesta del programa
+  coincide con ella. Se rechazan el doble conteo, las combinaciones factorizadas, los
+  espectros y las envolventes.
+- **Asignación por coordenadas** con tolerancia de 0,05 m, suma de placas respecto de su
+  punto, vista previa y aplicación.
+
+**Rutas nuevas:** `api/planta_etabs.py`. Archivo compartido: dos líneas en `api/server.py`
+para montarla.
+
+**Para revisar, por la sesión principal:**
+1. Las cargas de una placa se suman en su punto con `Mx = Σ[Mx_i + P_i·(x_i − x_e)]`. Las
+   placas no se diseñan (DI-3), pero sus cargas quedan listas.
+2. Los espectros y las envolventes se rechazan como carga por tipo. Si un día se quieren,
+   es una decisión de la DI-9.
+
 
 ### C1, avance · 2026-10-29 · sesión de planta
 
@@ -205,6 +232,7 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |
+| 2026-10-30 | Sesión de planta | `api/server.py` | Dos líneas: monta `api.planta_etabs.router` (`/api/planta/etabs/...`) |
 | 2026-10-29 | Sesión de planta | `requirements.txt` | `pythonnet==3.2.1` para la API .NET de ETABS 22 (C1) |
 | 2026-10-29 | Sesión de planta | `api/unit_fields.py` | C2: `terreno.vs30_m_s` exento; `criterios.distancia_busqueda_vecino_m` en lugar de los dos umbrales anteriores |
 | 2026-10-29 | Sesión de planta | `api/server.py` | Dos líneas: importa y monta `api.planta_proyecto.router` (`/api/planta/...`) |

@@ -37,6 +37,10 @@ class CasoEtabs:
     nombre: str
     tipo: str          # el que da ETABS: «Linear Static», «Response Spectrum», «Combinación»…
     patron_tipo: str | None = None   # Dead, Live, Quake… si el caso sale de un patrón homónimo
+    # Combinación: sus componentes (caso o combinación, factor) y su tipo de combinación de ETABS
+    # (0 = suma lineal, 1 = envolvente, 2 = suma absoluta, 3 = SRSS…).
+    componentes: tuple[tuple[str, float], ...] = ()
+    tipo_combinacion: int | None = None
 
 
 @dataclass(frozen=True)
@@ -137,7 +141,8 @@ def a_json(lectura: LecturaEtabs) -> dict:
 def desde_json(datos: dict) -> LecturaEtabs:
     lectura = LecturaEtabs(datos["version_etabs"], datos["archivo"], datos["via"],
                            apoyos=[Apoyo(**{**a, "restricciones": tuple(a["restricciones"])}) for a in datos["apoyos"]],
-                           casos=[CasoEtabs(**c) for c in datos["casos"]],
+                           casos=[CasoEtabs(**{**c, "componentes": tuple(tuple(x) for x in c.get("componentes", ()))})
+                                  for c in datos["casos"]],
                            avisos=list(datos["avisos"]), base_etabs=list(datos["base_etabs"]),
                            base_comprobada=list(datos["base_comprobada"]))
     for f in datos["reacciones"]:

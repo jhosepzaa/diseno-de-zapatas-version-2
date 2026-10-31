@@ -78,7 +78,11 @@ def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal:
         for fila in _tabla(m, "Load Case Definitions - Summary"):
             lectura.casos.append(CasoEtabs(fila["Name"], fila["Type"], tipos_patron.get(fila["Name"])))
         for combo in list(m.RespCombo.GetNameList(0, [])[2]):
-            lectura.casos.append(CasoEtabs(combo, COMBINACION))
+            _, n, tipos, nombres_c, factores = comprobar(m.RespCombo.GetCaseList(combo, 0, [], [], []), f"combo {combo}")
+            _, tipo_combo = comprobar(m.RespCombo.GetTypeOAPI(combo, 0), f"tipo de {combo}")
+            lectura.casos.append(CasoEtabs(combo, COMBINACION, None,
+                                           tuple((str(nombres_c[i]), float(factores[i])) for i in range(n)),
+                                           int(tipo_combo)))
         pedidos = casos or [c.nombre for c in lectura.casos if not c.tipo.startswith("Modal")]
         desconocidos = sorted(set(pedidos) - {c.nombre for c in lectura.casos})
         if desconocidos:

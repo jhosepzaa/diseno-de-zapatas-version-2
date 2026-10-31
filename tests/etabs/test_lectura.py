@@ -12,7 +12,7 @@ import pytest
 from etabs.lectura import contrastar_base, desde_json
 
 DATOS = json.loads((Path(__file__).parent / "datos" / "placa1a_lectura.json").read_text(encoding="utf-8"))
-ESTATICOS = ["Carga Muerta", "Carga Viva", "Peso Propio", "Sismox", "Sismoy"]
+ESTATICOS = ["Carga Muerta", "Carga Viva", "Peso Propio", "Sismox", "Sismoy", "CM", "CV"]
 PEDIDOS = ESTATICOS + ["SDX AMP", "SDY AMP"]
 
 
