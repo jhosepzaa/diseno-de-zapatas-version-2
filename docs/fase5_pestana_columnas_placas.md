@@ -83,6 +83,8 @@ Comprobado en el navegador en tema claro, tema oscuro y teléfono, sin desborde 
 
 ## 5. Pendiente
 
-- La ruta de verificación de elementos, en la sesión de planta.
+- ~~La ruta de verificación de elementos~~: hecha por la sesión de planta e integrada el
+  2026-10-30 (`2009e76`). Comprobado en el navegador: dos columnas en el mismo punto dan
+  «se superpone con…» y una fuera del lote, «fuera del terreno».
 - El archivo v2 completo, para guardar y abrir con elementos y lote. Falta la pantalla de
   materiales del proyecto. Hoy el borrador vive en el navegador.
