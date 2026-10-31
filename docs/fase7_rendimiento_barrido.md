@@ -12,16 +12,20 @@ Por la API real (uvicorn) o en proceso, sin otra carga:
 | E5: conectada con el barrido de la pantalla (3000 sistemas, 18 combinaciones del programa) | 80–150 s (2026-10-23) | **11–13 s** |
 | Conectada en búsqueda automática, 18 combinaciones (dos pasadas, 5970 sistemas) | — | 21–23 s |
 | Conectada de contrato con el rango de la pantalla y sus combinaciones | — | 21 s |
-| F0-2: aislada automática | 16 s por curl, 61 s en la interfaz | **0,6–0,8 s**, también con los procesos de la conectada levantados |
+| F0-2: el ejemplo de la aislada de la pantalla (481 plantas, 5347 candidatos) | 16 s por curl, 61 s en la interfaz | 23,7 s antes de esta fase; **5–6,6 s** con la primera pasada en paralelo (§3) |
 | Combinada automática, 18 combinaciones | — | 8–14 s |
 
-**E5 y F0-2 ya no se reproducen.** Los resolvió el trabajo anterior sobre el barrido paralelo:
+**E5 ya no se reproduce.** Lo resolvió el trabajo anterior sobre el barrido paralelo de la
+conectada:
 - procesos reutilizados entre barridos;
 - ventana deslizante en lugar de despachar todo de golpe;
 - lotes de plantas por tarea;
 - generación perezosa de las plantas.
 
-Lo que queda lento es la conectada automática con 18 combinaciones.
+**F0-2 sí se reproducía, y la primera medición de esta fase lo pasó por alto.** Se midió con
+una petición de contrato de pocas plantas (0,6–0,8 s) y se dio por resuelto. Al revisar el tema
+claro, el ejemplo de la aislada de la pantalla tardó 24 s: su búsqueda de 481 plantas corría
+en un solo proceso. Se corrigió el mismo día (§3).
 
 ## 2. Dónde se va el tiempo (perfil secuencial, 5970 sistemas, ~47 ms por sistema con el perfilador)
 
@@ -39,6 +43,17 @@ Entre las dos pasadas de la búsqueda automática solo se repiten 78 de 5970 geo
 resultados entre pasadas no compensa.
 
 ## 3. Lo que se cambió
+
+**Primera pasada de la aislada en paralelo** (`alternative_generator._resolver_plantas`).
+- Cada planta se resuelve sola y el barrido las resuelve todas, sin tope que corte antes. Se
+  reparten en lotes de 8 entre los mismos procesos de la conectada, desde 60 plantas.
+- Los resultados se toman en el orden del barrido (`Executor.map`): mismos identificadores
+  ALT y DESC, mismos recuentos y mismos descartes.
+- El ejemplo de la pantalla baja de 23,7 s a 5–6,6 s. La respuesta completa tiene la misma
+  huella SHA-256.
+- `tests/test_barrido_paralelo_aislada.py` exige igualdad exacta entre 1 y 3 procesos. Una
+  mutación que invierte el orden de los lotes la hace fallar.
+- La batería completa de Python baja de 12,6 a 3,8 minutos.
 
 **Procesos del barrido conectado:** el tope pasa de 8 a `os.cpu_count() − 1`. Con 12 núcleos
 lógicos son 11, y la conectada automática baja de ~22 a ~20 s.
