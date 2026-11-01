@@ -39,6 +39,22 @@ export interface BorradorPlanta {
   terreno: TerrenoBorrador;
   /** Pestaña 02 (fase 5): columnas, placas y placas en L con sus cargas por tipo. */
   elementos: ElementoPlanta[];
+  /** Campos del archivo v2 que no editan Terreno y Columnas: se conservan completos. */
+  contenido?: Record<string, unknown>;
+}
+
+/** Construye el contrato; la validación y la derivación de peticiones las hace el servidor. */
+export function archivoDesdeBorrador(b: BorradorPlanta): Record<string, unknown> {
+  return { ...b.contenido, formato: "zapata-proyecto", version: 2, nombre: b.nombre,
+    unidades: b.unidades, terreno: { ...b.terreno, lote: { vertices: b.terreno.lote } }, elementos: b.elementos };
+}
+
+export function borradorDesdeArchivo(archivo: Record<string, unknown>): BorradorPlanta {
+  const { nombre, unidades, terreno, elementos, ...contenido } = archivo;
+  delete contenido.formato; delete contenido.version;
+  const t = terreno as Omit<TerrenoBorrador, "lote"> & { lote: { vertices: Vertice[] } | null };
+  return { nombre: nombre as string, unidades: unidades as UnitsInput,
+    terreno: { ...t, lote: t.lote?.vertices ?? [] }, elementos: elementos as ElementoPlanta[], contenido };
 }
 
 export function borradorVacio(): BorradorPlanta {

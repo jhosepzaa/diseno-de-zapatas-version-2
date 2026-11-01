@@ -170,3 +170,29 @@ def listar_candidatas(archivo: dict = Body(...)) -> dict[str, Any]:
 def herramientas_del_agente() -> list[dict]:
     """Las ocho herramientas del agente, en el formato de la API de Anthropic."""
     return herramientas.definiciones_para_anthropic()
+
+
+class GrupoManualEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    proyecto: dict
+    accion: Literal["crear", "aprobar", "retirar", "eliminar", "editar", "elegir"]
+    id: str = Field(min_length=1)
+    tipologia: Literal["aislada", "combinada", "conectada"] | None = None
+    miembros: list[str] | None = None
+    peticion: dict | None = None
+    alternativa: str | None = None
+    regla: Literal["R1", "R2", "R3"] | None = None
+    motivo: str = ""
+
+
+@router.post("/grupos/manual")
+def grupo_manual(req: GrupoManualEntrada) -> dict:
+    from planta.manual import grupo
+
+    if req.accion == "crear" and (req.tipologia is None or not req.miembros):
+        raise HTTPException(422, detail="Crear un grupo requiere tipología y miembros.")
+    try:
+        return grupo(req.proyecto, req.accion, req.id, req.tipologia, req.miembros,
+                     req.peticion, req.alternativa, req.regla, req.motivo)
+    except (ValidationError, ValueError, KeyError) as exc:
+        raise _422(exc) from exc

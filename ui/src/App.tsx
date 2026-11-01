@@ -13,8 +13,10 @@ import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import Terreno from "./components/Terreno";
+import PlantaManual from "./agente/PlantaManual";
+import { postPlanta, descargarArchivo, regenerarArchivo, type Archivo } from "./agente/plantaManualApi";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
-import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
+import { borradorVacio, recordarPlanta, recuperarPlanta, archivoDesdeBorrador, borradorDesdeArchivo } from "./lib/proyectoPlanta";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import Inicio, { type SaludUI } from "./components/Inicio";
@@ -834,18 +836,27 @@ export default function App() {
     <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana !== "cimentacion" ? "en-terreno" : ""}`}>
       <CimaHeader
         proyecto={pestana !== "cimentacion" ? planta.presente.nombre : peticionDe[tipologia].project_name}
-        subtitulo={pestana !== "cimentacion" ? "Proyecto en planta · se diseña en la fase 8; la pestaña 03 sigue siendo el diseño individual" : undefined}
+        subtitulo={pestana !== "cimentacion" ? "Proyecto en planta · importación y diseño manual en 04 Proyecto completo" : undefined}
         tipologia={tipologia}
         onTipologia={setTipologia}
-        unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
+        unidades={pestana === 'cimentacion' ? `${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}` :
+          `${planta.presente.unidades.force} · ${planta.presente.unidades.length} · ${planta.presente.unidades.pressure} · ${planta.presente.unidades.strength}`}
         datosAbiertos={datosAbiertos}
         onDatos={() => setDatosAbiertos((v) => !v)}
-        onGuardar={proyectoActivo.guardar}
-        onAbrir={proyectoActivo.abrir}
-        onCalcular={calcular[tipologia]}
-        puedeCalcular={listo[tipologia]}
+        onGuardar={pestana === "cimentacion" ? proyectoActivo.guardar : () => {
+          void regenerarArchivo(archivoDesdeBorrador(planta.presente))
+            .then(p => { descargarArchivo(p); })
+            .catch(e => { setAvisoProyecto(e instanceof Error ? e.message : String(e)); setPestana('planta'); });
+        }}
+        onAbrir={pestana === "cimentacion" ? proyectoActivo.abrir : (f: File) => {
+          void f.text().then(t => postPlanta<Archivo>("proyecto/abrir", JSON.parse(t)))
+            .then(p => { setPlanta(h => registrar(h, borradorDesdeArchivo(p))); setAvisoProyecto(null); setPestana('planta'); })
+            .catch(e => { setAvisoProyecto(e instanceof Error ? e.message : String(e)); setPestana('planta'); });
+        }}
+        onCalcular={pestana === "cimentacion" ? calcular[tipologia] : () => setPestana('planta')}
+        puedeCalcular={pestana !== "cimentacion" || listo[tipologia]}
         calculando={running || convirtiendo}
-        textoCalcular={TEXTO_CALCULAR[tipologia]}
+        textoCalcular={pestana === "cimentacion" ? TEXTO_CALCULAR[tipologia] : "Diseño de la planta"}
         conResultado={{
           aislada: resultadoDe.aislada != null, combinada: resultadoDe.combinada != null,
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
@@ -857,6 +868,11 @@ export default function App() {
         onPestana={setPestana}
       />
 
+      <div style={{ display: pestana === "planta" ? 'contents' : 'none' }}>
+        {pestana === 'planta' && avisoProyecto && <p role="alert" style={{ gridColumn: '2 / -1' }}>{avisoProyecto}</p>}
+        <PlantaManual borrador={planta.presente} onCambio={b => setPlanta(h => registrar(h, b))} reference={reference} />
+      </div>
+
       {pestana === "columnas" && (
         <ColumnasPlacas
           borrador={planta.presente}
@@ -866,6 +882,7 @@ export default function App() {
           puedeDeshacer={planta.pasado.length > 0}
           puedeRehacer={planta.futuro.length > 0}
           reference={reference}
+          onEtabs={() => setPestana('planta')}
         />
       )}
 

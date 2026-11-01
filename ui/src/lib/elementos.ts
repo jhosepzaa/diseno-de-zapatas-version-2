@@ -29,7 +29,8 @@ export interface SeccionElemento {
 export interface CargaElemento {
   tipo: TipoCarga;
   P_kN: number; Mx_kNm: number; My_kNm: number; Hx_kN: number; Hy_kN: number;
-  origen: "manual";
+  origen: "manual" | "etabs";
+  etabs?: { version: string; archivo: string; casos: string[]; apoyos: string[] } | null;
 }
 
 export interface ElementoPlanta {
@@ -121,7 +122,8 @@ export function carga(e: ElementoPlanta, tipo: TipoCarga): CargaElemento | undef
 /** Sustituye (o crea) la carga de un tipo. Una carga toda en cero se quita: «sin carga». */
 export function conCarga(e: ElementoPlanta, tipo: TipoCarga, patch: Partial<CargaElemento>): ElementoPlanta {
   const previa = carga(e, tipo) ?? { tipo, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "manual" as const };
-  const nueva = { ...previa, ...patch };
+  // Una edición manual deja de atribuir el valor al archivo ETABS.
+  const nueva = { ...previa, ...patch, origen: "manual" as const, etabs: null };
   const vacia = !nueva.P_kN && !nueva.Mx_kNm && !nueva.My_kNm && !nueva.Hx_kN && !nueva.Hy_kN;
   const resto = e.cargas.filter((c) => c.tipo !== tipo);
   const cargas = vacia ? resto : [...resto, nueva];

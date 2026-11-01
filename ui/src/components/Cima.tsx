@@ -62,7 +62,7 @@ const DESCRIPCION: Record<Tipologia, string> = {
   viga: "Viga de conexión",
 };
 
-export type Pestana = "terreno" | "columnas" | "cimentacion";
+export type Pestana = "terreno" | "columnas" | "cimentacion" | "planta";
 
 /** Pestañas del diseño CIMA. 01 y 02 editan el proyecto en planta; 03 es el diseño individual
  * hasta la fase 8. */
@@ -70,6 +70,7 @@ const PESTANAS: { id: Pestana; num: string; nombre: string; lista: boolean }[] =
   { id: "terreno", num: "01", nombre: "Terreno", lista: true },
   { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: true },
   { id: "cimentacion", num: "03", nombre: "Cimentación 3D", lista: true },
+  { id: "planta", num: "04", nombre: "Proyecto completo", lista: true },
 ];
 
 // --- Cabecera -----------------------------------------------------------------

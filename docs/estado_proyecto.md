@@ -2,7 +2,26 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-29.
+Última actualización: 2026-11-01.
+
+## Flujo manual del proyecto en planta · 2026-11-01
+
+El proyectista continúa el desarrollo en esta sesión con Codex; el agente del programa
+conserva Anthropic. La prueba con el modelo real del agente sigue esperando la clave.
+
+Se conecta la pestaña **04 Proyecto completo**: datos y archivo v2, importación de geometría
+y cargas de ETABS, revisión y confirmación, grupos pendientes y aprobación explícita,
+comparación, candidatas y diseño manual por lotes. La pestaña 03 conserva el diseño individual.
+Los resultados anteriores se señalan al editar y se vuelven a calcular al abrir archivos.
+
+Comprobación real de ETABS 22 con PLACA 1a: lectura de 92 apoyos y conservación de reacciones;
+el hash del archivo original permanece idéntico. No se diseñó el edificio con parámetros
+geotécnicos supuestos. Detalle y estado de validación:
+`docs/fase_manual_integracion_2026_11_01.md`.
+
+Siguen pendientes la cimentación de placas con columnas de borde, el metro aproximado de
+holgura y el criterio adaptativo de vecinos. La memoria automática entre proyectos y el
+entrenamiento estadístico no están implementados.
 
 ## Vuelta a dos agentes · 2026-10-29
 

@@ -36,7 +36,7 @@ const CAMPOS: { clave: "P_kN" | "Mx_kNm" | "My_kNm" | "Hx_kN" | "Hy_kN"; rotulo:
 const NOMBRE_CARGA: Record<TipoCarga, string> = { CM: "Carga muerta", CV: "Carga viva", SX: "Sismo X", SY: "Sismo Y" };
 
 export default function ColumnasPlacas({
-  borrador, onCambio, onDeshacer, onRehacer, puedeDeshacer, puedeRehacer, reference,
+  borrador, onCambio, onDeshacer, onRehacer, puedeDeshacer, puedeRehacer, reference, onEtabs,
 }: {
   borrador: BorradorPlanta;
   onCambio: (b: BorradorPlanta) => void;
@@ -45,6 +45,7 @@ export default function ColumnasPlacas({
   puedeDeshacer: boolean;
   puedeRehacer: boolean;
   reference: ReferenceData | null;
+  onEtabs?: () => void;
 }) {
   const u = borrador.unidades;
   const elementos = borrador.elementos;
@@ -179,7 +180,7 @@ export default function ColumnasPlacas({
             <ListaElementos elementos={elementos} u={u} verifDe={verifDe} sinRuta={verif === "sin-ruta"}
               onElegir={(id) => { setSel(id); setModo("seleccionar"); }} />
           )}
-          <button className="cima-btn" disabled title="La lectura de ETABS llega con la fase 6 del plan">
+          <button className="cima-btn" disabled={!onEtabs} onClick={onEtabs} title="Abrir la importación revisable del proyecto completo">
             Extraer cargas de ETABS
           </button>
         </aside>

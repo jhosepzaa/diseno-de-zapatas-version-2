@@ -9,6 +9,74 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Cierre de integración manual · 2026-11-01 · Codex
+
+Entrega en `claude/agente`, commit identificado por el asunto
+`feat(planta): completar flujo manual de proyecto y ETABS`. Sin push ni merge a main.
+Incluye las fichas de investigación y memoria contextual pendientes de la sesión anterior.
+
+Validación: Python completo **2898 aprobadas, 3 omitidas**, incluidos los congelamientos;
+las seis pruebas focalizadas finales de acciones manuales y StepType también aprobadas.
+Vitest completo **165 aprobadas**; después de añadir un caso de error, las cinco pruebas
+finales del panel aprobadas. TypeScript, ESLint de los archivos modificados y build aprobados.
+Dos pruebas de navegador contra la API real aprobadas. Tres mutaciones deliberadas detectadas.
+Detalle reproducible y límites en `docs/fase_manual_integracion_2026_11_01.md`.
+
+Permanece pendiente C4 con Anthropic, el diseño del edificio con sus datos reales, la
+cimentación de placas con columnas de borde y los criterios definitivos de holgura/vecinos.
+No se modifican ecuaciones, criterios de ingeniería, contratos de diseño ni baselines.
+
+## Investigación pendiente · 2026-10-31 · Codex
+
+El proyectista continúa este chat con Codex; el agente del programa conserva Anthropic.
+La clave y las pruebas con el agente real siguen pendientes. No se envían mensajes a otras
+sesiones por este cambio: el registro queda en este documento.
+
+Investigación solicitada, **sin implementación**:
+`docs/investigacion_placas_holgura_vecinos_2026_10_31.md`.
+
+- Placas con columnas de borde: estudiar el conjunto y una cimentación común; hace falta
+  auditar conectividad/pier y EMS antes de elegir tipología. Sigue fuera del diseño actual.
+- Holgura: 1,00 m es propuesta aproximada del proyectista, pendiente de decisión; se recomienda
+  como aviso geométrico, sin interpretarlo como independencia geotécnica.
+- Vecinos: no se encontró radio máximo universal; se propone búsqueda por huellas y vecinos
+  interiores elegibles. El eventual cambio de algoritmo queda pendiente.
+- Las fuentes extranjeras son investigación; los extractos normativos locales identificados
+  requieren confirmación en el PDF antes de implementar. Código, parámetros y baselines intactos.
+
+## Memoria del agente · 2026-10-31 · Codex
+
+El proyectista pide aprendizaje progresivo con el uso. Se incorpora el conocimiento investigado
+como fichas pendientes en `agente/conocimiento.py`, devueltas por `leer_proyecto`, con fecha y
+procedencia. Las instrucciones distinguen contexto, decisiones del proyecto y entrenamiento.
+No se ejecuta Anthropic ni se cambian datos o criterios de ingeniería.
+
+Alcance actual y desarrollo futuro en `docs/aprendizaje_progresivo_agente.md`. La memoria
+automática entre proyectos y el entrenamiento estadístico siguen pendientes; no se presentan
+como existentes. No hay cambios en archivos compartidos de código ni contratos de cálculo.
+
+## Integración manual de planta · 2026-11-01 · Codex
+
+Autorización del proyectista: continuar el cierre del flujo manual y abrir ETABS. La sesión
+actual realiza la integración de interfaz; el agente del programa sigue con Anthropic y
+permanece sin activar. Se conservan las decisiones de ingeniería pendientes del 2026-10-31.
+
+Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
+
+- Pestaña 04 Proyecto completo: importación de ETABS, confirmación de casos, vista previa,
+  aplicación de cargas, materiales, unidades, grupos pendientes/aprobados, comparación,
+  candidatas, diseño por lotes, registro y archivo v2.
+- Botón ETABS de 02 conectado; guardar/abrir de la cabecera usa el proyecto de la pestaña
+  activa. Se conserva el diseño individual de 03.
+- Nuevo endpoint propio `POST /api/planta/grupos/manual`; acciones explícitas registradas.
+- Lectura real de PLACA 1a: 92 apoyos, 32 empotrados; contraste de base en los siete casos
+  solicitados; SHA-256 del original idéntico. Corrección de columna StepType opcional.
+- Cambios mínimos en interfaz compartida: `ui/src/App.tsx`, `components/Cima.tsx`,
+  `components/ColumnasPlacas.tsx`, `lib/proyectoPlanta.ts` y `lib/elementos.ts`.
+  Los formularios de datos y las operaciones de planta viven en `ui/src/agente/`.
+- Estado compartido: se añade la entrega en `docs/estado_proyecto.md`.
+- No se modifica `engine/`, ningún DTO de diseño existente ni los baselines.
+
 ## Estado de las etapas de la sesión de planta
 
 | Etapa | Estado | Commit | Notas |

@@ -78,6 +78,8 @@ class Sesion:
         return getattr(self, "_" + nombre)(datos)
 
     def _leer_proyecto(self, d: herramientas.LeerProyectoEntrada) -> dict:
+        from agente.conocimiento import consultar
+
         p = self._p()
         salida = {k: v for k, v in self.proyecto.items()
                   if d.secciones is None or k in d.secciones or k in ("nombre", "unidades")}
@@ -85,6 +87,7 @@ class Sesion:
         salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]
         salida["sin_cargas"] = [e.id for e in p.elementos if not e.cargas]
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
+        salida["conocimiento_contextual"] = consultar()
         return salida
 
     def _leer_etabs(self, d: herramientas.LeerEtabsEntrada) -> dict:
