@@ -25,10 +25,11 @@ import copy
 from datetime import datetime, timezone
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from engine.units.unit_registry import to_si
+from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
+from engine.units.unit_registry import convert_for_display, to_si
 from planta import candidatas, comparador, derivacion, modelo, motor, unidades, verificaciones
 from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
 
@@ -228,5 +229,195 @@ def listar_candidatas(req: ConProyecto) -> dict[str, Any]:
     aisladas = {e.id: evaluar(p, e.id, "aislada", [e.id]) for e in p.elementos if not e.fuera_de_alcance}
     return candidatas.listar(p, aisladas)
 
+
+
+# --------------------------------------------------------------------- archivo del proyecto
+#
+# Decisión del proyectista del 2026-11-02 (1A): el proyecto en planta se puede GUARDAR SIEMPRE.
+# Un proyecto se arma en varios días —el lote primero, el estudio de suelos después—, y no
+# poder guardarlo a medias es perder trabajo.
+#
+# - Si pasa la validación completa del archivo v2 (`modelo.abrir`), se guarda como v2 tal cual.
+# - Si no, se guarda como BORRADOR v2: la misma forma, con `borrador: true`, los datos que
+#   faltan (`faltantes`) y los que no casan (`problemas`). Un borrador NO se diseña: al abrirlo,
+#   la pantalla dice qué falta.
+#
+# El modelo del proyecto (`planta/modelo.py`) no cambia: el borrador se valida aquí, con las
+# mismas piezas (`Elemento`, `UnitsInput`) donde se puede, y solo admite vacíos lo que el
+# proyectista aún no dio. Así un borrador nunca se confunde con un proyecto listo.
+
+class _LoteBorrador(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    vertices: list[modelo.Vertice] = Field(default_factory=list)
+
+
+class _TerrenoBorrador(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lote: _LoteBorrador | None = None
+    perfil_suelo: Literal["S0", "S1", "S2", "S3", "S4"] | None = None
+    zona_sismica: Literal[1, 2, 3, 4] | None = None
+    vs30_m_s: float | None = Field(default=None, gt=0)
+    # Lo que se haya declarado del suelo, con vacíos: se valida entero al completar el proyecto.
+    suelo: dict[str, Any] = Field(default_factory=dict)
+
+
+class ArchivoBorrador(BaseModel):
+    """Archivo de un proyecto en planta incompleto (`borrador: true`)."""
+
+    model_config = ConfigDict(extra="forbid")
+    formato: Literal["zapata-proyecto"] = modelo.FORMATO
+    version: Literal[2] = modelo.VERSION
+    borrador: Literal[True] = True
+    nombre: str = "Proyecto sin nombre"
+    guardado_en: datetime | None = None
+    unidades: modelo.UnitsInput = Field(default_factory=modelo.UnitsInput)
+    materiales: dict[str, Any] = Field(default_factory=dict)
+    terreno: _TerrenoBorrador = Field(default_factory=_TerrenoBorrador)
+    elementos: list[modelo.Elemento] = Field(default_factory=list)
+    grupos: list[dict[str, Any]] = Field(default_factory=list)
+    criterios: dict[str, Any] = Field(default_factory=dict)
+    registro: list[dict[str, Any]] = Field(default_factory=list)
+    plantillas: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    origen_v1: dict[str, Any] | None = None
+    faltantes: list[str] = Field(default_factory=list)
+    problemas: list[str] = Field(default_factory=list)
+
+
+_CLAVES_DE_BORRADOR = ("borrador", "faltantes", "problemas")
+
+
+def _positivo(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
+
+
+def faltantes(datos: dict) -> list[str]:
+    """Lo que el proyecto necesita para diseñarse y aún no tiene, en el orden de la pantalla."""
+    terreno = datos.get("terreno") or {}
+    lote = (terreno.get("lote") or {}).get("vertices") or []
+    suelo = terreno.get("suelo") or {}
+    mat = datos.get("materiales") or {}
+    f = []
+    if len(lote) < 3:
+        f.append("límite del lote")
+    for clave, nombre in (("qadm_kPa", "qa"), ("gamma_kNm3", "γ"), ("Df_m", "Df")):
+        if not _positivo(suelo.get(clave)):
+            f.append(nombre)
+    for clave, nombre in (("fc_MPa", "f'c"), ("fy_MPa", "fy")):
+        if not _positivo(mat.get(clave)):
+            f.append(nombre)
+    return f
+
+
+def _mensajes(exc: Exception) -> list[str]:
+    if isinstance(exc, ValidationError):
+        return [(".".join(str(x) for x in e["loc"]) + ": " if e["loc"] else "") + e["msg"].removeprefix("Value error, ")
+                for e in exc.errors(include_context=False, include_input=False, include_url=False)]
+    return [str(exc)]
+
+
+@router.post("/archivo/preparar")
+def preparar_archivo(req: ConProyecto) -> dict:
+    """El contenido del archivo a guardar: v2 si el proyecto está completo y es válido, borrador
+    v2 si no, con lo que falta y lo que no casa. Nunca rechaza un proyecto por estar a medias."""
+    datos = {k: v for k, v in copy.deepcopy(req.proyecto).items() if k not in _CLAVES_DE_BORRADOR}
+    datos["guardado_en"] = _ahora()
+    falta = faltantes(datos)
+    problemas: list[str] = []
+    if not falta:
+        try:
+            return {"archivo": modelo.guardar(modelo.abrir(datos)), "completo": True, "faltantes": [], "problemas": []}
+        except (ValidationError, ValueError) as exc:
+            problemas = _mensajes(exc)
+    try:
+        borrador = ArchivoBorrador.model_validate({**datos, "faltantes": falta, "problemas": problemas})
+    except ValidationError as exc:
+        raise _422(exc) from exc
+    return {"archivo": borrador.model_dump(mode="json"), "completo": False, "faltantes": falta, "problemas": problemas}
+
+
+@router.post("/archivo/abrir")
+def abrir_archivo(archivo: dict = Body(...)) -> dict:
+    """Abre un proyecto en planta: v2 completo (validado entero), borrador v2 (validado como
+    borrador) o v1 de una sola cimentación, convertido en un proyecto de un grupo (DI-1)."""
+    if not isinstance(archivo, dict) or archivo.get("formato") != modelo.FORMATO:
+        raise HTTPException(422, detail="El archivo no es un proyecto de este programa (falta la marca de formato).")
+    try:
+        if archivo.get("borrador") is True:
+            b = ArchivoBorrador.model_validate(archivo)
+            # Lo que falta se vuelve a contar: el archivo pudo editarse a mano.
+            datos = b.model_dump(mode="json", exclude={"faltantes", "problemas", "borrador"})
+            return {"proyecto": datos, "borrador": True, "faltantes": faltantes(datos),
+                    "problemas": b.problemas, "convertido_de_v1": False}
+        p = modelo.abrir(archivo)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, detail="El archivo no se abrió: " + " ".join(_mensajes(exc))) from exc
+    datos = modelo.guardar(p)
+    return {"proyecto": datos, "borrador": False, "faltantes": faltantes(datos), "problemas": [],
+            "convertido_de_v1": archivo.get("version") == 1}
+
+
+class CambioDeUnidades(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    proyecto: dict
+    unidades: dict
+
+
+@router.post("/archivo/unidades")
+def cambiar_unidades(req: CambioDeUnidades) -> dict:
+    """El proyecto en otras unidades, completo o a medias. El valor físico no cambia: es la
+    misma conversión de `planta.unidades.reescribir`, con los mismos mapas auditados de
+    `api/unit_fields.py`; a un proyecto a medias solo no se le regeneran las peticiones, que
+    se regeneran al diseñar."""
+    datos = {k: v for k, v in copy.deepcopy(req.proyecto).items() if k not in _CLAVES_DE_BORRADOR}
+    if not faltantes(datos):
+        try:
+            return {"proyecto": unidades.reescribir(datos, req.unidades)}
+        except (ValidationError, ValueError):
+            pass   # válido a medias: se convierte igual, sin regenerar
+    try:
+        desde = modelo.UnitsInput.model_validate(datos.get("unidades") or {}).model_dump()
+        hasta = modelo.UnitsInput.model_validate(req.unidades).model_dump()
+    except ValidationError as exc:
+        raise _422(exc) from exc
+    _convertir(datos, PROJECT_UNIT_FIELDS, desde, hasta)
+    datos["unidades"] = hasta
+    dto = {"aislada": "DesignRequest", "combinada": "CombinedDesignRequest", "conectada": "ConnectedDesignRequest"}
+    for g in datos.get("grupos") or []:
+        if g.get("tipologia") in dto and isinstance(g.get("peticion"), dict):
+            _convertir(g["peticion"], UNIT_FIELDS[dto[g["tipologia"]]], desde, hasta)
+            if "units" in g["peticion"]:
+                g["peticion"]["units"] = hasta
+    for tipologia, plantilla in (datos.get("plantillas") or {}).items():
+        if tipologia in dto and isinstance(plantilla, dict):
+            _convertir(plantilla, UNIT_FIELDS[dto[tipologia]], desde, hasta)
+            if "units" in plantilla:
+                plantilla["units"] = hasta
+    return {"proyecto": datos}
+
+
+def _convertir(datos: dict, mapa: dict[str, str], desde: dict, hasta: dict) -> None:
+    """Cada campo del mapa, de la unidad `desde` a `hasta`, con `convert_for_display` (el factor
+    exacto y las cifras declaradas). Los vacíos se dejan vacíos. Misma regla que
+    `planta.unidades`, que no la expone."""
+    for ruta, magnitud in mapa.items():
+        a, b = desde.get(magnitud), hasta.get(magnitud)
+        if a != b:
+            _aplicar(datos, ruta.split("."), lambda v, m=magnitud, a=a, b=b: convert_for_display(v, m, a, b))
+
+
+def _aplicar(obj: Any, segmentos: list[str], fn) -> None:
+    if obj is None:
+        return
+    cabeza, resto = segmentos[0], segmentos[1:]
+    if cabeza.endswith("[]"):
+        for e in (obj.get(cabeza[:-2]) if isinstance(obj, dict) else None) or []:
+            _aplicar(e, resto, fn)
+        return
+    if not isinstance(obj, dict) or cabeza not in obj:
+        return
+    if resto:
+        _aplicar(obj[cabeza], resto, fn)
+    elif isinstance(obj[cabeza], (int, float)) and not isinstance(obj[cabeza], bool):
+        obj[cabeza] = fn(obj[cabeza])
 
 __all__ = ["router", "piezas_3d", "ALTURA_COLUMNA_ESCENA_M"]

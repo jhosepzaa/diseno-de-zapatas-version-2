@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import {
-  fetchSitioE030, fetchTablasE030,
-  type ReferenceData, type SitioE030, type SoilInput, type TablasE030,
+  fetchSitioE030, fetchTablasE030, unidadesProyectoPlanta,
+  type ReferenceData, type SitioE030, type SoilInput, type TablasE030, type UnitsInput,
 } from "../lib/api";
+import { borradorDesdeArchivo } from "../lib/archivoPlanta";
 import {
   ajustar, area, formaInicial, insertarEnLado, lado, limites, mover, perimetro, quitar,
   type FormaLote, type Vertice,
 } from "../lib/lote";
-import { faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
+import { contenidoDelBorrador, faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
 import Plano, { useAtajosHistorial } from "./Plano";
-import { Num, SoilPanel } from "./SharedInputs";
+import { Num, SoilPanel, UnitsPanel } from "./SharedInputs";
 
 /**
  * Pestaña 01 · Terreno (fase 4 de docs/plan_integracion_interfaz_cima.md).
@@ -59,6 +60,24 @@ export default function Terreno({
   const [frente, setFrente] = useState<number | null>(14);
   const [fondo, setFondo] = useState<number | null>(12);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const [convirtiendo, setConvirtiendo] = useState(false);
+  const [errorUnidades, setErrorUnidades] = useState<string | null>(null);
+  const [nombre, setNombre] = useState(borrador.nombre);
+  useEffect(() => { setNombre(borrador.nombre); }, [borrador.nombre]);
+
+  // Cambiar de unidades lo resuelve el motor para el proyecto entero —elementos, lote, suelo,
+  // materiales, grupos y plantillas—, también a medias: el valor físico no cambia (§9 bis).
+  const cambiarUnidades = async (unidades: UnitsInput) => {
+    setConvirtiendo(true); setErrorUnidades(null);
+    try {
+      const r = await unidadesProyectoPlanta(contenidoDelBorrador(borrador), unidades);
+      onCambio(borradorDesdeArchivo(r.proyecto));
+    } catch (e) {
+      setErrorUnidades(e instanceof Error ? e.message : String(e));
+    } finally {
+      setConvirtiendo(false);
+    }
+  };
 
   // Factor de la unidad de longitud del proyecto a metros, el que entrega el motor (§9 bis).
   const aMetro = reference?.units.length?.find((o) => o.value === u.length)?.to_si ?? 1;
@@ -168,6 +187,18 @@ export default function Terreno({
 
           {lateral === "suelo" && (
             <>
+              <div className="panel">
+                <h2>Proyecto</h2>
+                <div className="panel-body">
+                  <label className="campo-ancho">
+                    <span>Nombre del proyecto</span>
+                    <input value={nombre} aria-label="Nombre del proyecto" onChange={(e) => setNombre(e.target.value)}
+                      onBlur={() => { if (nombre.trim() && nombre !== borrador.nombre) onCambio({ ...borrador, nombre: nombre.trim() }); }} />
+                  </label>
+                </div>
+              </div>
+              <UnitsPanel units={u} reference={reference} converting={convirtiendo} onChange={cambiarUnidades} />
+              {errorUnidades && <div className="note fail" role="alert">{errorUnidades}</div>}
               <div className="panel">
                 <h2>{t.perfil_suelo ? `${t.perfil_suelo} · ${nombrePerfil(t.perfil_suelo)}` : "Tipo de suelo sin elegir"}</h2>
                 <div className="panel-body">

@@ -1556,3 +1556,32 @@ export async function regenerarProyectoPlanta(proyecto: unknown): Promise<Record
   if (!res.ok) throw await errorDeRespuesta(res);
   return res.json();
 }
+
+// --- Archivo del proyecto en planta (2026-11-02) ------------------------------------------
+
+export interface ArchivoPreparado {
+  archivo: Record<string, unknown>;
+  completo: boolean;
+  faltantes: string[];
+  problemas: string[];
+}
+
+export interface ArchivoAbierto {
+  proyecto: Record<string, unknown>;
+  borrador: boolean;
+  faltantes: string[];
+  problemas: string[];
+  convertido_de_v1: boolean;
+}
+
+export function prepararArchivoPlanta(proyecto: unknown) {
+  return postProyectoPlanta<ArchivoPreparado>("archivo/preparar", { proyecto });
+}
+
+export function abrirArchivoPlanta(archivo: unknown) {
+  return postProyectoPlanta<ArchivoAbierto>("archivo/abrir", archivo);
+}
+
+export function unidadesProyectoPlanta(proyecto: unknown, unidades: UnitsInput) {
+  return postProyectoPlanta<{ proyecto: Record<string, unknown> }>("archivo/unidades", { proyecto, unidades });
+}

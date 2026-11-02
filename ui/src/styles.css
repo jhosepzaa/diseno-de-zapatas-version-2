@@ -1975,3 +1975,34 @@ code.tbd, .tbd {
   .fila-3 { grid-template-columns: minmax(0, 1fr); }
   .fila-2 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* --- Archivo del proyecto en planta (2026-11-02) ---------------------------------------- */
+.cima-header .cima-btn.hdr { height: 28px; padding: 0 10px; font-size: 12px; color: var(--hdr-ink); background: transparent; border: 1px solid var(--hdr-line); border-radius: 4px; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+.cima-header .cima-btn.hdr:hover { border-color: var(--hdr-ink); }
+.cima-header .cima-btn.hdr:focus-within, .cima-header .cima-btn.hdr:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.sin-guardar { font: 500 11px var(--mono); color: #f0c060; white-space: nowrap; }
+.aviso-flotante { position: fixed; right: 16px; bottom: 40px; z-index: 50; max-width: min(520px, calc(100vw - 32px)); display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); font-size: 12.5px; }
+.aviso-flotante.ok { border-color: var(--pass-line); background: var(--pass-bg); color: var(--pass-ink); }
+.aviso-flotante.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+.aviso-flotante.fail { border-color: var(--fail-line); background: var(--fail-bg); color: var(--fail-ink); }
+.aviso-flotante span { flex: 1; }
+.rec-sub { font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); margin: 14px 0 6px; }
+.glifo-planta { width: 40px; height: 40px; border: 1.5px solid var(--acc); border-radius: 4px; position: relative; background:
+  linear-gradient(var(--acc), var(--acc)) 9px 9px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 25px 9px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 9px 25px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 25px 25px / 6px 6px no-repeat; }
+@media (max-width: 700px) {
+  .cima-header .cima-btn.hdr { padding: 0 6px; font-size: 11px; }
+  .sin-guardar { display: none; }
+}
+.cima-header .cima-btn.hdr .bt-corto-txt { display: none; }
+@media (max-width: 700px) {
+  .cima-header .cima-btn.hdr .bt-largo { display: none; }
+  .cima-header .cima-btn.hdr .bt-corto-txt { display: inline; }
+  .cima-header .acciones { gap: 4px; flex: none; }
+  /* Con Guardar y Abrir en la cabecera del proyecto, el nombre cede espacio. */
+  .cima-header { gap: 8px; padding: 0 10px; }
+  .cima-header .brand { gap: 8px; }
+  .cima-header .brand .div { display: none; }
+}

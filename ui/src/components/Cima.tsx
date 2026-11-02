@@ -97,6 +97,8 @@ export function CimaHeader({
   onPestana,
   vistaProyecto = false,
   onVistaProyecto,
+  onConvertirEnPlanta,
+  planta,
   subtitulo,
 }: {
   proyecto: string;
@@ -124,6 +126,10 @@ export function CimaHeader({
   vistaProyecto?: boolean;
   /** Vuelve del diseño individual al proyecto en planta. */
   onVistaProyecto?: () => void;
+  /** Convierte el diseño individual activo en un proyecto en planta de un grupo. */
+  onConvertirEnPlanta?: () => void;
+  /** En las pestañas del proyecto en planta: guardar y abrir su archivo. */
+  planta?: { sinGuardar: boolean; onGuardar: () => void; onAbrir: (f: File) => void };
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
 }) {
@@ -158,7 +164,23 @@ export function CimaHeader({
               </span>
             </span>
           )}
-          <span className="units">{unidades}</span>
+          {planta ? (
+            <>
+              {planta.sinGuardar && <span className="sin-guardar" title="Hay cambios que no están en ningún archivo">● Sin guardar</span>}
+              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
+              <label className="cima-btn ghost hdr" title="Abrir un proyecto en planta guardado">
+                <span className="bt-largo">Abrir proyecto</span><span className="bt-corto-txt" aria-hidden="true">Abrir</span>
+                <input type="file" accept=".json,application/json" hidden aria-label="Abrir un proyecto en planta"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) planta.onAbrir(f);
+                  }} />
+              </label>
+            </>
+          ) : (
+            <span className="units">{unidades}</span>
+          )}
           <BotonTema />
         </div>
       </header>
@@ -186,6 +208,12 @@ export function CimaHeader({
               <button className="cima-btn" onClick={onVistaProyecto} title="Todas las cimentaciones del proyecto en planta">
                 Proyecto en planta
               </button>
+              {onConvertirEnPlanta && (
+                <button className="cima-btn ghost" onClick={onConvertirEnPlanta}
+                  title="Lleva esta cimentación al proyecto en planta como un grupo">
+                  Convertir en proyecto
+                </button>
+              )}
             </div>
             <span className="cinta-rotulo">Proyecto</span>
           </div>

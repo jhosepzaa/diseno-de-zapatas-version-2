@@ -103,9 +103,9 @@ export function faltantesProyecto(b: BorradorPlanta): string[] {
   return f;
 }
 
-/** El archivo v2 del borrador, o null si falta algún dato (`faltantesProyecto`). */
-export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
-  if (faltantesProyecto(b).length > 0) return null;
+/** El contenido v2 del borrador, completo o no. Es lo que va al archivo: la API decide si es
+ * un proyecto o un borrador (`POST /api/proyecto-planta/archivo/preparar`). */
+export function contenidoDelBorrador(b: BorradorPlanta): Record<string, unknown> {
   const t = b.terreno;
   return {
     ...b.resto,
@@ -123,6 +123,11 @@ export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
     },
     elementos: b.elementos,
   };
+}
+
+/** El archivo v2 del borrador, o null si falta algún dato (`faltantesProyecto`). */
+export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
+  return faltantesProyecto(b).length > 0 ? null : contenidoDelBorrador(b);
 }
 
 /** Partes del v2 que el borrador guarda aparte, en `resto`, sin editarlas. */
