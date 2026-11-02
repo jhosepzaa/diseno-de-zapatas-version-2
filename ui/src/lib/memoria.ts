@@ -70,3 +70,40 @@ export async function abrirMemoria(tipologia: Tipologia, peticion: object, alter
     throw e;
   }
 }
+
+/**
+ * Memoria del PROYECTO EN PLANTA (fase 10): todas las cimentaciones aprobadas en un documento,
+ * en las unidades del proyecto. La redacta la API (`api/memoria_proyecto.py`), que diseña la
+ * planta antes de escribirla. Mismo mecanismo que la de una alternativa: la pestaña se abre en
+ * el clic.
+ */
+export async function abrirMemoriaProyecto(proyecto: object, nombre: string): Promise<void> {
+  const win = window.open("", "_blank");
+  if (!win) {
+    throw new Error("El navegador bloqueó la pestaña nueva. Permita las ventanas emergentes de esta página para ver la memoria.");
+  }
+  win.document.write(pagina("Generando memoria…", `<h1>Generando la memoria del proyecto «${esc(nombre)}»…</h1>
+<p>El motor diseña las cimentaciones aprobadas y redacta la memoria. Puede tardar unos segundos por cimentación.</p>`));
+  win.document.close();
+  try {
+    const res = await fetch("/api/proyecto-planta/memoria", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ proyecto }),
+    });
+    if (!res.ok) throw await errorDeRespuesta(res);
+    const html = await res.text();
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (!win.closed) {
+      win.document.open();
+      win.document.write(pagina("Memoria no generada", `<h1>No se pudo generar la memoria del proyecto</h1>
+<div class="e">${esc(msg)}</div><p>Puede cerrar esta pestaña.</p>`));
+      win.document.close();
+    }
+    throw e;
+  }
+}

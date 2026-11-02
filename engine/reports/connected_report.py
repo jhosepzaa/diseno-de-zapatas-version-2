@@ -459,7 +459,8 @@ def _tabla_rechazos(
 """
 
 
-def _tabla_traza(alternativa: ConnectedAlternative) -> str:
+def _tabla_traza(alternativa: ConnectedAlternative, u: ReportUnits | None = None) -> str:
+    u = u or ReportUnits()
     filas = ""
     for e in alternativa.result.trace.entries:
         clase = _ESTADO_CLASE.get(e.status, "info")
@@ -468,7 +469,8 @@ def _tabla_traza(alternativa: ConnectedAlternative) -> str:
         )
         filas += (
             f"<tr><td>{_e(e.scope or '—')}</td><td>{_e(e.id)}</td>"
-            f"<td>{_e(e.description)}</td>"
+            f"<td>{_e(e.description)}<br><span style='color:#475065;font-size:.92em'>Resultado: "
+            f"{_e(u.resultado(e.result_value, e.result_unit)[0])}</span></td>"
             f"<td class='eq'>{_e(e.equation_substituted)}</td>"
             f"<td>{_e(e.code_name)} {_e(e.code_reference)}</td>"
             f"<td class='{clase}'>{_e(e.status.value)}</td>"
@@ -476,7 +478,7 @@ def _tabla_traza(alternativa: ConnectedAlternative) -> str:
         )
     return f"""
 <table class="trace-print trace-7">
-<thead><tr><th>Ámbito</th><th>Id</th><th>Verificación</th><th>Sustitución</th>
+<thead><tr><th>Ámbito</th><th>Id</th><th>Verificación y resultado</th><th>Sustitución (SI de la norma)</th>
 <th>Referencia</th><th>Estado</th><th>Pendiente</th></tr></thead>
 <tbody>{filas}</tbody></table>
 <p class="nota">La columna <b>Pendiente</b> distingue una verificación que salió mal de
@@ -568,7 +570,7 @@ salió mal. El estado dice si el motor puede pronunciarse. Que la primera sea PA
 {envolvente}
 
 <h3>Traza de cálculo</h3>
-{_tabla_traza(elegida)}
+{_tabla_traza(elegida, u)}
 """
 
     return f"""<!doctype html>

@@ -324,7 +324,14 @@ no cambia al cambiar de unidad (21 MPa son 214,14 kgf/cm², no 210).
   «250.00 cm»; en resistencia no, porque convertiría un f'c declarado de 211,5 en «212».
 - **La TRAZA se emite siempre en SI**, y la memoria lo dice (`TRACE_IN_SI_NOTE`). No es
   una tabla de resultados: es el registro del cálculo con su sustitución numérica, y
-  además esos valores son contrato congelado (§11).
+  además esos valores son contrato congelado (§11). **En la memoria** (decisión del
+  proyectista, 2026-11-02) el RESULTADO de cada entrada se escribe además en las unidades
+  elegidas, con `ReportUnits.resultado`; la sustitución numérica conserva el SI porque los
+  coeficientes de E.060 están calibrados en MPa y mm (`docs/fase10_memoria_proyecto.md`).
+- **Valores por defecto con unidad:** los de los contratos están en SI, y una petición se
+  lee en sus unidades. En el proyecto en planta, todo campo con unidad no declarado recibe
+  su valor por defecto CONVERTIDO (`api.proyecto_planta.con_defectos_en_unidades`). Un
+  proyecto en tonf/m³ tomaba 24 tonf/m³ de concreto; defecto corregido el 2026-11-02.
 - **No se convierte** lo que el usuario no elige: volumen (m³), área de acero (cm²), masa
   (kg), diámetros y recubrimientos (mm). Son unidades de obra.
 

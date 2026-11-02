@@ -28,6 +28,7 @@ from api.planta_etabs import router as planta_etabs_router
 from api.planta_agente import router as planta_agente_router
 from api.pendientes import router as pendientes_router
 from api.proyecto_planta import router as proyecto_planta_router
+from api.memoria_proyecto import router as memoria_proyecto_router
 from api.sitio_e030 import router as sitio_e030_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
 from engine.optimization.alternative_generator import generate_alternatives
@@ -67,6 +68,7 @@ app.include_router(planta_agente_router)
 app.include_router(sitio_e030_router)
 app.include_router(pendientes_router)
 app.include_router(proyecto_planta_router)
+app.include_router(memoria_proyecto_router)
 
 app.add_middleware(
     CORSMiddleware,

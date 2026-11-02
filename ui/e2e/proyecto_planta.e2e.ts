@@ -89,6 +89,16 @@ test("proyecto en planta: agrupar, aprobar, diseñar y abrir un grupo", async ({
   await expect(page.getByRole("button", { name: "Grupo G2" })).toContainText("CONFORME");
   await expect(page.getByRole("button", { name: /Cimentación G1 viga/ })).toBeVisible();
 
+  // La memoria del proyecto, en una pestaña nueva, en las unidades del proyecto (fase 10).
+  const emergente = page.waitForEvent("popup");
+  await cinta.getByRole("button", { name: "Memoria del proyecto" }).click();
+  const memoria = await emergente;
+  await expect(memoria.locator("h2", { hasText: "8. Cuadro de cimentaciones" })).toBeVisible({ timeout: 120_000 });
+  await expect(memoria.locator("body")).toContainText("Cimentaciones superficiales de concreto armado");
+  await expect(memoria.locator("body")).toContainText("Estado del proyecto: NO VERIFICADA");
+  await expect(memoria.locator("svg[aria-label='Planta de cimentaciones']")).toBeVisible();
+  await memoria.close();
+
   // Todas las cimentaciones en una sola escena 3D.
   await cinta.getByRole("tab", { name: "3D" }).click();
   await expect(page.locator(".escena-proyecto canvas")).toBeVisible();

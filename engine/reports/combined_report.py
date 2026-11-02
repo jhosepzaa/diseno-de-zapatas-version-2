@@ -215,7 +215,8 @@ def render_combined_report_html(
         )
     filas_traza = "".join(
         f"<tr data-scope='{_e(e.scope or '')}' data-check-id='{_e(e.id)}'>"
-        f"<td>{_e(e.id)}</td><td>{_e(e.description)}</td>"
+        f"<td>{_e(e.id)}</td><td>{_e(e.description)}<br><span style='color:#475065;font-size:.92em'>Resultado: "
+        f"{_e(u.resultado(e.result_value, e.result_unit)[0])}</span></td>"
         f"<td class='eq'>{_e(e.equation_substituted)}</td>"
         f"<td>{_e(e.code_name)} {_e(e.code_reference)}</td>"
         f"<td class='{_ESTADO_CLASE.get(e.status, 'info')}'>{_e(e.status.value)}</td></tr>"
@@ -435,7 +436,7 @@ adoptado por el proyectista (apartado 4).</li>
 
 <h2>11. Traza de cálculo</h2>
 <table class="trace-print trace-5">
-<thead><tr><th>Id</th><th>Verificación</th><th>Sustitución</th><th>Referencia</th><th>Estado</th></tr></thead>
+<thead><tr><th>Id</th><th>Verificación y resultado</th><th>Sustitución (SI de la norma)</th><th>Referencia</th><th>Estado</th></tr></thead>
 <tbody>{filas_traza}</tbody></table>
 
 </body></html>"""

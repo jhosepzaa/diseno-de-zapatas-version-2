@@ -147,7 +147,7 @@ def _table(t: ReportTable) -> str:
     return f"{title}<table><thead><tr>{head}</tr></thead><tbody>{body or empty}</tbody></table>{note}"
 
 
-def _trace_entry(entry) -> str:
+def _trace_entry(entry, u=None) -> str:
     hyps = "".join(f"<div class='hyp'>{_e(h)}</div>" for h in entry.hypotheses)
     combo = (
         f" &middot; gobierna <strong>{_e(entry.governing_combo)}</strong>"
@@ -159,6 +159,8 @@ def _trace_entry(entry) -> str:
         if isinstance(entry.result_value, float) and entry.result_value == entry.result_value
         else "—"
     )
+    # El resultado en las unidades del proyectista; el valor SI del motor, al lado (2026-11-02).
+    elegido, convertido = u.resultado(entry.result_value, entry.result_unit) if u else (None, False)
     return f"""
 <div class="eq {_BADGE_CLASS[entry.status]}">
   <div class="eq-head">
@@ -168,10 +170,11 @@ def _trace_entry(entry) -> str:
   <div class="eq-body">
     <div class="lbl">Ecuación</div>
     <div class="formula">{_e(entry.equation_symbolic)}</div>
-    <div class="lbl">Sustitución numérica (variables y unidades)</div>
+    <div class="lbl">Sustitución numérica (unidades SI de la norma)</div>
     <div class="formula">{_e(entry.equation_substituted)}</div>
     <div class="lbl">Resultado</div>
-    <div>{_e(value)} <span class="ref">{_e(entry.result_unit)}</span></div>
+    <div>{f"<strong>{_e(elegido)}</strong> <span class='ref'>(motor: {_e(value)} {_e(entry.result_unit)})</span>" if convertido
+          else f"{_e(value)} <span class='ref'>{_e(entry.result_unit)}</span>"}</div>
     {f'<div class="lbl">Supuestos</div>{hyps}' if hyps else ''}
     <div class="lbl">Fuente normativa</div>
     <div class="cite">{_e(entry.code_name)} — {_e(entry.code_reference)}{combo}</div>
@@ -222,7 +225,7 @@ def render_report_html(report: FootingReport) -> str:
 
     trace_html = "".join(
         f"<div class='section'><h2>{_e(title)}</h2>"
-        + "".join(_trace_entry(e) for e in entries)
+        + "".join(_trace_entry(e, u) for e in entries)
         + ANNEX_AFTER.get(title, "")
         + "</div>"
         for title, entries in report.trace_groups

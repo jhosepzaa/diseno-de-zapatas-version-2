@@ -11,6 +11,7 @@ import {
 } from "../lib/gruposPlanta";
 import { limites } from "../lib/lote";
 import { desdeProyectoV2, faltantesProyecto, proyectoV2, type BorradorPlanta } from "../lib/proyectoPlanta";
+import { abrirMemoriaProyecto } from "../lib/memoria";
 import DatosDeGrupo from "./DatosDeGrupo";
 import Plano from "./Plano";
 
@@ -161,6 +162,16 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
           <div className="cinta-fila">
             <button className="cima-btn acento" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
               Diseñar planta
+            </button>
+            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0}
+              title="Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"
+              onClick={() => {
+                if (!proyecto) return;
+                setError(null);
+                // La pestaña se abre en el mismo clic; el error, si lo hay, se dice también aquí.
+                abrirMemoriaProyecto(proyecto, borrador.nombre).catch((e: unknown) => setError(mensaje(e)));
+              }}>
+              Memoria del proyecto
             </button>
           </div>
           <span className="cinta-rotulo">Cálculo</span>

@@ -29,7 +29,7 @@ from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
-from engine.units.unit_registry import convert_for_display, to_si
+from engine.units.unit_registry import SI_UNITS, convert_for_display, to_si
 from planta import candidatas, comparador, derivacion, modelo, motor, unidades, verificaciones
 from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
 
@@ -46,8 +46,98 @@ def _422(exc: Exception) -> HTTPException:
     return HTTPException(422, detail=str(exc))
 
 
+# --------------------------------------------------------------------- valores por defecto
+#
+# DEFECTO CORREGIDO (2026-11-02). Los contratos de la API tienen valores por defecto escritos en
+# SI —24 kN/m³ para el concreto, pasos de búsqueda de 0,1 m…—, pero cada número de una petición
+# se lee en las unidades que declara. Un proyecto en tonf/m³ que no declaraba el peso del
+# concreto lo tomaba como 24 tonf/m³: diez veces más pesado. En el diseño individual no pasaba
+# porque la pantalla envía siempre el valor; en el proyecto en planta, sí.
+#
+# Antes de derivar nada, cada campo con unidad que el proyecto, una plantilla o la petición de
+# un grupo NO declaran recibe su valor por defecto CONVERTIDO a las unidades del proyecto: el
+# mismo valor físico que el programa quiso siempre (§9 bis). Lo que el proyectista declaró no se
+# toca, y las secciones de las columnas no entran porque salen siempre de los elementos.
+
+def _default_de(modelo_pyd, ruta: str):
+    """(valor por defecto, qué bloques intermedios son opcionales) de un campo, o None."""
+    from pydantic import BaseModel
+    import typing
+
+    m, opcionales = modelo_pyd, []
+    partes = ruta.split(".")
+    for i, k in enumerate(partes):
+        if k.endswith("[]") or m is None:
+            return None
+        campo = m.model_fields.get(k)
+        if campo is None:
+            return None
+        if i == len(partes) - 1:
+            d = campo.default
+            ok = isinstance(d, (int, float)) and not isinstance(d, bool) and d != 0
+            return (d, tuple(opcionales)) if ok else None
+        opcionales.append(not campo.is_required())
+        m = next((a for a in (campo.annotation, *typing.get_args(campo.annotation))
+                  if isinstance(a, type) and issubclass(a, BaseModel)), None)
+    return None
+
+
+def _defectos(modelo_pyd, mapa: dict[str, str], derivadas: tuple[str, ...] = ()) -> dict[str, tuple]:
+    return {ruta: (kind, *dd) for ruta, kind in mapa.items()
+            if not ruta.startswith(derivadas) and (dd := _default_de(modelo_pyd, ruta)) is not None}
+
+
+def _rellenar(obj: dict, defectos: dict[str, tuple], unidades: dict) -> None:
+    """Solo crea un bloque intermedio que el contrato tiene como OPCIONAL: uno obligatorio que
+    falta lo dice la validación («falta la búsqueda»), no se inventa vacío."""
+    for ruta, (kind, d, opcionales) in defectos.items():
+        partes, nodo = ruta.split("."), obj
+        for k, opcional in zip(partes[:-1], opcionales):
+            if not isinstance(nodo.get(k), dict):
+                if nodo.get(k) is not None or not opcional:
+                    break
+                nodo[k] = {}
+            nodo = nodo[k]
+        else:
+            if partes[-1] not in nodo:
+                nodo[partes[-1]] = convert_for_display(d, kind, SI_UNITS[kind], unidades[kind])
+
+
+def con_defectos_en_unidades(datos: dict) -> dict:
+    """El proyecto con los valores por defecto de los campos con unidad en sus unidades."""
+    from api import schemas
+    from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
+
+    salida = copy.deepcopy(datos)
+    try:
+        unidades = modelo.UnitsInput.model_validate(salida.get("unidades") or {}).model_dump()
+    except ValidationError:
+        return salida
+    _rellenar(salida, _defectos(modelo.Proyecto, PROJECT_UNIT_FIELDS), unidades)
+    dto = {"aislada": ("DesignRequest", schemas.DesignRequest, ("column.",)),
+           "combinada": ("CombinedDesignRequest", schemas.CombinedDesignRequest, ("columns",)),
+           "conectada": ("ConnectedDesignRequest", schemas.ConnectedDesignRequest,
+                         ("exterior.bx", "exterior.by", "interior.bx", "interior.by"))}
+    for tipologia, (nombre, modelo_dto, derivadas) in dto.items():
+        defectos = _defectos(modelo_dto, UNIT_FIELDS[nombre], derivadas)
+        if isinstance((salida.get("plantillas") or {}).get(tipologia), dict):
+            _rellenar(salida["plantillas"][tipologia], defectos, unidades)
+        for g in salida.get("grupos") or []:
+            if g.get("tipologia") == tipologia and isinstance(g.get("peticion"), dict):
+                _rellenar(g["peticion"], defectos, unidades)
+    return salida
+
+
+def _rellenar_base(base: dict, tipologia: str, datos: dict) -> None:
+    """La base de un grupo nuevo (plantilla o vacía) con los valores por defecto en unidades."""
+    tmp = con_defectos_en_unidades({**datos, "plantillas": {tipologia: base}})
+    base.clear()
+    base.update(tmp["plantillas"][tipologia])
+
+
 def _regenerado(datos: dict) -> tuple[dict, modelo.Proyecto]:
     """El proyecto con las peticiones de sus grupos reescritas desde los elementos y el lote."""
+    datos = con_defectos_en_unidades(datos)
     try:
         nuevo = unidades.regenerar_peticiones(datos) if datos.get("grupos") else modelo.guardar(modelo.abrir(datos))
         return nuevo, modelo.abrir(nuevo)
@@ -114,6 +204,7 @@ def crear_grupo(req: CrearGrupo) -> dict:
         raise HTTPException(422, detail=f"Ya tienen grupo: {detalle}. Quite o rechace ese grupo primero.")
 
     base = base_de(p, req.tipologia, req.miembros)
+    _rellenar_base(base, req.tipologia, datos)
     miembros = ordenar_miembros(p, req.tipologia, req.miembros, base)
     try:
         peticion = derivacion.peticion_efectiva(p, req.tipologia, miembros, base)
