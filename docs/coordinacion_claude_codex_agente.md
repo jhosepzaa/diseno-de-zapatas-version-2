@@ -9,6 +9,18 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Fuente del lindero de Juliaca · 2026-11-03 · Codex
+
+El proyectista aporta `EST1609 tabiquería COL.dwg`, exige AutoCAD 2027 y confirma
+geometría en metros aunque INSUNITS indica milímetros. Se lee una copia con 2027.1;
+hash del original inalterado. Se entregan croquis y fragmentos con identificadores CAD en
+`docs/lindero_juliaca_dwg_2026_11_03.md` y sus archivos de evidencia.
+
+Pendiente de respuesta: si la zona B marcada junto a Tienda 02 es colindante o pertenece
+al predio. También falta contrastar el contorno con ETABS. No se aplica un lote supuesto,
+no se modifica código de cálculo ni se activa Anthropic. Esta entrega es documentación y
+lectura local; no hay una nueva verificación ni un lector CAD integrado al programa.
+
 ## Cierre de integración manual · 2026-11-01 · Codex
 
 Entrega en `claude/agente`, commit identificado por el asunto

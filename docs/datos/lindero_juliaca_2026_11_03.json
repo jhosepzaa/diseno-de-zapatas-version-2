@@ -1,0 +1,170 @@
+{
+  "fuente": {
+    "archivo": "D:/Practicas ING AYALA/juliaca/correcciones/EST1609 tabiquería COL.dwg",
+    "sha256": "70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8",
+    "bytes": 10083610,
+    "lector": "AutoCAD 2027.1, accoreconsole X.118.0.0",
+    "fecha": "2026-11-03"
+  },
+  "unidades": {
+    "INSUNITS_original": 4,
+    "unidad_de_dibujo_confirmada": "m",
+    "confirmada_por": "proyectista",
+    "fecha_confirmacion": "2026-11-03",
+    "nota": "No se modificó INSUNITS ni se escaló la geometría; se conserva la declaración del proyectista."
+  },
+  "referencia_coordenadas": "CAD original; traslación y orientación respecto de ETABS pendientes de contraste",
+  "aplicado_al_proyecto": false,
+  "entidades_extraidas": 66026,
+  "fragmentos_de_revision": [
+    {
+      "handle": "D47C7",
+      "capa": "00 Losas Estructurales",
+      "cerrada": false,
+      "puntos": [
+        [
+          17.46253762946506,
+          352.7667556053913
+        ],
+        [
+          17.46253762946506,
+          359.8471830675592
+        ],
+        [
+          11.41253761587084,
+          359.8471830675592
+        ],
+        [
+          11.41253761679178,
+          386.9244588088322
+        ],
+        [
+          35.19206820214379,
+          384.5369275063271
+        ],
+        [
+          32.01297570590174,
+          366.3701998699534
+        ],
+        [
+          29.38097010564303,
+          351.0202222635116
+        ],
+        [
+          26.16444429114705,
+          351.416881666154
+        ],
+        [
+          26.18554907303547,
+          351.5599031649608
+        ],
+        [
+          20.96253763238516,
+          352.2825210526389
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4982",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          11.41253762946506,
+          332.1592977038662
+        ],
+        [
+          11.41254867635348,
+          350.5214512287097
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4984",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          23.32602103904134,
+          332.1816420667882
+        ],
+        [
+          26.16444429114705,
+          351.416881666154
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4985",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          34.07302358571684,
+          332.2017986342388
+        ],
+        [
+          23.32602103904134,
+          332.1816420667882
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4986",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          26.16444429114705,
+          351.416881666154
+        ],
+        [
+          29.38097010564303,
+          351.0202222635116
+        ],
+        [
+          34.58539364312088,
+          350.8774378174994
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4987",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          34.58539364312088,
+          350.8774378174994
+        ],
+        [
+          34.07302358571684,
+          332.2017986342388
+        ]
+      ],
+      "bulges": []
+    }
+  ],
+  "rotulo_calle": [
+    {
+      "handle": "D4B8C",
+      "capa": "Annotation - Text",
+      "xy": [
+        16.5653071063565,
+        331.5332018092042
+      ],
+      "texto": "\\A1;{\\pqc;\\fArial|b1|i0|c0|p0;\\W1.000000;CALLE}"
+    }
+  ],
+  "pendientes": [
+    "Confirmar si la zona B del croquis es colindante o forma parte del predio.",
+    "Reconstruir y confirmar el polígono completo; las piezas no son por sí solas una declaración de lindero.",
+    "Contrastar referencias comunes con ETABS antes de aplicar coordenadas al proyecto."
+  ],
+  "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png"
+}
