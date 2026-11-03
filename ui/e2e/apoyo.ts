@@ -77,8 +77,10 @@ export async function declararObligatorios(page: Page, t: Tipologia): Promise<vo
 }
 
 export async function cerrarDatos(page: Page): Promise<void> {
-  const cerrar = page.getByRole("button", { name: "Cerrar datos" });
-  if (await cerrar.isVisible()) await cerrar.click();
+  // Cerrado, el cajón es `inert`: su botón sigue «visible» para Playwright pero no se puede
+  // pulsar. Se mira si está abierto.
+  const abierto = page.locator("aside.cajon.abierto");
+  if (await abierto.count()) await abierto.getByRole("button", { name: "Cerrar datos" }).click();
 }
 
 const TEXTO_CALCULAR: Record<Tipologia, string> = {

@@ -136,6 +136,49 @@ export function sinCargas(e: ElementoPlanta): boolean {
   return e.cargas.length === 0;
 }
 
+/** Una carga declarada con todos sus valores en cero. `conCarga` no la deja así (la quita);
+ * solo la escribe `completarConCero`, a pedido del proyectista. */
+export function enCero(c: CargaElemento): boolean {
+  return !c.P_kN && !c.Mx_kNm && !c.My_kNm && !c.Hx_kN && !c.Hy_kN;
+}
+
+/**
+ * Casos de carga que le faltan a cada COLUMNA con cargas frente a los que declara alguna otra
+ * columna del proyecto (F11-1, decisión del proyectista A + B, 2026-11-03).
+ *
+ * Un grupo exige los mismos casos en todas sus columnas: el conjunto de combinaciones del
+ * programa los pide «aunque alguno valga cero» (`api/schemas.py`). Una columna escrita a mano
+ * con CM y CV junto a otra de ETABS con CM, CV, SX y SY no se podía agrupar, y el aviso llegaba
+ * recién al crear el grupo. Una columna SIN cargas no entra aquí: le faltan todas, y eso ya es
+ * el aviso «sin cargas».
+ */
+export function casosFaltantes(elementos: ElementoPlanta[]): Record<string, TipoCarga[]> {
+  const conCargas = elementos.filter((e) => e.tipo === "columna" && !sinCargas(e));
+  const todos = new Set(conCargas.flatMap((e) => e.cargas.map((c) => c.tipo)));
+  const faltan: Record<string, TipoCarga[]> = {};
+  for (const e of conCargas) {
+    const propios = new Set(e.cargas.map((c) => c.tipo));
+    const f = TIPOS_CARGA.filter((t) => todos.has(t) && !propios.has(t));
+    if (f.length) faltan[e.id] = f;
+  }
+  return faltan;
+}
+
+/** Declara en CERO, como cargas manuales, los casos de `casosFaltantes`. Lo decide el
+ * proyectista con un botón: el programa nunca toma por cero un caso que no se escribió. */
+export function completarConCero(elementos: ElementoPlanta[]): ElementoPlanta[] {
+  const faltan = casosFaltantes(elementos);
+  return elementos.map((e) => {
+    const f = faltan[e.id];
+    if (!f) return e;
+    const cargas = [...e.cargas, ...f.map((tipo) => ({
+      tipo, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "manual" as const, etabs: null,
+    }))];
+    cargas.sort((a, b) => TIPOS_CARGA.indexOf(a.tipo) - TIPOS_CARGA.indexOf(b.tipo));
+    return { ...e, cargas };
+  });
+}
+
 /** Ejes automáticos: las posiciones distintas de los elementos, agrupando las que caen a menos
  * de `tol`. Numerados en X (1, 2, 3…) y con letras en Y (A, B, C…), de abajo hacia arriba. */
 export function ejesAutomaticos(elementos: ElementoPlanta[], tol: number): { x: { pos: number; rotulo: string }[]; y: { pos: number; rotulo: string }[] } {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  alasEnL, conCarga, duplicar, ejesAutomaticos, medidasL, nuevoElemento, poligonos, rotar90,
-  siguienteId, sinCargas, type ElementoPlanta,
+  alasEnL, casosFaltantes, completarConCero, conCarga, duplicar, ejesAutomaticos, enCero, medidasL,
+  nuevoElemento, poligonos, rotar90, siguienteId, sinCargas, type ElementoPlanta,
 } from "./elementos";
 
 const DEF = { col_b: 0.4, col_h: 0.6, placa_L: 1.5, placa_t: 0.25 };
@@ -70,5 +70,25 @@ describe("elementos del proyecto en planta", () => {
     const e = ejesAutomaticos(els, 0.1);
     expect(e.x.map((a) => [a.pos, a.rotulo])).toEqual([[0, "1"], [5, "2"], [10, "3"]]);
     expect(e.y.map((a) => [a.pos, a.rotulo])).toEqual([[0, "A"], [6, "B"]]);
+  });
+
+  it("F11-1: avisa los casos que una columna no declara y otras sí, y los completa en cero solo a pedido", () => {
+    const col = (id: string, x: number) => ({ ...nuevoElemento("columna", x, 0, DEF, []), id });
+    const a = conCarga(conCarga(col("C1", 0), "CM", { P_kN: 45 }), "CV", { P_kN: 12 });
+    let b = conCarga(conCarga(col("C2", 5), "CM", { P_kN: 70 }), "CV", { P_kN: 20 });
+    b = conCarga(conCarga(b, "SX", { P_kN: 16 }), "SY", { My_kNm: 4.9 });
+    const sin = col("C3", 10);                       // sin cargas: ya tiene su propio aviso
+    const placa = { ...nuevoElemento("placa", 12, 0, DEF, []), id: "P1" };
+    const els = [a, b, sin, placa];
+    expect(casosFaltantes(els)).toEqual({ C1: ["SX", "SY"] });
+
+    const hecho = completarConCero(els);
+    const c1 = hecho.find((e) => e.id === "C1")!;
+    expect(c1.cargas.map((c) => c.tipo)).toEqual(["CM", "CV", "SX", "SY"]);
+    expect(c1.cargas.filter(enCero).map((c) => [c.tipo, c.origen])).toEqual([["SX", "manual"], ["SY", "manual"]]);
+    // Lo declarado no cambia, ni la columna sin cargas ni la placa.
+    expect(c1.cargas.slice(0, 2)).toEqual(a.cargas);
+    expect(hecho.slice(1)).toEqual(els.slice(1));
+    expect(casosFaltantes(hecho)).toEqual({});
   });
 });

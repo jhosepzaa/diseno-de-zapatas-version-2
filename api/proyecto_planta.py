@@ -180,8 +180,23 @@ def crear_grupo(req: CrearGrupo) -> dict:
     try:
         peticion = derivacion.peticion_efectiva(p, req.tipologia, miembros, base)
     except derivacion.DerivacionImposible as exc:
+        # Columnas con distintos casos de carga (F11-1): no es un límite del programa sino un
+        # dato que falta, y se dice cómo completarlo (decisión del proyectista A + B, 2026-11-03).
+        if "mismos tipos de carga" in str(exc):
+            raise HTTPException(422, detail=(
+                f"Faltan casos de carga: {exc}. Declárelos en la pestaña 02 en cada columna; si de "
+                "verdad valen cero, «Completar con cero los casos que faltan» los declara en cero."
+            )) from exc
         raise HTTPException(422, detail=f"Fuera del alcance de esta versión: {exc}") from exc
     _, faltan = motor.validar_peticion(req.tipologia, peticion)
+    # El recubrimiento de la cara superior de la combinada no lo exige el contrato (es opcional
+    # en el DTO), pero sin él el motor no diseña: la tabla de E.060 §7.7.1 depende de la
+    # exposición. Un grupo aprobado sin él quedaba «sin diseñar» con un error del motor (flujo
+    # completo de la fase 11, 2026-11-03). Se pide aquí, como lo pide Datos de grupo.
+    cubierta = peticion.get("top_cover") if req.tipologia == "combinada" else None
+    if req.tipologia == "combinada" and not (isinstance(cubierta, dict)
+                                              and (cubierta.get("case") or cubierta.get("explicit_mm"))):
+        faltan = [*faltan, "top_cover: Field required"]
     if faltan:
         raise HTTPException(422, detail=(
             f"Faltan datos de grupo de la {req.tipologia} (pestaña 03 › Datos de grupo): "
@@ -387,7 +402,13 @@ def preparar_archivo(req: ConProyecto) -> dict:
     problemas: list[str] = []
     if not falta:
         try:
-            return {"archivo": modelo.guardar(modelo.abrir(datos)), "completo": True, "faltantes": [], "problemas": []}
+            # Con los valores por defecto en las unidades del proyecto, como en el diseño: la
+            # pantalla guarda solo lo que el proyectista escribió (f'c y fy) y los grupos llevan el
+            # peso del concreto convertido. Sin esto, el modelo comparaba esos 2,44732 tonf/m³
+            # con los 24 de su defecto (DI-1) y el proyecto se guardaba como BORRADOR (defecto
+            # hallado en el flujo completo de la fase 11, 2026-11-03).
+            completo = modelo.guardar(modelo.abrir(con_defectos_en_unidades(datos)))
+            return {"archivo": completo, "completo": True, "faltantes": [], "problemas": []}
         except (ValidationError, ValueError) as exc:
             problemas = _mensajes(exc)
     try:
@@ -410,7 +431,7 @@ def abrir_archivo(archivo: dict = Body(...)) -> dict:
             datos = b.model_dump(mode="json", exclude={"faltantes", "problemas", "borrador"})
             return {"proyecto": datos, "borrador": True, "faltantes": faltantes(datos),
                     "problemas": b.problemas, "convertido_de_v1": False}
-        p = modelo.abrir(archivo)
+        p = modelo.abrir(con_defectos_en_unidades(archivo))
     except (ValidationError, ValueError) as exc:
         raise HTTPException(422, detail="El archivo no se abrió: " + " ".join(_mensajes(exc))) from exc
     datos = modelo.guardar(p)

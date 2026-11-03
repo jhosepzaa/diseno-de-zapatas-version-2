@@ -1,6 +1,6 @@
 import { UNIDADES_APUNTES } from "./lib/unidadesPredeterminadas";
 import SteelWorkspace, { emptySteel } from "./steel/SteelWorkspace";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DetailChecks, { emptySession } from "./detail/DetailChecks";
 import InputPanel from "./components/InputPanel";
 import BeamInputPanel from "./components/BeamInputPanel";
@@ -341,6 +341,15 @@ export default function App() {
   const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
   useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
+  // Un proyecto que empezó sin columnas y recibe la primera (a mano, de ETABS o del agente) pasa
+  // a abrir la pestaña 03 en el proyecto, como si se hubiera abierto ya con columnas. Antes se
+  // quedaba en el diseño individual del ejemplo hasta recargar (fase 11, F11-13).
+  const columnasPlanta = planta.presente.elementos.some((e) => e.tipo === "columna");
+  const habiaColumnas = useRef(columnasPlanta);
+  useEffect(() => {
+    if (columnasPlanta && !habiaColumnas.current) setVista03("proyecto");
+    habiaColumnas.current = columnasPlanta;
+  }, [columnasPlanta]);
   // Archivo del proyecto en planta (2026-11-02): guardado manual con aviso de cambios sin
   // guardar, recientes y un aviso breve de lo que pasó al guardar o abrir.
   const [recientesPlanta, setRecientesPlanta] = useState<RecientePlanta[]>(leerRecientesPlanta);

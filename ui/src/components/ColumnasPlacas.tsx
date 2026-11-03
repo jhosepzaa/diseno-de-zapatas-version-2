@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { verificarElementos, type ReferenceData, type VerificacionElemento } from "../lib/api";
 import {
-  NOMBRE_TIPO, TIPOS_CARGA, alasEnL, carga, conCarga, duplicar, ejesAutomaticos, medidasL,
-  nuevoElemento, poligonos, rotar90, sinCargas, textoSeccion,
+  NOMBRE_TIPO, TIPOS_CARGA, alasEnL, carga, casosFaltantes, completarConCero, conCarga, duplicar,
+  ejesAutomaticos, enCero, medidasL, nuevoElemento, poligonos, rotar90, sinCargas, textoSeccion,
   type ElementoPlanta, type SeccionPorDefecto, type TipoCarga, type TipoElemento,
 } from "../lib/elementos";
 import { ajustar, limites } from "../lib/lote";
 import type { BorradorPlanta } from "../lib/proyectoPlanta";
 import EtabsPanel from "./EtabsPanel";
-import Plano, { useAtajosHistorial } from "./Plano";
+import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
 
 /**
  * Pestaña 02 · Columnas y Placas (fase 5 de docs/plan_integracion_interfaz_cima.md).
@@ -110,6 +110,13 @@ export default function ColumnasPlacas({
   });
 
   const nSinCargas = elementos.filter(sinCargas).length;
+  const faltan = casosFaltantes(elementos);
+  const nIncompletas = Object.keys(faltan).length;
+  const [completadas, setCompletadas] = useState<string | null>(null);
+  const completar = () => {
+    setCompletadas(Object.entries(faltan).map(([id, f]) => `${id} (${f.join(", ")})`).join(", "));
+    cambiarElementos(completarConCero(elementos));
+  };
   const ejes = ejesAutomaticos(elementos, paso * 2);
   const puntosEncuadre = [...lote, ...elementos.map((e) => ({ x_m: e.x_m, y_m: e.y_m }))];
 
@@ -175,12 +182,13 @@ export default function ColumnasPlacas({
           {etabs ? (
             <EtabsPanel borrador={borrador} onCambio={onCambio} onCerrar={() => setEtabs(false)} />
           ) : elegido ? (
-            <PanelElemento e={elegido} u={u} paso={paso} verif={verifDe(elegido.id)}
+            <PanelElemento e={elegido} u={u} paso={paso} verif={verifDe(elegido.id)} faltan={faltan[elegido.id]}
               ids={elementos.map((x) => x.id)}
               onCambio={(e) => { cambiar(e); if (e.id !== sel) setSel(e.id); }}
               onVolver={() => setSel(null)} onRotar={rotarSel} onDuplicar={duplicarSel} onEliminar={quitarSel} />
           ) : (
             <ListaElementos elementos={elementos} u={u} verifDe={verifDe} sinRuta={verif === "sin-ruta"}
+              faltan={faltan} completadas={completadas} onCompletar={completar}
               onElegir={(id) => { setSel(id); setModo("seleccionar"); }} />
           )}
           {!etabs && (
@@ -260,8 +268,8 @@ export default function ColumnasPlacas({
                       onPointerDown={(ev) => {
                         if (modo !== "seleccionar") return;
                         ev.stopPropagation();
-                        (ev.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture?.(ev.pointerId);
                         setSel(e.id);
+                        if (!capturarPuntero(ev.currentTarget.ownerSVGElement, ev.pointerId)) return;
                         const m = (ev.currentTarget.ownerSVGElement as SVGSVGElement).getScreenCTM();
                         const p = m ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : { x: e.x_m, y: -e.y_m };
                         setArrastre({ id: e.id, dx: p.x - e.x_m, dy: -p.y - e.y_m, x: e.x_m, y: e.y_m });
@@ -273,7 +281,7 @@ export default function ColumnasPlacas({
                       {capas.cargas && (
                         <text x={e.x_m + radio * 2} y={-e.y_m - radio * 2 + fuente} fontSize={fuente * 0.75}
                           className={sinCargas(e) ? "aviso-plano" : "cota"}>
-                          {sinCargas(e) ? "sin cargas" : cm ? `CM P ${cm.P_kN} ${u.force}` : "con cargas"}
+                          {sinCargas(e) ? "sin cargas" : cm ? `CM P ${cm.P_kN.toFixed(1)} ${u.force}` : "con cargas"}
                         </text>
                       )}
                     </g>
@@ -291,6 +299,7 @@ export default function ColumnasPlacas({
         <span>SNAP {paso.toFixed(paso < 0.1 ? 2 : 0)} {u.length}</span>
         <span>{elementos.length} elementos</span>
         <span className={nSinCargas ? "aviso" : "bien"}>{nSinCargas ? `${nSinCargas} sin cargas` : "Todos con cargas"}</span>
+        {nIncompletas > 0 && <span className="aviso">{nIncompletas} con casos incompletos</span>}
         <span className="derecha">
           {modo === "seleccionar" ? "SELECCIÓN · arrastre para mover · V C P L R · Ctrl+D · Supr" : `INSERTAR ${NOMBRE_TIPO[modo].toUpperCase()} · pulse sobre la planta · Esc termina`}
         </span>
@@ -299,18 +308,20 @@ export default function ColumnasPlacas({
   );
 }
 
-function avisos(e: ElementoPlanta, v: VerificacionElemento | undefined): string[] {
+function avisos(e: ElementoPlanta, v: VerificacionElemento | undefined, faltan?: TipoCarga[]): string[] {
   const a: string[] = [];
   if (sinCargas(e)) a.push("sin cargas");
+  if (faltan?.length) a.push(`sin ${faltan.join(", ")} (otras columnas los declaran)`);
   if (v?.dentro_del_lote === false) a.push("fuera del terreno");
   if (v && v.superpuesto_con.length) a.push(`se superpone con ${v.superpuesto_con.join(", ")}`);
   if (e.tipo !== "columna") a.push("fuera de alcance (DI-3)");
   return a;
 }
 
-function ListaElementos({ elementos, u, verifDe, sinRuta, onElegir }: {
+function ListaElementos({ elementos, u, verifDe, sinRuta, faltan, completadas, onCompletar, onElegir }: {
   elementos: ElementoPlanta[]; u: BorradorPlanta["unidades"];
   verifDe: (id: string) => VerificacionElemento | undefined; sinRuta: boolean;
+  faltan: Record<string, TipoCarga[]>; completadas: string | null; onCompletar: () => void;
   onElegir: (id: string) => void;
 }) {
   const nCol = elementos.filter((e) => e.tipo === "columna").length;
@@ -325,7 +336,7 @@ function ListaElementos({ elementos, u, verifDe, sinRuta, onElegir }: {
             <thead><tr><th>ID</th><th>Sección ({u.length})</th><th>Avisos</th></tr></thead>
             <tbody>
               {elementos.map((e) => {
-                const a = avisos(e, verifDe(e.id));
+                const a = avisos(e, verifDe(e.id), faltan[e.id]);
                 return (
                   <tr key={e.id} onClick={() => onElegir(e.id)} className="fila-elemento">
                     <td><button className="enlace" onClick={() => onElegir(e.id)}>{e.id}</button></td>
@@ -336,6 +347,21 @@ function ListaElementos({ elementos, u, verifDe, sinRuta, onElegir }: {
               })}
             </tbody>
           </table>
+        )}
+        {Object.keys(faltan).length > 0 && (
+          <div className="note warn" role="status">
+            <p>
+              Una cimentación agrupa columnas con los mismos casos de carga. Les faltan casos que otras
+              columnas declaran: {Object.entries(faltan).map(([id, f]) => `${id} (${f.join(", ")})`).join(", ")}.
+              Escríbalos en cada columna o, si de verdad valen cero, declárelos en cero.
+            </p>
+            <button className="cima-btn" onClick={onCompletar}>Completar con cero los casos que faltan</button>
+          </div>
+        )}
+        {completadas && Object.keys(faltan).length === 0 && (
+          <div className="note pass" role="status">
+            Declarados en cero: {completadas}. Quedan como cargas a mano; Deshacer los quita.
+          </div>
         )}
         {sinRuta && elementos.length > 0 && (
           <p className="hint">
@@ -348,8 +374,9 @@ function ListaElementos({ elementos, u, verifDe, sinRuta, onElegir }: {
   );
 }
 
-function PanelElemento({ e, u, paso, verif, ids, onCambio, onVolver, onRotar, onDuplicar, onEliminar }: {
+function PanelElemento({ e, u, paso, verif, faltan, ids, onCambio, onVolver, onRotar, onDuplicar, onEliminar }: {
   e: ElementoPlanta; u: BorradorPlanta["unidades"]; paso: number; verif: VerificacionElemento | undefined;
+  faltan?: TipoCarga[];
   ids: string[];
   onCambio: (e: ElementoPlanta) => void;
   onVolver: () => void; onRotar: () => void; onDuplicar: () => void; onEliminar: () => void;
@@ -359,7 +386,7 @@ function PanelElemento({ e, u, paso, verif, ids, onCambio, onVolver, onRotar, on
   const idRepetido = id !== e.id && ids.includes(id);
   const num = (v: string) => (v === "" ? null : Number(v));
   const L = medidasL(e.seccion);
-  const a = avisos(e, verif);
+  const a = avisos(e, verif, faltan);
 
   return (
     <div className="panel">
@@ -414,7 +441,7 @@ function PanelElemento({ e, u, paso, verif, ids, onCambio, onVolver, onRotar, on
                 const c = carga(e, t);
                 return (
                   <tr key={t}>
-                    <td><b>{t}</b><small>{NOMBRE_CARGA[t]}</small></td>
+                    <td><b>{t}</b><small>{NOMBRE_CARGA[t]}</small>{c && enCero(c) && <small className="en-cero">declarado en cero</small>}</td>
                     {CAMPOS.map((f) => (
                       <td key={f.clave}>
                         <input type="number" value={c ? c[f.clave] : ""} placeholder="0" aria-label={`${f.rotulo} de ${t}`}

@@ -433,6 +433,18 @@ function EntradasTraza({ entradas }: { entradas: TraceEntry[] }) {
   );
 }
 
+/** Los umbrales que faltan llegan con el nombre del campo del archivo; aquí, con el rótulo de
+ * Datos de grupo, que es donde el proyectista los declara. */
+const UMBRALES: Record<string, string> = {
+  "criterios.holgura_minima_m": "holgura mínima entre cimentaciones",
+  "criterios.distancia_busqueda_vecino_m": "distancia de búsqueda del vecino",
+};
+
+function umbralLegible(t: string): string {
+  const campo = Object.keys(UMBRALES).find((k) => t.startsWith(k));
+  return campo ? UMBRALES[campo] + t.slice(campo.length) : t;
+}
+
 function Propuestas({ r, ocupados, ocupado, onCrear, onCerrar }: {
   r: CandidatasPlanta; ocupados: Set<string>; ocupado: boolean;
   onCrear: (c: CandidatasPlanta["candidatas"][number]) => void; onCerrar: () => void;
@@ -441,7 +453,7 @@ function Propuestas({ r, ocupados, ocupado, onCrear, onCerrar }: {
     <div className="panel" aria-label="Agrupaciones propuestas">
       <h2>Agrupaciones propuestas ({r.candidatas.length})</h2>
       <div className="panel-body">
-        {r.umbrales_faltantes.map((t) => <div key={t} className="note warn">Sin declarar: {t} (Datos de grupo).</div>)}
+        {r.umbrales_faltantes.map((t) => <div key={t} className="note warn">Sin declarar: {umbralLegible(t)} (Datos de grupo).</div>)}
         {r.candidatas.length === 0 && <p className="hint">Ninguna regla propone agrupar: las aisladas caben y no se pisan.</p>}
         <ul className="lista-propuestas">
           {r.candidatas.map((c) => {

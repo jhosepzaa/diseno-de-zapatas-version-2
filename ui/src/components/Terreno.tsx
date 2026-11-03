@@ -9,8 +9,9 @@ import {
   type FormaLote, type Vertice,
 } from "../lib/lote";
 import { contenidoDelBorrador, faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
-import Plano, { useAtajosHistorial } from "./Plano";
+import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
 import { Num, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { INERTE } from "../lib/inerte";
 
 /**
  * Pestaña 01 · Terreno (fase 4 de docs/plan_integracion_interfaz_cima.md).
@@ -109,9 +110,13 @@ export default function Terreno({
   const pendientes = faltantes(borrador);
   const nombrePerfil = (p: string) => tablas?.nombre_perfil[p] ?? "";
 
+  // Mientras la API reescribe el proyecto en las nuevas unidades, la pestaña no se edita: la
+  // respuesta reemplaza el borrador entero, y lo escrito en ese intervalo se perdía (F11-14).
+  const bloqueo = convirtiendo ? INERTE : {};
+
   return (
     <>
-      <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Terreno">
+      <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Terreno" {...bloqueo}>
         <div className="cinta-grupo">
           <div className="cinta-fila mosaicos" role="radiogroup" aria-label="Tipo de suelo">
             {PERFILES.map((p) => (
@@ -167,7 +172,7 @@ export default function Terreno({
         </div>
       </div>
 
-      <section className="terreno" aria-label="Terreno">
+      <section className="terreno" aria-label="Terreno" aria-busy={convirtiendo} {...bloqueo}>
         <aside className="terreno-lateral" aria-label="Contenido seleccionado">
           <div className="terreno-cab">
             <span className="cinta-rotulo">Contenido seleccionado</span>
@@ -368,7 +373,7 @@ function PlanoLote({ lote, paso, aMetro, unidad, onLote, onCursor, onDeshacer, o
           })}
           {dibujado.map((p, i) => (
             <g key={`v${i}`} className="vertice" role="button" aria-label={`Vértice V${i + 1}`}
-              onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture?.(e.pointerId); setArrastre({ i, v: lote }); }}
+              onPointerDown={(e) => { e.stopPropagation(); if (capturarPuntero(e.currentTarget.ownerSVGElement, e.pointerId)) setArrastre({ i, v: lote }); }}
               onDoubleClick={(e) => { e.stopPropagation(); onLote(quitar(lote, i)); }}>
               <circle cx={p.x_m} cy={-p.y_m} r={radio} />
               <text x={p.x_m + radio * 1.4} y={-p.y_m - radio * 1.4} fontSize={fuente * 0.9}>V{i + 1}</text>

@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { cerrarDatos } from "./apoyo";
 async function detail(page: Page) {
-  const close = page.getByRole("button", { name: "Cerrar datos" }); if (await close.isVisible()) await close.click();
+  await cerrarDatos(page);
   await page.getByRole("tab", { name: "C3 / C4", exact: true }).click();
   await page.getByRole("button", { name: "Completo", exact: true }).click();
 }

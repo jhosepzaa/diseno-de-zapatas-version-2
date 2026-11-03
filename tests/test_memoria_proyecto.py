@@ -162,3 +162,19 @@ def test_el_mismo_proyecto_en_tonf_y_en_si_da_la_misma_cimentacion(proyecto, dis
     zb = next(p for p in en_si["piezas"]["G1"] if p["pieza"] == "zapata")
     assert [c for v in za["vertices_m"] for c in v] == pytest.approx([c for v in zb["vertices_m"] for c in v])
     assert za["z_sup_m"] - za["z_inf_m"] == pytest.approx(zb["z_sup_m"] - zb["z_inf_m"])
+
+
+def test_el_proyecto_disenado_se_guarda_completo_como_lo_envia_la_pantalla(diseno):
+    """DEFECTO CORREGIDO (2026-11-03, flujo completo de la fase 11). Los grupos llevan el peso
+    del concreto en las unidades del proyecto (2,44732 tonf/m³); la pantalla guarda los materiales
+    del proyecto tal como se declararon (f'c y fy). Al guardar, el modelo comparaba los grupos con
+    los 24 de su valor por defecto (DI-1) y el proyecto quedaba como BORRADOR."""
+    for g in diseno["proyecto"]["grupos"]:
+        assert g["peticion"]["materials"]["concrete_unit_weight_kNm3"] == pytest.approx(2.44732)
+    como_la_pantalla = {**diseno["proyecto"], "materiales": BASE["materiales"]}
+    r = cliente.post("/api/proyecto-planta/archivo/preparar", json={"proyecto": como_la_pantalla})
+    assert r.status_code == 200 and r.json()["completo"], r.json().get("problemas")
+    assert r.json()["archivo"]["materiales"]["concrete_unit_weight_kNm3"] == pytest.approx(2.44732)
+    # Y se vuelve a abrir completo.
+    r = cliente.post("/api/proyecto-planta/archivo/abrir", json=r.json()["archivo"])
+    assert r.status_code == 200 and r.json()["borrador"] is False

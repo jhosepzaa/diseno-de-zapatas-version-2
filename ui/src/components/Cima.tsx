@@ -3,6 +3,7 @@ import type { Tipologia } from "../lib/api";
 import type { Propiedades } from "../viewer3d/datos";
 import BotonTema from "./BotonTema";
 import IndiceSecciones from "./IndiceSecciones";
+import { INERTE } from "../lib/inerte";
 
 /**
  * Armazón con el formato del diseño CIMA: cabecera oscura, pestañas del proyecto, cinta de
@@ -421,7 +422,9 @@ export function CajonDatos({
 }) {
   const cuerpo = useRef<HTMLDivElement>(null);
   return (
-    <aside className={`cajon ${abierto ? "abierto" : ""}`} aria-label="Datos del proyecto" aria-hidden={!abierto}>
+    // Cerrado, `inert` y no `aria-hidden`: lo saca del orden de foco y de la lectura a la vez. Con
+    // `aria-hidden` el foco se quedaba dentro (en «Cerrar datos») y el navegador lo bloqueaba.
+    <aside className={`cajon ${abierto ? "abierto" : ""}`} aria-label="Datos del proyecto" {...(abierto ? {} : INERTE)}>
       <div className="cajon-cab">
         <div>
           <div className="k">Entradas</div>

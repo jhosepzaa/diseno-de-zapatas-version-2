@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import {calcular,vigilar,type Tipologia} from "./apoyo";
+import {calcular,cerrarDatos,vigilar,type Tipologia} from "./apoyo";
 async function verifyPrint(page: import("@playwright/test").Page, name: string) {
  await page.emulateMedia({media:"print"});await page.setViewportSize({width:1032,height:760});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -13,7 +13,7 @@ for(const type of ["aislada","combinada","conectada"] as Tipologia[]) test(`acer
  const errors=vigilar(page);const source=JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_contexto_entrada.json`),"utf-8")).design;
  await page.goto("/");await expect(page.getByText("Motor conectado")).toBeVisible();
  await page.locator('input[type="file"]').first().setInputFiles({name:"proyecto.zapata.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({formato:"zapata-proyecto",version:1,tipologia:type,peticion:source}))});
- await calcular(page,type);const close=page.getByRole("button",{name:"Cerrar datos"});if(await close.isVisible())await close.click();
+ await calcular(page,type);await cerrarDatos(page);
  await page.getByRole("button",{name:"Propuestas y detalle de acero",exact:true}).click();
  await expect(page.getByRole("button",{name:"Generar propuesta de acero"})).toBeDisabled();
  const select=page.getByRole("combobox",{name:"Alternativa para acero"});const id=await select.locator("option").nth(1).getAttribute("value");expect(id).toBeTruthy();await select.selectOption(id!);
@@ -35,7 +35,7 @@ for(const type of ["aislada","combinada","conectada"] as Tipologia[]) test(`acer
 
 test("C3 ganchos y C4 comercial: geometría calculada, 3D y memoria gráfica",async({page})=>{
  const errors=vigilar(page);await page.goto("/");await expect(page.getByText("Motor conectado")).toBeVisible();await page.getByRole("button",{name:"Empezar",exact:true}).first().click();
- const close=page.getByRole("button",{name:"Cerrar datos"});if(await close.isVisible())await close.click();await page.getByRole("tab",{name:"C3 / C4",exact:true}).click();await page.getByRole("button",{name:"Completo",exact:true}).click();
+ await cerrarDatos(page);await page.getByRole("tab",{name:"C3 / C4",exact:true}).click();await page.getByRole("button",{name:"Completo",exact:true}).click();
  await page.getByRole("button",{name:"Ejemplo sintético · gancho 90°",exact:true}).click();await page.getByRole("button",{name:"Verificar detalle",exact:true}).click();await expect(page.getByRole("region",{name:"Resultado del detalle"})).toBeVisible();
  let response=page.waitForResponse(r=>r.url().endsWith("/api/column-transfer/scene"));await page.getByRole("button",{name:"Ver disposición y anclajes",exact:true}).click();let res=await response;expect(res.status()).toBe(200);let scene=await res.json();expect(scene.paths.some((p:{points:unknown[]})=>p.points.length>3)).toBe(true);
  await page.screenshot({path:"e2e/salida/acero_gancho90.png",fullPage:true});

@@ -162,3 +162,28 @@ def test_la_posicion_de_la_combinada_la_elige_el_programa_salvo_que_se_declare()
     p["grupos"][0]["peticion"]["search"].pop("first_column_edge_distance_m")
     regenerado = con_defectos_en_unidades(p)
     assert regenerado["grupos"][0]["peticion"]["search"]["first_column_edge_distance_m"] is None
+
+
+def test_la_combinada_sin_recubrimiento_superior_no_se_crea():
+    """Sin el recubrimiento de la cara superior el motor no diseña la combinada (E.060 §7.7.1
+    depende de la exposición). El grupo no se crea, y se dice qué falta (fase 11, 2026-11-03)."""
+    sin = copy.deepcopy(BASE)
+    del sin["plantillas"]["combinada"]
+    r = _crear(sin, "combinada", ["C2", "C3"], esperado=422)
+    assert "recubrimiento de la cara superior (top_cover)" in r["detail"]
+
+
+def test_columnas_con_distintos_casos_de_carga_dicen_como_completarlos():
+    """F11-1 (A + B, 2026-11-03): una columna con sismo y otra sin él no se agrupan, y el 422 no
+    dice «fuera de alcance» sino qué falta y cómo declararlo. Declarado en cero, se agrupan."""
+    p = copy.deepcopy(BASE)
+    sismo = [{"tipo": t, "P_kN": 10.0, "Mx_kNm": 5.0, "My_kNm": 0, "Hx_kN": 0, "Hy_kN": 0, "origen": "manual"}
+             for t in ("SX", "SY")]
+    p["elementos"][2]["cargas"] += sismo                       # C3 con sismo, C2 sin él
+    r = _crear(p, "combinada", ["C2", "C3"], esperado=422)
+    assert r["detail"].startswith("Faltan casos de carga")
+    assert "Completar con cero los casos que faltan" in r["detail"]
+    for c in sismo:                                             # lo que hace el botón de la pestaña 02
+        p["elementos"][1]["cargas"].append({**c, "P_kN": 0.0, "Mx_kNm": 0.0})
+    g = _crear(p, "combinada", ["C2", "C3"])["proyecto"]["grupos"][0]
+    assert [k["name"] for k in g["peticion"]["columns"][0]["load_cases"]] == ["CM", "CV", "SX", "SY"]
