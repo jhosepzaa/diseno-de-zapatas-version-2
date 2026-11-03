@@ -538,7 +538,11 @@ sigue midiéndose contra los rangos efectivos. En la combinada, con
 `first_column_edge_distance_m = None` la posición la elige el programa (centra la resultante
 de la combinación permanente, la misma ayuda de predimensionamiento de antes) y se recorta
 contra los linderos (`site_limits`); cada alternativa guarda su posición y la escena y la
-memoria la usan. Sin linderos y con la posición declarada, nada cambia.
+memoria la usan. Sin linderos y con la posición declarada, nada cambia. **En el proyecto en
+planta** la posición no declarada es siempre None, aunque el contrato traiga 0,25 m (decisión A
+del proyectista, 2026-11-03): con la posición fija la zapata no podía crecer hacia atrás de la
+primera columna y crecía de lado (`api.proyecto_planta._posicion_de_la_combinada`,
+`docs/fase10_memoria_proyecto.md` §8).
 
 ### Presión de contacto: dos modelos
 

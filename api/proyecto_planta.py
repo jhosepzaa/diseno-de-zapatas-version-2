@@ -82,8 +82,21 @@ def con_defectos_en_unidades(datos: dict) -> dict:
         if isinstance((salida.get("plantillas") or {}).get(tipologia), dict):
             peticiones.append(salida["plantillas"][tipologia])
         for peticion in peticiones:
+            if tipologia == "combinada":
+                _posicion_de_la_combinada(peticion)
             fill_unit_defaults(peticion, modelo_dto, UNIT_FIELDS[nombre], unidades, derivadas)
     return salida
+
+
+def _posicion_de_la_combinada(peticion: dict) -> None:
+    """En la planta, la posición de la combinada la elige el programa salvo que se declare
+    (decisión del proyectista, 2026-11-03). El 0,25 m del contrato fija el borde inicial a esa
+    distancia del eje de la primera columna: la zapata no podía crecer hacia atrás y crecía de
+    lado (2,60 × 7,25 m en `P2_tres_tipologias_si`). Con None el motor centra la resultante de la
+    combinación permanente y recorta contra los linderos, como en el diseño individual (§13)."""
+    busqueda = peticion.setdefault("search", {})
+    if isinstance(busqueda, dict):
+        busqueda.setdefault("first_column_edge_distance_m", None)
 
 
 def _rellenar_base(base: dict, tipologia: str, datos: dict) -> None:

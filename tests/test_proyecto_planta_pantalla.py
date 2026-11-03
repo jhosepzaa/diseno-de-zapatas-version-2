@@ -145,3 +145,20 @@ def test_comparar_y_candidatas_aceptan_un_proyecto_con_grupos_viejos():
     assert r.json()["opciones"][0]["grupos"][0]["miembros"] == ["C3"]
     r = cliente.post("/api/proyecto-planta/candidatas", json={"proyecto": p})
     assert r.status_code == 200 and "candidatas" in r.json()
+
+
+def test_la_posicion_de_la_combinada_la_elige_el_programa_salvo_que_se_declare():
+    """Decisión A del proyectista (2026-11-03): sin declararla, la posición es None y el motor
+    centra la resultante; el 0,25 m del contrato no se usa en la planta. Lo declarado se respeta."""
+    g = _crear(BASE, "combinada", ["C2", "C3"])["proyecto"]["grupos"][0]
+    assert g["peticion"]["search"]["first_column_edge_distance_m"] is None
+    declarada = copy.deepcopy(BASE)
+    declarada["plantillas"]["combinada"]["search"] = {"first_column_edge_distance_m": 0.6}
+    g = _crear(declarada, "combinada", ["C2", "C3"])["proyecto"]["grupos"][0]
+    assert g["peticion"]["search"]["first_column_edge_distance_m"] == 0.6
+    # Un grupo guardado antes, sin el campo, lo recibe al regenerarse.
+    from api.proyecto_planta import con_defectos_en_unidades
+    p = _crear(BASE, "combinada", ["C2", "C3"])["proyecto"]
+    p["grupos"][0]["peticion"]["search"].pop("first_column_edge_distance_m")
+    regenerado = con_defectos_en_unidades(p)
+    assert regenerado["grupos"][0]["peticion"]["search"]["first_column_edge_distance_m"] is None

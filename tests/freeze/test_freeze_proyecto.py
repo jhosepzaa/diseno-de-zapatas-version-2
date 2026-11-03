@@ -16,7 +16,8 @@ menos un caso.
 Lo que se congela, con el redondeo de `snapshot.round_sig`:
 - `numeros`: los números de la petición derivada de cada grupo, el volumen y la masa de acero de
   la alternativa elegida y las cotas de cada pieza 3D (huellas, fondo y cara superior);
-- `estados`: la alternativa elegida, su estado y su rótulo, si la búsqueda se truncó, cuántas
+- `estados`: las declaraciones de la petición derivada (modelo de análisis, ganchos, posición de
+  la combinada…), la alternativa elegida, su estado y su rótulo, si la búsqueda se truncó, cuántas
   aceptó el motor, el estado del proyecto y los elementos sin diseñar.
 
 No se congela la prosa (notas de búsqueda, pendientes, hipótesis).
@@ -77,7 +78,8 @@ P1 = {
 P1_GRUPOS = [("aislada", ["C1"]), ("aislada", ["C2"])]
 
 # Las tres tipologías en un lote, en SI: conectada de lindero (C1-C2), combinada (C3-C4) y
-# aislada (C5). Rangos explícitos alrededor de la solución de la búsqueda automática, para que
+# aislada (C5). La posición de la combinada no se declara: la elige el programa (decisión A del
+# 2026-11-03). Rangos explícitos alrededor de la solución de la búsqueda automática, para que
 # el caso tarde segundos y no minutos; ninguna solución queda contra un borde.
 P2 = {
     "formato": "zapata-proyecto", "version": 2, "nombre": "P2 conectada, combinada y aislada",
@@ -92,9 +94,9 @@ P2 = {
                                "L_max_m": 2.8, "L_step_m": 0.1, "h_min_m": 0.3, "h_max_m": 0.7,
                                "h_step_m": 0.05}},
         "combinada": {"top_cover": {"case": "contacto_suelo_barras_grandes", "explicit_mm": None},
-                      "search": {"length_min_m": 2.2, "length_max_m": 3.0, "length_step_m": 0.2,
-                                 "width_min_m": 6.5, "width_max_m": 8.5, "width_step_m": 0.25,
-                                 "h_min_m": 0.7, "h_max_m": 1.0, "h_step_m": 0.05}},
+                      "search": {"length_min_m": 3.0, "length_max_m": 6.0, "length_step_m": 0.25,
+                                 "width_min_m": 1.8, "width_max_m": 3.4, "width_step_m": 0.2,
+                                 "h_min_m": 0.45, "h_max_m": 0.75, "h_step_m": 0.05}},
         "conectada": {"analysis_model": "ARTICULADO", "couple_transfer_mode": "EQUILIBRIO_EN_CIMENTACION",
                       "beam": {"b_m": 0.35, "h_m": 0.8, "d_m": 0.72, "support_mode": "SIN_APOYO",
                                "self_weight_mode": "DESPRECIADO"},
@@ -131,15 +133,23 @@ def _disenar(proyecto: dict, grupos: list) -> dict:
     return r.json()
 
 
-def _hojas(valor, ruta: str, numeros: dict) -> None:
+# Textos de la petición que son prosa o rótulo, no declaración.
+_PROSA = ("project_name", "source_notes", "description", "name")
+
+
+def _hojas(valor, ruta: str, numeros: dict, estados: dict | None = None) -> None:
+    """Los números van a `numeros`; con `estados`, las declaraciones (textos, sí/no, None)."""
     if isinstance(valor, dict):
         for k, v in valor.items():
-            _hojas(v, f"{ruta}.{k}", numeros)
+            if k not in _PROSA:
+                _hojas(v, f"{ruta}.{k}", numeros, estados)
     elif isinstance(valor, list):
         for i, v in enumerate(valor):
-            _hojas(v, f"{ruta}[{i}]", numeros)
+            _hojas(v, f"{ruta}[{i}]", numeros, estados)
     elif isinstance(valor, (int, float)) and not isinstance(valor, bool):
         numeros[ruta] = round_sig(float(valor))
+    elif estados is not None:
+        estados[ruta] = valor
 
 
 def _instantanea(j: dict) -> dict:
@@ -152,7 +162,7 @@ def _instantanea(j: dict) -> dict:
     }
     for g in j["proyecto"]["grupos"]:
         gid, d = g["id"], j["grupos"][g["id"]]
-        _hojas(g["peticion"], f"{gid}.peticion", numeros)
+        _hojas(g["peticion"], f"{gid}.peticion", numeros, estados)
         for k in ("volumen_concreto_m3", "masa_acero_kg"):
             numeros[f"{gid}.{k}"] = round_sig(d[k])
         for k in ("tipologia", "alternativa", "estado", "status_label", "truncado", "aceptadas_por_el_motor",

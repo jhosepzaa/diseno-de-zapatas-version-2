@@ -148,3 +148,39 @@ aprobado. Se imprime a PDF con Ctrl+P.
   Rangos explícitos alrededor de la solución, ninguna contra un borde: el archivo tarda unos 10 s.
 - **Armado de las franjas transversales de la combinada y de la viga de conexión en el cuadro:**
   hoy se remite al anexo; el motor los entrega en estructuras distintas.
+
+## 8. Decisión A: la posición de la combinada en la planta (2026-11-03)
+
+**Hallazgo**, al crear el caso congelado `P2_tres_tipologias_si`. El contrato de la combinada trae
+`first_column_edge_distance_m = 0,25 m`: el borde inicial de la zapata a 0,25 m del EJE de la
+primera columna. La pantalla de datos de grupo no lo muestra, de modo que en la planta toda
+combinada salía con esa posición. La zapata no podía crecer hacia atrás de la primera columna y
+crecía de lado: 2,60 × 7,25 m.
+
+**Decisión del proyectista: A.** En la planta, si la plantilla o el grupo no declaran la posición,
+vale None: el motor centra la resultante de la combinación permanente y recorta contra los
+linderos, igual que en el diseño individual (CLAUDE.md §13). Una posición declarada se respeta.
+La opción B (mantener 0,25 m y mostrar el campo) se descartó. Es heurística de búsqueda: cada
+geometría se verifica con los mismos criterios normativos.
+
+Implementación: `api.proyecto_planta._posicion_de_la_combinada`, en `con_defectos_en_unidades`,
+antes de rellenar los valores por defecto (si no, el 0,25 m se escribiría convertido). Cubre la
+creación de grupos, el diseño, el comparador, las candidatas y la memoria. Las rutas de la sesión
+de planta y el agente derivan por su cuenta: pedido anotado en la coordinación.
+
+**Diff por caso** de `baseline_proyecto.json`, regenerado de forma dirigida (solo ese archivo):
+
+| Caso | Grupo | Antes | Después |
+|---|---|---|---|
+| `P2_tres_tipologias_si` | G2 combinada C3-C4 | 2,60 × 7,25 m, h 0,80 m, 15,08 m³, 1044 kg, CONFORME | 4,50 × 2,80 m, h 0,50 m, 6,30 m³, 390 kg, CONFORME |
+| `P2_tres_tipologias_si` | G1 conectada, G3 aislada | — | sin cambios |
+| `P1_dos_aisladas_tonf` | G1, G2 aisladas | — | sin cambios numéricos |
+
+Con la búsqueda automática la combinada pasa de 16,6 m³ a 6,19 m³ (5,05 × 2,45 m). El rango
+explícito del caso se recentró en la nueva solución, sin dejarla contra un borde. En la misma
+regeneración el congelamiento añadió a `estados` las declaraciones de cada petición derivada
+(modelo de análisis, ganchos, posición de la combinada…): son claves nuevas, ningún valor anterior
+cambió. Los congelamientos del motor (`baseline.json`, `baseline_connected.json`) no se tocaron.
+
+Prueba: `tests/test_proyecto_planta_pantalla.py::test_la_posicion_de_la_combinada_la_elige_el_programa_salvo_que_se_declare`;
+quitando la regla, falla.
