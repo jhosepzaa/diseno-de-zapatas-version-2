@@ -7,6 +7,7 @@ import { descargarArchivo, postPlanta, regenerarArchivo, type Archivo, type Grup
   type Correspondencia, type VistaCargas, type ResultadoGrupo, type Candidatas } from "./plantaManualApi";
 import "./plantaManual.css";
 import DatosGrupo from "./DatosGrupo";
+import PanelAgente from "./PanelAgente";
 
 const TIPOS = ["aislada", "combinada", "conectada"] as const;
 const CARGAS = ["CM", "CV", "SX", "SY"] as const;
@@ -246,7 +247,16 @@ export default function PlantaManual({ borrador, onCambio, reference }: {
         <details><summary>Motivos, pendientes, huellas e interferencias de cada alternativa</summary><pre>{JSON.stringify(resultado.datos, null, 2)}</pre></details>
       </section>}
       <details><summary>Registro de decisiones del proyecto</summary><pre>{JSON.stringify(borrador.contenido?.registro ?? [], null, 2)}</pre></details>
-      {validado && <p className="hint">Última validación disponible. El agente sigue pendiente de activación y de sus pruebas con Anthropic.</p>}
+      {validado && <p className="hint">Última validación disponible. Los cambios posteriores se validan antes de enviarlos al agente.</p>}
+      <section aria-label="Asistente del proyecto completo">
+        <h2>Asistente de proyecto</h2>
+        <PanelAgente proyecto={archivoDesdeBorrador(borrador)} prepararProyecto={validar} bloqueado={!!ocupado}
+          onProyecto={p => {
+            if (refAccion.current) throw new Error('Hay una operación manual en curso; no se sustituyó el proyecto.');
+            const archivo = p as Archivo;
+            onCambio(borradorDesdeArchivo(archivo)); setValidado(archivo); setVista(null);
+          }} />
+      </section>
     </main>
     <footer className="cima-estado"><span>Modo manual · {borrador.elementos.length} elementos · {grupos.length} grupos</span><span>Guardar valida el proyecto completo.</span></footer>
   </>;

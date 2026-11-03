@@ -152,3 +152,15 @@ El alcance de B y el trazado I2–P3 quedan resueltos por el proyectista; el con
 queda documentado. Sigue pendiente la alineación con ETABS y la revisión de la superposición.
 Se mantiene `aplicado_al_proyecto = false`. Flujo de trabajo y momento para configurar la
 clave: [primera versión con agente](flujo_primera_version_agente_2026_11_03.md).
+
+## Actualización: superposición de trabajo aprobada
+
+Después de mostrar la superposición de prueba, el proyectista aprueba continuar con ella
+y aplaza la revisión de sus diferencias. La parada de alineación de las secciones anteriores
+queda resuelta para esta referencia de trabajo. Se conserva el historial y se prepara el
+contorno en ejes ETABS mediante la traslación aprobada, sin cambio de escala ni corrección
+de elementos. No se afirma coincidencia individual de todas las referencias candidatas.
+
+Ver [transformación, revisión y pendientes](alineacion_cad_etabs_juliaca_2026_11_03.md).
+El JSON fuente conserva `aplicado_al_proyecto = false`: se ha preparado un componente
+de lote, no un proyecto v2 completo con suelo y materiales del edificio.

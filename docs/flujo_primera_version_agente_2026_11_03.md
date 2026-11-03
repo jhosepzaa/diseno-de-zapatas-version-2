@@ -27,26 +27,25 @@ proyectista. El registro y los estados del motor se conservan.
 | Modelo de proyecto y archivo v2 | Implementado |
 | ETABS 22 y herramientas de planta | Implementados y probados; modelo real leído |
 | Interfaz manual completa de planta | Integrada y probada con API real |
-| Lindero de este proyecto | Alcance y tramo recto I2–P3 confirmados por el proyectista; alineación CAD–ETABS pendiente |
+| Lindero de este proyecto | Alcance, I2–P3 y superposición de trabajo aprobados; contorno en ejes ETABS preparado, discrepancias aplazadas |
 | Lector CAD genérico dentro del programa | Pendiente; la revisión del DWG se hizo con herramientas locales de desarrollo |
 | Agente: servidor, herramientas y tarjetas | Implementados y probados con respuestas simuladas |
-| Panel de conversación en la aplicación | Componente existente, pendiente de montar y sincronizar con el proyecto actual |
+| Panel de conversación en la aplicación | Montado y sincronizado; aceptación, rechazo y protección ante cambios probados localmente |
 | Evaluación con Claude real (C4) | Preparada, no ejecutada; sigue pendiente la clave |
 
 ## Siguiente trabajo
 
-1. Alinear el contorno con ETABS: el alcance y el tramo I2–P3 ya están confirmados por el
-   proyectista. Contrastar referencias comunes y mostrar una superposición antes de aplicar
-   coordenadas al proyecto. No reemplazar el tramo confirmado por una cara de muro.
+1. Usar el contorno en ejes ETABS aprobado para continuar. Conservar las discrepancias
+   aplazadas, resolver el alcance de las placas y completar los datos declarados antes
+   del diseño real. Ver `alineacion_cad_etabs_juliaca_2026_11_03.md`.
 2. Llevar la lectura y la vista previa del lindero a la aplicación. La extracción local de
    este DWG no equivale todavía a un importador CAD general ni a una herramienta del agente.
    Conservar fuente, unidades, alcance confirmado y transformación; revisar el contrato antes
    de ampliar las herramientas permitidas al agente.
-3. Integrar el panel del agente, sincronizar los cambios manuales y proteger las tarjetas
-   frente a cambios posteriores del proyecto. Probar conversación simulada, aceptación,
-   rechazo, registro, errores y funcionamiento sin clave en la aplicación completa.
-4. Revisar la configuración y compatibilidad del cliente Anthropic y elegir el modelo de
-   configuración. Sin solicitudes reales al proveedor mientras no se autorice la evaluación.
+3. Panel integrado y pruebas locales cerrados. Mantener las protecciones de revisión al
+   añadir el futuro lector CAD. Ver `integracion_panel_agente_2026_11_03.md`.
+4. Compatibilidad del cliente contrastada con documentación oficial; el modelo sigue
+   configurable. Sin solicitudes reales al proveedor mientras no se autorice la evaluación.
 5. Con la clave local, ejecutar C4: pruebas de datos faltantes, NO VERIFICADA, esquina,
    superposición, ejemplos conocidos y revisión humana de las conversaciones; medir consumo
    y contrastar el costo con la facturación. Corregir y repetir los casos que fallen.

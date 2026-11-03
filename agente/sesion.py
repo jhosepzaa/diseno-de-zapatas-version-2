@@ -9,6 +9,8 @@ Ninguna escribe en el proyecto: solo `responder_tarjeta`, que es la acción del 
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
@@ -34,6 +36,10 @@ class ErrorHerramienta(Exception):
     """Error que vuelve al modelo como `tool_result` con `is_error`."""
 
 
+class ProyectoDesactualizado(ValueError):
+    """La petición o la propuesta corresponde a otra versión de los datos."""
+
+
 @dataclass
 class Tarjeta:
     id: str
@@ -42,11 +48,13 @@ class Tarjeta:
     estado: str = "pendiente"       # pendiente | aceptada | rechazada
     respondida_en: datetime | None = None
     error: str | None = None
+    revision_proyecto: str | None = None
 
     def a_json(self) -> dict:
         return {"id": self.id, "estado": self.estado, "creada_en": self.creada_en.isoformat(),
                 "respondida_en": self.respondida_en.isoformat() if self.respondida_en else None,
-                "error": self.error, **self.propuesta.model_dump(mode="json")}
+                "error": self.error, "revision_proyecto": self.revision_proyecto,
+                **self.propuesta.model_dump(mode="json")}
 
 
 @dataclass
@@ -61,6 +69,13 @@ class Sesion:
 
     def __post_init__(self):
         self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
+
+    @property
+    def revision_proyecto(self) -> str:
+        """Identidad de los datos; no es un estado ni un parámetro de ingeniería."""
+        contenido = json.dumps(self.proyecto, sort_keys=True, ensure_ascii=False,
+                               separators=(",", ":"), allow_nan=False)
+        return hashlib.sha256(contenido.encode("utf-8")).hexdigest()
 
     def _p(self) -> modelo.Proyecto:
         return modelo.abrir(self.proyecto)
@@ -180,7 +195,7 @@ class Sesion:
             if errores:
                 raise ErrorHerramienta(" ".join(errores))
         tid = f"T{len(self.tarjetas) + 1}"
-        self.tarjetas[tid] = Tarjeta(tid, d, _ahora())
+        self.tarjetas[tid] = Tarjeta(tid, d, _ahora(), revision_proyecto=self.revision_proyecto)
         return {"tarjeta": tid}
 
     def _evaluacion(self, clave: str) -> Evaluacion:
@@ -195,18 +210,22 @@ class Sesion:
         t = self.tarjetas.get(tid)
         if t is None or t.estado != "pendiente":
             raise ValueError(f"La tarjeta «{tid}» no existe o ya fue respondida.")
+        if aceptar and t.revision_proyecto != self.revision_proyecto:
+            raise ProyectoDesactualizado("La propuesta corresponde a otros datos del proyecto. "
+                                         "Vuelva a comparar y solicite una propuesta actualizada.")
         nuevo = copy.deepcopy(self.proyecto)
         if aceptar:
             nuevo = self._aplicar(t.propuesta, nuevo)
-        t.estado, t.respondida_en = ("aceptada" if aceptar else "rechazada"), _ahora()
+        estado, respondida_en = ("aceptada" if aceptar else "rechazada"), _ahora()
         nuevo.setdefault("registro", []).append({
             "id": f"agente.{tid}.{t.creada_en.strftime('%Y%m%dT%H%M%S')}",
             "fecha": t.creada_en.isoformat(), "autor": "agente", "accion": t.propuesta.accion,
             "resumen": t.propuesta.resumen,
-            "justificacion": t.propuesta.justificacion, "respuesta": t.estado,
-            "respondida_en": t.respondida_en.isoformat(),
+            "justificacion": t.propuesta.justificacion, "respuesta": estado,
+            "respondida_en": respondida_en.isoformat(),
         })
         self.proyecto = modelo.guardar(modelo.abrir(nuevo))
+        t.estado, t.respondida_en = estado, respondida_en
         return self.proyecto
 
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:

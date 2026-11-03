@@ -9,6 +9,28 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Superposición aprobada y panel integrado · 2026-11-03 · Codex
+
+El proyectista aprueba continuar con la superposición de prueba y aplaza sus discrepancias.
+Se prepara el contorno CAD en ejes ETABS con la traslación mostrada, sin giro ni cambio de
+escala. Resultado: 29 secciones representables dentro, 13 pares superpuestos; C2, C6 y P3
+sin representación compatible. La revisión de placas con columnas de borde sigue pendiente.
+No se evita la validación C0 ni se crean suelo o materiales supuestos para guardar un v2.
+Fuentes, aprobación, trazas y geometría: `docs/alineacion_cad_etabs_juliaca_2026_11_03.md`.
+
+Se monta el panel del agente en 04, con sincronización y revisión de proyecto/tarjeta,
+control de concurrencia y protección ante respuestas tardías. La API añade cadenas de
+identidad; no añade números de ingeniería. Las herramientas y permisos se conservan.
+Detalle y reproducción local: `docs/integracion_panel_agente_2026_11_03.md`.
+
+Validación: 67 Python focalizadas, 170 Vitest, dos recorridos de Chrome, TypeScript,
+ESLint y build aprobados; otras 24 pruebas de geometría y elementos aprobadas. Tres
+mutaciones detectadas. No se ejecuta Anthropic ni C4.
+La batería completa con freeze sigue siendo requisito antes de integración en main.
+Archivo compartido: `docs/estado_proyecto.md`, únicamente estado y enlaces.
+Entrega en `claude/agente`, commit local identificado por el asunto
+`feat(agente): integrar panel y registrar alineacion aprobada de Juliaca`; sin push ni merge.
+
 ## I2–P3 confirmado · 2026-11-03 · Codex
 
 Respuesta expresa del proyectista al detalle contrastado: **Sí, el lindero sigue I2–P3**.

@@ -10,13 +10,18 @@ El proyectista aporta el DWG de Juliaca, exige AutoCAD 2027 y confirma metros. L
 derecha es vecina y se excluye; la izquierda y la posterior son propias. Se prepara un
 contorno con fuente por vértice. El contraste nativo de I2–P3 sitúa las caras CAD cercanas
 aproximadamente 10 cm hacia dentro. El proyectista confirma expresamente el lindero recto
-I2–P3; esta definición queda resuelta. No se aplica aún el contorno a un proyecto:
-la alineación con ETABS y su superposición siguen pendientes.
+I2–P3; esta definición queda resuelta. El proyectista aprueba continuar con la superposición
+de prueba y aplaza las discrepancias. Se prepara el contorno en ejes ETABS, conservando
+escala y geometría: 29 secciones representables dentro, 13 pares superpuestos y tres
+elementos sin representación compatible. No se genera un v2 completo con datos supuestos.
 Detalle: `docs/lindero_juliaca_dwg_2026_11_03.md`.
+Transformación y revisión: `docs/alineacion_cad_etabs_juliaca_2026_11_03.md`.
 
-La revisión local del DWG aún no es un lector CAD integrado. También falta montar y
-sincronizar el panel del agente. La clave se configura localmente después de las pruebas
-de integración sin API, antes de C4. El modelo real de Claude sigue sin probarse.
+La revisión local del DWG aún no es un lector CAD integrado. El panel del agente ya está
+montado y sincronizado, con protección de propuestas antiguas. Pruebas locales: 67 Python,
+170 Vitest, dos recorridos de navegador y build aprobados; tres mutaciones detectadas.
+La clave se configura localmente antes de C4. El modelo real de Claude sigue sin probarse.
+Detalle: `docs/integracion_panel_agente_2026_11_03.md`.
 Flujo y pendientes: `docs/flujo_primera_version_agente_2026_11_03.md`.
 
 ## Flujo manual del proyecto en planta · 2026-11-01

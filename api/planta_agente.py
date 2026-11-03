@@ -8,21 +8,38 @@ proyectista; el agente no tiene ninguna ruta para aplicarla.
 from __future__ import annotations
 
 import secrets
+from contextlib import contextmanager
+from threading import Lock
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agente import config
-from agente.sesion import Sesion
+from agente.sesion import Sesion, ProyectoDesactualizado
 
 router = APIRouter(prefix="/api/planta/agente", tags=["Planta · agente"])
 _SESIONES: dict[str, Sesion] = {}
+_CANDADOS: dict[str, Lock] = {}
 
 
 def _sesion(sid: str) -> Sesion:
     if sid not in _SESIONES:
         raise HTTPException(404, detail=f"No hay sesión «{sid}» del agente.")
     return _SESIONES[sid]
+
+
+@contextmanager
+def _operacion(sid: str, revision: str | None):
+    s = _sesion(sid)
+    candado = _CANDADOS.setdefault(sid, Lock())
+    if not candado.acquire(blocking=False):
+        raise HTTPException(409, detail="La sesión está ocupada. Espere a que termine la operación.")
+    try:
+        if revision is not None and revision != s.revision_proyecto:
+            raise HTTPException(409, detail="El proyecto de la sesión cambió. Sincronice antes de continuar.")
+        yield s
+    finally:
+        candado.release()
 
 
 @router.get("/estado")
@@ -36,8 +53,12 @@ def estado() -> dict:
             "sin_agente": "Sin clave o sin conexión, el programa sigue completo en modo manual."}
 
 
-class NuevaSesion(BaseModel):
+class EntradaRevision(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    revision: str | None = None
+
+
+class NuevaSesion(EntradaRevision):
     proyecto: dict
 
 
@@ -49,11 +70,10 @@ def nueva_sesion(req: NuevaSesion) -> dict:
         raise HTTPException(422, detail=str(exc)) from exc
     sid = secrets.token_hex(8)
     _SESIONES[sid] = s
-    return {"sesion": sid, "privacidad": config.PRIVACIDAD}
+    return {"sesion": sid, "privacidad": config.PRIVACIDAD, "revision": s.revision_proyecto}
 
 
-class Mensaje(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class Mensaje(EntradaRevision):
     texto: str = Field(min_length=1)
 
 
@@ -61,12 +81,14 @@ class Mensaje(BaseModel):
 def mensaje(sid: str, req: Mensaje) -> dict:
     from agente.bucle import conversar
 
-    s = _sesion(sid)
+    _sesion(sid)
     if not config.hay_credenciales():
         raise HTTPException(409, detail="No hay clave de API en el servidor (ANTHROPIC_API_KEY): el agente no está "
                                         "disponible. El programa sigue completo en modo manual.")
-    salida = conversar(s, req.texto)
-    salida["proyecto"] = s.proyecto
+    with _operacion(sid, req.revision) as s:
+        salida = conversar(s, req.texto)
+        salida["proyecto"] = s.proyecto
+        salida["revision"] = s.revision_proyecto
     return salida
 
 
@@ -81,17 +103,19 @@ def tarjetas(sid: str) -> list[dict]:
     return [t.a_json() for t in _sesion(sid).tarjetas.values()]
 
 
-class Respuesta(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class Respuesta(EntradaRevision):
     aceptar: bool
 
 
 @router.post("/{sid}/tarjetas/{tid}")
 def responder(sid: str, tid: str, req: Respuesta) -> dict:
     """Aceptar o Rechazar: lo hace el proyectista. Devuelve el proyecto, con el registro."""
-    s = _sesion(sid)
     try:
-        return {"proyecto": s.responder_tarjeta(tid, req.aceptar), "tarjeta": s.tarjetas[tid].a_json()}
+        with _operacion(sid, req.revision) as s:
+            proyecto = s.responder_tarjeta(tid, req.aceptar)
+            return {"proyecto": proyecto, "tarjeta": s.tarjetas[tid].a_json(), "revision": s.revision_proyecto}
+    except ProyectoDesactualizado as exc:
+        raise HTTPException(409, detail=str(exc)) from exc
     except (ValidationError, ValueError) as exc:
         raise HTTPException(422, detail=str(exc)) from exc
 
@@ -99,9 +123,12 @@ def responder(sid: str, tid: str, req: Respuesta) -> dict:
 @router.put("/{sid}/proyecto")
 def actualizar_proyecto(sid: str, req: NuevaSesion) -> dict:
     """La interfaz manda el proyecto cuando el proyectista lo edita a mano."""
-    s = _sesion(sid)
     try:
-        s.proyecto = Sesion(req.proyecto).proyecto
+        with _operacion(sid, req.revision) as s:
+            anterior = s.revision_proyecto
+            s.proyecto = Sesion(req.proyecto).proyecto
+            if anterior != s.revision_proyecto:
+                s.evaluaciones.clear()
+            return {"proyecto": s.proyecto, "revision": s.revision_proyecto}
     except (ValidationError, ValueError) as exc:
         raise HTTPException(422, detail=str(exc)) from exc
-    return {"proyecto": s.proyecto}

@@ -1,0 +1,186 @@
+{
+  "fecha": "2026-11-03",
+  "caracter": "Superposición de trabajo aprobada por el proyectista; discrepancias pendientes.",
+  "fuente_etabs_actual": {
+    "archivo": "D:\\Practicas ING AYALA\\juliaca\\MOD 01 1908 V1 PLACA 1a.EDB",
+    "sha256": "05c418c25d6486e08b8f7650cefd2b52ce3374146d1c8433b8d3e386c7356fe0",
+    "grillas": [
+      {
+        "nombre": "G1",
+        "datos": [
+          0,
+          0.0,
+          0.0,
+          0.0,
+          "Cartesian",
+          6,
+          10,
+          [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          [
+            0.0,
+            4.45,
+            5.75,
+            9.3,
+            11.35,
+            14.200000000000001
+          ],
+          [
+            0.0,
+            3.6,
+            6.45,
+            12.0,
+            15.25,
+            20.35,
+            21.1,
+            22.650000000000002,
+            24.1,
+            27.35
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            "b",
+            "b",
+            "b",
+            "b",
+            "b",
+            "b"
+          ],
+          [
+            "a",
+            "a",
+            "a",
+            "a",
+            "a",
+            "a",
+            "a",
+            "a",
+            "a",
+            "a"
+          ]
+        ]
+      }
+    ]
+  },
+  "hipotesis": [
+    "Correspondencias inferidas por forma y posición relativa; el proyectista aprueba continuar con esta superposición, sin cerrar las discrepancias individuales.",
+    "Transformación de prueba por traslación, giro 0°, escala sin modificar; se hace coincidir solo C18 con el centro de D4D5F."
+  ],
+  "traslacion_etabs_a_cad_m": [
+    11.712525122759544,
+    332.5974154039332
+  ],
+  "correspondencias_candidatas": [
+    {
+      "elemento_etabs": "C18",
+      "handles_cad_candidatos": [
+        "D4D5F"
+      ],
+      "punto_cad_candidato": [
+        11.712525122759544,
+        336.1974154039398
+      ],
+      "punto_etabs": [
+        0.0,
+        3.6000000000065504
+      ],
+      "punto_etabs_trasladado": [
+        11.712525122759544,
+        336.1974154039398
+      ],
+      "residuo_m": 0.0,
+      "correspondencia_confirmada": false
+    },
+    {
+      "elemento_etabs": "C16",
+      "handles_cad_candidatos": [
+        "D4D53",
+        "D4D54"
+      ],
+      "punto_cad_candidato": [
+        16.112530934096597,
+        336.3973241402924
+      ],
+      "punto_etabs": [
+        4.45,
+        3.6000000000065504
+      ],
+      "punto_etabs_trasladado": [
+        16.162525122759543,
+        336.1974154039398
+      ],
+      "residuo_m": 0.2060653337419501,
+      "correspondencia_confirmada": false
+    },
+    {
+      "elemento_etabs": "C15",
+      "handles_cad_candidatos": [
+        "D4D56"
+      ],
+      "punto_cad_candidato": [
+        16.112530963688542,
+        333.11839127526366
+      ],
+      "punto_etabs": [
+        4.45,
+        0.0
+      ],
+      "punto_etabs_trasladado": [
+        16.162525122759543,
+        332.5974154039332
+      ],
+      "residuo_m": 0.5233691569530419,
+      "correspondencia_confirmada": false
+    }
+  ],
+  "distancia_c15_c16_m": {
+    "etabs": 3.6000000000065504,
+    "cad_candidato": 3.2789328650287644,
+    "diferencia": 0.32106713497778605
+  },
+  "aplicado_al_proyecto": false,
+  "conclusion": "Se adopta la traslación mostrada por aprobación del proyectista. Se transforma únicamente el contorno CAD a ejes ETABS; no se escalan ni corrigen elementos o reacciones. Las discrepancias quedan abiertas.",
+  "aprobacion_del_proyectista": {
+    "fecha": "2026-11-03",
+    "autor": "proyectista",
+    "respuesta_literal": "La superposicion de prueba que estas proponiendo esta bien. Continua con esa, esos errores que mencionas de discontinuidad lo veremos posteriormente",
+    "alcance": "Continuar con la transformación de prueba mostrada; diferencias CAD–ETABS pendientes de revisión. No se certifica la coincidencia de todas las columnas."
+  }
+}

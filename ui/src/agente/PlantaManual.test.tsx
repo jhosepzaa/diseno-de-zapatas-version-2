@@ -43,7 +43,8 @@ it('presenta el motivo del servidor y conserva el borrador cuando falla la valid
 });
 
 it('los datos avanzados inválidos no provocan una escritura ni un error sin capturar', async () => {
-  const fetch = vi.fn(); vi.stubGlobal('fetch', fetch);
+  const fetch = vi.fn(async () => new Response(JSON.stringify({ disponible: false, privacidad: 'Datos del proyecto', sin_agente: 'Modo manual' })));
+  vi.stubGlobal('fetch', fetch);
   const b = borradorVacio();
   b.elementos = [{ id: 'C1', tipo: 'columna', x_m: 2, y_m: 2, theta_deg: 0,
     seccion: { forma: 'cuadrada', bx_m: 0.4, by_m: 0.4, alas: null }, cargas: [] }];
@@ -53,5 +54,6 @@ it('los datos avanzados inválidos no provocan una escritura ni un error sin cap
   fireEvent.change(screen.getByLabelText('Datos propios del grupo'), { target: { value: '{' } });
   expect(screen.getByRole('alert')).toHaveTextContent('JSON válido');
   // Se valida antes de escribir, nunca se envía JSON arbitrario como una nueva regla.
-  await waitFor(() => expect(fetch).not.toHaveBeenCalled());
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  expect(fetch).toHaveBeenCalledWith('/api/planta/agente/estado');
 });

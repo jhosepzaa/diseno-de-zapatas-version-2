@@ -13,7 +13,7 @@
     "fecha_confirmacion": "2026-11-03",
     "nota": "No se modificó INSUNITS ni se escaló la geometría; se conserva la declaración del proyectista."
   },
-  "referencia_coordenadas": "CAD original; traslación y orientación respecto de ETABS pendientes de contraste",
+  "referencia_coordenadas": "CAD original; transformación de trabajo aprobada, disponible en lote_juliaca_etabs_2026_11_03.json",
   "aplicado_al_proyecto": false,
   "entidades_extraidas": 66026,
   "fragmentos_de_revision": [
@@ -242,7 +242,7 @@
     }
   ],
   "pendientes": [
-    "Contrastar referencias comunes con ETABS y mostrar la superposición antes de aplicar coordenadas al proyecto."
+    "Revisar discrepancias CAD–ETABS aplazadas por el proyectista; no forzar coincidencias."
   ],
   "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png",
   "confirmacion_alcance": {
@@ -612,5 +612,14 @@
     "aplicado_al_proyecto": false,
     "vista": "../imagenes/contraste_tramo_juliaca_2026_11_03.png"
   },
-  "vista_tramo_confirmado": "../imagenes/lindero_tramo_confirmado_juliaca_2026_11_03.png"
+  "vista_tramo_confirmado": "../imagenes/lindero_tramo_confirmado_juliaca_2026_11_03.png",
+  "alineacion_de_trabajo": {
+    "aprobacion": {
+      "fecha": "2026-11-03",
+      "autor": "proyectista",
+      "respuesta_literal": "La superposicion de prueba que estas proponiendo esta bien. Continua con esa, esos errores que mencionas de discontinuidad lo veremos posteriormente",
+      "alcance": "Continuar con la transformación de prueba mostrada; diferencias CAD–ETABS pendientes de revisión. No se certifica la coincidencia de todas las columnas."
+    },
+    "archivo": "lote_juliaca_etabs_2026_11_03.json"
+  }
 }
