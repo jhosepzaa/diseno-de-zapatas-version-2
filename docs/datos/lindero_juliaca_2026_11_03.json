@@ -242,7 +242,7 @@
     }
   ],
   "pendientes": [
-    "Contrastar la reconstrucción del contorno, especialmente el tramo I2–P3, antes de aplicarlo.",
+    "Confirmar con el proyectista el trazado de lindero I2–P3; el contraste CAD no lo demuestra.",
     "Contrastar referencias comunes con ETABS antes de aplicar coordenadas al proyecto."
   ],
   "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png",
@@ -402,5 +402,202 @@
       "Contorno que incluye indebidamente al vecino B.",
       "Contorno que omite el terreno propio de la izquierda."
     ]
+  },
+  "contraste_tramo": {
+    "fecha": "2026-11-03",
+    "programa": "AutoCAD 2027.1",
+    "copia_limpia_sha256_antes_y_despues": "70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8",
+    "metodo": "Consulta nativa cruzada en WCS y contraste de coordenadas DXF; sin crear entidades en la copia limpia.",
+    "ventana_consulta_m": {
+      "min": [
+        11.35,
+        350.5
+      ],
+      "max": [
+        11.55,
+        359.87
+      ],
+      "nota": "Ventana de investigación; no es tolerancia de aceptación."
+    },
+    "seleccion_nativa": [
+      {
+        "handle": "D4D50",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4E",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4D",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4B",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4A",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D49",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D48",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D47",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D46",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4B45",
+        "tipo": "LWPOLYLINE",
+        "capa": "2D Drafting - General"
+      },
+      {
+        "handle": "D4B1A",
+        "tipo": "LINE",
+        "capa": "00 Vigas"
+      },
+      {
+        "handle": "D4B15",
+        "tipo": "LINE",
+        "capa": "00 Vigas"
+      },
+      {
+        "handle": "D4983",
+        "tipo": "LWPOLYLINE",
+        "capa": "Morph - General"
+      },
+      {
+        "handle": "D4982",
+        "tipo": "LWPOLYLINE",
+        "capa": "Morph - General"
+      },
+      {
+        "handle": "D4917",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4916",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4912",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D490B",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D490A",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4880",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D487F",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D47CB",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C7",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C5",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C4",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D479E",
+        "tipo": "LWPOLYLINE",
+        "capa": "Model Unit - Zone"
+      },
+      {
+        "handle": "D479D",
+        "tipo": "LWPOLYLINE",
+        "capa": "Model Unit - Zone"
+      }
+    ],
+    "tipos_seleccionados": {
+      "LWPOLYLINE": 17,
+      "HATCH": 5,
+      "LINE": 2,
+      "WIPEOUT": 3
+    },
+    "longitud_i2_p3_m": 9.325731838856,
+    "reconstruccion_independiente": [
+      {
+        "handle": "D47CB",
+        "segmento": 2,
+        "p": [
+          11.51253742627932,
+          356.5971831270071
+        ],
+        "q": [
+          11.51253729365872,
+          353.3971830977659
+        ],
+        "separacion_reconstruida_m": 0.09999422161243032,
+        "distancia_nativa_autocad_m": 0.099994221612
+      },
+      {
+        "handle": "D4D4B",
+        "segmento": 0,
+        "p": [
+          11.51253760434822,
+          359.5970200557455
+        ],
+        "q": [
+          11.51253729365872,
+          353.3471831309278
+        ],
+        "separacion_reconstruida_m": 0.09999423887346381,
+        "distancia_nativa_autocad_m": 0.099994238873
+      }
+    ],
+    "conclusion": "La consulta no identifica una entidad que represente el lindero completo I2–P3. Las caras cercanas de los objetos contrastados quedan aproximadamente 0,10 m hacia el interior.",
+    "limitacion": "La consulta geométrica de esta franja no certifica el lindero de propiedad ni sustituye el plano perimétrico.",
+    "control_de_procedencia": "Se descartó una consulta inicial a la copia utilizada en pruebas de área porque conservaba dos polilíneas generadas para esas pruebas. La consulta de 27 objetos y las distancias proceden de una copia nueva con hash idéntico al original.",
+    "confirmacion_del_tramo_por_proyectista": null,
+    "aplicado_al_proyecto": false,
+    "vista": "../imagenes/contraste_tramo_juliaca_2026_11_03.png"
   }
 }

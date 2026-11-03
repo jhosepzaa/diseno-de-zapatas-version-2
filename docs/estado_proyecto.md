@@ -2,7 +2,21 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-01.
+Última actualización: 2026-11-03.
+
+## Fuente CAD y preparación del agente · 2026-11-03
+
+El proyectista aporta el DWG de Juliaca, exige AutoCAD 2027 y confirma metros. La zona
+derecha es vecina y se excluye; la izquierda y la posterior son propias. Se prepara un
+contorno con fuente por vértice. El contraste nativo de I2–P3 no demuestra el lindero:
+las caras CAD cercanas están aproximadamente 10 cm hacia dentro. Se consulta el trazado
+al proyectista y no se aplica la propuesta a un proyecto. Alineación con ETABS pendiente.
+Detalle: `docs/lindero_juliaca_dwg_2026_11_03.md`.
+
+La revisión local del DWG aún no es un lector CAD integrado. También falta montar y
+sincronizar el panel del agente. La clave se configura localmente después de las pruebas
+de integración sin API, antes de C4. El modelo real de Claude sigue sin probarse.
+Flujo y pendientes: `docs/flujo_primera_version_agente_2026_11_03.md`.
 
 ## Flujo manual del proyecto en planta · 2026-11-01
 

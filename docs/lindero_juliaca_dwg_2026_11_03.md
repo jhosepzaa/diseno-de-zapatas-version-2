@@ -73,6 +73,40 @@ Contraste de la propuesta, en coordenadas CAD:
 - Dos mutaciones de la geometría en memoria son detectadas por los controles: incluir B
   y omitir el terreno izquierdo. No se modifica código de cálculo.
 
+## Contraste específico del tramo I2–P3
+
+Se consulta directamente en AutoCAD 2027 una copia nueva del original, sin añadir geometría.
+Su SHA-256 coincide con el original antes y después de la consulta. Con UCS World, una
+selección cruzada entre (11,35; 350,50) y (11,55; 359,87) devuelve **27 objetos**, incluidos
+cinco rellenos HATCH y tres máscaras WIPEOUT; ningún INSERT. La ventana es una búsqueda
+de evidencia, no una tolerancia de aceptación de linderos.
+
+![Detalle del contraste de I2–P3](imagenes/contraste_tramo_juliaca_2026_11_03.png)
+
+**Resultado del contraste:** no se identificó en esa consulta una entidad que respalde
+todo el tramo discontinuo como lindero. Las entidades adyacentes de losa y columna están
+hacia el interior de la propuesta. En el punto medio:
+
+| Entidad | Distancia nativa AutoCAD al trazo propuesto |
+|---|---|
+| `D47CB`, segmento 2, losa | 0,099994221612 m |
+| `D4D4B`, segmento 0, columna | 0,099994238873 m |
+
+AutoCAD mide 9,325731838856 m entre I2 y P3. Las distancias se reconstruyeron de forma
+independiente interpolando la coordenada X de las caras a la Y del punto medio: coinciden
+a seis cifras significativas. Se conservan selección, coordenadas y medidas en la evidencia
+JSON. Esto demuestra la separación aproximada de 10 cm, no la posición del lindero real.
+
+Control de procedencia: una consulta inicial usó la copia de las pruebas de área, que había
+conservado dos polilíneas generadas para esas pruebas. Se descartó esa consulta y se repitió
+con una copia nueva del original. Esas dos polilíneas no forman parte de los 27 objetos de
+la evidencia final. La consulta limpia se cerró descartando cambios.
+
+El contraste CAD queda realizado, con conclusión insuficiente para aprobar el lindero.
+Se pregunta al proyectista si el límite continúa por I2–P3, aproximadamente 10 cm por fuera
+de las caras CAD, o si necesita verificar otro trazado. Hasta la respuesta se conserva la
+propuesta sin aplicarla; no se la sustituye silenciosamente por la cara del muro.
+
 ## Frontera con el proyecto y ETABS
 
 La lectura ETABS conservada del 2026-11-01 corresponde a
@@ -97,5 +131,7 @@ esta entrega solo registra datos y documentación, sin cambios de código de ing
 No se ha escrito ningún lote en un proyecto, integrado un lector CAD al programa,
 activado Anthropic ni emitido una verificación de cimentaciones a partir de este dibujo.
 
-El alcance de B queda resuelto. Siguen pendientes el contraste de la reconstrucción del
-contorno y la alineación con ETABS. Se mantiene `aplicado_al_proyecto = false`.
+El alcance de B queda resuelto y el contraste específico de I2–P3 queda documentado.
+Siguen pendientes la confirmación del trazado de ese tramo y la alineación con ETABS.
+Se mantiene `aplicado_al_proyecto = false`. Flujo de trabajo y momento para configurar la
+clave: [primera versión con agente](flujo_primera_version_agente_2026_11_03.md).

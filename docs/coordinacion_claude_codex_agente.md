@@ -9,6 +9,20 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Contraste del tramo y flujo hasta C4 · 2026-11-03 · Codex
+
+Se consulta I2–P3 con AutoCAD 2027 sobre copia limpia de hash idéntico al original antes
+y después. La selección nativa devuelve 27 objetos; no respalda el lindero propuesto.
+Las caras contrastadas quedan aproximadamente 0,10 m hacia dentro. Se guardan medidas,
+fuentes y croquis ampliado en la evidencia de Juliaca. Pregunta pendiente: confirmar el
+trazado I2–P3 o contrastarlo con el plano perimétrico. No se aplica un lote.
+
+Se documenta el flujo y la puerta de configuración de la clave en
+`docs/flujo_primera_version_agente_2026_11_03.md`. El importador CAD general y el montaje
+y sincronización del panel siguen pendientes. C4 sigue sin ejecutar; no se llama a Anthropic.
+Cambio compartido: `docs/estado_proyecto.md`, estado actualizado y enlaces a la revisión.
+Sin cambios de código, contratos de cálculo ni baselines; no se repite la batería de diseño.
+
 ## Alcance de propiedad confirmado · 2026-11-03 · Codex
 
 El proyectista confirma que B, a la derecha, pertenece a un vecino; el terreno izquierdo
