@@ -21,6 +21,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from api.unit_fields import request_with_unit_defaults
 from engine.domain.column import ColumnShape
 from engine.domain.soil import PressureBasis
 from engine.optimization.connected_generator import DEFAULT_MAX_CONNECTED_SYSTEMS
@@ -268,6 +269,12 @@ class DesignRequest(BaseModel):
         default="EFFECTIVE_DEPTH",
         description="Siempre el peralte efectivo: E.060 §15.7, altura medida sobre el refuerzo inferior.",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        """Los valores por defecto con unidad, en las unidades de la petición (2026-11-03)."""
+        return request_with_unit_defaults(cls, data)
 
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "DesignRequest":
@@ -682,6 +689,12 @@ class CombinedDesignRequest(BaseModel):
     top_n: int = 5
     site_limits: SiteLimitsInput | None = None
 
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        """Los valores por defecto con unidad, en las unidades de la petición (2026-11-03)."""
+        return request_with_unit_defaults(cls, data)
+
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "CombinedDesignRequest":
         _expandir_conjunto_estandar(self, [c.load_cases for c in self.columns], self.soil)
@@ -1051,6 +1064,12 @@ class BeamDesignRequest(BaseModel):
     seismic: BeamSeismicInput = Field(default_factory=BeamSeismicInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
 
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        """Los valores por defecto con unidad, en las unidades de la petición (2026-11-03)."""
+        return request_with_unit_defaults(cls, data)
+
 
 class BeamMinSteelOut(BaseModel):
     As_min_10_5_1_cm2: float
@@ -1333,6 +1352,12 @@ class ConnectedDesignRequest(BaseModel):
     top_n: int = 5
     # 2026-09-28: linderos del fondo y laterales (el del inicio lo da `anchor`).
     site_limits: SiteLimitsInput | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        """Los valores por defecto con unidad, en las unidades de la petición (2026-11-03)."""
+        return request_with_unit_defaults(cls, data)
 
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "ConnectedDesignRequest":

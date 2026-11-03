@@ -329,9 +329,14 @@ no cambia al cambiar de unidad (21 MPa son 214,14 kgf/cm², no 210).
   elegidas, con `ReportUnits.resultado`; la sustitución numérica conserva el SI porque los
   coeficientes de E.060 están calibrados en MPa y mm (`docs/fase10_memoria_proyecto.md`).
 - **Valores por defecto con unidad:** los de los contratos están en SI, y una petición se
-  lee en sus unidades. En el proyecto en planta, todo campo con unidad no declarado recibe
-  su valor por defecto CONVERTIDO (`api.proyecto_planta.con_defectos_en_unidades`). Un
-  proyecto en tonf/m³ tomaba 24 tonf/m³ de concreto; defecto corregido el 2026-11-02.
+  lee en sus unidades. Todo campo con unidad que una petición no declara recibe su valor por
+  defecto CONVERTIDO a las unidades de la petición, con el redondeo declarado, al validarla.
+  Una sola implementación: `api.unit_fields.fill_unit_defaults`, que usan el validador previo
+  de las cuatro peticiones (`request_with_unit_defaults`) y el proyecto en planta
+  (`api.proyecto_planta.con_defectos_en_unidades`, para que la plantilla y el archivo lo
+  guarden en las unidades del proyecto). Una petición en tonf/m³ tomaba 24 tonf/m³ de
+  concreto y una en cm, pasos de búsqueda de 0,1 cm: corregido en la planta el 2026-11-02 y
+  en la API general el 2026-11-03 (`docs/fase10_memoria_proyecto.md` §4).
 - **No se convierte** lo que el usuario no elige: volumen (m³), área de acero (cm²), masa
   (kg), diámetros y recubrimientos (mm). Son unidades de obra.
 
@@ -356,8 +361,10 @@ Leer `docs/convenciones_ejes.md` y `docs/fase5a_estatica_viga.md` antes de tocar
 
 ## 11. Baselines y regresión
 
-Contratos congelados: `tests/freeze/baseline.json` (aislada, combinada, viga) y
-`tests/freeze/baseline_connected.json` (conectada).
+Contratos congelados: `tests/freeze/baseline.json` (aislada, combinada, viga),
+`tests/freeze/baseline_connected.json` (conectada) y `tests/freeze/baseline_proyecto.json`
+(proyecto en planta de principio a fin, por la API: derivación de las peticiones, alternativa
+elegida, piezas 3D y estado del proyecto; creado el 2026-11-03 con aprobación del proyectista).
 
 **Nunca modificar un baseline automáticamente.** Proceso obligatorio:
 

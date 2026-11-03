@@ -28,8 +28,8 @@ from typing import Any, Literal
 from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
-from engine.units.unit_registry import SI_UNITS, convert_for_display, to_si
+from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS, fill_unit_defaults
+from engine.units.unit_registry import convert_for_display, to_si
 from planta import candidatas, comparador, derivacion, modelo, motor, unidades, verificaciones
 from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
 
@@ -58,73 +58,31 @@ def _422(exc: Exception) -> HTTPException:
 # un grupo NO declaran recibe su valor por defecto CONVERTIDO a las unidades del proyecto: el
 # mismo valor físico que el programa quiso siempre (§9 bis). Lo que el proyectista declaró no se
 # toca, y las secciones de las columnas no entran porque salen siempre de los elementos.
-
-def _default_de(modelo_pyd, ruta: str):
-    """(valor por defecto, qué bloques intermedios son opcionales) de un campo, o None."""
-    from pydantic import BaseModel
-    import typing
-
-    m, opcionales = modelo_pyd, []
-    partes = ruta.split(".")
-    for i, k in enumerate(partes):
-        if k.endswith("[]") or m is None:
-            return None
-        campo = m.model_fields.get(k)
-        if campo is None:
-            return None
-        if i == len(partes) - 1:
-            d = campo.default
-            ok = isinstance(d, (int, float)) and not isinstance(d, bool) and d != 0
-            return (d, tuple(opcionales)) if ok else None
-        opcionales.append(not campo.is_required())
-        m = next((a for a in (campo.annotation, *typing.get_args(campo.annotation))
-                  if isinstance(a, type) and issubclass(a, BaseModel)), None)
-    return None
-
-
-def _defectos(modelo_pyd, mapa: dict[str, str], derivadas: tuple[str, ...] = ()) -> dict[str, tuple]:
-    return {ruta: (kind, *dd) for ruta, kind in mapa.items()
-            if not ruta.startswith(derivadas) and (dd := _default_de(modelo_pyd, ruta)) is not None}
-
-
-def _rellenar(obj: dict, defectos: dict[str, tuple], unidades: dict) -> None:
-    """Solo crea un bloque intermedio que el contrato tiene como OPCIONAL: uno obligatorio que
-    falta lo dice la validación («falta la búsqueda»), no se inventa vacío."""
-    for ruta, (kind, d, opcionales) in defectos.items():
-        partes, nodo = ruta.split("."), obj
-        for k, opcional in zip(partes[:-1], opcionales):
-            if not isinstance(nodo.get(k), dict):
-                if nodo.get(k) is not None or not opcional:
-                    break
-                nodo[k] = {}
-            nodo = nodo[k]
-        else:
-            if partes[-1] not in nodo:
-                nodo[partes[-1]] = convert_for_display(d, kind, SI_UNITS[kind], unidades[kind])
-
+# Desde el 2026-11-03 la API general hace lo mismo al validar cada petición; aquí se sigue
+# haciendo para que las plantillas y el archivo guarden el valor en las unidades del proyecto.
+# Una sola implementación: `api.unit_fields.fill_unit_defaults`.
 
 def con_defectos_en_unidades(datos: dict) -> dict:
     """El proyecto con los valores por defecto de los campos con unidad en sus unidades."""
     from api import schemas
-    from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
 
     salida = copy.deepcopy(datos)
     try:
         unidades = modelo.UnitsInput.model_validate(salida.get("unidades") or {}).model_dump()
     except ValidationError:
         return salida
-    _rellenar(salida, _defectos(modelo.Proyecto, PROJECT_UNIT_FIELDS), unidades)
+    fill_unit_defaults(salida, modelo.Proyecto, PROJECT_UNIT_FIELDS, unidades)
     dto = {"aislada": ("DesignRequest", schemas.DesignRequest, ("column.",)),
            "combinada": ("CombinedDesignRequest", schemas.CombinedDesignRequest, ("columns",)),
            "conectada": ("ConnectedDesignRequest", schemas.ConnectedDesignRequest,
                          ("exterior.bx", "exterior.by", "interior.bx", "interior.by"))}
     for tipologia, (nombre, modelo_dto, derivadas) in dto.items():
-        defectos = _defectos(modelo_dto, UNIT_FIELDS[nombre], derivadas)
+        peticiones = [g["peticion"] for g in salida.get("grupos") or []
+                      if g.get("tipologia") == tipologia and isinstance(g.get("peticion"), dict)]
         if isinstance((salida.get("plantillas") or {}).get(tipologia), dict):
-            _rellenar(salida["plantillas"][tipologia], defectos, unidades)
-        for g in salida.get("grupos") or []:
-            if g.get("tipologia") == tipologia and isinstance(g.get("peticion"), dict):
-                _rellenar(g["peticion"], defectos, unidades)
+            peticiones.append(salida["plantillas"][tipologia])
+        for peticion in peticiones:
+            fill_unit_defaults(peticion, modelo_dto, UNIT_FIELDS[nombre], unidades, derivadas)
     return salida
 
 

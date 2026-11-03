@@ -96,12 +96,27 @@ quiso siempre. Reglas:
 en tonf y en SI da la misma alternativa, el mismo volumen y la misma huella. Desactivando la
 corrección, cuatro pruebas fallan.
 
-**Pendiente**, anotado en la coordinación:
-- las rutas de la sesión de planta (`/api/planta/disenar`, `/comparar`, `/candidatas`) y el agente
-  derivan las peticiones sin esta corrección: hay que aplicarla allí;
-- en la API, el mismo valor por defecto afecta a cualquier cliente que omita el campo con
-  unidades que no son SI. Corregirlo en el contrato (que el valor por defecto se lea siempre en
-  SI) puede mover resultados congelados, y necesita la decisión del proyectista (§3, §11).
+**En la API general (2026-11-03, aprobado por el proyectista).** El mismo defecto afectaba a
+cualquier cliente que omitiera un campo con unidad en unidades que no son SI: una petición en cm
+sin paso de búsqueda buscaba con pasos de 0,1 cm, y una en tonf/m³ sin peso del concreto tomaba
+24 tonf/m³ (con el proyecto de prueba de esta sección, la aislada se quedaba sin ninguna
+alternativa). Corrección:
+- una sola implementación, `api.unit_fields.fill_unit_defaults`;
+- la usa un validador previo (`mode="before"`) de las cuatro peticiones (`DesignRequest`,
+  `CombinedDesignRequest`, `ConnectedDesignRequest`, `BeamDesignRequest`), con el mapa auditado
+  `UNIT_FIELDS`, y la usa también `con_defectos_en_unidades`, que ya no tiene copia propia;
+- recorre también las listas (la sección por defecto de cada columna de la combinada);
+- un bloque que falta solo se crea si el contrato lo construye por defecto (`search` y `column`
+  de la aislada); uno obligatorio que falta lo sigue diciendo la validación, y uno cuyo defecto
+  es None sigue siendo None;
+- sin `units`, o en SI, la petición pasa tal cual.
+
+**Casos congelados.** Ninguno se movió, y no podía: los congelamientos del motor construyen sus
+objetos directamente, sin pasar por la API. Las rutas de la sesión de planta (`/api/planta/*`) y
+el agente validan con estos contratos (`planta/motor.py`), así que quedan cubiertos sin cambios.
+
+Pruebas: `tests/test_api_defectos_en_unidades.py` (8). La misma aislada en tonf y en SI da la
+misma zapata y el mismo peso propio; desactivando el validador, cuatro fallan.
 
 ## 5. En la pantalla
 
@@ -120,9 +135,16 @@ aprobado. Se imprime a PDF con Ctrl+P.
 
 ## 7. Pendiente de la fase
 
-- **Casos de proyecto congelados.** El plan pide casos nuevos en el congelamiento, sin tocar los
-  existentes. Crear un baseline nuevo sigue el proceso del §11 y necesita la aprobación del
-  proyectista. Propuesta: el proyecto de prueba de esta fase (dos aisladas) y uno con combinada y
-  conectada, congelando estado, alternativa, volumen, acero y huellas de cada grupo.
+- ~~Casos de proyecto congelados~~: **hechos** el 2026-11-03 con aprobación del proyectista, en
+  `tests/freeze/baseline_proyecto.json` (`tests/freeze/test_freeze_proyecto.py`), sin tocar los
+  existentes. Recorren la cadena entera por la API: crear los grupos, derivar sus peticiones,
+  diseñar la planta. Congelan los números de la petición derivada, el volumen, el acero y las
+  cotas de las piezas 3D (`numeros`), y la alternativa, su estado, la truncación y el estado del
+  proyecto (`estados`):
+  - `P1_dos_aisladas_tonf`: el proyecto de esta fase en tonf, sin el peso del concreto
+    (queda congelado en 2,44732 tonf/m³, que es la corrección del §4). CONFORME;
+  - `P2_tres_tipologias_si`: conectada de lindero (C1-C2), combinada (C3-C4) y aislada (C5) en
+    un lote de 16 × 12 m. NO VERIFICADA por la conectada (TBD-C1 sin declarar).
+  Rangos explícitos alrededor de la solución, ninguna contra un borde: el archivo tarda unos 10 s.
 - **Armado de las franjas transversales de la combinada y de la viga de conexión en el cuadro:**
   hoy se remite al anexo; el motor los entrega en estructuras distintas.
