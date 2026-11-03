@@ -242,8 +242,7 @@
     }
   ],
   "pendientes": [
-    "Confirmar con el proyectista el trazado de lindero I2–P3; el contraste CAD no lo demuestra.",
-    "Contrastar referencias comunes con ETABS antes de aplicar coordenadas al proyecto."
+    "Contrastar referencias comunes con ETABS y mostrar la superposición antes de aplicar coordenadas al proyecto."
   ],
   "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png",
   "confirmacion_alcance": {
@@ -338,13 +337,20 @@
     ],
     "hipotesis": [
       "Los extremos exteriores de las entidades de losa y Morph - General se usan como propuesta gráfica; no son por sí solos prueba de lindero.",
-      "El tramo I2–P3 se reconstruye recto entre extremos CAD separados; requiere contrastarlo con la definición de lindero. No se deduce un desplazamiento de ETABS."
+      "El tramo recto I2–P3 fue confirmado por el proyectista el 2026-11-03. La confirmación no constituye una entidad CAD existente ni una alineación con ETABS."
     ],
     "tramo_a_contrastar": {
       "desde": "I2",
       "hasta": "P3",
       "longitud_m": 9.32573183885605,
-      "entidad_unica_de_respaldo": null
+      "entidad_unica_de_respaldo": null,
+      "confirmacion_del_proyectista": {
+        "fecha": "2026-11-03",
+        "autor": "proyectista",
+        "respuesta_literal": "Sí, el lindero sigue I2–P3",
+        "alcance": "Lindero recto entre los extremos CAD I2 y P3 previamente mostrados, aproximadamente 0,10 m por fuera de las caras CAD contrastadas.",
+        "procedencia": "Respuesta expresa del proyectista a la pregunta de confirmación en este chat."
+      }
     },
     "controles_de_puntos": [
       {
@@ -596,8 +602,15 @@
     "conclusion": "La consulta no identifica una entidad que represente el lindero completo I2–P3. Las caras cercanas de los objetos contrastados quedan aproximadamente 0,10 m hacia el interior.",
     "limitacion": "La consulta geométrica de esta franja no certifica el lindero de propiedad ni sustituye el plano perimétrico.",
     "control_de_procedencia": "Se descartó una consulta inicial a la copia utilizada en pruebas de área porque conservaba dos polilíneas generadas para esas pruebas. La consulta de 27 objetos y las distancias proceden de una copia nueva con hash idéntico al original.",
-    "confirmacion_del_tramo_por_proyectista": null,
+    "confirmacion_del_tramo_por_proyectista": {
+      "fecha": "2026-11-03",
+      "autor": "proyectista",
+      "respuesta_literal": "Sí, el lindero sigue I2–P3",
+      "alcance": "Lindero recto entre los extremos CAD I2 y P3 previamente mostrados, aproximadamente 0,10 m por fuera de las caras CAD contrastadas.",
+      "procedencia": "Respuesta expresa del proyectista a la pregunta de confirmación en este chat."
+    },
     "aplicado_al_proyecto": false,
     "vista": "../imagenes/contraste_tramo_juliaca_2026_11_03.png"
-  }
+  },
+  "vista_tramo_confirmado": "../imagenes/lindero_tramo_confirmado_juliaca_2026_11_03.png"
 }

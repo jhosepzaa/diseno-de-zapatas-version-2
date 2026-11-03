@@ -8,9 +8,10 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 El proyectista aporta el DWG de Juliaca, exige AutoCAD 2027 y confirma metros. La zona
 derecha es vecina y se excluye; la izquierda y la posterior son propias. Se prepara un
-contorno con fuente por vértice. El contraste nativo de I2–P3 no demuestra el lindero:
-las caras CAD cercanas están aproximadamente 10 cm hacia dentro. Se consulta el trazado
-al proyectista y no se aplica la propuesta a un proyecto. Alineación con ETABS pendiente.
+contorno con fuente por vértice. El contraste nativo de I2–P3 sitúa las caras CAD cercanas
+aproximadamente 10 cm hacia dentro. El proyectista confirma expresamente el lindero recto
+I2–P3; esta definición queda resuelta. No se aplica aún el contorno a un proyecto:
+la alineación con ETABS y su superposición siguen pendientes.
 Detalle: `docs/lindero_juliaca_dwg_2026_11_03.md`.
 
 La revisión local del DWG aún no es un lector CAD integrado. También falta montar y

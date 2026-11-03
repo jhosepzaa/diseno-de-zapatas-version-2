@@ -56,10 +56,11 @@ sus entidades `D4980`–`D4983` y el tramo frontal de `D47C6`. La evidencia cons
 entidades y una propuesta de once vértices, cada uno con handle e índice de la fuente CAD.
 La zona B y la calle quedan fuera; el edificio, el terreno izquierdo y el posterior, dentro.
 
-**Reconstrucción pendiente de contraste:** entre I2 (`D4983`, vértice 0) y P3 (`D47C7`,
+**Reconstrucción de la primera revisión, posteriormente confirmada:** entre I2 (`D4983`, vértice 0) y P3 (`D47C7`,
 vértice 2) hay aproximadamente 9,32573 m sin una única entidad identificada que respalde ese
-lado. Se muestra discontinuo y se propone recto entre esos extremos. No se ha aprobado
-esta continuidad como lindero ni se ha trasladado el contorno a un archivo de proyecto.
+lado. En el croquis de esa revisión se muestra discontinuo y se propone recto entre esos
+extremos. La continuidad quedó confirmada posteriormente por el proyectista, como se registra
+más adelante. No se ha trasladado el contorno a un archivo de proyecto.
 Se conservan también las referencias de losas como hipótesis gráfica, no como prueba de
 que una cara de losa sea el límite de propiedad.
 
@@ -102,10 +103,26 @@ conservado dos polilíneas generadas para esas pruebas. Se descartó esa consult
 con una copia nueva del original. Esas dos polilíneas no forman parte de los 27 objetos de
 la evidencia final. La consulta limpia se cerró descartando cambios.
 
-El contraste CAD queda realizado, con conclusión insuficiente para aprobar el lindero.
-Se pregunta al proyectista si el límite continúa por I2–P3, aproximadamente 10 cm por fuera
-de las caras CAD, o si necesita verificar otro trazado. Hasta la respuesta se conserva la
-propuesta sin aplicarla; no se la sustituye silenciosamente por la cara del muro.
+El contraste CAD por sí solo no determina el lindero. Se preguntó al proyectista si el límite
+continúa por I2–P3, aproximadamente 10 cm por fuera de las caras CAD, o si sigue otro trazado.
+La respuesta expresa cierra esta pregunta, según la siguiente sección; la medición geométrica
+y la declaración del proyectista se conservan como fuentes distintas.
+
+## Confirmación del tramo por el proyectista
+
+El 2026-11-03, ante el detalle y la pregunta sobre el lindero recto I2–P3, el proyectista
+responde: **Sí, el lindero sigue I2–P3**. Se conserva el texto, autor, fecha y alcance en el
+JSON de evidencia. La confirmación se refiere a los extremos ya mostrados, sin moverlos.
+
+![Contorno con I2–P3 confirmado](imagenes/lindero_tramo_confirmado_juliaca_2026_11_03.png)
+
+Se usa el tramo recto confirmado, separado aproximadamente 10 cm de las caras CAD
+contrastadas; no se reemplaza por la cara del muro ni se atribuye una entidad CAD inexistente.
+No se cambian los once vértices, el área o el perímetro de la propuesta anterior.
+El alcance conserva el terreno izquierdo y posterior y excluye B y la calle.
+
+La definición pendiente de I2–P3 queda **resuelta por declaración del proyectista**.
+Esto no aprueba un diseño de cimentación ni establece la transformación CAD–ETABS.
 
 ## Frontera con el proyecto y ETABS
 
@@ -131,7 +148,7 @@ esta entrega solo registra datos y documentación, sin cambios de código de ing
 No se ha escrito ningún lote en un proyecto, integrado un lector CAD al programa,
 activado Anthropic ni emitido una verificación de cimentaciones a partir de este dibujo.
 
-El alcance de B queda resuelto y el contraste específico de I2–P3 queda documentado.
-Siguen pendientes la confirmación del trazado de ese tramo y la alineación con ETABS.
+El alcance de B y el trazado I2–P3 quedan resueltos por el proyectista; el contraste CAD
+queda documentado. Sigue pendiente la alineación con ETABS y la revisión de la superposición.
 Se mantiene `aplicado_al_proyecto = false`. Flujo de trabajo y momento para configurar la
 clave: [primera versión con agente](flujo_primera_version_agente_2026_11_03.md).

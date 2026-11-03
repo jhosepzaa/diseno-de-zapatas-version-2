@@ -27,7 +27,7 @@ proyectista. El registro y los estados del motor se conservan.
 | Modelo de proyecto y archivo v2 | Implementado |
 | ETABS 22 y herramientas de planta | Implementados y probados; modelo real leído |
 | Interfaz manual completa de planta | Integrada y probada con API real |
-| Lindero de este proyecto | Alcance confirmado; tramo I2–P3 contrastado pero todavía sin confirmación de trazado; alineación CAD–ETABS pendiente |
+| Lindero de este proyecto | Alcance y tramo recto I2–P3 confirmados por el proyectista; alineación CAD–ETABS pendiente |
 | Lector CAD genérico dentro del programa | Pendiente; la revisión del DWG se hizo con herramientas locales de desarrollo |
 | Agente: servidor, herramientas y tarjetas | Implementados y probados con respuestas simuladas |
 | Panel de conversación en la aplicación | Componente existente, pendiente de montar y sincronizar con el proyecto actual |
@@ -35,9 +35,9 @@ proyectista. El registro y los estados del motor se conservan.
 
 ## Siguiente trabajo
 
-1. Terminar la definición del lindero: el contraste en AutoCAD no demuestra el tramo
-   I2–P3. No sustituirlo por una cara de muro sin confirmación. Después, contrastar referencias
-   comunes con ETABS y mostrar una superposición antes de aplicar coordenadas al proyecto.
+1. Alinear el contorno con ETABS: el alcance y el tramo I2–P3 ya están confirmados por el
+   proyectista. Contrastar referencias comunes y mostrar una superposición antes de aplicar
+   coordenadas al proyecto. No reemplazar el tramo confirmado por una cara de muro.
 2. Llevar la lectura y la vista previa del lindero a la aplicación. La extracción local de
    este DWG no equivale todavía a un importador CAD general ni a una herramienta del agente.
    Conservar fuente, unidades, alcance confirmado y transformación; revisar el contrato antes
@@ -59,7 +59,7 @@ en el proyecto, navegador o repositorio. El modelo se declara con `AGENTE_MODELO
 
 Los datos del edificio real y el panel son líneas que pueden avanzar por separado. La
 primera evaluación con el agente puede usar los ejemplos conocidos aunque falten el EMS
-o una confirmación del lindero del edificio real. Eso no habilita diseñar el edificio con
+o la alineación del lindero del edificio real. Eso no habilita diseñar el edificio con
 datos supuestos. Resolver placas con columnas de borde o entrenar un modelo de aprendizaje
 no es condición para la primera versión de alcance limitado a las tipologías actuales.
 

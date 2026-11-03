@@ -9,6 +9,20 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## I2–P3 confirmado · 2026-11-03 · Codex
+
+Respuesta expresa del proyectista al detalle contrastado: **Sí, el lindero sigue I2–P3**.
+Se registra la confirmación con fecha, autor y alcance en el JSON de evidencia y se genera
+un nuevo croquis con el tramo continuo. No cambian coordenadas, área ni perímetro.
+La pregunta de la entrada anterior queda **resuelta por declaración del proyectista**.
+No se convierte la cara CAD separada aproximadamente 10 cm en lindero ni se inventa una
+entidad de respaldo. Sigue pendiente alinear con ETABS y revisar la superposición antes
+de aplicar el lote. No se ejecuta Anthropic ni se modifica código de cálculo.
+
+Archivos compartidos: `docs/estado_proyecto.md`, estado y siguiente paso actualizados.
+Flujo actualizado en `docs/flujo_primera_version_agente_2026_11_03.md`. Se comprueba que
+los vértices permanecen idénticos; no se repite la batería de diseño para este registro.
+
 ## Contraste del tramo y flujo hasta C4 · 2026-11-03 · Codex
 
 Se consulta I2–P3 con AutoCAD 2027 sobre copia limpia de hash idéntico al original antes
