@@ -37,10 +37,41 @@ tomado de su metadato a espaldas del usuario.
 - **C:** referencia de la calle.
 
 Las letras son marcas de revisión, no categorías del modelo ni una declaración de
-propiedad. Se pregunta al proyectista si B pertenece al predio o es un colindante.
+propiedad. En la primera revisión se preguntó si B pertenecía al predio o era colindante;
+la respuesta queda registrada en la siguiente sección.
 Los tramos de losa y las caras de muros no se convierten automáticamente en linderos.
 La vista es un croquis parcial de líneas, polilíneas y textos; no sustituye la visualización
 CAD completa de bloques, curvas, rellenos o referencias externas.
+
+## Alcance confirmado por el proyectista y propuesta de contorno
+
+El 2026-11-03 el proyectista confirma: la zona derecha B es otra propiedad y se excluye;
+el terreno izquierdo y el espacio posterior son propios y se incluyen. La confirmación
+define qué áreas pertenecen al proyecto; no aprueba por sí sola cada coordenada del croquis.
+
+![Alcance confirmado y contorno propuesto](imagenes/alcance_lindero_juliaca_2026_11_03.png)
+
+La vista ampliada incluye la franja izquierda, recortada en el primer croquis. Se incorporan
+sus entidades `D4980`–`D4983` y el tramo frontal de `D47C6`. La evidencia conserva ahora diez
+entidades y una propuesta de once vértices, cada uno con handle e índice de la fuente CAD.
+La zona B y la calle quedan fuera; el edificio, el terreno izquierdo y el posterior, dentro.
+
+**Reconstrucción pendiente de contraste:** entre I2 (`D4983`, vértice 0) y P3 (`D47C7`,
+vértice 2) hay aproximadamente 9,32573 m sin una única entidad identificada que respalde ese
+lado. Se muestra discontinuo y se propone recto entre esos extremos. No se ha aprobado
+esta continuidad como lindero ni se ha trasladado el contorno a un archivo de proyecto.
+Se conservan también las referencias de losas como hipótesis gráfica, no como prueba de
+que una cara de losa sea el límite de propiedad.
+
+Contraste de la propuesta, en coordenadas CAD:
+
+- Las herramientas geométricas existentes la encuentran simple, sin autointersecciones.
+- Cinco puntos de control: edificio, izquierda y posterior dentro; B y calle fuera.
+- AutoCAD 2027 calcula independientemente 1194,946719454257 m² y 170,973958349771 m;
+  coincide con `planta/geometria.py` a las seis cifras significativas de presentación.
+  Son medidas de la propuesta, no área registral ni un lindero aprobado.
+- Dos mutaciones de la geometría en memoria son detectadas por los controles: incluir B
+  y omitir el terreno izquierdo. No se modifica código de cálculo.
 
 ## Frontera con el proyecto y ETABS
 
@@ -49,7 +80,7 @@ La lectura ETABS conservada del 2026-11-01 corresponde a
 las coordenadas de la planta arquitectónica ocupan otra región del dibujo CAD.
 No se ha establecido una transformación ni una equivalencia de revisiones.
 
-Antes de aplicar el lote hay que confirmar el contorno, contrastar referencias comunes
+Antes de aplicar el lote hay que contrastar la reconstrucción del contorno y referencias comunes
 del plano y ETABS, y mostrar la superposición. No se elige una traslación por el punto
 más cercano ni se introduce una tolerancia nueva. Esto no impide seguir integrando el panel
 del agente, pero sí impide usar un lote supuesto para diseñar el edificio real.
@@ -59,10 +90,12 @@ del agente, pero sí impide usar un lote supuesto para diseñar el edificio real
 SHA-256 del DWG original, antes y después:
 `70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8`.
 
-Las seis entidades y el rótulo se identifican en el DXF extraído de AutoCAD 2027;
-el JSON y el croquis se revisaron localmente. No se ejecutan pruebas de cálculo porque
-esta entrega solo registra evidencia y documentación; no cambia código de ingeniería.
+Las entidades y el rótulo se identifican en el DXF extraído de AutoCAD 2027;
+el JSON y ambos croquis se revisaron localmente. La segunda revisión añade los controles
+geométricos y el contraste independiente citados arriba. No se repite la batería de diseño:
+esta entrega solo registra datos y documentación, sin cambios de código de ingeniería.
 No se ha escrito ningún lote en un proyecto, integrado un lector CAD al programa,
 activado Anthropic ni emitido una verificación de cimentaciones a partir de este dibujo.
 
-Quedan pendientes el alcance de B, el contorno cerrado completo y la alineación con ETABS.
+El alcance de B queda resuelto. Siguen pendientes el contraste de la reconstrucción del
+contorno y la alineación con ETABS. Se mantiene `aplicado_al_proyecto = false`.

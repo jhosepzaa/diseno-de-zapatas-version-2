@@ -9,6 +9,19 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Alcance de propiedad confirmado · 2026-11-03 · Codex
+
+El proyectista confirma que B, a la derecha, pertenece a un vecino; el terreno izquierdo
+y el posterior son propios. La pregunta de la revisión anterior queda resuelta.
+Se amplía el croquis para incluir la franja izquierda, se conservan diez entidades fuente
+y se registra una propuesta de contorno de once vértices. Ver
+`docs/lindero_juliaca_dwg_2026_11_03.md` y su evidencia JSON.
+
+Contraste local: polígono simple, cinco puntos de control, área/perímetro calculados
+independientemente con AutoCAD 2027 y dos mutaciones geométricas detectadas.
+Pendientes: contrastar el segmento I2–P3 reconstruido entre extremos CAD y alinear con
+ETABS. No se aplica un lote al proyecto ni se modifica código de ingeniería o baselines.
+
 ## Fuente del lindero de Juliaca · 2026-11-03 · Codex
 
 El proyectista aporta `EST1609 tabiquería COL.dwg`, exige AutoCAD 2027 y confirma
@@ -16,8 +29,8 @@ geometría en metros aunque INSUNITS indica milímetros. Se lee una copia con 20
 hash del original inalterado. Se entregan croquis y fragmentos con identificadores CAD en
 `docs/lindero_juliaca_dwg_2026_11_03.md` y sus archivos de evidencia.
 
-Pendiente de respuesta: si la zona B marcada junto a Tienda 02 es colindante o pertenece
-al predio. También falta contrastar el contorno con ETABS. No se aplica un lote supuesto,
+La pregunta sobre B estaba pendiente en esta primera revisión; **resuelta** en la entrada
+posterior de este mismo día. Sigue faltando contrastar el contorno con ETABS. No se aplica un lote supuesto,
 no se modifica código de cálculo ni se activa Anthropic. Esta entrega es documentación y
 lectura local; no hay una nueva verificación ni un lector CAD integrado al programa.
 

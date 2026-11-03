@@ -66,6 +66,70 @@
       "bulges": []
     },
     {
+      "handle": "D47C6",
+      "capa": "00 Losas Estructurales",
+      "cerrada": true,
+      "puntos": [
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ],
+        [
+          11.41253762946506,
+          332.1592977038662
+        ],
+        [
+          23.32602103904134,
+          332.1816420667882
+        ],
+        [
+          34.07302358571684,
+          332.2017986342388
+        ],
+        [
+          34.07799379101005,
+          329.5518032943328
+        ],
+        [
+          -0.7889866223816142,
+          329.4864084439204
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4980",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          -0.03746925412635,
+          350.5214581262398
+        ],
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4981",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ],
+        [
+          11.41253762946506,
+          332.1592977038662
+        ]
+      ],
+      "bulges": []
+    },
+    {
       "handle": "D4982",
       "capa": "Morph - General",
       "cerrada": false,
@@ -77,6 +141,22 @@
         [
           11.41254867635348,
           350.5214512287097
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4983",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          11.41254867635348,
+          350.5214512287097
+        ],
+        [
+          -0.03746925412635,
+          350.5214581262398
         ]
       ],
       "bulges": []
@@ -162,9 +242,165 @@
     }
   ],
   "pendientes": [
-    "Confirmar si la zona B del croquis es colindante o forma parte del predio.",
-    "Reconstruir y confirmar el polígono completo; las piezas no son por sí solas una declaración de lindero.",
+    "Contrastar la reconstrucción del contorno, especialmente el tramo I2–P3, antes de aplicarlo.",
     "Contrastar referencias comunes con ETABS antes de aplicar coordenadas al proyecto."
   ],
-  "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png"
+  "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png",
+  "confirmacion_alcance": {
+    "fecha": "2026-11-03",
+    "autor": "proyectista",
+    "zona_derecha_B": "predio vecino, excluir",
+    "zona_izquierda": "terreno propio, incluir",
+    "zona_posterior": "terreno propio, incluir",
+    "referencia": "Confirmación expresa del proyectista en este chat; incluye la respuesta B es un predio vecino; excluirla."
+  },
+  "contorno_propuesto_cad": {
+    "unidad": "m",
+    "sistema": "Coordenadas CAD originales, aún no alineadas con ETABS",
+    "vertices": [
+      {
+        "id": "I1",
+        "x": -0.7939568276233473,
+        "y": 332.1364037833254,
+        "fuente_handle": "D4981",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "F1",
+        "x": 11.41253762946506,
+        "y": 332.1592977038662,
+        "fuente_handle": "D47C6",
+        "indice_vertice_fuente": 1
+      },
+      {
+        "id": "D1",
+        "x": 23.32602103904134,
+        "y": 332.1816420667882,
+        "fuente_handle": "D4984",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "D2",
+        "x": 26.16444429114705,
+        "y": 351.416881666154,
+        "fuente_handle": "D4984",
+        "indice_vertice_fuente": 1
+      },
+      {
+        "id": "D3",
+        "x": 29.38097010564303,
+        "y": 351.0202222635116,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 6
+      },
+      {
+        "id": "D4",
+        "x": 32.01297570590174,
+        "y": 366.3701998699534,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 5
+      },
+      {
+        "id": "P1",
+        "x": 35.19206820214379,
+        "y": 384.5369275063271,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 4
+      },
+      {
+        "id": "P2",
+        "x": 11.41253761679178,
+        "y": 386.9244588088322,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 3
+      },
+      {
+        "id": "P3",
+        "x": 11.41253761587084,
+        "y": 359.8471830675592,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 2
+      },
+      {
+        "id": "I2",
+        "x": 11.41254867635348,
+        "y": 350.5214512287097,
+        "fuente_handle": "D4983",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "I3",
+        "x": -0.03746925412635,
+        "y": 350.5214581262398,
+        "fuente_handle": "D4983",
+        "indice_vertice_fuente": 1
+      }
+    ],
+    "hipotesis": [
+      "Los extremos exteriores de las entidades de losa y Morph - General se usan como propuesta gráfica; no son por sí solos prueba de lindero.",
+      "El tramo I2–P3 se reconstruye recto entre extremos CAD separados; requiere contrastarlo con la definición de lindero. No se deduce un desplazamiento de ETABS."
+    ],
+    "tramo_a_contrastar": {
+      "desde": "I2",
+      "hasta": "P3",
+      "longitud_m": 9.32573183885605,
+      "entidad_unica_de_respaldo": null
+    },
+    "controles_de_puntos": [
+      {
+        "nombre": "izquierda_propia",
+        "xy_m": [
+          5,
+          340
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "posterior_propio",
+        "xy_m": [
+          22,
+          373
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "edificacion",
+        "xy_m": [
+          15,
+          340
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "vecino_B",
+        "xy_m": [
+          30,
+          341
+        ],
+        "dentro_del_contorno_propuesto": false
+      },
+      {
+        "nombre": "calle",
+        "xy_m": [
+          18,
+          330
+        ],
+        "dentro_del_contorno_propuesto": false
+      }
+    ],
+    "aplicado_al_proyecto": false
+  },
+  "vista_alcance_confirmado": "../imagenes/alcance_lindero_juliaca_2026_11_03.png",
+  "contraste_geometrico": {
+    "nota": "Mediciones de la propuesta gráfica; no son área registral ni aprobación de lindero.",
+    "area_m2_herramienta_existente": 1194.9467194542565,
+    "perimetro_m_herramienta_existente": 170.97395834977087,
+    "area_m2_autocad_2027": 1194.946719454257,
+    "perimetro_m_autocad_2027": 170.973958349771,
+    "coinciden_a_6_cifras_significativas": true,
+    "mutaciones_detectadas": [
+      "Contorno que incluye indebidamente al vecino B.",
+      "Contorno que omite el terreno propio de la izquierda."
+    ]
+  }
 }
