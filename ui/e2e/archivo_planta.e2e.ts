@@ -71,7 +71,7 @@ test("archivo del proyecto en planta: borrador, abrir, completo, recientes y con
 
   // 5. Un diseño individual convertido en proyecto de un grupo; falta el lote.
   await page.getByRole("button", { name: "Empezar" }).first().click();
-  await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Cimentación 3D/ }).click();
+  await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Cimentaciones/ }).click();
   await page.getByRole("button", { name: "Diseño individual" }).click();
   await page.getByRole("button", { name: "Convertir en proyecto" }).click();
   await expect(page.locator(".aviso-flotante")).toContainText("convertido en un proyecto de un grupo");

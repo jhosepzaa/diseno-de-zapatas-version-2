@@ -107,7 +107,7 @@ test("proyecto en planta: agrupar, aprobar, diseñar y abrir un grupo", async ({
   // Un grupo abierto en el diseño individual, con el nombre del proyecto y del grupo.
   await page.getByRole("button", { name: "Grupo G2" }).click();
   await page.getByLabel("Detalle del grupo G2").getByRole("button", { name: "Ver en el diseño individual" }).click();
-  await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" })).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" })).toBeVisible();
   await expect(page.locator(".cima-header")).toContainText("Edificio E2E · G2 (aislada C3)");
 
   // Al volver, el diseño de la planta sigue ahí.

@@ -15,6 +15,8 @@ Lo que añaden es lo que la pantalla necesita y la planta no da:
 2. **Las piezas en 3D** de cada cimentación diseñada: la huella de la planta con su cota de
    fondo y de cara superior, desde el peralte de la alternativa del motor y la Df del
    proyecto. Es geometría de presentación: ningún número de ingeniería se calcula aquí.
+3. **Por qué el motor no aceptó nada** (F11-4, 2026-11-03): el reparto de los rechazos que ya
+   entrega la respuesta de cada tipología, con un ejemplo por motivo (`rechazos_del_motor`).
 
 No calculan ingeniería ni cambian ningún estado.
 """
@@ -268,13 +270,85 @@ class ConProyecto(BaseModel):
     proyecto: dict
 
 
+# ------------------------------------------------------------------ rechazos del motor (F11-4)
+
+
+def _busqueda_automatica(ev: Evaluacion) -> bool:
+    """Si el programa estimó los rangos en planta (`auto_ranges`, o algún rango sin declarar)."""
+    if ev.tipologia == "aislada":
+        return False
+    busqueda = (ev.peticion or {}).get("search") or {}
+    if busqueda.get("auto_ranges"):
+        return True
+    clase = {"combinada": "CombinedSearchInput", "conectada": "ConnectedSearchInput"}[ev.tipologia]
+    from api import schemas
+    campos = getattr(schemas, clase).model_fields
+    rangos = [n for n in campos if (n.endswith("_min_m") or n.endswith("_max_m")) and not n.startswith("h_")]
+    return any(busqueda.get(n) is None for n in rangos)
+
+
+def rechazos_del_motor(ev: Evaluacion) -> dict | None:
+    """Por qué el motor no aceptó ninguna geometría, con lo que ya entrega su respuesta.
+
+    Es presentación (F11-4): se leen los campos de la respuesta del endpoint de la tipología
+    —los mismos que muestra el diseño individual— sin cambiar ningún estado, número ni texto.
+    Solo cuando el motor no aceptó nada; si aceptó, lo que importa es la alternativa elegida.
+    """
+    r = ev.resultado
+    if r is None or r.error is not None or r.aceptadas or not r.respuesta:
+        return None
+    d = r.respuesta
+    motivos: list[dict] = []
+    titular = ""
+    if ev.tipologia == "aislada":
+        for g in d.get("discarded", []):
+            motivos.append({"motivo": g["reason"], "cuenta": g["count"], "causa_principal": None,
+                            "ejemplo": g.get("example_explanation", ""), "referencias": []})
+    elif ev.tipologia == "combinada":
+        for g in d.get("discard_groups", []):
+            ej = g.get("example")
+            motivos.append({"motivo": f"{g['label']} — {g['aspect']}", "cuenta": g["count"],
+                            "causa_principal": g.get("primary_count"),
+                            "ejemplo": " ".join(ej.get("texts", [])) if ej else "",
+                            "referencias": list(g.get("code_references", []))})
+        for g in d.get("unresolved_groups", []):
+            motivos.append({"motivo": g["reason"], "cuenta": g["count"], "causa_principal": None,
+                            "ejemplo": "", "referencias": []})
+    else:
+        titular = d.get("headline", "")
+        # `rejected` es una muestra (las primeras): el ejemplo es la primera de cada motivo, si está.
+        ejemplos: dict[str, str] = {}
+        for x in d.get("rejected", []):
+            ejemplos.setdefault(x["reason"], x.get("detail", ""))
+        for motivo, n in d.get("rejections_by_reason", {}).items():
+            motivos.append({"motivo": motivo, "cuenta": n, "causa_principal": None,
+                            "ejemplo": ejemplos.get(motivo, ""), "referencias": []})
+    motivos.sort(key=lambda m: -m["cuenta"])
+    return {
+        "evaluadas": r.evaluadas,
+        "titular": titular,
+        "motivos": motivos,
+        "varias_causas_por_geometria": ev.tipologia == "combinada",
+        "busqueda_automatica": _busqueda_automatica(ev),
+        "nota_busqueda": r.nota,
+    }
+
+
+def _con_rechazos(fila_: dict, ev: Evaluacion | None) -> dict:
+    fila_["rechazos"] = rechazos_del_motor(ev) if ev is not None else None
+    return fila_
+
+
 @router.post("/disenar")
 def disenar(req: ConProyecto) -> dict:
     """Diseño por lotes de los grupos aprobados (`comparador.disenar_planta`), con el proyecto
-    regenerado y las piezas 3D de cada cimentación elegida."""
+    regenerado, las piezas 3D de cada cimentación elegida y, en cada grupo, los rechazos del
+    motor cuando no aceptó nada."""
     datos, p = _regenerado(req.proyecto)
     registro: dict[str, Evaluacion] = {}
     salida = comparador.disenar_planta(p, None, registro)
+    for clave, f in salida["grupos"].items():
+        _con_rechazos(f, registro.get(clave))
     salida["piezas"] = {clave: piezas_3d(p, ev) for clave, ev in registro.items()}
     salida["proyecto"] = datos
     return salida
@@ -296,7 +370,12 @@ class Comparar(BaseModel):
 def comparar(req: Comparar) -> dict:
     """Las opciones de agrupación, diseñadas sin guardar nada (`comparador.comparar`)."""
     _, p = _regenerado(req.proyecto)
-    return comparador.comparar(p, [[g.model_dump() for g in o] for o in req.opciones])
+    registro: dict[str, Evaluacion] = {}
+    salida = comparador.comparar(p, [[g.model_dump() for g in o] for o in req.opciones], registro)
+    for o in salida["opciones"]:
+        for i, f in enumerate(o["grupos"], 1):
+            _con_rechazos(f, registro.get(f"O{o['opcion']}.{i}"))
+    return salida
 
 
 @router.post("/candidatas")

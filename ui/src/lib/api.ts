@@ -1463,6 +1463,19 @@ export interface FilaGrupoPlanta {
   nota_busqueda: string;
   huellas: { pieza: string; vertices_m: [number, number][] }[];
   traza: TraceEntry[];
+  /** F11-4: por qué el motor no aceptó ninguna geometría. Solo cuando no aceptó nada. */
+  rechazos?: RechazosDelMotor | null;
+}
+
+export interface RechazosDelMotor {
+  evaluadas: number;
+  /** Titular del motor (conectada): incluye su diagnóstico cuando lo hay. */
+  titular: string;
+  motivos: { motivo: string; cuenta: number; causa_principal: number | null; ejemplo: string; referencias: string[] }[];
+  /** En la combinada una geometría puede tener varias causas: los recuentos no se suman. */
+  varias_causas_por_geometria: boolean;
+  busqueda_automatica: boolean;
+  nota_busqueda: string;
 }
 
 export interface Pieza3D {

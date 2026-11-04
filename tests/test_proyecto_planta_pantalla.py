@@ -187,3 +187,100 @@ def test_columnas_con_distintos_casos_de_carga_dicen_como_completarlos():
         p["elementos"][1]["cargas"].append({**c, "P_kN": 0.0, "Mx_kNm": 0.0})
     g = _crear(p, "combinada", ["C2", "C3"])["proyecto"]["grupos"][0]
     assert [k["name"] for k in g["peticion"]["columns"][0]["load_cases"]] == ["CM", "CV", "SX", "SY"]
+
+
+# ----------------------------------------------------------- F11-4: rechazos del motor
+
+
+def test_sin_aceptadas_el_grupo_dice_por_que_con_el_reparto_del_propio_motor():
+    """Zapata imposible (B, L ≤ 1,0 m para 1260 kN con qa 200 kPa): el motor descarta todo, y la
+    planta pasa su reparto tal cual, sin recontar ni reescribir."""
+    p = copy.deepcopy(BASE)
+    p["plantillas"]["aislada"]["search"].update({"B_min_m": 0.8, "B_max_m": 1.0, "L_min_m": 0.8, "L_max_m": 1.0})
+    p = _aprobar(_crear(p, "aislada", ["C2"])["proyecto"])
+    j = cliente.post("/api/proyecto-planta/disenar", json={"proyecto": p}).json()
+    g = j["grupos"]["G1"]
+    assert g["alternativa"] is None and g["estado"] == "FAIL"
+    motor = cliente.post("/api/design", json=j["proyecto"]["grupos"][0]["peticion"]).json()
+    assert motor["discarded"], "la prueba necesita descartes del motor"
+    r = g["rechazos"]
+    assert r["evaluadas"] == motor["summary"]["n_evaluated"]
+    esperado = sorted(((d["reason"], d["count"], d["example_explanation"]) for d in motor["discarded"]),
+                      key=lambda t: -t[1])
+    assert [(m["motivo"], m["cuenta"], m["ejemplo"]) for m in r["motivos"]] == esperado
+    assert r["busqueda_automatica"] is False and r["varias_causas_por_geometria"] is False
+
+    # El comparador lleva lo mismo en cada grupo de cada opción.
+    c = cliente.post("/api/proyecto-planta/comparar",
+                     json={"proyecto": p, "opciones": [[{"tipologia": "aislada", "miembros": ["C2"]}]]}).json()
+    assert c["opciones"][0]["grupos"][0]["rechazos"]["motivos"] == r["motivos"]
+
+
+def test_con_alternativa_aceptada_no_se_listan_rechazos():
+    p = _aprobar(_crear(BASE, "aislada", ["C2"])["proyecto"])
+    g = cliente.post("/api/proyecto-planta/disenar", json={"proyecto": p}).json()["grupos"]["G1"]
+    assert g["alternativa"] is not None and g["rechazos"] is None
+
+
+def _evaluacion(tipologia, respuesta, busqueda):
+    from planta.evaluacion import Evaluacion
+    from planta.motor import Resultado
+    ev = Evaluacion("G1", tipologia, ["C1", "C2"], peticion={"search": busqueda})
+    ev.resultado = Resultado(tipologia, evaluadas=10, nota="nota", respuesta=respuesta)
+    return ev
+
+
+def test_rechazos_de_la_conectada_y_la_combinada_desde_su_respuesta():
+    from api.proyecto_planta import rechazos_del_motor
+    conectada = {
+        "headline": "Ninguna terna aceptada. Diagnóstico: …",
+        "rejections_by_reason": {"GEOMETRIA_IMPOSIBLE": 3, "NO_CUMPLE": 7},
+        "rejected": [{"reason": "NO_CUMPLE", "detail": "primero"}, {"reason": "NO_CUMPLE", "detail": "segundo"},
+                     {"reason": "GEOMETRIA_IMPOSIBLE", "detail": "no cabe"}],
+    }
+    r = rechazos_del_motor(_evaluacion("conectada", conectada, {"auto_ranges": True}))
+    assert r["titular"] == conectada["headline"] and r["evaluadas"] == 10 and r["nota_busqueda"] == "nota"
+    assert [(m["motivo"], m["cuenta"], m["ejemplo"]) for m in r["motivos"]] == [
+        ("NO_CUMPLE", 7, "primero"), ("GEOMETRIA_IMPOSIBLE", 3, "no cabe")]
+    assert r["busqueda_automatica"] is True
+    # Un motivo sin ejemplo en la muestra de `rejected` queda sin ejemplo: no se inventa.
+    conectada["rejections_by_reason"]["DESPEGUE"] = 1
+    assert rechazos_del_motor(_evaluacion("conectada", conectada, {}))["motivos"][-1] == {
+        "motivo": "DESPEGUE", "cuenta": 1, "causa_principal": None, "ejemplo": "", "referencias": []}
+
+    # Con todos los rangos en planta declarados, la búsqueda no es automática.
+    rangos = {f"{z}_{d}_{m}_m": 1.0 for z in ("ext", "int") for d in ("long", "transv") for m in ("min", "max")}
+    assert rechazos_del_motor(_evaluacion("conectada", conectada, rangos))["busqueda_automatica"] is False
+    del rangos["int_transv_max_m"]
+    assert rechazos_del_motor(_evaluacion("conectada", conectada, rangos))["busqueda_automatica"] is True
+
+    combinada = {
+        "discard_groups": [
+            {"label": "Presión", "aspect": "qmax > qadm", "count": 4, "primary_count": 2,
+             "example": {"length_m": 3, "width_m": 2, "h_m": 0.5, "texts": ["a.", "b."]},
+             "code_references": ["E.060 §15.2.3"]},
+            {"label": "Punzonamiento", "aspect": "C2", "count": 6, "primary_count": 6, "example": None,
+             "code_references": []}],
+        "unresolved_groups": [{"reason": "La carga vertical total debe ser positiva", "count": 1}],
+    }
+    r = rechazos_del_motor(_evaluacion("combinada", combinada, {"length_min_m": 3.0}))
+    assert [(m["motivo"], m["cuenta"], m["causa_principal"], m["ejemplo"]) for m in r["motivos"]] == [
+        ("Punzonamiento — C2", 6, 6, ""), ("Presión — qmax > qadm", 4, 2, "a. b."),
+        ("La carga vertical total debe ser positiva", 1, None, "")]
+    assert r["motivos"][1]["referencias"] == ["E.060 §15.2.3"]
+    assert r["varias_causas_por_geometria"] is True and r["busqueda_automatica"] is True
+    assert r["titular"] == ""
+
+
+def test_sin_resultado_o_con_aceptadas_no_hay_rechazos():
+    from api.proyecto_planta import rechazos_del_motor
+    from planta.evaluacion import Evaluacion
+    from planta.motor import Aceptada
+    from engine.results.status import CheckStatus
+    assert rechazos_del_motor(Evaluacion("G1", "aislada", ["C1"])) is None
+    ev = _evaluacion("aislada", {"discarded": []}, {})
+    ev.resultado.aceptadas.append(Aceptada("A", CheckStatus.PASS, "CONFORME", [], 1.0, 10.0, {}))
+    assert rechazos_del_motor(ev) is None
+    ev = _evaluacion("aislada", {}, {})
+    ev.resultado.error = "422"
+    assert rechazos_del_motor(ev) is None

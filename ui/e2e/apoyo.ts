@@ -32,7 +32,7 @@ export function vigilar(page: Page): string[] {
 
 /** La cinta de herramientas de la pestaña 03 (fase 2): ahí están el tipo de cimentación, Datos,
  * Guardar, Abrir y el botón de cálculo, que antes vivían en la cabecera. */
-export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" });
+export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" });
 
 /** Desde Inicio, entra en la tipología con sus datos de ejemplo. */
 export async function entrar(page: Page, t: Tipologia): Promise<void> {

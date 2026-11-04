@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import {
   candidatasPlanta, compararPlanta, crearGrupoPlanta, disenarPlanta, regenerarProyectoPlanta,
   type CandidatasPlanta, type ComparacionPlanta, type DisenoPlanta, type FilaGrupoPlanta, type GrupoPlanta,
-  type ReferenceData, type TipologiaPlanta, type TraceEntry,
+  type RechazosDelMotor, type ReferenceData, type TipologiaPlanta, type TraceEntry,
 } from "../lib/api";
 import { NOMBRE_TIPO, poligonos } from "../lib/elementos";
 import {
@@ -35,6 +35,54 @@ const Escena3DProyecto = lazy(() => import("./Escena3DProyecto"));
 type Lateral = "grupos" | "datos";
 const ahora = () => new Date().toISOString();
 const mensaje = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/**
+ * F11-4: por qué el motor no aceptó ninguna geometría, con lo que su respuesta ya entrega
+ * (`api/proyecto_planta.py::rechazos_del_motor`). No se interpreta ni se recuenta aquí.
+ */
+const MOTIVOS_A_LA_VISTA = 5;
+
+function MotivoRechazo({ m }: { m: RechazosDelMotor["motivos"][number] }) {
+  return (
+    <li>
+      <span className="cuenta" title="Geometrías con este motivo">{m.cuenta}</span> <b>{m.motivo}</b>
+      {m.causa_principal != null && <span className="hint"> · causa principal en {m.causa_principal}</span>}
+      {m.ejemplo && <details><summary className="hint">Ejemplo</summary><div className="hint">{m.ejemplo}</div></details>}
+      {m.referencias.length > 0 && <div className="hint">{m.referencias.join(" · ")}</div>}
+    </li>
+  );
+}
+
+export function RechazosMotor({ r }: { r: RechazosDelMotor }) {
+  const vista = r.motivos.slice(0, MOTIVOS_A_LA_VISTA);
+  const resto = r.motivos.slice(MOTIVOS_A_LA_VISTA);
+  return (
+    <div className="rechazos-motor" aria-label="Rechazos del motor">
+      <h3>Por qué el motor no aceptó ninguna de las {r.evaluadas} geometrías</h3>
+      {r.titular && <p className="hint">{r.titular}</p>}
+      {r.motivos.length > 0 ? (
+        <>
+          <ul>{vista.map((m) => <MotivoRechazo key={m.motivo} m={m} />)}</ul>
+          {resto.length > 0 && (
+            <details className="otros-motivos">
+              <summary className="hint">Otros {resto.length} motivos, menos frecuentes</summary>
+              <ul>{resto.map((m) => <MotivoRechazo key={m.motivo} m={m} />)}</ul>
+            </details>
+          )}
+        </>
+      ) : (
+        <p className="hint">La respuesta del motor no trae el reparto de los rechazos.</p>
+      )}
+      {r.varias_causas_por_geometria && <p className="hint">Una geometría puede tener varias causas: los recuentos no se suman.</p>}
+      {r.busqueda_automatica && (
+        <div className="note warn">
+          Los rangos de la búsqueda los estimó el programa: que no haya hallado una geometría no prueba que no exista.
+          En el diseño individual del grupo se pueden declarar rangos manuales. {r.nota_busqueda}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Distintivo({ estado, rotulo }: { estado: string | null | undefined; rotulo: string | null | undefined }) {
   if (!rotulo) return <span className="distintivo sin">Sin diseñar</span>;
@@ -495,7 +543,8 @@ function Comparacion({ c, ocupados, ocupado, onCrear, onCerrar }: {
                 return (
                   <tr key={o.opcion} className={o.opcion === primera ? "primera" : ""}>
                     <td>{descripcion}{o.opcion === primera && <div className="hint">Primera por el orden del motor</div>}
-                      {o.grupos.flatMap((g) => [...g.motivos, ...g.datos_faltantes.map((d) => `Falta: ${d}`), ...(g.error_motor ? [g.error_motor] : [])])
+                      {o.grupos.flatMap((g) => [...g.motivos, ...g.datos_faltantes.map((d) => `Falta: ${d}`), ...(g.error_motor ? [g.error_motor] : []),
+                        ...(g.rechazos?.motivos[0] ? [`Rechazo más frecuente: ${g.rechazos.motivos[0].motivo} (${g.rechazos.motivos[0].cuenta} de ${g.rechazos.evaluadas})`] : [])])
                         .slice(0, 3).map((m, i) => <div key={i} className="hint">{m}</div>)}</td>
                     <td><Distintivo estado={o.estado} rotulo={o.status_label} /></td>
                     <td className="num">{o.volumen_concreto_m3 != null ? `${o.volumen_concreto_m3.toFixed(2)} m³` : "—"}</td>
@@ -561,6 +610,7 @@ function DetalleGrupo({ g, fila, vigente, huerfano, ocupado, onDecidir, onAltern
             {fila.fuera_de_alcance && <div className="note warn">{fila.fuera_de_alcance}</div>}
             {fila.error_motor && <div className="note fail">{fila.error_motor}</div>}
             {fila.truncado && <div className="note warn">La búsqueda se truncó: el resultado no es exhaustivo. {fila.nota_busqueda}</div>}
+            {fila.rechazos && <RechazosMotor r={fila.rechazos} />}
             {fila.traza.length > 0 && (
               <details>
                 <summary>Verificaciones de planta ({fila.traza.length})</summary>

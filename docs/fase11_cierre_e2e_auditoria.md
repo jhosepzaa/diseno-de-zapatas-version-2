@@ -48,14 +48,14 @@ confunde o esconde información que el proyectista necesita; **Baja** es de pres
 | F11-1 | Un grupo no admite columnas con y sin sismo: una columna con cargas a mano (CM, CV) y otra con las de ETABS (CM, CV, SX, SY) no se pueden agrupar | 422 «Todas las columnas de un grupo deben declarar los mismos tipos de carga (E060_E030)» (`planta/derivacion.py`); el contrato de la API pide lo mismo «aunque alguno valga cero» | Alta | **Hecho, opción A + B** (decisión del proyectista, 2026-11-03): ver §3 |
 | F11-2 | Un proyecto en unidades no SI, una vez diseñado, se guardaba como BORRADOR | Los grupos llevan el peso del concreto convertido (2,44732 tonf/m³) y la pantalla guarda los materiales tal como se declararon; el modelo los comparaba con los 24 de su defecto (DI-1) | Alta | **Corregido**: `/archivo/preparar` y `/archivo/abrir` aplican `con_defectos_en_unidades`, como el diseño. Prueba `test_el_proyecto_disenado_se_guarda_completo_como_lo_envia_la_pantalla`; quitando la corrección, falla |
 | F11-3 | Una combinada sin recubrimiento de la cara superior se creaba, se aprobaba y quedaba «Sin diseñar» con un error del motor | `/grupos/crear` no lo pedía (el DTO lo tiene opcional), aunque Datos de grupo sí avisa | Alta | **Corregido** en la ruta de la pantalla: 422 «Faltan datos de grupo de la combinada: recubrimiento de la cara superior (top_cover)». Prueba `test_la_combinada_sin_recubrimiento_superior_no_se_crea`. El agente real crea grupos por su cuenta: pedido a la sesión de planta |
-| F11-4 | La conectada de lindero del flujo sale RECHAZADA y la pantalla solo dice «el motor no aceptó ninguna de las 3240 geometrías» | La API entrega el reparto (`rejections_by_reason`: 2160 NO_CUMPLE, 1080 GEOMETRIA_IMPOSIBLE) y el motivo dominante (qmax > qadm en «S2 +SY» y desarrollo en Y en C1), pero el comparador de la planta no lo pasa a la pantalla. La búsqueda automática usa paso de 1,00 m y no refinó porque la pasada gruesa no halló nada | Media | Abierto: recomendación §3 |
+| F11-4 | La conectada de lindero del flujo sale RECHAZADA y la pantalla solo dice «el motor no aceptó ninguna de las 3240 geometrías» | La API entrega el reparto (`rejections_by_reason`: 2160 NO_CUMPLE, 1080 GEOMETRIA_IMPOSIBLE) y el motivo dominante (qmax > qadm en «S2 +SY» y desarrollo en Y en C1), pero el comparador de la planta no lo pasa a la pantalla. La búsqueda automática usa paso de 1,00 m y no refinó porque la pasada gruesa no halló nada | Media | **Corregido** (2026-11-03): ver §3 |
 | F11-5 | Las cargas sobre la planta de la pestaña 02 salían sin redondear («86.64874593116788 tonf») | Captura del paso 3b | Media | **Corregido** (presentación: 1 decimal, como la vista previa de ETABS) |
 | F11-6 | Los campos de la cinta de la pestaña 02 cortaban el valor («0.·» por 0.40) | Las flechas del campo numérico se comían 52 px | Baja | **Corregido** (sin flechas en la cinta) |
 | F11-7 | Los avisos de las reglas R1–R3 mostraban nombres internos («criterios.holgura_minima_m») | Captura del paso 4c | Baja | **Corregido**: con el rótulo de Datos de grupo |
 | F11-8 | En la lista de grupos el distintivo de estado montaba sobre el borde de la fila; en el detalle, el rótulo se pegaba al valor («AlternativaALT-006») | Captura del paso 5 | Baja | **Corregido** (CSS) |
 | F11-9 | Un `pointerdown` sin puntero activo (un toque que ya terminó) lanzaba una excepción en la planta de las pestañas 01 y 02 | `setPointerCapture`: «No active pointer with the given id» | Baja | **Corregido**: `Plano.capturarPuntero`; sin puntero activo no se abre el arrastre |
 | F11-10 | En la tarjeta del agente, «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde | Captura del paso 4b | Media | Pedido a la sesión de planta (`ui/src/agente/` es suyo) |
-| F11-11 | La pestaña 03 se llama «Cimentación 3D» aunque, con columnas en el proyecto, abre el proyecto en planta | Capturas de los pasos 4c a 7 | Baja | Propuesta: «Cimentaciones». No se cambia sin el visto bueno del proyectista |
+| F11-11 | La pestaña 03 se llama «Cimentación 3D» aunque, con columnas en el proyecto, abre el proyecto en planta | Capturas de los pasos 4c a 7 | Baja | **Hecho** (2026-11-03, a pedido del proyectista): la pestaña 03 se llama «Cimentaciones», y su cinta, «Herramientas de Cimentaciones» |
 | F11-13 | Un proyecto que empieza sin columnas y recibe la primera en la sesión seguía abriendo la pestaña 03 en el diseño individual del ejemplo, hasta recargar | La vista de la pestaña 03 se decidía una sola vez, al abrir el programa | Media | **Corregido** (`App.tsx`): con la primera columna, la pestaña 03 pasa al proyecto en planta. Lo comprueba el E2E del flujo completo |
 | F11-14 | Lo que se escribía en la pestaña Terreno mientras la API convertía el proyecto a otras unidades se perdía: la respuesta reemplaza el borrador entero | El E2E del flujo completo, dentro de la suite (más lenta), terminó sin lote, suelo, zona ni qa | Alta | **Corregido**: mientras convierte, la cinta y el panel de Terreno quedan inertes (`aria-busy`), de modo que no se edita nada que la conversión vaya a pisar |
 | F11-15 | Al cerrar el cajón de datos del diseño individual, el foco se quedaba en «Cerrar datos» dentro de un elemento con `aria-hidden`; Edge 156 lo bloquea y lo avisa en la consola | Aviso «Blocked aria-hidden on an element because its descendant retained focus» en 8 E2E | Media | **Corregido** (`Cima.tsx`): cerrado, el cajón es `inert` (fuera del foco y de la lectura), no `aria-hidden` |
@@ -99,9 +99,29 @@ lo esconde: el estado del proyecto no puede ser CONFORME.
   (el 422 y, declarado el cero, el grupo se crea con CM, CV, SX y SY); y el E2E del flujo
   completo, que ahora pasa por el aviso y el botón (captura `flujo_06_casos_incompletos`).
 
-**F11-4, recomendación.** Pasar a la pantalla el reparto de los rechazos y el motivo dominante, y
-sugerir rangos manuales cuando la búsqueda automática no encuentra nada. Es presentación de lo que
-el motor ya entrega; no cambia ningún resultado.
+**F11-4, corregido (2026-11-03).** Es presentación de lo que el motor ya entrega; no cambia
+ningún estado, número ni texto del motor, y `planta/` no se toca:
+- `api/proyecto_planta.py::rechazos_del_motor` lee la respuesta del endpoint de la tipología,
+  que la planta ya guarda (`motor.Resultado.respuesta`), y la pasa como `rechazos` en cada grupo
+  de `/disenar` y de `/comparar`, **solo cuando el motor no aceptó ninguna geometría**. Los
+  campos son los mismos que muestra el diseño individual (`ComparadorAlternativas`):
+  - aislada: `discarded` (motivo, recuento y la explicación del ejemplo);
+  - combinada: `discard_groups` (rótulo y aspecto, recuento, causa principal, ejemplo y
+    referencias) y `unresolved_groups`; una geometría puede tener varias causas, y se dice que
+    los recuentos no se suman;
+  - conectada: `rejections_by_reason` con el titular del motor, que trae su diagnóstico
+    (`connected_diagnosis`), y como ejemplo el primero de cada motivo en la muestra `rejected`.
+    Un motivo sin ejemplo en la muestra queda sin ejemplo: no se inventa.
+  Los motivos van de más a menos frecuente.
+- Si los rangos los estimó el programa (`auto_ranges`, o algún rango en planta sin declarar),
+  se avisa que no haber hallado una geometría no prueba que no exista, y que en el diseño
+  individual del grupo se pueden declarar rangos manuales. No se sugiere ningún valor.
+- Pantalla: bloque «Por qué el motor no aceptó ninguna de las N geometrías» en el detalle del
+  grupo, y «Rechazo más frecuente» en la tabla del comparador.
+- Pruebas: `tests/test_proyecto_planta_pantalla.py` (una aislada imposible: el reparto es el
+  del propio `/api/design`, en `/disenar` y en `/comparar`; conectada y combinada desde una
+  respuesta escrita a mano; sin rechazos cuando hay aceptadas o error), y
+  `ui/src/components/RechazosMotor.test.tsx`. Quitando el orden por recuento, la prueba falla.
 
 ## 4. Pruebas
 

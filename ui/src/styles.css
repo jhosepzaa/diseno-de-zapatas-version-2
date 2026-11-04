@@ -1798,6 +1798,14 @@ code.tbd, .tbd {
 /* En el detalle de un grupo los rótulos son más largos («Aceptadas por el motor»): con 70 px
    el valor se pegaba al rótulo («AlternativaALT-006»). */
 .detalle-grupo .dato, .estado-proyecto .dato { grid-template-columns: minmax(70px, 11em) auto 1fr; }
+/* F11-4: rechazos del motor en el detalle de un grupo sin alternativa aceptada. */
+.rechazos-motor { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rechazos-motor h3 { font: 600 12.5px var(--sans); margin: 0; color: var(--ink); text-wrap: balance; }
+.rechazos-motor ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rechazos-motor li b { font: 600 12px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.rechazos-motor .cuenta { font: 600 11px var(--mono); color: var(--fail-ink); background: var(--fail-bg); border: 1px solid var(--fail-line);
+  border-radius: 3px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.rechazos-motor .hint { overflow-wrap: anywhere; }
 .sitio-e030 { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .tabla-vertices { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
 .tabla-vertices th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); text-align: left; padding: 4px; }

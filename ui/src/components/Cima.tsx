@@ -71,7 +71,7 @@ export type Pestana = "terreno" | "columnas" | "cimentacion" | "agente";
 const PESTANAS: { id: Pestana; num: string; nombre: string; lista: boolean }[] = [
   { id: "terreno", num: "01", nombre: "Terreno", lista: true },
   { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: true },
-  { id: "cimentacion", num: "03", nombre: "Cimentación 3D", lista: true },
+  { id: "cimentacion", num: "03", nombre: "Cimentaciones", lista: true },
   { id: "agente", num: "04", nombre: "Agente", lista: true },
 ];
 
@@ -202,7 +202,7 @@ export function CimaHeader({
         ))}
       </nav>
 
-      {pestana === "cimentacion" && !vistaProyecto && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentación 3D">
+      {pestana === "cimentacion" && !vistaProyecto && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentaciones">
         {onVistaProyecto && (
           <div className="cinta-grupo">
             <div className="cinta-fila">

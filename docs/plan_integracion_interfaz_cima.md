@@ -24,7 +24,7 @@ tres pestañas:
 |---|---|
 | **01 Terreno** | Tipo de suelo (S0–S3) y zona sísmica (Z1–Z4) en mosaicos; matriz del factor de suelo S; qa, γ y Df; límite del lote como **polígono** (rectángulo, en L, trapecio), con vértices editables en la planta y en tabla, área y perímetro |
 | **02 Columnas y Placas** | Insertar **columna, placa y placa en L** en la planta; seleccionar, mover, rotar 90°, duplicar y eliminar; sección por defecto; ejes automáticos (1, 2… / A, B…); cotas; área tributaria; por elemento: sección, ubicación (X, Y, θ), cargas CM/CV/SX/SY (P, Mx, My), combinaciones E.060 y lista de elementos con avisos («sin cargas», «fuera del terreno»); **Extraer cargas de ETABS** |
-| **03 Cimentación 3D** | El visor actual |
+| **03 Cimentación 3D** (desde el 2026-11-03, «Cimentaciones», F11-11) | El visor actual |
 
 Herramientas generales:
 - deshacer y rehacer (80 pasos);

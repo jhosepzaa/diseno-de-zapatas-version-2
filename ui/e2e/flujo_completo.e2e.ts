@@ -152,7 +152,7 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
   await captura(page, "agente_sin_clave");
 
   // ---------------------------------------------------------------- 4. Datos de grupo
-  await pestanas.getByRole("tab", { name: /Cimentación 3D/ }).click();
+  await pestanas.getByRole("tab", { name: /Cimentaciones/ }).click();
   const cinta = page.getByRole("toolbar", { name: "Herramientas del proyecto en planta" });
   await expect(cinta).toBeVisible();
   const panel = page.getByRole("complementary", { name: "Grupos y estado del proyecto" });
@@ -221,7 +221,7 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
   await expect(propuestas).toContainText("Aceptada por el proyectista");
 
   // ---------------------------------------------------------------- 4c. Sin el agente: reglas y planta
-  await pestanas.getByRole("tab", { name: /Cimentación 3D/ }).click();
+  await pestanas.getByRole("tab", { name: /Cimentaciones/ }).click();
   await expect(cinta).toBeVisible();
   await expect(page.getByRole("button", { name: "Grupo G1" })).toContainText("Combinada");
   await expect(page.getByRole("button", { name: "Grupo G1" })).toContainText("Aprobado");
@@ -252,6 +252,16 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
   // La conectada no declara la rigidez de la viga (TBD-C1): el proyecto no puede ser CONFORME.
   await expect(estado).toContainText(/NO VERIFICADA|RECHAZADA/);
   await captura(page, "diseno_planta");
+  // F11-4: un grupo sin ninguna geometría aceptada dice por qué, con el reparto del motor.
+  const filaG2 = page.getByRole("button", { name: "Grupo G2" });
+  if ((await filaG2.textContent())?.includes("RECHAZADA")) {
+    if ((await filaG2.getAttribute("aria-pressed")) !== "true") await filaG2.click();
+    const rechazos = page.getByLabel("Detalle del grupo G2").getByLabel("Rechazos del motor");
+    await expect(rechazos).toContainText("Por qué el motor no aceptó ninguna de las");
+    await expect(rechazos).toContainText("NO_CUMPLE");
+    await rechazos.scrollIntoViewIfNeeded();
+    await captura(page, "rechazos_conectada");
+  }
 
   // ---------------------------------------------------------------- 6. 3D
   await cinta.getByRole("tab", { name: "3D" }).click();
