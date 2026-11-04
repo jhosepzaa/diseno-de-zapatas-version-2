@@ -101,6 +101,8 @@ class Sesion:
         salida["aviso_e030_65_1"] = comparador.aviso_e030_65_1(p)
         salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]
         salida["sin_cargas"] = [e.id for e in p.elementos if not e.cargas]
+        from planta.lindero_modelo import vigente
+        salida['revision_lindero_vigente'] = vigente(p.revision_lindero, p.terreno.lote.vertices if p.terreno.lote else [])
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
         salida["conocimiento_contextual"] = consultar()
         return salida

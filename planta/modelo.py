@@ -45,6 +45,7 @@ from api.schemas import (
 )
 from engine.domain.column import ColumnShape
 from planta import derivacion, geometria
+from planta.lindero_modelo import RevisionLindero
 
 FORMATO = "zapata-proyecto"
 VERSION = 2
@@ -359,6 +360,7 @@ class Proyecto(_Estricto):
     unidades: UnitsInput = Field(default_factory=UnitsInput)
     materiales: MaterialsInput
     terreno: Terreno
+    revision_lindero: RevisionLindero | None = None
     elementos: list[Elemento] = Field(default_factory=list)
     grupos: list[Grupo] = Field(default_factory=list)
     criterios: Criterios = Field(default_factory=Criterios)

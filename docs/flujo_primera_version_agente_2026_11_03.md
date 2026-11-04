@@ -28,6 +28,7 @@ proyectista. El registro y los estados del motor se conservan.
 | ETABS 22 y herramientas de planta | Implementados y probados; modelo real leído |
 | Interfaz manual completa de planta | Integrada y probada con API real |
 | Lindero de este proyecto | Alcance, I2–P3 y superposición de trabajo aprobados; contorno en ejes ETABS preparado, discrepancias aplazadas |
+| Revisión del lindero en 01 Terreno | Integrada: carga, vista previa, aceptación y archivo con fuente y trazas |
 | Lector CAD genérico dentro del programa | Pendiente; la revisión del DWG se hizo con herramientas locales de desarrollo |
 | Agente: servidor, herramientas y tarjetas | Implementados y probados con respuestas simuladas |
 | Panel de conversación en la aplicación | Montado y sincronizado; aceptación, rechazo y protección ante cambios probados localmente |
@@ -38,10 +39,10 @@ proyectista. El registro y los estados del motor se conservan.
 1. Usar el contorno en ejes ETABS aprobado para continuar. Conservar las discrepancias
    aplazadas, resolver el alcance de las placas y completar los datos declarados antes
    del diseño real. Ver `alineacion_cad_etabs_juliaca_2026_11_03.md`.
-2. Llevar la lectura y la vista previa del lindero a la aplicación. La extracción local de
-   este DWG no equivale todavía a un importador CAD general ni a una herramienta del agente.
-   Conservar fuente, unidades, alcance confirmado y transformación; revisar el contrato antes
-   de ampliar las herramientas permitidas al agente.
+2. Revisión del lindero integrada: cargar el archivo preparado, revisar y aplicar al
+   borrador, con fuente, unidades, alcance, transformación y trazas conservados. La lectura
+   directa de DWG sigue pendiente; no se amplían las herramientas del agente. Ver
+   `revision_lindero_integrada_2026_11_03.md`.
 3. Panel integrado y pruebas locales cerrados. Mantener las protecciones de revisión al
    añadir el futuro lector CAD. Ver `integracion_panel_agente_2026_11_03.md`.
 4. Compatibilidad del cliente contrastada con documentación oficial; el modelo sigue

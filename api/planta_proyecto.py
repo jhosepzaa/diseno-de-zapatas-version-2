@@ -10,8 +10,36 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from planta import candidatas, comparador, geometria, herramientas, modelo, unidades
 from planta.evaluacion import evaluar
+from planta.lindero_modelo import DocumentoLindero
 
 router = APIRouter(prefix="/api/planta", tags=["Planta"])
+
+
+class RevisionLinderoEntrada(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    documento: DocumentoLindero
+    lote_actual: list[modelo.Vertice] = Field(default_factory=list)
+    elementos: list[dict] = Field(default_factory=list)
+    unidades: modelo.UnitsInput
+
+
+class AplicarLinderoEntrada(RevisionLinderoEntrada):
+    aceptar: Literal[True]
+
+
+@router.post('/lindero/vista-previa')
+def vista_lindero(req: RevisionLinderoEntrada) -> dict:
+    from planta.linderos import vista_previa
+    try:
+        return vista_previa(req.documento, req.lote_actual, req.elementos, req.unidades.length)
+    except (ValueError, ValidationError) as exc:
+        raise _422(exc) from exc
+
+
+@router.post('/lindero/aplicar')
+def aplicar_lindero(req: AplicarLinderoEntrada) -> dict:
+    from planta.linderos import aplicar
+    return aplicar(vista_lindero(req))
 
 
 def _422(exc: Exception) -> HTTPException:

@@ -9,6 +9,29 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Revisión del lindero integrada · 2026-11-03 · Codex
+
+El proyectista pide iniciar esta integración. No hacen falta nuevos archivos ni decisiones
+para el contorno ya aprobado. Se implementa el archivo `zapata-lindero` y la vista previa
+manual en 01 Terreno, con aceptación explícita, archivo v2, procedencia, trazas SI y aviso
+de edición posterior. Se incluye `proyectos/Juliaca-lindero-revisado.lindero.json`.
+Las referencias ETABS no se importan como elementos. La lectura directa de DWG sigue
+pendiente. No se activa Anthropic ni se cambian criterios de ingeniería o baselines.
+
+Campos aditivos propios: `Proyecto.revision_lindero` y rutas `/api/planta/lindero/*`.
+Archivos compartidos: `api/unit_fields.py`, clasificación de los números nuevos con fuente
+y traza en SI; `docs/estado_proyecto.md`, estado actualizado. Integración mínima autorizada
+en `ui/src/components/Terreno.tsx`: botón y montaje de `ui/src/agente/RevisionLindero.tsx`.
+El agente lee vigencia documental pero no puede proponer cambios a `revision_lindero*`.
+
+Pruebas y alcance: `docs/revision_lindero_integrada_2026_11_03.md`. Suite planta/ETABS:
+181 aprobadas y 1 omitida; focalizada 80 aprobadas, con solapamiento; 13 finales de revisión
+y unidades aprobadas; Vitest 175, dos recorridos reales de navegador, tipos, lint y build
+aprobados; 67 finales de agente/auditoría aprobadas al precisar sus instrucciones de vigencia
+documental. Cuatro mutaciones detectadas. Antes de main sigue siendo obligatoria la batería
+completa con freeze. Commit local identificado por el asunto
+`feat(planta): integrar revision manual del lindero en Terreno`; sin push ni merge.
+
 ## Superposición aprobada y panel integrado · 2026-11-03 · Codex
 
 El proyectista aprueba continuar con la superposición de prueba y aplaza sus discrepancias.

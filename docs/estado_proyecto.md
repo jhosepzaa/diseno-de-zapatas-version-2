@@ -4,6 +4,16 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-03.
 
+## Revisión de lindero integrada · 2026-11-03
+
+01 Terreno incorpora **Revisar lindero**: carga del archivo de revisión, superposición,
+fuentes, confirmaciones y aceptación explícita. Se entrega el paquete de Juliaca con los
+once vértices aprobados y las 29 referencias gráficas; estas referencias no se importan
+como elementos. Se puede preparar el lote sin completar el suelo. La revisión y sus
+trazas se guardan en el v2; una edición posterior se distingue del contorno archivado.
+La lectura directa DWG sigue pendiente. Sin cambios en motor o baselines y sin activar IA.
+Detalle, uso y validación: `docs/revision_lindero_integrada_2026_11_03.md`.
+
 ## Fuente CAD y preparación del agente · 2026-11-03
 
 El proyectista aporta el DWG de Juliaca, exige AutoCAD 2027 y confirma metros. La zona

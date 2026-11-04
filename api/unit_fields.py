@@ -207,6 +207,8 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
 # PETICIONES de cálculo (tests/test_api_unit_fields.py::test_las_cuatro_tipologias_tienen_mapa).
 
 PROJECT_UNIT_FIELDS: dict[str, str] = {
+    "revision_lindero.vertices_aplicados[].x_m": "length",
+    "revision_lindero.vertices_aplicados[].y_m": "length",
     **{k.replace("materials.", "materiales.", 1): v for k, v in _MATERIALES.items()},
     **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _SUELO.items()},
     "terreno.lote.vertices[].x_m": "length",
@@ -225,6 +227,11 @@ PROJECT_UNIT_FIELDS: dict[str, str] = {
     "criterios.tolerancia_asignacion_etabs_m": "length",
 }
 PROJECT_EXEMPT_FIELDS: dict[str, str] = {
+    **{f"revision_lindero.documento.{ruta}": "Archivo de fuente inmutable en metros; no usa la unidad de presentación del proyecto"
+       for ruta in ("vertices_cad[].x_m", "vertices_cad[].y_m",
+                    "traslacion_etabs_a_cad_m.x_m", "traslacion_etabs_a_cad_m.y_m",
+                    "referencias_etabs[].poligonos[].vertices[].x_m", "referencias_etabs[].poligonos[].vertices[].y_m")},
+    "revision_lindero.traza[].result_value": "Traza archivada siempre en SI, con su result_unit; no se convierte (§9 bis)",
     **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _ADIMENSIONALES_SUELO.items()},
     "elementos[].theta_deg": "ángulo de giro en planta, SIEMPRE en grados sexagesimales",
     "terreno.vs30_m_s": "velocidad de onda de corte SIEMPRE en m/s (E.030 Tabla N° 3); no es una unidad que se elija",
