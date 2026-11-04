@@ -248,6 +248,9 @@ export function SoilPanel({
             onChange={(v) => onChange({ FS_sliding_required: v })} step={0.05} />
           <Num label="FS volcam." hint="lo adopta Ud." value={soil.FS_overturning_required}
             onChange={(v) => onChange({ FS_overturning_required: v })} step={0.05} />
+          <Num label="FS volcam. con sismo" hint="vacío: el de arriba; E.030 art. 64.2 pide 1,20"
+            value={soil.FS_overturning_seismic_required ?? null}
+            onChange={(v) => onChange({ FS_overturning_seismic_required: v })} step={0.05} />
         </div>
         <Num label={`Cohesión (${units.pressure})`} hint="opcional; sin valor no se suma"
           value={soil.cohesion_kPa} onChange={(v) => onChange({ cohesion_kPa: v })} step={0.1} />

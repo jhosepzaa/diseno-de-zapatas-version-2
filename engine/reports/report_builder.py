@@ -284,6 +284,11 @@ def build_report(
                 value=_f(soil.FS_overturning_required) if soil.FS_overturning_required is not None else "no declarado",
                 reference="E.050 no lo prescribe para zapatas aisladas",
             ),
+            *([ReportRow(
+                label="FS volcamiento con sismo adoptado",
+                value=_f(soil.FS_overturning_seismic_required),
+                reference="Declarado por el proyectista (P12-4); E.030 art. 64.2 exige 1,20",
+            )] if soil.FS_overturning_seismic_required is not None else []),
             ReportRow(
                 label="Cohesión",
                 value=u.fmt(soil.cohesion_kPa, "pressure") if soil.cohesion_kPa is not None else "no declarada",

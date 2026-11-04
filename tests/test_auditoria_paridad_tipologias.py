@@ -55,6 +55,16 @@ COMUNES_A_LAS_TRES = {
     # H7, cerrada el 2026-09-20: ninguna tipología comprobaba que la cimentación siguiera
     # siendo superficial, que es la condición bajo la que vale todo el capítulo.
     "shallow_foundation": "Cimentación superficial, Df/B <= 5 (E.050 art. 23.1)",
+    # Fase 12 (2026-11-04), P12-9 B: la resultante factorizada tiene que caer en la huella
+    # para que exista el campo de diseño. Una sola implementación: design_field.py.
+    "design_field": "Campo de presión de diseño dentro de la huella (P12-9; E.060 §15.2.3)",
+}
+
+# Verificaciones POR ELEMENTO: en la combinada llevan el rótulo de la columna como sufijo
+# (`anchorage_C1`). Fase 12, P12-5 A: §15.7 pide el anclaje de «columnas, pedestales y
+# muros» sin distinguir tipología.
+POR_ELEMENTO_EN_LAS_TRES = {
+    "anchorage": "Anclaje del refuerzo del elemento soportado (E.060 §15.7, §21.12.2.1)",
 }
 
 
@@ -85,6 +95,15 @@ def test_las_tres_tipologias_verifican_lo_que_la_norma_no_distingue(check_id, id
         f"Si la omisión es deliberada, tiene que estar decidida y documentada, no ser un "
         f"olvido: ver docs/auditoria_paridad_tipologias.md."
     )
+
+
+@pytest.mark.parametrize("prefijo", sorted(POR_ELEMENTO_EN_LAS_TRES))
+def test_las_tres_tipologias_verifican_cada_elemento(prefijo, ids_por_tipologia):
+    faltan = [
+        t for t, ids in ids_por_tipologia.items()
+        if not any(i == prefijo or i.startswith(prefijo + "_") for i in ids)
+    ]
+    assert not faltan, f"«{prefijo}» ({POR_ELEMENTO_EN_LAS_TRES[prefijo]}) no se verifica en {faltan}."
 
 
 # =========================================================================

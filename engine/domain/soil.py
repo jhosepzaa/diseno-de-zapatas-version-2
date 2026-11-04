@@ -69,6 +69,17 @@ class SoilProfile(BaseModel):
             "NO VERIFICADO. No se asume ningún valor."
         ),
     )
+    # P12-4 B (Fase 12, 2026-11-04): FS al volteo exigido SOLO a las combinaciones con
+    # sismo. Sin declarar, rige `FS_overturning_required` y, sin él, el adoptado D10-2b
+    # (1,50): el comportamiento de antes. Permite usar el 1,20 de E.030 art. 64.2 con sismo
+    # sin tocar el 1,50 de E.020 art. 21 en gravedad.
+    FS_overturning_seismic_required: float | None = Field(
+        default=None, gt=0,
+        description=(
+            "FS al volcamiento exigido a las combinaciones con sismo, declarado por el "
+            "proyectista. Sin valor rige FS_overturning_required o, sin él, el adoptado."
+        ),
+    )
     source_notes: str = Field(
         default="", description="Referencia al estudio de mecánica de suelos (EMS) de origen"
     )

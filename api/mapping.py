@@ -53,11 +53,21 @@ def build_code(request: schemas.DesignRequest) -> E060ConcreteCode:
     return E060ConcreteCode()
 
 
+def supported_element_fields(dto: schemas.SupportedElementInput) -> dict:
+    """Fase 12: los campos del elemento soportado que pasan tal cual al motor."""
+    return {
+        "element_type": dto.element_type,
+        "vertical_bar": dto.vertical_bar,
+        "vertical_bar_hooked": dto.vertical_bar_hooked,
+    }
+
+
 def build_column(dto: schemas.ColumnInput, units: schemas.UnitsInput) -> Column:
     return Column(
         shape=dto.shape,
         bx_m=length_to_m(dto.bx_m, units.length),
         by_m=length_to_m(dto.by_m, units.length),
+        **supported_element_fields(dto),
     )
 
 
@@ -97,6 +107,7 @@ def build_soil(dto: schemas.SoilInput, units: schemas.UnitsInput) -> SoilProfile
         ),
         FS_sliding_required=dto.FS_sliding_required,
         FS_overturning_required=dto.FS_overturning_required,
+        FS_overturning_seismic_required=dto.FS_overturning_seismic_required,
         allow_temporary_increase_30pct=dto.allow_temporary_increase_30pct,
         allow_seismic_reduction_80pct=dto.allow_seismic_reduction_80pct,
         founded_on_rock=dto.founded_on_rock,

@@ -120,7 +120,27 @@ class CombinationDefinitionInput(BaseModel):
     description: str = ""
 
 
-class ColumnInput(BaseModel):
+class SupportedElementInput(BaseModel):
+    """Fase 12 (2026-11-04), aditivo. Qué es el elemento y con qué barra ancla en la zapata.
+
+    `element_type` solo rotula (P12-1 A: la placa rectangular es una columna alargada). La
+    barra vertical y su gancho alimentan la verificación de anclaje de E.060 §15.7 (P12-5 A);
+    sin ellos queda NO VERIFICADA. Diámetros por designación del catálogo: unidad de obra."""
+
+    element_type: Literal["COLUMNA", "PLACA"] = "COLUMNA"
+    vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4"')
+    vertical_bar_hooked: bool | None = None
+
+    @model_validator(mode="after")
+    def _barra_del_catalogo(self) -> "SupportedElementInput":
+        if self.vertical_bar is not None:
+            from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+            rebar_by_designation(self.vertical_bar)  # ValueError → 422
+        return self
+
+
+class ColumnInput(SupportedElementInput):
     shape: ColumnShape = "cuadrada"
     bx_m: float = 0.40
     by_m: float = 0.40
@@ -150,6 +170,8 @@ class SoilInput(BaseModel):
     cohesion_kPa: float | None = None
     FS_sliding_required: float | None = None
     FS_overturning_required: float | None = None
+    # P12-4 B: FS al volteo exigido solo con sismo. Sin valor, el comportamiento de antes.
+    FS_overturning_seismic_required: float | None = Field(default=None, gt=0)
     allow_temporary_increase_30pct: bool = False
     allow_seismic_reduction_80pct: bool = False
     # OV-2: sobrecarga sobre el terreno encima de la zapata (s/c de piso), en la unidad de
@@ -618,7 +640,7 @@ class ErrorResponse(BaseModel):
 # =========================================================================
 
 
-class CombinedColumnInput(BaseModel):
+class CombinedColumnInput(SupportedElementInput):
     """Una columna del conjunto, situada por su distancia a la PRIMERA.
 
     Se parametriza así y no por desplazamiento respecto del centro porque durante
@@ -1199,7 +1221,7 @@ class BeamDesignResponse(BaseModel):
 # la vía directa a que un NO VERIFICADO llegara al navegador como «una alternativa más».
 
 
-class ConnectedColumnInput(BaseModel):
+class ConnectedColumnInput(SupportedElementInput):
     label: str
     shape: ColumnShape = "cuadrada"
     bx_m: float = 0.50

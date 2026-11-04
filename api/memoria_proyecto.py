@@ -240,6 +240,9 @@ def _suelo(p, u_decl) -> str:
         filas.append(["Cohesión, c", f"{_num(s.cohesion_kPa, 3)} {u_decl.pressure}", "Deslizamiento"])
     if s.FS_overturning_required is not None:
         filas.append(["FS exigido al volteo", _num(s.FS_overturning_required), "Declarado por el proyectista"])
+    if getattr(s, "FS_overturning_seismic_required", None) is not None:
+        filas.append(["FS exigido al volteo con sismo", _num(s.FS_overturning_seismic_required),
+                      "Declarado por el proyectista; E.030 art. 64.2 exige 1,20"])
     if s.FS_sliding_required is not None:
         filas.append(["FS exigido al deslizamiento", _num(s.FS_sliding_required), "Declarado por el proyectista"])
     if s.surcharge_kPa:

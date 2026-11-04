@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ElementoSoportado } from "./ElementoSoportado";
 import { conDimension, conForma } from "../lib/columna";
 import type { DesignRequest, LoadCombinationInput, ReferenceData, UnitsInput } from "../lib/api";
 import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales, modoDeCargas, type ModoCargas } from "./LoadCasesEditor";
@@ -198,6 +199,7 @@ export default function InputPanel({
               onChange={(v) => setCol(conDimension(value.column, { by_m: v ?? 0 }))}
             />
           </div>
+          <ElementoSoportado valor={value.column} onChange={(c) => setCol(c)} />
 
           <h4>Posición sobre la zapata</h4>
           <div className="grid2">
