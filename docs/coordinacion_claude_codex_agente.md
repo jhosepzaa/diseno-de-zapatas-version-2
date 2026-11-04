@@ -498,5 +498,5 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Tema | Pregunta | Estado |
 |---|---|---|---|
-| 2026-10-29 | DI-12 | ¿Confirma la lista de rutas que el agente nunca propone cambiar (`planta/herramientas.py`, `RUTAS_PROHIBIDAS_AL_AGENTE`)? | abierta |
-| 2026-10-29 | Datos | Modelos de prueba de ETABS 16 y 22, la clave de API de Anthropic, la holgura mínima entre cimentaciones y los umbrales de R1–R3 | abierta |
+| 2026-10-29 | DI-12 | ¿Confirma la lista de rutas que el agente nunca propone cambiar (`planta/herramientas.py`, `RUTAS_PROHIBIDAS_AL_AGENTE`)? | **confirmada** el 2026-11-03: «Todos esos datos del suelo del terreno, los criterios y demás sí se te proporcionarán»; los declara el proyectista y el agente no los propone. La lista queda como está |
+| 2026-10-29 | Datos | Modelos de prueba de ETABS 16 y 22, la clave de API de Anthropic, la holgura mínima entre cimentaciones y los umbrales de R1–R3 | **en parte** (2026-11-03): ETABS 22 resuelto (C1); holgura mínima 0,10 m, criterio del programa; los datos del suelo, los criterios y los umbrales los declara el proyectista en cada proyecto; la clave, cuando él avise para la C4 |
