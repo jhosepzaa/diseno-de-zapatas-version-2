@@ -25,7 +25,17 @@
 .agente-detalle div { display: flex; gap: 8px; }
 .agente-detalle dt { color: var(--mute); min-width: 7em; }
 .agente-detalle dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
-.agente-botones { display: flex; gap: 8px; }
+.agente-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Las acciones de tarjeta no heredan el botón de cálculo pegado al pie del cajón. */
+.agente .agente-botones > button {
+  position: static; bottom: auto; z-index: auto; width: auto; min-width: 96px;
+  flex: 0 0 auto; margin: 0; height: 34px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: none;
+}
+.agente .agente-botones > button.primary { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+.agente .agente-botones > button.primary::before { content: none; }
+.agente .agente-botones > button.primary:hover:not(:disabled) { background: var(--acc-strong); border-color: var(--acc-strong); }
+.agente .agente-botones > button.primary:disabled { opacity: .55; }
 
 .agente-entrada { display: flex; flex-direction: column; gap: 6px; }
 .agente-entrada textarea { width: 100%; box-sizing: border-box; font: inherit; resize: vertical; }

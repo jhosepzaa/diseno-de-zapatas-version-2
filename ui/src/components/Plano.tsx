@@ -126,6 +126,19 @@ export default function Plano({
 }
 
 /** Ctrl+Z deshace y Ctrl+Y (o Ctrl+Mayús+Z) rehace. No actúan mientras se escribe en un campo. */
+/** Captura el puntero en el plano para arrastrar y dice si hay arrastre. Un puntero que ya no
+ * está activo (un toque que terminó antes, o un evento sintético) hace que el navegador lance
+ * una excepción: entonces no hay nada que arrastrar, porque no llegará el `pointerup` que lo
+ * suelta. Sin captura en el entorno (jsdom), se arrastra igual. */
+export function capturarPuntero(svg: SVGSVGElement | null, id: number): boolean {
+  try {
+    svg?.setPointerCapture?.(id);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function useAtajosHistorial(onDeshacer: () => void, onRehacer: () => void): void {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {

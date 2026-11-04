@@ -1,6 +1,6 @@
 import { UNIDADES_APUNTES } from "./lib/unidadesPredeterminadas";
 import SteelWorkspace, { emptySteel } from "./steel/SteelWorkspace";
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DetailChecks, { emptySession } from "./detail/DetailChecks";
 import InputPanel from "./components/InputPanel";
 import BeamInputPanel from "./components/BeamInputPanel";
@@ -12,11 +12,15 @@ import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
+import PestanaAgente from "./components/PestanaAgente";
+import ProyectoCimentaciones from "./components/ProyectoCimentaciones";
+import {
+  anotarRecientePlanta, borradorDesdeArchivo, contenidoDelBorrador, descargar, leerRecientesPlanta, marcarGuardado,
+  nombreDeArchivoPlanta, quitarRecientePlanta, sinGuardar, type RecientePlanta,
+} from "./lib/archivoPlanta";
 import Terreno from "./components/Terreno";
-import PlantaManual from "./agente/PlantaManual";
-import { postPlanta, descargarArchivo, regenerarArchivo, type Archivo } from "./agente/plantaManualApi";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
-import { borradorVacio, recordarPlanta, recuperarPlanta, archivoDesdeBorrador, borradorDesdeArchivo } from "./lib/proyectoPlanta";
+import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import Inicio, { type SaludUI } from "./components/Inicio";
@@ -48,6 +52,9 @@ import {
   type CombinedDesignRequest,
   type CombinedDesignResponse,
   type ConnectedDesignRequest,
+  type DisenoPlanta,
+  abrirArchivoPlanta,
+  prepararArchivoPlanta,
   type ConnectedDesignResponse,
   type DesignRequest,
   type DesignResponse,
@@ -56,7 +63,7 @@ import {
   type UnitsInput,
 } from "./lib/api";
 import { crearFormateador } from "./lib/units";
-import { abrirProyecto, guardarProyecto, recordar, recuperar } from "./lib/project";
+import { FORMATO, abrirProyecto, guardarProyecto, recordar, recuperar } from "./lib/project";
 import { normalizarColumnas } from "./lib/columna";
 import { coincideConEjemplo } from "./lib/ejemplos";
 import {
@@ -326,8 +333,32 @@ export default function App() {
   // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
   // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
   const [pestana, setPestana] = useState<Pestana>("cimentacion");
+  // La pestaña 04 se monta la primera vez que se abre y ya no se desmonta.
+  const [agenteAbierto, setAgenteAbierto] = useState(false);
+  if (pestana === "agente" && !agenteAbierto) setAgenteAbierto(true);
+  // Pestaña 03 (fase 8): las cimentaciones del proyecto en planta, o el diseño individual de
+  // una cimentación. Arranca en el proyecto si ya tiene columnas.
+  const [vista03, setVista03] = useState<"proyecto" | "individual">(
+    () => (recuperarPlanta()?.elementos.length ? "proyecto" : "individual"));
+  // Último diseño de la planta: sobrevive a ir y volver del diseño individual.
+  const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
   useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
+  // Un proyecto que empezó sin columnas y recibe la primera (a mano, de ETABS o del agente) pasa
+  // a abrir la pestaña 03 en el proyecto, como si se hubiera abierto ya con columnas. Antes se
+  // quedaba en el diseño individual del ejemplo hasta recargar (fase 11, F11-13).
+  const columnasPlanta = planta.presente.elementos.some((e) => e.tipo === "columna");
+  const habiaColumnas = useRef(columnasPlanta);
+  useEffect(() => {
+    if (columnasPlanta && !habiaColumnas.current) setVista03("proyecto");
+    habiaColumnas.current = columnasPlanta;
+  }, [columnasPlanta]);
+  // Archivo del proyecto en planta (2026-11-02): guardado manual con aviso de cambios sin
+  // guardar, recientes y un aviso breve de lo que pasó al guardar o abrir.
+  const [recientesPlanta, setRecientesPlanta] = useState<RecientePlanta[]>(leerRecientesPlanta);
+  const [avisoPlanta, setAvisoPlanta] = useState<{ texto: string; tipo: "ok" | "warn" | "fail" } | null>(null);
+  const [, setGuardadoEn] = useState(0);
+  const plantaSinGuardar = sinGuardar(planta.presente);
   const [detailSession, setDetailSession] = useState(emptySession);
   const [steelSession, setSteelSession] = useState(emptySteel);
   const [panelDock, setPanelDock] = useState<"resultados" | "alternativas" | "metrados" | "traza" | "detalle" | "acero">("resultados");
@@ -387,6 +418,15 @@ export default function App() {
     abrir: async (archivo: File) => {
       setAvisoProyecto(null);
       try {
+        // Un proyecto en planta abierto desde el diseño individual va a sus pestañas.
+        try {
+          if ((JSON.parse(await archivo.text()) as { version?: number })?.version === 2) {
+            await abrirPlantaDesdeArchivo(archivo);
+            return;
+          }
+        } catch {
+          /* no es JSON: lo dice el lector de siempre */
+        }
         const { tipologia: leida, peticion } = await abrirProyecto(archivo);
         aplicarPeticion[leida](peticion as never);
         // El archivo manda: si es de otra tipología, se abre en la suya en vez de
@@ -552,8 +592,10 @@ export default function App() {
 
   // La pestaña del navegador dice qué tipología está abierta.
   useEffect(() => {
-    document.title = vista === "inicio" ? "CIMA · Inicio" : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
-  }, [tipologia, vista]);
+    document.title = vista === "inicio" ? "CIMA · Inicio"
+      : pestana !== "cimentacion" || vista03 === "proyecto" ? "CIMA · Proyecto en planta"
+      : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
+  }, [tipologia, vista, pestana, vista03]);
 
   // Cada resultado nuevo abre el dock a media altura; en la aislada, además, se vuelve a
   // la alternativa recomendada.
@@ -653,6 +695,90 @@ export default function App() {
     conectada: () => { setConnResult(null); setCalculada((c) => ({ ...c, conectada: undefined })); },
     viga: () => { setBeamResult(null); setCalculada((c) => ({ ...c, viga: undefined })); },
   };
+  // Fuera del diseño individual: las pestañas 01, 02 y 04, y la 03 en el proyecto en planta.
+  const enPlanta = pestana !== "cimentacion" || vista03 === "proyecto";
+  // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
+  // por el motor a sus propias unidades como cualquier proyecto que se abre.
+  const abrirGrupoEnIndividual = async (t: Tipologia, peticion: Record<string, unknown>) => {
+    const unidades = peticion.units as UnitsInput;
+    const validada = await rewriteUnits(t, peticion as { units: UnitsInput }, unidades);
+    aplicarPeticion[t](validada as never);
+    limpiarResultado[t]();
+    setError(null);
+    setTipologia(t);
+    setVista03("individual");
+    setDatosAbiertos(true);
+  };
+  // --- Archivo del proyecto en planta ------------------------------------------------
+  const errorTexto = (e: unknown) => (e instanceof Error ? e.message : String(e));
+  const guardarPlanta = async () => {
+    try {
+      const r = await prepararArchivoPlanta(contenidoDelBorrador(planta.presente));
+      descargar(r.archivo, nombreDeArchivoPlanta(planta.presente.nombre, !r.completo));
+      marcarGuardado(planta.presente);
+      setGuardadoEn(Date.now());
+      setRecientesPlanta(anotarRecientePlanta(r.archivo, !r.completo));
+      setAvisoPlanta(r.completo
+        ? { texto: "Proyecto guardado.", tipo: "ok" }
+        : { tipo: "warn", texto: "Guardado como BORRADOR: no se puede diseñar hasta completarlo." +
+            (r.faltantes.length ? ` Falta: ${r.faltantes.join(", ")}.` : "") +
+            (r.problemas.length ? ` Por revisar: ${r.problemas.join(" ")}` : "") });
+    } catch (e) {
+      setAvisoPlanta({ texto: `No se guardó: ${errorTexto(e)}`, tipo: "fail" });
+    }
+  };
+  const confirmarReemplazo = () => !plantaSinGuardar ||
+    window.confirm("El proyecto en planta actual tiene cambios sin guardar y se va a reemplazar. ¿Continuar?");
+  // Carga un archivo ya leído (v2, borrador v2 o v1 a convertir) como el proyecto en planta.
+  const cargarPlanta = async (contenido: unknown, quien: string) => {
+    const r = await abrirArchivoPlanta(contenido);
+    const b = borradorDesdeArchivo(r.proyecto);
+    setPlanta(historial(b));
+    marcarGuardado(b);
+    setGuardadoEn(Date.now());
+    setDisenoPlanta(null);
+    const incompleto = r.borrador || r.faltantes.length > 0;
+    setRecientesPlanta(anotarRecientePlanta(incompleto ? { ...r.proyecto, borrador: true } : r.proyecto, incompleto));
+    const partes = [`${quien} abierto${r.convertido_de_v1 ? " y convertido en un proyecto de un grupo" : ""}.`];
+    if (r.faltantes.length) partes.push(`Falta: ${r.faltantes.join(", ")}.`);
+    if (r.problemas.length) partes.push(`Por revisar: ${r.problemas.join(" ")}`);
+    setAvisoPlanta({ texto: partes.join(" "), tipo: r.faltantes.length || r.problemas.length ? "warn" : "ok" });
+    setVista("diseno");
+    // Lo primero que hace falta: el terreno si está incompleto; si no, las cimentaciones.
+    if (r.faltantes.length) setPestana("terreno");
+    else { setPestana("cimentacion"); setVista03("proyecto"); }
+  };
+  const abrirPlantaDesdeArchivo = async (f: File, crudo?: unknown) => {
+    if (!confirmarReemplazo()) return;
+    try {
+      const datos = crudo ?? JSON.parse(await f.text());
+      if ((datos as { version?: number }).version === 1 &&
+        !window.confirm("Este archivo es de una sola cimentación. ¿Convertirlo en un proyecto en planta de un grupo?")) return;
+      await cargarPlanta(datos, `«${f.name}»`);
+    } catch (e) {
+      setAvisoPlanta({ texto: e instanceof SyntaxError ? "El archivo no es un JSON legible." : errorTexto(e), tipo: "fail" });
+    }
+  };
+  const abrirRecientePlanta = async (r: RecientePlanta) => {
+    if (!confirmarReemplazo()) return;
+    try {
+      await cargarPlanta(r.archivo, `«${r.nombre}»`);
+    } catch (e) {
+      setAvisoPlanta({ texto: `«${r.nombre}» no pasó la validación: ${errorTexto(e)}`, tipo: "fail" });
+    }
+  };
+  // El diseño individual de la tipología activa, convertido en un proyecto en planta de un
+  // grupo (la conversión de un v1 la hace la planta: `modelo.migrar_v1`).
+  const convertirEnPlanta = async () => {
+    if (tipologia === "viga" || !confirmarReemplazo()) return;
+    const v1 = { formato: FORMATO, version: 1, tipologia, guardado_en: new Date().toISOString(), peticion: peticionDe[tipologia] };
+    try {
+      await cargarPlanta(v1, `«${peticionDe[tipologia].project_name || NOMBRE_TIPOLOGIA[tipologia]}»`);
+    } catch (e) {
+      setAvisoPlanta({ texto: `No se pudo convertir: ${errorTexto(e)}`, tipo: "fail" });
+    }
+  };
+
   const entrarEnDiseno = (t: Tipologia) => {
     setTipologia(t);
     setVista("diseno");
@@ -692,6 +818,14 @@ export default function App() {
   };
   const abrirArchivoDesdeInicio = async (archivo: File) => {
     setAvisoProyecto(null);
+    // Un proyecto en planta (v2) va a sus pestañas; una cimentación suelta (v1), al diseño
+    // individual, como siempre.
+    try {
+      const crudo = JSON.parse(await archivo.text()) as { version?: number };
+      if (crudo?.version === 2) { await abrirPlantaDesdeArchivo(archivo, crudo); return; }
+    } catch {
+      /* no es JSON: lo dice el lector de siempre */
+    }
     try {
       const { tipologia: leida, peticion } = await abrirProyecto(archivo);
       aplicarPeticion[leida](peticion as never);
@@ -809,6 +943,9 @@ export default function App() {
         onAbrirReciente={abrirReciente}
         onQuitarReciente={(id) => setRecientes(quitarReciente(id))}
         onAbrirArchivo={abrirArchivoDesdeInicio}
+        recientesPlanta={recientesPlanta}
+        onAbrirRecientePlanta={abrirRecientePlanta}
+        onQuitarRecientePlanta={(id) => setRecientesPlanta(quitarRecientePlanta(id))}
         aviso={avisoProyecto}
         abriendo={abriendo}
         esEjemplo={esEjemplo}
@@ -833,45 +970,53 @@ export default function App() {
   );
 
   return (
-    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${pestana !== "cimentacion" ? "en-terreno" : ""}`}>
+    <div className={`cima con-riel ${datosAbiertos ? "con-datos" : ""} ${propsVisibles ? "" : "sin-props"} ${enPlanta ? "en-terreno" : ""}`}>
       <CimaHeader
-        proyecto={pestana !== "cimentacion" ? planta.presente.nombre : peticionDe[tipologia].project_name}
-        subtitulo={pestana !== "cimentacion" ? "Proyecto en planta · importación y diseño manual en 04 Proyecto completo" : undefined}
+        proyecto={enPlanta ? planta.presente.nombre : peticionDe[tipologia].project_name}
+        subtitulo={enPlanta ? "Proyecto en planta" : undefined}
         tipologia={tipologia}
         onTipologia={setTipologia}
-        unidades={pestana === 'cimentacion' ? `${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}` :
-          `${planta.presente.unidades.force} · ${planta.presente.unidades.length} · ${planta.presente.unidades.pressure} · ${planta.presente.unidades.strength}`}
+        unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
         datosAbiertos={datosAbiertos}
         onDatos={() => setDatosAbiertos((v) => !v)}
-        onGuardar={pestana === "cimentacion" ? proyectoActivo.guardar : () => {
-          void regenerarArchivo(archivoDesdeBorrador(planta.presente))
-            .then(p => { descargarArchivo(p); })
-            .catch(e => { setAvisoProyecto(e instanceof Error ? e.message : String(e)); setPestana('planta'); });
-        }}
-        onAbrir={pestana === "cimentacion" ? proyectoActivo.abrir : (f: File) => {
-          void f.text().then(t => postPlanta<Archivo>("proyecto/abrir", JSON.parse(t)))
-            .then(p => { setPlanta(h => registrar(h, borradorDesdeArchivo(p))); setAvisoProyecto(null); setPestana('planta'); })
-            .catch(e => { setAvisoProyecto(e instanceof Error ? e.message : String(e)); setPestana('planta'); });
-        }}
-        onCalcular={pestana === "cimentacion" ? calcular[tipologia] : () => setPestana('planta')}
-        puedeCalcular={pestana !== "cimentacion" || listo[tipologia]}
+        onGuardar={proyectoActivo.guardar}
+        onAbrir={proyectoActivo.abrir}
+        onCalcular={calcular[tipologia]}
+        puedeCalcular={listo[tipologia]}
         calculando={running || convirtiendo}
-        textoCalcular={pestana === "cimentacion" ? TEXTO_CALCULAR[tipologia] : "Diseño de la planta"}
+        textoCalcular={TEXTO_CALCULAR[tipologia]}
         conResultado={{
           aislada: resultadoDe.aislada != null, combinada: resultadoDe.combinada != null,
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
         salud={salud}
-        ejemplo={pestana === "cimentacion" && esEjemplo(tipologia, peticionDe[tipologia])}
+        ejemplo={!enPlanta && esEjemplo(tipologia, peticionDe[tipologia])}
         onInicio={() => setVista("inicio")}
         pestana={pestana}
         onPestana={setPestana}
+        vistaProyecto={pestana === "cimentacion" && vista03 === "proyecto"}
+        onVistaProyecto={() => setVista03("proyecto")}
+        onConvertirEnPlanta={tipologia !== "viga" ? convertirEnPlanta : undefined}
+        planta={enPlanta ? { sinGuardar: plantaSinGuardar, onGuardar: guardarPlanta, onAbrir: (f) => abrirPlantaDesdeArchivo(f) } : undefined}
       />
+      {avisoPlanta && (
+        <div className={`aviso-flotante ${avisoPlanta.tipo}`} role="status">
+          <span>{avisoPlanta.texto}</span>
+          <button className="enlace" onClick={() => setAvisoPlanta(null)} aria-label="Cerrar el aviso">Cerrar</button>
+        </div>
+      )}
 
-      <div style={{ display: pestana === "planta" ? 'contents' : 'none' }}>
-        {pestana === 'planta' && avisoProyecto && <p role="alert" style={{ gridColumn: '2 / -1' }}>{avisoProyecto}</p>}
-        <PlantaManual borrador={planta.presente} onCambio={b => setPlanta(h => registrar(h, b))} reference={reference} />
-      </div>
+      {pestana === "cimentacion" && vista03 === "proyecto" && (
+        <ProyectoCimentaciones
+          borrador={planta.presente}
+          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          reference={reference}
+          onIndividual={abrirGrupoEnIndividual}
+          onDisenoIndividual={() => setVista03("individual")}
+          diseno={disenoPlanta}
+          onDiseno={setDisenoPlanta}
+        />
+      )}
 
       {pestana === "columnas" && (
         <ColumnasPlacas
@@ -882,8 +1027,18 @@ export default function App() {
           puedeDeshacer={planta.pasado.length > 0}
           puedeRehacer={planta.futuro.length > 0}
           reference={reference}
-          onEtabs={() => setPestana('planta')}
         />
+      )}
+
+      {/* Abierta una vez, la pestaña del agente queda montada y oculta: al volver no se pierden la
+          sesión, la conversación ni las tarjetas pendientes (integración de claude/agente, 2026-11-03). */}
+      {agenteAbierto && (
+        <div style={{ display: pestana === "agente" ? "contents" : "none" }}>
+          <PestanaAgente
+            borrador={planta.presente}
+            onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          />
+        </div>
       )}
 
       {pestana === "terreno" && (
@@ -1228,7 +1383,7 @@ export default function App() {
 
       {propsVisibles && <PanelPropiedades p={propiedades} onEditar={() => setDatosAbiertos(true)} />}
 
-      {pestana === "cimentacion" && <CimaEstado
+      {!enPlanta && <CimaEstado
         tipologia={tipologia}
         unidades={`${unidadesActivas.force} · ${unidadesActivas.length} · ${unidadesActivas.pressure} · ${unidadesActivas.strength}`}
         listo={listo[tipologia]}

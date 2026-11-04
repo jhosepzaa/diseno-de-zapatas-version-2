@@ -52,7 +52,7 @@ test("columnas y placas: insertar, cargas, editar y deshacer", async ({ page }) 
   await expect(page.getByText(/fuera de alcance \(DI-3\)/).first()).toBeVisible();
 
   // El borrador se recuerda al volver a la pestaña.
-  await pestanas.getByRole("tab", { name: /Cimentación 3D/ }).click();
+  await pestanas.getByRole("tab", { name: /Cimentaciones/ }).click();
   await pestanas.getByRole("tab", { name: /Columnas y Placas/ }).click();
   await expect(page.getByRole("img", { name: "Planta con 4 elementos" })).toBeVisible();
 });

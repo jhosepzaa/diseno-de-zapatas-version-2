@@ -1,4 +1,4 @@
-import type { SoilInput, UnitsInput } from "./api";
+import type { MaterialsInput, SoilInput, UnitsInput } from "./api";
 import type { ElementoPlanta } from "./elementos";
 import type { Vertice } from "./lote";
 import { UNIDADES_APUNTES } from "./unidadesPredeterminadas";
@@ -39,22 +39,16 @@ export interface BorradorPlanta {
   terreno: TerrenoBorrador;
   /** Pestaña 02 (fase 5): columnas, placas y placas en L con sus cargas por tipo. */
   elementos: ElementoPlanta[];
-  /** Campos del archivo v2 que no editan Terreno y Columnas: se conservan completos. */
-  contenido?: Record<string, unknown>;
+  /** Materiales del proyecto, en la unidad de resistencia elegida. Sin valor por defecto. */
+  materiales: MaterialesBorrador;
+  /** Lo del archivo v2 que estas pestañas no editan (grupos, criterios, registro, plantillas).
+   * Llega al aceptar una tarjeta del agente y se devuelve tal cual: la pantalla no lo pierde. */
+  resto: Record<string, unknown>;
 }
 
-/** Construye el contrato; la validación y la derivación de peticiones las hace el servidor. */
-export function archivoDesdeBorrador(b: BorradorPlanta): Record<string, unknown> {
-  return { ...b.contenido, formato: "zapata-proyecto", version: 2, nombre: b.nombre,
-    unidades: b.unidades, terreno: { ...b.terreno, lote: { vertices: b.terreno.lote } }, elementos: b.elementos };
-}
-
-export function borradorDesdeArchivo(archivo: Record<string, unknown>): BorradorPlanta {
-  const { nombre, unidades, terreno, elementos, ...contenido } = archivo;
-  delete contenido.formato; delete contenido.version;
-  const t = terreno as Omit<TerrenoBorrador, "lote"> & { lote: { vertices: Vertice[] } | null };
-  return { nombre: nombre as string, unidades: unidades as UnitsInput,
-    terreno: { ...t, lote: t.lote?.vertices ?? [] }, elementos: elementos as ElementoPlanta[], contenido };
+export interface MaterialesBorrador extends Partial<Omit<MaterialsInput, 'fc_MPa' | 'fy_MPa'>> {
+  fc_MPa: number | null;
+  fy_MPa: number | null;
 }
 
 export function borradorVacio(): BorradorPlanta {
@@ -78,6 +72,8 @@ export function borradorVacio(): BorradorPlanta {
       },
     },
     elementos: [],
+    materiales: { fc_MPa: null, fy_MPa: null },
+    resto: {},
   };
 }
 
@@ -92,6 +88,75 @@ export function faltantes(b: BorradorPlanta): string[] {
   if (t.suelo.gamma_kNm3 == null || t.suelo.gamma_kNm3 <= 0) f.push("γ");
   if (t.suelo.Df_m == null || t.suelo.Df_m <= 0) f.push("Df");
   return f;
+}
+
+// --- Archivo v2 -----------------------------------------------------------------------
+// Las rutas de la planta que trabajan sobre el proyecto (las de ETABS, entre otras) reciben el
+// archivo v2, que exige lote, suelo y materiales. Se arma solo cuando el proyectista los dio:
+// la pantalla no completa datos.
+
+/** Lo que falta para armar el archivo v2, en el orden en que se piden en pantalla. */
+export function faltantesProyecto(b: BorradorPlanta): string[] {
+  const f = faltantes(b).filter((x) => x !== "tipo de suelo" && x !== "zona sísmica");
+  if (b.materiales.fc_MPa == null || b.materiales.fc_MPa <= 0) f.push("f'c");
+  if (b.materiales.fy_MPa == null || b.materiales.fy_MPa <= 0) f.push("fy");
+  return f;
+}
+
+/** El contenido v2 del borrador, completo o no. Es lo que va al archivo: la API decide si es
+ * un proyecto o un borrador (`POST /api/proyecto-planta/archivo/preparar`). */
+export function contenidoDelBorrador(b: BorradorPlanta): Record<string, unknown> {
+  const t = b.terreno;
+  return {
+    ...b.resto,
+    formato: "zapata-proyecto",
+    version: 2,
+    nombre: b.nombre,
+    unidades: b.unidades,
+    materiales: { ...b.materiales },
+    terreno: {
+      lote: { vertices: t.lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) },
+      perfil_suelo: t.perfil_suelo,
+      zona_sismica: t.zona_sismica,
+      vs30_m_s: t.vs30_m_s,
+      suelo: t.suelo,
+    },
+    elementos: b.elementos,
+  };
+}
+
+/** El archivo v2 del borrador, o null si falta algún dato (`faltantesProyecto`). */
+export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
+  return faltantesProyecto(b).length > 0 ? null : contenidoDelBorrador(b);
+}
+
+/** Partes del v2 que el borrador guarda aparte, en `resto`, sin editarlas. */
+const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1", "revision_lindero"];
+
+/** El borrador con lo que trae un archivo v2 (por ejemplo, el que devuelve una tarjeta del
+ * agente aceptada): elementos, lote, suelo y materiales, y el resto tal cual. */
+export function desdeProyectoV2(b: BorradorPlanta, p: Record<string, unknown>): BorradorPlanta {
+  const terreno = (p.terreno ?? {}) as Record<string, unknown>;
+  const lote = (terreno.lote as { vertices?: { x_m: number; y_m: number }[] } | null)?.vertices;
+  const materiales = (p.materiales ?? {}) as Partial<MaterialesBorrador>;
+  const resto: Record<string, unknown> = {};
+  for (const k of PARTES_RESTO) if (p[k] !== undefined) resto[k] = p[k];
+  return {
+    ...b,
+    nombre: typeof p.nombre === "string" ? p.nombre : b.nombre,
+    elementos: Array.isArray(p.elementos) ? (p.elementos as ElementoPlanta[]) : b.elementos,
+    terreno: {
+      ...b.terreno,
+      lote: Array.isArray(lote) ? lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) : b.terreno.lote,
+      suelo: terreno.suelo ? { ...b.terreno.suelo, ...(terreno.suelo as object) } : b.terreno.suelo,
+    },
+    materiales: {
+      ...materiales,
+      fc_MPa: materiales.fc_MPa ?? b.materiales.fc_MPa,
+      fy_MPa: materiales.fy_MPa ?? b.materiales.fy_MPa,
+    },
+    resto,
+  };
 }
 
 // --- Memoria del navegador ------------------------------------------------------------
@@ -119,6 +184,8 @@ export function recuperarPlanta(): BorradorPlanta | null {
       ...borradorVacio(), ...b,
       terreno: { ...borradorVacio().terreno, ...b.terreno },
       elementos: Array.isArray(b.elementos) ? b.elementos : [],
+      materiales: { ...borradorVacio().materiales, ...(b.materiales ?? {}) },
+      resto: b.resto && typeof b.resto === "object" ? b.resto : {},
     };
   } catch {
     return null;

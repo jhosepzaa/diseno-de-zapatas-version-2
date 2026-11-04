@@ -1,7 +1,9 @@
 import { useRef, type ReactNode } from "react";
 import type { Tipologia } from "../lib/api";
 import type { Propiedades } from "../viewer3d/datos";
+import BotonTema from "./BotonTema";
 import IndiceSecciones from "./IndiceSecciones";
+import { INERTE } from "../lib/inerte";
 
 /**
  * Armazón con el formato del diseño CIMA: cabecera oscura, pestañas del proyecto, cinta de
@@ -62,15 +64,15 @@ const DESCRIPCION: Record<Tipologia, string> = {
   viga: "Viga de conexión",
 };
 
-export type Pestana = "terreno" | "columnas" | "cimentacion" | "planta";
+export type Pestana = "terreno" | "columnas" | "cimentacion" | "agente";
 
 /** Pestañas del diseño CIMA. 01 y 02 editan el proyecto en planta; 03 es el diseño individual
  * hasta la fase 8. */
 const PESTANAS: { id: Pestana; num: string; nombre: string; lista: boolean }[] = [
   { id: "terreno", num: "01", nombre: "Terreno", lista: true },
   { id: "columnas", num: "02", nombre: "Columnas y Placas", lista: true },
-  { id: "cimentacion", num: "03", nombre: "Cimentación 3D", lista: true },
-  { id: "planta", num: "04", nombre: "Proyecto completo", lista: true },
+  { id: "cimentacion", num: "03", nombre: "Cimentaciones", lista: true },
+  { id: "agente", num: "04", nombre: "Agente", lista: true },
 ];
 
 // --- Cabecera -----------------------------------------------------------------
@@ -94,6 +96,10 @@ export function CimaHeader({
   onInicio,
   pestana = "cimentacion",
   onPestana,
+  vistaProyecto = false,
+  onVistaProyecto,
+  onConvertirEnPlanta,
+  planta,
   subtitulo,
 }: {
   proyecto: string;
@@ -117,6 +123,14 @@ export function CimaHeader({
   /** Pestaña visible. Con otra que no sea la 03, su cinta la pone la propia pestaña. */
   pestana?: Pestana;
   onPestana?: (p: Pestana) => void;
+  /** Pestaña 03 en el proyecto en planta (fase 8): su cinta la pone esa pantalla. */
+  vistaProyecto?: boolean;
+  /** Vuelve del diseño individual al proyecto en planta. */
+  onVistaProyecto?: () => void;
+  /** Convierte el diseño individual activo en un proyecto en planta de un grupo. */
+  onConvertirEnPlanta?: () => void;
+  /** En las pestañas del proyecto en planta: guardar y abrir su archivo. */
+  planta?: { sinGuardar: boolean; onGuardar: () => void; onAbrir: (f: File) => void };
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
 }) {
@@ -151,7 +165,24 @@ export function CimaHeader({
               </span>
             </span>
           )}
-          <span className="units">{unidades}</span>
+          {planta ? (
+            <>
+              {planta.sinGuardar && <span className="sin-guardar" title="Hay cambios que no están en ningún archivo">● Sin guardar</span>}
+              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
+              <label className="cima-btn ghost hdr" title="Abrir un proyecto en planta guardado">
+                <span className="bt-largo">Abrir proyecto</span><span className="bt-corto-txt" aria-hidden="true">Abrir</span>
+                <input type="file" accept=".json,application/json" hidden aria-label="Abrir un proyecto en planta"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) planta.onAbrir(f);
+                  }} />
+              </label>
+            </>
+          ) : (
+            <span className="units">{unidades}</span>
+          )}
+          <BotonTema />
         </div>
       </header>
 
@@ -171,7 +202,23 @@ export function CimaHeader({
         ))}
       </nav>
 
-      {pestana === "cimentacion" && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentación 3D">
+      {pestana === "cimentacion" && !vistaProyecto && <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Cimentaciones">
+        {onVistaProyecto && (
+          <div className="cinta-grupo">
+            <div className="cinta-fila">
+              <button className="cima-btn" onClick={onVistaProyecto} title="Todas las cimentaciones del proyecto en planta">
+                Proyecto en planta
+              </button>
+              {onConvertirEnPlanta && (
+                <button className="cima-btn ghost" onClick={onConvertirEnPlanta}
+                  title="Lleva esta cimentación al proyecto en planta como un grupo">
+                  Convertir en proyecto
+                </button>
+              )}
+            </div>
+            <span className="cinta-rotulo">Proyecto</span>
+          </div>
+        )}
         <div className="cinta-grupo">
           <div className="cinta-fila">
             <div className="seg big" role="tablist" aria-label="Tipo de cimentación">
@@ -375,7 +422,9 @@ export function CajonDatos({
 }) {
   const cuerpo = useRef<HTMLDivElement>(null);
   return (
-    <aside className={`cajon ${abierto ? "abierto" : ""}`} aria-label="Datos del proyecto" aria-hidden={!abierto}>
+    // Cerrado, `inert` y no `aria-hidden`: lo saca del orden de foco y de la lectura a la vez. Con
+    // `aria-hidden` el foco se quedaba dentro (en «Cerrar datos») y el navegador lo bloqueaba.
+    <aside className={`cajon ${abierto ? "abierto" : ""}`} aria-label="Datos del proyecto" {...(abierto ? {} : INERTE)}>
       <div className="cajon-cab">
         <div>
           <div className="k">Entradas</div>

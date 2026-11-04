@@ -1,21 +1,34 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const paquete = path.resolve('../proyectos/Juliaca-lindero-revisado.lindero.json');
 const fixture = path.resolve('e2e/fixtures/planta_manual.zapata.json');
 
+async function abrirFixture(page: Page) {
+  await page.goto('/');
+  const p = JSON.parse(readFileSync(fixture, 'utf-8'));
+  await page.evaluate(p => {
+    localStorage.clear();
+    const { terreno, nombre, unidades, materiales, elementos, grupos, criterios, plantillas, registro } = p;
+    localStorage.setItem('zapata:planta:borrador:v1', JSON.stringify({
+      nombre, unidades, materiales, elementos, terreno: { ...terreno, lote: terreno.lote.vertices },
+      resto: { grupos, criterios, plantillas, registro: registro ?? [] },
+    }));
+  }, p);
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar', exact: true }).first().click();
+  page.on('dialog', d => d.accept());
+  await page.locator('input[aria-label="Abrir un proyecto en planta"]').setInputFiles(fixture);
+  await expect(page.locator('.aviso-flotante')).toContainText('abierto');
+}
+
 test('lindero de Juliaca: vista previa, aplicación, archivo v2 y edición posterior', async ({ page, request }) => {
   const r = await request.post('/api/planta/proyecto/abrir', { data: JSON.parse(readFileSync(fixture, 'utf-8')) });
   expect(r.ok()).toBe(true); const inicial = await r.json();
   let llamadasIA = 0;
   page.on('request', req => { if (req.url().includes('/agente/') && req.method() === 'POST') llamadasIA++; });
-  await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
-  await page.getByRole('tab', { name: '04 Proyecto completo' }).click();
-  const barra = page.getByRole('toolbar', { name: 'Herramientas de la planta completa' });
-  await barra.locator('input[type=file]').setInputFiles(fixture);
-  await expect(page.getByLabel('Nombre del proyecto', { exact: true })).toHaveValue('C2');
+  await abrirFixture(page);
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByRole('button', { name: 'Revisar lindero', exact: true }).click();
   const revision = page.getByRole('region', { name: 'Revisión del lindero', exact: true });
@@ -33,9 +46,8 @@ test('lindero de Juliaca: vista previa, aplicación, archivo v2 y edición poste
   await expect(revision.getByText(/Lindero aplicado al dibujo/)).toBeVisible();
   await revision.getByRole('button', { name: 'Volver a editar terreno' }).click();
   await expect(page.getByRole('img', { name: 'Límite del terreno de 11 vértices' })).toBeVisible();
-  await page.getByRole('tab', { name: '04 Proyecto completo' }).click();
   const promesa = page.waitForEvent('download');
-  await barra.getByRole('button', { name: 'Guardar proyecto v2' }).click();
+  await page.locator('.cima-header').getByRole('button', { name: /Guardar/ }).click();
   const descarga = await promesa;
   const salida = path.resolve('e2e/salida/lindero_guardado.zapata.json'); await descarga.saveAs(salida);
   const guardado = JSON.parse(readFileSync(salida, 'utf-8'));
@@ -46,7 +58,8 @@ test('lindero de Juliaca: vista previa, aplicación, archivo v2 y edición poste
   expect(guardado.elementos).toEqual(inicial.elementos);
   expect(guardado.materiales).toEqual(inicial.materiales);
   expect(guardado.terreno.suelo).toEqual(inicial.terreno.suelo);
-  await barra.locator('input[type=file]').setInputFiles(salida);
+  await page.locator('input[aria-label="Abrir un proyecto en planta"]').setInputFiles(salida);
+  await expect(page.locator('.aviso-flotante')).toContainText('abierto');
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByRole('tab', { name: 'Lote', exact: true }).click();
   await page.getByLabel('X de V1', { exact: true }).fill('-12.5');
@@ -70,5 +83,13 @@ test('puede preparar el lindero sin suelo y sin importar referencias como elemen
   const b = await page.evaluate(() => JSON.parse(localStorage.getItem('zapata:planta:borrador:v1')!));
   expect(b.terreno.suelo.qadm_kPa).toBeNull(); expect(b.terreno.suelo.Df_m).toBeNull();
   expect(b.elementos).toEqual([]);
-  expect(b.contenido.revision_lindero.documento.referencias_etabs).toHaveLength(29);
+  expect(b.resto.revision_lindero.documento.referencias_etabs).toHaveLength(29);
+  const promesa = page.waitForEvent('download');
+  await page.locator('.cima-header').getByRole('button', { name: /Guardar/ }).click();
+  const descarga = await promesa;
+  const salida = path.resolve('e2e/salida/lindero_borrador_guardado.zapata.json'); await descarga.saveAs(salida);
+  const guardado = JSON.parse(readFileSync(salida, 'utf-8'));
+  expect(guardado.borrador).toBe(true);
+  expect(guardado.revision_lindero.documento.referencias_etabs).toHaveLength(29);
+  expect(guardado.terreno.suelo.qadm_kPa).toBeNull();
 });

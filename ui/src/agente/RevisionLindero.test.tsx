@@ -51,7 +51,7 @@ it('abrir y cancelar solo muestran la revisión, sin aplicar ni pedir suelo', as
 
 it('aplica únicamente por aceptación, conserva los demás datos y registra la fuente', async () => {
   const fetch = servidor(), cambio = vi.fn();
-  const b = borradorVacio(); b.contenido = { registro: [{ id: 'anterior' }], materiales: { fc_MPa: null } };
+  const b = borradorVacio(); b.resto = { registro: [{ id: 'anterior' }] };
   render(<RevisionLindero borrador={b} onCambio={cambio} onCerrar={vi.fn()} reference={null} />);
   await cargar();
   fireEvent.click(screen.getByRole('button', { name: 'Aceptar y aplicar lindero' }));
@@ -60,9 +60,9 @@ it('aplica únicamente por aceptación, conserva los demás datos y registra la 
   expect(nuevo.terreno.lote).toEqual(LOTE);
   expect(nuevo.terreno.suelo).toEqual(b.terreno.suelo);
   expect(nuevo.elementos).toEqual(b.elementos);
-  expect(nuevo.contenido.materiales).toEqual(b.contenido.materiales);
-  expect(nuevo.contenido.registro).toEqual([{ id: 'anterior' }, PARCHE.entrada_registro]);
-  expect(nuevo.contenido.revision_lindero.documento).toEqual(DOC);
+  expect(nuevo.materiales).toEqual(b.materiales);
+  expect(nuevo.resto.registro).toEqual([{ id: 'anterior' }, PARCHE.entrada_registro]);
+  expect(nuevo.resto.revision_lindero.documento).toEqual(DOC);
   expect(JSON.parse((fetch.mock.calls[1] as unknown as [string, RequestInit])[1].body as string).aceptar).toBe(true);
 });
 
@@ -96,7 +96,7 @@ it('inhabilita una vista anterior al editar el proyecto y descarta una aceptaci�
 });
 
 it('una edición del contorno conserva la fuente e informa que la revisión anterior cambió', () => {
-  const b = borradorVacio(); b.contenido = { revision_lindero: PARCHE.revision_lindero };
+  const b = borradorVacio(); b.resto = { revision_lindero: PARCHE.revision_lindero };
   b.terreno.lote = [{ x_m: 1, y_m: 0 }, ...LOTE.slice(1)];
   render(<RevisionLindero borrador={b} onCambio={vi.fn()} onCerrar={vi.fn()} reference={null} />);
   expect(screen.getByRole('status')).toHaveTextContent('El contorno cambió después de la revisión');

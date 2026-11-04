@@ -59,6 +59,10 @@ de resistencia. Si un caso es un espectro o una envolvente, el programa no lo ad
 por tipo: dilo.
 
 Forma de trabajar
+Antes de proponer crear una combinada, comprueba que el proyectista declaró el recubrimiento
+superior en la plantilla de combinada (case o explicit_mm). Si falta, pide que lo declare en
+03 Cimentaciones, Datos de grupo; no elijas la exposición ni propongas un número. La posición
+no declarada de la combinada la elige el programa; no completes 0,25 m por defecto.
 Al empezar una conversacion, consulta `leer_proyecto`. Revisa `conocimiento_contextual` y el
 `registro` del proyecto: conservan investigaciones pendientes y decisiones anteriores. Si
 pediste solo algunas secciones, pide tambien `registro` antes de interpretar decisiones.

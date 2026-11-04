@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import SiteLimitsPanel from "./SiteLimitsPanel";
+import { MODELOS_ANALISIS, MODOS_PAR, MODOS_APOYO_VIGA, DECLARACIONES_RIGIDEZ, MODOS_PESO_VIGA } from "../lib/opcionesDeclaraciones";
 import { conDimension, conForma } from "../lib/columna";
 import { AVISO_SIN_GANCHO_LINDERO, sinGanchoHaciaLindero } from "../lib/ganchoLindero";
 import type {
@@ -57,42 +58,6 @@ interface Props {
     aviso: string | null;
   };
 }
-
-const MODELOS_ANALISIS = [
-  { value: "", label: "— Sin declarar —" },
-  { value: "ARTICULADO", label: "Articulado (viga biarticulada)" },
-  { value: "CUERPO_RIGIDO", label: "Cuerpo rígido (conjunto gira como uno)" },
-];
-
-const MODOS_PAR = [
-  { value: "", label: "— Sin declarar —" },
-  { value: "EQUILIBRIO_EN_CIMENTACION", label: "El par se cierra en la cimentación" },
-  { value: "PAR_PURO_EN_ZAPATA", label: "Par puro en la zapata (lo recoge el pórtico)" },
-];
-
-const MODOS_APOYO_VIGA = [
-  { value: "", label: "— Sin declarar —" },
-  { value: "SIN_APOYO", label: "Sin apoyo — salva el vano" },
-  // APOYA_EN_SUELO se retiró el 2026-09-20 (decisión 5 sobre TBD-C4). El motor lo rechaza:
-  // no modela la reacción del terreno bajo la viga, e ignorarla sobrestima ΔP y deja la
-  // zapata interior menos cargada de lo que estaría. Ofrecer la opción para que el motor
-  // la rechace sería ofrecer un callejón sin salida.
-];
-
-const DECLARACIONES_RIGIDEZ = [
-  { value: "", label: "— Sin declarar (queda NO VERIFICADO) —" },
-  {
-    value: "DECLARADA_POR_PROYECTISTA",
-    label: "Declaro que el modelo satisface E.060 §15.2.6",
-  },
-];
-
-const MODOS_PESO_VIGA = [
-  { value: "", label: "— Sin declarar —" },
-  { value: "DESPRECIADO", label: "Despreciado" },
-  { value: "EXPLICITO", label: "Explícito — entra en el equilibrio" },
-  { value: "EN_CARGAS_DE_COLUMNA", label: "Ya incluido en las cargas de columna" },
-];
 
 export default function ConnectedInputPanel({
   value, onChange, onRun, running, reference, onUnitsChange, converting, proyecto, onListo,

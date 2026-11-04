@@ -9,6 +9,43 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Flujo unificado y cierre F11 · 2026-11-04 · Codex
+
+A pedido del proyectista se incorpora en `claude/agente` el `main` aprobado `a4b464e`,
+con respaldo previo `codex/respaldo-lindero-antes-f11-20261103`. Se conserva y adapta la
+revisión del lindero al borrador único. Navegación vigente: 01 Terreno, 02 Columnas y
+Placas, **03 Cimentaciones**, **04 Agente**. «04 Proyecto completo» no se monta porque
+duplicaba ETABS, grupos/lotes y archivos con otro borrador.
+
+F11-3 resuelto al proponer y aceptar, reutilizando el validador de recubrimiento del motor;
+F11-10 resuelto con estilos de tarjeta acotados y prueba de áreas de clic; decisión A
+propagada a la derivación, conservando posiciones explícitas. `leer_pendientes` importa
+la guía única de `api/pendientes.py`. No se amplían herramientas ni se llama a Anthropic.
+
+Cambios mínimos de integración fuera de carpetas propias: montaje en
+`ui/src/components/Terreno.tsx`; conservación de `revision_lindero` en
+`ui/src/lib/proyectoPlanta.ts` y `archivoPlanta.ts`; campo opcional del mismo modelo ya
+definido en `api/proyecto_planta.py::ArchivoBorrador`, necesario para guardar el lindero
+sin suelo (antes se rechazaba como campo extra). Es propagación del campo aprobado,
+sin cambiar contratos de diseño, ecuaciones o criterios. Archivo compartido:
+`docs/estado_proyecto.md`. Los cambios de motor y freeze se importan de `main` sin
+ediciones propias ni regeneración de baselines.
+
+En los dos adaptadores de interfaz se corrige también la pérdida de campos de materiales
+de `main`: la fixture declaraba peso específico 2,4 tonf/m³ y el guardado devolvía
+2,44732 tonf/m³ al descartar el campo y tomar el predeterminado del contrato. Se preservan
+los materiales ya declarados (también al aceptar tarjetas); no se calcula ni se elige
+otro valor. Se amplían las pruebas existentes de ambos adaptadores y se mantiene la
+comparación completa de materiales en navegador. Python completo: 2994 aprobadas,
+4 omitidas; el ajuste posterior afecta solo a interfaz y documentación.
+Interfaz final: 186 Vitest y cuatro E2E aprobados; tipos/build y lint aprobados.
+Tres mutaciones detectadas, además de la reproducción previa de la pérdida de materiales.
+
+Detalle y resultados: `docs/cierre_f11_agente_2026_11_03.md` (cierre del 2026-11-04).
+Entrega identificada por
+el asunto `merge(main): unificar flujo y cerrar pendientes F11 del agente`; local,
+sin push ni integración en `main`. Red neuronal aplazada por el proyectista.
+
 ## Revisión del lindero integrada · 2026-11-03 · Codex
 
 El proyectista pide iniciar esta integración. No hacen falta nuevos archivos ni decisiones
@@ -189,16 +226,34 @@ Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
+| 2026-11-03 | Principal → planta | Para saber: la pestaña 03 se llama ahora **«Cimentaciones»** y su cinta **«Herramientas de Cimentaciones»** (F11-11, a pedido del proyectista). Los E2E de `claude/agente` que buscan `/Cimentación 3D/` o «Herramientas de Cimentación 3D» (`apoyo.ts`, `columnas`, `detalle`, `terreno`) se corrigen al integrar en `main`; las rutas `/disenar` y `/comparar` llevan además `rechazos` en cada grupo (F11-4, aditivo) | Cambio de rótulo, sin cambio de comportamiento | informado |
+| 2026-11-03 | Principal → planta | Al aceptar una tarjeta «crear_grupo» de una combinada, exigir el recubrimiento de la cara superior (`top_cover.case` o `top_cover.explicit_mm`), como `/api/proyecto-planta/grupos/crear` | **F11-3** (`docs/fase11_cierre_e2e_auditoria.md`): sin él el grupo se crea aprobado y no se puede diseñar (error del motor, «Sin diseñar»). El DTO lo tiene opcional; el motor lo necesita (E.060 §7.7.1 depende de la exposición) | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
+| 2026-11-03 | Principal → planta | Tarjeta del agente (`ui/src/agente/`): «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde de la tarjeta | **F11-10**, captura `flujo_07_agente_tarjeta` del E2E del flujo completo | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
+| 2026-11-03 | Principal → planta | En la derivación de la combinada (`planta.derivacion` o `evaluacion.base_de`), dejar `search.first_column_edge_distance_m = None` cuando la plantilla o el grupo no lo declaran, igual que `api.proyecto_planta._posicion_de_la_combinada`. Afecta a `/api/planta/*` y al agente | **Decisión A del proyectista (2026-11-03):** en la planta la posición de la combinada la elige el programa. Con el 0,25 m del contrato la zapata crecía de lado: en el caso congelado `P2_tres_tipologias_si`, 2,60 × 7,25 m y 15,08 m³ con la posición fija; 4,50 × 2,80 m y 6,30 m³ con la elegida (`docs/fase10_memoria_proyecto.md` §8) | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
+| 2026-11-02 | Principal → planta | **URGENTE.** Aplicar `api.proyecto_planta.con_defectos_en_unidades(datos)` antes de derivar peticiones en las rutas `/api/planta/{disenar,comparar,candidatas}` y en la sesión del agente (o moverla a `planta.derivacion`, que es su sitio natural) | **Defecto de unidades:** los valores por defecto de los contratos están en SI (24 kN/m³ de concreto, pasos de búsqueda de 0,1 m…), pero una petición se lee en sus unidades. Un proyecto en tonf/m³ que no declaraba el peso del concreto diseñaba con **24 tonf/m³**. Corregido en las rutas de la pantalla (`/api/proyecto-planta/*`), con prueba de tonf frente a SI (`docs/fase10_memoria_proyecto.md` §4) | **resuelto en la API general** el 2026-11-03: el validador previo de las cuatro peticiones rellena los valores por defecto en las unidades de la petición (`api.unit_fields.fill_unit_defaults`). `planta/motor.py` valida con esos contratos, de modo que `/api/planta/*` y el agente quedan cubiertos sin cambiar nada. Queda opcional, para que la plantilla y el archivo guarden el valor en las unidades del proyecto: llamar a `con_defectos_en_unidades` (o a `fill_unit_defaults`) al derivar |
+| 2026-11-02 | Principal → planta | Para saber: el archivo del proyecto en planta admite un **borrador v2** (`borrador: true`, `faltantes`, `problemas`), definido en `api/proyecto_planta.py::ArchivoBorrador` sin tocar `planta/modelo.py`. `modelo.abrir` sigue rechazando un borrador (no es un proyecto), y es lo correcto: el agente y las herramientas de planta trabajan solo con proyectos completos | Decisión del proyectista 1A: el proyecto se guarda siempre (`docs/archivo_proyecto_planta.md`) | informativo |
+| 2026-10-31 | Principal → planta | Opcional: que `agente/sesion.py::_aplicar` («crear_grupo») use `api.proyecto_planta.crear_grupo` en vez de su copia del alta del grupo (misma derivación: `base_de`, `ordenar_miembros`, `peticion_efectiva`) | Una sola implementación del alta de un grupo. La de la pantalla además rechaza un miembro con grupo vivo y una placa, y crea el grupo PENDIENTE (el agente lo crea aprobado porque lo acepta el proyectista en la tarjeta) | abierto |
 | 2026-10-30 | Principal → planta | `POST /api/planta/elementos/verificar` con `{lote: [{x_m, y_m}] \| null, elementos: [Elemento v2], unidades}` → `{elementos: [{id, dentro_del_lote: bool \| null, superpuesto_con: [ids]}]}`, con `planta/geometria.py`. `dentro_del_lote = null` sin lote. Debe aceptar elementos sin cargas y un lote incompleto sin 422: es una consulta de edición, no la validación del archivo | La pestaña 02 (fase 5, `docs/fase5_pestana_columnas_placas.md`) avisa «fuera del terreno» y «se superpone con…» mientras se edita. El cliente ya existe (`ui/src/lib/api.ts::verificarElementos`) y tolera el 404 mientras la ruta no exista | **resuelto** el 2026-10-30 (indicación del proyectista: «realicemos todo lo posible»): `api/planta_proyecto.py::verificar_elementos`; un elemento a medio escribir sale con `error` y sin superposiciones; pruebas en `tests/planta/test_verificar_elementos.py` |
 | 2026-10-29 | Principal → planta | `POST /api/planta/proyecto/unidades`: reescribir un proyecto v2 entero a otras unidades (`PROJECT_UNIT_FIELDS` y la petición de cada grupo con el mapa de su tipología, siempre con `unit_registry`) | La pestaña 01 Terreno (fase 4, `f5a5f8e`) ya edita el borrador del terreno y no puede cambiar de unidades sin esta ruta | **resuelto** en C2: `POST /api/planta/proyecto/unidades` con `{proyecto, unidades}` |
 | 2026-10-29 | Principal → planta | Opcional: `POST /api/planta/lote`, que reciba los vértices y devuelva si el polígono es simple (con el motivo si no lo es), el área y el perímetro, calculados con `planta/geometria.py` | Hoy la pestaña rotula medidas propias del dibujo (`ui/src/lib/lote.ts`); con la ruta usaría las de la planta, que son las que validan | **resuelto** en C2: `POST /api/planta/lote` → `{simple, defectos, area, perimetro}` |
 | 2026-10-29 | Principal → planta | Opcional: `vs30_m_s` en `Terreno` del modelo v2, en m/s y exento en `PROJECT_EXEMPT_FIELDS` | El borrador de Terreno lo guarda para interpolar S2 y S3 de E.030 (`/api/e030/sitio`) | **resuelto** en C2: `terreno.vs30_m_s`, exento en `PROJECT_EXEMPT_FIELDS` |
-| 2026-10-30 | Planta → principal | Montar `ui/src/agente/PanelAgente.tsx` en la interfaz (dock o pestaña). Contrato: `<PanelAgente proyecto={proyectoV2} onProyecto={(p) => …} />`; `onProyecto` recibe el proyecto v2 cuando el proyectista acepta una tarjeta | Las pestañas y el dock son de la sesión principal | recibido; espera la prioridad del proyectista |
-| 2026-10-30 | Planta → principal | Servir desde el motor o la API la tabla «qué dato resuelve cada NO VERIFICADO» que hoy vive en `ui/src/lib/pendientes.ts` | La herramienta `leer_pendientes` del agente la necesita; copiarla en Python sería un mapa duplicado (CLAUDE.md §5) | recibido; espera la prioridad del proyectista |
+| 2026-10-30 | Planta → principal | Montar `ui/src/agente/PanelAgente.tsx` en la interfaz (dock o pestaña). Contrato: `<PanelAgente proyecto={proyectoV2} onProyecto={(p) => …} />`; `onProyecto` recibe el proyecto v2 cuando el proyectista acepta una tarjeta | Las pestañas y el dock son de la sesión principal | **resuelto** el 2026-10-31: pestaña 04 «Agente» (`ui/src/components/PestanaAgente.tsx`, `docs/pestana_agente.md`). Lo aceptado vuelve al borrador como un paso del historial; grupos, criterios, registro y plantillas viajan en `borrador.resto` |
+| 2026-10-30 | Planta → principal | Servir desde el motor o la API la tabla «qué dato resuelve cada NO VERIFICADO» que hoy vive en `ui/src/lib/pendientes.ts` | La herramienta `leer_pendientes` del agente la necesita; copiarla en Python sería un mapa duplicado (CLAUDE.md §5) | **resuelto** el 2026-10-31: `api/pendientes.py::pendientes_no_verificado` y `POST /api/pendientes` `{traza, contexto}` → `{pendientes}`. La pantalla ya la usa; `leer_pendientes` puede importarla |
 | 2026-10-29 | Planta → principal | Revisar la C2 (abajo, «Entrega C2»). En especial: (1) la conectada lleva la zapata exterior al ras del lindero (`anchor.face_clearance_m` = rayo); (2) sin holgura declarada, la interferencia queda NO VERIFICADA (§6) y por tanto el proyecto también; (3) un elemento sin cimentación aprobada deja el proyecto en NO VERIFICADA | Son estados y lecturas que conviene que vea la sesión principal antes de integrar | **resuelto** el 2026-10-29: las tres aprobadas, C2 integrada (`ae86ea5`) |
 | 2026-10-29 | Planta → principal | Para la pestaña 02: después de cada edición de elementos o del lote, llamar a `POST /api/planta/proyecto/regenerar`; si no, el proyecto da 422 por petición que no casa | Una sola fuente de verdad (nota 1 de la revisión de C0) | **en espera**: la pestaña 02 todavía no arma grupos ni el archivo v2 completo; se aplicará cuando lo haga |
 | 2026-10-29 | Planta → principal | Cuatro pruebas fallan ya en `e0891a0`, sin cambios de la planta: `test_contratos_primer_entregable.py::test_abrir_proyecto_y_cambiar_unidades_conserva_geometria_y_estado[aislada]` y `test_d9_datos_tecnicos_explicitados.py::test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9[aislada, combinada, conectada]` | Comprobado en una copia limpia de `e0891a0`; la batería no está en verde para integrar | **resuelto** el 2026-10-29: el proyectista aprobó regenerar las referencias de contrato (`37f82a8`) |
 | 2026-10-29 | Planta → principal | Revisar el esquema del proyecto v2 (abajo, «Entrega C0») antes de que la planta siga con C1 y C2 | Las pestañas Terreno y Columnas y Placas lo consumen | **resuelto** el 2026-10-29: aprobado con tres notas (ver «Revisión de C0») |
+
+## Revisión de verificar, importar de ETABS y C4 preparada · 2026-10-30 · sesión principal
+
+Aprobadas e integradas (batería 2892 aprobadas, 3 omitidas). Sin cambios en `engine/` ni en
+`tests/freeze/`.
+- `POST /api/planta/elementos/verificar`: cumple el contrato pedido; la pestaña 02 lo usará.
+- **Importar elementos de ETABS**: la orientación `bx = T3` a lo largo del eje 2 y `θ` = ángulo
+  del eje 2 es la convención de las secciones rectangulares de ETABS, confirmada además con el
+  modelo de prueba. No importar las columnas en L y avisarlo es correcto: convertirlas sería
+  decidir por el proyectista.
+- **C4**: preparada, no se corre sin la clave.
 
 ## Revisión de C3 · 2026-10-30 · sesión principal
 
@@ -485,9 +540,12 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-11-03 | Sesión principal | `planta/verificaciones.py`, `planta/comparador.py`, `planta/candidatas.py`, `planta/modelo.py` (comentarios), `agente/conocimiento.py`, `tests/planta/test_c2_motor.py`, `tests/agente/test_conocimiento.py` | **Decisión del proyectista: holgura mínima 0,10 m** cuando el proyecto no declara otra (`verificaciones.HOLGURA_MINIMA_PROGRAMA_M`, `holgura_minima_m`). La ficha `holgura_preliminar` pasa a «decidido». Integración de `claude/agente` en `main`: no se monta «04 Proyecto completo» (repite las pestañas 02 y 03 y el archivo de `main`); `PlantaManual`, `plantaManualApi`, `DatosGrupo` y `planta_manual.e2e.ts` se retiran de `main`; `agente_integrado.e2e.ts` pasa a la pestaña 04 «Agente». Ver `docs/integracion_claude_agente_2026_11_03.md` |
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |
+| 2026-11-02 | Sesión principal | `api/server.py` | Monta `api.memoria_proyecto.router` (`/api/proyecto-planta/memoria`, fase 10) |
+| 2026-10-31 | Sesión principal | `api/server.py` | Monta `api.pendientes.router` y `api.proyecto_planta.router` (`/api/proyecto-planta/...`, fase 8). Nuevo archivo de la sesión principal que usa `planta/` sin modificarlo |
 | 2026-10-30 | Sesión de planta | `api/server.py`, `requirements.txt` | C3: monta `api.planta_agente.router`; `anthropic==2.3.0` |
 | 2026-10-30 | Sesión de planta | `api/server.py` | Dos líneas: monta `api.planta_etabs.router` (`/api/planta/etabs/...`) |
 | 2026-10-29 | Sesión de planta | `requirements.txt` | `pythonnet==3.2.1` para la API .NET de ETABS 22 (C1) |

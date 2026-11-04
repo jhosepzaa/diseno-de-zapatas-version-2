@@ -101,6 +101,23 @@ def test_revision_archivada_no_la_modifica_el_agente():
     assert ruta_prohibida_al_agente('revision_lindero.aplicado_por')
 
 
+def test_archivo_unificado_conserva_revision_sin_suelo_y_al_cambiar_unidades():
+    parche=C.post('/api/planta/lindero/aplicar',json=entrada(aceptar=True)).json()
+    datos=_proyecto(grupos=[]);datos['terreno']['suelo']['qadm_kPa']=None
+    datos['revision_lindero']=parche['revision_lindero'];datos['terreno']['lote']=parche['lote']
+    preparado=C.post('/api/proyecto-planta/archivo/preparar',json={'proyecto':datos})
+    assert preparado.status_code==200,preparado.text
+    archivo=preparado.json()['archivo']
+    assert archivo['borrador'] is True and archivo['revision_lindero']==parche['revision_lindero']
+    abierto=C.post('/api/proyecto-planta/archivo/abrir',json=archivo)
+    assert abierto.status_code==200 and abierto.json()['proyecto']['revision_lindero']==parche['revision_lindero']
+    cm=C.post('/api/proyecto-planta/archivo/unidades',json={'proyecto':datos,'unidades':OTRAS})
+    assert cm.status_code==200,cm.text
+    convertido=cm.json()['proyecto']
+    assert convertido['revision_lindero']['documento']==parche['revision_lindero']['documento']
+    assert convertido['revision_lindero']['vertices_aplicados']==convertido['terreno']['lote']['vertices']
+
+
 def test_paquete_real_de_juliaca_conserva_vertices_aprobados():
     raiz=Path(__file__).resolve().parents[2]
     paquete=json.loads((raiz/'proyectos/Juliaca-lindero-revisado.lindero.json').read_text(encoding='utf-8'))

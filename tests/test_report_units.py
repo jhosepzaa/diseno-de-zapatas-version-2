@@ -141,3 +141,15 @@ def test_la_cabecera_de_combinaciones_lleva_la_unidad_elegida(memoria_peruana):
 def test_la_carga_aparece_convertida_y_no_en_kN(memoria_peruana):
     """81,58 tonf se escriben 81,6 — no 800, que sería el número en kN."""
     assert re.search(r">81\.6<", memoria_peruana)
+
+
+def test_el_resultado_de_cada_verificacion_va_en_las_unidades_elegidas(memoria_peruana, memoria_si):
+    """2026-11-02, a pedido del proyectista: el RESULTADO de cada entrada de la traza se escribe en
+    sus unidades, con el valor SI del motor al lado; la sustitución numérica conserva el SI."""
+    # La presión de contacto: en kgf/cm², con el kPa del motor entre paréntesis.
+    m = re.search(r"<strong>([\d.]+) kgf/cm²</strong> <span class='ref'>\(motor: ([\d.]+) kPa\)</span>", memoria_peruana)
+    assert m, "la presión de contacto no aparece convertida"
+    assert float(m.group(1)) == pytest.approx(float(m.group(2)) / 98.0665, abs=0.006)
+    assert "Sustitución numérica (unidades SI de la norma)" in memoria_peruana
+    # En SI no hay nada que convertir: no se repite el valor.
+    assert "(motor:" not in memoria_si

@@ -19,11 +19,13 @@ equivalencias sigue siendo única y vive en `engine/units/unit_registry.py`.
 
 from __future__ import annotations
 
+import copy
+import typing
 from typing import Any
 
 from pydantic import BaseModel
 
-from engine.units.unit_registry import convert_for_display
+from engine.units.unit_registry import SI_UNITS, convert_for_display
 
 # Cargas de una columna, en los dos modos de entrada (§9 de CLAUDE.md).
 _CARGAS = {
@@ -288,3 +290,94 @@ def rewrite_units(request: BaseModel, target: BaseModel) -> BaseModel:
 
     nueva.units = target.model_copy(deep=True)
     return nueva
+
+
+# --- Valores por defecto con unidad (2026-11-03) ---------------------------------
+#
+# DEFECTO CORREGIDO. Los valores por defecto de los contratos están escritos en SI —24 kN/m³
+# para el concreto, pasos de búsqueda de 0,1 m, la sección de 0,4 m de la columna…—, pero cada
+# número de una petición se lee en las unidades que la petición declara. Una petición en tonf/m³
+# que no declaraba el peso del concreto lo tomaba como 24 tonf/m³, diez veces el real; una en cm
+# que no declaraba el paso de la búsqueda lo tomaba como 0,1 cm.
+#
+# Antes de validar, cada campo con unidad que la petición NO declara recibe su valor por
+# defecto CONVERTIDO a las unidades de la petición: el mismo valor físico que el contrato quiso
+# siempre, con el redondeo declarado de `convert_for_display`, igual que si la interfaz lo
+# hubiera reescrito (§9 bis). Lo declarado no se toca. Un bloque intermedio que falta solo se
+# crea si el contrato lo construye por defecto; uno obligatorio que falta lo dice la validación,
+# y uno cuyo defecto es None sigue siendo None.
+
+
+def _submodelo(anotacion: Any) -> type[BaseModel] | None:
+    """El modelo de un campo, también dentro de `list[...]` u `... | None`."""
+    if isinstance(anotacion, type) and issubclass(anotacion, BaseModel):
+        return anotacion
+    for a in typing.get_args(anotacion):
+        if (m := _submodelo(a)) is not None:
+            return m
+    return None
+
+
+def _defecto_numerico(campo) -> float | None:
+    d = campo.default
+    return d if isinstance(d, (int, float)) and not isinstance(d, bool) and d != 0 else None
+
+
+def _rellenar(nodo: dict, modelo: type[BaseModel], partes: list[str], magnitud: str, unidad: str) -> None:
+    cabeza = partes[0]
+    lista = cabeza.endswith("[]")
+    nombre = cabeza[:-2] if lista else cabeza
+    campo = modelo.model_fields.get(nombre)
+    if campo is None:
+        return
+    if len(partes) == 1:
+        if not lista and nombre not in nodo and (d := _defecto_numerico(campo)) is not None:
+            nodo[nombre] = convert_for_display(d, magnitud, SI_UNITS[magnitud], unidad)
+        return
+    sub = _submodelo(campo.annotation)
+    if sub is None:
+        return
+    if lista:
+        for elemento in nodo.get(nombre) or []:
+            if isinstance(elemento, dict):
+                _rellenar(elemento, sub, partes[1:], magnitud, unidad)
+        return
+    if nombre not in nodo:
+        if campo.default_factory is None and not isinstance(campo.default, BaseModel):
+            return
+        nodo[nombre] = {}
+    if isinstance(nodo[nombre], dict):
+        _rellenar(nodo[nombre], sub, partes[1:], magnitud, unidad)
+
+
+def fill_unit_defaults(
+    data: dict,
+    modelo: type[BaseModel],
+    mapa: dict[str, str],
+    unidades: dict[str, str],
+    excluir: tuple[str, ...] = (),
+) -> None:
+    """Escribe EN `data` los valores por defecto de los campos de `mapa` que no declara,
+    convertidos de SI a `unidades`. `excluir` son prefijos de ruta que no se rellenan."""
+    for ruta, magnitud in mapa.items():
+        unidad = unidades.get(magnitud, SI_UNITS[magnitud])
+        if unidad == SI_UNITS[magnitud] or ruta.startswith(excluir):
+            continue
+        _rellenar(data, modelo, ruta.split("."), magnitud, unidad)
+
+
+def request_with_unit_defaults(modelo: type[BaseModel], data: Any) -> Any:
+    """Validador previo de cada petición de cálculo: la petición con sus valores por defecto en
+    las unidades que declara. Sin `units`, o en SI, se devuelve tal cual. Una unidad que el
+    registro no conoce no se resuelve aquí: la rechaza la conversión, como antes."""
+    if not isinstance(data, dict) or not isinstance(data.get("units"), dict):
+        return data
+    unidades = data["units"]
+    if all(unidades.get(m, SI_UNITS[m]) == SI_UNITS[m] for m in SI_UNITS):
+        return data
+    salida = copy.deepcopy(data)
+    try:
+        fill_unit_defaults(salida, modelo, UNIT_FIELDS[modelo.__name__], unidades)
+    except (KeyError, ValueError):
+        return data
+    return salida

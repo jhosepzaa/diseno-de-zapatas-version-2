@@ -8,6 +8,10 @@ import ResultsView from "../components/ResultsView";
 import { crearFormateador } from "./units";
 import { aislada, combinada, conectada, referencia, viga } from "../test/fixtures";
 
+// El panel de pendientes pide su tabla a la API (`/api/pendientes`): es otra petición, ajena
+// al orden «abrir la pestaña, después pedir la memoria» que se prueba aquí.
+vi.mock("../components/PendientesNoVerificado", () => ({ default: () => null }));
+
 /**
  * Los botones «Memoria» de las VISTAS de resultados abren la pestaña dentro del clic, antes
  * de esperar al servidor, y piden la alternativa de su tarjeta. Antes llamaban a

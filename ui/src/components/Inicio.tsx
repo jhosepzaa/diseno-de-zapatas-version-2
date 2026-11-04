@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import type { Tipologia } from "../lib/api";
 import { NOMBRE_CAPACIDAD, type CatalogoTipologias, type TipologiaCatalogo } from "../lib/catalogo";
 import { resumenVigente, type ProyectoReciente } from "../lib/recientes";
+import type { RecientePlanta } from "../lib/archivoPlanta";
+import BotonTema from "./BotonTema";
 import GlifoTipologia from "./GlifoTipologia";
 import DocumentacionEnlaces from "./DocumentacionEnlaces";
 
@@ -177,6 +179,9 @@ export default function Inicio({
   onAbrirReciente,
   onQuitarReciente,
   onAbrirArchivo,
+  recientesPlanta = [],
+  onAbrirRecientePlanta,
+  onQuitarRecientePlanta,
   aviso,
   abriendo,
   esEjemplo,
@@ -191,6 +196,10 @@ export default function Inicio({
   onAbrirReciente: (p: ProyectoReciente) => void;
   onQuitarReciente: (id: string) => void;
   onAbrirArchivo: (f: File) => void;
+  /** Proyectos en planta guardados o abiertos hace poco (2026-11-02). */
+  recientesPlanta?: RecientePlanta[];
+  onAbrirRecientePlanta?: (r: RecientePlanta) => void;
+  onQuitarRecientePlanta?: (id: string) => void;
   aviso: string | null;
   abriendo: string | null;
   esEjemplo: (t: Tipologia, peticion: unknown) => boolean;
@@ -217,6 +226,7 @@ export default function Inicio({
           {salud.estado === "ok" && <>Motor conectado{salud.version ? <> · v{salud.version}</> : null}</>}
           {salud.estado === "error" && "Motor sin conexión"}
         </div>
+        <BotonTema />
       </header>
 
       <div className="inicio-cuerpo">
@@ -297,6 +307,41 @@ export default function Inicio({
           </div>
 
           {aviso && <div className="note fail"><strong>No se pudo abrir el proyecto</strong>{aviso}</div>}
+
+          {recientesPlanta.length > 0 && (
+            <>
+              <h3 className="rec-sub">Proyectos en planta</h3>
+              <ul className="recientes" aria-label="Proyectos en planta recientes">
+                {recientesPlanta.map((r) => (
+                  <li key={r.id} className="rec">
+                    <div className="glifo-planta" aria-hidden="true" />
+                    <div className="rec-id">
+                      <b title={r.nombre}>{r.nombre || "(sin nombre)"}</b>
+                      <span className="apagado">Proyecto en planta · guardado {fecha(r.guardado_en)}</span>
+                    </div>
+                    <div className="rec-estado">
+                      <div className="rec-chips">
+                        {r.borrador
+                          ? <span className="est warn" title="Le faltan datos: no se puede diseñar hasta completarlo">borrador</span>
+                          : <span className="est ok">completo</span>}
+                      </div>
+                      <div className="rec-cifras">
+                        <span>Elementos <b>{r.elementos}</b></span>
+                        <span>Grupos <b>{r.grupos}</b></span>
+                      </div>
+                    </div>
+                    <div className="rec-acc">
+                      <button className="cima-btn acento" onClick={() => onAbrirRecientePlanta?.(r)}>Abrir</button>
+                      <button className="cima-btn ghost" onClick={() => onQuitarRecientePlanta?.(r.id)} aria-label={`Quitar ${r.nombre} de recientes`}>
+                        Quitar
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="rec-sub">Cimentaciones sueltas</h3>
+            </>
+          )}
 
           {lista.length === 0 ? (
             <div className="vacio">

@@ -29,6 +29,7 @@ export interface SeccionElemento {
 export interface CargaElemento {
   tipo: TipoCarga;
   P_kN: number; Mx_kNm: number; My_kNm: number; Hx_kN: number; Hy_kN: number;
+  /** «etabs» cuando la escribió la lectura de ETABS (`/api/planta/etabs/aplicar`). */
   origen: "manual" | "etabs";
   etabs?: { version: string; archivo: string; casos: string[]; apoyos: string[] } | null;
 }
@@ -119,11 +120,11 @@ export function carga(e: ElementoPlanta, tipo: TipoCarga): CargaElemento | undef
   return e.cargas.find((c) => c.tipo === tipo);
 }
 
-/** Sustituye (o crea) la carga de un tipo. Una carga toda en cero se quita: «sin carga». */
+/** Sustituye (o crea) la carga de un tipo. Una carga toda en cero se quita: «sin carga».
+ * Una carga de ETABS que se edita a mano pasa a ser manual: ya no es la que leyó ETABS. */
 export function conCarga(e: ElementoPlanta, tipo: TipoCarga, patch: Partial<CargaElemento>): ElementoPlanta {
   const previa = carga(e, tipo) ?? { tipo, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "manual" as const };
-  // Una edición manual deja de atribuir el valor al archivo ETABS.
-  const nueva = { ...previa, ...patch, origen: "manual" as const, etabs: null };
+  const nueva: CargaElemento = { ...previa, ...patch, origen: "manual", etabs: null };
   const vacia = !nueva.P_kN && !nueva.Mx_kNm && !nueva.My_kNm && !nueva.Hx_kN && !nueva.Hy_kN;
   const resto = e.cargas.filter((c) => c.tipo !== tipo);
   const cargas = vacia ? resto : [...resto, nueva];
@@ -133,6 +134,49 @@ export function conCarga(e: ElementoPlanta, tipo: TipoCarga, patch: Partial<Carg
 
 export function sinCargas(e: ElementoPlanta): boolean {
   return e.cargas.length === 0;
+}
+
+/** Una carga declarada con todos sus valores en cero. `conCarga` no la deja así (la quita);
+ * solo la escribe `completarConCero`, a pedido del proyectista. */
+export function enCero(c: CargaElemento): boolean {
+  return !c.P_kN && !c.Mx_kNm && !c.My_kNm && !c.Hx_kN && !c.Hy_kN;
+}
+
+/**
+ * Casos de carga que le faltan a cada COLUMNA con cargas frente a los que declara alguna otra
+ * columna del proyecto (F11-1, decisión del proyectista A + B, 2026-11-03).
+ *
+ * Un grupo exige los mismos casos en todas sus columnas: el conjunto de combinaciones del
+ * programa los pide «aunque alguno valga cero» (`api/schemas.py`). Una columna escrita a mano
+ * con CM y CV junto a otra de ETABS con CM, CV, SX y SY no se podía agrupar, y el aviso llegaba
+ * recién al crear el grupo. Una columna SIN cargas no entra aquí: le faltan todas, y eso ya es
+ * el aviso «sin cargas».
+ */
+export function casosFaltantes(elementos: ElementoPlanta[]): Record<string, TipoCarga[]> {
+  const conCargas = elementos.filter((e) => e.tipo === "columna" && !sinCargas(e));
+  const todos = new Set(conCargas.flatMap((e) => e.cargas.map((c) => c.tipo)));
+  const faltan: Record<string, TipoCarga[]> = {};
+  for (const e of conCargas) {
+    const propios = new Set(e.cargas.map((c) => c.tipo));
+    const f = TIPOS_CARGA.filter((t) => todos.has(t) && !propios.has(t));
+    if (f.length) faltan[e.id] = f;
+  }
+  return faltan;
+}
+
+/** Declara en CERO, como cargas manuales, los casos de `casosFaltantes`. Lo decide el
+ * proyectista con un botón: el programa nunca toma por cero un caso que no se escribió. */
+export function completarConCero(elementos: ElementoPlanta[]): ElementoPlanta[] {
+  const faltan = casosFaltantes(elementos);
+  return elementos.map((e) => {
+    const f = faltan[e.id];
+    if (!f) return e;
+    const cargas = [...e.cargas, ...f.map((tipo) => ({
+      tipo, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "manual" as const, etabs: null,
+    }))];
+    cargas.sort((a, b) => TIPOS_CARGA.indexOf(a.tipo) - TIPOS_CARGA.indexOf(b.tipo));
+    return { ...e, cargas };
+  });
 }
 
 /** Ejes automáticos: las posiciones distintas de los elementos, agrupando las que caen a menos

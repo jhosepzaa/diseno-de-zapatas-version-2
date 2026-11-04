@@ -18,15 +18,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from engine.results.status import CheckStatus
-from planta import candidatas, comparador, derivacion, herramientas, modelo
+from planta import candidatas, comparador, derivacion, herramientas, modelo, motor
 from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
-
-NOTA_ACCION_MOTOR = (
-    "La explicación es la del motor (su primera hipótesis). La tabla que dice dónde declara el "
-    "proyectista cada dato vive hoy en la interfaz (ui/src/lib/pendientes.ts) y aún no la sirve "
-    "el motor: pedida a la sesión principal."
-)
-
 
 def _ahora() -> datetime:
     return datetime.now(timezone.utc)
@@ -142,6 +135,8 @@ class Sesion:
         return comparador.disenar_planta(self._p(), d.grupos, registro=self.evaluaciones)
 
     def _leer_pendientes(self, d: herramientas.LeerPendientesEntrada) -> dict:
+        from api.pendientes import ContextoPendientes, pendientes_no_verificado
+
         evs = ([self._evaluacion(d.grupo)] if d.grupo else list(self.evaluaciones.values()))
         pendientes = []
         for ev in evs:
@@ -149,11 +144,22 @@ class Sesion:
                 if t.status is CheckStatus.NOT_VERIFIED:
                     pendientes.append({"grupo": ev.clave, "scope": t.scope, "id": t.id, "descripcion": t.description,
                                        "open_tbd": t.open_tbd, "accion_que_lo_resuelve": t.hypotheses[-1]})
-            for t in _traza_motor(ev):
+            traza_motor = _traza_motor(ev)
+            peticion = ev.peticion or {}
+            columnas = peticion.get('columns') or [peticion.get('exterior') or {}, peticion.get('interior') or {}]
+            por_casos = bool(peticion.get('load_cases')) or any(c.get('load_cases') for c in columnas)
+            contexto = ContextoPendientes(
+                modoDirecto=not por_casos,
+                muDeclarado=(peticion.get('soil') or {}).get('mu_friction_soil_concrete') is not None,
+                factorPesoVigaDeclarado=(peticion.get('beam') or {}).get('self_weight_dead_load_factor') is not None,
+            )
+            acciones = {(p.ambito, p.clave.split(':', 1)[1]): p.comoResolver
+                        for p in pendientes_no_verificado(traza_motor, contexto)}
+            for t in traza_motor:
                 if t.get("status") == "NO VERIFICADO":
                     pendientes.append({"grupo": ev.clave, "scope": t.get("scope") or "", "id": t["id"],
                                        "descripcion": t["description"], "open_tbd": t.get("open_tbd"),
-                                       "accion_que_lo_resuelve": (t["hypotheses"] or [""])[0] + " — " + NOTA_ACCION_MOTOR})
+                                       "accion_que_lo_resuelve": acciones[(t.get('scope'), t['id'])]})
         return {"pendientes": pendientes}
 
     def _explicar_rechazo(self, d: herramientas.ExplicarRechazoEntrada) -> dict:
@@ -196,6 +202,11 @@ class Sesion:
             errores = co.validar(self.lecturas[d.lectura_etabs], co.Correspondencia(**d.correspondencia.model_dump()))
             if errores:
                 raise ErrorHerramienta(" ".join(errores))
+        if d.accion == "crear_grupo":
+            try:
+                self._preparar_grupo(p, d.tipologia, d.miembros)
+            except ValueError as exc:
+                raise ErrorHerramienta(str(exc)) from exc
         tid = f"T{len(self.tarjetas) + 1}"
         self.tarjetas[tid] = Tarjeta(tid, d, _ahora(), revision_proyecto=self.revision_proyecto)
         return {"tarjeta": tid}
@@ -206,6 +217,17 @@ class Sesion:
         return self.evaluaciones[clave]
 
     # --------------------------------------------------------------- tarjetas
+
+    @staticmethod
+    def _preparar_grupo(proyecto, tipologia: str, miembros: list[str]) -> tuple[list[str], dict]:
+        base = base_de(proyecto, tipologia, miembros)
+        miembros = ordenar_miembros(proyecto, tipologia, miembros, base)
+        peticion = derivacion.peticion_efectiva(proyecto, tipologia, miembros, base)
+        _, faltan = motor.validar_peticion(tipologia, peticion)
+        if faltan:
+            raise ValueError(f"Faltan datos del grupo {tipologia}. Declárelos en 03 Cimentaciones › Datos de grupo: "
+                             + "; ".join(faltan))
+        return miembros, peticion
 
     def responder_tarjeta(self, tid: str, aceptar: bool) -> dict:
         """La respuesta del PROYECTISTA. Aceptar aplica la propuesta; las dos quedan en el registro."""
@@ -233,8 +255,7 @@ class Sesion:
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
         if d.accion == "crear_grupo":
             p = modelo.abrir(datos)
-            base = base_de(p, d.tipologia, d.miembros)
-            miembros = ordenar_miembros(p, d.tipologia, d.miembros, base)
+            miembros, peticion = self._preparar_grupo(p, d.tipologia, d.miembros)
             usados = {g["id"] for g in datos.get("grupos", [])}
             gid = next(f"G{n}" for n in range(1, 10_000) if f"G{n}" not in usados)
             datos.setdefault("grupos", []).append({
@@ -242,7 +263,7 @@ class Sesion:
                 "propuesta": {"origen": "agente", "justificacion": d.justificacion, "propuesto_en": _ahora().isoformat()},
                 "aprobacion": {"estado": "aprobado", "decidido_en": _ahora().isoformat(),
                                "nota": "Propuesto por el agente, aprobado por el proyectista."},
-                "peticion": derivacion.peticion_efectiva(p, d.tipologia, miembros, base),
+                "peticion": peticion,
             })
         elif d.accion == "deshacer_grupo":
             datos["grupos"] = [g for g in datos.get("grupos", []) if g["id"] != d.grupo]

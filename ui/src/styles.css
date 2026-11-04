@@ -1485,6 +1485,11 @@ code.tbd, .tbd {
   padding: 0 24px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
+  /* La cabecera de Inicio es clara (fondo de panel), no la banda oscura del diseño: la
+     marca usa la tinta normal. Sin esto, en tema claro «CIMA» quedaba blanco sobre blanco. */
+  --hdr-ink: var(--ink);
+  --hdr-mute: var(--mute);
+  --hdr-line: var(--line);
 }
 .inicio-cuerpo { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
 .inicio-sec { margin-bottom: 40px; }
@@ -1790,6 +1795,17 @@ code.tbd, .tbd {
 .dato span { font: 500 12px var(--mono); color: var(--mute); }
 .dato b { font: 600 13px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
 .dato small { justify-self: end; font: 400 10.5px var(--mono); color: var(--faint); }
+/* En el detalle de un grupo los rótulos son más largos («Aceptadas por el motor»): con 70 px
+   el valor se pegaba al rótulo («AlternativaALT-006»). */
+.detalle-grupo .dato, .estado-proyecto .dato { grid-template-columns: minmax(70px, 11em) auto 1fr; }
+/* F11-4: rechazos del motor en el detalle de un grupo sin alternativa aceptada. */
+.rechazos-motor { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rechazos-motor h3 { font: 600 12.5px var(--sans); margin: 0; color: var(--ink); text-wrap: balance; }
+.rechazos-motor ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rechazos-motor li b { font: 600 12px var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.rechazos-motor .cuenta { font: 600 11px var(--mono); color: var(--fail-ink); background: var(--fail-bg); border: 1px solid var(--fail-line);
+  border-radius: 3px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.rechazos-motor .hint { overflow-wrap: anywhere; }
 .sitio-e030 { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 .tabla-vertices { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
 .tabla-vertices th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); text-align: left; padding: 4px; }
@@ -1822,7 +1838,9 @@ code.tbd, .tbd {
 .mosaico.on b { color: var(--acc); }
 .mosaico:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .cinta-num { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--mute); }
-.cinta-num input { width: 64px; }
+.cinta-num input { width: 64px; padding-left: 6px; padding-right: 4px; appearance: textfield; -moz-appearance: textfield; }
+/* Sin las flechas del número: en 52 px se comían el valor y «0.40» se leía «0.·». */
+.cinta-num input::-webkit-inner-spin-button, .cinta-num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Por debajo de 1600 px los campos de la cinta se estrechan para que quepa en una línea. */
 @media (max-width: 1600px) { .cinta-num input { width: 52px; } .cinta-grupo { padding: 0 10px; } }
 
@@ -1879,5 +1897,126 @@ code.tbd, .tbd {
 .tabla-cargas-scroll { overflow-x: auto; }
 .tabla-cargas { min-width: 420px; }
 .tabla-cargas td small { display: block; font-size: 10px; color: var(--mute); }
+.tabla-cargas td small.en-cero { color: var(--warn); font-weight: 600; }
 .tabla-cargas input { width: 100%; min-width: 56px; }
 .terreno-lateral > .cima-btn { align-self: stretch; }
+
+/* --- Lectura de ETABS 22 en la pestaña 02 (fase 6) --------------------------------------- */
+.etabs { display: flex; flex-direction: column; gap: 10px; }
+.etabs > * { flex: none; }
+.campo-ancho { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); }
+.campo-ancho input { width: 100%; min-width: 0; }
+.fila-botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.lista-etabs { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; max-height: 260px; overflow-y: auto; font-size: 12px; }
+.lista-etabs label { display: inline-flex; gap: 6px; align-items: center; }
+.lista-etabs .aviso { color: var(--warn, var(--acc)); }
+.corr-fila { display: grid; gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.corr-tipo { font-size: 12px; }
+.corr-casos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.corr-casos select { max-width: 160px; }
+.etabs .chip { font: 500 11.5px var(--mono); padding: 2px 8px; border-radius: 999px; }
+.tabla-scroll { overflow-x: auto; }
+.tabla-etabs { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+.tabla-etabs th { font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); text-align: left; padding: 4px; }
+.tabla-etabs td { padding: 3px 4px; border-top: 1px solid var(--line); }
+.tabla-etabs td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Pestaña 04 · Agente ------------------------------------------------------------------ */
+.pestana-agente .agente-cuerpo { min-width: 0; overflow-y: auto; padding: 12px 16px; background: var(--bg); }
+
+/* --- Botón de tema (2026-10-31): claro por defecto, oscuro a elección --------------------- */
+.boton-tema { font: 500 11px var(--mono); padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink-2, var(--ink)); cursor: pointer; white-space: nowrap; }
+.boton-tema:hover { border-color: var(--acc); color: var(--acc); }
+.boton-tema:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.boton-tema { flex: none; }
+.boton-tema .bt-corto { display: none; font-size: 13px; line-height: 1; }
+/* En el teléfono, solo el icono: el texto largo desbordaba la cabecera (E2E a 390 px). */
+@media (max-width: 700px) {
+  .boton-tema { padding: 3px 7px; }
+  .boton-tema .bt-largo { display: none; }
+  .boton-tema .bt-corto { display: inline; }
+}
+
+/* --- Pestaña 03 · Proyecto en planta (fase 8) ------------------------------------------- */
+.distintivo { display: inline-block; font: 600 10.5px var(--mono); letter-spacing: 0.04em; padding: 2px 7px; border-radius: 4px; border: 1px solid transparent; white-space: nowrap; }
+.distintivo.ok { background: var(--pass-bg); color: var(--pass); border-color: var(--pass-line); }
+.distintivo.obs { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+.distintivo.nv { background: var(--notver-bg); color: var(--notver); border-color: var(--notver-line); }
+.distintivo.fail { background: var(--fail-bg); color: var(--fail); border-color: var(--fail-line); }
+.distintivo.sin { background: var(--panel-sunk); color: var(--mute); border-color: var(--line); }
+.estado-proyecto h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lista-grupos, .lista-propuestas, .traza-planta { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fila-grupo { width: 100%; height: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 12px; }
+.fila-grupo > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-grupo > .distintivo { grid-column: 2 / -1; justify-self: start; }
+.fila-grupo:hover { background: var(--hover); }
+.fila-grupo.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.fila-grupo.rechazado { opacity: 0.6; }
+.fila-grupo:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.aprobacion { font: 500 10.5px var(--mono); color: var(--mute); }
+.aprobacion.aprobado { color: var(--pass); }
+.aprobacion.rechazado { color: var(--fail); }
+.lista-propuestas li { border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: grid; gap: 4px; font-size: 12px; }
+.lista-propuestas li button { justify-self: start; }
+.regla { font: 600 10.5px var(--mono); color: var(--acc); }
+.traza-planta li { font-size: 12px; display: grid; gap: 2px; padding: 4px 0; border-top: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { font: 500 11.5px var(--mono); padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.chips .chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.tabla-etabs tr.primera td { background: var(--pass-bg); }
+.fila-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fila-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.datos-grupo { display: flex; flex-direction: column; gap: 10px; }
+.datos-grupo > * { flex: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; margin: 6px 0; }
+.detalle-grupo input { min-width: 0; flex: 1; }
+/* La planta: las huellas debajo de las columnas, con el color de su estado. */
+.terreno-plano .huella polygon { fill-opacity: 0.22; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.terreno-plano .huella.ok polygon { fill: var(--pass); stroke: var(--pass); }
+.terreno-plano .huella.obs polygon { fill: var(--warn); stroke: var(--warn); }
+.terreno-plano .huella.nv polygon { fill: var(--notver); stroke: var(--notver); }
+.terreno-plano .huella.fail polygon { fill: var(--fail); stroke: var(--fail); }
+.terreno-plano .huella.viga polygon { fill-opacity: 0.12; stroke-dasharray: 4 3; }
+.terreno-plano .huella.sel polygon { fill-opacity: 0.38; stroke-width: 2.5; }
+.terreno-plano .huella text { fill: var(--ink); font-family: var(--mono); pointer-events: none; }
+.terreno-plano .elemento.agrupado polygon { fill: var(--mute); }
+.terreno-plano .elemento.sel polygon { fill: var(--acc); stroke: var(--acc); }
+.escena-proyecto { position: relative; min-width: 0; min-height: 0; background: var(--bg); }
+.escena-proyecto canvas { display: block; }
+.escena-vacia { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+.escena-nota { font: 500 10.5px var(--mono); color: var(--mute); white-space: nowrap; }
+@media (max-width: 700px) {
+  .fila-3 { grid-template-columns: minmax(0, 1fr); }
+  .fila-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- Archivo del proyecto en planta (2026-11-02) ---------------------------------------- */
+.cima-header .cima-btn.hdr { height: 28px; padding: 0 10px; font-size: 12px; color: var(--hdr-ink); background: transparent; border: 1px solid var(--hdr-line); border-radius: 4px; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+.cima-header .cima-btn.hdr:hover { border-color: var(--hdr-ink); }
+.cima-header .cima-btn.hdr:focus-within, .cima-header .cima-btn.hdr:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.sin-guardar { font: 500 11px var(--mono); color: #f0c060; white-space: nowrap; }
+.aviso-flotante { position: fixed; right: 16px; bottom: 40px; z-index: 50; max-width: min(520px, calc(100vw - 32px)); display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); font-size: 12.5px; }
+.aviso-flotante.ok { border-color: var(--pass-line); background: var(--pass-bg); color: var(--pass-ink); }
+.aviso-flotante.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+.aviso-flotante.fail { border-color: var(--fail-line); background: var(--fail-bg); color: var(--fail-ink); }
+.aviso-flotante span { flex: 1; }
+.rec-sub { font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); margin: 14px 0 6px; }
+.glifo-planta { width: 40px; height: 40px; border: 1.5px solid var(--acc); border-radius: 4px; position: relative; background:
+  linear-gradient(var(--acc), var(--acc)) 9px 9px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 25px 9px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 9px 25px / 6px 6px no-repeat,
+  linear-gradient(var(--acc), var(--acc)) 25px 25px / 6px 6px no-repeat; }
+@media (max-width: 700px) {
+  .cima-header .cima-btn.hdr { padding: 0 6px; font-size: 11px; }
+  .sin-guardar { display: none; }
+}
+.cima-header .cima-btn.hdr .bt-corto-txt { display: none; }
+@media (max-width: 700px) {
+  .cima-header .cima-btn.hdr .bt-largo { display: none; }
+  .cima-header .cima-btn.hdr .bt-corto-txt { display: inline; }
+  .cima-header .acciones { gap: 4px; flex: none; }
+  /* Con Guardar y Abrir en la cabecera del proyecto, el nombre cede espacio. */
+  .cima-header { gap: 8px; padding: 0 10px; }
+  .cima-header .brand { gap: 8px; }
+  .cima-header .brand .div { display: none; }
+}

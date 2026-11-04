@@ -296,10 +296,12 @@ Reglas:
   sitio.
 - **Sobrecarga sobre el terreno** (`soil.surcharge_kPa`, OV-2, 2026-10-29): dato del
   proyectista, 0 = ninguna. Se suma a la carga que recibe el suelo SOLO en la presión de
-  contacto de servicio de las tres tipologías, en todas las combinaciones de servicio. No entra
-  en la estabilidad (es carga viva), ni en el diseño factorizado, ni en el despegue de la
-  conectada. Una sola implementación: `self_weight.surface_surcharge_kN`
-  (`docs/contraste_oviedo_combinada_ej02.md` §6).
+  contacto de servicio de las tres tipologías, y solo en las combinaciones de servicio **sin
+  sismo ni viento** (decisión del proyectista, 2026-10-31: son acciones momentáneas; criterio
+  del programa, no exigencia normativa). No entra en la estabilidad (es carga viva), ni en el diseño
+  factorizado, ni en el despegue de la conectada. Una sola implementación:
+  `self_weight.surface_surcharge_kN` y `self_weight.surcharge_applies`
+  (`docs/contraste_oviedo_combinada_ej02.md` §6 y §7).
 
 ## 9 bis. Unidades (2026-09-24)
 
@@ -322,7 +324,19 @@ no cambia al cambiar de unidad (21 MPa son 214,14 kgf/cm², no 210).
   «250.00 cm»; en resistencia no, porque convertiría un f'c declarado de 211,5 en «212».
 - **La TRAZA se emite siempre en SI**, y la memoria lo dice (`TRACE_IN_SI_NOTE`). No es
   una tabla de resultados: es el registro del cálculo con su sustitución numérica, y
-  además esos valores son contrato congelado (§11).
+  además esos valores son contrato congelado (§11). **En la memoria** (decisión del
+  proyectista, 2026-11-02) el RESULTADO de cada entrada se escribe además en las unidades
+  elegidas, con `ReportUnits.resultado`; la sustitución numérica conserva el SI porque los
+  coeficientes de E.060 están calibrados en MPa y mm (`docs/fase10_memoria_proyecto.md`).
+- **Valores por defecto con unidad:** los de los contratos están en SI, y una petición se
+  lee en sus unidades. Todo campo con unidad que una petición no declara recibe su valor por
+  defecto CONVERTIDO a las unidades de la petición, con el redondeo declarado, al validarla.
+  Una sola implementación: `api.unit_fields.fill_unit_defaults`, que usan el validador previo
+  de las cuatro peticiones (`request_with_unit_defaults`) y el proyecto en planta
+  (`api.proyecto_planta.con_defectos_en_unidades`, para que la plantilla y el archivo lo
+  guarden en las unidades del proyecto). Una petición en tonf/m³ tomaba 24 tonf/m³ de
+  concreto y una en cm, pasos de búsqueda de 0,1 cm: corregido en la planta el 2026-11-02 y
+  en la API general el 2026-11-03 (`docs/fase10_memoria_proyecto.md` §4).
 - **No se convierte** lo que el usuario no elige: volumen (m³), área de acero (cm²), masa
   (kg), diámetros y recubrimientos (mm). Son unidades de obra.
 
@@ -347,8 +361,10 @@ Leer `docs/convenciones_ejes.md` y `docs/fase5a_estatica_viga.md` antes de tocar
 
 ## 11. Baselines y regresión
 
-Contratos congelados: `tests/freeze/baseline.json` (aislada, combinada, viga) y
-`tests/freeze/baseline_connected.json` (conectada).
+Contratos congelados: `tests/freeze/baseline.json` (aislada, combinada, viga),
+`tests/freeze/baseline_connected.json` (conectada) y `tests/freeze/baseline_proyecto.json`
+(proyecto en planta de principio a fin, por la API: derivación de las peticiones, alternativa
+elegida, piezas 3D y estado del proyecto; creado el 2026-11-03 con aprobación del proyectista).
 
 **Nunca modificar un baseline automáticamente.** Proceso obligatorio:
 
@@ -522,7 +538,11 @@ sigue midiéndose contra los rangos efectivos. En la combinada, con
 `first_column_edge_distance_m = None` la posición la elige el programa (centra la resultante
 de la combinación permanente, la misma ayuda de predimensionamiento de antes) y se recorta
 contra los linderos (`site_limits`); cada alternativa guarda su posición y la escena y la
-memoria la usan. Sin linderos y con la posición declarada, nada cambia.
+memoria la usan. Sin linderos y con la posición declarada, nada cambia. **En el proyecto en
+planta** la posición no declarada es siempre None, aunque el contrato traiga 0,25 m (decisión A
+del proyectista, 2026-11-03): con la posición fija la zapata no podía crecer hacia atrás de la
+primera columna y crecía de lado (`api.proyecto_planta._posicion_de_la_combinada`,
+`docs/fase10_memoria_proyecto.md` §8).
 
 ### Presión de contacto: dos modelos
 

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import SiteLimitsPanel from "./SiteLimitsPanel";
+import { TOP_COVER_CASES } from "../lib/opcionesDeclaraciones";
 import { conDimension, conForma } from "../lib/columna";
 import { conSeparacion, distanciaParaNueva, problemasDeSeparacion, separacionesDe } from "../lib/separaciones";
 import type {
@@ -57,14 +58,6 @@ interface Props {
     aviso: string | null;
   };
 }
-
-const TOP_COVER_CASES: { value: string; label: string }[] = [
-  { value: "", label: "— Sin declarar —" },
-  { value: "contacto_suelo_barras_pequenas", label: "Enterrada, barras ≤ 5/8\" — 40 mm (§7.7.1 b)" },
-  { value: "contacto_suelo_barras_grandes", label: "Enterrada, barras ≥ 3/4\" — 50 mm (§7.7.1 b)" },
-  { value: "no_expuesto", label: "Protegida, no expuesta — 20 mm (§7.7.1 c)" },
-  { value: "vaciado_contra_suelo", label: "Vaciada contra el suelo — 75 mm (§7.7.1 a)" },
-];
 
 function nuevaColumna(indice: number, distancia = indice === 0 ? 0 : 5): CombinedColumnInput {
   return {

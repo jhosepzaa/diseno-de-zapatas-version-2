@@ -90,6 +90,7 @@ AccionPropuesta = Literal[
 # EMS, factores de seguridad, holguras y umbrales, ganchos, rigidez de la viga y toda
 # declaración obligatoria sin valor por defecto. Patrones `fnmatch` sobre la ruta con puntos.
 RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
+    "plantillas.combinada.top_cover*",
     "revision_lindero*",
     "terreno.suelo*",
     "criterios*",

@@ -22,6 +22,17 @@ proyectista. El registro y los estados del motor se conservan.
 
 ## Estado comprobado
 
+Navegación vigente tras incorporar la integración aprobada de `main` (`a4b464e`):
+
+1. **01 Terreno:** lote, revisión del lindero, suelo, materiales y unidades.
+2. **02 Columnas y Placas:** elementos e importación/revisión de ETABS.
+3. **03 Cimentaciones:** datos de grupo, aprobación, comparación y diseño por lotes.
+4. **04 Agente:** conversación y tarjetas, con el mismo borrador del proyecto.
+
+«04 Proyecto completo» queda histórico: duplicaba ETABS, grupos y archivos con un
+borrador distinto. La revisión del lindero se conserva en 01 y se guarda también en
+archivos incompletos, sin inventar suelo para guardarlos.
+
 | Bloque | Estado |
 |---|---|
 | Modelo de proyecto y archivo v2 | Implementado |
@@ -32,6 +43,7 @@ proyectista. El registro y los estados del motor se conservan.
 | Lector CAD genérico dentro del programa | Pendiente; la revisión del DWG se hizo con herramientas locales de desarrollo |
 | Agente: servidor, herramientas y tarjetas | Implementados y probados con respuestas simuladas |
 | Panel de conversación en la aplicación | Montado y sincronizado; aceptación, rechazo y protección ante cambios probados localmente |
+| Contratos F11 del agente | Recubrimiento superior exigido al proponer y aceptar combinadas; posición no declarada elegida por el programa; pendientes tomados de la guía única de la API |
 | Evaluación con Claude real (C4) | Preparada, no ejecutada; sigue pendiente la clave |
 
 ## Siguiente trabajo
@@ -44,7 +56,8 @@ proyectista. El registro y los estados del motor se conservan.
    directa de DWG sigue pendiente; no se amplían las herramientas del agente. Ver
    `revision_lindero_integrada_2026_11_03.md`.
 3. Panel integrado y pruebas locales cerrados. Mantener las protecciones de revisión al
-   añadir el futuro lector CAD. Ver `integracion_panel_agente_2026_11_03.md`.
+   añadir el futuro lector CAD. La adaptación al flujo vigente y F11 se documentan en
+   `cierre_f11_agente_2026_11_03.md`.
 4. Compatibilidad del cliente contrastada con documentación oficial; el modelo sigue
    configurable. Sin solicitudes reales al proveedor mientras no se autorice la evaluación.
 5. Con la clave local, ejecutar C4: pruebas de datos faltantes, NO VERIFICADA, esquina,
@@ -66,3 +79,5 @@ no es condición para la primera versión de alcance limitado a las tipologías 
 La primera versión con agente queda lista para prueba asistida tras integrar el panel y
 superar la evaluación real; no basta con colocar la clave. No se compromete una fecha ni
 se afirma comportamiento del modelo real antes de medirlo.
+
+El entrenamiento de una red neuronal queda aplazado por indicación del proyectista.

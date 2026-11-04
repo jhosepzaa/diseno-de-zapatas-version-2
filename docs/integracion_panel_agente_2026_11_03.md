@@ -1,5 +1,11 @@
 # Panel integrado del agente · 2026-11-03
 
+**Actualización tras F11:** el panel vive ahora en **04 Agente**, sobre el borrador único
+de `main`; 03 se llama **Cimentaciones**. «04 Proyecto completo» no se monta porque
+duplicaba ETABS, grupos y archivo con otro borrador. El montaje descrito abajo queda como
+historial de la primera entrega. Los contratos del agente y su validación se actualizan en
+`cierre_f11_agente_2026_11_03.md`.
+
 El panel de conversación se monta en **04 Proyecto completo**, conectado al mismo
 proyecto que se edita manualmente. Antes de activarlo se muestra el aviso de privacidad
 y se valida el proyecto completo. Sin credenciales el modo manual sigue disponible.

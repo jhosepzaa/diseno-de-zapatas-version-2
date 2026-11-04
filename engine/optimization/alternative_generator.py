@@ -15,6 +15,8 @@ la grilla), no en un orden de calidad.
 from __future__ import annotations
 
 import math
+import os
+from concurrent.futures.process import BrokenProcessPool
 
 from pydantic import BaseModel, Field
 
@@ -124,7 +126,12 @@ def generate_alternatives(
     geometry_params: GeometrySearchParameters,
     depth_params: DepthSearchParameters,
     placement: ColumnPlacement | None = None,
+    workers: int | None = None,
 ) -> AlternativeSet:
+    """Barre las plantas y, en cada una, el peralte mínimo que no falla.
+
+    `workers` reparte la primera pasada entre procesos: `None` lo decide por tamaño, `1`
+    fuerza el recorrido secuencial. El resultado es el MISMO (ver `_resolver_plantas`)."""
     result = AlternativeSet()
     cover_m = (
         depth_params.cover_override_mm if depth_params.cover_override_mm is not None else code.cover_footing_mm()[0]
@@ -134,6 +141,7 @@ def generate_alternatives(
     discarded_counter = 0
     valid_geometries = 0
 
+    plantas: list[tuple[float, float]] = []
     for geometry in generate_geometry_candidates(geometry_params):
         # Una geometría que no puede alojar la columna no es un "descarte de
         # diseño", es una entrada geométricamente imposible: se omite en silencio.
@@ -144,12 +152,10 @@ def generate_alternatives(
                 continue
         elif geometry.B_m <= column.bx_m or geometry.L_m <= column.by_m:
             continue
+        plantas.append((geometry.B_m, geometry.L_m))
 
-        solved = solve_depth(
-            geometry.B_m, geometry.L_m, column, soil, concrete, steel,
-            load_case_set, code, contact_model, depth_params, placement,
-        )
-
+    contexto = (column, soil, concrete, steel, load_case_set, code, contact_model, depth_params, placement)
+    for (B_m, L_m), solved in zip(plantas, _resolver_plantas(plantas, contexto, workers)):
         if solved.accepted is not None:
             valid_counter += 1
             valid_geometries += 1
@@ -167,8 +173,8 @@ def generate_alternatives(
             result.discarded.append(
                 DiscardedAlternative(
                     id=f"DESC-{discarded_counter:03d}",
-                    B_m=geometry.B_m,
-                    L_m=geometry.L_m,
+                    B_m=B_m,
+                    L_m=L_m,
                     h_range_tried_m=(min(h_tried), max(h_tried)) if h_tried else (0.0, 0.0),
                     n_depths_tried=len(solved.trials),
                     pruned_early=solved.pruned_early,
@@ -215,6 +221,46 @@ def generate_alternatives(
                 result.valid.append(extra)
 
     return result
+
+
+# --- Primera pasada en paralelo (fase 7, 2026-10-31) -------------------------------------
+#
+# Cada planta se resuelve sola —`solve_depth` no guarda estado entre plantas— y el barrido
+# las resuelve TODAS: no hay tope que corte antes. Por eso se reparten en lotes entre los
+# mismos procesos que usa la conectada y los resultados se toman EN EL ORDEN del barrido
+# (`Executor.map` lo conserva): mismos identificadores ALT/DESC, mismos recuentos y la misma
+# lista de descartes que el recorrido secuencial. Lo comprueba
+# `tests/test_barrido_paralelo_aislada.py` con igualdad exacta.
+
+_UMBRAL_PLANTAS = 60     # por debajo, arrancar procesos cuesta más de lo que ahorra
+_PLANTAS_POR_TAREA = 8   # amortiza el ir y venir entre procesos
+
+
+def _resolver_lote(contexto: tuple, lote: list[tuple[float, float]]) -> list:
+    return [solve_depth(B_m, L_m, *contexto) for B_m, L_m in lote]
+
+
+def _resolver_plantas(plantas: list[tuple[float, float]], contexto: tuple, workers: int | None):
+    """Resultados de `solve_depth` de cada planta, en el orden de `plantas`."""
+    from engine.optimization.connected_generator import _MAX_PROCESOS, _pool, cerrar_procesos
+
+    if workers is None:
+        procesos = 1 if len(plantas) < _UMBRAL_PLANTAS else min(_MAX_PROCESOS, (os.cpu_count() or 1) - 1)
+    else:
+        procesos = workers
+    procesos = max(1, min(procesos, len(plantas)))
+    if procesos > 1:
+        lotes = [plantas[i:i + _PLANTAS_POR_TAREA] for i in range(0, len(plantas), _PLANTAS_POR_TAREA)]
+        try:
+            pool = _pool(procesos)
+            salida = []
+            for resueltos in pool.map(_resolver_lote, [contexto] * len(lotes), lotes):
+                salida.extend(resueltos)
+            return salida
+        except (OSError, BrokenProcessPool):
+            # Sin recursos para procesos, o uno caído: el camino secuencial da lo mismo.
+            cerrar_procesos()
+    return [solve_depth(B_m, L_m, *contexto) for B_m, L_m in plantas]
 
 
 def _gobierna_el_minimo(flexion) -> bool:

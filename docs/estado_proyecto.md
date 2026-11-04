@@ -2,7 +2,26 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-03.
+Última actualización: 2026-11-04.
+
+## Flujo unificado y contratos F11 del agente · 2026-11-04
+
+La rama de planta incorpora el `main` aprobado hasta `a4b464e`, conservando la revisión
+del lindero en 01 Terreno. Navegación vigente: **01 Terreno → 02 Columnas y Placas →
+03 Cimentaciones → 04 Agente**. «04 Proyecto completo» queda histórico por duplicar
+ETABS, grupos y archivo con otro borrador. Las revisiones del lindero se conservan también
+al guardar/abrir borradores incompletos y al cambiar unidades.
+
+Se cierran F11-3 (recubrimiento superior declarado antes de proponer y aceptar una
+combinada), F11-10 (botones de tarjeta) y la propagación de decisión A a la planta/agente:
+posición omitida = elección del programa, posición explícita = conservada. El agente usa
+la guía central de pendientes de la API. No se llama al proveedor; red neuronal aplazada.
+Se corrige además la pérdida de los materiales opcionales ya declarados al abrir,
+guardar o aceptar una tarjeta, conservando el peso específico del concreto del archivo.
+Python completo con freeze: 2994 aprobadas y 4 omitidas.
+Interfaz final: 186 Vitest, cuatro recorridos de navegador, tipos/build y lint aprobados;
+tres mutaciones detectadas, sin proveedor real.
+Validación y límites: `docs/cierre_f11_agente_2026_11_03.md`.
 
 ## Revisión de lindero integrada · 2026-11-03
 
@@ -13,6 +32,22 @@ como elementos. Se puede preparar el lote sin completar el suelo. La revisión y
 trazas se guardan en el v2; una edición posterior se distingue del contorno archivado.
 La lectura directa DWG sigue pendiente. Sin cambios en motor o baselines y sin activar IA.
 Detalle, uso y validación: `docs/revision_lindero_integrada_2026_11_03.md`.
+
+## Integración de `claude/agente` en `main` y holgura mínima · 2026-11-03
+
+Sesión principal, a pedido del proyectista (`docs/integracion_claude_agente_2026_11_03.md`):
+- Integrados el panel del agente sincronizado (revisiones, tarjetas antiguas bloqueadas), el
+  conocimiento contextual, `planta/manual.py`, la corrección del lector de ETABS 22 y los
+  documentos de Juliaca. El panel vive en la pestaña 04 «Agente», que ahora queda montada al
+  cambiar de pestaña, así que la conversación no se pierde.
+- **No se monta «04 Proyecto completo»**: repetía ETABS (pestaña 02), la planta y el diseño
+  por lotes (pestaña 03 «Cimentaciones») y el archivo del proyecto de `main`, con otro
+  borrador. La sección «Flujo manual del proyecto en planta · 2026-11-01» de abajo queda
+  histórica.
+- **Holgura mínima entre cimentaciones: 0,10 m** cuando el proyecto no declara otra.
+  Decisión del proyectista; es criterio del programa y se ajustará con el uso
+  (`planta.verificaciones.HOLGURA_MINIMA_PROGRAMA_M`). Antes, sin declararla, la
+  interferencia quedaba NO VERIFICADA.
 
 ## Fuente CAD y preparación del agente · 2026-11-03
 
@@ -84,8 +119,12 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 3 · Modelo de proyecto | **cubierta por la C0 de la sesión de planta**, revisada e integrada (merge `53fad94`) | `docs/coordinacion_claude_codex_agente.md` |
 | 4 · Pestaña Terreno | **hecha el 2026-10-29**, salvo el cambio de unidades del proyecto, que espera la ruta pedida a la sesión de planta | `docs/fase4_pestana_terreno.md` |
 | 5 · Columnas y Placas | **hecha el 2026-10-30**, salvo los avisos de «fuera del terreno» y superposición, que esperan la ruta pedida a la sesión de planta | `docs/fase5_pestana_columnas_placas.md` |
-| 6 · Lectura de ETABS | **lector hecho** (C1 de la sesión de planta, integrado el 2026-10-30): ETABS 22 por su API, signos confirmados, asignación por coordenadas y vista previa. Falta la pantalla en la pestaña 02 (botón «Extraer cargas de ETABS», correspondencia de casos y vista previa), que es de esta sesión | `docs/c1_lector_etabs.md` |
-| 7 · Rendimiento del barrido | siguiente de esta sesión | — |
+| 6 · Lectura de ETABS | **hecha** (2026-10-31): lector de la sesión de planta (C1) y pantalla en la pestaña 02 (leer, importar columnas y placas, casos, vista previa y aplicar) | `docs/c1_lector_etabs.md`, `docs/fase6_pantalla_etabs.md` |
+| 7 · Rendimiento del barrido | **hecha** (2026-10-31): conectada del ejemplo 11–13 s (E5 ya no se reproduce); aislada del ejemplo de 24 a 5–6,6 s con la primera pasada en paralelo (F0-2); tope de procesos a núcleos − 1; mismo resultado bit a bit. Después, el panel del agente: pestaña 04 «Agente» (`docs/pestana_agente.md`) | `docs/fase7_rendimiento_barrido.md` |
+| 8 · De la planta a las cimentaciones | **hecha** (2026-10-31): pestaña 03 «Proyecto en planta»: datos de grupo, propuestas R1–R3, comparador, grupos desde la planta, aprobación, diseño de la planta con estado del proyecto, planta y escena 3D de todas las cimentaciones, y paso de un grupo al diseño individual. Siguiente: fase 9 (agente, de la sesión de planta) y 10 (lotes) | `docs/fase8_proyecto_en_planta.md` |
+| 8b · Archivo del proyecto en planta | **hecho** (2026-11-02): guardar siempre (v2 completo o borrador v2 con lo que falta), abrir con validación entera, convertir una cimentación suelta en proyecto, recientes, cambios sin guardar, nombre y unidades del proyecto | `docs/archivo_proyecto_planta.md` |
+| 10 · Memoria del proyecto | **hecha** (2026-11-02): memoria del proyecto completo en las unidades del proyecto (formato de memoria de cimentaciones: normas, materiales, suelo, cargas, combinaciones, planta, cuadro, diseño por cimentación, conjunto, metrado, decisiones, conclusiones y anexo); resultados de las memorias individuales en las unidades elegidas; **defecto de unidades corregido** en los valores por defecto, en la planta (2026-11-02) y en la API general (2026-11-03). **Casos de proyecto congelados** (2026-11-03, aprobados): `tests/freeze/baseline_proyecto.json`, dos proyectos (dos aisladas en tonf; conectada, combinada y aislada en SI). **Decisión A** (2026-11-03): en la planta la posición de la combinada la elige el programa salvo que se declare | `docs/fase10_memoria_proyecto.md` |
+| 11 · Cierre con E2E y auditoría | **hecha** (2026-11-03): E2E del flujo completo de un proyecto vacío a la memoria y el archivo (terreno, columna a mano, cargas a mano y de ETABS, agente sin clave y con tarjeta simulada, reglas R1–R3, diseño, 3D, memoria, guardar). Auditoría: 15 hallazgos; corregidos los 4 altos (proyecto no SI guardado como borrador; combinada sin recubrimiento superior; datos perdidos al cambiar de unidades; columnas con y sin sismo en un grupo, F11-1 con la decisión A + B: aviso y «Completar con cero») y los de presentación; después, F11-4 (motivo del rechazo del motor en la planta) y F11-11 (la pestaña 03 se llama «Cimentaciones»); abiertos dos pedidos a la sesión de planta | `docs/fase11_cierre_e2e_auditoria.md` |
 
 Abierto de la integración:
 - ~~un modelo de prueba de ETABS 16 y de ETABS 22~~: resuelto con el modelo «MOD 01 1908 V1

@@ -169,3 +169,28 @@ def test_columnas_ajenas():
                                                        "C8": [geometria.rectangulo(6.7, 5, 0.4, 0.4)]})
     _entrada_valida(t)
     assert t.status is CheckStatus.FAIL and "C9" in t.equation_substituted and "C8" not in t.equation_substituted
+
+
+def test_sin_holgura_declarada_se_usa_la_del_programa_y_la_traza_lo_dice():
+    """Decisión del proyectista (2026-11-03): 0,10 m cuando el proyecto no declara otra."""
+    from types import SimpleNamespace
+    assert verificaciones.HOLGURA_MINIMA_PROGRAMA_M == 0.10
+
+    def proyecto(h, unidad="m"):
+        return SimpleNamespace(criterios=SimpleNamespace(holgura_minima_m=h), unidades=SimpleNamespace(length=unidad))
+    assert verificaciones.holgura_minima_m(proyecto(None)) == (0.10, False)
+    assert verificaciones.holgura_minima_m(proyecto(0.3)) == (0.3, True)
+    h, declarada = verificaciones.holgura_minima_m(proyecto(25.0, "cm"))   # lo declarado manda, en sus unidades
+    assert h == pytest.approx(0.25) and declarada
+
+    a = [Huella("zapata", geometria.rectangulo(0, 0, 2, 2))]
+    a_5cm = [Huella("zapata", geometria.rectangulo(2.05, 0, 2, 2))]
+    a_15cm = [Huella("zapata", geometria.rectangulo(2.15, 0, 2, 2))]
+    t = verificaciones.interferencia("G1", a, "G2", a_5cm, 0.10, holgura_declarada=False)
+    _entrada_valida(t)
+    assert t.status is CheckStatus.WARNING and verificaciones.HIPOTESIS_HOLGURA_PROGRAMA in t.hypotheses
+    t = verificaciones.interferencia("G1", a, "G2", a_15cm, 0.10, holgura_declarada=False)
+    assert t.status is CheckStatus.PASS and verificaciones.HIPOTESIS_HOLGURA_PROGRAMA in t.hypotheses
+    # Declarada, la traza no atribuye el valor al programa.
+    t = verificaciones.interferencia("G1", a, "G2", a_15cm, 0.10)
+    assert verificaciones.HIPOTESIS_HOLGURA_PROGRAMA not in t.hypotheses

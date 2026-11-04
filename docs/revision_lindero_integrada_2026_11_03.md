@@ -1,5 +1,19 @@
 # Revisión del lindero en el programa · 2026-11-03
 
+## Adaptación al flujo integrado de F11
+
+Esta revisión se conserva en **01 Terreno** al incorporar el `main` aprobado `a4b464e`.
+Se adapta al borrador único (`materiales` y `resto`); ya no depende de la antigua pantalla
+«04 Proyecto completo». `revision_lindero` se propaga al abrir, guardar y convertir unidades,
+tanto en proyectos completos como en archivos de trabajo incompletos. Fuente y traza
+archivadas siguen en SI; los vértices aplicados siguen la unidad del proyecto.
+
+La API de archivo recibe un campo opcional de revisión ya definido por el proyecto.
+No se crean datos del suelo para permitir guardar el contorno. La conversión de unidades
+bloquea las acciones de revisión y una respuesta antigua no sustituye una edición posterior.
+Validación de esta adaptación: `cierre_f11_agente_2026_11_03.md`. Los resultados del
+apartado «Validación» inferior corresponden a la entrega original y se conservan como historial.
+
 Petición del proyectista: iniciar la integración de la revisión del lindero y precisar los
 datos necesarios. Para esta entrega ya se dispone del DWG, declaración de metros, alcance
 de propiedad, tramo I2–P3 y superposición de trabajo aprobados. No se necesitan datos del

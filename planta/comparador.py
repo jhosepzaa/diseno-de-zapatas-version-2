@@ -37,18 +37,18 @@ from planta import verificaciones
 from planta.evaluacion import Evaluacion, evaluar, fila
 
 
-def _interferencias(evs: list[Evaluacion], holgura_m: float | None):
+def _interferencias(evs: list[Evaluacion], holgura: tuple[float, bool]):
+    holgura_m, declarada = holgura
     entradas = []
     con_huella = [e for e in evs if e.huellas]
     for i, a in enumerate(con_huella):
         for b in con_huella[i + 1:]:
-            entradas.append(verificaciones.interferencia(a.clave, a.huellas, b.clave, b.huellas, holgura_m))
+            entradas.append(verificaciones.interferencia(a.clave, a.huellas, b.clave, b.huellas, holgura_m, declarada))
     return entradas
 
 
-def _holgura_m(proyecto) -> float | None:
-    h = proyecto.criterios.holgura_minima_m
-    return None if h is None else to_si(h, "length", proyecto.unidades.length)
+def _holgura_m(proyecto) -> tuple[float, bool]:
+    return verificaciones.holgura_minima_m(proyecto)
 
 
 def _estado_conjunto(evs: list[Evaluacion], interferencias) -> tuple[CheckStatus | None, list[str]]:

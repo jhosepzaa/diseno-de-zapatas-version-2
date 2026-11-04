@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import {
-  fetchSitioE030, fetchTablasE030,
-  type ReferenceData, type SitioE030, type SoilInput, type TablasE030,
+  fetchSitioE030, fetchTablasE030, unidadesProyectoPlanta,
+  type ReferenceData, type SitioE030, type SoilInput, type TablasE030, type UnitsInput,
 } from "../lib/api";
+import { borradorDesdeArchivo } from "../lib/archivoPlanta";
 import {
   ajustar, area, formaInicial, insertarEnLado, lado, limites, mover, perimetro, quitar,
   type FormaLote, type Vertice,
 } from "../lib/lote";
-import { faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
-import Plano, { useAtajosHistorial } from "./Plano";
-import { Num, SoilPanel } from "./SharedInputs";
+import { contenidoDelBorrador, faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
+import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
+import { Num, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { INERTE } from "../lib/inerte";
 import RevisionLindero from '../agente/RevisionLindero';
 
 /**
@@ -61,6 +63,24 @@ export default function Terreno({
   const [fondo, setFondo] = useState<number | null>(12);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [revisionAbierta, setRevisionAbierta] = useState(false);
+  const [convirtiendo, setConvirtiendo] = useState(false);
+  const [errorUnidades, setErrorUnidades] = useState<string | null>(null);
+  const [nombre, setNombre] = useState(borrador.nombre);
+  useEffect(() => { setNombre(borrador.nombre); }, [borrador.nombre]);
+
+  // Cambiar de unidades lo resuelve el motor para el proyecto entero —elementos, lote, suelo,
+  // materiales, grupos y plantillas—, también a medias: el valor físico no cambia (§9 bis).
+  const cambiarUnidades = async (unidades: UnitsInput) => {
+    setConvirtiendo(true); setErrorUnidades(null);
+    try {
+      const r = await unidadesProyectoPlanta(contenidoDelBorrador(borrador), unidades);
+      onCambio(borradorDesdeArchivo(r.proyecto));
+    } catch (e) {
+      setErrorUnidades(e instanceof Error ? e.message : String(e));
+    } finally {
+      setConvirtiendo(false);
+    }
+  };
 
   // Factor de la unidad de longitud del proyecto a metros, el que entrega el motor (§9 bis).
   const aMetro = reference?.units.length?.find((o) => o.value === u.length)?.to_si ?? 1;
@@ -92,9 +112,13 @@ export default function Terreno({
   const pendientes = faltantes(borrador);
   const nombrePerfil = (p: string) => tablas?.nombre_perfil[p] ?? "";
 
+  // Mientras la API reescribe el proyecto en las nuevas unidades, la pestaña no se edita: la
+  // respuesta reemplaza el borrador entero, y lo escrito en ese intervalo se perdía (F11-14).
+  const bloqueo = convirtiendo ? INERTE : {};
+
   return (
     <>
-      <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Terreno">
+      <div className="cima-cinta" role="toolbar" aria-label="Herramientas de Terreno" {...bloqueo}>
         <div className="cinta-grupo">
           <div className="cinta-fila mosaicos" role="radiogroup" aria-label="Tipo de suelo">
             {PERFILES.map((p) => (
@@ -152,7 +176,7 @@ export default function Terreno({
       </div>
 
       {revisionAbierta ? <RevisionLindero borrador={borrador} onCambio={onCambio} reference={reference}
-        onCerrar={() => setRevisionAbierta(false)} /> : <section className="terreno" aria-label="Terreno">
+        bloqueado={convirtiendo} onCerrar={() => setRevisionAbierta(false)} /> : <section className="terreno" aria-label="Terreno" aria-busy={convirtiendo} {...bloqueo}>
         <aside className="terreno-lateral" aria-label="Contenido seleccionado">
           <div className="terreno-cab">
             <span className="cinta-rotulo">Contenido seleccionado</span>
@@ -173,6 +197,18 @@ export default function Terreno({
           {lateral === "suelo" && (
             <>
               <div className="panel">
+                <h2>Proyecto</h2>
+                <div className="panel-body">
+                  <label className="campo-ancho">
+                    <span>Nombre del proyecto</span>
+                    <input value={nombre} aria-label="Nombre del proyecto" onChange={(e) => setNombre(e.target.value)}
+                      onBlur={() => { if (nombre.trim() && nombre !== borrador.nombre) onCambio({ ...borrador, nombre: nombre.trim() }); }} />
+                  </label>
+                </div>
+              </div>
+              <UnitsPanel units={u} reference={reference} converting={convirtiendo} onChange={cambiarUnidades} />
+              {errorUnidades && <div className="note fail" role="alert">{errorUnidades}</div>}
+              <div className="panel">
                 <h2>{t.perfil_suelo ? `${t.perfil_suelo} · ${nombrePerfil(t.perfil_suelo)}` : "Tipo de suelo sin elegir"}</h2>
                 <div className="panel-body">
                   <Num label="V̄s30 (m/s), opcional" value={t.vs30_m_s} step={10} min={0}
@@ -187,6 +223,17 @@ export default function Terreno({
                 qa, γ y Df son datos del estudio de mecánica de suelos: el tipo de suelo no los fija y
                 el programa no les da valor por defecto.
               </p>
+              <div className="panel">
+                <h2>Materiales del proyecto</h2>
+                <div className="panel-body">
+                  <Num label={`f'c (${u.strength})`} value={borrador.materiales.fc_MPa} step={1} min={0}
+                    onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fc_MPa: v != null && v > 0 ? v : null } })} />
+                  <Num label={`fy (${u.strength})`} value={borrador.materiales.fy_MPa} step={1} min={0}
+                    onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fy_MPa: v != null && v > 0 ? v : null } })} />
+                  <p className="hint">Sin valor por defecto. Los pide el archivo del proyecto, por ejemplo para
+                    importar de ETABS.</p>
+                </div>
+              </div>
             </>
           )}
 
@@ -330,7 +377,7 @@ function PlanoLote({ lote, paso, aMetro, unidad, onLote, onCursor, onDeshacer, o
           })}
           {dibujado.map((p, i) => (
             <g key={`v${i}`} className="vertice" role="button" aria-label={`Vértice V${i + 1}`}
-              onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget.ownerSVGElement as SVGSVGElement).setPointerCapture?.(e.pointerId); setArrastre({ i, v: lote }); }}
+              onPointerDown={(e) => { e.stopPropagation(); if (capturarPuntero(e.currentTarget.ownerSVGElement, e.pointerId)) setArrastre({ i, v: lote }); }}
               onDoubleClick={(e) => { e.stopPropagation(); onLote(quitar(lote, i)); }}>
               <circle cx={p.x_m} cy={-p.y_m} r={radio} />
               <text x={p.x_m + radio * 1.4} y={-p.y_m - radio * 1.4} fontSize={fuente * 0.9}>V{i + 1}</text>

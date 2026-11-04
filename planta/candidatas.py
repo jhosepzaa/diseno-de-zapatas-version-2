@@ -6,8 +6,8 @@ el motivo; la decide el comparador y la aprueba el proyectista.
 
 R1 · vecindad
     Las PRIMERAS aisladas del motor de dos columnas se superponen, o quedan a menos de la holgura mínima
-    declarada → candidata COMBINADA con ese vecino. Sin holgura declarada solo se mira la
-    superposición, y se dice que falta el umbral.
+    → candidata COMBINADA con ese vecino. Sin holgura declarada se usa la del programa, 0,10 m
+    (`verificaciones.holgura_minima_m`, decisión del proyectista del 2026-11-03), y se dice.
 R2 · lindero
     Ninguna aislada aceptada por el motor cabe en el lote, y la primera sale por UN lado →
     candidatas CONECTADA y
@@ -29,7 +29,7 @@ igualdad, el más cercano.
 from __future__ import annotations
 
 from engine.units.unit_registry import to_si
-from planta import geometria
+from planta import geometria, verificaciones
 from planta.evaluacion import Evaluacion
 
 _DIRS = {"X-": (-1.0, 0.0), "X+": (1.0, 0.0), "Y-": (0.0, -1.0), "Y+": (0.0, 1.0)}
@@ -99,16 +99,16 @@ def listar(proyecto, aisladas: dict[str, Evaluacion]) -> dict:
     """`aisladas`: la evaluación aislada de cada columna (clave = id del elemento)."""
     from planta.derivacion import DerivacionImposible, partes_derivadas
 
-    holgura = proyecto.criterios.holgura_minima_m
-    holgura_m = None if holgura is None else _m(proyecto, holgura)
+    holgura_m, holgura_declarada = verificaciones.holgura_minima_m(proyecto)
     busqueda = proyecto.criterios.distancia_busqueda_vecino_m
     busqueda_m = None if busqueda is None else _m(proyecto, busqueda)
     faltantes = []
-    if holgura_m is None:
-        faltantes.append("criterios.holgura_minima_m (R1 solo mira la superposición)")
     if busqueda_m is None:
         faltantes.append("criterios.distancia_busqueda_vecino_m (R2 y R3 no buscan vecino)")
     candidatas, notas = [], []
+    if not holgura_declarada:
+        notas.append("R1: holgura mínima no declarada; se usa 0,10 m, criterio del programa (decisión del "
+                     "proyectista, 2026-11-03).")
 
     def nueva(regla, tipologia, miembros, motivo, fuera=None):
         candidatas.append({"id": f"K{len(candidatas) + 1}", "regla": regla, "tipologia": tipologia,

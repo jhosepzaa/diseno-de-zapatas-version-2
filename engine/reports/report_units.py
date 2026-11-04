@@ -30,13 +30,21 @@ from engine.units.unit_registry import (
 )
 
 TRACE_IN_SI_NOTE = (
-    "Los cuadros de esta memoria se expresan en las unidades declaradas por el "
-    "proyectista. La TRAZA DE CÁLCULO conserva las unidades SI del motor (kN, kN·m, "
-    "kPa, MPa, m): es el registro del cálculo tal como se ejecutó, no una tabla de "
-    "resultados, y reescribir sus sustituciones numéricas daría un texto que ya no "
-    "sería ese cálculo. Volúmenes (m³), áreas de acero (cm²), masas (kg) y diámetros "
-    "(mm) se mantienen en su unidad de obra."
+    "Los cuadros y el RESULTADO de cada verificación se expresan en las unidades declaradas "
+    "por el proyectista. En la TRAZA DE CÁLCULO, la sustitución numérica de cada ecuación conserva las unidades SI "
+    "del motor (kN, kN·m, kPa, MPa, m), que son las de la norma E.060: sus coeficientes, como "
+    "el 0,33 de 0,33·√f'c, están calibrados en MPa y mm, y escribir la misma ecuación en otras "
+    "unidades obligaría a cambiar coeficientes de la norma. Es el registro del cálculo tal como "
+    "se ejecutó. Volúmenes (m³), áreas de acero (cm²), masas (kg) y diámetros (mm) se "
+    "mantienen en su unidad de obra."
 )
+
+# Unidad SI del resultado de una entrada de traza → magnitud que el proyectista elige
+# (2026-11-02). Lo demás —relaciones, FS, cm², mm, m³, kg— no tiene desplegable.
+_MAGNITUD_DEL_RESULTADO = {
+    "kN": "force", "kN·m": "moment", "kN*m": "moment", "kPa": "pressure", "MPa": "strength", "m": "length",
+}
+_DECIMALES = {"force": 2, "moment": 2, "pressure": 2, "strength": 2, "length": 3}
 
 
 class ReportUnits(BaseModel):
@@ -100,6 +108,24 @@ class ReportUnits(BaseModel):
         if si_value is None:
             return "—"
         return f"{self.fmt(si_value, kind, decimals)} {self.label(kind)}"
+
+    def resultado(self, si_value: float | None, si_unit: str) -> tuple[str, bool]:
+        """El resultado de una entrada de traza en la unidad elegida, y si hubo conversión.
+
+        Solo convierte las magnitudes que el proyectista elige (fuerza, momento, presión,
+        resistencia, longitud y el área en m², que es longitud al cuadrado). Una unidad con
+        texto detrás —«kN que no llegan al suelo»— convierte el número y conserva el texto."""
+        if si_value is None or si_value != si_value:
+            return "—", False
+        unidad, _, cola = si_unit.partition(" ")
+        kind = _MAGNITUD_DEL_RESULTADO.get(unidad)
+        if kind:
+            texto = self.con(si_value, kind, _DECIMALES[kind])
+            return (f"{texto} {cola}".strip(), getattr(self, kind) != SI_UNITS[kind])
+        if unidad in ("m2", "m²"):
+            f = convert(1.0, "length", "m", self.length) ** 2
+            return f"{si_value * f:.4g} {self.length}²", self.length != "m"
+        return f"{si_value:.4g} {si_unit}".strip(), False
 
     def note(self) -> str:
         """Lo que la memoria declara sobre sus propias unidades."""

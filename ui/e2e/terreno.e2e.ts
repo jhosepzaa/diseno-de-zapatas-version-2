@@ -39,6 +39,6 @@ test("terreno: E.030 del motor, sin qa por defecto, lote editable y deshacer", a
   await expect(page.getByRole("img", { name: "Límite del terreno de 4 vértices" })).toBeVisible();
 
   // La pestaña 03 sigue siendo el diseño individual, intacto.
-  await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Cimentación 3D/ }).click();
-  await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" })).toBeVisible();
+  await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Cimentaciones/ }).click();
+  await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" })).toBeVisible();
 });

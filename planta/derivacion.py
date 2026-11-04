@@ -330,6 +330,11 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     salida["materials"] = proyecto.materiales.model_dump(mode="json", exclude_unset=True)
     salida["units"] = proyecto.unidades.model_dump(mode="json")
     if tipologia == "combinada":
+        # Decisión A (2026-11-03): una posición no declarada la elige el programa.
+        # Se escribe antes de validar el DTO, cuyo defecto histórico sigue siendo 0,25 m.
+        busqueda = salida.setdefault("search", {})
+        if isinstance(busqueda, dict):
+            busqueda.setdefault("first_column_edge_distance_m", None)
         columnas = salida.get("columns") or []
         salida["columns"] = [dict(columnas[i]) if i < len(columnas) else {} for i in range(len(miembros))]
         coords = dict(partes.relativas)["columns.transverse_offset_m"]

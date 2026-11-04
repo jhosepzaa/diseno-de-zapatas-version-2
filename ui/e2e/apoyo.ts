@@ -32,7 +32,7 @@ export function vigilar(page: Page): string[] {
 
 /** La cinta de herramientas de la pestaña 03 (fase 2): ahí están el tipo de cimentación, Datos,
  * Guardar, Abrir y el botón de cálculo, que antes vivían en la cabecera. */
-export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentación 3D" });
+export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" });
 
 /** Desde Inicio, entra en la tipología con sus datos de ejemplo. */
 export async function entrar(page: Page, t: Tipologia): Promise<void> {
@@ -77,8 +77,10 @@ export async function declararObligatorios(page: Page, t: Tipologia): Promise<vo
 }
 
 export async function cerrarDatos(page: Page): Promise<void> {
-  const cerrar = page.getByRole("button", { name: "Cerrar datos" });
-  if (await cerrar.isVisible()) await cerrar.click();
+  // Cerrado, el cajón es `inert`: su botón sigue «visible» para Playwright pero no se puede
+  // pulsar. Se mira si está abierto.
+  const abierto = page.locator("aside.cajon.abierto");
+  if (await abierto.count()) await abierto.getByRole("button", { name: "Cerrar datos" }).click();
 }
 
 const TEXTO_CALCULAR: Record<Tipologia, string> = {

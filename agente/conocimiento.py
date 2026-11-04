@@ -23,16 +23,17 @@ _FICHAS = (
     },
     {
         "id": "holgura_preliminar",
-        "fecha": "2026-10-31",
-        "estado": "pendiente",
-        "alcance": "propuesta aproximada del proyectista; no es dato confirmado",
+        "fecha": "2026-11-03",
+        "estado": "decidido",
+        "alcance": "criterio del programa decidido por el proyectista; ajustable con el uso",
         "contenido": (
-            "Se propuso aproximadamente 1,00 m como aviso geometrico. No esta fijado en el "
-            "proyecto y no demuestra independencia geotecnica. Las referencias extranjeras "
-            "sobre separacion relativa al ancho no son exigencias RNE ni valores por defecto. "
-            "Pedir al proyectista el dato definitivo; no rellenarlo por memoria."
+            "Holgura minima entre cimentaciones de grupos distintos: 0,10 m cuando el proyecto "
+            "no declara otra (planta.verificaciones.HOLGURA_MINIMA_PROGRAMA_M), decision del "
+            "proyectista del 2026-11-03 para dar libertad al diseno; sustituye la propuesta "
+            "aproximada de 1,00 m del 2026-10-31. Es criterio del programa, no exigencia RNE, y "
+            "no demuestra independencia geotecnica. Un valor declarado en el proyecto manda."
         ),
-        "fuente": "docs/investigacion_placas_holgura_vecinos_2026_10_31.md#3",
+        "fuente": "docs/fase11_cierre_e2e_auditoria.md (holgura minima, 2026-11-03)",
     },
     {
         "id": "busqueda_vecinos",
