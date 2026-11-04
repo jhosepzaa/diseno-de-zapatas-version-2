@@ -7,9 +7,10 @@ resultado con unidad, estado e hipótesis. Todo en SI.
 Estados (decididos en DI-5 y DI-11):
 - Huella fuera del lote → FAIL (RECHAZADA): no se puede construir.
 - Huellas de grupos distintos que se superponen → FAIL: imposibilidad geométrica.
-- Distancia menor que la holgura declarada → WARNING (ACEPTADA CON OBSERVACIONES).
-- Holgura no declarada → NO VERIFICADO sin `open_tbd`: es un dato de proyecto que falta,
-  no un hueco de la norma (CLAUDE.md §6). La superposición sí se verifica.
+- Distancia menor que la holgura mínima → WARNING (ACEPTADA CON OBSERVACIONES).
+- Holgura no declarada → se usa `HOLGURA_MINIMA_PROGRAMA_M` (0,10 m), criterio del programa
+  por decisión del proyectista (2026-11-03), y la traza lo dice. Hasta esa fecha quedaba NO
+  VERIFICADO; un valor declarado la sustituye siempre.
 - Una huella sobre la columna de otro elemento → FAIL: la zapata de ese elemento,
   cualquiera que sea, contiene su sección y se superpondría a esta.
 """
@@ -33,6 +34,29 @@ HIPOTESIS_TOL = (
     "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de "
     "redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto."
 )
+HOLGURA_MINIMA_PROGRAMA_M = 0.10
+"""Holgura mínima entre cimentaciones de grupos distintos cuando el proyecto no declara otra.
+
+Decisión del proyectista (2026-11-03): 10 cm, para dar libertad al diseño mientras se prueba
+el programa; se ajustará con el uso. Es CRITERIO DEL PROGRAMA (DI-11), no exigencia normativa,
+y no demuestra la independencia geotécnica de zapatas vecinas (`LIMITACION_NIVEL`). Una sola
+fuente: `holgura_minima_m`, que usan la regla R1 y la verificación de interferencias.
+"""
+
+HIPOTESIS_HOLGURA_PROGRAMA = (
+    "Holgura mínima no declarada en el proyecto: se usa 0,10 m, criterio del programa por "
+    "decisión del proyectista (2026-11-03), no exigencia normativa. Declarar otra la sustituye."
+)
+
+
+def holgura_minima_m(proyecto) -> tuple[float, bool]:
+    """(holgura mínima en SI, si la declaró el proyecto)."""
+    h = proyecto.criterios.holgura_minima_m
+    if h is None:
+        return HOLGURA_MINIMA_PROGRAMA_M, False
+    return to_si(h, "length", proyecto.unidades.length), True
+
+
 LIMITACION_NIVEL = (
     "No se modela la interacción de bulbos de presión entre zapatas vecinas ni las zapatas a "
     "distinto nivel (DI-11): limitación declarada, no verificada."
@@ -83,7 +107,7 @@ def contencion(clave: str, huellas: list[Huella], lote: list[geometria.Punto]) -
 
 
 def interferencia(clave_a: str, huellas_a: list[Huella], clave_b: str, huellas_b: list[Huella],
-                  holgura_m: float | None) -> CalculationTraceEntry:
+                  holgura_m: float | None, holgura_declarada: bool = True) -> CalculationTraceEntry:
     """Entre dos grupos. Una sola entrada con la peor pareja de piezas."""
     pares = [(ha, hb) for ha in huellas_a for hb in huellas_b]
     superpuestas = [(ha, hb) for ha, hb in pares if geometria.convexos_se_superponen(ha.vertices, hb.vertices)]
@@ -101,6 +125,8 @@ def interferencia(clave_a: str, huellas_a: list[Huella], clave_b: str, huellas_b
     else:
         estado = CheckStatus.PASS if distancia >= holgura_m else CheckStatus.WARNING
         sustituida = f"d = {distancia:.3f} m {'≥' if estado is CheckStatus.PASS else '<'} holgura = {holgura_m:.3f} m"
+        if not holgura_declarada:
+            hipotesis.append(HIPOTESIS_HOLGURA_PROGRAMA)
         if estado is CheckStatus.WARNING:
             hipotesis.append("Por debajo de la holgura declarada se propone una candidata de agrupación (DI-4, R1).")
     return CalculationTraceEntry(

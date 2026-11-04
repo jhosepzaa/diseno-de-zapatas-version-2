@@ -84,7 +84,7 @@ export default function DatosDeGrupo({ plantillas, criterios, unidades, onPlanti
         <h2>Criterios de la planta</h2>
         <div className="panel-body">
           <Num label={`Holgura mínima entre cimentaciones (${L})`} value={criterios.holgura_minima_m ?? null} step={0.05} min={0}
-            hint="DI-11: por debajo, la interferencia es una observación. Sin declararla, la holgura queda NO VERIFICADA; la superposición se verifica igual."
+            hint="DI-11: por debajo, la interferencia es una observación; la superposición se rechaza siempre. Vacía, se usa 0,10 m, criterio del programa (decisión del proyectista, 2026-11-03)."
             onChange={(v) => onCriterios({ ...criterios, holgura_minima_m: v != null && v >= 0 ? v : null })} />
           <Num label={`Distancia de búsqueda del vecino (${L})`} value={criterios.distancia_busqueda_vecino_m ?? null} step={0.5} min={0}
             hint="DI-4, reglas R2 y R3: hasta dónde se busca la columna interior con que conectar o combinar una de lindero."

@@ -5,6 +5,7 @@ import {
   estadoAgente,
   herramientaEnCurso,
   responderTarjeta,
+  sincronizarProyecto,
   type EstadoAgente,
   type HerramientaUsada,
   type TarjetaAgente,
@@ -82,10 +83,12 @@ export function TarjetaPropuesta({
   t,
   onResponder,
   ocupado,
+  obsoleta = false,
 }: {
   t: TarjetaAgente;
   onResponder: (aceptar: boolean) => void;
   ocupado: boolean;
+  obsoleta?: boolean;
 }) {
   return (
     <article className={`agente-tarjeta ${t.estado}`} aria-label={`Propuesta ${t.id}`}>
@@ -96,9 +99,10 @@ export function TarjetaPropuesta({
       <strong>{t.resumen}</strong>
       <p className="agente-justificacion">{t.justificacion}</p>
       <Detalle t={t} />
+      {obsoleta && t.estado === 'pendiente' && <p className="note warning">Los datos cambiaron: solicite una propuesta actualizada antes de aceptar.</p>}
       {t.estado === "pendiente" ? (
         <div className="agente-botones">
-          <button type="button" className="primary" disabled={ocupado} onClick={() => onResponder(true)}>
+          <button type="button" className="primary" disabled={ocupado || obsoleta} onClick={() => onResponder(true)}>
             Aceptar
           </button>
           <button type="button" disabled={ocupado} onClick={() => onResponder(false)}>
@@ -118,13 +122,17 @@ export function TarjetaPropuesta({
 export default function PanelAgente({
   proyecto,
   onProyecto,
+  prepararProyecto,
+  bloqueado = false,
 }: {
   proyecto: unknown;
   onProyecto: (proyecto: unknown) => void;
+  prepararProyecto?: () => Promise<unknown>;
+  bloqueado?: boolean;
 }) {
   const [estado, setEstado] = useState<EstadoAgente | null>(null);
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
-  const [sesion, setSesion] = useState<string | null>(null);
+  const [sesion, setSesion] = useState<{ id: string; revision: string; firma: string } | null>(null);
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [tarjetas, setTarjetas] = useState<TarjetaAgente[]>([]);
   const [texto, setTexto] = useState("");
@@ -132,15 +140,44 @@ export default function PanelAgente({
   const [enCurso, setEnCurso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sondeo = useRef<number | null>(null);
+  const operando = useRef(false);
+  const vivo = useRef(true);
+  const proyectoActual = useRef(proyecto); proyectoActual.current = proyecto;
+  const firma = serializar(proyecto);
+  const firmaActual = useRef(firma); firmaActual.current = firma;
+  const sesionActual = useRef(sesion);
+  const prepararActual = useRef(prepararProyecto); prepararActual.current = prepararProyecto;
+
+  function guardarSesion(s: typeof sesion) { sesionActual.current = s; setSesion(s); }
+  function comprobarActual(f: string) {
+    if (!vivo.current || firmaActual.current !== f) throw new Error('El proyecto cambió durante la operación. No se aplicó la respuesta; sincronice con los datos actuales.');
+  }
+  async function validar(f: string) {
+    const p = prepararActual.current ? await prepararActual.current() : proyectoActual.current;
+    comprobarActual(f); return p;
+  }
+  async function sincronizar(f: string) {
+    let s = sesionActual.current;
+    if (!s) throw new Error('Active primero el agente.');
+    if (s.firma !== f) {
+      const p = await validar(f);
+      const r = await sincronizarProyecto(s.id, p, s.revision);
+      s = { ...s, revision: r.revision, firma: f };
+      guardarSesion(s); comprobarActual(f);
+    }
+    return s;
+  }
 
   useEffect(() => {
-    estadoAgente().then(setEstado, (e: Error) => setErrorEstado(e.message));
+    vivo.current = true;
+    estadoAgente().then(r => { if (vivo.current) setEstado(r); }, (e: Error) => { if (vivo.current) setErrorEstado(e.message); });
+    return () => { vivo.current = false; };
   }, []);
 
   useEffect(() => {
     if (!enviando || !sesion) return;
     sondeo.current = window.setInterval(() => {
-      herramientaEnCurso(sesion).then(setEnCurso, () => undefined);
+      herramientaEnCurso(sesion.id).then(r => { if (vivo.current) setEnCurso(r); }, () => undefined);
     }, 1000);
     return () => {
       if (sondeo.current !== null) window.clearInterval(sondeo.current);
@@ -149,45 +186,65 @@ export default function PanelAgente({
   }, [enviando, sesion]);
 
   async function activar() {
-    setError(null);
+    if (operando.current || bloqueado) return;
+    operando.current = true; setEnviando(true); setError(null);
+    const f = firmaActual.current;
     try {
-      const r = await abrirSesion(proyecto);
-      setSesion(r.sesion);
+      const p = await validar(f);
+      const r = await abrirSesion(p);
+      comprobarActual(f);
+      guardarSesion({ id: r.sesion, revision: r.revision, firma: f });
     } catch (e) {
-      setError((e as Error).message);
-    }
+      if (vivo.current) setError((e as Error).message);
+    } finally { operando.current = false; if (vivo.current) setEnviando(false); }
   }
 
   async function enviar() {
-    if (!sesion || !texto.trim()) return;
+    if (!sesion || !texto.trim() || operando.current || bloqueado) return;
+    operando.current = true;
     const pregunta = texto.trim();
-    setTexto("");
-    setTurnos((t) => [...t, { rol: "proyectista", texto: pregunta }]);
+    const f = firmaActual.current;
     setEnviando(true);
     setError(null);
     try {
-      const r = await enviarMensaje(sesion, pregunta);
+      const s = await sincronizar(f);
+      comprobarActual(f); setTexto('');
+      setTurnos((t) => [...t, { rol: 'proyectista', texto: pregunta }]);
+      const r = await enviarMensaje(s.id, pregunta, s.revision);
+      comprobarActual(f);
+      guardarSesion({ ...s, revision: r.revision });
       setTurnos((t) => [...t, { rol: "agente", texto: r.respuesta, herramientas: r.herramientas }]);
       setTarjetas((ts) => [...ts, ...r.tarjetas_nuevas]);
     } catch (e) {
-      setError((e as Error).message);
+      if (vivo.current) { setError((e as Error).message); setTexto(pregunta); }
     } finally {
-      setEnviando(false);
+      operando.current = false; if (vivo.current) setEnviando(false);
     }
   }
 
   async function responder(id: string, aceptar: boolean) {
-    if (!sesion) return;
+    if (!sesion || operando.current || bloqueado) return;
+    operando.current = true;
+    const f = firmaActual.current;
     setEnviando(true);
     setError(null);
     try {
-      const r = await responderTarjeta(sesion, id, aceptar);
-      setTarjetas((ts) => ts.map((t) => (t.id === id ? r.tarjeta : t)));
+      const t = tarjetas.find(t => t.id === id);
+      const anterior = sesionActual.current;
+      if (aceptar && (!anterior || anterior.firma !== f || t?.revision_proyecto !== anterior.revision)) {
+        throw new Error('La propuesta corresponde a otros datos. Solicite una propuesta actualizada.');
+      }
+      const s = await sincronizar(f);
+      const r = await responderTarjeta(s.id, id, aceptar, s.revision);
+      guardarSesion({ ...s, revision: r.revision, firma: '' });
+      comprobarActual(f);
       onProyecto(r.proyecto);
+      guardarSesion({ ...s, revision: r.revision, firma: serializar(r.proyecto) });
+      setTarjetas((ts) => ts.map((t) => (t.id === id ? r.tarjeta : t)));
     } catch (e) {
-      setError((e as Error).message);
+      if (vivo.current) setError((e as Error).message);
     } finally {
-      setEnviando(false);
+      operando.current = false; if (vivo.current) setEnviando(false);
     }
   }
 
@@ -216,7 +273,7 @@ export default function PanelAgente({
             <p className="hint">
               Modelo {estado.modelo}, esfuerzo {estado.esfuerzo}.
             </p>
-            <button type="button" className="primary" onClick={activar}>
+            <button type="button" className="primary" disabled={enviando || bloqueado} onClick={activar}>
               Activar el agente
             </button>
           </>
@@ -235,6 +292,8 @@ export default function PanelAgente({
   return (
     <section className="agente" aria-label="Agente de proyecto">
       <h3>Agente de proyecto</h3>
+      <button type="button" disabled={enviando} onClick={() => { guardarSesion(null); setTurnos([]); setTarjetas([]); setError(null); }}>Finalizar conversación</button>
+      {sesion.firma !== firma && <p className="note warning">El proyecto cambió. El próximo mensaje sincronizará los datos actuales; las propuestas anteriores deben revisarse de nuevo.</p>}
       <ol className="agente-conversacion">
         {turnos.map((t, i) => (
           <li key={i} className={`agente-turno ${t.rol}`}>
@@ -262,7 +321,8 @@ export default function PanelAgente({
         <div className="agente-tarjetas" aria-label="Propuestas del agente">
           {pendientes.length > 0 && <p className="hint">{pendientes.length} propuesta(s) esperan tu respuesta.</p>}
           {tarjetas.map((t) => (
-            <TarjetaPropuesta key={t.id} t={t} ocupado={enviando} onResponder={(a) => responder(t.id, a)} />
+            <TarjetaPropuesta key={t.id} t={t} ocupado={enviando || bloqueado}
+              obsoleta={sesion.firma !== firma || t.revision_proyecto !== sesion.revision} onResponder={(a) => responder(t.id, a)} />
           ))}
         </div>
       )}
@@ -280,12 +340,17 @@ export default function PanelAgente({
           onChange={(e) => setTexto(e.target.value)}
           placeholder="Por ejemplo: ¿conviene combinar C2 y C3?"
           rows={3}
-          disabled={enviando}
+          disabled={enviando || bloqueado}
         />
-        <button type="submit" className="primary" disabled={enviando || !texto.trim()}>
+        <button type="submit" className="primary" disabled={enviando || bloqueado || !texto.trim()}>
           Enviar
         </button>
       </form>
     </section>
   );
+}
+
+function serializar(p: unknown): string {
+  return JSON.stringify(p, (_k, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
 }

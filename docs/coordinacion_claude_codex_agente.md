@@ -9,6 +9,149 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Superposición aprobada y panel integrado · 2026-11-03 · Codex
+
+El proyectista aprueba continuar con la superposición de prueba y aplaza sus discrepancias.
+Se prepara el contorno CAD en ejes ETABS con la traslación mostrada, sin giro ni cambio de
+escala. Resultado: 29 secciones representables dentro, 13 pares superpuestos; C2, C6 y P3
+sin representación compatible. La revisión de placas con columnas de borde sigue pendiente.
+No se evita la validación C0 ni se crean suelo o materiales supuestos para guardar un v2.
+Fuentes, aprobación, trazas y geometría: `docs/alineacion_cad_etabs_juliaca_2026_11_03.md`.
+
+Se monta el panel del agente en 04, con sincronización y revisión de proyecto/tarjeta,
+control de concurrencia y protección ante respuestas tardías. La API añade cadenas de
+identidad; no añade números de ingeniería. Las herramientas y permisos se conservan.
+Detalle y reproducción local: `docs/integracion_panel_agente_2026_11_03.md`.
+
+Validación: 67 Python focalizadas, 170 Vitest, dos recorridos de Chrome, TypeScript,
+ESLint y build aprobados; otras 24 pruebas de geometría y elementos aprobadas. Tres
+mutaciones detectadas. No se ejecuta Anthropic ni C4.
+La batería completa con freeze sigue siendo requisito antes de integración en main.
+Archivo compartido: `docs/estado_proyecto.md`, únicamente estado y enlaces.
+Entrega en `claude/agente`, commit local identificado por el asunto
+`feat(agente): integrar panel y registrar alineacion aprobada de Juliaca`; sin push ni merge.
+
+## I2–P3 confirmado · 2026-11-03 · Codex
+
+Respuesta expresa del proyectista al detalle contrastado: **Sí, el lindero sigue I2–P3**.
+Se registra la confirmación con fecha, autor y alcance en el JSON de evidencia y se genera
+un nuevo croquis con el tramo continuo. No cambian coordenadas, área ni perímetro.
+La pregunta de la entrada anterior queda **resuelta por declaración del proyectista**.
+No se convierte la cara CAD separada aproximadamente 10 cm en lindero ni se inventa una
+entidad de respaldo. Sigue pendiente alinear con ETABS y revisar la superposición antes
+de aplicar el lote. No se ejecuta Anthropic ni se modifica código de cálculo.
+
+Archivos compartidos: `docs/estado_proyecto.md`, estado y siguiente paso actualizados.
+Flujo actualizado en `docs/flujo_primera_version_agente_2026_11_03.md`. Se comprueba que
+los vértices permanecen idénticos; no se repite la batería de diseño para este registro.
+
+## Contraste del tramo y flujo hasta C4 · 2026-11-03 · Codex
+
+Se consulta I2–P3 con AutoCAD 2027 sobre copia limpia de hash idéntico al original antes
+y después. La selección nativa devuelve 27 objetos; no respalda el lindero propuesto.
+Las caras contrastadas quedan aproximadamente 0,10 m hacia dentro. Se guardan medidas,
+fuentes y croquis ampliado en la evidencia de Juliaca. Pregunta pendiente: confirmar el
+trazado I2–P3 o contrastarlo con el plano perimétrico. No se aplica un lote.
+
+Se documenta el flujo y la puerta de configuración de la clave en
+`docs/flujo_primera_version_agente_2026_11_03.md`. El importador CAD general y el montaje
+y sincronización del panel siguen pendientes. C4 sigue sin ejecutar; no se llama a Anthropic.
+Cambio compartido: `docs/estado_proyecto.md`, estado actualizado y enlaces a la revisión.
+Sin cambios de código, contratos de cálculo ni baselines; no se repite la batería de diseño.
+
+## Alcance de propiedad confirmado · 2026-11-03 · Codex
+
+El proyectista confirma que B, a la derecha, pertenece a un vecino; el terreno izquierdo
+y el posterior son propios. La pregunta de la revisión anterior queda resuelta.
+Se amplía el croquis para incluir la franja izquierda, se conservan diez entidades fuente
+y se registra una propuesta de contorno de once vértices. Ver
+`docs/lindero_juliaca_dwg_2026_11_03.md` y su evidencia JSON.
+
+Contraste local: polígono simple, cinco puntos de control, área/perímetro calculados
+independientemente con AutoCAD 2027 y dos mutaciones geométricas detectadas.
+Pendientes: contrastar el segmento I2–P3 reconstruido entre extremos CAD y alinear con
+ETABS. No se aplica un lote al proyecto ni se modifica código de ingeniería o baselines.
+
+## Fuente del lindero de Juliaca · 2026-11-03 · Codex
+
+El proyectista aporta `EST1609 tabiquería COL.dwg`, exige AutoCAD 2027 y confirma
+geometría en metros aunque INSUNITS indica milímetros. Se lee una copia con 2027.1;
+hash del original inalterado. Se entregan croquis y fragmentos con identificadores CAD en
+`docs/lindero_juliaca_dwg_2026_11_03.md` y sus archivos de evidencia.
+
+La pregunta sobre B estaba pendiente en esta primera revisión; **resuelta** en la entrada
+posterior de este mismo día. Sigue faltando contrastar el contorno con ETABS. No se aplica un lote supuesto,
+no se modifica código de cálculo ni se activa Anthropic. Esta entrega es documentación y
+lectura local; no hay una nueva verificación ni un lector CAD integrado al programa.
+
+## Cierre de integración manual · 2026-11-01 · Codex
+
+Entrega en `claude/agente`, commit identificado por el asunto
+`feat(planta): completar flujo manual de proyecto y ETABS`. Sin push ni merge a main.
+Incluye las fichas de investigación y memoria contextual pendientes de la sesión anterior.
+
+Validación: Python completo **2898 aprobadas, 3 omitidas**, incluidos los congelamientos;
+las seis pruebas focalizadas finales de acciones manuales y StepType también aprobadas.
+Vitest completo **165 aprobadas**; después de añadir un caso de error, las cinco pruebas
+finales del panel aprobadas. TypeScript, ESLint de los archivos modificados y build aprobados.
+Dos pruebas de navegador contra la API real aprobadas. Tres mutaciones deliberadas detectadas.
+Detalle reproducible y límites en `docs/fase_manual_integracion_2026_11_01.md`.
+
+Permanece pendiente C4 con Anthropic, el diseño del edificio con sus datos reales, la
+cimentación de placas con columnas de borde y los criterios definitivos de holgura/vecinos.
+No se modifican ecuaciones, criterios de ingeniería, contratos de diseño ni baselines.
+
+## Investigación pendiente · 2026-10-31 · Codex
+
+El proyectista continúa este chat con Codex; el agente del programa conserva Anthropic.
+La clave y las pruebas con el agente real siguen pendientes. No se envían mensajes a otras
+sesiones por este cambio: el registro queda en este documento.
+
+Investigación solicitada, **sin implementación**:
+`docs/investigacion_placas_holgura_vecinos_2026_10_31.md`.
+
+- Placas con columnas de borde: estudiar el conjunto y una cimentación común; hace falta
+  auditar conectividad/pier y EMS antes de elegir tipología. Sigue fuera del diseño actual.
+- Holgura: 1,00 m es propuesta aproximada del proyectista, pendiente de decisión; se recomienda
+  como aviso geométrico, sin interpretarlo como independencia geotécnica.
+- Vecinos: no se encontró radio máximo universal; se propone búsqueda por huellas y vecinos
+  interiores elegibles. El eventual cambio de algoritmo queda pendiente.
+- Las fuentes extranjeras son investigación; los extractos normativos locales identificados
+  requieren confirmación en el PDF antes de implementar. Código, parámetros y baselines intactos.
+
+## Memoria del agente · 2026-10-31 · Codex
+
+El proyectista pide aprendizaje progresivo con el uso. Se incorpora el conocimiento investigado
+como fichas pendientes en `agente/conocimiento.py`, devueltas por `leer_proyecto`, con fecha y
+procedencia. Las instrucciones distinguen contexto, decisiones del proyecto y entrenamiento.
+No se ejecuta Anthropic ni se cambian datos o criterios de ingeniería.
+
+Alcance actual y desarrollo futuro en `docs/aprendizaje_progresivo_agente.md`. La memoria
+automática entre proyectos y el entrenamiento estadístico siguen pendientes; no se presentan
+como existentes. No hay cambios en archivos compartidos de código ni contratos de cálculo.
+
+## Integración manual de planta · 2026-11-01 · Codex
+
+Autorización del proyectista: continuar el cierre del flujo manual y abrir ETABS. La sesión
+actual realiza la integración de interfaz; el agente del programa sigue con Anthropic y
+permanece sin activar. Se conservan las decisiones de ingeniería pendientes del 2026-10-31.
+
+Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
+
+- Pestaña 04 Proyecto completo: importación de ETABS, confirmación de casos, vista previa,
+  aplicación de cargas, materiales, unidades, grupos pendientes/aprobados, comparación,
+  candidatas, diseño por lotes, registro y archivo v2.
+- Botón ETABS de 02 conectado; guardar/abrir de la cabecera usa el proyecto de la pestaña
+  activa. Se conserva el diseño individual de 03.
+- Nuevo endpoint propio `POST /api/planta/grupos/manual`; acciones explícitas registradas.
+- Lectura real de PLACA 1a: 92 apoyos, 32 empotrados; contraste de base en los siete casos
+  solicitados; SHA-256 del original idéntico. Corrección de columna StepType opcional.
+- Cambios mínimos en interfaz compartida: `ui/src/App.tsx`, `components/Cima.tsx`,
+  `components/ColumnasPlacas.tsx`, `lib/proyectoPlanta.ts` y `lib/elementos.ts`.
+  Los formularios de datos y las operaciones de planta viven en `ui/src/agente/`.
+- Estado compartido: se añade la entrega en `docs/estado_proyecto.md`.
+- No se modifica `engine/`, ningún DTO de diseño existente ni los baselines.
+
 ## Estado de las etapas de la sesión de planta
 
 | Etapa | Estado | Commit | Notas |
@@ -337,6 +480,7 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-11-03 | Sesión principal | `planta/verificaciones.py`, `planta/comparador.py`, `planta/candidatas.py`, `planta/modelo.py` (comentarios), `agente/conocimiento.py`, `tests/planta/test_c2_motor.py`, `tests/agente/test_conocimiento.py` | **Decisión del proyectista: holgura mínima 0,10 m** cuando el proyecto no declara otra (`verificaciones.HOLGURA_MINIMA_PROGRAMA_M`, `holgura_minima_m`). La ficha `holgura_preliminar` pasa a «decidido». Integración de `claude/agente` en `main`: no se monta «04 Proyecto completo» (repite las pestañas 02 y 03 y el archivo de `main`); `PlantaManual`, `plantaManualApi`, `DatosGrupo` y `planta_manual.e2e.ts` se retiran de `main`; `agente_integrado.e2e.ts` pasa a la pestaña 04 «Agente». Ver `docs/integracion_claude_agente_2026_11_03.md` |
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
 | 2026-10-29 | Claude | `docs/plan_integracion_interfaz_cima.md` §3 y §4 | El agente usa un modelo de OpenAI; lo construye Codex |

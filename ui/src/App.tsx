@@ -333,6 +333,9 @@ export default function App() {
   // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
   // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
   const [pestana, setPestana] = useState<Pestana>("cimentacion");
+  // La pestaña 04 se monta la primera vez que se abre y ya no se desmonta.
+  const [agenteAbierto, setAgenteAbierto] = useState(false);
+  if (pestana === "agente" && !agenteAbierto) setAgenteAbierto(true);
   // Pestaña 03 (fase 8): las cimentaciones del proyecto en planta, o el diseño individual de
   // una cimentación. Arranca en el proyecto si ya tiene columnas.
   const [vista03, setVista03] = useState<"proyecto" | "individual">(
@@ -1027,11 +1030,15 @@ export default function App() {
         />
       )}
 
-      {pestana === "agente" && (
-        <PestanaAgente
-          borrador={planta.presente}
-          onCambio={(b) => setPlanta((h) => registrar(h, b))}
-        />
+      {/* Abierta una vez, la pestaña del agente queda montada y oculta: al volver no se pierden la
+          sesión, la conversación ni las tarjetas pendientes (integración de claude/agente, 2026-11-03). */}
+      {agenteAbierto && (
+        <div style={{ display: pestana === "agente" ? "contents" : "none" }}>
+          <PestanaAgente
+            borrador={planta.presente}
+            onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          />
+        </div>
       )}
 
       {pestana === "terreno" && (

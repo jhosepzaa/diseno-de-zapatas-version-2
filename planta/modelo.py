@@ -24,7 +24,9 @@ DECISIONES DE CONTRATO (todas trazables a DI-1 o al encargo; ninguna es de ingen
   SY, con SX y SY a nivel de RESISTENCIA (`ui/src/components/CargasPorTipo.tsx`). Cada
   una conserva su origen: manual o ETABS, con los casos y los apoyos que la forman.
 - Ningún dato de proyectista lleva valor por defecto inventado: la holgura mínima y los
-  umbrales de las reglas R1–R3 valen `None` hasta que el proyectista los declara.
+  umbrales de las reglas R1–R3 valen `None` hasta que el proyectista los declara. Sin
+  declarar, la holgura mínima toma 0,10 m, criterio del programa decidido por el
+  proyectista el 2026-11-03 (`planta.verificaciones.holgura_minima_m`).
 """
 
 from __future__ import annotations
@@ -314,10 +316,13 @@ class Grupo(_Estricto):
 
 class Criterios(_Estricto):
     """Datos que declara el proyectista para las herramientas de planta. Sin valores por
-    defecto: hasta que se declaran, las herramientas que los necesitan los piden."""
+    defecto escritos en el archivo: hasta que se declaran, las herramientas que los necesitan
+    los piden, salvo la holgura mínima, que tiene criterio del programa."""
 
-    # DI-11, y umbral de R1 (DI-4): «queda a menos de la holgura declarada».
-    holgura_minima_m: float | None = Field(default=None, ge=0, description="DI-11 y DI-4 R1")
+    # DI-11, y umbral de R1 (DI-4): «queda a menos de la holgura». None = 0,10 m, criterio del
+    # programa por decisión del proyectista (2026-11-03): `verificaciones.holgura_minima_m`.
+    holgura_minima_m: float | None = Field(
+        default=None, ge=0, description="DI-11 y DI-4 R1. None = 0,10 m, criterio del programa (2026-11-03).")
     # DI-4, R2 y R3: hasta qué distancia se busca el vecino interior perpendicular al lindero.
     distancia_busqueda_vecino_m: float | None = Field(default=None, gt=0, description="DI-4 R2 y R3")
     tolerancia_asignacion_etabs_m: float | None = Field(

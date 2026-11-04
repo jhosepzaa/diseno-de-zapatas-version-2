@@ -32,6 +32,7 @@ export interface TarjetaAgente {
   creada_en: string;
   respondida_en: string | null;
   error: string | null;
+  revision_proyecto: string;
   accion: AccionPropuesta;
   resumen: string;
   justificacion: string;
@@ -59,6 +60,7 @@ export interface RespuestaAgente {
   tarjetas_nuevas: TarjetaAgente[];
   uso: Record<string, number>;
   proyecto: unknown;
+  revision: string;
 }
 
 async function json<T>(res: Response): Promise<T> {
@@ -70,7 +72,7 @@ export async function estadoAgente(): Promise<EstadoAgente> {
   return json(await fetch(`${BASE}/estado`));
 }
 
-export async function abrirSesion(proyecto: unknown): Promise<{ sesion: string }> {
+export async function abrirSesion(proyecto: unknown): Promise<{ sesion: string; revision: string }> {
   return json(
     await fetch(`${BASE}/sesion`, {
       method: "POST",
@@ -80,12 +82,12 @@ export async function abrirSesion(proyecto: unknown): Promise<{ sesion: string }
   );
 }
 
-export async function enviarMensaje(sesion: string, texto: string): Promise<RespuestaAgente> {
+export async function enviarMensaje(sesion: string, texto: string, revision?: string): Promise<RespuestaAgente> {
   return json(
     await fetch(`${BASE}/${sesion}/mensaje`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
+      body: JSON.stringify({ texto, revision }),
     }),
   );
 }
@@ -99,22 +101,23 @@ export async function responderTarjeta(
   sesion: string,
   tarjeta: string,
   aceptar: boolean,
-): Promise<{ proyecto: unknown; tarjeta: TarjetaAgente }> {
+  revision?: string,
+): Promise<{ proyecto: unknown; tarjeta: TarjetaAgente; revision: string }> {
   return json(
     await fetch(`${BASE}/${sesion}/tarjetas/${tarjeta}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ aceptar }),
+      body: JSON.stringify({ aceptar, revision }),
     }),
   );
 }
 
-export async function sincronizarProyecto(sesion: string, proyecto: unknown): Promise<void> {
-  await json(
+export async function sincronizarProyecto(sesion: string, proyecto: unknown, revision?: string): Promise<{ proyecto: unknown; revision: string }> {
+  return json(
     await fetch(`${BASE}/${sesion}/proyecto`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proyecto }),
+      body: JSON.stringify({ proyecto, revision }),
     }),
   );
 }

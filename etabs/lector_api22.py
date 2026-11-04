@@ -84,6 +84,15 @@ def _geometria(E, m, lectura: LecturaEtabs):
     return geo
 
 
+def _base_reacciones(m, pedidos):
+    """StepType puede omitirse al mostrar solo casos estáticos; fuerzas y coordenadas no."""
+    return [
+        {**{k: fila[k] for k in ("OutputCase", "FX", "FY", "FZ", "MX", "MY", "MZ", "X", "Y", "Z")},
+         "StepType": fila.get("StepType")}
+        for fila in _tabla(m, "Base Reactions") if fila.get("OutputCase") in pedidos
+    ]
+
+
 def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal: str | Path | None = None,
          analizar_si_falta: bool = True) -> LecturaEtabs:
     """Lee el modelo. `casos`: casos o combinaciones a leer; sin indicar, todos."""
@@ -179,9 +188,6 @@ def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal:
         # cuenta. Contrasta a la vez que no falte ningún apoyo, sus coordenadas y los signos.
         comprobar(m.DatabaseTables.SetLoadCasesSelectedForDisplay(list(pedidos)), "casos para tablas")
         comprobar(m.DatabaseTables.SetLoadCombinationsSelectedForDisplay(list(pedidos)), "combos para tablas")
-        lectura.base_etabs = [
-            {k: fila[k] for k in ("OutputCase", "StepType", "FX", "FY", "FZ", "MX", "MY", "MZ", "X", "Y", "Z")}
-            for fila in _tabla(m, "Base Reactions") if fila.get("OutputCase") in pedidos
-        ]
+        lectura.base_etabs = _base_reacciones(m, pedidos)
         contrastar_base(lectura, pedidos)
     return lectura

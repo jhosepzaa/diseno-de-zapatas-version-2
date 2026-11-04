@@ -2,7 +2,62 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-10-29.
+Última actualización: 2026-11-03.
+
+## Integración de `claude/agente` en `main` y holgura mínima · 2026-11-03
+
+Sesión principal, a pedido del proyectista (`docs/integracion_claude_agente_2026_11_03.md`):
+- Integrados el panel del agente sincronizado (revisiones, tarjetas antiguas bloqueadas), el
+  conocimiento contextual, `planta/manual.py`, la corrección del lector de ETABS 22 y los
+  documentos de Juliaca. El panel vive en la pestaña 04 «Agente», que ahora queda montada al
+  cambiar de pestaña, así que la conversación no se pierde.
+- **No se monta «04 Proyecto completo»**: repetía ETABS (pestaña 02), la planta y el diseño
+  por lotes (pestaña 03 «Cimentaciones») y el archivo del proyecto de `main`, con otro
+  borrador. La sección «Flujo manual del proyecto en planta · 2026-11-01» de abajo queda
+  histórica.
+- **Holgura mínima entre cimentaciones: 0,10 m** cuando el proyecto no declara otra.
+  Decisión del proyectista; es criterio del programa y se ajustará con el uso
+  (`planta.verificaciones.HOLGURA_MINIMA_PROGRAMA_M`). Antes, sin declararla, la
+  interferencia quedaba NO VERIFICADA.
+
+## Fuente CAD y preparación del agente · 2026-11-03
+
+El proyectista aporta el DWG de Juliaca, exige AutoCAD 2027 y confirma metros. La zona
+derecha es vecina y se excluye; la izquierda y la posterior son propias. Se prepara un
+contorno con fuente por vértice. El contraste nativo de I2–P3 sitúa las caras CAD cercanas
+aproximadamente 10 cm hacia dentro. El proyectista confirma expresamente el lindero recto
+I2–P3; esta definición queda resuelta. El proyectista aprueba continuar con la superposición
+de prueba y aplaza las discrepancias. Se prepara el contorno en ejes ETABS, conservando
+escala y geometría: 29 secciones representables dentro, 13 pares superpuestos y tres
+elementos sin representación compatible. No se genera un v2 completo con datos supuestos.
+Detalle: `docs/lindero_juliaca_dwg_2026_11_03.md`.
+Transformación y revisión: `docs/alineacion_cad_etabs_juliaca_2026_11_03.md`.
+
+La revisión local del DWG aún no es un lector CAD integrado. El panel del agente ya está
+montado y sincronizado, con protección de propuestas antiguas. Pruebas locales: 67 Python,
+170 Vitest, dos recorridos de navegador y build aprobados; tres mutaciones detectadas.
+La clave se configura localmente antes de C4. El modelo real de Claude sigue sin probarse.
+Detalle: `docs/integracion_panel_agente_2026_11_03.md`.
+Flujo y pendientes: `docs/flujo_primera_version_agente_2026_11_03.md`.
+
+## Flujo manual del proyecto en planta · 2026-11-01
+
+El proyectista continúa el desarrollo en esta sesión con Codex; el agente del programa
+conserva Anthropic. La prueba con el modelo real del agente sigue esperando la clave.
+
+Se conecta la pestaña **04 Proyecto completo**: datos y archivo v2, importación de geometría
+y cargas de ETABS, revisión y confirmación, grupos pendientes y aprobación explícita,
+comparación, candidatas y diseño manual por lotes. La pestaña 03 conserva el diseño individual.
+Los resultados anteriores se señalan al editar y se vuelven a calcular al abrir archivos.
+
+Comprobación real de ETABS 22 con PLACA 1a: lectura de 92 apoyos y conservación de reacciones;
+el hash del archivo original permanece idéntico. No se diseñó el edificio con parámetros
+geotécnicos supuestos. Detalle y estado de validación:
+`docs/fase_manual_integracion_2026_11_01.md`.
+
+Siguen pendientes la cimentación de placas con columnas de borde, el metro aproximado de
+holgura y el criterio adaptativo de vecinos. La memoria automática entre proyectos y el
+entrenamiento estadístico no están implementados.
 
 ## Vuelta a dos agentes · 2026-10-29
 

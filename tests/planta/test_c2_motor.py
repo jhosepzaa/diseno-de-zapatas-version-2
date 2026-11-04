@@ -216,7 +216,11 @@ def test_candidatas_r3_esquina_y_umbrales_faltantes():
     p = modelo.abrir(datos)
     evs = {e.id: evaluar(p, e.id, "aislada", [e.id]) for e in p.elementos}
     sin = candidatas.listar(p, evs)
-    assert sin["candidatas"] == [] and len(sin["umbrales_faltantes"]) == 2
+    # Sin holgura declarada, R1 usa la del programa, 0,10 m (decisión del proyectista,
+    # 2026-11-03), y lo dice; solo falta la distancia de búsqueda.
+    assert sin["candidatas"] == []
+    assert sin["umbrales_faltantes"] == ["criterios.distancia_busqueda_vecino_m (R2 y R3 no buscan vecino)"]
+    assert any("0,10 m, criterio del programa" in n for n in sin["notas"])
     datos["criterios"] = {"holgura_minima_m": 0.3, "distancia_busqueda_vecino_m": 6.0}
     p = modelo.abrir(datos)
     r = candidatas.listar(p, evs)

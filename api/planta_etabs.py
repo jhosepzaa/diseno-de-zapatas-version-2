@@ -90,7 +90,13 @@ def aplicar(req: AplicarEntrada) -> dict:
     """Escribe las cargas aceptadas en el proyecto y regenera las peticiones de sus grupos."""
     vista = _vista(req)
     try:
-        return asignacion.aplicar(req.proyecto, vista, req.elementos)
+        import json
+        from planta.manual import registrar
+
+        salida = asignacion.aplicar(req.proyecto, vista, req.elementos)
+        return registrar(salida, "aplicar_cargas_etabs", "El proyectista aplicó las cargas de ETABS seleccionadas.",
+                         json.dumps({"correspondencia_confirmada": req.correspondencia.model_dump(),
+                                     "elementos": req.elementos}, ensure_ascii=False))
     except (ValidationError, ValueError) as exc:
         raise _422(exc) from exc
 
@@ -124,6 +130,10 @@ def elementos_aplicar(req: AplicarElementosEntrada) -> dict:
         raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
     propuesta = proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0])
     try:
-        return aplicar_elementos(req.proyecto, propuesta, req.elementos)
+        from planta.manual import registrar
+
+        salida = aplicar_elementos(req.proyecto, propuesta, req.elementos)
+        return registrar(salida, "importar_elementos_etabs", f"Elementos importados: {req.elementos}.",
+                         f"Modelo de origen: {lectura.archivo}")
     except (ValidationError, ValueError) as exc:
         raise _422(exc) from exc

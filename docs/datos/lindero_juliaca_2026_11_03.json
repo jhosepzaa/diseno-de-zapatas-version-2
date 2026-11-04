@@ -1,0 +1,625 @@
+{
+  "fuente": {
+    "archivo": "D:/Practicas ING AYALA/juliaca/correcciones/EST1609 tabiquería COL.dwg",
+    "sha256": "70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8",
+    "bytes": 10083610,
+    "lector": "AutoCAD 2027.1, accoreconsole X.118.0.0",
+    "fecha": "2026-11-03"
+  },
+  "unidades": {
+    "INSUNITS_original": 4,
+    "unidad_de_dibujo_confirmada": "m",
+    "confirmada_por": "proyectista",
+    "fecha_confirmacion": "2026-11-03",
+    "nota": "No se modificó INSUNITS ni se escaló la geometría; se conserva la declaración del proyectista."
+  },
+  "referencia_coordenadas": "CAD original; transformación de trabajo aprobada, disponible en lote_juliaca_etabs_2026_11_03.json",
+  "aplicado_al_proyecto": false,
+  "entidades_extraidas": 66026,
+  "fragmentos_de_revision": [
+    {
+      "handle": "D47C7",
+      "capa": "00 Losas Estructurales",
+      "cerrada": false,
+      "puntos": [
+        [
+          17.46253762946506,
+          352.7667556053913
+        ],
+        [
+          17.46253762946506,
+          359.8471830675592
+        ],
+        [
+          11.41253761587084,
+          359.8471830675592
+        ],
+        [
+          11.41253761679178,
+          386.9244588088322
+        ],
+        [
+          35.19206820214379,
+          384.5369275063271
+        ],
+        [
+          32.01297570590174,
+          366.3701998699534
+        ],
+        [
+          29.38097010564303,
+          351.0202222635116
+        ],
+        [
+          26.16444429114705,
+          351.416881666154
+        ],
+        [
+          26.18554907303547,
+          351.5599031649608
+        ],
+        [
+          20.96253763238516,
+          352.2825210526389
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D47C6",
+      "capa": "00 Losas Estructurales",
+      "cerrada": true,
+      "puntos": [
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ],
+        [
+          11.41253762946506,
+          332.1592977038662
+        ],
+        [
+          23.32602103904134,
+          332.1816420667882
+        ],
+        [
+          34.07302358571684,
+          332.2017986342388
+        ],
+        [
+          34.07799379101005,
+          329.5518032943328
+        ],
+        [
+          -0.7889866223816142,
+          329.4864084439204
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4980",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          -0.03746925412635,
+          350.5214581262398
+        ],
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4981",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          -0.7939568276233473,
+          332.1364037833254
+        ],
+        [
+          11.41253762946506,
+          332.1592977038662
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4982",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          11.41253762946506,
+          332.1592977038662
+        ],
+        [
+          11.41254867635348,
+          350.5214512287097
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4983",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          11.41254867635348,
+          350.5214512287097
+        ],
+        [
+          -0.03746925412635,
+          350.5214581262398
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4984",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          23.32602103904134,
+          332.1816420667882
+        ],
+        [
+          26.16444429114705,
+          351.416881666154
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4985",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          34.07302358571684,
+          332.2017986342388
+        ],
+        [
+          23.32602103904134,
+          332.1816420667882
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4986",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          26.16444429114705,
+          351.416881666154
+        ],
+        [
+          29.38097010564303,
+          351.0202222635116
+        ],
+        [
+          34.58539364312088,
+          350.8774378174994
+        ]
+      ],
+      "bulges": []
+    },
+    {
+      "handle": "D4987",
+      "capa": "Morph - General",
+      "cerrada": false,
+      "puntos": [
+        [
+          34.58539364312088,
+          350.8774378174994
+        ],
+        [
+          34.07302358571684,
+          332.2017986342388
+        ]
+      ],
+      "bulges": []
+    }
+  ],
+  "rotulo_calle": [
+    {
+      "handle": "D4B8C",
+      "capa": "Annotation - Text",
+      "xy": [
+        16.5653071063565,
+        331.5332018092042
+      ],
+      "texto": "\\A1;{\\pqc;\\fArial|b1|i0|c0|p0;\\W1.000000;CALLE}"
+    }
+  ],
+  "pendientes": [
+    "Revisar discrepancias CAD–ETABS aplazadas por el proyectista; no forzar coincidencias."
+  ],
+  "vista": "../imagenes/revision_lindero_juliaca_2026_11_03.png",
+  "confirmacion_alcance": {
+    "fecha": "2026-11-03",
+    "autor": "proyectista",
+    "zona_derecha_B": "predio vecino, excluir",
+    "zona_izquierda": "terreno propio, incluir",
+    "zona_posterior": "terreno propio, incluir",
+    "referencia": "Confirmación expresa del proyectista en este chat; incluye la respuesta B es un predio vecino; excluirla."
+  },
+  "contorno_propuesto_cad": {
+    "unidad": "m",
+    "sistema": "Coordenadas CAD originales, aún no alineadas con ETABS",
+    "vertices": [
+      {
+        "id": "I1",
+        "x": -0.7939568276233473,
+        "y": 332.1364037833254,
+        "fuente_handle": "D4981",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "F1",
+        "x": 11.41253762946506,
+        "y": 332.1592977038662,
+        "fuente_handle": "D47C6",
+        "indice_vertice_fuente": 1
+      },
+      {
+        "id": "D1",
+        "x": 23.32602103904134,
+        "y": 332.1816420667882,
+        "fuente_handle": "D4984",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "D2",
+        "x": 26.16444429114705,
+        "y": 351.416881666154,
+        "fuente_handle": "D4984",
+        "indice_vertice_fuente": 1
+      },
+      {
+        "id": "D3",
+        "x": 29.38097010564303,
+        "y": 351.0202222635116,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 6
+      },
+      {
+        "id": "D4",
+        "x": 32.01297570590174,
+        "y": 366.3701998699534,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 5
+      },
+      {
+        "id": "P1",
+        "x": 35.19206820214379,
+        "y": 384.5369275063271,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 4
+      },
+      {
+        "id": "P2",
+        "x": 11.41253761679178,
+        "y": 386.9244588088322,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 3
+      },
+      {
+        "id": "P3",
+        "x": 11.41253761587084,
+        "y": 359.8471830675592,
+        "fuente_handle": "D47C7",
+        "indice_vertice_fuente": 2
+      },
+      {
+        "id": "I2",
+        "x": 11.41254867635348,
+        "y": 350.5214512287097,
+        "fuente_handle": "D4983",
+        "indice_vertice_fuente": 0
+      },
+      {
+        "id": "I3",
+        "x": -0.03746925412635,
+        "y": 350.5214581262398,
+        "fuente_handle": "D4983",
+        "indice_vertice_fuente": 1
+      }
+    ],
+    "hipotesis": [
+      "Los extremos exteriores de las entidades de losa y Morph - General se usan como propuesta gráfica; no son por sí solos prueba de lindero.",
+      "El tramo recto I2–P3 fue confirmado por el proyectista el 2026-11-03. La confirmación no constituye una entidad CAD existente ni una alineación con ETABS."
+    ],
+    "tramo_a_contrastar": {
+      "desde": "I2",
+      "hasta": "P3",
+      "longitud_m": 9.32573183885605,
+      "entidad_unica_de_respaldo": null,
+      "confirmacion_del_proyectista": {
+        "fecha": "2026-11-03",
+        "autor": "proyectista",
+        "respuesta_literal": "Sí, el lindero sigue I2–P3",
+        "alcance": "Lindero recto entre los extremos CAD I2 y P3 previamente mostrados, aproximadamente 0,10 m por fuera de las caras CAD contrastadas.",
+        "procedencia": "Respuesta expresa del proyectista a la pregunta de confirmación en este chat."
+      }
+    },
+    "controles_de_puntos": [
+      {
+        "nombre": "izquierda_propia",
+        "xy_m": [
+          5,
+          340
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "posterior_propio",
+        "xy_m": [
+          22,
+          373
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "edificacion",
+        "xy_m": [
+          15,
+          340
+        ],
+        "dentro_del_contorno_propuesto": true
+      },
+      {
+        "nombre": "vecino_B",
+        "xy_m": [
+          30,
+          341
+        ],
+        "dentro_del_contorno_propuesto": false
+      },
+      {
+        "nombre": "calle",
+        "xy_m": [
+          18,
+          330
+        ],
+        "dentro_del_contorno_propuesto": false
+      }
+    ],
+    "aplicado_al_proyecto": false
+  },
+  "vista_alcance_confirmado": "../imagenes/alcance_lindero_juliaca_2026_11_03.png",
+  "contraste_geometrico": {
+    "nota": "Mediciones de la propuesta gráfica; no son área registral ni aprobación de lindero.",
+    "area_m2_herramienta_existente": 1194.9467194542565,
+    "perimetro_m_herramienta_existente": 170.97395834977087,
+    "area_m2_autocad_2027": 1194.946719454257,
+    "perimetro_m_autocad_2027": 170.973958349771,
+    "coinciden_a_6_cifras_significativas": true,
+    "mutaciones_detectadas": [
+      "Contorno que incluye indebidamente al vecino B.",
+      "Contorno que omite el terreno propio de la izquierda."
+    ]
+  },
+  "contraste_tramo": {
+    "fecha": "2026-11-03",
+    "programa": "AutoCAD 2027.1",
+    "copia_limpia_sha256_antes_y_despues": "70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8",
+    "metodo": "Consulta nativa cruzada en WCS y contraste de coordenadas DXF; sin crear entidades en la copia limpia.",
+    "ventana_consulta_m": {
+      "min": [
+        11.35,
+        350.5
+      ],
+      "max": [
+        11.55,
+        359.87
+      ],
+      "nota": "Ventana de investigación; no es tolerancia de aceptación."
+    },
+    "seleccion_nativa": [
+      {
+        "handle": "D4D50",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4E",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4D",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4B",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D4A",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D49",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D48",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D47",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4D46",
+        "tipo": "HATCH",
+        "capa": "00 Columnas"
+      },
+      {
+        "handle": "D4B45",
+        "tipo": "LWPOLYLINE",
+        "capa": "2D Drafting - General"
+      },
+      {
+        "handle": "D4B1A",
+        "tipo": "LINE",
+        "capa": "00 Vigas"
+      },
+      {
+        "handle": "D4B15",
+        "tipo": "LINE",
+        "capa": "00 Vigas"
+      },
+      {
+        "handle": "D4983",
+        "tipo": "LWPOLYLINE",
+        "capa": "Morph - General"
+      },
+      {
+        "handle": "D4982",
+        "tipo": "LWPOLYLINE",
+        "capa": "Morph - General"
+      },
+      {
+        "handle": "D4917",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4916",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4912",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D490B",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D490A",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D4880",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D487F",
+        "tipo": "WIPEOUT",
+        "capa": "00 Muros"
+      },
+      {
+        "handle": "D47CB",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C7",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C5",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D47C4",
+        "tipo": "LWPOLYLINE",
+        "capa": "00 Losas Estructurales"
+      },
+      {
+        "handle": "D479E",
+        "tipo": "LWPOLYLINE",
+        "capa": "Model Unit - Zone"
+      },
+      {
+        "handle": "D479D",
+        "tipo": "LWPOLYLINE",
+        "capa": "Model Unit - Zone"
+      }
+    ],
+    "tipos_seleccionados": {
+      "LWPOLYLINE": 17,
+      "HATCH": 5,
+      "LINE": 2,
+      "WIPEOUT": 3
+    },
+    "longitud_i2_p3_m": 9.325731838856,
+    "reconstruccion_independiente": [
+      {
+        "handle": "D47CB",
+        "segmento": 2,
+        "p": [
+          11.51253742627932,
+          356.5971831270071
+        ],
+        "q": [
+          11.51253729365872,
+          353.3971830977659
+        ],
+        "separacion_reconstruida_m": 0.09999422161243032,
+        "distancia_nativa_autocad_m": 0.099994221612
+      },
+      {
+        "handle": "D4D4B",
+        "segmento": 0,
+        "p": [
+          11.51253760434822,
+          359.5970200557455
+        ],
+        "q": [
+          11.51253729365872,
+          353.3471831309278
+        ],
+        "separacion_reconstruida_m": 0.09999423887346381,
+        "distancia_nativa_autocad_m": 0.099994238873
+      }
+    ],
+    "conclusion": "La consulta no identifica una entidad que represente el lindero completo I2–P3. Las caras cercanas de los objetos contrastados quedan aproximadamente 0,10 m hacia el interior.",
+    "limitacion": "La consulta geométrica de esta franja no certifica el lindero de propiedad ni sustituye el plano perimétrico.",
+    "control_de_procedencia": "Se descartó una consulta inicial a la copia utilizada en pruebas de área porque conservaba dos polilíneas generadas para esas pruebas. La consulta de 27 objetos y las distancias proceden de una copia nueva con hash idéntico al original.",
+    "confirmacion_del_tramo_por_proyectista": {
+      "fecha": "2026-11-03",
+      "autor": "proyectista",
+      "respuesta_literal": "Sí, el lindero sigue I2–P3",
+      "alcance": "Lindero recto entre los extremos CAD I2 y P3 previamente mostrados, aproximadamente 0,10 m por fuera de las caras CAD contrastadas.",
+      "procedencia": "Respuesta expresa del proyectista a la pregunta de confirmación en este chat."
+    },
+    "aplicado_al_proyecto": false,
+    "vista": "../imagenes/contraste_tramo_juliaca_2026_11_03.png"
+  },
+  "vista_tramo_confirmado": "../imagenes/lindero_tramo_confirmado_juliaca_2026_11_03.png",
+  "alineacion_de_trabajo": {
+    "aprobacion": {
+      "fecha": "2026-11-03",
+      "autor": "proyectista",
+      "respuesta_literal": "La superposicion de prueba que estas proponiendo esta bien. Continua con esa, esos errores que mencionas de discontinuidad lo veremos posteriormente",
+      "alcance": "Continuar con la transformación de prueba mostrada; diferencias CAD–ETABS pendientes de revisión. No se certifica la coincidencia de todas las columnas."
+    },
+    "archivo": "lote_juliaca_etabs_2026_11_03.json"
+  }
+}

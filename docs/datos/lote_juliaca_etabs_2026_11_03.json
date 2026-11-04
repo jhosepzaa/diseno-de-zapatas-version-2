@@ -1,0 +1,1884 @@
+{
+  "fecha": "2026-11-03",
+  "caracter": "Contorno de trabajo en ejes ETABS, aprobado con discrepancias pendientes; no es un proyecto de cimentaciones diseñado.",
+  "fuente_cad": {
+    "archivo": "D:/Practicas ING AYALA/juliaca/correcciones/EST1609 tabiquería COL.dwg",
+    "sha256": "70853edb3dab41d9d819f4f80ce7340a203c21658b79c401094d862d986a90c8",
+    "bytes": 10083610,
+    "lector": "AutoCAD 2027.1, accoreconsole X.118.0.0",
+    "fecha": "2026-11-03"
+  },
+  "fuente_etabs": {
+    "archivo": "D:\\Practicas ING AYALA\\juliaca\\MOD 01 1908 V1 PLACA 1a.EDB",
+    "sha256": "05c418c25d6486e08b8f7650cefd2b52ce3374146d1c8433b8d3e386c7356fe0"
+  },
+  "aprobacion": {
+    "fecha": "2026-11-03",
+    "autor": "proyectista",
+    "respuesta_literal": "La superposicion de prueba que estas proponiendo esta bien. Continua con esa, esos errores que mencionas de discontinuidad lo veremos posteriormente",
+    "alcance": "Continuar con la transformación de prueba mostrada; diferencias CAD–ETABS pendientes de revisión. No se certifica la coincidencia de todas las columnas."
+  },
+  "transformacion": {
+    "equacion": "p_ETABS = p_CAD − t",
+    "traslacion_etabs_a_cad_m": [
+      11.712525122759544,
+      332.5974154039332
+    ],
+    "giro_grados": 0,
+    "escala": 1
+  },
+  "unidad": "m",
+  "ids_vertices": [
+    "I1",
+    "F1",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "P1",
+    "P2",
+    "P3",
+    "I2",
+    "I3"
+  ],
+  "lote": {
+    "vertices": [
+      {
+        "x_m": -12.506481950382891,
+        "y_m": -0.4610116206077919
+      },
+      {
+        "x_m": -0.29998749329448415,
+        "y_m": -0.4381177000670391
+      },
+      {
+        "x_m": 11.613495916281796,
+        "y_m": -0.4157733371450263
+      },
+      {
+        "x_m": 14.451919168387505,
+        "y_m": 18.81946626222077
+      },
+      {
+        "x_m": 17.668444982883486,
+        "y_m": 18.422806859578372
+      },
+      {
+        "x_m": 20.300450583142194,
+        "y_m": 33.7727844660202
+      },
+      {
+        "x_m": 23.479543079384243,
+        "y_m": 51.939512102393905
+      },
+      {
+        "x_m": -0.29998750596776347,
+        "y_m": 54.32704340489897
+      },
+      {
+        "x_m": -0.299987506888705,
+        "y_m": 27.24976766362596
+      },
+      {
+        "x_m": -0.299976446406065,
+        "y_m": 17.924035824776468
+      },
+      {
+        "x_m": -11.749994376885894,
+        "y_m": 17.92404272230658
+      }
+    ]
+  },
+  "elementos_revision": [
+    {
+      "id": "C3",
+      "tipo": "columna",
+      "x_m": 2.75,
+      "y_m": 24.1,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.4,
+        "by_m": 0.25
+      }
+    },
+    {
+      "id": "C4",
+      "tipo": "columna",
+      "x_m": 2.75,
+      "y_m": 21.1,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.4,
+        "by_m": 0.25
+      }
+    },
+    {
+      "id": "C5",
+      "tipo": "columna",
+      "x_m": 2.75,
+      "y_m": 22.650000000000002,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.5,
+        "by_m": 0.25
+      }
+    },
+    {
+      "id": "C7",
+      "tipo": "columna",
+      "x_m": 0.0,
+      "y_m": 15.249999999990902,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.7,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C8",
+      "tipo": "columna",
+      "x_m": 0.0,
+      "y_m": 12.000000000003602,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.7,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C10",
+      "tipo": "columna",
+      "x_m": 4.45,
+      "y_m": 15.249999999990902,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.75,
+        "by_m": 0.35
+      }
+    },
+    {
+      "id": "C11",
+      "tipo": "columna",
+      "x_m": 9.3,
+      "y_m": 15.249999999990902,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 1.0,
+        "by_m": 0.35
+      }
+    },
+    {
+      "id": "C12",
+      "tipo": "columna",
+      "x_m": 9.3,
+      "y_m": 12.000000000003602,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 1.0,
+        "by_m": 0.35
+      }
+    },
+    {
+      "id": "C13",
+      "tipo": "columna",
+      "x_m": 9.3,
+      "y_m": 6.4499999999992,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.7,
+        "by_m": 0.35
+      }
+    },
+    {
+      "id": "C14",
+      "tipo": "columna",
+      "x_m": 9.3,
+      "y_m": 3.6000000000065504,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "cuadrada",
+        "bx_m": 0.5,
+        "by_m": 0.5
+      }
+    },
+    {
+      "id": "C15",
+      "tipo": "columna",
+      "x_m": 4.45,
+      "y_m": 0.0,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.7,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C16",
+      "tipo": "columna",
+      "x_m": 4.45,
+      "y_m": 3.6000000000065504,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.7,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C18",
+      "tipo": "columna",
+      "x_m": 0.0,
+      "y_m": 3.6000000000065504,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.4,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C19",
+      "tipo": "columna",
+      "x_m": 11.854176904177,
+      "y_m": 3.6,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.6,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C20",
+      "tipo": "columna",
+      "x_m": 12.25331695332,
+      "y_m": 6.45,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.45,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C21",
+      "tipo": "columna",
+      "x_m": 13.030589680591,
+      "y_m": 12.0,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.45,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "C22",
+      "tipo": "columna",
+      "x_m": 13.4857493857456,
+      "y_m": 15.25,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 0.45,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P1A",
+      "tipo": "placa",
+      "x_m": 0.0,
+      "y_m": 24.225,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 6.25,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P1B",
+      "tipo": "placa",
+      "x_m": 1.375,
+      "y_m": 27.35,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 2.75,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P1C",
+      "tipo": "placa",
+      "x_m": 1.375,
+      "y_m": 24.1,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 2.75,
+        "by_m": 0.25
+      }
+    },
+    {
+      "id": "P1D",
+      "tipo": "placa",
+      "x_m": 1.375,
+      "y_m": 22.650000000000002,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 2.75,
+        "by_m": 0.2
+      }
+    },
+    {
+      "id": "P1E",
+      "tipo": "placa",
+      "x_m": 1.375,
+      "y_m": 21.1,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 2.75,
+        "by_m": 0.25
+      }
+    },
+    {
+      "id": "P2A",
+      "tipo": "placa",
+      "x_m": 5.75,
+      "y_m": 20.875,
+      "theta_deg": 90.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 1.0500000000000007,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P4",
+      "tipo": "placa",
+      "x_m": 13.258169533168303,
+      "y_m": 13.625,
+      "theta_deg": 82.02762823,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 3.2817175925415065,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P5",
+      "tipo": "placa",
+      "x_m": 3.55,
+      "y_m": 12.000000000003602,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 1.8000000000000003,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P6A",
+      "tipo": "placa",
+      "x_m": 11.80165847665822,
+      "y_m": 3.2250000000002492,
+      "theta_deg": 82.02762823,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 6.512947222122665,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P6B",
+      "tipo": "placa",
+      "x_m": 10.2,
+      "y_m": 0.0,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 2.299999999999999,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P7",
+      "tipo": "placa",
+      "x_m": 3.55,
+      "y_m": 6.4499999999992,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "rectangular",
+        "bx_m": 1.8000000000000003,
+        "by_m": 0.3
+      }
+    },
+    {
+      "id": "P8",
+      "tipo": "placa_L",
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "theta_deg": 0.0,
+      "seccion": {
+        "forma": "L",
+        "alas": [
+          {
+            "cx_m": 0.75,
+            "cy_m": 0.0,
+            "bx_m": 1.5,
+            "by_m": 0.3
+          },
+          {
+            "cx_m": 0.0,
+            "cy_m": 3.2249999999996,
+            "bx_m": 0.3,
+            "by_m": 6.4499999999992
+          }
+        ]
+      }
+    }
+  ],
+  "origenes_elementos": [
+    {
+      "elemento": {
+        "id": "C3",
+        "tipo": "columna",
+        "x_m": 2.75,
+        "y_m": 24.1,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.4,
+          "by_m": 0.25
+        }
+      },
+      "origen": {
+        "barra": "323",
+        "seccion": "C25X40 CON350",
+        "apoyo": "279"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C4",
+        "tipo": "columna",
+        "x_m": 2.75,
+        "y_m": 21.1,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.4,
+          "by_m": 0.25
+        }
+      },
+      "origen": {
+        "barra": "324",
+        "seccion": "C25X40 CON350",
+        "apoyo": "280"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C5",
+        "tipo": "columna",
+        "x_m": 2.75,
+        "y_m": 22.650000000000002,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.5,
+          "by_m": 0.25
+        }
+      },
+      "origen": {
+        "barra": "325",
+        "seccion": "C25X50 CON350",
+        "apoyo": "281"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C7",
+        "tipo": "columna",
+        "x_m": 0.0,
+        "y_m": 15.249999999990902,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.7,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "327",
+        "seccion": "C30X70 CON350",
+        "apoyo": "283"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C8",
+        "tipo": "columna",
+        "x_m": 0.0,
+        "y_m": 12.000000000003602,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.7,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "328",
+        "seccion": "C30X70 CON350",
+        "apoyo": "284"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C10",
+        "tipo": "columna",
+        "x_m": 4.45,
+        "y_m": 15.249999999990902,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.75,
+          "by_m": 0.35
+        }
+      },
+      "origen": {
+        "barra": "330",
+        "seccion": "C35X75 CON350",
+        "apoyo": "286"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C11",
+        "tipo": "columna",
+        "x_m": 9.3,
+        "y_m": 15.249999999990902,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 1.0,
+          "by_m": 0.35
+        }
+      },
+      "origen": {
+        "barra": "331",
+        "seccion": "C35X100 CON350",
+        "apoyo": "287"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C12",
+        "tipo": "columna",
+        "x_m": 9.3,
+        "y_m": 12.000000000003602,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 1.0,
+          "by_m": 0.35
+        }
+      },
+      "origen": {
+        "barra": "332",
+        "seccion": "C35X100 CON350",
+        "apoyo": "288"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C13",
+        "tipo": "columna",
+        "x_m": 9.3,
+        "y_m": 6.4499999999992,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.7,
+          "by_m": 0.35
+        }
+      },
+      "origen": {
+        "barra": "333",
+        "seccion": "C35X70 CON350",
+        "apoyo": "289"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C14",
+        "tipo": "columna",
+        "x_m": 9.3,
+        "y_m": 3.6000000000065504,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "cuadrada",
+          "bx_m": 0.5,
+          "by_m": 0.5
+        }
+      },
+      "origen": {
+        "barra": "334",
+        "seccion": "C50X50 CON350",
+        "apoyo": "290"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C15",
+        "tipo": "columna",
+        "x_m": 4.45,
+        "y_m": 0.0,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.7,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "335",
+        "seccion": "C30X70 CON350",
+        "apoyo": "291"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C16",
+        "tipo": "columna",
+        "x_m": 4.45,
+        "y_m": 3.6000000000065504,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.7,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "336",
+        "seccion": "C30X70 CON350",
+        "apoyo": "292"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C18",
+        "tipo": "columna",
+        "x_m": 0.0,
+        "y_m": 3.6000000000065504,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.4,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "338",
+        "seccion": "C30X40 CON350",
+        "apoyo": "294"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C19",
+        "tipo": "columna",
+        "x_m": 11.854176904177,
+        "y_m": 3.6,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.6,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "339",
+        "seccion": "C30X60 CON350",
+        "apoyo": "295"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C20",
+        "tipo": "columna",
+        "x_m": 12.25331695332,
+        "y_m": 6.45,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.45,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "340",
+        "seccion": "C30X45 CON350",
+        "apoyo": "296"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C21",
+        "tipo": "columna",
+        "x_m": 13.030589680591,
+        "y_m": 12.0,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.45,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "341",
+        "seccion": "C30X45 CON350",
+        "apoyo": "297"
+      }
+    },
+    {
+      "elemento": {
+        "id": "C22",
+        "tipo": "columna",
+        "x_m": 13.4857493857456,
+        "y_m": 15.25,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 0.45,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "barra": "342",
+        "seccion": "C30X45 CON350",
+        "apoyo": "298"
+      }
+    },
+    {
+      "elemento": {
+        "id": "P1A",
+        "tipo": "placa",
+        "x_m": 0.0,
+        "y_m": 24.225,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 6.25,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P1A",
+        "paños": [
+          "1330",
+          "1338",
+          "1346",
+          "1354",
+          "1362",
+          "1370",
+          "1654",
+          "1662",
+          "1670",
+          "1678",
+          "1686",
+          "1694"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P1B",
+        "tipo": "placa",
+        "x_m": 1.375,
+        "y_m": 27.35,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 2.75,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P1B",
+        "paños": [
+          "1",
+          "197",
+          "313",
+          "393",
+          "81"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P1C",
+        "tipo": "placa",
+        "x_m": 1.375,
+        "y_m": 24.1,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 2.75,
+          "by_m": 0.25
+        }
+      },
+      "origen": {
+        "pier": "P1C",
+        "paños": [
+          "1746",
+          "1754",
+          "1762",
+          "1770",
+          "1778"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P1D",
+        "tipo": "placa",
+        "x_m": 1.375,
+        "y_m": 22.650000000000002,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 2.75,
+          "by_m": 0.2
+        }
+      },
+      "origen": {
+        "pier": "P1D",
+        "paños": [
+          "1786",
+          "1794",
+          "1802",
+          "1810",
+          "1818"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P1E",
+        "tipo": "placa",
+        "x_m": 1.375,
+        "y_m": 21.1,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 2.75,
+          "by_m": 0.25
+        }
+      },
+      "origen": {
+        "pier": "P1E",
+        "paños": [
+          "1706",
+          "1714",
+          "1722",
+          "1730",
+          "1738"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P2A",
+        "tipo": "placa",
+        "x_m": 5.75,
+        "y_m": 20.875,
+        "theta_deg": 90.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 1.0500000000000007,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P2A",
+        "paños": [
+          "203",
+          "204"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P4",
+        "tipo": "placa",
+        "x_m": 13.258169533168303,
+        "y_m": 13.625,
+        "theta_deg": 82.02762823,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 3.2817175925415065,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P4",
+        "paños": [
+          "2882",
+          "2883",
+          "2884",
+          "2885",
+          "2886",
+          "2887"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P5",
+        "tipo": "placa",
+        "x_m": 3.55,
+        "y_m": 12.000000000003602,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 1.8000000000000003,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P5",
+        "paños": [
+          "2801",
+          "2802",
+          "2803"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P6A",
+        "tipo": "placa",
+        "x_m": 11.80165847665822,
+        "y_m": 3.2250000000002492,
+        "theta_deg": 82.02762823,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 6.512947222122665,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P6A",
+        "paños": [
+          "736",
+          "744",
+          "752",
+          "760",
+          "841",
+          "849",
+          "857",
+          "865",
+          "873"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P6B",
+        "tipo": "placa",
+        "x_m": 10.2,
+        "y_m": 0.0,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 2.299999999999999,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P6B",
+        "paños": [
+          "1002",
+          "1010",
+          "1018",
+          "1026"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P7",
+        "tipo": "placa",
+        "x_m": 3.55,
+        "y_m": 6.4499999999992,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "rectangular",
+          "bx_m": 1.8000000000000003,
+          "by_m": 0.3
+        }
+      },
+      "origen": {
+        "pier": "P7",
+        "paños": [
+          "2834",
+          "2835",
+          "2836"
+        ]
+      }
+    },
+    {
+      "elemento": {
+        "id": "P8",
+        "tipo": "placa_L",
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "theta_deg": 0.0,
+        "seccion": {
+          "forma": "L",
+          "alas": [
+            {
+              "cx_m": 0.75,
+              "cy_m": 0.0,
+              "bx_m": 1.5,
+              "by_m": 0.3
+            },
+            {
+              "cx_m": 0.0,
+              "cy_m": 3.2249999999996,
+              "bx_m": 0.3,
+              "by_m": 6.4499999999992
+            }
+          ]
+        }
+      },
+      "origen": {
+        "pier": "P8",
+        "paños": [
+          "200",
+          "201",
+          "206",
+          "207",
+          "210",
+          "238",
+          "2762",
+          "2763",
+          "2764",
+          "2765"
+        ]
+      }
+    }
+  ],
+  "no_importados": [
+    {
+      "etabs": "C2",
+      "apoyo": "278",
+      "motivo": "Sección «CL 70X70X30X30 CON350» (Concrete_L): el motor modela columnas rectangulares. Dibújela a mano o decida cómo representarla; el programa no la convierte."
+    },
+    {
+      "etabs": "C6",
+      "apoyo": "282",
+      "motivo": "Sección «CL80X50X30X30B CON350» (Concrete_L): el motor modela columnas rectangulares. Dibújela a mano o decida cómo representarla; el programa no la convierte."
+    },
+    {
+      "etabs": "P3",
+      "motivo": "Forma de pier no soportada (ni recta ni en L con esquina común)."
+    }
+  ],
+  "revision_geometrica": {
+    "elementos": [
+      {
+        "id": "C3",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P1C"
+        ]
+      },
+      {
+        "id": "C4",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P1E"
+        ]
+      },
+      {
+        "id": "C5",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P1D"
+        ]
+      },
+      {
+        "id": "C7",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C8",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C10",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C11",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C12",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C13",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C14",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C15",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C16",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "C18",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P8"
+        ]
+      },
+      {
+        "id": "C19",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P6A"
+        ]
+      },
+      {
+        "id": "C20",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P6A"
+        ]
+      },
+      {
+        "id": "C21",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P4"
+        ]
+      },
+      {
+        "id": "C22",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P4"
+        ]
+      },
+      {
+        "id": "P1A",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P1B",
+          "P1C",
+          "P1D",
+          "P1E"
+        ]
+      },
+      {
+        "id": "P1B",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P1A"
+        ]
+      },
+      {
+        "id": "P1C",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C3",
+          "P1A"
+        ]
+      },
+      {
+        "id": "P1D",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C5",
+          "P1A"
+        ]
+      },
+      {
+        "id": "P1E",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C4",
+          "P1A"
+        ]
+      },
+      {
+        "id": "P2A",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "P4",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C21",
+          "C22"
+        ]
+      },
+      {
+        "id": "P5",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "P6A",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C19",
+          "C20",
+          "P6B"
+        ]
+      },
+      {
+        "id": "P6B",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "P6A"
+        ]
+      },
+      {
+        "id": "P7",
+        "dentro_del_lote": true,
+        "superpuesto_con": []
+      },
+      {
+        "id": "P8",
+        "dentro_del_lote": true,
+        "superpuesto_con": [
+          "C18"
+        ]
+      }
+    ]
+  },
+  "traza": [
+    {
+      "id": "contencion_elemento.C3",
+      "scope": "proyecto",
+      "description": "Sección de C3 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(2.875, 23.900000000000002), (2.875, 24.3), (2.625, 24.3), (2.625, 23.900000000000002)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C4",
+      "scope": "proyecto",
+      "description": "Sección de C4 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(2.875, 20.900000000000002), (2.875, 21.3), (2.625, 21.3), (2.625, 20.900000000000002)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C5",
+      "scope": "proyecto",
+      "description": "Sección de C5 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(2.875, 22.400000000000002), (2.875, 22.900000000000002), (2.625, 22.900000000000002), (2.625, 22.400000000000002)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C7",
+      "scope": "proyecto",
+      "description": "Sección de C7 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.14999999999999997, 14.899999999990902), (0.15000000000000002, 15.599999999990901), (-0.14999999999999997, 15.599999999990901), (-0.15000000000000002, 14.899999999990902)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C8",
+      "scope": "proyecto",
+      "description": "Sección de C8 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.14999999999999997, 11.650000000003603), (0.15000000000000002, 12.350000000003602), (-0.14999999999999997, 12.350000000003602), (-0.15000000000000002, 11.650000000003603)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C10",
+      "scope": "proyecto",
+      "description": "Sección de C10 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(4.075, 15.0749999999909), (4.825, 15.0749999999909), (4.825, 15.424999999990902), (4.075, 15.424999999990902)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C11",
+      "scope": "proyecto",
+      "description": "Sección de C11 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(8.8, 15.0749999999909), (9.8, 15.0749999999909), (9.8, 15.424999999990902), (8.8, 15.424999999990902)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C12",
+      "scope": "proyecto",
+      "description": "Sección de C12 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(8.8, 11.825000000003602), (9.8, 11.825000000003602), (9.8, 12.175000000003603), (8.8, 12.175000000003603)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C13",
+      "scope": "proyecto",
+      "description": "Sección de C13 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(9.475000000000001, 6.0999999999992), (9.475000000000001, 6.7999999999992), (9.125, 6.7999999999992), (9.125, 6.0999999999992)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C14",
+      "scope": "proyecto",
+      "description": "Sección de C14 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(9.05, 3.3500000000065504), (9.55, 3.3500000000065504), (9.55, 3.8500000000065504), (9.05, 3.8500000000065504)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C15",
+      "scope": "proyecto",
+      "description": "Sección de C15 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(4.6000000000000005, -0.35), (4.6000000000000005, 0.35), (4.3, 0.35), (4.3, -0.35)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C16",
+      "scope": "proyecto",
+      "description": "Sección de C16 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(4.6000000000000005, 3.2500000000065503), (4.6000000000000005, 3.9500000000065505), (4.3, 3.9500000000065505), (4.3, 3.2500000000065503)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C18",
+      "scope": "proyecto",
+      "description": "Sección de C18 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(-0.2, 3.4500000000065505), (0.2, 3.4500000000065505), (0.2, 3.7500000000065503), (-0.2, 3.7500000000065503)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C19",
+      "scope": "proyecto",
+      "description": "Sección de C19 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(11.554176904177, 3.45), (12.154176904177001, 3.45), (12.154176904177001, 3.75), (11.554176904177, 3.75)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C20",
+      "scope": "proyecto",
+      "description": "Sección de C20 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(12.028316953320001, 6.3), (12.47831695332, 6.3), (12.47831695332, 6.6000000000000005), (12.028316953320001, 6.6000000000000005)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C21",
+      "scope": "proyecto",
+      "description": "Sección de C21 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(12.805589680591, 11.85), (13.255589680591, 11.85), (13.255589680591, 12.15), (12.805589680591, 12.15)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.C22",
+      "scope": "proyecto",
+      "description": "Sección de C22 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(13.2607493857456, 15.1), (13.710749385745599, 15.1), (13.710749385745599, 15.4), (13.2607493857456, 15.4)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P1A",
+      "scope": "proyecto",
+      "description": "Sección de P1A dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.1499999999999998, 21.1), (0.1500000000000002, 27.35), (-0.1499999999999998, 27.35), (-0.1500000000000002, 21.1)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P1B",
+      "scope": "proyecto",
+      "description": "Sección de P1B dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.0, 27.200000000000003), (2.75, 27.200000000000003), (2.75, 27.5), (0.0, 27.5)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P1C",
+      "scope": "proyecto",
+      "description": "Sección de P1C dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.0, 23.975), (2.75, 23.975), (2.75, 24.225), (0.0, 24.225)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P1D",
+      "scope": "proyecto",
+      "description": "Sección de P1D dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.0, 22.55), (2.75, 22.55), (2.75, 22.750000000000004), (0.0, 22.750000000000004)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P1E",
+      "scope": "proyecto",
+      "description": "Sección de P1E dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.0, 20.975), (2.75, 20.975), (2.75, 21.225), (0.0, 21.225)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P2A",
+      "scope": "proyecto",
+      "description": "Sección de P2A dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(5.9, 20.35), (5.9, 21.4), (5.6, 21.4), (5.6, 20.35)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P4",
+      "scope": "proyecto",
+      "description": "Sección de P4 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(13.179139940089033, 11.979195663902653), (13.634299645260906, 15.229195663900233), (13.337199126247572, 15.270804336097347), (12.8820394210757, 12.020804336099767)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P5",
+      "scope": "proyecto",
+      "description": "Sección de P5 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(2.6499999999999995, 11.850000000003602), (4.45, 11.850000000003602), (4.45, 12.150000000003603), (2.6499999999999995, 12.150000000003603)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P6A",
+      "scope": "proyecto",
+      "description": "Sección de P6A dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(11.498550259494207, -0.02080433609681228), (12.401867212835567, 6.429195663900197), (12.104766693822233, 6.470804336097311), (11.201449740480873, 0.020804336100301933)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P6B",
+      "scope": "proyecto",
+      "description": "Sección de P6B dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(9.05, -0.15), (11.349999999999998, -0.15), (11.349999999999998, 0.15), (9.05, 0.15)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P7",
+      "scope": "proyecto",
+      "description": "Sección de P7 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(2.6499999999999995, 6.2999999999992), (4.45, 6.2999999999992), (4.45, 6.5999999999992), (2.6499999999999995, 6.5999999999992)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_elemento.P8",
+      "scope": "proyecto",
+      "description": "Sección de P8 dentro del contorno de trabajo",
+      "equation_symbolic": "sección ⊂ lote; p_ETABS = p_CAD − t",
+      "equation_substituted": "t=(11.7125251228, 332.597415404) m; sección=[[(0.0, -0.15), (1.5, -0.15), (1.5, 0.15), (0.0, 0.15)], [(-0.15, 0.0), (0.15, 0.0), (0.15, 6.4499999999992), (-0.15, 6.4499999999992)]]; vértices fuera=[]",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "Superposición de trabajo aprobada por el proyectista el 2026-11-03; discrepancias CAD–ETABS aplazadas.",
+        "Se verifican secciones de elementos ETABS, no huellas de cimentaciones ni capacidad portante.",
+        "1 unidad CAD = 1 m según declaración del proyectista; giro 0 grados y escala sin modificar.",
+        "Las placas se representan para revisión y están fuera del alcance de diseño; las columnas en L no se sustituyen por rectángulos."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-1 y aprobación del proyectista 2026-11-03",
+      "status": "PASS",
+      "open_tbd": null
+    }
+  ],
+  "pendientes": [
+    "Revisar discrepancias individuales CAD–ETABS sin forzar correspondencias.",
+    "Resolver columnas en L y placas con columnas de borde; no diseñar sustitutos.",
+    "Datos de suelo, materiales y decisiones de diseño declarados para este edificio antes de crear un archivo v2 completo."
+  ],
+  "aplicado_a_archivo_proyecto_v2": false
+}
