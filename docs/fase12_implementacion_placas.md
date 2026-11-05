@@ -197,6 +197,12 @@ Script reproducible: `docs/datos/fase12_diff_congelamiento.py`. La salida comple
 
 ## 6. Ampliación: placas en L, T, Y e irregulares (análisis, decisiones P12-10 a P12-13)
 
+> **DESCARTADA por cambio de enfoque del proyectista (2026-11-05):** «no trabajaremos con
+> placas irregulares por ahora, solamente con columnas y muros regulares». P12-10 a P12-13 no
+> se implementan. Se conserva el análisis como historial (CLAUDE.md §16). El alcance pasa a
+> columnas, muros rectangulares de concreto y muros de albañilería, con una tipología nueva: la
+> zapata o cimiento corrido (fase 13).
+
 ### Qué dice la norma
 
 - §11.12.1.2: el punzonamiento se mide a d/2 de las «áreas de reacción», de cualquier forma.
@@ -256,6 +262,20 @@ resistente sustituye a la columna en el reparto. **Recomendado: las tres**, aisl
 implementación.
 
 ## 7. Ampliación: acero superior por levantamiento (P12-6 A, decisiones P12-14 a P12-19)
+
+> **Decisiones CERRADAS el 2026-11-05.** El proyectista aprobó P12-14 a P12-18 («Apruebo desde
+> P12-14 a P12-18») y eligió **B en P12-19** (toda combinación factorizada con momento negativo
+> en la cara). P12-18 se aprobó en su versión corregida del mismo día:
+> - el recubrimiento superior por defecto es el mínimo de E.060 §7.7.1 b), porque la cara
+>   superior queda en contacto permanente con el relleno: 40 mm para barras de 5/8" o
+>   menores y 50 mm para 3/4" o mayores;
+> - el proyectista puede declarar uno mayor;
+> - ya no queda NO VERIFICADO por falta de ese dato.
+>
+> Barra vertical de los casos sin dato (P12-20): el proyectista encarga a la sesión de planta
+> que el AGENTE declare 1/2" con gancho por defecto, como supuesto modificable
+> (`docs/prompt_codex_barra_vertical_por_defecto.md`). El motor sigue recibiendo `None` cuando
+> nadie declara nada.
 
 ### El problema físico
 
@@ -319,5 +339,5 @@ Están en `docs/coordinacion_claude_codex_agente.md`, «Pedidos abiertos», del 
 | 12C · anclaje | **hecha**; congelamiento pendiente de aprobación (§5) |
 | 12D · §21.12.2.3, §21.12.2.4 B y P12-9 | **hecha**; sin efecto en los números congelados |
 | 12E · E2E con placas | pendiente, después de la derivación de la planta |
-| 12F · placas irregulares | análisis; decisiones P12-10 a P12-13 |
+| 12F · placas irregulares | **descartada** (cambio de enfoque, 2026-11-05) |
 | 12G · acero superior (P12-6 A) | análisis; decisiones P12-14 a P12-19 |
