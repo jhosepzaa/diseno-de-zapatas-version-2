@@ -44,13 +44,16 @@ archivos incompletos, sin inventar suelo para guardarlos.
 | Agente: servidor, herramientas y tarjetas | Implementados y probados con respuestas simuladas |
 | Panel de conversación en la aplicación | Montado y sincronizado; aceptación, rechazo y protección ante cambios probados localmente |
 | Contratos F11 del agente | Recubrimiento superior exigido al proponer y aceptar combinadas; posición no declarada elegida por el programa; pendientes tomados de la guía única de la API |
+| Adaptación P12 de planta/agente | Placa rectangular y anclaje por elemento propagados en la rama de planta; UI/E2E con placas posteriores; integración en main espera el diff de freeze del motor |
 | Evaluación con Claude real (C4) | Preparada, no ejecutada; sigue pendiente la clave |
 
 ## Siguiente trabajo
 
 1. Usar el contorno en ejes ETABS aprobado para continuar. Conservar las discrepancias
-   aplazadas, resolver el alcance de las placas y completar los datos declarados antes
+   aplazadas, integrar en pantalla la placa rectangular admitida por P12-1 y completar los datos declarados antes
    del diseño real. Ver `alineacion_cad_etabs_juliaca_2026_11_03.md`.
+   Placas en L e irregulares siguen pendientes; el estado de P12 está en
+   `p12_derivacion_elementos_agente_2026_11_04.md`.
 2. Revisión del lindero integrada: cargar el archivo preparado, revisar y aplicar al
    borrador, con fuente, unidades, alcance, transformación y trazas conservados. La lectura
    directa de DWG sigue pendiente; no se amplían las herramientas del agente. Ver

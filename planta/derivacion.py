@@ -56,6 +56,9 @@ class ColumnaEnEjes:
     x: float
     y: float
     casos: list[dict] | None   # load_cases de la API, o None si el elemento no tiene cargas
+    element_type: str = "COLUMNA"
+    vertical_bar: str | None = None
+    vertical_bar_hooked: bool | None = None
 
 
 @dataclass
@@ -100,8 +103,8 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
     salida = []
     for id_ in miembros:
         e = proyecto.elemento(id_)
-        if e.tipo != "columna":
-            raise DerivacionImposible(f"{id_} es una placa: fuera de alcance (DI-3).")
+        if e.fuera_de_alcance:
+            raise DerivacionImposible(f"{id_} es una placa en L: fuera de alcance; P12-10 a P12-13 pendientes.")
         giro = e.theta_deg % 180.0
         if math.isclose(giro, 0.0, abs_tol=1e-9) or math.isclose(giro, 180.0, abs_tol=1e-9):
             bx, by = e.seccion.bx_m, e.seccion.by_m
@@ -113,7 +116,9 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
                 "motor modela columnas alineadas con la zapata (θ múltiplo de 90°)."
             )
         forma = "cuadrada" if math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
-        salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e)))
+        salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e),
+                                   "PLACA" if e.tipo == "placa" else "COLUMNA",
+                                   e.vertical_bar, e.vertical_bar_hooked))
     con = [c for c in salida if c.casos is not None]
     if con and len(con) != len(salida):
         sin = [c.id for c in salida if c.casos is None]
@@ -127,6 +132,9 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
 
 
 def _seccion(prefijo: tuple, c: ColumnaEnEjes, partes: Partes) -> None:
+    partes.valores[prefijo + ("element_type",)] = c.element_type
+    partes.valores[prefijo + ("vertical_bar",)] = c.vertical_bar
+    partes.valores[prefijo + ("vertical_bar_hooked",)] = c.vertical_bar_hooked
     partes.valores[prefijo + ("shape",)] = c.forma
     partes.valores[prefijo + ("bx_m",)] = c.bx
     partes.valores[prefijo + ("by_m",)] = c.by

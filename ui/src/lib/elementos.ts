@@ -42,6 +42,9 @@ export interface ElementoPlanta {
   y_m: number;
   theta_deg: number;
   cargas: CargaElemento[];
+  /** P12-5: declaraciones del proyectista; no se infieren de ETABS ni de la geometría. */
+  vertical_bar?: string | null;
+  vertical_bar_hooked?: boolean | null;
 }
 
 /** Sección con la que nace un elemento nuevo. Es solo el punto de partida del dibujo: el

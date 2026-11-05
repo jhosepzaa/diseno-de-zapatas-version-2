@@ -168,6 +168,7 @@ _ADIMENSIONALES_SUELO = {
     "soil.mu_friction_soil_concrete": "coeficiente de fricción, adimensional (E.020 art. 22.2)",
     "soil.FS_sliding_required": "factor de seguridad, adimensional",
     "soil.FS_overturning_required": "factor de seguridad, adimensional",
+    "soil.FS_overturning_seismic_required": "factor de seguridad, adimensional",
 }
 # Los pesos de optimización (`weights.*`) se retiraron el 2026-10-27.
 

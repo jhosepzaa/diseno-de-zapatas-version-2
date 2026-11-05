@@ -43,6 +43,7 @@ from api.schemas import (
     DesignRequest,
     MaterialsInput,
     SoilInput,
+    SupportedElementInput,
     UnitsInput,
 )
 from engine.domain.column import ColumnShape
@@ -218,9 +219,13 @@ class Elemento(_Estricto):
     y_m: float
     theta_deg: float = 0.0
     cargas: list[CargaPorTipo] = Field(default_factory=list)
+    vertical_bar: str | None = None
+    vertical_bar_hooked: bool | None = None
 
     @model_validator(mode="after")
     def _coherente(self) -> "Elemento":
+        # P12-5: misma designación del catálogo y contrato que la API; sin inferir datos.
+        SupportedElementInput(vertical_bar=self.vertical_bar, vertical_bar_hooked=self.vertical_bar_hooked)
         if (self.tipo == "placa_L") != (self.seccion.forma == "L"):
             raise ValueError(f"El elemento {self.id}: una placa en L, y solo ella, tiene sección en L.")
         tipos = [c.tipo for c in self.cargas]
@@ -239,8 +244,8 @@ class Elemento(_Estricto):
 
     @property
     def fuera_de_alcance(self) -> bool:
-        """DI-3: las placas se dibujan y se leen sus cargas, pero no se diseñan."""
-        return self.tipo != "columna"
+        """P12-1: placa rectangular admitida; P12-10 a P12-13 siguen pendientes."""
+        return self.tipo == "placa_L"
 
 
 # ------------------------------------------------------------------- grupos
@@ -401,7 +406,7 @@ class Proyecto(_Estricto):
             placas = [m for m in g.miembros if m in por_id and por_id[m].fuera_de_alcance]
             if placas:
                 errores.append(
-                    f"El grupo {g.id} incluye placas {placas}: están fuera de alcance (DI-3), "
+                    f"El grupo {g.id} incluye placas en L {placas}: están fuera de alcance (P12-10 a P12-13), "
                     "se dibujan y se leen sus cargas pero no se diseñan."
                 )
             if g.aprobacion.estado == "aprobado":
@@ -568,6 +573,12 @@ def _seccion(col) -> Seccion:
     return Seccion(forma=col.shape, bx_m=col.bx_m, by_m=col.by_m)
 
 
+def _soportado(col) -> dict:
+    """Conserva en la migración v1 el tipo y los datos de anclaje declarados."""
+    return {"tipo": "placa" if col.element_type == "PLACA" else "columna",
+            "vertical_bar": col.vertical_bar, "vertical_bar_hooked": col.vertical_bar_hooked}
+
+
 def _ids(etiquetas: list[str]) -> list[str]:
     limpias = [e.strip() for e in etiquetas]
     if all(limpias) and len(set(limpias)) == len(limpias):
@@ -577,7 +588,7 @@ def _ids(etiquetas: list[str]) -> list[str]:
 
 def _elementos_v1(tipologia: str, req, notas: list[str]) -> list[Elemento]:
     if tipologia == "aislada":
-        return [Elemento(id="C1", tipo="columna", seccion=_seccion(req.column), x_m=0.0, y_m=0.0,
+        return [Elemento(id="C1", **_soportado(req.column), seccion=_seccion(req.column), x_m=0.0, y_m=0.0,
                          cargas=_cargas_por_tipo(req.load_cases, "C1", notas))]
     if tipologia == "combinada":
         eje = req.search.longitudinal_direction
@@ -587,7 +598,7 @@ def _elementos_v1(tipologia: str, req, notas: list[str]) -> list[Elemento]:
             # Igual que el motor: con el eje longitudinal en Y, el desplazamiento transversal es X.
             x, y = ((c.distance_from_first_m, c.transverse_offset_m) if eje == "X"
                     else (c.transverse_offset_m, c.distance_from_first_m))
-            salida.append(Elemento(id=id_, tipo="columna", seccion=_seccion(c), x_m=x, y_m=y,
+            salida.append(Elemento(id=id_, **_soportado(c), seccion=_seccion(c), x_m=x, y_m=y,
                                    cargas=_cargas_por_tipo(c.load_cases, id_, notas)))
         return salida
     # Conectada: la interior, hacia el interior desde el lindero (s positiva, CLAUDE.md §10).
@@ -596,9 +607,9 @@ def _elementos_v1(tipologia: str, req, notas: list[str]) -> list[Elemento]:
     d = hacia_interior * req.axis_distance_m
     xi, yi = (d, 0.0) if req.longitudinal_axis == "X" else (0.0, d)
     return [
-        Elemento(id=ids[0], tipo="columna", seccion=_seccion(req.exterior), x_m=0.0, y_m=0.0,
+        Elemento(id=ids[0], **_soportado(req.exterior), seccion=_seccion(req.exterior), x_m=0.0, y_m=0.0,
                  cargas=_cargas_por_tipo(req.exterior.load_cases, ids[0], notas)),
-        Elemento(id=ids[1], tipo="columna", seccion=_seccion(req.interior), x_m=xi, y_m=yi,
+        Elemento(id=ids[1], **_soportado(req.interior), seccion=_seccion(req.interior), x_m=xi, y_m=yi,
                  cargas=_cargas_por_tipo(req.interior.load_cases, ids[1], notas)),
     ]
 

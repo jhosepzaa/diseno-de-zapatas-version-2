@@ -100,6 +100,14 @@ def _como_resolver(id_: str, ctx: ContextoPendientes) -> tuple[TipoPendiente, st
             "Revise z_b en Datos › Viga de conexión: el fondo de la viga queda por encima de la cara "
             "superior de una de las zapatas, y ese tramo no descansa sobre ella."
         )
+    if id_ == "anchorage" or id_.startswith("anchorage_"):
+        return "dato", (
+            "Declare la barra vertical de mayor diámetro de la columna o placa y su terminación en "
+            "la zapata (Datos › Columna: «Barra vertical» y «Terminación en la zapata»). Con ellas el "
+            "programa compara la longitud de anclaje con el peralte (E.060 §15.7). Con barra recta "
+            "en tracción —sismo o momento— la ec. 12-1 pide cb, que el programa no supone: si la "
+            "barra lleva gancho de 90°, declárelo."
+        )
     if id_ == "beam_lateral_system" and ctx.sistemaLateralDeclarado is False:
         return "dato", (
             "Declare el sistema resistente a fuerzas laterales (muros o pórticos/dual) en Datos › "

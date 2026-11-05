@@ -32,7 +32,18 @@ from engine.domain.loads import LoadCaseSet, LoadCombination
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.soil import PressureBasis, SoilProfile
+from engine.foundation.design_field import (
+    DESIGN_FIELD_DISCARD_REASON,
+    assess_design_field,
+    design_field_trace_entry,
+    uplift_trace_entry,
+)
 from engine.foundation.effective_depth import resolve_effective_depth
+from engine.foundation.supported_element import (
+    ANCHORAGE_DISCARD_REASON,
+    anchorage_trace_entry,
+    edge_stirrups_trace_entry,
+)
 from engine.foundation.flexure import design_flexure, fy_threshold_trace_entry, moment_at_critical_section
 from engine.foundation.punching_shear import (
     PUNCHING_FAILURE_DESCRIPTIONS,
@@ -578,6 +589,13 @@ def evaluate_candidate(
             c.P_kN, 0.0, c.Mx_kNm, c.My_kNm, placement.offset_x_m, placement.offset_y_m
         )
 
+    def _ecc_xy(c) -> tuple[float, float]:
+        # Pu <= 0 no tiene excentricidad: el campo lo declara imposible por la carga.
+        if c.P_kN <= 0.0:
+            return 0.0, 0.0
+        e = _ecc(c)
+        return e.ex_m, e.ey_m
+
     demand_x = _worst_directional_demand(
         load_case_set, dim_along_e_m=B_m, cantilevers_m=cants_x, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ex_m,
@@ -678,10 +696,25 @@ def evaluate_candidate(
         if res.status is CheckStatus.FAIL:
             discard_reasons.append(f"Cortante unidireccional {direction_label} no cumple.")
 
+    # --- Fase 12: campo de diseño (P12-9 B) y levantamiento sísmico (P12-6 B) ----------
+    campo_diseno = assess_design_field(
+        (
+            (c.name, c.P_kN, *_ecc_xy(c), c.includes_seismic_loads)
+            for c in load_case_set.factored
+        ),
+        B_m, L_m,
+    )
+    trace.add(design_field_trace_entry(campo_diseno))
+    if campo_diseno.status is CheckStatus.FAIL:
+        discard_reasons.append(DESIGN_FIELD_DISCARD_REASON)
+    entrada_levantamiento = uplift_trace_entry(campo_diseno)
+    if entrada_levantamiento is not None:
+        trace.add(entrada_levantamiento)
+
     trace.add(
         CalculationTraceEntry(
             id="punching",
-            description="Punzonamiento alrededor de la columna",
+            description=f"Punzonamiento alrededor de la {column.element_label}",
             equation_symbolic=(
                 "v_max = Vu/(bo*d) + aportes de M_S ; v_max <= phi*vn"
                 if punching_result.moment_transfer is not None else
@@ -872,6 +905,22 @@ def evaluate_candidate(
                 f"Longitud de desarrollo insuficiente en dirección {dev.direction}: "
                 f"faltan {dev.deficit_m * 1000:.0f} mm."
             )
+
+    # --- Fase 12: anclaje del elemento (P12-5 A) y estribos de borde (P12-7 A) ----------
+    anclaje = anchorage_trace_entry(
+        column, load_case_set.factored, h_m, cover_m,
+        max(rebar_x.diameter_mm, rebar_y.diameter_mm) / 1000.0,
+        concrete.fc_MPa, steel.fy_MPa,
+    )
+    trace.add(anclaje)
+    if anclaje.status is CheckStatus.FAIL:
+        discard_reasons.append(ANCHORAGE_DISCARD_REASON)
+    estribos = edge_stirrups_trace_entry(
+        column, (*placement.cantilevers_x(B_m), *placement.cantilevers_y(L_m)), h_m,
+        any(c.includes_seismic_loads for c in load_case_set.factored),
+    )
+    if estribos is not None:
+        trace.add(estribos)
 
     # --- L3: estabilidad (deslizamiento y volcamiento) --------------------------
     stability = check_stability(

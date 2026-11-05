@@ -48,6 +48,60 @@ _FICHAS = (
         ),
         "fuente": "docs/investigacion_placas_holgura_vecinos_2026_10_31.md#4",
     },
+    {
+        "id": "P12-1", "fecha": "2026-11-04", "estado": "decidido",
+        "alcance": "placa rectangular; tres tipologias",
+        "contenido": (
+            "La placa rectangular se admite como columna alargada, con element_type=PLACA. "
+            "El rotulo no cambia las ecuaciones. Placas en L, T, Y e irregulares esperan "
+            "P12-10 a P12-13; no sustituirlas por rectangulos. Conjuntos placa-columnas de "
+            "borde y nucleos siguen fuera de alcance."
+        ),
+        "fuente": "docs/fase12_implementacion_placas.md#1",
+    },
+    {
+        "id": "P12-4", "fecha": "2026-11-04", "estado": "decidido",
+        "alcance": "dato opcional del proyectista",
+        "contenido": (
+            "soil.FS_overturning_seismic_required permite declarar el FS al volteo con sismo "
+            "por separado. Sin declararlo se conserva el comportamiento del motor. El agente "
+            "no propone ni escribe ese FS; lo declara el proyectista."
+        ),
+        "fuente": "docs/fase12_implementacion_placas.md#1",
+    },
+    {
+        "id": "P12-5", "fecha": "2026-11-04", "estado": "decidido",
+        "alcance": "anclaje de columnas y placas rectangulares; tres tipologias",
+        "contenido": (
+            "Cada elemento conserva vertical_bar (designacion del catalogo) y "
+            "vertical_bar_hooked. Sin barra o sin declarar el gancho, el anclaje queda "
+            "NO VERIFICADO sin TBD: falta un dato del proyecto. El agente pide los datos "
+            "al proyectista; no elige ni propone la barra o el gancho. Declararlos no "
+            "demuestra que el anclaje cumpla: lo verifica el motor."
+        ),
+        "fuente": "docs/fase12_implementacion_placas.md §1.1",
+    },
+    {
+        "id": "P12-6", "fecha": "2026-11-04", "estado": "decidido",
+        "alcance": "limitacion del refuerzo superior por levantamiento sismico",
+        "contenido": (
+            "Si el campo de diseno despega con sismo, uplift_top_steel queda "
+            "NO VERIFICADO con TBD-C16, tambien para columnas. El motor todavia no disena "
+            "ese acero superior. Declarar la barra vertical no cierra esta limitacion; "
+            "P12-6 A y P12-14 a P12-19 siguen en analisis."
+        ),
+        "fuente": "docs/fase12_implementacion_placas.md §1.2",
+    },
+    {
+        "id": "P12-9", "fecha": "2026-11-04", "estado": "decidido",
+        "alcance": "campo de presion de diseno; tres tipologias",
+        "contenido": (
+            "Una resultante factorizada fuera de la huella, o Pu no positiva, deja "
+            "design_field en FAIL y rechaza la geometria. Explicar la traza del motor; "
+            "no recalcular el campo ni presentar esa alternativa como solucion."
+        ),
+        "fuente": "docs/fase12_implementacion_placas.md §1.2",
+    },
 )
 
 

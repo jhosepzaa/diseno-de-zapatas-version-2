@@ -9,6 +9,72 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega P12 · derivación y agente · 2026-11-04 · Codex
+
+Atendido el pedido trasladado por el proyectista. En `claude/agente` se incorpora el
+contrato de `fase12-placas` (`17caee9`), con respaldo previo
+`codex/respaldo-antes-p12-20261104`. No se integra en main ni se regenera freeze.
+
+Placa rectangular admitida con `element_type=PLACA` en las tres tipologías. Cada elemento
+conserva `vertical_bar` y `vertical_bar_hooked`, sin suponer barra ni convertir `None`
+en `False`; validación del catálogo tomada del DTO existente. Se propagan en derivación,
+archivos y migración v1. Placa en L sigue bloqueada por P12-10 a P12-13. Se actualizan
+notas ETABS y conocimiento del agente P12-1/4/5/6/9; permisos impiden proponer barra,
+gancho o FS, también mediante plantillas. No se llama al proveedor.
+
+Compartidos: `docs/estado_proyecto.md`. Propagación mecánica mínima en interfaz:
+`ui/src/lib/elementos.ts`, dos campos opcionales del contrato, sin valores por defecto.
+No hay cambios propios en motor, DTOs existentes o tests/freeze respecto de `17caee9`.
+Cuatro expectativas propias pasan de CONFORME a NO VERIFICADA por P12-5, con prueba
+expresa del pendiente `anchorage` sin TBD. Se actualiza el antiguo test que excluía la
+placa rectangular y la nota de su lectura ETABS.
+
+Validación focalizada: 312 aprobadas, 1 omitida; tres mutaciones detectadas. Congelamiento:
+112 fallos, 114 aprobadas, 3 omitidas; corresponden a los 73 + 37 + 2 ya documentados por
+el motor. No se declara batería completa verde. 186 Vitest, build con TypeScript y lint
+aprobados. Vitest se ejecuta con dos workers tras un timeout de arranque en la primera pasada.
+Detalle y validación final: `docs/p12_derivacion_elementos_agente_2026_11_04.md`.
+Commit local identificado por el asunto
+`merge(fase12): propagar placas y anclaje en planta y agente`; sin push.
+
+Pedido para 12E, sesión principal: habilitar selección/agrupación de placa rectangular,
+controles manuales de barra/gancho por elemento y actualización de avisos de 02/03 y
+casos de carga faltantes. Persisten filtros de solo columnas y mensajes DI-3 en la pantalla.
+El E2E con placas queda después, como indicó el proyectista; no se amplía aquí P12-10.
+
+## Fase 12 · placas: decisiones aprobadas y pedidos · 2026-11-04 · sesión principal
+
+El proyectista aprobó las recomendaciones P12-1 a P12-9 y pidió que se le hagan saber a esta
+sesión, que ahora trabaja en Codex. Detalle en:
+- `docs/fase12_analisis_cimentacion_placas.md` §7;
+- `docs/fase12_implementacion_placas.md`.
+
+La implementación está en la rama `fase12-placas`. **No entra en `main` hasta que el proyectista
+apruebe el diff del congelamiento** (§5 del documento de implementación).
+
+Lo que cambia para la planta y el agente:
+
+| Decisión | Qué significa |
+|---|---|
+| **P12-1 A** | La placa **rectangular** se diseña como una columna alargada en las tres tipologías. El motor recibe `column.element_type = "PLACA"`, que solo cambia el rótulo |
+| P12-2 A | Sin límite propio de la placa: rigen β (ec. 11-41) y E.050 art. 23.3 |
+| P12-3 A | Núcleo central por defecto; área efectiva (E.050 art. 28) a elección, con `qadm_declared_for_effective_area` para no quedar NO VERIFICADA |
+| **P12-4 B** | Campo nuevo `soil.FS_overturning_seismic_required` (opcional). Sin él, nada cambia |
+| **P12-5 A** | Verificación nueva de anclaje del elemento (E.060 §15.7, §21.12.2.1), con datos `vertical_bar` (designación del catálogo) y `vertical_bar_hooked` en la columna. **Sin ellos, toda alternativa queda NO VERIFICADA** (dato del proyecto, sin TBD) |
+| **P12-6 B** | Si el campo de diseño despega con sismo, `uplift_top_steel` queda NO VERIFICADO con **TBD-C16**. Afecta a casi todos los diseños sísmicos, no solo a placas, hasta que se implemente P12-6 A |
+| P12-7 A | `edge_stirrups`, INFO, §21.12.2.3 |
+| P12-8 | Columnas de borde unidas a la placa y núcleos: fuera de alcance. **Las placas en L, T, Y e irregulares pasan a análisis** (decisiones P12-10 a P12-13) |
+| **P12-9 B** | Una resultante factorizada fuera de la huella **rechaza** la geometría (`design_field` FAIL). Texto: «Resultante factorizada fuera de la huella: no existe campo de presión de diseño.» |
+
+Entradas de traza nuevas:
+- `design_field`, `uplift_top_steel`, `anchorage` y `edge_stirrups`;
+- en la combinada, `anchorage_<columna>` y `edge_stirrups_<columna>`.
+
+Categorías de descarte nuevas de la combinada:
+- `CAMPO_DE_DISENO`;
+- `ACERO_SUPERIOR_LEVANTAMIENTO`;
+- `ANCLAJE_ELEMENTO`.
+
 ## Flujo unificado y cierre F11 · 2026-11-04 · Codex
 
 A pedido del proyectista se incorpora en `claude/agente` el `main` aprobado `a4b464e`,
@@ -226,6 +292,11 @@ Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
+| 2026-11-04 | Principal → planta | **P12-1:** en `planta/derivacion.py::columnas_en_ejes`, admitir `tipo == "placa"` con sección rectangular igual que una columna (mismo giro, θ múltiplo de 90°) y escribir `element_type = "PLACA"` junto a `shape`, `bx_m` y `by_m`, en `column`, en `columns[i]` y en `exterior`/`interior`. La placa en L sigue con `DerivacionImposible`, con el motivo «placa en L: pendiente de las decisiones P12-10 a P12-13» | Decisión P12-1 A del proyectista (2026-11-04). El motor ya la diseña; hoy la deja fuera la derivación («fuera de alcance (DI-3)») | abierto |
+| 2026-11-04 | Principal → planta | **P12-5:** añadir a `Elemento` (modelo v2) el refuerzo vertical, opcional: barra (designación del catálogo, `/api/reference`) y si termina en gancho de 90°. La derivación lo pasa como `vertical_bar` y `vertical_bar_hooked` a cada columna de la petición. Exento en `PROJECT_EXEMPT_FIELDS` (designación y sí/no). Si ETABS no lo da, se declara a mano | Sin esos datos el anclaje (E.060 §15.7) queda NO VERIFICADO y con él todo el proyecto. La pantalla de la pestaña 02 los editará cuando el modelo los tenga | abierto |
+| 2026-11-04 | Principal → planta | Conocimiento del agente (`agente/conocimiento.py`): fichas nuevas o al día con P12-1, P12-4 (FS sísmico declarable, 1,20 de E.030 art. 64.2), P12-5 (qué dato pide el anclaje), P12-6 B (TBD-C16) y P12-9. El agente **no** propone la barra vertical ni el FS: los declara el proyectista | Decisiones del 2026-11-04 | abierto |
+| 2026-11-04 | Principal → planta | Para saber: cuando la Fase 12 entre en `main`, las pruebas de `tests/planta/` y `tests/agente/` que esperan CONFORME (`test_c2_motor.py` líneas 142 y 183, `test_manual.py:48`, `test_agente.py:95`) recibirán NO VERIFICADA por el anclaje sin datos. Se corrigen declarando la barra vertical en sus datos, cuando exista el campo del pedido anterior, o esperando NO VERIFICADA | Efecto previsto de P12-5 A | informado |
+| 2026-11-04 | Principal → planta | **P12-10 (pendiente de decisión):** si el proyectista aprueba representar las secciones irregulares como unión de rectángulos, `Seccion` pasaría de «L con dos alas» a N alas, cada una con su giro (L, T, U, H, cruz, Y). No implementar hasta la decisión | Ampliación del alcance pedida por el proyectista el 2026-11-04 (`docs/fase12_implementacion_placas.md` §6) | en espera |
 | 2026-11-03 | Principal → planta | Para saber: la pestaña 03 se llama ahora **«Cimentaciones»** y su cinta **«Herramientas de Cimentaciones»** (F11-11, a pedido del proyectista). Los E2E de `claude/agente` que buscan `/Cimentación 3D/` o «Herramientas de Cimentación 3D» (`apoyo.ts`, `columnas`, `detalle`, `terreno`) se corrigen al integrar en `main`; las rutas `/disenar` y `/comparar` llevan además `rechazos` en cada grupo (F11-4, aditivo) | Cambio de rótulo, sin cambio de comportamiento | informado |
 | 2026-11-03 | Principal → planta | Al aceptar una tarjeta «crear_grupo» de una combinada, exigir el recubrimiento de la cara superior (`top_cover.case` o `top_cover.explicit_mm`), como `/api/proyecto-planta/grupos/crear` | **F11-3** (`docs/fase11_cierre_e2e_auditoria.md`): sin él el grupo se crea aprobado y no se puede diseñar (error del motor, «Sin diseñar»). El DTO lo tiene opcional; el motor lo necesita (E.060 §7.7.1 depende de la exposición) | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
 | 2026-11-03 | Principal → planta | Tarjeta del agente (`ui/src/agente/`): «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde de la tarjeta | **F11-10**, captura `flujo_07_agente_tarjeta` del E2E del flujo completo | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
@@ -540,6 +611,7 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-11-04 | Sesión principal | `CLAUDE.md` (§6, tabla de TBD de las tres tipologías con TBD-C16; §13, «Placas y elemento soportado»), `docs/estado_proyecto.md` (fila de la fase 12) | Fase 12, rama `fase12-placas`. Sin cambios en `planta/`, `etabs/` ni `agente/` |
 | 2026-11-03 | Sesión principal | `planta/verificaciones.py`, `planta/comparador.py`, `planta/candidatas.py`, `planta/modelo.py` (comentarios), `agente/conocimiento.py`, `tests/planta/test_c2_motor.py`, `tests/agente/test_conocimiento.py` | **Decisión del proyectista: holgura mínima 0,10 m** cuando el proyecto no declara otra (`verificaciones.HOLGURA_MINIMA_PROGRAMA_M`, `holgura_minima_m`). La ficha `holgura_preliminar` pasa a «decidido». Integración de `claude/agente` en `main`: no se monta «04 Proyecto completo» (repite las pestañas 02 y 03 y el archivo de `main`); `PlantaManual`, `plantaManualApi`, `DatosGrupo` y `planta_manual.e2e.ts` se retiran de `main`; `agente_integrado.e2e.ts` pasa a la pestaña 04 «Agente». Ver `docs/integracion_claude_agente_2026_11_03.md` |
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |
@@ -558,5 +630,5 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Tema | Pregunta | Estado |
 |---|---|---|---|
-| 2026-10-29 | DI-12 | ¿Confirma la lista de rutas que el agente nunca propone cambiar (`planta/herramientas.py`, `RUTAS_PROHIBIDAS_AL_AGENTE`)? | abierta |
-| 2026-10-29 | Datos | Modelos de prueba de ETABS 16 y 22, la clave de API de Anthropic, la holgura mínima entre cimentaciones y los umbrales de R1–R3 | abierta |
+| 2026-10-29 | DI-12 | ¿Confirma la lista de rutas que el agente nunca propone cambiar (`planta/herramientas.py`, `RUTAS_PROHIBIDAS_AL_AGENTE`)? | **confirmada** el 2026-11-03: «Todos esos datos del suelo del terreno, los criterios y demás sí se te proporcionarán»; los declara el proyectista y el agente no los propone. La lista queda como está |
+| 2026-10-29 | Datos | Modelos de prueba de ETABS 16 y 22, la clave de API de Anthropic, la holgura mínima entre cimentaciones y los umbrales de R1–R3 | **en parte** (2026-11-03): ETABS 22 resuelto (C1); holgura mínima 0,10 m, criterio del programa; los datos del suelo, los criterios y los umbrales los declara el proyectista en cada proyecto; la clave, cuando él avise para la C4 |

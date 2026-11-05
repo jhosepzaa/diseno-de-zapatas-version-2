@@ -196,6 +196,7 @@ D10_2B_ADOPTED_NOTE = (
 # Etiquetas de procedencia del FS. La cadena viaja a la traza, de modo que al leerla se
 # distingue un valor normativo de uno adoptado.
 FS_SOURCE_DECLARED = "declarado por el proyectista"
+FS_SOURCE_DECLARED_SEISMIC = "declarado por el proyectista para el volteo con sismo (P12-4)"
 FS_SOURCE_PROGRAM_OVERTURNING = (
     "criterio del programa D10-2b: 1,50 (coincide con E.020 art. 21)"
 )
@@ -215,14 +216,17 @@ E020_DEAD_LOAD_ONLY_NOTE = (
 
 
 def _fs_overturning_required(
-    combo: LoadCombination, declared: float | None
+    combo: LoadCombination, declared: float | None, declared_seismic: float | None = None
 ) -> tuple[float | None, str]:
     """FS exigido a ESTA combinación, con la procedencia del criterio.
 
-    Prioridad: lo declarado por el proyectista manda siempre. En su ausencia rige el
+    Prioridad: lo declarado por el proyectista manda siempre. Con sismo, primero el FS
+    declarado para el volteo sísmico (P12-4 B) y luego el general. En su ausencia rige el
     criterio adoptado en D10-2b —1,50 con y sin sismo—, que en el caso sísmico es más
     estricto que E.030 art. 64.2. La cadena devuelta lo dice; no se presenta 1,50 como
     exigencia textual de la norma."""
+    if combo.includes_seismic_loads and declared_seismic is not None:
+        return declared_seismic, FS_SOURCE_DECLARED_SEISMIC
     if declared is not None:
         return declared, FS_SOURCE_DECLARED
     if combo.includes_seismic_loads:
@@ -576,11 +580,12 @@ def _check_overturning_axis(
     # combinaciones pueden tener criterios distintos (o ninguno). Se separan en las que
     # tienen criterio aplicable y las que no, y gobierna la de peor desenlace.
     declared = soil.FS_overturning_required
-    con_criterio = [c for c in relevant if _fs_overturning_required(c, declared)[0] is not None]
-    sin_criterio = [c for c in relevant if _fs_overturning_required(c, declared)[0] is None]
+    declared_s = soil.FS_overturning_seismic_required
+    con_criterio = [c for c in relevant if _fs_overturning_required(c, declared, declared_s)[0] is not None]
+    sin_criterio = [c for c in relevant if _fs_overturning_required(c, declared, declared_s)[0] is None]
 
     peor_con_criterio = (
-        min(con_criterio, key=lambda c: _fs(c) / _fs_overturning_required(c, declared)[0])
+        min(con_criterio, key=lambda c: _fs(c) / _fs_overturning_required(c, declared, declared_s)[0])
         if con_criterio
         else None
     )
@@ -590,7 +595,7 @@ def _check_overturning_axis(
     # y una que no puede juzgarse manda sobre las que cumplen. Nunca al revés: un PASS
     # no debe tapar un NO VERIFICADO.
     if peor_con_criterio is not None and _fs(peor_con_criterio) < _fs_overturning_required(
-        peor_con_criterio, declared
+        peor_con_criterio, declared, declared_s
     )[0]:
         governing = peor_con_criterio
     elif peor_sin_criterio is not None:
@@ -599,7 +604,7 @@ def _check_overturning_axis(
         governing = peor_con_criterio
 
     assert governing is not None
-    fs_required, fs_source = _fs_overturning_required(governing, declared)
+    fs_required, fs_source = _fs_overturning_required(governing, declared, declared_s)
     (
         m_total, m_dead, m_applied, lectura, h_force, N, n_exacta, m_stab, m_over, fs
     ) = _valores(governing)
@@ -683,6 +688,9 @@ def _check_overturning_axis(
                 if fs_source == FS_SOURCE_PROGRAM_OVERTURNING_SEISMIC
                 else "FS 1,50: criterio del programa (D10-2b), coincide con E.020 art. 21"
                 if fs_source == FS_SOURCE_PROGRAM_OVERTURNING
+                else "FS adoptado por el proyectista para el volteo con sismo; E.030 art. 64.2 "
+                "exige 1,20"
+                if fs_source == FS_SOURCE_DECLARED_SEISMIC
                 else "FS adoptado por el proyectista"
             )
         ),

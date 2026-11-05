@@ -109,13 +109,14 @@ def test_un_elemento_en_dos_grupos_aprobados():
     modelo.abrir(datos)
 
 
-def test_placas_fuera_de_alcance_en_un_grupo():
+def test_placa_rectangular_admitida_en_un_grupo():
     datos = _proyecto()
     datos["elementos"][0] = {"id": "C1", "tipo": "placa", "seccion": {"bx_m": 3.0, "by_m": 0.25}, "x_m": 3, "y_m": 2}
-    with pytest.raises(ValidationError, match="fuera de alcance"):
-        modelo.abrir(datos)
+    datos['grupos'][0]['peticion']['column'] = {
+        'shape': 'rectangular', 'bx_m': 3.0, 'by_m': 0.25, 'element_type': 'PLACA'}
+    assert not modelo.abrir(datos).elementos[0].fuera_de_alcance
     datos["grupos"] = []  # dibujada, sin diseñar: válido
-    assert modelo.abrir(datos).elementos[0].fuera_de_alcance
+    assert not modelo.abrir(datos).elementos[0].fuera_de_alcance
 
 
 def test_placa_en_l_girada_dentro_y_fuera():

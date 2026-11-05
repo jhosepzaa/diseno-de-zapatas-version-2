@@ -135,7 +135,7 @@ def disenar_planta(proyecto, grupos: list[str] | None = None, registro: dict | N
     if sin_cimentacion:
         pendientes.append(f"Elementos sin cimentación aprobada: {sin_cimentacion}.")
     if placas:
-        pendientes.append(f"Placas fuera de alcance, sin cimentación diseñada (DI-3): {placas}.")
+        pendientes.append(f"Placas en L fuera de alcance, sin cimentación diseñada (P12-10 a P12-13): {placas}.")
     sin_disenar = [e.clave for e in evs if e.estado is None]
     if sin_disenar:
         pendientes.append(f"Grupos que no se pudieron diseñar: {sin_disenar}.")

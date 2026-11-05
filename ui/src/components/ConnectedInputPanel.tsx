@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ElementoSoportado } from "./ElementoSoportado";
 import SiteLimitsPanel from "./SiteLimitsPanel";
 import { MODELOS_ANALISIS, MODOS_PAR, MODOS_APOYO_VIGA, DECLARACIONES_RIGIDEZ, MODOS_PESO_VIGA } from "../lib/opcionesDeclaraciones";
 import { conDimension, conForma } from "../lib/columna";
@@ -198,6 +199,7 @@ export default function ConnectedInputPanel({
           {num(`bx (${u.length})`, c.bx_m, (n) => setColumna(cual, conDimension(c, { bx_m: n })))}
           {num(`by (${u.length})`, c.by_m, (n) => setColumna(cual, conDimension(c, { by_m: n })))}
         </div>
+        <ElementoSoportado valor={c} onChange={(cambio) => setColumna(cual, cambio)} />
         <div className="combo-fields">
           {(["x", "y"] as const).map((eje) => {
             const clave = eje === "x" ? "hook_type_x" : "hook_type_y";

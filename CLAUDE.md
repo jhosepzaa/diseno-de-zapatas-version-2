@@ -173,6 +173,12 @@ TBD vigentes de la conectada:
 | C12 | Contacto unilateral / despegue | **resuelto en aislada y combinada** (decisión 1, 2026-09-20): `unilateral_contact` lo resuelve por equilibrio. En la CONECTADA el despegue del sistema sigue rechazando el candidato, que es otra cosa: ahí lo que despega es una zapata entera, no parte de una huella |
 | C13 | Factorización del peso propio explícito en combinaciones factorizadas | **cerrado.** Modo por casos: × factor de CM de la composición. Modo directo: factor declarado por el proyectista (`beam.self_weight_dead_load_factor`); sin declararlo, NO VERIFICADO sin `open_tbd` |
 
+TBD de las tres tipologías:
+
+| TBD | Tema | Estado |
+|---|---|---|
+| C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **abierto** (Fase 12, P12-6 B, 2026-11-04): si el campo de diseño despega en una combinación con sismo, `uplift_top_steel` queda NO VERIFICADO. Su diseño (P12-6 A) está en análisis, decisiones P12-14 a P12-19 de `docs/fase12_implementacion_placas.md` |
+
 C2 quedó resuelto (k_s se cancela en cuerpo rígido); C3, C6–C10 son históricos; ver
 `docs/fase4_auditoria.html` antes de reutilizar su número. Los TBD nuevos toman el
 siguiente número libre.
@@ -477,6 +483,22 @@ La causa del fallo es explícita (`PunchingFailureCause`):
 `critical_section_fits = False` **no** significa «sección inservible»: las secciones de
 borde y esquina con 3 o 2 lados son usables. El diagnóstico al usuario sigue la causa
 física real.
+
+### Placas y elemento soportado (Fase 12, 2026-11-04)
+
+Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
+`docs/fase12_implementacion_placas.md`). Las tres tipologías, una sola implementación:
+
+- **La placa rectangular es una columna alargada** (P12-1 A). `Column.element_type` solo
+  rotula; placa y columna de la misma sección dan el mismo resultado (I12-1).
+- **Campo de diseño** (`engine/foundation/design_field.py`): una resultante factorizada fuera
+  de la huella, o Pu ≤ 0, es FAIL (P12-9 B); el despegue en una combinación con sismo deja
+  `uplift_top_steel` NO VERIFICADO con TBD-C16 (P12-6 B).
+- **Anclaje del elemento** (`engine/foundation/supported_element.py`, E.060 §15.7 y
+  §21.12.2.1, P12-5 A): datos `vertical_bar` y `vertical_bar_hooked`; sin ellos, NO
+  VERIFICADO sin `open_tbd`. §21.12.2.3 es una indicación INFO (P12-7 A).
+- **FS al volteo con sismo** declarable aparte (`FS_overturning_seismic_required`, P12-4 B).
+- Placas en L, T e irregulares y diseño del acero superior: en análisis (P12-10 a P12-19).
 
 ### Combinada
 

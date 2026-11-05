@@ -4,6 +4,20 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-04.
 
+## P12 · derivación de placa rectangular y anclaje por elemento · 2026-11-04
+
+Se incorpora en la rama de planta el contrato `fase12-placas` (`17caee9`), sin integración
+en main. Placa rectangular admitida como `element_type=PLACA`; barra vertical y gancho
+declarados por elemento se conservan y derivan en las tres tipologías y en archivos v1/v2.
+Placa en L sigue fuera (P12-10 a P12-13 pendientes). El agente recibe P12-1/4/5/6/9 y no
+propone barra, gancho ni FS. Sin datos de anclaje se conserva NO VERIFICADA.
+
+Validación focalizada: 312 aprobadas y 1 omitida; 186 Vitest, tipos/build y lint aprobados;
+tres mutaciones detectadas. Freeze:
+112 fallos previstos por fase 12, 114 aprobadas y 3 omitidas; no se regeneran baselines.
+No está habilitado el cierre en main. La edición/selección en pantalla y el E2E con placas
+corresponden a la siguiente integración. Detalle: `docs/p12_derivacion_elementos_agente_2026_11_04.md`.
+
 ## Flujo unificado y contratos F11 del agente · 2026-11-04
 
 La rama de planta incorpora el `main` aprobado hasta `a4b464e`, conservando la revisión
@@ -125,6 +139,7 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 8b · Archivo del proyecto en planta | **hecho** (2026-11-02): guardar siempre (v2 completo o borrador v2 con lo que falta), abrir con validación entera, convertir una cimentación suelta en proyecto, recientes, cambios sin guardar, nombre y unidades del proyecto | `docs/archivo_proyecto_planta.md` |
 | 10 · Memoria del proyecto | **hecha** (2026-11-02): memoria del proyecto completo en las unidades del proyecto (formato de memoria de cimentaciones: normas, materiales, suelo, cargas, combinaciones, planta, cuadro, diseño por cimentación, conjunto, metrado, decisiones, conclusiones y anexo); resultados de las memorias individuales en las unidades elegidas; **defecto de unidades corregido** en los valores por defecto, en la planta (2026-11-02) y en la API general (2026-11-03). **Casos de proyecto congelados** (2026-11-03, aprobados): `tests/freeze/baseline_proyecto.json`, dos proyectos (dos aisladas en tonf; conectada, combinada y aislada en SI). **Decisión A** (2026-11-03): en la planta la posición de la combinada la elige el programa salvo que se declare | `docs/fase10_memoria_proyecto.md` |
 | 11 · Cierre con E2E y auditoría | **hecha** (2026-11-03): E2E del flujo completo de un proyecto vacío a la memoria y el archivo (terreno, columna a mano, cargas a mano y de ETABS, agente sin clave y con tarjeta simulada, reglas R1–R3, diseño, 3D, memoria, guardar). Auditoría: 15 hallazgos; corregidos los 4 altos (proyecto no SI guardado como borrador; combinada sin recubrimiento superior; datos perdidos al cambiar de unidades; columnas con y sin sismo en un grupo, F11-1 con la decisión A + B: aviso y «Completar con cero») y los de presentación; después, F11-4 (motivo del rechazo del motor en la planta) y F11-11 (la pestaña 03 se llama «Cimentaciones»); abiertos dos pedidos a la sesión de planta | `docs/fase11_cierre_e2e_auditoria.md` |
+| 12 · Cimentación de placas | **implementación en la rama `fase12-placas`** (2026-11-04), decisiones P12-1 a P12-9 aprobadas: placa rectangular como columna alargada, FS al volteo con sismo declarable, anclaje del elemento (§15.7), campo de diseño fuera de la huella (FAIL), levantamiento sísmico (NO VERIFICADO, TBD-C16) y §21.12.2.3 (INFO). **Congelamiento pendiente de aprobación** (sin cambios de números; estados PASS → NO VERIFICADO por el anclaje sin datos). En análisis: placas irregulares (P12-10 a P12-13) y acero superior (P12-14 a P12-19). Falta la derivación de la planta (pedido a la sesión de planta) | `docs/fase12_analisis_cimentacion_placas.md`, `docs/fase12_implementacion_placas.md`, `docs/fase12_diff_congelamiento.md` |
 
 Abierto de la integración:
 - ~~un modelo de prueba de ETABS 16 y de ETABS 22~~: resuelto con el modelo «MOD 01 1908 V1

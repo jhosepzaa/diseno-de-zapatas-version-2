@@ -39,6 +39,17 @@ from engine.foundation.depth_solver import (
     seismic_reduction_unavailable_note,
     soil_actions,
 )
+from engine.foundation.design_field import (
+    DESIGN_FIELD_DISCARD_REASON,
+    assess_design_field,
+    design_field_trace_entry,
+    uplift_trace_entry,
+)
+from engine.foundation.supported_element import (
+    ANCHORAGE_DISCARD_REASON,
+    anchorage_trace_entry,
+    edge_stirrups_trace_entry,
+)
 from engine.foundation.combined_stability import (
     HYPOTHESES as STABILITY_HYPOTHESES,
     SEISMIC_HYPOTHESES as STABILITY_SEISMIC_HYPOTHESES,
@@ -1281,6 +1292,31 @@ def solve_combined_footing(
         if P_res > 0.0:
             resultantes_factorizadas[nombre] = (P_res, Mx_res / P_res, My_res / P_res)
 
+    # --- Fase 12: campo de diseño de la RESULTANTE (P12-9 B, P12-6 B) ------------
+    # La misma verificación que la aislada, con la carga que produce el campo: la
+    # resultante de todas las columnas respecto del centroide, como en el punzonamiento.
+    combos_campo = []
+    for nombre in [c.name for c in layout.columns[0].loads.factored]:
+        P_res = Mx_res = My_res = 0.0
+        sismo = False
+        for col in layout.columns:
+            k = _combo_by_name(col, nombre, factored=True)
+            if k is None:
+                continue
+            P_res += k.P_kN
+            Mx_res += k.Mx_kNm + k.P_kN * col.offset_x_m
+            My_res += k.My_kNm + k.P_kN * col.offset_y_m
+            sismo = sismo or k.includes_seismic_loads
+        ex_res, ey_res = (Mx_res / P_res, My_res / P_res) if P_res > 0.0 else (0.0, 0.0)
+        combos_campo.append((nombre, P_res, ex_res, ey_res, sismo))
+    campo_diseno = assess_design_field(combos_campo, B, L)
+    trace.add(design_field_trace_entry(campo_diseno))
+    if campo_diseno.status is CheckStatus.FAIL:
+        descartar("design_field", "resultante_fuera_de_la_huella", None, DESIGN_FIELD_DISCARD_REASON)
+    entrada_levantamiento = uplift_trace_entry(campo_diseno)
+    if entrada_levantamiento is not None:
+        trace.add(entrada_levantamiento)
+
     punzonamientos: list[PunchingShearResult] = []
     for col in layout.columns:
         evaluadas_punzonamiento = []
@@ -1309,7 +1345,7 @@ def solve_combined_footing(
         trace.add(
             CalculationTraceEntry(
                 id=f"punching_{col.label}",
-                description=f"Punzonamiento alrededor de la columna {col.label}",
+                description=f"Punzonamiento alrededor de la {col.placement.column.element_label} {col.label}",
                 equation_symbolic=("v_max <= φvn, incluyendo el momento local M_S"
                                    if r.moment_transfer else "Vu <= φVc, con Vc = mín(11-41, 11-42, 11-43)"),
                 equation_substituted=r.equation_substituted,
@@ -1337,6 +1373,33 @@ def solve_combined_footing(
                 col.label,
                 f"Punzonamiento en {col.label} no cumple.",
             )
+
+    # --- Fase 12: anclaje de cada elemento (P12-5 A) y estribos de borde (P12-7 A) ----
+    for col in layout.columns:
+        elemento = col.placement.column
+        anclaje = anchorage_trace_entry(
+            elemento, col.loads.factored, h_m, cover_bottom_m, db,
+            concrete.fc_MPa, steel.fy_MPa,
+            entry_id=f"anchorage_{col.label}",
+            element_name=f"{elemento.element_label} {col.label}",
+        )
+        trace.add(anclaje)
+        if anclaje.status is CheckStatus.FAIL:
+            descartar(f"anchorage_{col.label}", "anclaje", col.label, ANCHORAGE_DISCARD_REASON)
+        margenes = (
+            B / 2.0 + col.offset_x_m - elemento.bx_m / 2.0,
+            B / 2.0 - col.offset_x_m - elemento.bx_m / 2.0,
+            L / 2.0 + col.offset_y_m - elemento.by_m / 2.0,
+            L / 2.0 - col.offset_y_m - elemento.by_m / 2.0,
+        )
+        estribos = edge_stirrups_trace_entry(
+            elemento, margenes, h_m,
+            any(c.includes_seismic_loads for c in col.loads.factored),
+            entry_id=f"edge_stirrups_{col.label}",
+            element_name=f"{elemento.element_label} {col.label}",
+        )
+        if estribos is not None:
+            trace.add(estribos)
 
     # --- Limitaciones del motor relevantes para ESTE cálculo (H5) -----------------
     # El mismo recorrido del registro que la aislada (depth_solver), una vez por limitación

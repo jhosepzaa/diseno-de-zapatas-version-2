@@ -331,6 +331,8 @@ export interface SoilInput {
   cohesion_kPa: number | null;
   FS_sliding_required: number | null;
   FS_overturning_required: number | null;
+  /** P12-4 B: FS al volteo exigido solo con sismo; null = rige el de arriba. */
+  FS_overturning_seismic_required?: number | null;
   /** E.050 art. 21 — por defecto APAGADO, debe declararlo el usuario. */
   allow_temporary_increase_30pct: boolean;
   /** E.030 art. 29 — por defecto APAGADO, debe declararlo el usuario. */
@@ -356,9 +358,16 @@ export interface UnitsInput {
   unit_weight: string;
 }
 
+/** Fase 12: qué es el elemento soportado y con qué barra ancla en la zapata (E.060 §15.7). */
+export interface ElementoSoportadoInput {
+  element_type?: "COLUMNA" | "PLACA";
+  vertical_bar?: string | null;
+  vertical_bar_hooked?: boolean | null;
+}
+
 export interface DesignRequest {
   project_name: string;
-  column: { shape: string; bx_m: number; by_m: number; offset_x_m?: number; offset_y_m?: number };
+  column: { shape: string; bx_m: number; by_m: number; offset_x_m?: number; offset_y_m?: number } & ElementoSoportadoInput;
   materials: MaterialsInput;
   soil: SoilInput;
   search: {
@@ -495,7 +504,7 @@ export const STATUS_ORDER: CheckStatus[] = ["PASS", "INFO", "WARNING", "NO VERIF
 // Zapata combinada — Fase 2
 // =========================================================================
 
-export interface CombinedColumnInput {
+export interface CombinedColumnInput extends ElementoSoportadoInput {
   label: string;
   shape: string;
   bx_m: number;
@@ -998,7 +1007,7 @@ export type StatusLabel =
 /** @deprecated Alias del vocabulario único; se conserva por los importadores. */
 export type ConnectedStatusLabel = StatusLabel;
 
-export interface ConnectedColumnInput {
+export interface ConnectedColumnInput extends ElementoSoportadoInput {
   label: string;
   shape?: "cuadrada" | "rectangular" | "circular";
   bx_m: number;

@@ -588,6 +588,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     shape=c.shape,
                     bx_m=length_to_m(c.bx_m, units.length),
                     by_m=length_to_m(c.by_m, units.length),
+                    **mapping.supported_element_fields(c),
                 ),
                 distance_from_first_m=length_to_m(c.distance_from_first_m, units.length),
                 transverse_offset_m=length_to_m(c.transverse_offset_m, units.length),
@@ -918,6 +919,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
                 shape=c.shape,
                 bx_m=length_to_m(c.bx_m, units.length),
                 by_m=length_to_m(c.by_m, units.length),
+                **mapping.supported_element_fields(c),
             ),
             distance_from_first_m=length_to_m(c.distance_from_first_m, units.length),
             transverse_offset_m=length_to_m(c.transverse_offset_m, units.length),
@@ -1062,6 +1064,7 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             shape=dto.shape,
             bx_m=length_to_m(dto.bx_m, units.length),
             by_m=length_to_m(dto.by_m, units.length),
+            **mapping.supported_element_fields(dto),
         )
 
     # Los tres modos van SIN valor por defecto en el motor a propósito: ninguna norma
