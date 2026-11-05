@@ -9,6 +9,17 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Pedido: barra vertical por defecto en el agente · 2026-11-05 · sesión principal
+
+Decisión del proyectista: el agente declara **1/2" con gancho** por defecto en todo elemento
+sin barra (`vertical_bar`, `vertical_bar_hooked`), rotulado como SUPUESTO, y lo cambia cuando
+el usuario lo pide. Encargo completo, para copiar: `docs/prompt_codex_barra_vertical_por_defecto.md`.
+En el edificio dual: 5/8" con gancho en las columnas de pórtico y 1/2" con gancho en las de
+confinamiento. **No regenerar `baseline_proyecto.json`:** anotar aquí el diff.
+
+En la sesión principal, en paralelo: acero superior por levantamiento (P12-6 A, decisiones
+P12-14 a P12-19 cerradas), que cierra TBD-C16.
+
 ## Fase 13 · edificio dual y corrida: decisiones aprobadas y pedidos · 2026-11-05 · sesión principal
 
 El proyectista aprobó D13-1 a D13-8 (`docs/fase13_analisis_cimentacion_corrida.md` §9) y

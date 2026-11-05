@@ -263,6 +263,20 @@ implementación.
 
 ## 7. Ampliación: acero superior por levantamiento (P12-6 A, decisiones P12-14 a P12-19)
 
+> **Decisiones CERRADAS el 2026-11-05.** El proyectista aprobó P12-14 a P12-18 («Apruebo desde
+> P12-14 a P12-18») y eligió **B en P12-19** (toda combinación factorizada con momento negativo
+> en la cara). P12-18 se aprobó en su versión corregida del mismo día:
+> - el recubrimiento superior por defecto es el mínimo de E.060 §7.7.1 b), porque la cara
+>   superior queda en contacto permanente con el relleno: 40 mm para barras de 5/8" o
+>   menores y 50 mm para 3/4" o mayores;
+> - el proyectista puede declarar uno mayor;
+> - ya no queda NO VERIFICADO por falta de ese dato.
+>
+> Barra vertical de los casos sin dato (P12-20): el proyectista encarga a la sesión de planta
+> que el AGENTE declare 1/2" con gancho por defecto, como supuesto modificable
+> (`docs/prompt_codex_barra_vertical_por_defecto.md`). El motor sigue recibiendo `None` cuando
+> nadie declara nada.
+
 ### El problema físico
 
 Con despegue, la parte de la zapata sin presión del suelo cuelga como voladizo. Su peso propio y
