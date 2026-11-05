@@ -4,6 +4,20 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-05.
 
+## Sismo declarado, SERVICIO y propuesta de lindero · 2026-11-05
+
+El proyectista aclara que SXDISEÑO/SYDISEÑO ya incluyen escalamiento y se reciben de la
+tabla final AJ3:AO73; MODO X/Y solo da signos. Se registra como entrada declarada, sin
+volver a exigir definiciones de modos para recibirla. La nueva hoja SERVICIO, Base CM+CV,
+coincide con CM_ABOVE+CV_ABOVE del F2K en los 71 apoyos al transformar signos/unidades:
+máximas diferencias menores que 0,0005 kN o kN·m. SERVICIO es control, no carga adicional.
+
+Se prepara la propuesta de lote por caras exteriores del esquema CAD: 7,00×18,50 m si
+el DWG está en metros; en ejes F2K, X de −0,05 a 6,95 e Y de −0,125 a 18,375. Requiere
+confirmación de propiedad y unidades antes de aplicarse. No se desplazan acciones ni se
+modifican momentos de las columnas. Croquis, evidencia y coordinación con la revisión de
+Claude: `docs/lindero_y_servicio_4niveles_2026_11_05.md`.
+
 ## Fuente sísmica recibida · Excel de signos modales · 2026-11-05
 
 Se revisa `CORRECCIÓN SIGNOS X-Y.xlsx`, sin modificarlo. SIGNO X y SIGNO Y contienen
@@ -11,9 +25,11 @@ Se revisa `CORRECCIÓN SIGNOS X-Y.xlsx`, sin modificarlo. SIGNO X y SIGNO Y cont
 SXDISEÑO/SYDISEÑO por signos de MODO X/MODO Y. 1704 fórmulas y caches contrastadas con
 reconstrucción independiente. Los ceros modales no nulos en magnitud afectan solo a MZ.
 
-Los datos sísmicos ya están aportados, pero falta conocer definiciones/factores de casos y
-modos, versión/modelo y formalizar la hipótesis de uso del vector con signos. La asignación
-no acredita simultaneidad ni elimina por sí sola el rechazo vigente a espectros crudos.
+Pendiente histórico de la primera entrega: conocer definiciones/factores de casos y modos,
+versión/modelo y formalizar el uso del vector con signos. La aclaración posterior del
+proyectista, registrada arriba, resuelve la fuente y el escalamiento y permite recibir la
+tabla final declarada sin exigir esas definiciones. La asignación no acredita simultaneidad
+ni habilita por sí sola la importación de espectros crudos sin signos.
 No se habilita la importación ni se declara conformidad. Detalle y fuentes CSI:
 `docs/revision_signos_modal_excel_2026_11_05.md`.
 

@@ -9,6 +9,30 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Aclaración de sismo, SERVICIO y lote propuesto · 2026-11-05 · Codex
+
+El proyectista confirma SXDISEÑO/SYDISEÑO ya escalados y ordena usar la última tabla
+AJ3:AO73; MODO X/Y solo aporta signos. Se reconoce esa entrada declarada, sin mantener
+las definiciones de modos como requisito para recibirla ni volver a escalarla. Se consulta
+la revisión de la sesión principal en `docs/fase13_revision_modelo_dual.md`, hasta `ec371af`.
+No se escribe en esa copia de trabajo.
+
+SERVICIO ya está en el Excel (nuevo hash 540b9260…). Se reproduce el control con el
+registro único de unidades: CM_ABOVE+CV_ABOVE corresponde a (-FX,-FY,+FZ,-MX,-MY,-MZ) de
+las 71 reacciones; todas las diferencias máximas son menores que 0,0005 kN o kN·m.
+SERVICIO no se suma a CM/CV. Se conserva la distinción reacción Excel / acción F2K.
+
+Para responder al lindero solicitado: caras CAD 67BAE/67BB0, envolvente 7,00×18,50;
+suponiendo metros y origen A–1, vértices (-0,05;-0,125), (6,95;-0,125),
+(6,95;18,375), (-0,05;18,375). Propuesta pendiente de confirmar propiedad/unidades y calle;
+no se aplica como lote definitivo. No se modifican las referencias de las acciones de las
+columnas ni se añade P·e por la discrepancia geométrica. La lectura sigue siendo de AutoCAD 2027.
+
+Detalle: `docs/lindero_y_servicio_4niveles_2026_11_05.md`, dos evidencias JSON y croquis.
+Compartido: `docs/estado_proyecto.md`. Entrega documental, sin cambios de motor ni freeze;
+no se repite la batería de cálculo. Commit por asunto
+`docs: registrar sismo declarado servicio y propuesta de lindero`; sin push ni mensajes.
+
 ## Excel de signos modales recibido · 2026-11-05 · Codex
 
 El proyectista comparte la asignación de signos CQC con referencia MODO X/MODO Y y aporta

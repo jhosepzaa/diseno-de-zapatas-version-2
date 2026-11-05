@@ -1,5 +1,14 @@
 # Revisión del Excel de signos modales · 2026-11-05
 
+## Actualización posterior del proyectista
+
+El proyectista confirma que SXDISEÑO/SYDISEÑO ya están escalados para diseño, que los modos
+solo aportan signos y que se debe leer la tabla final AJ3:AO73. Se reciben esos valores
+como datos declarados; no se exige reconstruir sus modos para recibirlos. El libro ahora
+incluye SERVICIO y tiene otro hash. Contraste y alcance actuales:
+`docs/lindero_y_servicio_4niveles_2026_11_05.md`.
+La revisión y los pendientes siguientes conservan el estado de la primera entrega.
+
 ## Fuente y alcance
 
 El proyectista aporta `CORRECCIÓN SIGNOS X-Y.xlsx`, de
