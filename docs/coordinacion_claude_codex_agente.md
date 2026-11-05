@@ -9,6 +9,29 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Excel de signos modales recibido · 2026-11-05 · Codex
+
+El proyectista comparte la asignación de signos CQC con referencia MODO X/MODO Y y aporta
+`CORRECCIÓN SIGNOS X-Y.xlsx`. Revisión de solo lectura: dos hojas, 71 apoyos de Base por
+dirección, mismos Unique Name que el F2K, 1704 fórmulas/caches coherentes con la regla
+IF(modal<0,-1,+1). Hay ceros modales con magnitud espectral no nula: 30 en X y 19 en Y,
+todos MZ; la hoja les asigna +1. No se modifica el libro ni se aplican cargas.
+
+La explicación del procedimiento y la documentación técnica CSI se distinguen de la
+normativa: la asignación no prueba recuperar máximos simultáneos. Hace falta conocer
+definiciones/factores de SXDISEÑO/SYDISEÑO y MODO X/MODO Y, versión/modelo y precisar el
+contrato de uso con ±S y agrupación de apoyos. El agente no elegirá modo ni signos por sí solo.
+No se retira el rechazo de espectros crudos de `etabs/correspondencia.py`. La conversión
+reacción→carga y ejes sigue centralizada, sin confundir esta fuente con POINTLOAD de SAFE.
+
+Pedido a la sesión del motor: contrastar el uso de los vectores asignados para cimentación
+y corrida antes de habilitarlo, con las definiciones del proyectista y trazabilidad de la
+hipótesis. La fuente sísmica está recibida; la interpretación aún no queda cerrada.
+Detalle: `docs/revision_signos_modal_excel_2026_11_05.md`; evidencia JSON en `docs/datos/`.
+Compartido: `docs/estado_proyecto.md`. Solo revisión documental, sin cambios de cálculo,
+contratos o freeze. Commit por asunto `docs: revisar signos modales del Excel sismico`;
+sin push ni mensajes enviados a otros chats.
+
 ## Caso nuevo F2K/DWG revisado · 2026-11-05 · Codex
 
 El proyectista aporta `ARCHIVO EXPORTACIÓN.F2K` y `ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg`

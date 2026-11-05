@@ -4,6 +4,19 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-05.
 
+## Fuente sísmica recibida · Excel de signos modales · 2026-11-05
+
+Se revisa `CORRECCIÓN SIGNOS X-Y.xlsx`, sin modificarlo. SIGNO X y SIGNO Y contienen
+71 apoyos de Base cada una, exactamente los IDs del F2K. La hoja multiplica las magnitudes
+SXDISEÑO/SYDISEÑO por signos de MODO X/MODO Y. 1704 fórmulas y caches contrastadas con
+reconstrucción independiente. Los ceros modales no nulos en magnitud afectan solo a MZ.
+
+Los datos sísmicos ya están aportados, pero falta conocer definiciones/factores de casos y
+modos, versión/modelo y formalizar la hipótesis de uso del vector con signos. La asignación
+no acredita simultaneidad ni elimina por sí sola el rechazo vigente a espectros crudos.
+No se habilita la importación ni se declara conformidad. Detalle y fuentes CSI:
+`docs/revision_signos_modal_excel_2026_11_05.md`.
+
 ## Nuevo caso recibido · F2K y DWG de cuatro niveles · 2026-11-05
 
 Se revisan los archivos de `D:/Modelo para el programa/`, sin aplicar sus cargas ni fijar
