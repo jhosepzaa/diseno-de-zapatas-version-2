@@ -47,7 +47,8 @@ El sistema es de pórticos de concreto armado en X y de albañilería en Y.
 
 ## Lo que falta o hay que aclarar
 
-1. **No hay sismo en el F2K.** Hay que volver a exportar con los casos sísmicos X e Y, o
+1. **No hay sismo en el F2K.** *(Cubierto el 2026-11-05 por el Excel de corrección de
+   signos; ver la última sección.)* Hay que volver a exportar con los casos sísmicos X e Y, o
    entregar la tabla de reacciones en la base de ETABS por caso de carga. Si el sismo es
    espectral, las reacciones salen sin signo: el programa arma CM ± S y eso alcanza para las
    combinaciones, pero hay que saberlo.
@@ -75,3 +76,76 @@ Es una lectura preliminar para orientar las decisiones de la fase 13, **sin dise
 - Columnas de pórtico interiores:
   - en los ejes 1 y 2, las de 2,80 y 4,10 m están a 1,30 m entre ejes: probablemente combinada;
   - en el eje C, en 5 y 6: aisladas o conectadas.
+
+## Sismo: Excel de corrección de signos (2026-11-05)
+
+Entregado por el proyectista:
+`D:\Usuarios\Documents\etabs\S17_MATERIAL UTILIZADO\S17_MATERIAL UTILIZADO\CORRECCIÓN SIGNOS X-Y.xlsx`
+(creado y modificado el 21/04/2023, el mismo día que el F2K). Se leyó como XML, sin
+modificarlo.
+
+### Qué contiene
+
+Dos hojas, «SIGNO X» y «SIGNO Y», con 71 filas cada una. Cada fila trae:
+
+- la tabla *Joint Reactions* de ETABS en la base, en tonf y tonf·m, para la combinación de
+  diseño (`SXDISEÑO` / `SYDISEÑO`, envolvente CQC, paso `Max`, todo positivo);
+- la misma tabla para la combinación del modo dominante (`MODO X` / `MODO Y`);
+- el signo de cada componente del modo, `IF(modo<0,-1,1)`;
+- el resultado, que es el valor de diseño por ese signo.
+
+El método es el que describe el proyectista: el valor del sismo de diseño, con el signo del
+modo dominante. Es **criterio del proyectista**, no del programa. El motor lo recibe como dato.
+
+### Comprobaciones
+
+| Comprobación | Resultado |
+|---|---|
+| Correspondencia con el F2K | Los 71 *Unique Name* son exactamente los 71 puntos cargados del F2K: no falta ni sobra ninguno |
+| Alineación fila a fila del sismo y del modo | Correcta en las 142 filas: el signo de cada punto viene de su propio modo |
+| Fórmulas | Las 852 celdas de resultado son el valor de diseño por el signo del modo, sin excepción |
+| Componentes del modo iguales a cero (signo +1 por defecto) | 30 en X y 19 en Y, todas de MZ y todas con valor de diseño también cero: no afectan |
+| Equilibrio global con los signos corregidos | ΣFZ ≈ 0 (0,11 y −0,08 tonf). Altura equivalente de la fuerza lateral, de la ecuación de momentos: 7,90 m en X y 7,79 m en Y, la misma que da el modo puro (7,98 y 7,81 m). La corrección conserva el equilibrio |
+| Cortante basal | SX: ΣFX = 59,88 tonf = 587 kN. SY: ΣFY = −165,86 tonf = 1627 kN (el signo es arbitrario, se combina con ±) |
+| ¿Representa el modo cada componente? | Sí en las principales (FX, FZ, MY en X; FY, FZ, MX en Y): la razón diseño/modo es casi constante. Excepciones de poco peso: MY de las columnas de las esquinas del eje 1 en SX (puntos 56 y 61, 0,63 tonf·m) y FX de la columna 115 en SY (1,69 tonf, componente secundaria). Su signo es menos seguro |
+
+### Convención de signos: el Excel y el F2K NO están en la misma
+
+- **El Excel son reacciones de ETABS:** la acción del apoyo SOBRE la estructura. Su conversión a
+  la carga del motor ya existe y está confirmada por la DI-10, en una sola implementación:
+  `etabs/conversion.py::reaccion_a_carga`, con `P = F3`, `Mx = −M2`, `My = +M1`, `Hx = −F1` y
+  `Hy = −F2`. Antes hay que pasar de tonf a kN con la tabla única de unidades.
+- **El F2K son cargas SOBRE la cimentación**, con FZ positivo hacia abajo. Hay dos indicios:
+  - en las columnas de los pórticos, la FX de CM apunta hacia afuera del pórtico, la acción
+    sobre la cimentación que se espera de un pórtico bajo gravedad;
+  - en las 12 columnas de A y E, MY/FZ vale +0,10 a +0,11 m en A y −0,10 a −0,11 m en E, con la
+    resultante corrida hacia el INTERIOR. Es el signo de una carga sobre la cimentación,
+    aplicada en una columna corrida hacia adentro.
+- Si se confirma, la carga del motor desde el F2K es `P = FZ`, `Mx = +MY`, `My = −MX`,
+  `Hx = FX` y `Hy = FY`. **Es hipótesis.** La sesión de planta tampoco la da por confirmada
+  (`signos_para_motor_confirmados: false`, en su revisión del 2026-11-05).
+- **Por qué importa:** las dos convenciones difieren en el signo de FZ RELATIVO a los
+  momentos. Combinar CM del F2K con S del Excel sin convertir cada uno con su regla empareja
+  el aumento de compresión con el momento del sentido contrario. Invertir el sismo entero no
+  importa, porque se combina con ±; invertir solo una componente sí.
+- **Confirmación definitiva:** exportar del mismo modelo la tabla *Joint Reactions* de CM y de
+  CV y compararla punto por punto con `CM_ABOVE` y `CV_ABOVE` del F2K. Debe salir
+  `F2K = (−F1, −F2, +F3, −M1, −M2, −M3)`.
+
+### Consecuencias para los pendientes
+
+- **Punto 1, el sismo:** queda cubierto por el Excel, a nivel de RESISTENCIA. Va al modo de
+  combinaciones del programa como CS por dirección, y la reducción al 80 % para el suelo la
+  aplica el motor. Falta solo la confirmación de signos.
+- **Punto 3, columnas de A y E:**
+  - MY/FZ ≈ 0,10 m en CM sugiere que en ETABS la columna YA está corrida hacia adentro, con
+    punto de inserción;
+  - los 0,15 m del plano, menos el momento de pórtico, dan ese orden;
+  - si es así, sumar 0,15·P contaría la excentricidad DOS veces;
+  - hay que confirmar en ETABS el punto de inserción de esas columnas.
+- **Punto 4, el punto 125 (3,45; 5,65):** en ETABS es un APOYO, porque tiene reacción.
+  - En SX toma FX = 7,34 tonf, el 12 % del cortante basal en X, y además FY = 17,68 tonf,
+    FZ = 20,78 tonf y MZ = −2,44 tonf·m.
+  - En CM tiene FY = −24 kN horizontal.
+  - Se comporta como un elemento inclinado o arriostrante, posiblemente una escalera.
+  - No es una carga menor: hay que saber qué es y cómo se cimenta.
