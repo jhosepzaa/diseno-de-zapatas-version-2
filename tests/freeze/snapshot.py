@@ -100,6 +100,8 @@ DIAGNOSTIC_FIELDS = frozenset({
 # recorrieran siempre, cada caso conectado ganaría claves `None` y el baseline entero
 # cambiaría por un campo que en ellos no significa nada.
 OPTIONAL_WHEN_NONE_FIELDS = frozenset({
+    # Fase 12, P12-6 A (2026-11-05): acero superior, solo cuando alguna dirección lo requiere.
+    ("FootingCandidate", "top_reinforcement"),
     ("CoupleDistribution", "beam_self_weight_breakdown"),
     ("CoupleDistribution", "beam_node_reaction_kN"),
     # Fase 10B: factor del peso de la viga, solo en el modo de cargas por casos.

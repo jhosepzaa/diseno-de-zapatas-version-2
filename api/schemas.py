@@ -248,6 +248,16 @@ class UnitsRewriteRequest(BaseModel):
     request: dict = Field(description="La petición completa de esa tipología, tal cual.")
 
 
+class TopCoverInput(BaseModel):
+    """Recubrimiento de la cara superior — E.060 §7.7.1.
+
+    Sin valor por defecto a propósito: la tabla de §7.7.1 no da uno único para esa
+    cara, porque depende de la exposición, que es un dato de proyecto."""
+
+    case: str | None = None
+    explicit_mm: float | None = None
+
+
 class SearchInput(BaseModel):
     # Los limites son OPCIONALES. Si se omiten, el motor estima el rango a partir
     # de la carga de servicio y la presion admisible (heuristica de busqueda).
@@ -264,6 +274,10 @@ class SearchInput(BaseModel):
     cover_override_mm: float | None = None
     hook_type_x: str = "ninguno"
     hook_type_y: str = "ninguno"
+    # Fase 12, P12-15 y P12-18 (2026-11-05), aditivos. El factor de CM del peso propio solo se
+    # usa en modo DIRECTO; el recubrimiento superior, None = E.060 §7.7.1 b) según la barra.
+    self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
+    top_cover: TopCoverInput | None = None
 
 
 class DesignRequest(BaseModel):
@@ -530,6 +544,11 @@ class AlternativeDetailOut(BaseModel):
 
     rebar_x_label: str
     rebar_y_label: str
+    # Fase 12, P12-6 A (2026-11-05), aditivo: acero de la cara superior por dirección. None
+    # cuando esa dirección no lo requiere. El detalle (momento, desarrollo, cortante) va en la
+    # traza: top_reinforcement_x y top_reinforcement_y.
+    top_rebar_x_label: str | None = None
+    top_rebar_y_label: str | None = None
     rebar_options_x: list[RebarOptionOut]
     rebar_options_y: list[RebarOptionOut]
     short_direction: ShortDirectionOut | None
@@ -655,16 +674,6 @@ class CombinedColumnInput(SupportedElementInput):
     transverse_offset_m: float = 0.0
     combinations: list[LoadCombinationInput] = Field(default_factory=list)
     load_cases: list[LoadCaseInput] | None = Field(default=None, description="Fase 10B, modo por casos")
-
-
-class TopCoverInput(BaseModel):
-    """Recubrimiento de la cara superior — E.060 §7.7.1.
-
-    Sin valor por defecto a propósito: la tabla de §7.7.1 no da uno único para esa
-    cara, porque depende de la exposición, que es un dato de proyecto."""
-
-    case: str | None = None
-    explicit_mm: float | None = None
 
 
 class SiteLimitsInput(BaseModel):

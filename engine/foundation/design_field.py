@@ -169,11 +169,57 @@ def design_field_trace_entry(a: DesignFieldAssessment, scope: str | None = None)
     )
 
 
-def uplift_trace_entry(a: DesignFieldAssessment, scope: str | None = None) -> CalculationTraceEntry | None:
-    """§21.12.2.4. Solo cuando hay combinaciones con sismo: fuera de ellas no rige el 21.12."""
+TOP_DESIGNED_HYPOTHESES = [
+    "P12-6 B: el indicador del levantamiento es el DESPEGUE del campo de diseño en una "
+    "combinación con sismo, o la tracción neta del elemento (Pu ≤ 0), que ya rechaza la "
+    "verificación del campo.",
+    "El motor recibe la resultante del elemento (H12-2): no ve la tracción de un elemento de "
+    "borde de una placa cuando la huella no despega.",
+    "P12-6 A (decisiones P12-14 a P12-19, 2026-11-05): el refuerzo superior lo diseña el motor "
+    "(entradas top_reinforcement_x y top_reinforcement_y); con levantamiento sísmico no es "
+    "menor que el mínimo de 10.5. TBD-C16 cerrado.",
+]
+
+
+def uplift_trace_entry(
+    a: DesignFieldAssessment, scope: str | None = None, top=None
+) -> CalculationTraceEntry | None:
+    """§21.12.2.4. Solo cuando hay combinaciones con sismo: fuera de ellas no rige el 21.12.
+
+    `top` es el `TopReinforcementResult` del acero superior (P12-6 A). Con él, el levantamiento
+    queda verificado por el diseño de ese acero y no hay TBD; sin él —tipologías que aún no lo
+    diseñan—, la entrada sigue NO VERIFICADA con TBD-C16."""
     if not a.has_seismic:
         return None
     despegan = a.seismic_uplift
+    if top is not None:
+        if despegan:
+            texto = (
+                "El campo de diseño despega en " + ", ".join(c.name for c in despegan)
+                + ": hay levantamiento por efecto sísmico. Refuerzo superior diseñado — X: "
+                + top.x.note + " Y: " + top.y.note
+            )
+            estado = top.status
+        else:
+            texto = (
+                "Ninguna combinación con sismo despega el campo de diseño: el motor no detecta "
+                "levantamiento (ver hipótesis sobre los elementos de borde)."
+            )
+            estado = CheckStatus.INFO
+        return CalculationTraceEntry(
+            id="uplift_top_steel",
+            scope=scope,
+            description="Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4)",
+            equation_symbolic="despegue del campo de diseño en combinación con sismo → refuerzo superior ≥ mínimo de 10.5",
+            equation_substituted=texto,
+            result_value=float(len(despegan)),
+            result_unit="combinaciones con despegue",
+            hypotheses=list(TOP_DESIGNED_HYPOTHESES),
+            governing_combo=despegan[0].name if despegan else None,
+            code_name="E.060",
+            code_reference="§21.12.2.4; §10.5",
+            status=estado,
+        )
     if despegan:
         texto = (
             "El campo de diseño despega en " + ", ".join(c.name for c in despegan)

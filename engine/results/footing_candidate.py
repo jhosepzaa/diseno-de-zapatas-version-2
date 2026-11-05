@@ -15,6 +15,7 @@ from engine.foundation.flexure import FlexureResult
 from engine.foundation.punching_shear import PunchingShearResult
 from engine.foundation.self_weight import SelfWeightResult
 from engine.foundation.shear_oneway import ShearOneWayResult
+from engine.foundation.top_reinforcement import TopReinforcementResult
 from engine.reinforcement.development_check import DevelopmentCheckResult
 from engine.reinforcement.rebar_alternatives import RebarAlternative
 from engine.reinforcement.rebar_geometry import FootingRebarGeometry
@@ -79,6 +80,9 @@ class FootingCandidate(BaseModel):
     development_x: DevelopmentCheckResult | None = None
     development_y: DevelopmentCheckResult | None = None
     stability: StabilityResult | None = None
+    # Fase 12, P12-6 A (2026-11-05): acero de la cara superior. None cuando ninguna dirección
+    # lo requiere y no falta ningún dato.
+    top_reinforcement: TopReinforcementResult | None = None
 
     governing_combos: GoverningCombos
 

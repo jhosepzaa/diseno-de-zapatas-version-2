@@ -177,7 +177,7 @@ TBD de las tres tipologías:
 
 | TBD | Tema | Estado |
 |---|---|---|
-| C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **abierto** (Fase 12, P12-6 B, 2026-11-04): si el campo de diseño despega en una combinación con sismo, `uplift_top_steel` queda NO VERIFICADO. Su diseño (P12-6 A) está en análisis, decisiones P12-14 a P12-19 de `docs/fase12_implementacion_placas.md` |
+| C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **cerrado en aislada y conectada** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05): el motor diseña el acero superior (`engine/foundation/top_reinforcement.py`) y `uplift_top_steel` toma su estado, sin TBD. **Sigue abierto en la combinada** hasta corregir su diagrama longitudinal con despegue (`docs/fase12_implementacion_placas.md` §7 bis) |
 
 C2 quedó resuelto (k_s se cancela en cuerpo rígido); C3, C6–C10 son históricos; ver
 `docs/fase4_auditoria.html` antes de reutilizar su número. Los TBD nuevos toman el
@@ -499,7 +499,15 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   VERIFICADO sin `open_tbd`. §21.12.2.3 es una indicación INFO (P12-7 A).
 - **FS al volteo con sismo** declarable aparte (`FS_overturning_seismic_required`, P12-4 B).
 - Placas en L, T e irregulares: **fuera de alcance** por decisión del proyectista (2026-11-05);
-  solo columnas y muros rectangulares. Diseño del acero superior: en análisis (P12-14 a P12-19).
+  solo columnas y muros rectangulares.
+- **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
+  `engine/foundation/top_reinforcement.py`:
+  - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;
+  - f_CM es el de la composición; en modo directo, `self_weight_dead_load_factor` declarado o
+    NO VERIFICADO;
+  - recubrimiento superior por defecto de §7.7.1 b) (40 o 50 mm según la barra);
+  - se exige con momento negativo en cualquier factorizada y, con levantamiento sísmico, el
+    mínimo en las dos direcciones.
 
 ### Edificio dual y cimentación corrida (Fase 13, decisiones D13-1 a D13-8, 2026-11-05)
 

@@ -297,6 +297,8 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 ),
                 rebar_x_label=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m * 100:.1f} cm",
                 rebar_y_label=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m * 100:.1f} cm",
+                top_rebar_x_label=mapping.top_rebar_label(c, "x"),
+                top_rebar_y_label=mapping.top_rebar_label(c, "y"),
                 rebar_options_x=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_x],
                 rebar_options_y=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_y],
                 short_direction=mapping.short_direction_to_dto(c),

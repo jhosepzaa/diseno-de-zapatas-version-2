@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from engine.reinforcement.face_reinforcement import TopCoverDeclaration
+
 
 class GeometrySearchParameters(BaseModel):
     B_min_m: float = Field(..., gt=0)
@@ -51,6 +53,21 @@ class DepthSearchParameters(BaseModel):
     cover_override_mm: float | None = Field(
         default=None,
         description="Recubrimiento a usar en vez del valor por defecto de E.060 §7.7.1 a) (75 mm).",
+    )
+    # Fase 12, P12-18 (2026-11-05): recubrimiento de la cara SUPERIOR. None = el mínimo de
+    # E.060 §7.7.1 b) según la barra (40 mm hasta 5/8", 50 mm desde 3/4").
+    top_cover: TopCoverDeclaration | None = Field(
+        default=None,
+        description="Recubrimiento superior declarado; sin él, E.060 §7.7.1 b) según la barra.",
+    )
+    # Fase 12, P12-15 (2026-11-05): factor de CM del peso propio y del relleno en las
+    # combinaciones FACTORIZADAS del modo DIRECTO, donde el motor no conoce la composición. En
+    # los modos por casos y de combinaciones del programa se usa el de cada combinación. Sin él,
+    # el acero superior de las combinaciones que despegan queda NO VERIFICADO (dato faltante).
+    self_weight_dead_load_factor: float | None = Field(
+        default=None,
+        gt=0,
+        description="Factor de CM del peso propio en modo directo (solo factorizadas).",
     )
 
     @model_validator(mode="after")

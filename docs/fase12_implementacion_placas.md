@@ -326,6 +326,56 @@ falta acero superior. Sin él, NO VERIFICADO por dato faltante.
 - La combinada ya diseña su cara superior longitudinal. Su dirección transversal entra en el
   mismo análisis.
 
+## 7 bis. Implementación del acero superior (2026-11-05)
+
+**Aislada y conectada, hechas.** Cada zapata de la conectada pasa por
+`depth_solver.evaluate_candidate`. Una sola implementación: `engine/foundation/top_reinforcement.py`.
+
+| Pieza | Qué hace |
+|---|---|
+| `design_top_reinforcement` | Para cada combinación factorizada: `Wu = f_CM·W`, contacto unilateral con `Pu + Wu` y `e_t = Pu·e/(Pu + Wu)`. En cada cara del elemento calcula `M⁻ = wu·b·c²/2 − ∫∫q·brazo` y `V⁻` a d. Diseña As ≥ mínimo, elige barras con `select_face_rebar` (ψt = 1,3 de barra superior, desarrollo con la regla de la cara que gobierna, separación máxima) y verifica el cortante con el concreto solo |
+| Factor del peso (P12-15) | `composition.dead_load_factor`; una combinación sin CM da 0, como el peso de la viga. En modo directo, `DepthSearchParameters.self_weight_dead_load_factor`; sin él, NO VERIFICADO sin `open_tbd`, y solo si esa combinación despega |
+| Recubrimiento (P12-18) | `default_top_cover_mm`: 40 o 50 mm según §7.7.1 b) y la barra real (se recalcula si la barra elegida cambia de caso). Declarable con `DepthSearchParameters.top_cover` (`TopCoverDeclaration`) |
+| Cuándo (P12-19 B) | Momento negativo en cualquier combinación factorizada; con levantamiento sísmico, además, el mínimo en las dos direcciones (§21.12.2.4) |
+| Traza | `top_reinforcement_x`, `top_reinforcement_y`, siempre presentes (INFO si no se requiere). `uplift_top_steel` ya no lleva TBD: su estado es el del acero diseñado |
+| Resultado y API | `FootingCandidate.top_reinforcement`, None si ninguna dirección lo requiere. En la API, `top_rebar_x_label` y `top_rebar_y_label` (aditivos) |
+| Descarte | «Acero superior X no cumple.» / «Acero superior Y no cumple.» |
+
+Pruebas: `tests/test_fase12_acero_superior.py` (6).
+- La reconstrucción a mano integra el bloque triangular con Simpson y coincide con una
+  tolerancia relativa de 1e-6.
+- Invariante de superposición: con contacto total, M⁻ = −M⁺.
+- Se probó con una mutación (el término del peso con /3 en vez de /2): dos pruebas fallan.
+  Revertida.
+
+**Efecto medido.** En el ejemplo de Aragón CR2 §3.4.1 de la pantalla, con 1/2" con gancho
+declarado, las 354 alternativas son CONFORMES; antes, 233 eran NO VERIFICADAS por el
+levantamiento. La primera (3,90 × 2,70 × 0,65 m) lleva una malla superior mínima: 1/2" @ 10 cm
+en las dos direcciones.
+
+**Pendiente:**
+1. **Combinada.** Ver «Hallazgo» abajo. Hasta resolverlo, su `uplift_top_steel` sigue NO
+   VERIFICADO con TBD-C16.
+2. **Escena 3D y memoria** del acero superior. Hoy está en la traza y en los rótulos de la API.
+3. **Masa de acero:** `steel_mass_kg` sigue definida como la parrilla inferior. Incluir la
+   superior cambia la métrica del orden (desempate) y se decide aparte.
+
+**Hallazgo en la combinada (defecto previo).**
+- El diagrama longitudinal (`analysis/beam_diagram.build_beam_diagram`) usa una presión LINEAL
+  sin truncar. Con despegue factorizado da presión negativa: lo avisa en una hipótesis, pero no
+  degrada el estado.
+- Contradice la regla de que el contacto unilateral es el único campo de diseño.
+- Con contacto total no cambia nada: el peso cancela exactamente, que es por qué ningún caso
+  congelado se mueve.
+- Cerrar el acero superior de la combinada pide usar el campo truncado en el diagrama. Es la
+  corrección natural, pero cambia el momento inferior y el cortante de las combinadas que
+  despegan con cargas factorizadas. Se presenta al proyectista.
+
+**Efecto en los casos congelados del modo directo.** Los casos 13 a 18 (columna descentrada)
+despegan en la factorizada y no declaran factor de CM. Su acero superior queda NO VERIFICADO
+(P12-15): es dato faltante. Las demás aisladas y las conectadas salen INFO, no se requiere.
+Ningún número existente cambia.
+
 ## 8. Pedidos a la sesión de planta (Codex)
 
 Están en `docs/coordinacion_claude_codex_agente.md`, «Pedidos abiertos», del 2026-11-04.
@@ -340,4 +390,4 @@ Están en `docs/coordinacion_claude_codex_agente.md`, «Pedidos abiertos», del 
 | 12D · §21.12.2.3, §21.12.2.4 B y P12-9 | **hecha**; sin efecto en los números congelados |
 | 12E · E2E con placas | pendiente, después de la derivación de la planta |
 | 12F · placas irregulares | **descartada** (cambio de enfoque, 2026-11-05) |
-| 12G · acero superior (P12-6 A) | análisis; decisiones P12-14 a P12-19 |
+| 12G · acero superior (P12-6 A) | **aislada y conectada hechas** (2026-11-05, §7 bis); combinada pendiente del hallazgo del diagrama; escena 3D y memoria pendientes |

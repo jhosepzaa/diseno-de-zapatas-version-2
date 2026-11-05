@@ -50,6 +50,10 @@ from engine.foundation.punching_shear import (
     check_punching_shear,
     punching_discard_reason,
 )
+from engine.foundation.top_reinforcement import (
+    TOP_REINFORCEMENT_DISCARD_REASON, TopCombo, design_top_reinforcement,
+    top_reinforcement_trace_entries,
+)
 from engine.foundation.self_weight import (
     compute_self_weight, surcharge_applies, surcharge_trace_entry, surface_surcharge_kN,
 )
@@ -707,7 +711,40 @@ def evaluate_candidate(
     trace.add(design_field_trace_entry(campo_diseno))
     if campo_diseno.status is CheckStatus.FAIL:
         discard_reasons.append(DESIGN_FIELD_DISCARD_REASON)
-    entrada_levantamiento = uplift_trace_entry(campo_diseno)
+
+    # --- Fase 12, P12-6 A: acero de la cara superior (P12-14 a P12-19) ----------------
+    def _factor_cm(c: LoadCombination) -> tuple[float | None, str]:
+        if c.composition is not None:
+            if c.composition.dead_load_factor is None:
+                return 0.0, "la combinación no contiene CM"
+            return c.composition.dead_load_factor, "factor de CM de la combinación"
+        if depth_params.self_weight_dead_load_factor is not None:
+            return depth_params.self_weight_dead_load_factor, "declarado por el proyectista"
+        return None, "modo directo sin factor declarado"
+
+    combos_sup = []
+    for c in load_case_set.factored:
+        ex_c, ey_c = _ecc_xy(c)
+        f_cm, origen = _factor_cm(c)
+        combos_sup.append(TopCombo(c.name, c.P_kN, ex_c, ey_c, c.includes_seismic_loads, f_cm, origen))
+    acero_superior = design_top_reinforcement(
+        B_m=B_m, L_m=L_m, h_m=h_m,
+        element_rect=(
+            placement.offset_x_m - column.bx_m / 2, placement.offset_x_m + column.bx_m / 2,
+            placement.offset_y_m - column.by_m / 2, placement.offset_y_m + column.by_m / 2,
+        ),
+        combos=combos_sup, W_total_kN=self_weight.W_total_kN,
+        fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+        assumed_db_mm=depth_params.assumed_bar_diameter_mm, side_cover_m=cover_m,
+        top_cover=depth_params.top_cover,
+        seismic_uplift_combos=[c.name for c in campo_diseno.seismic_uplift],
+    )
+    for entrada in top_reinforcement_trace_entries(acero_superior):
+        trace.add(entrada)
+    for res_sup in (acero_superior.x, acero_superior.y):
+        if res_sup.status is CheckStatus.FAIL:
+            discard_reasons.append(TOP_REINFORCEMENT_DISCARD_REASON[res_sup.direction])
+    entrada_levantamiento = uplift_trace_entry(campo_diseno, top=acero_superior)
     if entrada_levantamiento is not None:
         trace.add(entrada_levantamiento)
 
@@ -1005,6 +1042,12 @@ def evaluate_candidate(
         rebar_geometry=rebar_geometry,
         development_x=development_x, development_y=development_y,
         stability=stability,
+        top_reinforcement=(
+            acero_superior
+            if (acero_superior.x.required or acero_superior.y.required
+                or acero_superior.missing_factor_combos)
+            else None
+        ),
         governing_combos=GoverningCombos(
             contact_pressure=contact_combo,
             flexure_x=demand_x.moment_combo_name, flexure_y=demand_y.moment_combo_name,
