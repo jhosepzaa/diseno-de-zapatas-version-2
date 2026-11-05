@@ -501,6 +501,28 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
 - Placas en L, T e irregulares: **fuera de alcance** por decisión del proyectista (2026-11-05);
   solo columnas y muros rectangulares. Diseño del acero superior: en análisis (P12-14 a P12-19).
 
+### Edificio dual y cimentación corrida (Fase 13, decisiones D13-1 a D13-8, 2026-11-05)
+
+Análisis y decisiones en `docs/fase13_analisis_cimentacion_corrida.md`. **Aún sin implementar.**
+Reglas cerradas:
+- **Corrida** = cuarta tipología: continua de E.050 5.17 (L > 10B) bajo un muro recto en una
+  dirección. Con L ≤ 10B es FAIL por alcance, el espejo de H6. Un muro corto lleva una zapata
+  bajo muro (combinada o aislada), no una corrida.
+- **`MURO_ALBANILERIA`** SÍ cambia el cálculo: sección crítica de flexión en el punto medio
+  entre el eje y la cara (E.060 §15.4.2, §22.7.5 b) y la de cortante desde ahí. Excepción
+  declarada a P12-1, que sigue valiendo para COLUMNA y PLACA.
+- **Reparto longitudinal:** cuerpo rígido DECLARADO por el proyectista; sin declaración, NO
+  VERIFICADO. Sin Winkler: no hay k_s.
+- **Lindero:** vigas de conexión a lo largo de los pórticos, con conectada de doble lindero,
+  eje por eje. Es hipótesis de modelación, no norma.
+- **Concreto simple o ciclópeo:** solo bajo muros sin columnas de pórtico (E.060 §22.2.3 c).
+  - El f'c declarado del ciclópeo es el de DISEÑO, ≤ 10 MPa (§22.10.2.3).
+  - El de la matriz se declara aparte, ≥ 14 MPa (§22.10.1 a).
+- **Signos de ETABS:**
+  - reacciones con `etabs/conversion.py::reaccion_a_carga`;
+  - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en
+    `docs/fase13_revision_modelo_dual.md`).
+
 ### Combinada
 
 - Tiene motor propio: geometría, presiones, verificaciones, búsqueda y Pareto.

@@ -1,8 +1,10 @@
 # Fase 13 · Análisis de la cimentación corrida y del edificio dual
 
 Fecha: 2026-11-05. Sesión principal. Tipo de tarea: **análisis** (CLAUDE.md §17): problema,
-modelo, ecuaciones, invariantes, alternativas y recomendación. **No se implementa nada** hasta
-que el proyectista cierre las decisiones D13-1 a D13-8.
+modelo, ecuaciones, invariantes, alternativas y recomendación.
+
+> **Decisiones CERRADAS el 2026-11-05.** El proyectista aprobó las recomendaciones de D13-1 a
+> D13-8 y declaró zona sísmica Z4 y perfil S2. Registro en §9.
 
 Material de partida:
 - `docs/fase13_revision_modelo_dual.md`: el F2K, el plano, el Excel de sismo y los datos.
@@ -316,9 +318,9 @@ rotulados en la memoria y no se presentan como datos del estudio de suelos.
 | γ del concreto armado / ciclópeo | 2,40 / 2,30 tonf/m³ | Peso propio |
 | f'c de la matriz del ciclópeo (D13-5 b) | 14 MPa (el mínimo de §22.10.1 a) | Si se acepta D13-5 b A |
 | Sobrecarga sobre el terreno | 0 | Opcional (OV-2) |
-| Perfil de suelo y zona sísmica | **Sin suponer** | Deciden si aplica E.030 art. 65.1. No es un dato menor: activa elementos de conexión. Hay que confirmarlo o tomarlo de los parámetros sísmicos del modelo de ETABS |
+| Perfil de suelo y zona sísmica | **Z4 y S2, supuestos por el proyectista** (2026-11-05) | Deciden si aplica E.030 art. 65.1: con S2 y qa = 0,245 MPa > 0,10 MPa, **no aplica** |
 
-**Pregunta:** ¿se aceptan estos valores o prefiere otros?
+Valores aceptados por el proyectista el 2026-11-05 (§9).
 
 ---
 
@@ -363,3 +365,26 @@ Se anotan en `docs/coordinacion_claude_codex_agente.md` cuando se aprueben:
 
 Cada paso cierra con pruebas, reconstrucción a mano y un diff contra lo congelado, que debe
 quedar vacío: todo es aditivo.
+
+## 9. Decisiones cerradas (2026-11-05)
+
+El proyectista aprobó las recomendaciones sin cambios: «Apruebo tus recomendaciones de D13-1
+a D13-8».
+
+| Decisión | Queda así |
+|---|---|
+| D13-1 A | Cuarta tipología, **corrida**: cimentación continua de E.050 5.17 (L > 10B) bajo un muro recto en una dirección, con las columnas alineadas dentro de su huella. Con L ≤ 10B es FAIL por alcance: la resuelven las otras tipologías. En este edificio, A y E son corridas; B, D y C, zapatas bajo muro |
+| D13-2 A | Tipo de elemento `MURO_ALBANILERIA`. **Cambia** la sección crítica de flexión, al punto medio entre el eje y la cara (E.060 §15.4.2, §22.7.5 b), y con ella la de cortante (§15.5.2), en las cuatro tipologías. COLUMNA y PLACA siguen solo rotulando (P12-1, I12-1) |
+| D13-3 A | Modelo longitudinal de **cuerpo rígido declarado**: presión lineal a lo largo, con contacto unilateral si hace falta. La rigidez la DECLARA el proyectista; sin declaración, la corrida queda NO VERIFICADA. Corrida armada, con momento longitudinal del reparto. Sin Winkler |
+| D13-4 A | **Vigas de conexión transversales** a lo largo de los pórticos en X, con conectada de **doble lindero**. Se equilibra **eje por eje**, tomando el tramo tributario de la corrida como zapata de cada extremo. Es hipótesis de modelación aceptada, no norma |
+| D13-5 a A | Concreto simple o ciclópeo solo bajo muros de albañilería que no reciben columnas de pórtico; bajo columnas de pórtico, concreto armado (E.060 §22.2.3 c) |
+| D13-5 b A | «100 kg/cm²» es el f'c de DISEÑO del ciclópeo (≤ 10 MPa, §22.10.2.3). El f'c de la MATRIZ se declara aparte y debe ser ≥ 14 MPa (§22.10.1 a); sin él, NO VERIFICADO |
+| D13-5 c A | Flexión y cortante de concreto simple siempre verificados (§22.5.1, §22.5.4); §22.10.2.2 se rotula INFO |
+| D13-6 A | Una zapata combinada para la escalera (125), el muro D y sus columnas (115, 116). La combinada admite un apoyo sin sección, que es carga y no punzona |
+| D13-7 | La corrida emite todo `COMUNES_A_LAS_TRES` (que pasa a ser «las cuatro»), con las variantes de la tabla de D13-7 |
+| D13-8 | γ del relleno 1,80 tonf/m³; μ = 0,50; γ del concreto armado 2,40 tonf/m³ y del ciclópeo 2,30 tonf/m³; matriz del ciclópeo de 14 MPa; sobrecarga 0. **Zona Z4 y perfil S2** (supuestos por el proyectista): E.030 art. 65.1 no aplica. Todo dato supuesto se rotula SUPUESTO en la memoria |
+
+Siguen abiertos y condicionan la implementación:
+- P12-20, el congelamiento de la fase 12;
+- P12-14 a P12-19, el acero superior por levantamiento: las zonas en tracción de la corrida
+  quedarán NO VERIFICADAS (TBD-C16) hasta que se cierren.

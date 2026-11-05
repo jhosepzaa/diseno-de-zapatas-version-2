@@ -9,6 +9,45 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Fase 13 · edificio dual y corrida: decisiones aprobadas y pedidos · 2026-11-05 · sesión principal
+
+El proyectista aprobó D13-1 a D13-8 (`docs/fase13_analisis_cimentacion_corrida.md` §9) y
+declaró zona Z4 y perfil S2. Datos del caso, convenciones y revisión de archivos:
+`docs/fase13_revision_modelo_dual.md`. El motor aún no cambia: se implementa después, en una
+rama propia.
+
+Lo que la planta y el agente necesitan saber:
+
+| Tema | Qué significa |
+|---|---|
+| Signos (confirmado) | **Excel de ETABS (reacciones):** `etabs/conversion.py::reaccion_a_carga`, después de tonf → kN. **F2K (cargas sobre la cimentación, FZ hacia abajo):** `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY`. Verificado en los 71 puntos con la hoja «SERVICIO» (diferencias < 0,001) |
+| Columnas de A y E | Tienen punto de inserción: la excentricidad ya está en el momento. **No sumar 0,15·P** |
+| Punto 125 | Escalera (apoyo sin sección). D13-6: va en una combinada con el muro D y sus columnas 115 y 116 |
+| D13-1 | Corrida = continua (L > 10B) bajo un muro recto. **La clasificación la decide el motor**, no la planta: la planta entrega el muro con sus nudos y columnas |
+| D13-2 | Elemento nuevo `MURO_ALBANILERIA` (cambia la sección crítica). Los muros del F2K son de albañilería (`M-Soga`, `M-Cabeza`) |
+| D13-4 | Vigas de conexión a lo largo de los pórticos en X, A–E o A–columna interior, eje por eje |
+| D13-5 | Concreto simple o ciclópeo solo bajo muros sin columnas de pórtico. El material es dato por elemento |
+| D13-8 | Datos supuestos, que el agente no propone cambiar (DI-12): γ 1,80 tonf/m³, μ 0,50, Z4, S2, matriz del ciclópeo 14 MPa |
+
+Pedidos a la sesión de planta, en este orden:
+1. **Lector del F2K** (SAFE 12) en `etabs/`, más el Excel de sismo corregido. Mismas reglas de
+   unidades y signos de la tabla.
+2. **Derivación de elementos:**
+   - líneas de muro, con sus nudos de muro y las columnas que caen en ellas;
+   - columnas sueltas;
+   - apoyos sin sección, como la escalera;
+   - pórticos en X, para las vigas de D13-4.
+3. **Lindero** del lote (ya encargado por el proyectista).
+4. **Agente:** las decisiones D13 entran en su conocimiento con el estado «decidido».
+
+Archivos del proyectista:
+- `D:\Modelo para el programa\ARCHIVO EXPORTACIÓN.F2K` y el DWG;
+- `D:\Usuarios\Documents\etabs\S17_MATERIAL UTILIZADO\S17_MATERIAL UTILIZADO\CORRECCIÓN SIGNOS X-Y.xlsx`,
+  con las hojas «SIGNO X», «SIGNO Y» y «SERVICIO».
+
+Script de referencia, que agrupa los nudos por muro y convierte signos:
+`docs/datos/fase13_cargas_por_muro.py`.
+
 ## Fase 12 · placas: decisiones aprobadas y pedidos · 2026-11-04 · sesión principal
 
 El proyectista aprobó las recomendaciones P12-1 a P12-9 y pidió que se le hagan saber a esta
@@ -519,6 +558,7 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-11-05 | Sesión principal | `CLAUDE.md` (§13, «Edificio dual y cimentación corrida»), `docs/estado_proyecto.md` (fila de la fase 13) | Decisiones D13 cerradas; solo documentación |
 | 2026-11-04 | Sesión principal | `CLAUDE.md` (§6, tabla de TBD de las tres tipologías con TBD-C16; §13, «Placas y elemento soportado»), `docs/estado_proyecto.md` (fila de la fase 12) | Fase 12, rama `fase12-placas`. Sin cambios en `planta/`, `etabs/` ni `agente/` |
 | 2026-11-03 | Sesión principal | `planta/verificaciones.py`, `planta/comparador.py`, `planta/candidatas.py`, `planta/modelo.py` (comentarios), `agente/conocimiento.py`, `tests/planta/test_c2_motor.py`, `tests/agente/test_conocimiento.py` | **Decisión del proyectista: holgura mínima 0,10 m** cuando el proyecto no declara otra (`verificaciones.HOLGURA_MINIMA_PROGRAMA_M`, `holgura_minima_m`). La ficha `holgura_preliminar` pasa a «decidido». Integración de `claude/agente` en `main`: no se monta «04 Proyecto completo» (repite las pestañas 02 y 03 y el archivo de `main`); `PlantaManual`, `plantaManualApi`, `DatosGrupo` y `planta_manual.e2e.ts` se retiran de `main`; `agente_integrado.e2e.ts` pasa a la pestaña 04 «Agente». Ver `docs/integracion_claude_agente_2026_11_03.md` |
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
