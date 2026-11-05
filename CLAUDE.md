@@ -498,7 +498,8 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   §21.12.2.1, P12-5 A): datos `vertical_bar` y `vertical_bar_hooked`; sin ellos, NO
   VERIFICADO sin `open_tbd`. §21.12.2.3 es una indicación INFO (P12-7 A).
 - **FS al volteo con sismo** declarable aparte (`FS_overturning_seismic_required`, P12-4 B).
-- Placas en L, T e irregulares y diseño del acero superior: en análisis (P12-10 a P12-19).
+- Placas en L, T e irregulares: **fuera de alcance** por decisión del proyectista (2026-11-05);
+  solo columnas y muros rectangulares. Diseño del acero superior: en análisis (P12-14 a P12-19).
 
 ### Combinada
 
