@@ -2,7 +2,24 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-04.
+Última actualización: 2026-11-05.
+
+## Nuevo alcance · columnas, muros rectos y corrida · 2026-11-05
+
+Decisión del proyectista: cambiar al nuevo plano/ETABS de sectores de concreto armado y
+albañilería; trabajar con columnas y muros regulares rectos. El desarrollo de placas
+irregulares (P12-10 a P12-13) queda fuera del plan activo de esta etapa. Se conserva su
+historial y la exclusión de diseño, sin sustituirlas por rectángulos.
+
+Tipologías objetivo: aislada, combinada, conectada y **corrida**. La corrida todavía
+requiere contrato, decisiones e implementación del motor; no se habilita por este anuncio.
+Linderos, interferencias, anclaje, estados y trazabilidad se conservan. El congelamiento
+pendiente de P12 no queda aprobado por este cambio de alcance.
+
+Archivos, datos y decisiones necesarios para ambas sesiones:
+`docs/alcance_columnas_muros_corridas_2026_11_05.md`. La unión/junta entre sectores y la
+clase de corrida deben aclararse con el caso nuevo. La E.070 no figura entre las fuentes
+registradas. Entrega documental: sin cambios de cálculo ni llamadas al agente.
 
 ## P12 · derivación de placa rectangular y anclaje por elemento · 2026-11-04
 

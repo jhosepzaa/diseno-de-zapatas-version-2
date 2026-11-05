@@ -9,6 +9,31 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Reformulación del alcance · 2026-11-05 · Codex
+
+El proyectista limita la etapa a columnas y muros regulares rectos y aportará plano/ETABS
+nuevos, de sectores de concreto armado y albañilería. P12-10 a P12-13 salen del plan activo;
+no se borra historia ni se admite diseño de irregulares por sustitución. Las comprobaciones
+comunes de P12 y su diff de congelamiento pendiente siguen vigentes.
+
+Se añaden **zapatas corridas al alcance objetivo**, junto a aisladas, combinadas y
+conectadas. No están implementadas ni tienen todavía contrato aprobado. Requisitos,
+datos, decisiones y reparto: `docs/alcance_columnas_muros_corridas_2026_11_05.md`.
+Hace falta distinguir si los sectores están unidos o separados por junta y qué tipo de
+corrida se requiere; se conservarán las reacciones por apoyo/caso con su posición.
+
+Pedido a la sesión del motor: preparar el contrato/modelo de corrida tras inventariar el
+caso nuevo, incluyendo material, cargas, extremos, posición junto a lindero, distribución,
+verificaciones y encuentros. Si se necesitan criterios de albañilería, pedir la E.070
+designada por el proyectista: no está registrada entre las fuentes disponibles.
+Planta/agente adaptarán modelo, lector, contención, interferencias, comparación/lotes y
+herramientas al contrato aprobado; no elegirán parámetros ni resolverán la ingeniería.
+
+Archivo compartido modificado: `docs/estado_proyecto.md`. Solo planificación y coordinación;
+sin cambios en motor, API, esquemas del proyecto, pruebas o baselines. No se repite la
+batería de cálculo. Commit local por asunto
+`docs: reformular alcance para columnas muros rectos y corridas`; sin push.
+
 ## Entrega P12 · derivación y agente · 2026-11-04 · Codex
 
 Atendido el pedido trasladado por el proyectista. En `claude/agente` se incorpora el
