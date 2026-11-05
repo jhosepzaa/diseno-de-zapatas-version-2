@@ -8,11 +8,18 @@ from engine.results.calculation_trace import CalculationTraceEntry
 from engine.results.status import CheckStatus
 from engine.units.unit_registry import from_si, to_si
 from planta import geometria
+from planta.alineacion import diagnostico, transformar
 from planta.lindero_modelo import DocumentoLindero, RevisionLindero
 from planta.modelo import Elemento, EntradaRegistro
 
 
 def contorno_si(d: DocumentoLindero):
+    if d.alineacion is not None:
+        puntos = [transformar(d.alineacion, v.x_m, v.y_m) for v in d.vertices_cad]
+        errores = geometria.defectos_de_poligono(puntos)
+        if errores:
+            raise ValueError('Contorno transformado inválido: ' + ' '.join(errores))
+        return puntos
     t = d.traslacion_etabs_a_cad_m
     return [(v.x_m - t.x_m, v.y_m - t.y_m) for v in d.vertices_cad]
 
@@ -53,13 +60,19 @@ def vista_previa(d: DocumentoLindero, lote_actual, elementos, unidad: str) -> di
             code_name='N/A (geometría del proyecto)', code_reference='DI-1 y DI-5',
         ).model_dump(mode='json'))
     t = d.traslacion_etabs_a_cad_m
+    ajuste = diagnostico(d.alineacion) if d.alineacion else None
+    if ajuste:
+        avisos.extend(ajuste['avisos'])
     traza = CalculationTraceEntry(
-        id='lindero.transformacion', scope='proyecto', description='Traslación del contorno CAD a ejes ETABS',
-        equation_symbolic='p_ETABS = p_CAD − t; giro = 0; escala = 1',
-        equation_substituted=f't=({t.x_m}, {t.y_m}) m; vértices transformados={puntos}',
+        id='lindero.transformacion', scope='proyecto', description='Transformación del contorno CAD a ejes del proyecto',
+        equation_symbolic=('q = q0 + s R(θ)(p − p0)' if ajuste else 'p_ETABS = p_CAD − t; giro = 0; escala = 1'),
+        equation_substituted=(f'alineación={d.alineacion.model_dump()}; vértices transformados={puntos}' if ajuste
+                              else f't=({t.x_m}, {t.y_m}) m; vértices transformados={puntos}'),
         result_value=len(puntos), result_unit='vértices', status=CheckStatus.PASS,
-        hypotheses=['Una unidad CAD equivale a un metro según la declaración incluida en el documento.',
-                    'Se utiliza la traslación declarada; no se infiere coincidencia, giro ni escala.',
+        hypotheses=[('Los números CAD se conservan en su unidad original y se transforman a SI mediante la escala propuesta.'
+                     if ajuste else 'Una unidad CAD equivale a un metro según la declaración incluida en el documento.'),
+                    ('Se usa la similitud documentada; sus residuos se muestran sin atribuir conformidad física.'
+                     if ajuste else 'Se utiliza la traslación declarada; no se infiere coincidencia, giro ni escala.'),
                     'El resultado verifica la transformación geométrica, no la titularidad ni la cimentación.',
                     *d.pendientes],
         code_name='N/A (geometría del proyecto)', code_reference='Documento de revisión del proyectista y DI-5',
@@ -68,8 +81,11 @@ def vista_previa(d: DocumentoLindero, lote_actual, elementos, unidad: str) -> di
             'lote_actual': [v.model_dump() for v in lote_actual], 'unidad': unidad,
             'area_m2': abs(geometria.area_firmada(puntos)), 'perimetro_m': geometria.perimetro(puntos),
             'elementos_actuales': dibujados, 'avisos': avisos,
+            'apoyos_etabs': [{'id': a.id, **_puntos([(a.x_m, a.y_m)], unidad)[0]} for a in d.apoyos_etabs],
             'referencias_etabs': [{'id': r.id, 'poligonos': [_puntos([(v.x_m, v.y_m) for v in p.vertices], unidad) for p in r.poligonos]}
-                                  for r in d.referencias_etabs], 'traza': [traza.model_dump(mode='json'), *trazas_secciones]}
+                                  for r in d.referencias_etabs], 'ajuste': ajuste,
+            'frente': d.frente,
+            'traza': [traza.model_dump(mode='json'), *([ajuste['traza']] if ajuste else []), *trazas_secciones]}
 
 
 def aplicar(vista: dict) -> dict:

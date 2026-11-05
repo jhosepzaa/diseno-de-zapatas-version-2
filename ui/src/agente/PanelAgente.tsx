@@ -38,6 +38,7 @@ const NOMBRE_HERRAMIENTA: Record<string, string> = {
 };
 
 const ACCION: Record<string, string> = {
+  aplicar_lindero: 'Aplicar el lindero revisado',
   aplicar_cargas_etabs: "Aplicar cargas de ETABS",
   confirmar_correspondencia: "Confirmar la correspondencia de casos",
   crear_grupo: "Crear un grupo de cimentación",
@@ -99,6 +100,9 @@ export function TarjetaPropuesta({
       <strong>{t.resumen}</strong>
       <p className="agente-justificacion">{t.justificacion}</p>
       <Detalle t={t} />
+      {t.detalle_lindero && <details><summary>Contorno, escala y errores de la propuesta</summary>
+        <pre>{JSON.stringify(t.detalle_lindero, null, 2)}</pre>
+      </details>}
       {obsoleta && t.estado === 'pendiente' && <p className="note warning">Los datos cambiaron: solicite una propuesta actualizada antes de aceptar.</p>}
       {t.estado === "pendiente" ? (
         <div className="agente-botones">

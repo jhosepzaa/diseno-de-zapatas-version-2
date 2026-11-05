@@ -230,9 +230,15 @@ PROJECT_UNIT_FIELDS: dict[str, str] = {
     "criterios.tolerancia_asignacion_etabs_m": "length",
 }
 PROJECT_EXEMPT_FIELDS: dict[str, str] = {
-    **{f"revision_lindero.documento.{ruta}": "Archivo de fuente inmutable en metros; no usa la unidad de presentación del proyecto"
+    **{f"revision_lindero.documento.alineacion.{ruta}":
+       "Registro documental: CAD en unidades originales, destino SI en metros y giro en grados; independiente de las unidades de pantalla"
+       for ruta in ("origen_cad.x", "origen_cad.y", "origen_proyecto_m.x_m", "origen_proyecto_m.y_m",
+                    "escala_m_por_unidad", "giro_grados", "referencias[].cad.x", "referencias[].cad.y",
+                    "referencias[].proyecto_m.x_m", "referencias[].proyecto_m.y_m")},
+    **{f"revision_lindero.documento.{ruta}": "Fuente documental: CAD original y referencias SI en metros; no usa la unidad de presentación del proyecto"
        for ruta in ("vertices_cad[].x_m", "vertices_cad[].y_m",
                     "traslacion_etabs_a_cad_m.x_m", "traslacion_etabs_a_cad_m.y_m",
+                    "apoyos_etabs[].x_m", "apoyos_etabs[].y_m",
                     "referencias_etabs[].poligonos[].vertices[].x_m", "referencias_etabs[].poligonos[].vertices[].y_m")},
     "revision_lindero.traza[].result_value": "Traza archivada siempre en SI, con su result_unit; no se convierte (§9 bis)",
     **{k.replace("soil.", "terreno.suelo.", 1): v for k, v in _ADIMENSIONALES_SUELO.items()},

@@ -42,12 +42,13 @@ class Tarjeta:
     respondida_en: datetime | None = None
     error: str | None = None
     revision_proyecto: str | None = None
+    detalle_lindero: dict | None = None
 
     def a_json(self) -> dict:
         return {"id": self.id, "estado": self.estado, "creada_en": self.creada_en.isoformat(),
                 "respondida_en": self.respondida_en.isoformat() if self.respondida_en else None,
                 "error": self.error, "revision_proyecto": self.revision_proyecto,
-                **self.propuesta.model_dump(mode="json")}
+                **self.propuesta.model_dump(mode="json"), 'detalle_lindero': self.detalle_lindero}
 
 
 @dataclass
@@ -59,6 +60,7 @@ class Sesion:
     tarjetas: dict[str, Tarjeta] = field(default_factory=dict)
     mensajes: list = field(default_factory=list)                      # historial con el modelo
     en_curso: str | None = None                                       # herramienta que corre ahora (indicador)
+    revisiones_lindero: dict[str, dict] = field(default_factory=dict)   # id → documento previsualizado, nunca aplicado por el modelo
 
     def __post_init__(self):
         self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
@@ -98,6 +100,24 @@ class Sesion:
         salida['revision_lindero_vigente'] = vigente(p.revision_lindero, p.terreno.lote.vertices if p.terreno.lote else [])
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
         salida["conocimiento_contextual"] = consultar()
+        if d.revisar_lindero is not None or d.estimar_alineacion:
+            from planta.alineacion import estimar
+            from planta.linderos import vista_previa
+            doc = d.revisar_lindero or (p.revision_lindero.documento if p.revision_lindero else None)
+            if doc is None:
+                raise ErrorHerramienta('Falta un documento de lindero con referencias CAD/modelo.')
+            try:
+                if d.estimar_alineacion:
+                    a = estimar(doc.alineacion.referencias if doc.alineacion else [])
+                    doc = doc.model_copy(update={'alineacion': a})
+                vista = vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [],
+                                     self.proyecto['elementos'], p.unidades.length)
+            except (ValueError, OverflowError) as exc:
+                raise ErrorHerramienta(str(exc)) from exc
+            rid = f'R{len(self.revisiones_lindero) + 1}'
+            self.revisiones_lindero[rid] = {'documento': doc.model_dump(mode='json'),
+                                          'revision_proyecto': self.revision_proyecto}
+            salida['revision_lindero_propuesta'] = {'id': rid, **vista}
         return salida
 
     def _leer_etabs(self, d: herramientas.LeerEtabsEntrada) -> dict:
@@ -187,6 +207,8 @@ class Sesion:
         p = self._p()
         ids = {e.id for e in p.elementos}
         grupos = {g.id for g in p.grupos}
+        if d.accion == 'aplicar_lindero':
+            self._documento_lindero(d.revision_lindero)
         if d.miembros and set(d.miembros) - ids:
             raise ErrorHerramienta(f"Elementos que no existen: {sorted(set(d.miembros) - ids)}.")
         if d.accion in ("deshacer_grupo", "elegir_alternativa") and d.grupo not in grupos:
@@ -209,7 +231,24 @@ class Sesion:
                 raise ErrorHerramienta(str(exc)) from exc
         tid = f"T{len(self.tarjetas) + 1}"
         self.tarjetas[tid] = Tarjeta(tid, d, _ahora(), revision_proyecto=self.revision_proyecto)
+        if d.accion == 'aplicar_lindero':
+            from planta.lindero_modelo import DocumentoLindero
+            from planta.linderos import vista_previa
+            doc = DocumentoLindero.model_validate(self._documento_lindero(d.revision_lindero))
+            v = vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [], [], p.unidades.length)
+            self.tarjetas[tid].detalle_lindero = {
+                'documento': v['documento'], 'lote': v['lote'], 'unidad': v['unidad'],
+                'area_m2': v['area_m2'], 'ajuste': v['ajuste'], 'avisos': v['avisos'],
+            }
         return {"tarjeta": tid}
+
+    def _documento_lindero(self, rid: str) -> dict:
+        revision = self.revisiones_lindero.get(rid)
+        if revision is None:
+            raise ErrorHerramienta('La revisión de lindero no existe: usa leer_proyecto para previsualizarla primero.')
+        if revision['revision_proyecto'] != self.revision_proyecto:
+            raise ProyectoDesactualizado('El proyecto cambió después de revisar el lindero. Actualiza la vista previa.')
+        return revision['documento']
 
     def _evaluacion(self, clave: str) -> Evaluacion:
         if clave not in self.evaluaciones:
@@ -253,7 +292,19 @@ class Sesion:
         return self.proyecto
 
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
-        if d.accion == "crear_grupo":
+        if d.accion == 'aplicar_lindero':
+            from planta.lindero_modelo import DocumentoLindero
+            from planta.linderos import aplicar, vista_previa
+            from planta.unidades import regenerar_peticiones
+            doc = DocumentoLindero.model_validate(self._documento_lindero(d.revision_lindero))
+            p = self._p()
+            parche = aplicar(vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [],
+                                          datos['elementos'], p.unidades.length))
+            datos['terreno']['lote'] = parche['lote']
+            datos['revision_lindero'] = parche['revision_lindero']
+            datos.setdefault('registro', []).append(parche['entrada_registro'])
+            datos = regenerar_peticiones(datos)
+        elif d.accion == "crear_grupo":
             p = modelo.abrir(datos)
             miembros, peticion = self._preparar_grupo(p, d.tipologia, d.miembros)
             usados = {g["id"] for g in datos.get("grupos", [])}

@@ -4,6 +4,31 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-05.
 
+## Lindero confirmado y escala inferida corregible · 2026-11-05
+
+El proyectista confirma el contorno completo y la calle junto al eje 1 y autoriza inferir
+escala/alineación con referencias CAD/modelo, con corrección asistida. Herramienta de similitud
+uniforme integrada: estima escala, giro y orígenes, conserva todos los residuos y no deforma
+el CAD ni mueve cargas. 01 Terreno permite editar y previsualizar antes de aceptar; archivos
+anteriores siguen admitidos. El agente usa las mismas ocho herramientas con revisión R… y
+tarjeta explícita, sin poder editar directamente la traza archivada.
+
+Paquete del nuevo edificio: cuatro ejes exteriores → escala ≈1 m/unidad CAD, giro 0°;
+lote 7,00×18,50 m, 129,50 m², calle L1–L2. Incluye 71 puntos F2K de referencia, sin
+importarlos como columnas. Borrador para abrir: `proyectos/Edificio-4-niveles/lindero.zapata.json`.
+Suelo y materiales vacíos. C3 resuelta por el proyectista como 25×25 cm; 125 identificado
+como apoyo de escalera, con cargas relevantes conservadas y cimentación pendiente.
+Lectores de producción F2K/Excel, lectura genérica DWG y motor de corrida siguen pendientes.
+Informe, pruebas y alcance: `docs/continuacion_lindero_4niveles_2026_11_05.md`.
+No se llama al proveedor real del agente ni se modifican engine o baselines.
+
+Validación focalizada final: 307 Python aprobadas/1 omitida; 188 Vitest, build y lint
+aprobados; cuatro recorridos de navegador aprobados y cuatro mutaciones detectadas.
+La batería Python completa no queda verde:
+148 fallos (112 freeze y 36 restantes) reproducidos en el commit anterior `1d0d5db`,
+además de dos expectativas de contexto ya corregidas y revalidadas. El informe conserva
+la distinción; no se integra en main ni se toca el congelamiento.
+
 ## Sismo declarado, SERVICIO y propuesta de lindero · 2026-11-05
 
 El proyectista aclara que SXDISEÑO/SYDISEÑO ya incluyen escalamiento y se reciben de la

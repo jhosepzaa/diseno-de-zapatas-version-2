@@ -9,6 +9,54 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Lindero confirmado, escala corregible y apoyo de escalera · 2026-11-05 · Codex
+
+El proyectista confirma las cuatro caras como todo el predio, calle junto al eje 1 y
+autoriza inferir dimensiones/alineación por correspondencias CAD/modelo con corrección
+asistida. Se implementa una similitud uniforme, sin reflexión ni deformación de ejes,
+con residuos por punto, RMS y máximo. Se conserva la compatibilidad de documentos
+anteriores. 01 Terreno permite editar/previsualizar/aceptar; las ocho herramientas del
+agente admiten revisión R… y tarjeta aplicar_lindero, sin aplicación autónoma ni edición
+directa de la traza. No se llama al proveedor de IA.
+
+Cuatro ejes exteriores con POINT 56/61/11/6: escala ≈1 m/unidad CAD, giro 0°, lote
+7,00×18,50 m, área 129,50 m², frente L1–L2. Paquete de revisión con 71 puntos F2K
+como referencias, sin importarlos como columnas. Borrador nuevo listo para abrir:
+`proyectos/Edificio-4-niveles/lindero.zapata.json`, sin suelo/materiales supuestos.
+Se reutiliza la extracción AutoCAD 2027 y se comprueban hashes de los originales.
+
+**Decisiones posteriores del proyectista:** C3=25×25 cm para los seis apoyos que el
+F2K exporta con XDIM=240, YDIM=250. El apoyo 125 es de la **escalera**, no una columna
+sin sección. Se conservaron sus cargas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y reacción
+SX FZ=20,7805 tonf. La omisión inicialmente condicionada a cargas cero/pequeñas no se
+aplica. Registro, fuentes y opciones pendientes en el borrador y en
+`docs/apoyo_escalera_125_opciones_2026_11_05.md`.
+
+**Pedido de contrato a la sesión principal, sin implementar todavía:** acordar cómo
+representar un apoyo físico de escalera y su superficie de transmisión antes de usar
+aislada/combinada/corrida. Una viga con carga intermedia de escalera no está cubierta
+por la conectada vigente. No inventar columna, sección, reparto a vecinos ni viga
+resistente. El proyectista solicita opciones; aún no elige una solución. Las corridas
+siguen esperando su contrato/motor.
+
+Compartidos: `api/unit_fields.py` clasifica los nuevos números documentales CAD/SI y
+`docs/estado_proyecto.md` registra el avance. Fuera de ui/src/agente solo se adapta
+mecánicamente la prueba E2E de Juliaca a los campos opcionales y se añade el recorrido
+nuevo; no se modifica otra pantalla. No hay cambios en engine, contratos existentes
+de cálculo, api/server.py, requirements ni tests/freeze.
+
+Validación: 307 Python aprobadas/1 omitida (planta, ETABS, herramientas locales y unidades),
+188 Vitest, 15 pruebas de componentes repetidas tras el ajuste final, build y lint aprobados;
+cuatro mutaciones en memoria detectadas. Batería completa inicial: 2907 aprobadas,
+150 fallos, 4 omitidas. Dos expectativas de contexto se corrigen y revalidan; los otros
+148 fallos se reproducen exactamente en una copia de `1d0d5db` (112 freeze y 36 demás).
+No se afirma batería completa verde, no se cambian baselines y no se integra en main.
+Navegador final: cuatro recorridos aprobados contra API/UI reales, sin llamadas al modelo.
+
+Informe: `docs/continuacion_lindero_4niveles_2026_11_05.md`.
+Entrega local por asunto `feat: revisar escala CAD y registrar lindero del nuevo edificio`.
+Sin push automático de esta fase.
+
 ## Aclaración de sismo, SERVICIO y lote propuesto · 2026-11-05 · Codex
 
 El proyectista confirma SXDISEÑO/SYDISEÑO ya escalados y ordena usar la última tabla

@@ -1,5 +1,10 @@
 # Lindero propuesto y aclaración de cargas · cuatro niveles · 2026-11-05
 
+Actualización posterior: el proyectista confirma este contorno como todo el lindero y la
+calle junto al eje 1; autoriza inferir escala desde referencias, con corrección asistida.
+El resultado se integra y se entrega en `docs/continuacion_lindero_4niveles_2026_11_05.md`.
+Las confirmaciones pendientes de este documento describen la revisión previa.
+
 ## Declaración del proyectista sobre el sismo
 
 El proyectista aclara expresamente que **SXDISEÑO y SYDISEÑO ya incluyen el escalamiento

@@ -52,7 +52,7 @@ test('lindero de Juliaca: vista previa, aplicación, archivo v2 y edición poste
   const salida = path.resolve('e2e/salida/lindero_guardado.zapata.json'); await descarga.saveAs(salida);
   const guardado = JSON.parse(readFileSync(salida, 'utf-8'));
   expect(guardado.terreno.lote.vertices).toHaveLength(11);
-  expect(guardado.revision_lindero.documento).toEqual(JSON.parse(readFileSync(paquete, 'utf-8')));
+  expect(guardado.revision_lindero.documento).toEqual({ ...JSON.parse(readFileSync(paquete, 'utf-8')), alineacion: null, frente: [], apoyos_etabs: [] });
   expect(guardado.revision_lindero.traza).toHaveLength(1 + inicial.elementos.length);
   expect(guardado.registro.at(-1)).toMatchObject({ autor: 'proyectista', accion: 'aplicar_lindero', respuesta: 'aceptada' });
   expect(guardado.elementos).toEqual(inicial.elementos);

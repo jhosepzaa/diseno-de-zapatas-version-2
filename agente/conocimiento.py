@@ -9,6 +9,20 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'cad_escala_y_lindero', 'fecha': '2026-11-05', 'estado': 'decidido',
+        'alcance': 'propuesta de registro CAD corregible; sin suponer parámetros de ingeniería',
+        'contenido': (
+            'El proyectista autoriza inferir dimensiones del CAD desde correspondencias con apoyos/ejes '
+            'del modelo y corregirlas con ayuda del agente. Se estima una similitud uniforme con '
+            'residuos visibles; no se deforman ejes ni se reasignan apoyos en silencio. El Excel de '
+            'reacciones por sí solo no contiene distancias. Las confirmaciones de propiedad y calle '
+            'pertenecen al documento de cada proyecto y no se transfieren a otros edificios. '
+            'La escala sigue siendo una estimación '
+            'documental, corregible y revisable antes de aplicar.'
+        ),
+        'fuente': 'docs/continuacion_lindero_4niveles_2026_11_05.md',
+    },
+    {
         "id": "placa_columna_borde",
         "fecha": "2026-10-31",
         "estado": "pendiente",

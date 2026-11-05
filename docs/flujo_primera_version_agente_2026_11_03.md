@@ -1,5 +1,10 @@
 # Flujo hacia la primera versión con agente · 2026-11-03
 
+Actualización 2026-11-05: el caso activo es el edificio de cuatro niveles. Lindero completo
+y calle junto al eje 1 confirmados; escala inferida y correcciones integradas en la revisión.
+Borrador listo para abrir, alcance y siguientes pasos en
+`continuacion_lindero_4niveles_2026_11_05.md`. Las referencias a Juliaca conservan su historial.
+
 ## Flujo del programa
 
 ```mermaid

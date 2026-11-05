@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from planta import candidatas, comparador, geometria, herramientas, modelo, unidades
 from planta.evaluacion import evaluar
-from planta.lindero_modelo import DocumentoLindero
+from planta.lindero_modelo import CorrespondenciaCAD, DocumentoLindero
 
 router = APIRouter(prefix="/api/planta", tags=["Planta"])
 
@@ -27,12 +27,27 @@ class AplicarLinderoEntrada(RevisionLinderoEntrada):
     aceptar: Literal[True]
 
 
+class EstimarAlineacionEntrada(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    referencias: list[CorrespondenciaCAD] = Field(min_length=2)
+
+
+@router.post('/lindero/estimar-alineacion')
+def estimar_alineacion(req: EstimarAlineacionEntrada) -> dict:
+    from planta.alineacion import diagnostico, estimar
+    try:
+        a = estimar(req.referencias)
+        return {'alineacion': a.model_dump(mode='json'), 'ajuste': diagnostico(a)}
+    except (ValueError, OverflowError) as exc:
+        raise _422(exc) from exc
+
+
 @router.post('/lindero/vista-previa')
 def vista_lindero(req: RevisionLinderoEntrada) -> dict:
     from planta.linderos import vista_previa
     try:
         return vista_previa(req.documento, req.lote_actual, req.elementos, req.unidades.length)
-    except (ValueError, ValidationError) as exc:
+    except (ValueError, ValidationError, OverflowError) as exc:
         raise _422(exc) from exc
 
 

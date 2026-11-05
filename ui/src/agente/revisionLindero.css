@@ -10,3 +10,8 @@
 .lindero-referencia { fill: #e4a45e88; stroke: #a86c28; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lindero-elemento { fill: #437bc399; stroke: #275999; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lindero-fuera { fill: #bc363655; stroke: #a82b2b; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.lindero-calle { fill: none; stroke: #ad650b; stroke-width: 5; vector-effect: non-scaling-stroke; }
+.lindero-apoyo { fill: #245a9b; stroke: white; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.alineacion-parametros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.alineacion-parametros input, .alineacion-referencias input { width: 100%; box-sizing: border-box; }
+.revision-lindero .alineacion-referencias fieldset { border: 1px solid var(--border, #b8c0ca); margin-top: 10px; padding: 8px; }

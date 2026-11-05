@@ -30,6 +30,7 @@ import fnmatch
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from planta.lindero_modelo import DocumentoLindero
 
 
 class _Estricto(BaseModel):
@@ -42,6 +43,9 @@ class _Estricto(BaseModel):
 class LeerProyectoEntrada(_Estricto):
     secciones: list[Literal["terreno", "elementos", "grupos", "criterios", "registro"]] | None = Field(
         default=None, description="Qué partes del proyecto leer. Sin indicar: todas.")
+    revisar_lindero: DocumentoLindero | None = Field(
+        default=None, description='Documento CAD con referencias homólogas para una vista previa corregible. No aplica cambios.')
+    estimar_alineacion: bool = Field(default=False, description='Estimar escala y giro desde las referencias del documento revisado.')
 
 
 class LeerEtabsEntrada(_Estricto):
@@ -78,6 +82,7 @@ class ExplicarRechazoEntrada(_Estricto):
 
 
 AccionPropuesta = Literal[
+    "aplicar_lindero",
     "aplicar_cargas_etabs",
     "confirmar_correspondencia",
     "crear_grupo",
@@ -135,6 +140,7 @@ class ProponerEntrada(_Estricto):
     accion: AccionPropuesta
     resumen: str = Field(min_length=1, max_length=300)
     justificacion: str = Field(min_length=1, description="Con la evidencia del motor: estados, volúmenes, motivos.")
+    revision_lindero: str | None = Field(default=None, description='aplicar_lindero: id R… devuelto por leer_proyecto al revisar un documento.')
     lectura_etabs: str | None = Field(default=None, description="aplicar_cargas_etabs: id de la lectura de leer_etabs.")
     correspondencia: CorrespondenciaPropuesta | None = Field(
         default=None, description="confirmar_correspondencia: casos o combinaciones de ETABS de cada tipo.")
@@ -149,6 +155,7 @@ class ProponerEntrada(_Estricto):
     @model_validator(mode="after")
     def _completa_y_permitida(self) -> "ProponerEntrada":
         requeridos = {
+            "aplicar_lindero": ("revision_lindero",),
             "aplicar_cargas_etabs": ("lectura_etabs",),
             "confirmar_correspondencia": ("lectura_etabs", "correspondencia"),
             "crear_grupo": ("tipologia", "miembros"),

@@ -30,8 +30,8 @@ async function cargar() {
     archivo());
   await screen.findByRole('button', { name: 'Aceptar y aplicar lindero' });
 }
-function archivo() {
-  const texto = JSON.stringify(DOC);
+function archivo(doc = DOC) {
+  const texto = JSON.stringify(doc);
   // jsdom no implementa File.text; el navegador sí (se comprueba también con Playwright).
   return Object.assign(new File([texto], 'lote.lindero.json', { type: 'application/json' }), { text: async () => texto });
 }
@@ -101,4 +101,46 @@ it('una edición del contorno conserva la fuente e informa que la revisión ante
   render(<RevisionLindero borrador={b} onCambio={vi.fn()} onCerrar={vi.fn()} reference={null} />);
   expect(screen.getByRole('status')).toHaveTextContent('El contorno cambió después de la revisión');
   expect(screen.getByText(/Revisión guardada: fuente.dwg/)).toBeInTheDocument();
+});
+
+it('corrige escala con vista previa del servidor y bloquea aceptar parámetros sin revisar', async () => {
+  const cambio = vi.fn();
+  const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+    const d = JSON.parse(String(init?.body)).documento;
+    return new Response(JSON.stringify({ ...VISTA, documento: d, area_m2: d.alineacion ? 1200 : 300 }));
+  });
+  vi.stubGlobal('fetch', fetch);
+  render(<RevisionLindero borrador={borradorVacio()} onCambio={cambio} onCerrar={vi.fn()} reference={null} />);
+  await cargar();
+  fireEvent.click(screen.getByText('Escala, alineación y correcciones'));
+  fireEvent.change(screen.getByLabelText('Escala m por unidad CAD'), { target: { value: '2' } });
+  expect(screen.getByRole('button', { name: 'Aceptar y aplicar lindero' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Previsualizar corrección manual' }));
+  await screen.findByText(/1200.000 m²/);
+  expect(screen.getByRole('button', { name: 'Aceptar y aplicar lindero' })).toBeEnabled();
+  const cuerpo = JSON.parse((fetch.mock.calls[fetch.mock.calls.length - 1] as [string, RequestInit])[1].body as string);
+  expect(cuerpo.documento.alineacion).toMatchObject({ escala_m_por_unidad: 2, giro_grados: 0, procedencia: 'corregida' });
+  expect(cuerpo.documento.vertices_cad).toEqual(DOC.vertices_cad);
+  expect(cambio).not.toHaveBeenCalled();
+});
+
+it('estima desde correspondencias en el servidor, muestra residuos y mantiene la aceptación separada', async () => {
+  const a = { origen_cad: { x: 10, y: 20 }, origen_proyecto_m: { x_m: 0, y_m: 0 },
+    escala_m_por_unidad: 1, giro_grados: 0, procedencia: 'estimada' as const,
+    referencias: [{ id: 'P1', fuente: 'CAD 1 / F2K 1', cad: { x: 10, y: 20 }, proyecto_m: { x_m: 0, y_m: 0 } },
+      { id: 'P2', fuente: 'CAD 2 / F2K 2', cad: { x: 30, y: 20 }, proyecto_m: { x_m: 20, y_m: 0 } }] };
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => new Response(JSON.stringify(url.endsWith('estimar-alineacion')
+    ? { alineacion: a } : { ...VISTA, documento: JSON.parse(String(init?.body)).documento,
+      ajuste: { rms_m: .01, error_maximo_m: .02, residuos: [] } })));
+  vi.stubGlobal('fetch', fetch); const cambio = vi.fn();
+  render(<RevisionLindero borrador={borradorVacio()} onCambio={cambio} onCerrar={vi.fn()} reference={null} />);
+  await userEvent.upload(screen.getByLabelText('Archivo de revisión del lindero'), archivo({ ...DOC, alineacion: a, frente: ['A', 'B'] }));
+  await screen.findByText('Calle: lado A–B.');
+  fireEvent.click(screen.getByText('Escala, alineación y correcciones'));
+  fireEvent.click(screen.getByRole('button', { name: 'Estimar desde referencias' }));
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+  expect(fetch.mock.calls[1][0]).toContain('/estimar-alineacion');
+  expect(JSON.parse(fetch.mock.calls[1][1]!.body as string).referencias).toEqual(a.referencias);
+  expect(screen.getByText(/Error de ajuste RMS: 0.01 m/)).toBeInTheDocument();
+  expect(cambio).not.toHaveBeenCalled();
 });
