@@ -4,6 +4,21 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-05.
 
+## Nuevo caso recibido · F2K y DWG de cuatro niveles · 2026-11-05
+
+Se revisan los archivos de `D:/Modelo para el programa/`, sin aplicar sus cargas ni fijar
+un lote. AutoCAD 2027 extrae el DWG sobre copia; fuentes originales intactas. En el sector
+estructural final revisado, 24 secciones de columna rectangulares; F2K con 59 tramos rectos
+en cinco alineamientos paralelos y 71 puntos cargados por cada nombre CM_ABOVE/CV_ABOVE.
+No se detecta placa irregular en esa representación; no acredita el modelo 3D completo.
+
+Faltan sismos y confirmar nivel/base exportada, unidades CAD y lindero. Hay una discrepancia
+C3 (leyenda/F2K 24×25 cm frente a seis contornos CAD de 0,25×0,25 unidades) y el punto
+cargado 125 sin sección/apoyo inequívoco. No se decide su interpretación. Faltan datos del
+suelo/detalle para diseñar. Evidencia y próximos pasos:
+`docs/revision_4niveles_f2k_dwg_2026_11_05.md`. El lector F2K de producción y la corrida
+siguen pendientes; esta entrega no valida la seguridad del edificio.
+
 ## Nuevo alcance · columnas, muros rectos y corrida · 2026-11-05
 
 Decisión del proyectista: cambiar al nuevo plano/ETABS de sectores de concreto armado y
