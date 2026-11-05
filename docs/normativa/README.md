@@ -19,6 +19,7 @@ original). Se conservan los nombres originales porque el registro
 | `e060 actualizada.pdf` | ⚠️ **NO es E.060.** Contiene **E.030 Diseño Sismorresistente, versión 2025**, firmada el 30.10.2025 | 2025, solo para contraste de versiones | `d16e5923e33ac7c2` |
 | `Norma E.050 Suelos y cimentaciones (1).pdf` | **E.050 Suelos y Cimentaciones**, RNE | SENCICO, 1.ª ed. digital, diciembre 2020 | `883616ad21798f5e` |
 | `e.060-concreto-armado-sencico.pdf` | **E.060 Concreto Armado**. Portada: «**PROPUESTA DE NORMA E.060 CONCRETO ARMADO 2019**». Capítulos 1–22; 199 páginas con texto | Propuesta 2019. **Fuente E.060 designada por el usuario** (2026-09-14) | `bc4adcb2fc7199ef` |
+| `e.070-albanileria-sencico.pdf` | **E.070 Albañilería**. Portada: «Propuesta de NORMA E.070 ALBAÑILERÍA 2019». Partes A (confinada) y B (armada); 65 páginas, todas con texto. Entregado como `e.070-alba-ileria-sencico (1).pdf` y renombrado al copiarlo (idéntico byte a byte) | Propuesta 2019, entregada el 2026-11-05 | `482dc25fb240fe87` |
 
 ### Verificación de «e060 actualizada.pdf» (2026-09-14)
 
@@ -86,3 +87,5 @@ Estado al 2026-09-14:
 | FS de volteo | E.030 (2026) | Art. 64 |
 | Elementos de conexión | E.030 (2026) | Art. 65 |
 | Cargas de servicio para el FS del suelo | E.050 | Art. 17.1 |
+| Cimientos corridos y zapatas de edificaciones de albañilería (fase 13) | E.070 (propuesta 2019) → E.060 | E.070 art. 32 (pág. 33 del PDF, confirmado): remite a los capítulos «Zapatas» y «Concreto Estructural Simple» de E.060. Además E.070 3.3 (la cimentación confina horizontalmente el primer nivel), 14.6 (la cimentación es diafragma rígido en la base de los muros) y 59.4 (albañilería armada: peralte que ancle el refuerzo vertical) |
+| Concreto simple y ciclópeo | E.060 (propuesta 2019) | §15.1.2; cap. 22, en especial §22.2.5, §22.7 (zapatas, espesor ≥ 300 mm) y §22.10 (ciclópeo: solo cimientos corridos, sobrecimientos, muros de gravedad y falsas zapatas; φ = 0,5 y f'c de diseño ≤ 10 MPa) |

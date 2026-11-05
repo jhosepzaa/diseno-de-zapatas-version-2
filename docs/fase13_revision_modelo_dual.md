@@ -77,6 +77,36 @@ Es una lectura preliminar para orientar las decisiones de la fase 13, **sin dise
   - en los ejes 1 y 2, las de 2,80 y 4,10 m están a 1,30 m entre ejes: probablemente combinada;
   - en el eje C, en 5 y 6: aisladas o conectadas.
 
+## Respuestas del proyectista y datos del proyecto (2026-11-05)
+
+| Pendiente | Respuesta |
+|---|---|
+| Columnas de A y E | **Tienen punto de inserción** en ETABS. La excentricidad de 0,15 m ya está en el momento del F2K y del Excel: **no se suma 0,15·P** |
+| Punto 125 (3,45; 5,65) | **Es la escalera** (apoyo de la escalera en la base) |
+| Lindero | Lo dibuja la sesión de planta (encargado por el proyectista a Codex) |
+| E.070 | Entregada: `docs/normativa/fuentes/e.070-albanileria-sencico.pdf` (propuesta 2019) |
+
+Datos declarados por el proyectista. El motor los recibe en SI; la conversión es la de
+`engine/units/unit_registry.py`:
+
+| Dato | Valor declarado | En SI |
+|---|---|---|
+| Capacidad portante admisible qa | 2,5 kgf/cm² | 245,166 kPa |
+| Profundidad de cimentación Df | 1,70 m | 1,70 m |
+| f'c del concreto armado | 210 kgf/cm² | 20,594 MPa |
+| fy | 4200 kgf/cm² | 411,879 MPa |
+| f'c del concreto ciclópeo | 100 kgf/cm² | 9,807 MPa (≤ 10 MPa, el tope de diseño de E.060 §22.10.2.3) |
+
+**Datos que falten:** el proyectista autoriza a ASUMIRLOS (2026-11-05), «solamente eso». Asumir
+un dato no autoriza a cerrar una decisión de ingeniería. Cada dato asumido se declara como
+SUPUESTO, con su valor, en este documento y en la memoria del proyecto, para que el
+proyectista lo revise. Nunca se presenta como dato del estudio de suelos.
+
+Observación para el análisis de la fase 13: E.060 §22.2.5 fija 14 MPa como resistencia
+mínima del concreto simple estructural, y §22.10.2.3 limita a 10 MPa el f'c de DISEÑO del
+ciclópeo. Cómo se articulan los dos con un ciclópeo de 9,8 MPa es una pregunta del análisis,
+no un dato.
+
 ## Sismo: Excel de corrección de signos (2026-11-05)
 
 Entregado por el proyectista:
