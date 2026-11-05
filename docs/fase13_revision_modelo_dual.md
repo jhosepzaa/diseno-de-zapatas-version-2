@@ -132,6 +132,30 @@ modo dominante. Es **criterio del proyectista**, no del programa. El motor lo re
   CV y compararla punto por punto con `CM_ABOVE` y `CV_ABOVE` del F2K. Debe salir
   `F2K = (−F1, −F2, +F3, −M1, −M2, −M3)`.
 
+### Convención CONFIRMADA (2026-11-05, hoja «SERVICIO»)
+
+El proyectista añadió al mismo Excel la hoja «SERVICIO»: *Joint Reactions* en la base de la
+combinación `Pm=CM+CV`, en tonf y tonf·m, para los 71 puntos.
+
+- **Comparación:** se pasó a kN con g = 9,80665, el mismo valor de `engine/units/unit_registry.py`,
+  y se comparó con `CM_ABOVE + CV_ABOVE` del F2K.
+- **Hipótesis `F2K = (−F1, −F2, +F3, −M1, −M2, −M3)`:** la mayor diferencia es menor que
+  0,001 kN y 0,001 kN·m en las seis componentes de los 71 puntos. Es solo el redondeo de las
+  cuatro cifras del Excel.
+- **Hipótesis contraria, `F2K = reacción`:** falla. La diferencia es el doble del valor, por
+  ejemplo 58 kN en FY.
+
+Queda confirmado:
+
+| Fuente | Qué es | A la carga del motor (E.050 art. 28.1) |
+|---|---|---|
+| Excel (sismo y servicio) | Reacción de ETABS | `etabs/conversion.py::reaccion_a_carga`: `P = F3`, `Mx = −M2`, `My = +M1`, `Hx = −F1`, `Hy = −F2` (antes, tonf → kN) |
+| F2K (`CM_ABOVE`, `CV_ABOVE`) | Carga sobre la cimentación, FZ positivo hacia abajo | `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` |
+
+Las dos filas dan la misma carga en el motor para el mismo estado. Lo que sigue siendo del
+proyectista es el método de signos del sismo, la sección anterior; no hay más dudas de
+convención.
+
 ### Consecuencias para los pendientes
 
 - **Punto 1, el sismo:** queda cubierto por el Excel, a nivel de RESISTENCIA. Va al modo de
