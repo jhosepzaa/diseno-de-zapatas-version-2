@@ -166,6 +166,10 @@ class TopReinforcementResult(BaseModel):
     def designed(self) -> bool:
         return self.x.rebar is not None or self.y.rebar is not None
 
+    @property
+    def summary(self) -> str:
+        return "X: " + self.x.note + " Y: " + self.y.note
+
 
 def _campo_lineal_despega(P: float, B: float, L: float, ex: float, ey: float) -> bool:
     try:

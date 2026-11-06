@@ -113,6 +113,14 @@ class CombinedSearchParameters(BaseModel):
     longitudinal_direction: str = Field(
         default="X", description='"X" o "Y": dirección en la que se alinean las columnas'
     )
+    self_weight_dead_load_factor: float | None = Field(
+        default=None, gt=0,
+        description=(
+            "P12-15 (2026-11-05): factor de CM del peso propio y del relleno en modo DIRECTO, "
+            "para el acero superior con despegue. None: sin declarar; en modo por casos manda "
+            "el de cada combinación."
+        ),
+    )
 
     @model_validator(mode="after")
     def _rangos_coherentes(self) -> "CombinedSearchParameters":
@@ -453,6 +461,7 @@ def generate_combined_alternatives(
                     r = solve_combined_footing(
                         layout, h, soil=soil, concrete=concrete, steel=steel,
                         code=code, contact_model=contact_model, top_cover=top_cover,
+                        self_weight_dead_load_factor=params.self_weight_dead_load_factor,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1

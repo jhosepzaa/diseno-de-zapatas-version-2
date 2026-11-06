@@ -186,7 +186,9 @@ def uplift_trace_entry(
 ) -> CalculationTraceEntry | None:
     """§21.12.2.4. Solo cuando hay combinaciones con sismo: fuera de ellas no rige el 21.12.
 
-    `top` es el `TopReinforcementResult` del acero superior (P12-6 A). Con él, el levantamiento
+    `top` es el resultado del acero superior (P12-6 A): cualquier objeto con `status` y
+    `summary` (`TopReinforcementResult` en la aislada y la conectada; el resumen de las dos
+    direcciones en la combinada). Con él, el levantamiento
     queda verificado por el diseño de ese acero y no hay TBD; sin él —tipologías que aún no lo
     diseñan—, la entrada sigue NO VERIFICADA con TBD-C16."""
     if not a.has_seismic:
@@ -196,8 +198,8 @@ def uplift_trace_entry(
         if despegan:
             texto = (
                 "El campo de diseño despega en " + ", ".join(c.name for c in despegan)
-                + ": hay levantamiento por efecto sísmico. Refuerzo superior diseñado — X: "
-                + top.x.note + " Y: " + top.y.note
+                + ": hay levantamiento por efecto sísmico. Refuerzo superior diseñado — "
+                + top.summary
             )
             estado = top.status
         else:

@@ -354,8 +354,7 @@ levantamiento. La primera (3,90 × 2,70 × 0,65 m) lleva una malla superior mín
 en las dos direcciones.
 
 **Pendiente:**
-1. **Combinada.** Ver «Hallazgo» abajo. Hasta resolverlo, su `uplift_top_steel` sigue NO
-   VERIFICADO con TBD-C16.
+1. ~~**Combinada.**~~ Resuelto el mismo día, §7 ter.
 2. **Escena 3D y memoria** del acero superior. Hoy está en la traza y en los rótulos de la API.
 3. **Masa de acero:** `steel_mass_kg` sigue definida como la parrilla inferior. Incluir la
    superior cambia la métrica del orden (desempate) y se decide aparte.
@@ -372,9 +371,52 @@ en las dos direcciones.
   despegan con cargas factorizadas. Se presenta al proyectista.
 
 **Efecto en los casos congelados del modo directo.** Los casos 13 a 18 (columna descentrada)
-despegan en la factorizada y no declaran factor de CM. Su acero superior queda NO VERIFICADO
-(P12-15): es dato faltante. Las demás aisladas y las conectadas salen INFO, no se requiere.
+despegan en la factorizada y no declaraban factor de CM: su acero superior quedaba NO VERIFICADO
+(P12-15). El proyectista autorizó declarar 1,25 en los seis (2026-11-05, `tests/freeze/cases.py`).
+Resultado:
+- 13 a 15: INFO, no se requiere acero superior;
+- 16 a 18 (columna de borde y de esquina): **FAIL por desarrollo** de la barra superior. Ver
+  P12-21 en §7 ter. Los tres ya estaban rechazados por la presión de contacto, así que su
+  estado global no cambia; solo se suma la verificación a `trazas_en_fallo`.
+
 Ningún número existente cambia.
+
+## 7 ter. Combinada: diagrama con despegue y acero superior (2026-11-05)
+
+**Decisión del proyectista (2026-11-05):** corregir el defecto del hallazgo de §7 bis. El
+diagrama longitudinal usa el campo recortado cuando el campo de diseño despega.
+
+| Pieza | Qué hace |
+|---|---|
+| `beam_diagram.build_beam_diagram_from_field` | V(s) y M(s) con la reacción = marginal del contacto unilateral sobre el ancho, más una carga descendente uniforme opcional. Integrales EXACTAS (recorte del rectángulo [0, s] × ancho contra la zona comprimida). Los extremos de M se buscan por cambio de signo de V y bisección. Exige el cierre de momentos en el extremo libre, como el lineal |
+| `combined_solver._diagramas_factorizados` | Por combinación factorizada. Contacto total: el lineal de siempre, para las dos caras (bit a bit lo de antes). Despegue: acero inferior y cortante con el campo de las factorizadas sin peso (criterio de la aislada); acero superior con Pu + f_CM·W, e_t = Pu·e/(Pu + f_CM·W), y f_CM·W/L como carga descendente (P12-14 A) |
+| Factor de CM (P12-15) | El de la composición; en modo directo, `CombinedSearchParameters.self_weight_dead_load_factor` (API: `search.self_weight_dead_load_factor`). Sin él, una combinación que despega deja `flexure_top` NO VERIFICADO sin `open_tbd` |
+| Cara superior longitudinal | `flexure_top`, como antes, con la envolvente de los diagramas del acero superior. Con levantamiento sísmico sin momento negativo se dispone el mínimo (§21.12.2.4, P12-19) |
+| Cara superior transversal | `design_top_reinforcement`, el mismo de la aislada, con el campo de la resultante y la cara de cada columna; gobierna la peor (como H2 en el cortante transversal). Traza `top_reinforcement_x` o `_y` según la dirección transversal; resultado `top_reinforcement_transverse` (aditivo) |
+| `uplift_top_steel` | Sin TBD. Su estado es el peor de las dos direcciones del acero superior |
+
+Pruebas: `tests/test_tbd_c16_combinada.py` (5).
+- Contacto total: el diagrama es exactamente el lineal.
+- Despegue: los momentos inferior y superior se reconstruyen a mano con el bloque triangular
+  de la marginal uniaxial, tolerancia relativa de 1e-6.
+- Modo directo sin factor: NO VERIFICADO sin TBD.
+- Con factor y sismo: levantamiento verificado y acero superior en las dos direcciones.
+- Mutaciones (peso con /3 en vez de /2; excentricidad del campo con peso sin reducir): tres
+  pruebas fallan con cada una. Revertidas.
+
+**Efecto en los congelados:** ninguna combinada congelada despega; solo aparece la entrada
+nueva `top_reinforcement_y` (INFO). Ningún número cambia.
+
+**P12-21 · Desarrollo de la barra superior con la columna en el borde (PENDIENTE).**
+- En los casos 16 a 18 la columna está en el borde. El momento negativo gobierna en la cara del
+  voladizo largo y la barra superior solo dispone, del otro lado, del ancho de la columna:
+  0,425 m frente a 0,58 m (1/2") y 0,73 m (5/8") exigidos.
+- Es la misma situación que la barra inferior resolvió con el gancho de 90° declarado por el
+  proyectista el 2026-09-28. Pero hoy el gancho declarado (`hook_type_x/_y`) solo se aplica a
+  la parrilla inferior, y la barra superior se verifica recta.
+- El As que pide el momento es muy pequeño (0,37 cm² frente a un mínimo de 40 cm²): manda el
+  mínimo.
+- Pasa igual en cualquier zapata de lindero aislada que despegue. Se presenta al proyectista.
 
 ## 8. Pedidos a la sesión de planta (Codex)
 
@@ -390,4 +432,4 @@ Están en `docs/coordinacion_claude_codex_agente.md`, «Pedidos abiertos», del 
 | 12D · §21.12.2.3, §21.12.2.4 B y P12-9 | **hecha**; sin efecto en los números congelados |
 | 12E · E2E con placas | pendiente, después de la derivación de la planta |
 | 12F · placas irregulares | **descartada** (cambio de enfoque, 2026-11-05) |
-| 12G · acero superior (P12-6 A) | **aislada y conectada hechas** (2026-11-05, §7 bis); combinada pendiente del hallazgo del diagrama; escena 3D y memoria pendientes |
+| 12G · acero superior (P12-6 A) | **hecho en las tres** (2026-11-05, §7 bis y §7 ter); P12-21 (desarrollo de la barra superior en el borde) pendiente de decisión; escena 3D y memoria pendientes |

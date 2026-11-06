@@ -185,6 +185,7 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
     "CombinedDesignRequest": {
         **_ADIMENSIONALES_SUELO,
         "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "top_n": "número de alternativas a devolver",
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },

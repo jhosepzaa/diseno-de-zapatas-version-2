@@ -704,6 +704,9 @@ class CombinedSearchInput(BaseModel):
     first_column_edge_distance_m: float | None = 0.25
     longitudinal_direction: str = "X"
     auto_ranges: bool = False
+    # Fase 12, P12-15 (2026-11-05), aditivo: factor de CM del peso propio en modo DIRECTO para
+    # el acero superior de la combinada con despegue.
+    self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
 
 
 class CombinedDesignRequest(BaseModel):

@@ -62,7 +62,11 @@ from __future__ import annotations
 
 import math
 
-from pydantic import BaseModel, Field
+from typing import Callable, Literal
+
+from pydantic import BaseModel, Field, PrivateAttr
+
+from engine.foundation.unilateral_contact import UnilateralContactField
 
 # Tolerancia para considerar que dos posiciones coinciden o que un valor es nulo.
 TOL_M = 1e-9
@@ -111,11 +115,29 @@ class BeamDiagram(BaseModel):
         ..., description="Suma de fuerzas verticales; debe ser ~0 si el modelo cierra"
     )
     hypotheses: list[str]
+    partial_contact: bool | None = Field(
+        default=None,
+        description=(
+            "TBD-C16 en la combinada (2026-11-05): True si la reacción es la marginal del campo de "
+            "contacto unilateral con despegue. None con la distribución lineal de contacto total. "
+            "Con despegue, w_start/w_end son los valores de la marginal en los extremos."
+        ),
+    )
+
+    # V(x) del diagrama cuando la reacción no es lineal (campo con despegue). No se serializa.
+    _shear_fn: Callable[[float], float] | None = PrivateAttr(default=None)
+    _monotone_shear: bool = PrivateAttr(default=True)
 
     @property
     def has_negative_moment(self) -> bool:
         """Si es True hace falta acero en la CARA SUPERIOR."""
         return self.M_max_negative_kNm > TOL_M
+
+    def shear_at(self, x_m: float) -> float:
+        """V(x) del mismo modelo con el que se construyó el diagrama."""
+        if self._shear_fn is not None:
+            return self._shear_fn(x_m)
+        return _shear(x_m, self.w_start_kNm, self.w_end_kNm, self.length_m, self.loads)
 
 
 def _shear(x: float, w0: float, w1: float, L: float, loads: list[PointLoad]) -> float:
@@ -311,6 +333,208 @@ def build_beam_diagram(
 
 
 # =========================================================================
+# Diagrama con la reacción del CONTACTO UNILATERAL (TBD-C16 en la combinada, 2026-11-05)
+# =========================================================================
+#
+# Decisión del proyectista del 2026-11-05: cuando el campo de diseño despega, el diagrama
+# longitudinal de la combinada usa la marginal del contacto unilateral, que es el ÚNICO campo de
+# diseño del motor (`engine/foundation/unilateral_contact.py`), y no la presión lineal, que sale
+# negativa en una parte de la zapata. Con contacto total el solver sigue llamando a
+# `build_beam_diagram`: la marginal de un plano es lineal y las dos formas coinciden.
+#
+#     V(s) = ∫₀ˢ w(ξ) dξ − w_d·s − Σ_{sᵢ ≤ s} Pᵢ
+#     M(s) = ∫₀ˢ w(ξ)·(s − ξ) dξ − w_d·s²/2 − Σ_{sᵢ ≤ s} [Pᵢ·(s − sᵢ) − Mᵢ]
+#
+# con w(ξ) = ∫ q⁺(ξ, t) dt la marginal del campo sobre el ancho y w_d una carga descendente
+# uniforme (el peso factorizado del acero superior, P12-14 A; cero en el diagrama del acero
+# inferior y del cortante). Las dos integrales del campo son EXACTAS: se recorta el rectángulo
+# [0, s] × ancho contra la zona comprimida (`resultants_over_rectangle`).
+
+_MUESTRAS_POR_TRAMO = 64
+
+
+def _integral_de_linea(alpha: float, c: float) -> float:
+    """∫₋₁¹ max(α + c·v, 0) dv, exacta."""
+    if abs(c) < 1e-15:
+        return 2.0 * max(alpha, 0.0)
+    v0 = -alpha / c
+    v1, v2 = (max(v0, -1.0), 1.0) if c > 0 else (-1.0, min(v0, 1.0))
+    if v2 <= v1:
+        return 0.0
+    return alpha * (v2 - v1) + c * (v2 * v2 - v1 * v1) / 2.0
+
+
+def build_beam_diagram_from_field(
+    length_m: float,
+    width_m: float,
+    loads: list[PointLoad],
+    field: UnilateralContactField,
+    axis: Literal["X", "Y"],
+    distributed_down_kNm: float = 0.0,
+    hypotheses: list[str] | None = None,
+) -> BeamDiagram:
+    """Diagramas V(s) y M(s) con la reacción del campo de contacto unilateral.
+
+    `field` está en las coordenadas de la huella (centroide, x en B, y en L) y `axis` es la
+    dirección longitudinal. El campo debe estar en equilibrio con las cargas menos la carga
+    repartida: se comprueba con el cierre de momentos en el extremo libre, como en el lineal."""
+    if length_m <= 0 or width_m <= 0:
+        raise ValueError(f"Dimensiones inválidas: length={length_m}, width={width_m}.")
+    if not loads:
+        raise ValueError("Se requiere al menos una carga de columna.")
+    medio_l, medio_t = length_m / 2.0, width_m / 2.0
+    wd = distributed_down_kNm
+
+    def integrales(s: float) -> tuple[float, float]:
+        """(∫₀ˢ w, ∫₀ˢ w·(s − ξ)) de la reacción del suelo."""
+        if s <= 0.0:
+            return 0.0, 0.0
+        corte = min(s, length_m) - medio_l
+        if axis == "X":
+            F, Mx, _ = field.resultants_over_rectangle(-medio_l, corte, -medio_t, medio_t)
+            return F, corte * F - Mx
+        F, _, My = field.resultants_over_rectangle(-medio_t, medio_t, -medio_l, corte)
+        return F, corte * F - My
+
+    def V(s: float) -> float:
+        F, _ = integrales(s)
+        v = F - wd * s
+        for ld in loads:
+            if ld.position_m <= s + TOL_M:
+                v -= ld.P_kN
+        return v
+
+    def M(s: float) -> float:
+        _, Mq = integrales(s)
+        m = Mq - wd * s * s / 2.0
+        for ld in loads:
+            if ld.position_m <= s + TOL_M:
+                m -= ld.P_kN * (s - ld.position_m)
+                m += ld.M_kNm  # mismo signo que `_moment` (corregido el 2026-09-22)
+        return m
+
+    def w(s: float) -> float:
+        """Carga repartida neta ascendente en s: marginal del campo menos w_d."""
+        if axis == "X":
+            u = (s - medio_l) / (field.B_m / 2.0)
+            linea = _integral_de_linea(field.a_kPa + field.b_kPa * u, field.c_kPa)
+            return linea * (field.L_m / 2.0) - wd
+        v = (s - medio_l) / (field.L_m / 2.0)
+        linea = _integral_de_linea(field.a_kPa + field.c_kPa * v, field.b_kPa)
+        return linea * (field.B_m / 2.0) - wd
+
+    # Cortante nulo: V es continua en cada tramo entre cargas. Se buscan los cambios de signo
+    # en una malla y se refinan por bisección hasta la tolerancia: el extremo de M no se toma
+    # de la malla, que daría un valor por debajo del real.
+    fronteras = sorted({0.0, length_m} | {min(max(ld.position_m, 0.0), length_m) for ld in loads})
+    ceros: list[float] = []
+    for izq, der in zip(fronteras, fronteras[1:]):
+        if der - izq < TOL_M:
+            continue
+        a_ = izq + 1e-12 * length_m
+        b_ = der - 1e-12 * length_m
+        xs = [a_ + (b_ - a_) * k / _MUESTRAS_POR_TRAMO for k in range(_MUESTRAS_POR_TRAMO + 1)]
+        vs = [V(x) for x in xs]
+        # Un tramo con V ≡ 0 (zona despegada sin cargas) no tiene extremo propio: M es
+        # constante y sus bordes ya son candidatos. Solo cuentan los cambios de signo entre
+        # muestras NO nulas, y una raíz pegada a la frontera es el salto de una carga puntual.
+        tol_v = 1e-12 * max(1.0, sum(abs(ld.P_kN) for ld in loads))
+        previo: tuple[float, float] | None = None
+        for x2, v2 in zip(xs, vs):
+            if abs(v2) <= tol_v:
+                continue
+            if previo is None or (previo[1] > 0.0) == (v2 > 0.0):
+                previo = (x2, v2)
+                continue
+            (x1, v1), previo = previo, (x2, v2)
+            lo, hi, vlo = x1, x2, v1
+            for _ in range(80):
+                mid = (lo + hi) / 2.0
+                vm = V(mid)
+                if vm == 0.0 or hi - lo < 1e-13 * length_m:
+                    lo = hi = mid
+                    break
+                if (vm > 0.0) == (vlo > 0.0):
+                    lo, vlo = mid, vm
+                else:
+                    hi = mid
+            raiz = (lo + hi) / 2.0
+            if min(raiz - izq, der - raiz) > 1e-7 * length_m:
+                ceros.append(raiz)
+
+    hips = list(hypotheses or [])
+    hips.append(
+        "Reacción del suelo: marginal del campo de contacto unilateral (el suelo no tracciona, "
+        "E.060 §15.2), que es el único campo de diseño del motor. La distribución lineal daría "
+        "presión negativa en la zona que despega (TBD-C16 en la combinada, decisión del "
+        "proyectista del 2026-11-05)."
+    )
+    if wd > 0.0:
+        hips.append(
+            f"Carga descendente uniforme de {wd:.3f} kN/m: el peso propio y el relleno factorizados "
+            "con el factor de CM de la combinación (P12-14 A y P12-15). Es el diagrama del acero "
+            "SUPERIOR: con despegue el peso deja de estar equilibrado por su propia reacción."
+        )
+    else:
+        hips.append(
+            "El peso propio no interviene en este diagrama (el del acero inferior y del cortante), "
+            "con el mismo criterio que el campo de diseño de la aislada: cargas factorizadas sin "
+            "peso propio."
+        )
+
+    candidatos: list[tuple[float, str]] = [(0.0, "extremo x=0"), (length_m, f"extremo x={length_m:.3f}")]
+    for ld in loads:
+        candidatos.append((ld.position_m, f"eje de {ld.label}"))
+        for signo, lado in ((-1.0, "izquierda"), (1.0, "derecha")):
+            x = ld.position_m + signo * ld.width_m / 2.0
+            if -TOL_M <= x <= length_m + TOL_M:
+                candidatos.append((min(max(x, 0.0), length_m), f"cara {lado} de {ld.label}"))
+    for x in ceros:
+        candidatos.append((x, "cortante nulo (extremo de M)"))
+    vistos: dict[float, str] = {}
+    for x, desc in candidatos:
+        clave = round(x, 9)
+        if clave not in vistos:
+            vistos[clave] = desc
+    puntos = [
+        DiagramPoint(x_m=x, V_kN=V(x), M_kNm=M(x), description=vistos[x])
+        for x in sorted(vistos)
+    ]
+
+    escala = sum(abs(ld.P_kN) * length_m + abs(ld.M_kNm) for ld in loads)
+    cierre = M(length_m)
+    if abs(cierre) > 1e-7 * max(escala, 1.0):
+        raise ArithmeticError(
+            f"El diagrama de momentos no cierra: M(L) = {cierre:.6g} kN·m en el extremo libre, "
+            f"donde el equilibrio exige cero. El campo de contacto y las cargas aplicadas no "
+            f"describen el mismo cuerpo."
+        )
+
+    momentos = [(p.M_kNm, p.x_m) for p in puntos]
+    m_pos, x_pos = max(momentos, key=lambda t: t[0])
+    m_neg, x_neg = min(momentos, key=lambda t: t[0])
+    F_total, _ = integrales(length_m)
+    dia = BeamDiagram(
+        length_m=length_m, width_m=width_m,
+        w_start_kNm=w(0.0), w_end_kNm=w(length_m), loads=loads,
+        critical_points=puntos,
+        M_max_positive_kNm=max(m_pos, 0.0),
+        x_M_max_positive_m=x_pos,
+        M_max_negative_kNm=max(-m_neg, 0.0),
+        x_M_max_negative_m=x_neg,
+        V_max_abs_kN=max(abs(p.V_kN) for p in puntos),
+        equilibrium_residual_kN=F_total - wd * length_m - sum(ld.P_kN for ld in loads),
+        hypotheses=hips,
+        partial_contact=True,
+    )
+    dia._shear_fn = V
+    # Con w_d = 0 la reacción es ≥ 0 y V no decrece entre cargas: el cortante a d de la cara
+    # vale (ver `critical_one_way_shear`). Con peso descendente no se puede asegurar.
+    dia._monotone_shear = wd <= 0.0
+    return dia
+
+
+# =========================================================================
 # Cortante unidireccional de diseño: a d de la cara (E.060 §15.5.2, §11.1.3.1)
 # =========================================================================
 
@@ -364,7 +588,10 @@ def critical_one_way_shear(diagram: BeamDiagram, d_m: float) -> CriticalShear:
     geometría ya está fuera del núcleo central). Se conserva entonces el criterio anterior,
     máx |V| de todo el diagrama, que es el conservador.
     """
-    if diagram.w_start_kNm < -TOL_M or diagram.w_end_kNm < -TOL_M:
+    if (
+        not diagram._monotone_shear
+        or diagram.w_start_kNm < -TOL_M or diagram.w_end_kNm < -TOL_M
+    ):
         return CriticalShear(
             Vu_kN=diagram.V_max_abs_kN, method="maximo_del_diagrama",
             note=(
@@ -373,7 +600,6 @@ def critical_one_way_shear(diagram: BeamDiagram, d_m: float) -> CriticalShear:
             ),
         )
     L = diagram.length_m
-    w0, w1 = diagram.w_start_kNm, diagram.w_end_kNm
     cargas = diagram.loads
 
     def hay_otra_entre(i: int, a: float, b: float) -> bool:
@@ -397,7 +623,7 @@ def critical_one_way_shear(diagram: BeamDiagram, d_m: float) -> CriticalShear:
                 continue  # voladizo más corto que d: no hay sección que verificar
             else:
                 x, en_cara = seccion, False
-            V = abs(_shear(x, w0, w1, L, cargas))
+            V = abs(diagram.shear_at(x))
             if mejor is None or V > mejor.Vu_kN + 1e-12:
                 mejor = CriticalShear(
                     Vu_kN=V, x_m=x, column_label=ld.label, side=lado, at_face=en_cara,

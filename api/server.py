@@ -629,6 +629,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                 first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction,
                 site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -648,6 +649,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
             params = CombinedSearchParameters(
                 **rangos, first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction, site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
         else:
             params, resultado = _barrer(rangos)
@@ -948,6 +950,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
         top_cover=TopCoverDeclaration(
             case=request.top_cover.case, explicit_mm=request.top_cover.explicit_mm
         ),
+        self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
     )
     return HTMLResponse(
         render_combined_report_html(
