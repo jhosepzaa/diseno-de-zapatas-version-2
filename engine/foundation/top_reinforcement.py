@@ -245,7 +245,12 @@ def design_top_reinforcement(
         if combo.dead_load_factor is None:
             if _campo_lineal_despega(combo.P_kN, B_m, L_m, combo.ex_m, combo.ey_m):
                 faltan.append(combo.name)
-            continue  # con contacto total no hay momento negativo, sea cual sea el factor
+                continue
+            # Con contacto total M⁻ = −M⁺ por superposición, sea cual sea el factor: se evalúa
+            # con f = 0 sin suponer ninguno. Así el modo directo y el modo por casos dan el
+            # mismo resultado (invariante I2).
+            combo = TopCombo(combo.name, combo.P_kN, combo.ex_m, combo.ey_m, combo.seismic,
+                             0.0, combo.factor_source)
         try:
             demandas.extend(_demandas(B_m, L_m, element_rect, combo, W_total_kN, d_estimado))
         except ContactFieldImpossible:
