@@ -11,7 +11,7 @@ Este documento es el único canal entre las dos sesiones:
 
 ## Entrega de preparación de prueba · 2026-11-05 · Codex
 
-Commit de implementación: se fija al cerrar esta entrega. Rama `claude/agente`, sin push.
+Commit de implementación: **3e2c4ff**. Rama `claude/agente`, sin push.
 Informe: `docs/avance_version_prueba_2026_11_05.md`. Evidencia:
 `docs/datos/validacion_version_prueba_2026_11_05.json`.
 

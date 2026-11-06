@@ -1,5 +1,7 @@
 # Preparación de la versión de prueba · 2026-11-05
 
+Implementación: commit `3e2c4ff`, rama `claude/agente`. Entrega local, sin push.
+
 La planta puede revisar los archivos reales y conservar los datos aprobados del edificio.
 Todavía no diseña de principio a fin este edificio dual: faltan los contratos y cálculos
 de muros de albañilería, apoyo sin sección, corrida y conectada de doble lindero de la
