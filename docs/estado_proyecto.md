@@ -4,6 +4,31 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-05.
 
+## Preparación de prueba: datos D13, F2K/Excel y barras · 2026-11-05
+
+Se recuperaron decisiones documentales de la sesión del motor hasta ae20171 (merge
+2dd4e79), incluidos suelo/materiales, D13-6 A y la excepción de barra supuesta. Datos
+originales y procedencia: `proyectos/Edificio-4-niveles/datos_compartidos.json`. Archivo
+abrible con suelo, materiales y lindero: `proyecto-preparado.zapata.json` en esa carpeta;
+no incluye elementos ni cimentaciones ficticias. El borrador anterior se conserva.
+
+Nuevo lector F2K SAFE12 + Excel final declarado, con 71 apoyos, 284 vectores, cinco líneas
+de muro, seis columnas sueltas y el apoyo 125 conservado. Revisión y descarga en
+01 Terreno → Revisar lindero → Revisar F2K y Excel, sin ETABS ni clave. No aplica todavía
+muros ni cargas al proyecto: espera DTO de MURO_ALBANILERIA/apoyo sin sección de D13.
+MZ omitida en 835/CM sigue desconocida y NO VERIFICADA; no se completa con cero.
+
+Barra 1/2 con gancho como SUPUESTO aprobado solo en la derivación de planta; valores
+explícitos y False prevalecen. Declaración manual por elemento/todos en 04 Agente,
+origen y trazas conservados. El motor directo no cambia. Agente actualizado con D13 y
+tarjeta explícita; sin llamadas reales a Anthropic. No se regeneran baselines.
+
+Coordinación: consultar la **ruta absoluta** del registro común y datos antes de cada fase
+o pregunta, conforme a `docs/protocolo_coordinacion_chats.md`; no hay memoria automática
+compartida entre chats. Informe y alcance: `docs/avance_version_prueba_2026_11_05.md`.
+Esta actualización sustituye los pendientes históricos de datos/lector/decisión de escalera
+que aparecen en las entradas anteriores; D13 de motor e integración completa siguen abiertos.
+
 ## Lindero confirmado y escala inferida corregible · 2026-11-05
 
 El proyectista confirma el contorno completo y la calle junto al eje 1 y autoriza inferir

@@ -1,0 +1,676 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 2,
+  "nombre": "Edificio 4 niveles · datos D13 y lindero preparados",
+  "guardado_en": "2026-11-06T00:15:01.931334Z",
+  "unidades": {
+    "force": "kN",
+    "moment": "kN·m",
+    "pressure": "kPa",
+    "strength": "MPa",
+    "length": "m",
+    "unit_weight": "kN/m³"
+  },
+  "materiales": {
+    "fc_MPa": 20.593965,
+    "fy_MPa": 411.8793,
+    "bar_type": "corrugada",
+    "concrete_unit_weight_kNm3": 23.53596
+  },
+  "terreno": {
+    "lote": {
+      "vertices": [
+        {
+          "x_m": -0.05000000000011573,
+          "y_m": -0.12500000000011902
+        },
+        {
+          "x_m": 6.950000000000003,
+          "y_m": -0.12500000000011902
+        },
+        {
+          "x_m": 6.950000000000003,
+          "y_m": 18.374999999999794
+        },
+        {
+          "x_m": -0.05000000000011573,
+          "y_m": 18.374999999999794
+        }
+      ]
+    },
+    "perfil_suelo": "S2",
+    "zona_sismica": 4,
+    "vs30_m_s": null,
+    "suelo": {
+      "qadm_kPa": 245.16625,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 17.65197,
+      "Df_m": 1.7,
+      "mu_friction_soil_concrete": 0.5,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "FS_overturning_seismic_required": null,
+      "allow_temporary_increase_30pct": false,
+      "allow_seismic_reduction_80pct": false,
+      "surcharge_kPa": 0.0,
+      "founded_on_rock": false,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "source_notes": "Datos declarados: qa 2,5 kgf/cm², Df 1,70 m. SUPUESTOS APROBADOS D13-8: gamma 1,80 tonf/m³ y mu 0,50. Ver datos_compartidos.json. No son valores de un EMS aportado."
+    }
+  },
+  "revision_lindero": {
+    "documento": {
+      "formato": "zapata-lindero",
+      "version": 1,
+      "unidad": "m",
+      "fuente_cad": {
+        "archivo": "D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+        "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa"
+      },
+      "fuente_etabs": {
+        "archivo": "D:\\Modelo para el programa\\ARCHIVO EXPORTACIÓN.F2K",
+        "sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e"
+      },
+      "preparado_en": "2026-11-05T00:00:00Z",
+      "vertices_cad": [
+        {
+          "x_m": 208.912638115569,
+          "y_m": 87.2475069846628,
+          "id": "L1",
+          "handle": "67BAE"
+        },
+        {
+          "x_m": 215.9126381155691,
+          "y_m": 87.2475069846628,
+          "id": "L2",
+          "handle": "67BB0"
+        },
+        {
+          "x_m": 215.9126381155691,
+          "y_m": 105.7475069846627,
+          "id": "L3",
+          "handle": "67BB0"
+        },
+        {
+          "x_m": 208.912638115569,
+          "y_m": 105.7475069846627,
+          "id": "L4",
+          "handle": "67BAE"
+        }
+      ],
+      "traslacion_etabs_a_cad_m": {
+        "x_m": 208.9626381155691,
+        "y_m": 87.37250698466292
+      },
+      "alineacion": {
+        "origen_cad": {
+          "x": 212.4126381155691,
+          "y": 96.49750698466292
+        },
+        "origen_proyecto_m": {
+          "x_m": 3.45,
+          "y_m": 9.125
+        },
+        "escala_m_por_unidad": 1.0000000000000007,
+        "giro_grados": 0.0,
+        "procedencia": "estimada",
+        "referencias": [
+          {
+            "id": "A-1",
+            "fuente": "CAD 67C12/67C13 + 67C11, intersección A-1; F2K POINT 56",
+            "cad": {
+              "x": 208.9626381155691,
+              "y": 87.37250698466292
+            },
+            "proyecto_m": {
+              "x_m": 0.0,
+              "y_m": 0.0
+            }
+          },
+          {
+            "id": "E-1",
+            "fuente": "CAD 67C12/67C13 + 67C11, intersección E-1; F2K POINT 61",
+            "cad": {
+              "x": 215.8626381155691,
+              "y": 87.37250698466292
+            },
+            "proyecto_m": {
+              "x_m": 6.9,
+              "y_m": 0.0
+            }
+          },
+          {
+            "id": "E-8",
+            "fuente": "CAD 67C12/67C13 + 67C11, intersección E-8; F2K POINT 11",
+            "cad": {
+              "x": 215.8626381155691,
+              "y": 105.6225069846629
+            },
+            "proyecto_m": {
+              "x_m": 6.9,
+              "y_m": 18.25
+            }
+          },
+          {
+            "id": "A-8",
+            "fuente": "CAD 67C12/67C13 + 67C11, intersección A-8; F2K POINT 6",
+            "cad": {
+              "x": 208.9626381155691,
+              "y": 105.6225069846629
+            },
+            "proyecto_m": {
+              "x_m": 0.0,
+              "y_m": 18.25
+            }
+          }
+        ]
+      },
+      "frente": [
+        "L1",
+        "L2"
+      ],
+      "confirmaciones": [
+        "2026-11-05: el proyectista confirma las cuatro líneas propuestas como todo el lindero del terreno.",
+        "2026-11-05: el proyectista confirma la calle junto al eje 1, lado L1–L2.",
+        "2026-11-05: el proyectista autoriza estimar escala/alineación desde CAD y apoyos, con corrección posterior asistida.",
+        "2026-11-05: el proyectista declara C3 = 25×25 cm; sustituye la dimensión 24×25 cm del F2K/leyenda al importar esas secciones.",
+        "Fuente geométrica extraída previamente con AutoCAD 2027; hashes de ambos originales contrastados."
+      ],
+      "pendientes": [
+        "Escala y alineación inferidas desde cuatro intersecciones de ejes exteriores; no son una declaración de INSUNITS del DWG.",
+        "El ajuste de ejes no resuelve los centros de columnas laterales desplazados del eje F2K; no mover cargas ni sumar P·e automáticamente.",
+        "C3 está resuelta por declaración: 25×25 cm. Las secciones aún no se importan en este documento.",
+        "El proyectista identifica 125 como apoyo de la escalera. Cargas relevantes conservadas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Falta definir su apoyo físico y cimentación; no inventar columna ni omitirlo.",
+        "Las coordenadas de 71 apoyos son referencias del F2K; no son 71 columnas ni sustituyen la agrupación de los muros."
+      ],
+      "referencias_etabs": [],
+      "apoyos_etabs": [
+        {
+          "x_m": 0.0,
+          "y_m": 18.25,
+          "id": "6"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 18.25,
+          "id": "11"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 14.05,
+          "id": "16"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 14.05,
+          "id": "21"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 10.25,
+          "id": "26"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 10.25,
+          "id": "31"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 7.9,
+          "id": "36"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 7.9,
+          "id": "41"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 4.4,
+          "id": "46"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 4.4,
+          "id": "51"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "id": "56"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 0.0,
+          "id": "61"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 14.05,
+          "id": "66"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 10.25,
+          "id": "71"
+        },
+        {
+          "x_m": 2.8000000000000003,
+          "y_m": 0.0,
+          "id": "79"
+        },
+        {
+          "x_m": 4.1,
+          "y_m": 0.0,
+          "id": "84"
+        },
+        {
+          "x_m": 2.8000000000000003,
+          "y_m": 4.4,
+          "id": "89"
+        },
+        {
+          "x_m": 4.1,
+          "y_m": 4.4,
+          "id": "94"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 15.85,
+          "id": "95"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 18.25,
+          "id": "96"
+        },
+        {
+          "x_m": 2.3000000000000003,
+          "y_m": 5.65,
+          "id": "105"
+        },
+        {
+          "x_m": 2.3000000000000003,
+          "y_m": 7.9,
+          "id": "106"
+        },
+        {
+          "x_m": 4.6000000000000005,
+          "y_m": 5.65,
+          "id": "115"
+        },
+        {
+          "x_m": 4.6000000000000005,
+          "y_m": 7.9,
+          "id": "116"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 5.65,
+          "id": "125"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 0.7333334,
+          "id": "182"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 1.466667,
+          "id": "190"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 2.2,
+          "id": "195"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 2.933333,
+          "id": "200"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 3.666667,
+          "id": "205"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 5.1000000000000005,
+          "id": "316"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 5.8,
+          "id": "320"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 6.5,
+          "id": "324"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 7.2,
+          "id": "328"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 8.683333000000001,
+          "id": "335"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 9.466667,
+          "id": "340"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 11.01,
+          "id": "418"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 11.77,
+          "id": "422"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 12.530000000000001,
+          "id": "426"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 13.290000000000001,
+          "id": "430"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 14.75,
+          "id": "437"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 15.450000000000001,
+          "id": "442"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 16.15,
+          "id": "447"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 16.85,
+          "id": "452"
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 17.55,
+          "id": "457"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 0.7333334,
+          "id": "516"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 1.466667,
+          "id": "524"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 2.2,
+          "id": "529"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 2.933333,
+          "id": "534"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 3.666667,
+          "id": "539"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 5.1000000000000005,
+          "id": "650"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 5.8,
+          "id": "654"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 6.5,
+          "id": "658"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 7.2,
+          "id": "662"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 8.683333000000001,
+          "id": "695"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 9.466667,
+          "id": "699"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 11.01,
+          "id": "706"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 11.77,
+          "id": "711"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 12.530000000000001,
+          "id": "716"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 13.290000000000001,
+          "id": "721"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 14.75,
+          "id": "827"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 15.450000000000001,
+          "id": "831"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 16.15,
+          "id": "835"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 16.85,
+          "id": "839"
+        },
+        {
+          "x_m": 6.9,
+          "y_m": 17.55,
+          "id": "843"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 16.65,
+          "id": "850"
+        },
+        {
+          "x_m": 3.45,
+          "y_m": 17.45,
+          "id": "858"
+        },
+        {
+          "x_m": 2.3000000000000003,
+          "y_m": 6.4,
+          "id": "896"
+        },
+        {
+          "x_m": 2.3000000000000003,
+          "y_m": 7.15,
+          "id": "904"
+        },
+        {
+          "x_m": 4.6000000000000005,
+          "y_m": 6.4,
+          "id": "911"
+        },
+        {
+          "x_m": 4.6000000000000005,
+          "y_m": 7.15,
+          "id": "919"
+        }
+      ]
+    },
+    "aplicado_en": "2026-11-05T16:44:30.924722Z",
+    "aplicado_por": "proyectista",
+    "vertices_aplicados": [
+      {
+        "x_m": -0.05000000000011573,
+        "y_m": -0.12500000000011902
+      },
+      {
+        "x_m": 6.950000000000003,
+        "y_m": -0.12500000000011902
+      },
+      {
+        "x_m": 6.950000000000003,
+        "y_m": 18.374999999999794
+      },
+      {
+        "x_m": -0.05000000000011573,
+        "y_m": 18.374999999999794
+      }
+    ],
+    "traza": [
+      {
+        "id": "lindero.transformacion",
+        "scope": "proyecto",
+        "description": "Transformación del contorno CAD a ejes del proyecto",
+        "equation_symbolic": "q = q0 + s R(θ)(p − p0)",
+        "equation_substituted": "alineación={'origen_cad': {'x': 212.4126381155691, 'y': 96.49750698466292}, 'origen_proyecto_m': {'x_m': 3.45, 'y_m': 9.125}, 'escala_m_por_unidad': 1.0000000000000007, 'giro_grados': 0.0, 'procedencia': 'estimada', 'referencias': [{'id': 'A-1', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección A-1; F2K POINT 56', 'cad': {'x': 208.9626381155691, 'y': 87.37250698466292}, 'proyecto_m': {'x_m': 0.0, 'y_m': 0.0}}, {'id': 'E-1', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección E-1; F2K POINT 61', 'cad': {'x': 215.8626381155691, 'y': 87.37250698466292}, 'proyecto_m': {'x_m': 6.9, 'y_m': 0.0}}, {'id': 'E-8', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección E-8; F2K POINT 11', 'cad': {'x': 215.8626381155691, 'y': 105.6225069846629}, 'proyecto_m': {'x_m': 6.9, 'y_m': 18.25}}, {'id': 'A-8', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección A-8; F2K POINT 6', 'cad': {'x': 208.9626381155691, 'y': 105.6225069846629}, 'proyecto_m': {'x_m': 0.0, 'y_m': 18.25}}]}; vértices transformados=[(-0.05000000000011573, -0.12500000000011902), (6.950000000000003, -0.12500000000011902), (6.950000000000003, 18.374999999999794), (-0.05000000000011573, 18.374999999999794)]",
+        "result_value": 4.0,
+        "result_unit": "vértices",
+        "hypotheses": [
+          "Los números CAD se conservan en su unidad original y se transforman a SI mediante la escala propuesta.",
+          "Se usa la similitud documentada; sus residuos se muestran sin atribuir conformidad física.",
+          "El resultado verifica la transformación geométrica, no la titularidad ni la cimentación.",
+          "Escala y alineación inferidas desde cuatro intersecciones de ejes exteriores; no son una declaración de INSUNITS del DWG.",
+          "El ajuste de ejes no resuelve los centros de columnas laterales desplazados del eje F2K; no mover cargas ni sumar P·e automáticamente.",
+          "C3 está resuelta por declaración: 25×25 cm. Las secciones aún no se importan en este documento.",
+          "El proyectista identifica 125 como apoyo de la escalera. Cargas relevantes conservadas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Falta definir su apoyo físico y cimentación; no inventar columna ni omitirlo.",
+          "Las coordenadas de 71 apoyos son referencias del F2K; no son 71 columnas ni sustituyen la agrupación de los muros."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (geometría del proyecto)",
+        "code_reference": "Documento de revisión del proyectista y DI-5",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "lindero.ajuste_cad",
+        "scope": "proyecto",
+        "description": "Ajuste documental de escala, giro y posición CAD",
+        "equation_symbolic": "q = q0 + s R(θ)(p − p0); s = hypot(Σ(u·v), Σ(u×v))/Σ||u||²; RMS = sqrt(Σ||q−q_ref||²/n)",
+        "equation_substituted": "p0={'x': 212.4126381155691, 'y': 96.49750698466292}; q0={'x_m': 3.45, 'y_m': 9.125}; s=1.0000000000000007; θ=0.0°; n=4; RMS=1.6162040936753856e-14; máximo=2.0374936843400458e-14",
+        "result_value": 1.6162040936753856e-14,
+        "result_unit": "m",
+        "hypotheses": [
+          "Procedencia: estimada. Escala uniforme positiva; sin reflexión ni deformación anisótropa.",
+          "La fórmula de mínimos cuadrados estima parámetros; con corrección manual solo se evalúan los residuos.",
+          "La escala y alineación son una propuesta corregible; el ajuste no demuestra que los puntos sean homólogos.",
+          "No se eliminan referencias ni se deforman ejes para hacer coincidir el dibujo.",
+          "Las coordenadas de destino deben venir del modelo o de una cota conocida; las fuerzas del Excel no dan distancias."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (registro geométrico)",
+        "code_reference": "Decisión del proyectista 2026-11-05: inferir dimensiones y permitir corrección; DI-5",
+        "status": "INFO",
+        "open_tbd": null
+      }
+    ]
+  },
+  "elementos": [],
+  "grupos": [],
+  "criterios": {
+    "holgura_minima_m": null,
+    "distancia_busqueda_vecino_m": null,
+    "tolerancia_asignacion_etabs_m": null
+  },
+  "registro": [
+    {
+      "id": "lindero.ca5fa08f58a643abb5b0ffa5eaeb1d94",
+      "fecha": "2026-11-05T16:44:30.924722Z",
+      "autor": "proyectista",
+      "accion": "aplicar_lindero",
+      "resumen": "Lindero completo y calle junto al eje 1 confirmados por el proyectista en el chat de desarrollo.",
+      "justificacion": "Fuente: D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg; SHA-256: 7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa. Escala y alineación inferidas desde cuatro intersecciones de ejes exteriores; no son una declaración de INSUNITS del DWG. El ajuste de ejes no resuelve los centros de columnas laterales desplazados del eje F2K; no mover cargas ni sumar P·e automáticamente. C3 está resuelta por declaración: 25×25 cm. Las secciones aún no se importan en este documento. El proyectista identifica 125 como apoyo de la escalera. Cargas relevantes conservadas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Falta definir su apoyo físico y cimentación; no inventar columna ni omitirlo. Las coordenadas de 71 apoyos son referencias del F2K; no son 71 columnas ni sustituyen la agrupación de los muros.",
+      "respuesta": "aceptada",
+      "respondida_en": "2026-11-05T16:44:30.924722Z"
+    },
+    {
+      "id": "proyectista.C3.20261105",
+      "fecha": "2026-11-05T16:44:30.924722Z",
+      "autor": "proyectista",
+      "accion": "declarar_seccion_C3",
+      "resumen": "C3 = 25×25 cm, según declaración del proyectista.",
+      "justificacion": "El proyectista elige 25×25 cm frente a 24×25 cm del F2K/leyenda. Aplicar al importar C3; no altera las reacciones originales.",
+      "respuesta": "aceptada",
+      "respondida_en": "2026-11-05T16:44:30.924722Z"
+    },
+    {
+      "id": "proyectista.identificar125.20261105",
+      "fecha": "2026-11-05T16:44:30.924722Z",
+      "autor": "proyectista",
+      "accion": "identificar_apoyo_escalera",
+      "resumen": "El proyectista identifica el punto 125 como apoyo de la escalera.",
+      "justificacion": "El proyectista aclara que es apoyo de la escalera. Tiene cargas relevantes: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Se conservan sin asignarlas a una columna ficticia. Opciones de base propia, cimentación común o viga pendientes de elegir y detallar.",
+      "respuesta": "aceptada",
+      "respondida_en": "2026-11-05T16:44:30.924722Z"
+    },
+    {
+      "id": "proyectista.apoyo125.20261105",
+      "fecha": "2026-11-05T16:44:30.924722Z",
+      "autor": "proyectista",
+      "accion": "revisar_apoyo_sin_elemento",
+      "resumen": "Apoyo 125 de la escalera identificado por el proyectista; cimentación pendiente.",
+      "justificacion": "El proyectista aclara que es apoyo de la escalera. Tiene cargas relevantes: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Se conservan sin asignarlas a una columna ficticia. Opciones de base propia, cimentación común o viga pendientes de elegir y detallar.",
+      "respuesta": "pendiente",
+      "respondida_en": null
+    },
+    {
+      "id": "sincronizacion.D13.20261105",
+      "fecha": "2026-11-06T00:15:01.930116Z",
+      "autor": "proyectista",
+      "accion": "incorporar_datos_compartidos",
+      "resumen": "Datos y decisiones aprobados en la sesión del motor, con origen conservado.",
+      "justificacion": "{\"fuente\": \"docs/fase13_revision_modelo_dual.md y docs/fase13_analisis_cimentacion_corrida.md §9, commit ae20171\", \"datos\": [{\"campo\": \"terreno.suelo.qadm_kPa\", \"valor\": 2.5, \"unidad\": \"kgf/cm²\", \"magnitud\": \"pressure\", \"valor_en_proyecto_SI\": 245.16625, \"origen\": \"declarados\"}, {\"campo\": \"terreno.suelo.Df_m\", \"valor\": 1.7, \"unidad\": \"m\", \"magnitud\": \"length\", \"valor_en_proyecto_SI\": 1.7, \"origen\": \"declarados\"}, {\"campo\": \"materiales.fc_MPa\", \"valor\": 210, \"unidad\": \"kgf/cm²\", \"magnitud\": \"strength\", \"valor_en_proyecto_SI\": 20.593965, \"origen\": \"declarados\"}, {\"campo\": \"materiales.fy_MPa\", \"valor\": 4200, \"unidad\": \"kgf/cm²\", \"magnitud\": \"strength\", \"valor_en_proyecto_SI\": 411.8793, \"origen\": \"declarados\"}, {\"campo\": \"terreno.suelo.gamma_kNm3\", \"valor\": 1.8, \"unidad\": \"tonf/m³\", \"magnitud\": \"unit_weight\", \"valor_en_proyecto_SI\": 17.65197, \"origen\": \"supuestos_aprobados\"}, {\"campo\": \"terreno.suelo.mu_friction_soil_concrete\", \"valor\": 0.5, \"valor_en_proyecto_SI\": 0.5, \"origen\": \"supuestos_aprobados\"}, {\"campo\": \"materiales.concrete_unit_weight_kNm3\", \"valor\": 2.4, \"unidad\": \"tonf/m³\", \"magnitud\": \"unit_weight\", \"valor_en_proyecto_SI\": 23.53596, \"origen\": \"supuestos_aprobados\"}, {\"campo\": \"terreno.suelo.surcharge_kPa\", \"valor\": 0, \"unidad\": \"kPa\", \"magnitud\": \"pressure\", \"valor_en_proyecto_SI\": 0.0, \"origen\": \"supuestos_aprobados\"}, {\"campo\": \"terreno.perfil_suelo\", \"valor\": \"S2\", \"valor_en_proyecto_SI\": \"S2\", \"origen\": \"supuestos_aprobados\"}, {\"campo\": \"terreno.zona_sismica\", \"valor\": 4, \"valor_en_proyecto_SI\": 4, \"origen\": \"supuestos_aprobados\"}], \"escalera\": {\"apoyo\": \"125\", \"decision\": \"D13-6 A aprobada: combinada con muro D y columnas 115/116\", \"estado\": \"pendiente de contrato del motor; no columna ficticia\"}, \"barras\": {\"portico\": {\"vertical_bar\": \"5/8\\\"\", \"vertical_bar_hooked\": true, \"origen\": \"supuesto_agente\"}, \"confinamiento\": {\"vertical_bar\": \"1/2\\\"\", \"vertical_bar_hooked\": true, \"origen\": \"supuesto_agente\"}}, \"insercion\": {\"declaracion\": \"La excentricidad ya está en los momentos exportados\", \"agregar_015P\": false}}",
+      "respuesta": "aceptada",
+      "respondida_en": "2026-11-06T00:15:01.930116Z"
+    }
+  ],
+  "plantillas": {},
+  "origen_v1": null
+}

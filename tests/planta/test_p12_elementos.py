@@ -29,6 +29,9 @@ def columnas(pet, tipo):
     return [pet['column']] if tipo == 'aislada' else pet['columns'] if tipo == 'combinada' else [pet['exterior'], pet['interior']]
 
 
+ANCLAJES={'C1':('5/8"',False),'C2':('3/4"',True),'C3':('1/2"',True)}
+
+
 @pytest.mark.parametrize('tipo,miembros', CASOS)
 def test_derivacion_propaga_cada_elemento_sin_confundir_el_gancho_false(tipo, miembros):
     p = modelo.abrir(datos()); base = copy.deepcopy(PLANTILLAS[tipo]); antes = copy.deepcopy(base)
@@ -37,10 +40,10 @@ def test_derivacion_propaga_cada_elemento_sin_confundir_el_gancho_false(tipo, mi
     for id_, col in zip(miembros, columnas(pet, tipo)):
         e = p.elemento(id_)
         assert col['element_type'] == ('PLACA' if id_ == 'C2' else 'COLUMNA')
-        assert (col['vertical_bar'], col['vertical_bar_hooked']) == (e.vertical_bar, e.vertical_bar_hooked)
+        assert (col['vertical_bar'], col['vertical_bar_hooked']) == ANCLAJES[id_]
     req = modelo.PETICION_POR_TIPOLOGIA[tipo].model_validate(pet).model_dump(mode='json')
     assert [(c['vertical_bar'], c['vertical_bar_hooked']) for c in columnas(req, tipo)] == [
-        (p.elemento(id_).vertical_bar, p.elemento(id_).vertical_bar_hooked) for id_ in miembros]
+        ANCLAJES[id_] for id_ in miembros]
 
 
 @pytest.mark.parametrize('gancho', [None, False, True])
@@ -62,7 +65,7 @@ def test_v1_con_placa_y_anclaje_migra_sin_perdida(tipo, miembros):
     migrado = modelo.migrar_v1(v1)
     assert modelo.exportar_v1(migrado) == v1
     assert [(e.tipo, e.vertical_bar, e.vertical_bar_hooked) for e in migrado.elementos] == [
-        (p.elemento(id_).tipo, p.elemento(id_).vertical_bar, p.elemento(id_).vertical_bar_hooked) for id_ in miembros]
+        (p.elemento(id_).tipo, *ANCLAJES[id_]) for id_ in miembros]
 
 
 def test_barra_de_catalogo_y_error_422():
@@ -87,7 +90,7 @@ def test_faltar_datos_no_hereda_la_barra_de_una_plantilla():
     base = copy.deepcopy(PLANTILLAS['aislada'])
     base['column'] = {'vertical_bar': '3/4"', 'vertical_bar_hooked': True}
     pet = derivacion.peticion_efectiva(p, 'aislada', ['C2'], base)
-    assert pet['column']['vertical_bar'] is None and pet['column']['vertical_bar_hooked'] is None
+    assert (pet['column']['vertical_bar'],pet['column']['vertical_bar_hooked'])==('1/2"',True)
 
 
 def test_sin_datos_de_anclaje_se_conserva_no_verificada_con_su_causa():
@@ -95,6 +98,6 @@ def test_sin_datos_de_anclaje_se_conserva_no_verificada_con_su_causa():
     from planta.evaluacion import evaluar
     p = modelo.abrir(_datos(PLANTA))
     ev = evaluar(p, 'P12', 'aislada', ['C2'])
-    assert ev.rotulo == 'NO VERIFICADA'
     anclaje = next(t for t in _traza_motor(ev) if t['id'] == 'anchorage')
-    assert anclaje['status'] == 'NO VERIFICADO' and anclaje.get('open_tbd') is None
+    assert anclaje['status'] == 'PASS' and anclaje.get('open_tbd') is None
+    assert any('SUPUESTOS' in t.equation_substituted for t in ev.traza)

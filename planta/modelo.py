@@ -221,6 +221,8 @@ class Elemento(_Estricto):
     cargas: list[CargaPorTipo] = Field(default_factory=list)
     vertical_bar: str | None = None
     vertical_bar_hooked: bool | None = None
+    vertical_bar_origin: Literal['proyectista', 'supuesto_agente'] | None = None
+    vertical_bar_hooked_origin: Literal['proyectista', 'supuesto_agente'] | None = None
 
     @model_validator(mode="after")
     def _coherente(self) -> "Elemento":

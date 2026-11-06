@@ -16,7 +16,7 @@ from tests.planta.test_p12_elementos import datos
 ])
 def test_agente_no_propone_barra_gancho_ni_fs(ruta, valor):
     s = Sesion(datos()); antes = copy.deepcopy(s.proyecto)
-    with pytest.raises(ErrorHerramienta, match='dato del proyectista'):
+    with pytest.raises(ErrorHerramienta, match='declaración explícita' if ruta.startswith('elementos.') else 'dato del proyectista'):
         s.ejecutar('proponer', {'accion': 'cambiar_dato', 'resumen': 'cambio', 'justificacion': 'j',
                                'cambios': [{'ruta': ruta, 'valor': valor}]})
     assert s.proyecto == antes and s.tarjetas == {}

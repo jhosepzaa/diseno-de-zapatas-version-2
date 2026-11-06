@@ -6,6 +6,7 @@ import type { Vertice } from '../lib/lote';
 import { postRevision, type Archivo } from './linderoApi';
 import './revisionLindero.css';
 import AlineacionLindero from './AlineacionLindero';
+import RevisionArchivos from './RevisionArchivos';
 
 interface Fuente { archivo: string; sha256: string }
 export interface AlineacionCAD {
@@ -49,6 +50,7 @@ export default function RevisionLindero({ borrador, onCambio, onCerrar, referenc
   const [mostrarReferencias, setMostrarReferencias] = useState(true);
   const [aplicada, setAplicada] = useState(false);
   const [editando, setEditando] = useState(false);
+  const [archivos, setArchivos] = useState(false);
   const actual = useRef(borrador); actual.current = borrador;
   const bloqueoActual = useRef(bloqueado); bloqueoActual.current = bloqueado;
   const operando = useRef(false);
@@ -81,9 +83,12 @@ export default function RevisionLindero({ borrador, onCambio, onCerrar, referenc
   const v = vista?.datos;
   const obsoleta = vista?.firma !== firma;
 
+  if (archivos) return <RevisionArchivos onCerrar={() => setArchivos(false)} />;
+
   return <section className="terreno revision-lindero" aria-label="Revisión del lindero">
     <aside className="terreno-lateral">
       <h2>Revisión del lindero</h2>
+      <button disabled={ocupado || bloqueado} onClick={() => setArchivos(true)}>Revisar F2K y Excel</button>
       <p>Cargue un archivo .lindero.json con el contorno CAD y sus fuentes. Puede estimar o corregir escala, giro y posición antes de aplicarlo.</p>
       <p className="hint">Esta entrega importa revisiones preparadas; la lectura directa de DWG todavía está pendiente.</p>
       <fieldset disabled={ocupado || bloqueado}>

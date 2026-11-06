@@ -32,6 +32,42 @@ class EstimarAlineacionEntrada(BaseModel):
     referencias: list[CorrespondenciaCAD] = Field(min_length=2)
 
 
+class BarrasVistaEntrada(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    elementos: list[modelo.Elemento]
+
+
+class BarrasDeclararEntrada(BarrasVistaEntrada):
+    ids: list[str] | None = None
+    todos: bool = False
+    barra: str | None = None
+    gancho: bool | None = None
+    aceptar: Literal[True]
+
+
+@router.post('/barras/vista')
+def vista_barras(req: BarrasVistaEntrada):
+    from planta.barras import efectivos
+    return {'elementos':[efectivos(e) for e in req.elementos]}
+
+
+@router.post('/barras/declarar')
+def declarar_barras(req: BarrasDeclararEntrada):
+    from datetime import datetime, timezone
+    from uuid import uuid4
+    from planta.barras import declarar
+    try:
+        elementos=declarar([e.model_dump(mode='json') for e in req.elementos],req.ids,req.todos,req.barra,req.gancho)
+        ahora=datetime.now(timezone.utc)
+        registro=modelo.EntradaRegistro(id='barras.'+uuid4().hex,fecha=ahora,autor='proyectista',
+            accion='declarar_barras',resumen='Declaración explícita de barra vertical o gancho.',
+            justificacion=f'Elementos={req.ids if not req.todos else "todos"}; barra={req.barra}; gancho={req.gancho}. Se conservan los campos no declarados.',
+            respuesta='aceptada',respondida_en=ahora)
+        return {'elementos':elementos,'entrada_registro':registro.model_dump(mode='json')}
+    except (ValueError, ValidationError) as exc:
+        raise _422(exc) from exc
+
+
 @router.post('/lindero/estimar-alineacion')
 def estimar_alineacion(req: EstimarAlineacionEntrada) -> dict:
     from planta.alineacion import diagnostico, estimar

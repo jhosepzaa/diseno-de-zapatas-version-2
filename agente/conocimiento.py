@@ -89,11 +89,12 @@ _FICHAS = (
         "contenido": (
             "Cada elemento conserva vertical_bar (designacion del catalogo) y "
             "vertical_bar_hooked. Sin barra o sin declarar el gancho, el anclaje queda "
-            "NO VERIFICADO sin TBD: falta un dato del proyecto. El agente pide los datos "
-            "al proyectista; no elige ni propone la barra o el gancho. Declararlos no "
+            "NO VERIFICADO sin TBD en la llamada directa. La excepción aprobada de planta usa "
+            "1/2 pulgada con gancho como SUPUESTO cuando falta, conserva declaraciones y permite "
+            "cambios por tarjeta a pedido explícito del usuario. Declararlos no "
             "demuestra que el anclaje cumpla: lo verifica el motor."
         ),
-        "fuente": "docs/fase12_implementacion_placas.md §1.1",
+        "fuente": "docs/fase12_implementacion_placas.md §1.1; excepción: docs/prompt_codex_barra_vertical_por_defecto.md",
     },
     {
         "id": "P12-6", "fecha": "2026-11-04", "estado": "decidido",
@@ -121,4 +122,18 @@ _FICHAS = (
 
 def consultar() -> list[dict]:
     """Fichas revisables que puede leer el agente, sin promoverlas a datos de proyecto."""
-    return deepcopy(list(_FICHAS))
+    d13 = {
+        'D13-1':'Corrida aprobada como cuarta tipología; el motor clasifica por su alcance, no la planta. Aún no está implementada aquí.',
+        'D13-2':'MURO_ALBANILERIA es un tipo propio que cambia las secciones críticas. No sustituirlo por PLACA para diseñarlo.',
+        'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s ni usar Winkler.',
+        'D13-4':'Conectada de doble lindero, eje por eje, aprobada como configuración nueva. La conectada actual sigue modelando un solo lindero.',
+        'D13-5':'Material simple/ciclópeo solo en el alcance aprobado; distinguir resistencia de diseño y de matriz. Esperar el contrato del motor.',
+        'D13-6':'Apoyos sin sección se conservan como cargas, no se inventa columna ni punzonamiento. La cimentación elegida de cada caso se lee de su registro.',
+        'D13-7':'La corrida debe mantener la paridad de verificaciones y trazabilidad; una decisión aprobada no significa que ya exista esa verificación.',
+        'D13-8':'Los datos y supuestos aprobados se registran por proyecto con origen, unidad y fuente. Consultar datos_compartidos.json del caso; no extrapolarlos a otros edificios.',
+        'P12-barra-supuesta':'Excepción aprobada 2026-11-05: la planta usa 1/2 pulgada con gancho cuando falta, como SUPUESTO. Una declaración explícita prevalece. Cambios por elemento o globales requieren petición del usuario y tarjeta; el motor directo conserva None sin dato.',
+    }
+    return deepcopy(list(_FICHAS)) + [
+        {'id':id_, 'fecha':'2026-11-05','estado':'decidido','alcance':'contrato aprobado; consultar disponibilidad real del motor',
+         'contenido':contenido,'fuente':'docs/prompt_codex_barra_vertical_por_defecto.md' if id_.startswith('P12') else 'docs/fase13_analisis_cimentacion_corrida.md §9'}
+        for id_,contenido in d13.items()]

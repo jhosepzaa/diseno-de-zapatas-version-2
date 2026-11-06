@@ -311,6 +311,13 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
             guardado, esperado_cmp = _casos_comparables(guardado), _casos_comparables(esperado)
         else:
             esperado_cmp = esperado
+        # Compatibilidad de archivos anteriores: None conserva la omisión original.
+        # La petición regenerada admite el supuesto aprobado, sin heredar otro valor
+        # de una plantilla ni permitir contradecir la declaración explícita del elemento.
+        from planta.barras import BARRA_PREDETERMINADA, GANCHO_PREDETERMINADO
+        if esperado is None and ((ruta[-1] == 'vertical_bar' and guardado == BARRA_PREDETERMINADA)
+                                 or (ruta[-1] == 'vertical_bar_hooked' and guardado is GANCHO_PREDETERMINADO)):
+            continue
         if not _iguales(guardado, esperado_cmp):
             errores.append(f"{'.'.join(map(str, ruta))}: la petición dice {guardado!r} y los elementos o el lote {esperado_cmp!r}")
     for nombre, coords in partes.relativas:
@@ -326,8 +333,8 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     """La petición del grupo con las partes derivadas escritas encima. Es la que va al motor.
 
     `base` aporta lo que es del grupo (búsqueda, ganchos, viga, declaraciones). Suelo,
-    materiales y unidades salen del proyecto. Nada de lo que falte se completa: si la base
-    no trae una declaración obligatoria, la validación del DTO lo dirá."""
+    materiales y unidades salen del proyecto. Si falta una declaración obligatoria, la
+    validación del DTO lo dirá. La excepción aprobada de barra supuesta se aplica al final."""
     import copy
 
     partes = partes_derivadas(proyecto, tipologia, miembros, base)
@@ -370,4 +377,11 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
             if isinstance(c, dict):
                 c.pop("combinations", None)
         salida.pop("combination_definitions", None)
+    from planta.barras import efectivos
+    columnas = ([salida['column']] if tipologia == 'aislada' else salida['columns'] if tipologia == 'combinada'
+                else [salida['exterior'],salida['interior']])
+    for id_, columna in zip(miembros,columnas):
+        barra = efectivos(proyecto.elemento(id_))
+        columna['vertical_bar'] = barra['vertical_bar']
+        columna['vertical_bar_hooked'] = barra['vertical_bar_hooked']
     return salida

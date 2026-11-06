@@ -80,8 +80,8 @@ def _relativa(huella, columna_xy):
 def test_aislada_que_cabe_y_rotulo_del_motor_sin_reescribir(aisladas):
     ev = aisladas["C2"]
     assert ev.elegida is not None and ev.posicion_en_orden_del_motor == 0
-    assert all(t.status is CheckStatus.PASS for t in ev.traza)
-    # Con todo lo de planta en PASS, el rótulo es el del motor: la planta no reescribe el mapa.
+    assert all(t.status is (CheckStatus.INFO if t.id.endswith('.barra_vertical') else CheckStatus.PASS) for t in ev.traza)
+    # Geometría PASS y procedencia INFO: el rótulo es el del motor, sin reescribir el mapa.
     assert ev.rotulo == ev.elegida.status_label == status_label(ev.elegida.status, ev.elegida.open_tbds)
     escena = ev.resultado.respuesta["top"][0]["scene"]
     assert escena["alternative_id"] == ev.elegida.id

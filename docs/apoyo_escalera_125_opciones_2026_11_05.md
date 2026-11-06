@@ -3,6 +3,11 @@
 Fecha: 2026-11-05. Análisis solicitado por el proyectista; **no se implementa ninguna
 solución estructural en esta entrega**.
 
+**Actualización posterior:** la sesión del motor registró la aprobación **D13-6 A**:
+una combinada para 125, el muro D y columnas 115/116. Ya no está pendiente elegir la
+opción; falta su contrato e implementación en el motor. Ver
+`docs/fase13_analisis_cimentacion_corrida.md` §9. Se conserva abajo el análisis histórico.
+
 ## Identificación y datos conservados
 
 El proyectista aclara que el punto 125 corresponde al **apoyo de la escalera**. Su

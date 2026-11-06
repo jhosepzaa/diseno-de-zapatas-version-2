@@ -61,6 +61,7 @@ class Sesion:
     mensajes: list = field(default_factory=list)                      # historial con el modelo
     en_curso: str | None = None                                       # herramienta que corre ahora (indicador)
     revisiones_lindero: dict[str, dict] = field(default_factory=dict)   # id → documento previsualizado, nunca aplicado por el modelo
+    lecturas_archivos: dict[str, dict] = field(default_factory=dict)
 
     def __post_init__(self):
         self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
@@ -100,6 +101,8 @@ class Sesion:
         salida['revision_lindero_vigente'] = vigente(p.revision_lindero, p.terreno.lote.vertices if p.terreno.lote else [])
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
         salida["conocimiento_contextual"] = consultar()
+        from planta.barras import efectivos
+        salida['barras_verticales_efectivas'] = [efectivos(e) for e in p.elementos if not e.fuera_de_alcance]
         if d.revisar_lindero is not None or d.estimar_alineacion:
             from planta.alineacion import estimar
             from planta.linderos import vista_previa
@@ -121,6 +124,24 @@ class Sesion:
         return salida
 
     def _leer_etabs(self, d: herramientas.LeerEtabsEntrada) -> dict:
+        if d.archivo.lower().endswith('.f2k'):
+            from etabs.intercambio import leer as leer_archivos
+            if not d.ruta_excel or d.correspondencia_archivos is None:
+                raise ErrorHerramienta('F2K requiere el Excel y la correspondencia de casos/hojas declarada.')
+            try:
+                lectura=leer_archivos(d.archivo,d.ruta_excel,d.correspondencia_archivos)
+            except (ValueError,OSError,OverflowError) as exc:
+                raise ErrorHerramienta(str(exc)) from exc
+            ids=set(d.apoyos_archivos or lectura['agrupacion_geometrica']['apoyos_sin_seccion_ni_linea'])
+            if ids-lectura['apoyos'].keys(): raise ErrorHerramienta('Apoyos solicitados no presentes en el archivo.')
+            aid=f'A{len(self.lecturas_archivos)+1}'; self.lecturas_archivos[aid]=lectura
+            return {'lectura':aid,'resumen':{
+                'apoyos':len(lectura['apoyos']),'vectores':len(lectura['reacciones_por_apoyo_y_caso']),
+                'fuentes':lectura['fuentes'],'avisos':lectura['avisos'],
+                'agrupacion_geometrica':lectura['agrupacion_geometrica'],
+                'apoyos_solicitados':{k:v for k,v in lectura['apoyos'].items() if k in ids},
+                'reacciones_solicitadas':[r for r in lectura['reacciones_por_apoyo_y_caso'] if r['apoyo'] in ids]},
+                'propuesta':{'solo_revision':True,'motivo':'Datos conservados para el contrato de muros y apoyos sin sección; esta lectura no aplica números al proyecto.'}}
         from etabs import correspondencia
         from etabs.lector_api22 import leer
 
@@ -207,6 +228,8 @@ class Sesion:
         p = self._p()
         ids = {e.id for e in p.elementos}
         grupos = {g.id for g in p.grupos}
+        if d.accion == 'declarar_barras' and d.elementos and set(d.elementos)-ids:
+            raise ErrorHerramienta('La declaración de barras nombra elementos que no existen.')
         if d.accion == 'aplicar_lindero':
             self._documento_lindero(d.revision_lindero)
         if d.miembros and set(d.miembros) - ids:
@@ -292,7 +315,12 @@ class Sesion:
         return self.proyecto
 
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
-        if d.accion == 'aplicar_lindero':
+        if d.accion == 'declarar_barras':
+            from planta.unidades import regenerar_peticiones
+            from planta.barras import declarar
+            datos['elementos']=declarar(datos['elementos'],d.elementos,d.todos_elementos,d.barra_vertical,d.gancho_vertical)
+            datos=regenerar_peticiones(datos)
+        elif d.accion == 'aplicar_lindero':
             from planta.lindero_modelo import DocumentoLindero
             from planta.linderos import aplicar, vista_previa
             from planta.unidades import regenerar_peticiones
@@ -338,6 +366,10 @@ class Sesion:
                 if herramientas.ruta_prohibida_al_agente(cambio.ruta):
                     raise ValueError(f"Ruta prohibida al agente: {cambio.ruta}")
                 _asignar_ruta(datos, cambio.ruta, cambio.valor)
+                partes=cambio.ruta.split('.')
+                if len(partes)==3 and partes[0]=='elementos' and partes[-1] in ('vertical_bar','vertical_bar_hooked'):
+                    for e in datos['elementos']:
+                        if e['id']==partes[1]: e[partes[-1]+'_origin']='proyectista' if cambio.valor is not None else None
             if any(c.ruta.startswith("grupos.") for c in d.cambios) or any(c.ruta.startswith("elementos.") for c in d.cambios):
                 from planta.unidades import regenerar_peticiones
 

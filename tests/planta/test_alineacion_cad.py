@@ -96,6 +96,15 @@ def test_una_estimacion_debe_conservar_sus_referencias():
     assert C.post('/api/planta/lindero/vista-previa',json=entrada(documento=d)).status_code == 422
 
 
+def test_correccion_manual_sin_referencias_no_afirma_error_cero():
+    d=doc_girado(); d['alineacion'].update(procedencia='corregida',referencias=[])
+    r=C.post('/api/planta/lindero/vista-previa',json=entrada(documento=d))
+    assert r.status_code==200,r.text
+    ajuste=r.json()['ajuste']
+    assert ajuste['rms_m'] is None and ajuste['error_maximo_m'] is None
+    assert ajuste['traza']['result_value']==0 and ajuste['traza']['result_unit']=='referencias'
+
+
 def test_vista_si_y_en_centimetros_area_frente_y_aceptacion_explicita():
     d = doc_girado(); anterior = copy.deepcopy(d)
     r = C.post('/api/planta/lindero/vista-previa',json=entrada(documento=d))

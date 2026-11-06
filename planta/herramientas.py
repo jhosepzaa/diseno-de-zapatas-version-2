@@ -31,6 +31,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from planta.lindero_modelo import DocumentoLindero
+from etabs.intercambio import CorrespondenciaArchivos
 
 
 class _Estricto(BaseModel):
@@ -49,8 +50,11 @@ class LeerProyectoEntrada(_Estricto):
 
 
 class LeerEtabsEntrada(_Estricto):
-    archivo: str = Field(min_length=1, description="Modelo .EDB de ETABS 22 en la máquina local. Se lee una copia.")
+    archivo: str = Field(min_length=1, description="Modelo .EDB de ETABS 22 o archivo F2K SAFE 12 en la máquina local. Solo lectura.")
     casos: list[str] | None = Field(default=None, description="Casos o combinaciones a leer; sin indicar, todos menos los modales.")
+    ruta_excel: str | None = None
+    correspondencia_archivos: CorrespondenciaArchivos | None = None
+    apoyos_archivos: list[str] | None = None
 
 
 class ListarCandidatasEntrada(_Estricto):
@@ -82,6 +86,7 @@ class ExplicarRechazoEntrada(_Estricto):
 
 
 AccionPropuesta = Literal[
+    "declarar_barras",
     "aplicar_lindero",
     "aplicar_cargas_etabs",
     "confirmar_correspondencia",
@@ -95,7 +100,8 @@ AccionPropuesta = Literal[
 # EMS, factores de seguridad, holguras y umbrales, ganchos, rigidez de la viga y toda
 # declaración obligatoria sin valor por defecto. Patrones `fnmatch` sobre la ruta con puntos.
 RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
-    "elementos.*.vertical_bar*",
+    "elementos.*.vertical_bar_origin",
+    "elementos.*.vertical_bar_hooked_origin",
     "grupos.*.peticion.*vertical_bar*",
     "plantillas.*.*vertical_bar*",
     "plantillas.*.soil*",
@@ -141,6 +147,10 @@ class ProponerEntrada(_Estricto):
     resumen: str = Field(min_length=1, max_length=300)
     justificacion: str = Field(min_length=1, description="Con la evidencia del motor: estados, volúmenes, motivos.")
     revision_lindero: str | None = Field(default=None, description='aplicar_lindero: id R… devuelto por leer_proyecto al revisar un documento.')
+    barra_vertical: str | None = None
+    gancho_vertical: bool | None = None
+    todos_elementos: bool = False
+    declaracion_usuario: str | None = Field(default=None, description='Petición explícita del usuario que autoriza cambiar la barra o gancho.')
     lectura_etabs: str | None = Field(default=None, description="aplicar_cargas_etabs: id de la lectura de leer_etabs.")
     correspondencia: CorrespondenciaPropuesta | None = Field(
         default=None, description="confirmar_correspondencia: casos o combinaciones de ETABS de cada tipo.")
@@ -155,6 +165,7 @@ class ProponerEntrada(_Estricto):
     @model_validator(mode="after")
     def _completa_y_permitida(self) -> "ProponerEntrada":
         requeridos = {
+            "declarar_barras": ("declaracion_usuario",),
             "aplicar_lindero": ("revision_lindero",),
             "aplicar_cargas_etabs": ("lectura_etabs",),
             "confirmar_correspondencia": ("lectura_etabs", "correspondencia"),
@@ -166,12 +177,21 @@ class ProponerEntrada(_Estricto):
         faltan = [c for c in requeridos if not getattr(self, c)]
         if faltan:
             raise ValueError(f"La propuesta «{self.accion}» necesita {faltan}.")
+        if self.accion == 'declarar_barras':
+            from api.schemas import SupportedElementInput
+            if self.barra_vertical is None and self.gancho_vertical is None:
+                raise ValueError('Declare una barra o un gancho para cambiar.')
+            if bool(self.elementos) == self.todos_elementos:
+                raise ValueError('Elija elementos concretos o todos_elementos, sin mezclar ambos.')
+            SupportedElementInput(vertical_bar=self.barra_vertical,vertical_bar_hooked=self.gancho_vertical)
         for cambio in self.cambios or []:
             if ruta_prohibida_al_agente(cambio.ruta):
                 raise ValueError(
                     f"El agente no propone valores para «{cambio.ruta}»: es un dato del proyectista "
                     "(DI-12). Puede señalar que falta, no completarlo."
                 )
+            if cambio.ruta.split('.')[-1] in ('vertical_bar','vertical_bar_hooked') and not self.declaracion_usuario:
+                raise ValueError('Cambiar barras exige una declaración explícita del usuario.')
         return self
 
 

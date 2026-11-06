@@ -9,6 +9,73 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega de preparación de prueba · 2026-11-05 · Codex
+
+Commit de implementación: se fija al cerrar esta entrega. Rama `claude/agente`, sin push.
+Informe: `docs/avance_version_prueba_2026_11_05.md`. Evidencia:
+`docs/datos/validacion_version_prueba_2026_11_05.json`.
+
+**Coordinación y datos:** incorporados documentos del motor hasta ae20171 mediante
+2dd4e79. Suelo/materiales y D13-8 recuperados, con unidad y origen conservados en
+`proyectos/Edificio-4-niveles/datos_compartidos.json`. Archivo abrible con suelo/materiales
+y lindero: `proyecto-preparado.zapata.json` en esa carpeta, todavía sin elementos/grupos.
+No volver a pedir esos datos ni la decisión de escalera: **D13-6 A ya fue aprobada**.
+
+**Lector:** `etabs/intercambio.py` lee SAFE12 F2K y tabla final AJ:AO de SX/SY del Excel,
+con casos/hojas declarados. Conserva 71 apoyos, 284 vectores y trazas; SERVICIO solo controla
+CM+CV. Cinco líneas conectadas por propiedad, con sus nudos únicos y columnas como
+subconjunto; seis columnas sueltas y 125 sin sección. Resultantes en referencia declarada
+por la geometría de cada línea. No cuenta de nuevo las columnas. Alineaciones en X solo
+geométricas: no acreditan vigas. No agrega 0,15·P. MZ ausente en 835/CM queda desconocida
+y NO VERIFICADA. No omite silenciosamente cargas LINELOAD/AREALOAD no soportadas.
+Fuente original y versión SAFE conservadas; versión ETABS/cota no inventadas.
+
+API nueva aditiva `/api/planta/etabs/archivos/leer`, configuración de caso GET y pantalla
+01 Terreno → Revisar lindero → Revisar F2K y Excel. Se puede descargar el intercambio.
+El agente lo lee con `leer_etabs` como A… de revisión; no lo aplica a través del contrato
+COM L…. No hay importación ficticia de muros como placas ni escalera como columna.
+
+**Barra supuesta:** implementada la excepción de `prompt_codex_barra_vertical_por_defecto.md`:
+1/2 pulgada con gancho por campo faltante, origen SUPUESTO; declaración explícita y False
+prevalecen. Orígenes separados, traza INFO y compatibilidad v2/unidades. El motor directo
+con None sigue NO VERIFICADO. Declaración manual por elemento/todos sin clave y tarjeta
+del agente a petición explícita. Antes de aplicar, regenera peticiones y descarta respuestas
+tardías; no cambia FS ni otros datos reservados. El caso conserva en el registro los
+supuestos aprobados de 5/8 para pórtico y 1/2 para confinamiento, a aplicar con la importación.
+
+**Validación:** 300 Python focalizadas aprobadas/una omitida; 12 de lector en revisión
+final; 193 Vitest, lint, build y siete recorridos reales UI/API aprobados, sin proveedor IA.
+Reconstrucción manual de vector 125 y resultante de línea, cinco mutaciones detectadas.
+Fuentes F2K/Excel/DWG sin cambios, hashes verificados. Se corrige traza de alineación manual
+sin referencias: contador numérico de referencias y errores de ajuste ausentes, no cero.
+
+**Batería completa y diff:** 2928 aprobadas, 149 fallos, cuatro omitidas. Se mantienen
+los 148 fallos reproducidos en 1d0d5db; nuevo nodo numérico P2 por la barra aprobada:
+G3 h=0,40→0,45 m, V=1,656→1,863 m³, acero=56,0501775→59,3919225 kg; aceptadas 72→70.
+P1 conserva números. Los estados/campos del congelamiento ya tenían discrepancias de P12;
+la adición de barra/gancho queda detallada por grupo. Diff completo en
+`docs/datos/diff_barras_proyecto_2026_11_05.json`. **Ningún baseline se regenera**;
+revisión/decisión de freeze queda al dueño y al proyectista. No integrar en main con batería roja.
+
+**Compartidos tocados:** AGENTS.md y CLAUDE.md: lectura de rutas absolutas comunes y
+excepción aprobada de barra; `docs/estado_proyecto.md` y este registro: estado/entrega.
+Protocolo: `docs/protocolo_coordinacion_chats.md`. No se modifican engine, API de motor,
+tests/freeze, server, unit_fields ni requirements. UI solo bajo `ui/src/agente/` y nuevo E2E.
+
+**Pedido al motor / próximo contrato:** confirmar DTO de MURO_ALBANILERIA con nudos y
+columnas incluidas, apoyo sin sección de 125, material por elemento, clasificación de corrida,
+doble lindero y geometrías reconstruibles para contención. El intercambio JSON entrega
+`agrupacion_geometrica.lineas[].apoyos`, `.columnas`, `.referencia_m`, `.cargas_por_tipo_SI`
+y los 284 vectores fuente. 125 debe entrar en la combinada D13-6 sin sección inventada;
+C3 se aplicará como 25×25 cm conforme al registro, conservando la sección fuente de 24×25.
+
+El motor publicó durante esta comprobación 018d414/fc1c583 (acero superior P12): **no
+integrados aquí**, pendientes de su entrega validada y P12-20. Se conserva la correspondencia
+entre conocimiento del agente y motor instalado. Después de los DTO, planta conectará
+previsualización y aplicación explícita, seguida de diseño pequeño/E2E del edificio.
+Clave/modelo Anthropic pueden configurarse después; no bloquean esta revisión manual.
+No se ha enviado un mensaje al chat externo ni configurado sincronización automática.
+
 ## Sincronización documental de las decisiones D13 · 2026-11-05 · Codex
 
 Por encargo del proyectista se incorporan los commits documentales de la sesión principal

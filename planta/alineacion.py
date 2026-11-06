@@ -61,7 +61,7 @@ def diagnostico(a: AlineacionCAD) -> dict:
         equation_symbolic='q = q0 + s R(θ)(p − p0); s = hypot(Σ(u·v), Σ(u×v))/Σ||u||²; RMS = sqrt(Σ||q−q_ref||²/n)',
         equation_substituted=f'p0={a.origen_cad.model_dump()}; q0={a.origen_proyecto_m.model_dump()}; '
                              f's={a.escala_m_por_unidad}; θ={a.giro_grados}°; n={len(residuos)}; RMS={rms}; máximo={maximo}',
-        result_value=rms, result_unit='m', status=CheckStatus.INFO,
+        result_value=rms if rms is not None else 0, result_unit='m' if rms is not None else 'referencias', status=CheckStatus.INFO,
         hypotheses=[f'Procedencia: {a.procedencia}. Escala uniforme positiva; sin reflexión ni deformación anisótropa.',
                     'La fórmula de mínimos cuadrados estima parámetros; con corrección manual solo se evalúan los residuos.',
                     *avisos], code_name='N/A (registro geométrico)',

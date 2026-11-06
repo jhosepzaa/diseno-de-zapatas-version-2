@@ -1,0 +1,65 @@
+{
+  "fecha": "2026-11-05",
+  "branch": "claude/agente",
+  "motor_documental_recibido": "ae20171",
+  "merge_documental": "2dd4e79",
+  "python_completo": {
+    "aprobadas": 2928,
+    "fallos": 149,
+    "omitidas": 4,
+    "segundos": 718.58,
+    "fallos_preexistentes_reproducidos": 148,
+    "freeze": 113,
+    "nodos_nuevos": [
+      "tests.freeze.test_freeze_proyecto::test_proyecto_congelado[numeros-P2_tres_tipologias_si]"
+    ],
+    "nodos_preexistentes_resueltos": []
+  },
+  "focalizada_planta_etabs_agente": {
+    "aprobadas": 300,
+    "omitidas": 1,
+    "segundos": 82.2
+  },
+  "lector_revision_final": {
+    "aprobadas": 12,
+    "segundos": 3.15
+  },
+  "vitest": {
+    "archivos": 33,
+    "aprobadas": 193
+  },
+  "lint": "aprobado",
+  "build": "aprobado; aviso de tamaño de chunks",
+  "navegador": {
+    "recorridos": 7,
+    "aprobados": 7,
+    "segundos": 45.8,
+    "servidor": "127.0.0.1:8024",
+    "canal": "chrome",
+    "proveedor_IA_real": false
+  },
+  "mutaciones_detectadas": [
+    "signos",
+    "tabla",
+    "duplicacion",
+    "barra",
+    "gancho"
+  ],
+  "diff_proyecto": "docs/datos/diff_barras_proyecto_2026_11_05.json",
+  "baselines_modificados": false,
+  "engine_modificado": false,
+  "fuentes_originales_sin_cambios": [
+    {
+      "archivo": "D:\\Modelo para el programa\\ARCHIVO EXPORTACIÓN.F2K",
+      "sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e"
+    },
+    {
+      "archivo": "D:\\Usuarios\\Documents\\etabs\\S17_MATERIAL UTILIZADO\\S17_MATERIAL UTILIZADO\\CORRECCIÓN SIGNOS X-Y.xlsx",
+      "sha256": "540b926060c9de8c33dce3157076af306a987694b63ad825b2f579a0c9e7b889"
+    },
+    {
+      "archivo": "D:\\Modelo para el programa\\ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+      "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa"
+    }
+  ]
+}
