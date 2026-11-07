@@ -32,12 +32,27 @@ from engine.domain.loads import LoadCaseSet, LoadCombination
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.soil import PressureBasis, SoilProfile
+from engine.foundation.design_field import (
+    DESIGN_FIELD_DISCARD_REASON,
+    assess_design_field,
+    design_field_trace_entry,
+    uplift_trace_entry,
+)
 from engine.foundation.effective_depth import resolve_effective_depth
+from engine.foundation.supported_element import (
+    ANCHORAGE_DISCARD_REASON,
+    anchorage_trace_entry,
+    edge_stirrups_trace_entry,
+)
 from engine.foundation.flexure import design_flexure, fy_threshold_trace_entry, moment_at_critical_section
 from engine.foundation.punching_shear import (
     PUNCHING_FAILURE_DESCRIPTIONS,
     check_punching_shear,
     punching_discard_reason,
+)
+from engine.foundation.top_reinforcement import (
+    TOP_REINFORCEMENT_DISCARD_REASON, TopCombo, design_top_reinforcement,
+    top_reinforcement_trace_entries,
 )
 from engine.foundation.self_weight import (
     compute_self_weight, surcharge_applies, surcharge_trace_entry, surface_surcharge_kN,
@@ -578,6 +593,13 @@ def evaluate_candidate(
             c.P_kN, 0.0, c.Mx_kNm, c.My_kNm, placement.offset_x_m, placement.offset_y_m
         )
 
+    def _ecc_xy(c) -> tuple[float, float]:
+        # Pu <= 0 no tiene excentricidad: el campo lo declara imposible por la carga.
+        if c.P_kN <= 0.0:
+            return 0.0, 0.0
+        e = _ecc(c)
+        return e.ex_m, e.ey_m
+
     demand_x = _worst_directional_demand(
         load_case_set, dim_along_e_m=B_m, cantilevers_m=cants_x, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ex_m,
@@ -678,10 +700,59 @@ def evaluate_candidate(
         if res.status is CheckStatus.FAIL:
             discard_reasons.append(f"Cortante unidireccional {direction_label} no cumple.")
 
+    # --- Fase 12: campo de diseño (P12-9 B) y levantamiento sísmico (P12-6 B) ----------
+    campo_diseno = assess_design_field(
+        (
+            (c.name, c.P_kN, *_ecc_xy(c), c.includes_seismic_loads)
+            for c in load_case_set.factored
+        ),
+        B_m, L_m,
+    )
+    trace.add(design_field_trace_entry(campo_diseno))
+    if campo_diseno.status is CheckStatus.FAIL:
+        discard_reasons.append(DESIGN_FIELD_DISCARD_REASON)
+
+    # --- Fase 12, P12-6 A: acero de la cara superior (P12-14 a P12-19) ----------------
+    def _factor_cm(c: LoadCombination) -> tuple[float | None, str]:
+        if c.composition is not None:
+            if c.composition.dead_load_factor is None:
+                return 0.0, "la combinación no contiene CM"
+            return c.composition.dead_load_factor, "factor de CM de la combinación"
+        if depth_params.self_weight_dead_load_factor is not None:
+            return depth_params.self_weight_dead_load_factor, "declarado por el proyectista"
+        return None, "modo directo sin factor declarado"
+
+    combos_sup = []
+    for c in load_case_set.factored:
+        ex_c, ey_c = _ecc_xy(c)
+        f_cm, origen = _factor_cm(c)
+        combos_sup.append(TopCombo(c.name, c.P_kN, ex_c, ey_c, c.includes_seismic_loads, f_cm, origen))
+    acero_superior = design_top_reinforcement(
+        B_m=B_m, L_m=L_m, h_m=h_m,
+        element_rect=(
+            placement.offset_x_m - column.bx_m / 2, placement.offset_x_m + column.bx_m / 2,
+            placement.offset_y_m - column.by_m / 2, placement.offset_y_m + column.by_m / 2,
+        ),
+        combos=combos_sup, W_total_kN=self_weight.W_total_kN,
+        fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+        assumed_db_mm=depth_params.assumed_bar_diameter_mm, side_cover_m=cover_m,
+        top_cover=depth_params.top_cover,
+        seismic_uplift_combos=[c.name for c in campo_diseno.seismic_uplift],
+        top_hooks=(depth_params.top_hook_type_x, depth_params.top_hook_type_y),
+    )
+    for entrada in top_reinforcement_trace_entries(acero_superior):
+        trace.add(entrada)
+    for res_sup in (acero_superior.x, acero_superior.y):
+        if res_sup.status is CheckStatus.FAIL:
+            discard_reasons.append(TOP_REINFORCEMENT_DISCARD_REASON[res_sup.direction])
+    entrada_levantamiento = uplift_trace_entry(campo_diseno, top=acero_superior)
+    if entrada_levantamiento is not None:
+        trace.add(entrada_levantamiento)
+
     trace.add(
         CalculationTraceEntry(
             id="punching",
-            description="Punzonamiento alrededor de la columna",
+            description=f"Punzonamiento alrededor de la {column.element_label}",
             equation_symbolic=(
                 "v_max = Vu/(bo*d) + aportes de M_S ; v_max <= phi*vn"
                 if punching_result.moment_transfer is not None else
@@ -873,6 +944,22 @@ def evaluate_candidate(
                 f"faltan {dev.deficit_m * 1000:.0f} mm."
             )
 
+    # --- Fase 12: anclaje del elemento (P12-5 A) y estribos de borde (P12-7 A) ----------
+    anclaje = anchorage_trace_entry(
+        column, load_case_set.factored, h_m, cover_m,
+        max(rebar_x.diameter_mm, rebar_y.diameter_mm) / 1000.0,
+        concrete.fc_MPa, steel.fy_MPa,
+    )
+    trace.add(anclaje)
+    if anclaje.status is CheckStatus.FAIL:
+        discard_reasons.append(ANCHORAGE_DISCARD_REASON)
+    estribos = edge_stirrups_trace_entry(
+        column, (*placement.cantilevers_x(B_m), *placement.cantilevers_y(L_m)), h_m,
+        any(c.includes_seismic_loads for c in load_case_set.factored),
+    )
+    if estribos is not None:
+        trace.add(estribos)
+
     # --- L3: estabilidad (deslizamiento y volcamiento) --------------------------
     stability = check_stability(
         load_case_set, soil, self_weight.W_total_kN, B_m, L_m, h_m, placement
@@ -956,6 +1043,12 @@ def evaluate_candidate(
         rebar_geometry=rebar_geometry,
         development_x=development_x, development_y=development_y,
         stability=stability,
+        top_reinforcement=(
+            acero_superior
+            if (acero_superior.x.required or acero_superior.y.required
+                or acero_superior.missing_factor_combos)
+            else None
+        ),
         governing_combos=GoverningCombos(
             contact_pressure=contact_combo,
             flexure_x=demand_x.moment_combo_name, flexure_y=demand_y.moment_combo_name,

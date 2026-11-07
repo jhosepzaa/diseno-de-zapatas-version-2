@@ -55,6 +55,16 @@ COMUNES_A_LAS_TRES = {
     # H7, cerrada el 2026-09-20: ninguna tipología comprobaba que la cimentación siguiera
     # siendo superficial, que es la condición bajo la que vale todo el capítulo.
     "shallow_foundation": "Cimentación superficial, Df/B <= 5 (E.050 art. 23.1)",
+    # Fase 12 (2026-11-04), P12-9 B: la resultante factorizada tiene que caer en la huella
+    # para que exista el campo de diseño. Una sola implementación: design_field.py.
+    "design_field": "Campo de presión de diseño dentro de la huella (P12-9; E.060 §15.2.3)",
+}
+
+# Verificaciones POR ELEMENTO: en la combinada llevan el rótulo de la columna como sufijo
+# (`anchorage_C1`). Fase 12, P12-5 A: §15.7 pide el anclaje de «columnas, pedestales y
+# muros» sin distinguir tipología.
+POR_ELEMENTO_EN_LAS_TRES = {
+    "anchorage": "Anclaje del refuerzo del elemento soportado (E.060 §15.7, §21.12.2.1)",
 }
 
 
@@ -85,6 +95,15 @@ def test_las_tres_tipologias_verifican_lo_que_la_norma_no_distingue(check_id, id
         f"Si la omisión es deliberada, tiene que estar decidida y documentada, no ser un "
         f"olvido: ver docs/auditoria_paridad_tipologias.md."
     )
+
+
+@pytest.mark.parametrize("prefijo", sorted(POR_ELEMENTO_EN_LAS_TRES))
+def test_las_tres_tipologias_verifican_cada_elemento(prefijo, ids_por_tipologia):
+    faltan = [
+        t for t, ids in ids_por_tipologia.items()
+        if not any(i == prefijo or i.startswith(prefijo + "_") for i in ids)
+    ]
+    assert not faltan, f"«{prefijo}» ({POR_ELEMENTO_EN_LAS_TRES[prefijo]}) no se verifica en {faltan}."
 
 
 # =========================================================================
@@ -120,7 +139,18 @@ def test_una_combinada_por_debajo_del_minimo_se_descarta():
 
 
 def test_una_combinada_holgada_cumple_y_no_estorba():
-    r = _solve_combined(_combinada_ligera(0.40))
+    # P12-20 (aprobado por el proyectista el 2026-11-07): las columnas declaran la barra vertical
+    # (1/2" con gancho) y h pasa de 0,40 a 0,50 m. Sin la barra el anclaje (P12-5) queda NO
+    # VERIFICADO por dato faltante; con ella, a 0,40 m la barra no se ancla en compresión
+    # (FAIL) y a 0,50 m sí. La prueba sigue comprobando que §15.7 no estorba.
+    caso = _combinada_ligera(0.50)
+    columnas = [
+        c.model_copy(update={"placement": c.placement.model_copy(update={
+            "column": c.placement.column.model_copy(update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})})
+        for c in caso.layout.columns
+    ]
+    r = _solve_combined(dataclasses.replace(
+        caso, layout=caso.layout.model_copy(update={"columns": columnas})))
     assert r.trace.by_id("min_depth").status is CheckStatus.PASS
     assert r.overall_status is CheckStatus.PASS
     assert not r.discard_reasons

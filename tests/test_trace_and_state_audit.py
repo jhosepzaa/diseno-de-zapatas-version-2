@@ -17,7 +17,7 @@ from engine.foundation.depth_solver import evaluate_candidate
 from engine.results.status import CheckStatus
 from tests.golden_cases.common import (
     CODE,
-    COLUMN_40x40,
+    COLUMN_40x40_CON_BARRA,
     CONCRETE_21,
     CONTACT_MODEL,
     DEPTH_PARAMS_DEFAULT,
@@ -52,7 +52,9 @@ REQUIRED_TRACE_IDS = {
 }
 
 
-def _candidate(B=2.6, L=2.6, h=0.50, soil=SOIL_FULL, loads=None, column=COLUMN_40x40):
+# P12-20 (2026-11-07): barra vertical declarada por defecto; sin ella el anclaje (P12-5) queda NO
+# VERIFICADO por dato faltante y PASS deja de ser alcanzable.
+def _candidate(B=2.6, L=2.6, h=0.50, soil=SOIL_FULL, loads=None, column=COLUMN_40x40_CON_BARRA):
     loads = loads or LoadCaseSet(
         service=[LoadCombination(name="S1", type=LoadCombinationType.SERVICIO, P_kN=450.0)],
         factored=[LoadCombination(name="U1", type=LoadCombinationType.FACTORIZADA, P_kN=630.0)],

@@ -53,6 +53,12 @@ CATEGORY_BY_CHECK: dict[str, tuple[str, str]] = {
         "ACERO_MINIMO_TRANSVERSAL", "Acero transversal mínimo fuera de franjas (E.060 §15.10.4)"
     ),
     "punching_": ("PUNZONAMIENTO", "Punzonamiento"),
+    # Fase 12 (2026-11-04).
+    "design_field": ("CAMPO_DE_DISENO", "Resultante factorizada dentro de la huella (P12-9)"),
+    "uplift_top_steel": (
+        "ACERO_SUPERIOR_LEVANTAMIENTO", "Refuerzo superior por levantamiento (E.060 §21.12.2.4)"
+    ),
+    "anchorage_": ("ANCLAJE_ELEMENTO", "Anclaje del elemento soportado (E.060 §15.7)"),
 }
 OTHER_CATEGORY = ("OTRA_VERIFICACION", "Otra verificación")
 

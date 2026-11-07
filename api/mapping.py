@@ -38,6 +38,7 @@ from engine.units.unit_registry import (
     unit_weight_to_kNm3,
 )
 from engine.reinforcement.rebar_alternatives import RebarAlternative
+from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.footing_candidate import FootingCandidate
 from engine.results.limitations import LIMITATION_REGISTRY
 
@@ -53,11 +54,21 @@ def build_code(request: schemas.DesignRequest) -> E060ConcreteCode:
     return E060ConcreteCode()
 
 
+def supported_element_fields(dto: schemas.SupportedElementInput) -> dict:
+    """Fase 12: los campos del elemento soportado que pasan tal cual al motor."""
+    return {
+        "element_type": dto.element_type,
+        "vertical_bar": dto.vertical_bar,
+        "vertical_bar_hooked": dto.vertical_bar_hooked,
+    }
+
+
 def build_column(dto: schemas.ColumnInput, units: schemas.UnitsInput) -> Column:
     return Column(
         shape=dto.shape,
         bx_m=length_to_m(dto.bx_m, units.length),
         by_m=length_to_m(dto.by_m, units.length),
+        **supported_element_fields(dto),
     )
 
 
@@ -97,6 +108,7 @@ def build_soil(dto: schemas.SoilInput, units: schemas.UnitsInput) -> SoilProfile
         ),
         FS_sliding_required=dto.FS_sliding_required,
         FS_overturning_required=dto.FS_overturning_required,
+        FS_overturning_seismic_required=dto.FS_overturning_seismic_required,
         allow_temporary_increase_30pct=dto.allow_temporary_increase_30pct,
         allow_seismic_reduction_80pct=dto.allow_seismic_reduction_80pct,
         founded_on_rock=dto.founded_on_rock,
@@ -214,6 +226,12 @@ def build_search(
             h_step_m=h_step,
             cover_override_mm=dto.cover_override_mm,
             hook_type_x=dto.hook_type_x, hook_type_y=dto.hook_type_y,
+            top_hook_type_x=dto.top_hook_type_x, top_hook_type_y=dto.top_hook_type_y,
+            self_weight_dead_load_factor=dto.self_weight_dead_load_factor,
+            top_cover=(
+                TopCoverDeclaration(case=dto.top_cover.case, explicit_mm=dto.top_cover.explicit_mm)
+                if dto.top_cover is not None else None
+            ),
         ),
         auto,
     )
@@ -490,3 +508,14 @@ def build_site_limits(dto: "schemas.SiteLimitsInput | None", units) -> SiteLimit
     if all(v is None for v in limites.model_dump().values()):
         return None
     return limites
+
+
+def top_rebar_label(candidate, direction: str) -> str | None:
+    """Rótulo del acero superior de una dirección (Fase 12, P12-6 A). None si no se requiere."""
+    sup = getattr(candidate, "top_reinforcement", None)
+    if sup is None:
+        return None
+    res = sup.x if direction == "x" else sup.y
+    if res.rebar is None:
+        return None
+    return f"{res.rebar.bar_designation} @ {res.rebar.spacing_m * 100:.1f} cm"

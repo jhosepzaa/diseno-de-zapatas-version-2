@@ -9,6 +9,120 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Pedido: barra vertical en cuatro pruebas de la planta y del agente · 2026-11-07 · sesión principal
+
+El proyectista aprobó el congelamiento de la fase 12 (P12-20, opción A,
+`docs/p12_20_revision_congelamiento.md`) y la propuesta para las pruebas que esperan CONFORME.
+Estas cuatro son de la sesión de planta (CLAUDE.md §15) y fallan SOLO porque el elemento no
+declara la barra vertical (P12-5 A: anclaje NO VERIFICADO por dato faltante). Se comprobó con un
+experimento: con 1/2" con gancho supuesto, las cuatro pasan.
+- `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`
+- `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`
+- `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`
+- `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`
+
+Pedido: declarar 1/2" con gancho (`vertical_bar`, `vertical_bar_hooked`) en los elementos de esas
+pruebas, o que lo declare el agente por defecto cuando llegue el encargo de la barra por defecto
+(`docs/prompt_codex_barra_vertical_por_defecto.md`). No cambiar la expectativa de CONFORME.
+
+Además, la prueba E2E `ui/e2e/proyecto_planta.e2e.ts` (de la sesión principal) falla por lo mismo:
+el proyecto se crea desde la planta y sus elementos no llevan barra. Se resolverá con la misma
+entrega (la derivación de la planta debe llevar `vertical_bar` y `vertical_bar_hooked` a la
+petición del grupo). Integrado en `main` el 2026-11-07 con estas cinco pruebas anotadas.
+
+## Aviso: gancho de la barra superior · 2026-11-07 · sesión principal
+
+Decisión del proyectista P12-21 B: el gancho de la barra SUPERIOR se declara aparte del de la
+parrilla inferior. Campos nuevos, aditivos y con «ninguno» por defecto:
+`search.top_hook_type_x/_y` (aislada) y `exterior/interior.top_hook_type_x/_y` (conectada).
+Con la columna en el borde y levantamiento, la barra superior recta no cabe hacia el borde, igual
+que la inferior: el agente debería tratarlo como hoy trata `hook_type_x/_y` en las zapatas de
+lindero. Si se declara por defecto, va rotulado como SUPUESTO, y esa política la confirma antes
+el proyectista. No regenerar `baseline_proyecto.json`.
+
+## Pedido: barra vertical por defecto en el agente · 2026-11-05 · sesión principal
+
+Decisión del proyectista: el agente declara **1/2" con gancho** por defecto en todo elemento
+sin barra (`vertical_bar`, `vertical_bar_hooked`), rotulado como SUPUESTO, y lo cambia cuando
+el usuario lo pide. Encargo completo, para copiar: `docs/prompt_codex_barra_vertical_por_defecto.md`.
+En el edificio dual: 5/8" con gancho en las columnas de pórtico y 1/2" con gancho en las de
+confinamiento. **No regenerar `baseline_proyecto.json`:** anotar aquí el diff.
+
+En la sesión principal, en paralelo: acero superior por levantamiento (P12-6 A, decisiones
+P12-14 a P12-19 cerradas), que cierra TBD-C16.
+
+## Fase 13 · edificio dual y corrida: decisiones aprobadas y pedidos · 2026-11-05 · sesión principal
+
+El proyectista aprobó D13-1 a D13-8 (`docs/fase13_analisis_cimentacion_corrida.md` §9) y
+declaró zona Z4 y perfil S2. Datos del caso, convenciones y revisión de archivos:
+`docs/fase13_revision_modelo_dual.md`. El motor aún no cambia: se implementa después, en una
+rama propia.
+
+Lo que la planta y el agente necesitan saber:
+
+| Tema | Qué significa |
+|---|---|
+| Signos (confirmado) | **Excel de ETABS (reacciones):** `etabs/conversion.py::reaccion_a_carga`, después de tonf → kN. **F2K (cargas sobre la cimentación, FZ hacia abajo):** `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY`. Verificado en los 71 puntos con la hoja «SERVICIO» (diferencias < 0,001) |
+| Columnas de A y E | Tienen punto de inserción: la excentricidad ya está en el momento. **No sumar 0,15·P** |
+| Punto 125 | Escalera (apoyo sin sección). D13-6: va en una combinada con el muro D y sus columnas 115 y 116 |
+| D13-1 | Corrida = continua (L > 10B) bajo un muro recto. **La clasificación la decide el motor**, no la planta: la planta entrega el muro con sus nudos y columnas |
+| D13-2 | Elemento nuevo `MURO_ALBANILERIA` (cambia la sección crítica). Los muros del F2K son de albañilería (`M-Soga`, `M-Cabeza`) |
+| D13-4 | Vigas de conexión a lo largo de los pórticos en X, A–E o A–columna interior, eje por eje |
+| D13-5 | Concreto simple o ciclópeo solo bajo muros sin columnas de pórtico. El material es dato por elemento |
+| D13-8 | Datos supuestos, que el agente no propone cambiar (DI-12): γ 1,80 tonf/m³, μ 0,50, Z4, S2, matriz del ciclópeo 14 MPa |
+
+Pedidos a la sesión de planta, en este orden:
+1. **Lector del F2K** (SAFE 12) en `etabs/`, más el Excel de sismo corregido. Mismas reglas de
+   unidades y signos de la tabla.
+2. **Derivación de elementos:**
+   - líneas de muro, con sus nudos de muro y las columnas que caen en ellas;
+   - columnas sueltas;
+   - apoyos sin sección, como la escalera;
+   - pórticos en X, para las vigas de D13-4.
+3. **Lindero** del lote (ya encargado por el proyectista).
+4. **Agente:** las decisiones D13 entran en su conocimiento con el estado «decidido».
+
+Archivos del proyectista:
+- `D:\Modelo para el programa\ARCHIVO EXPORTACIÓN.F2K` y el DWG;
+- `D:\Usuarios\Documents\etabs\S17_MATERIAL UTILIZADO\S17_MATERIAL UTILIZADO\CORRECCIÓN SIGNOS X-Y.xlsx`,
+  con las hojas «SIGNO X», «SIGNO Y» y «SERVICIO».
+
+Script de referencia, que agrupa los nudos por muro y convierte signos:
+`docs/datos/fase13_cargas_por_muro.py`.
+
+## Fase 12 · placas: decisiones aprobadas y pedidos · 2026-11-04 · sesión principal
+
+El proyectista aprobó las recomendaciones P12-1 a P12-9 y pidió que se le hagan saber a esta
+sesión, que ahora trabaja en Codex. Detalle en:
+- `docs/fase12_analisis_cimentacion_placas.md` §7;
+- `docs/fase12_implementacion_placas.md`.
+
+La implementación está en la rama `fase12-placas`. **No entra en `main` hasta que el proyectista
+apruebe el diff del congelamiento** (§5 del documento de implementación).
+
+Lo que cambia para la planta y el agente:
+
+| Decisión | Qué significa |
+|---|---|
+| **P12-1 A** | La placa **rectangular** se diseña como una columna alargada en las tres tipologías. El motor recibe `column.element_type = "PLACA"`, que solo cambia el rótulo |
+| P12-2 A | Sin límite propio de la placa: rigen β (ec. 11-41) y E.050 art. 23.3 |
+| P12-3 A | Núcleo central por defecto; área efectiva (E.050 art. 28) a elección, con `qadm_declared_for_effective_area` para no quedar NO VERIFICADA |
+| **P12-4 B** | Campo nuevo `soil.FS_overturning_seismic_required` (opcional). Sin él, nada cambia |
+| **P12-5 A** | Verificación nueva de anclaje del elemento (E.060 §15.7, §21.12.2.1), con datos `vertical_bar` (designación del catálogo) y `vertical_bar_hooked` en la columna. **Sin ellos, toda alternativa queda NO VERIFICADA** (dato del proyecto, sin TBD) |
+| **P12-6 B** | Si el campo de diseño despega con sismo, `uplift_top_steel` queda NO VERIFICADO con **TBD-C16**. Afecta a casi todos los diseños sísmicos, no solo a placas, hasta que se implemente P12-6 A |
+| P12-7 A | `edge_stirrups`, INFO, §21.12.2.3 |
+| P12-8 | Columnas de borde unidas a la placa y núcleos: fuera de alcance. **Las placas en L, T, Y e irregulares pasan a análisis** (decisiones P12-10 a P12-13) |
+| **P12-9 B** | Una resultante factorizada fuera de la huella **rechaza** la geometría (`design_field` FAIL). Texto: «Resultante factorizada fuera de la huella: no existe campo de presión de diseño.» |
+
+Entradas de traza nuevas:
+- `design_field`, `uplift_top_steel`, `anchorage` y `edge_stirrups`;
+- en la combinada, `anchorage_<columna>` y `edge_stirrups_<columna>`.
+
+Categorías de descarte nuevas de la combinada:
+- `CAMPO_DE_DISENO`;
+- `ACERO_SUPERIOR_LEVANTAMIENTO`;
+- `ANCLAJE_ELEMENTO`.
+
 ## Superposición aprobada y panel integrado · 2026-11-03 · Codex
 
 El proyectista aprueba continuar con la superposición de prueba y aplaza sus discrepancias.
@@ -166,6 +280,12 @@ Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
 
 | Fecha | De → para | Pedido | Motivo | Estado |
 |---|---|---|---|---|
+| 2026-11-04 | Principal → planta | **P12-1:** en `planta/derivacion.py::columnas_en_ejes`, admitir `tipo == "placa"` con sección rectangular igual que una columna (mismo giro, θ múltiplo de 90°) y escribir `element_type = "PLACA"` junto a `shape`, `bx_m` y `by_m`, en `column`, en `columns[i]` y en `exterior`/`interior`. La placa en L sigue con `DerivacionImposible`, con el motivo «placa en L: pendiente de las decisiones P12-10 a P12-13» | Decisión P12-1 A del proyectista (2026-11-04). El motor ya la diseña; hoy la deja fuera la derivación («fuera de alcance (DI-3)») | abierto |
+| 2026-11-04 | Principal → planta | **P12-5:** añadir a `Elemento` (modelo v2) el refuerzo vertical, opcional: barra (designación del catálogo, `/api/reference`) y si termina en gancho de 90°. La derivación lo pasa como `vertical_bar` y `vertical_bar_hooked` a cada columna de la petición. Exento en `PROJECT_EXEMPT_FIELDS` (designación y sí/no). Si ETABS no lo da, se declara a mano | Sin esos datos el anclaje (E.060 §15.7) queda NO VERIFICADO y con él todo el proyecto. La pantalla de la pestaña 02 los editará cuando el modelo los tenga | abierto |
+| 2026-11-04 | Principal → planta | Conocimiento del agente (`agente/conocimiento.py`): fichas nuevas o al día con P12-1, P12-4 (FS sísmico declarable, 1,20 de E.030 art. 64.2), P12-5 (qué dato pide el anclaje), P12-6 B (TBD-C16) y P12-9. El agente **no** propone la barra vertical ni el FS: los declara el proyectista | Decisiones del 2026-11-04 | abierto |
+| 2026-11-04 | Principal → planta | Para saber: cuando la Fase 12 entre en `main`, las pruebas de `tests/planta/` y `tests/agente/` que esperan CONFORME (`test_c2_motor.py` líneas 142 y 183, `test_manual.py:48`, `test_agente.py:95`) recibirán NO VERIFICADA por el anclaje sin datos. Se corrigen declarando la barra vertical en sus datos, cuando exista el campo del pedido anterior, o esperando NO VERIFICADA | Efecto previsto de P12-5 A | informado |
+| 2026-11-05 | Principal → planta | **Cambio de enfoque del proyectista:** no se trabajará con placas irregulares (L, T, Y). Solo columnas y muros rectangulares de un solo sentido, de concreto y de albañilería (edificación dual). Las tipologías serán aislada, combinada, conectada y **zapata corrida** (nueva, fase 13). La sección en L del modelo v2 queda fuera de alcance: no se deriva ni se propone. El pedido P12-10 de abajo queda **retirado**. Lo que necesitará la planta para muros y corridas se pedirá cuando se cierren las decisiones de la fase 13 | Indicación del proyectista, 2026-11-05 | abierto |
+| 2026-11-04 | Principal → planta | **P12-10 (retirado el 2026-11-05):** si el proyectista aprueba representar las secciones irregulares como unión de rectángulos, `Seccion` pasaría de «L con dos alas» a N alas, cada una con su giro (L, T, U, H, cruz, Y). No implementar hasta la decisión | Ampliación del alcance pedida por el proyectista el 2026-11-04 (`docs/fase12_implementacion_placas.md` §6) | en espera |
 | 2026-11-03 | Principal → planta | Para saber: la pestaña 03 se llama ahora **«Cimentaciones»** y su cinta **«Herramientas de Cimentaciones»** (F11-11, a pedido del proyectista). Los E2E de `claude/agente` que buscan `/Cimentación 3D/` o «Herramientas de Cimentación 3D» (`apoyo.ts`, `columnas`, `detalle`, `terreno`) se corrigen al integrar en `main`; las rutas `/disenar` y `/comparar` llevan además `rechazos` en cada grupo (F11-4, aditivo) | Cambio de rótulo, sin cambio de comportamiento | informado |
 | 2026-11-03 | Principal → planta | Al aceptar una tarjeta «crear_grupo» de una combinada, exigir el recubrimiento de la cara superior (`top_cover.case` o `top_cover.explicit_mm`), como `/api/proyecto-planta/grupos/crear` | **F11-3** (`docs/fase11_cierre_e2e_auditoria.md`): sin él el grupo se crea aprobado y no se puede diseñar (error del motor, «Sin diseñar»). El DTO lo tiene opcional; el motor lo necesita (E.060 §7.7.1 depende de la exposición) | abierto |
 | 2026-11-03 | Principal → planta | Tarjeta del agente (`ui/src/agente/`): «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde de la tarjeta | **F11-10**, captura `flujo_07_agente_tarjeta` del E2E del flujo completo | abierto |
@@ -480,6 +600,8 @@ literal, cargas por tipo y rutas prohibidas al agente) son detectadas todas.
 
 | Fecha | Quién | Archivo | Cambio |
 |---|---|---|---|
+| 2026-11-05 | Sesión principal | `CLAUDE.md` (§13, «Edificio dual y cimentación corrida»), `docs/estado_proyecto.md` (fila de la fase 13) | Decisiones D13 cerradas; solo documentación |
+| 2026-11-04 | Sesión principal | `CLAUDE.md` (§6, tabla de TBD de las tres tipologías con TBD-C16; §13, «Placas y elemento soportado»), `docs/estado_proyecto.md` (fila de la fase 12) | Fase 12, rama `fase12-placas`. Sin cambios en `planta/`, `etabs/` ni `agente/` |
 | 2026-11-03 | Sesión principal | `planta/verificaciones.py`, `planta/comparador.py`, `planta/candidatas.py`, `planta/modelo.py` (comentarios), `agente/conocimiento.py`, `tests/planta/test_c2_motor.py`, `tests/agente/test_conocimiento.py` | **Decisión del proyectista: holgura mínima 0,10 m** cuando el proyecto no declara otra (`verificaciones.HOLGURA_MINIMA_PROGRAMA_M`, `holgura_minima_m`). La ficha `holgura_preliminar` pasa a «decidido». Integración de `claude/agente` en `main`: no se monta «04 Proyecto completo» (repite las pestañas 02 y 03 y el archivo de `main`); `PlantaManual`, `plantaManualApi`, `DatosGrupo` y `planta_manual.e2e.ts` se retiran de `main`; `agente_integrado.e2e.ts` pasa a la pestaña 04 «Agente». Ver `docs/integracion_claude_agente_2026_11_03.md` |
 | 2026-10-29 | Sesión principal | `api/server.py` | Monta `api/sitio_e030.py` (rutas `/api/e030/*`, fase 4). La rama `claude/agente` se puso al día con `main` (`f5a5f8e`) |
 | 2026-10-29 | Claude | `CLAUDE.md` §15, `AGENTS.md` | Vuelta a dos agentes y reparto por carpeta |

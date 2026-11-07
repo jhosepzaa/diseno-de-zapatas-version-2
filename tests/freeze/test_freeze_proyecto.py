@@ -136,13 +136,21 @@ def _disenar(proyecto: dict, grupos: list) -> dict:
 # Textos de la petición que son prosa o rótulo, no declaración.
 _PROSA = ("project_name", "source_notes", "description", "name")
 
+# Campos nuevos y aditivos que, sin declarar (None), no deben alterar los casos congelados
+# (CLAUDE.md §11, el equivalente de OPTIONAL_WHEN_NONE_FIELDS). Declarados, sí se congelan.
+_OPCIONALES_SI_NONE = frozenset({
+    "FS_overturning_seismic_required",  # Fase 12, P12-4 B
+    "vertical_bar", "vertical_bar_hooked",  # Fase 12, P12-5 A
+})
+
 
 def _hojas(valor, ruta: str, numeros: dict, estados: dict | None = None) -> None:
     """Los números van a `numeros`; con `estados`, las declaraciones (textos, sí/no, None)."""
     if isinstance(valor, dict):
         for k, v in valor.items():
-            if k not in _PROSA:
-                _hojas(v, f"{ruta}.{k}", numeros, estados)
+            if k in _PROSA or (v is None and k in _OPCIONALES_SI_NONE):
+                continue
+            _hojas(v, f"{ruta}.{k}", numeros, estados)
     elif isinstance(valor, list):
         for i, v in enumerate(valor):
             _hojas(v, f"{ruta}[{i}]", numeros, estados)

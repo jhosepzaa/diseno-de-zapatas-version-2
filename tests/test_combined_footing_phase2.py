@@ -472,6 +472,17 @@ def test_una_disposicion_que_no_permite_centrar_se_declara_infactible():
     assert "no alcanza a cubrir" in r.note
 
 
+def _specs_con_barra():
+    """P12-20 (aprobado el 2026-11-07): las mismas columnas con la barra vertical DECLARADA
+    (1/2" con gancho). Sin ella el anclaje (P12-5) queda NO VERIFICADO por dato faltante y una
+    alternativa no puede ser CONFORME. `_specs()` no se toca."""
+    return [
+        s.model_copy(update={"column": s.column.model_copy(
+            update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})
+        for s in _specs()
+    ]
+
+
 def _specs():
     return [
         ColumnSpec(label="C1", column=COL, distance_from_first_m=0.0,

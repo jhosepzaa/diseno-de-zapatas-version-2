@@ -262,7 +262,7 @@
             "Peralte efectivo 0.6670 m medido desde la fibra comprimida de esta cara, con recubrimiento 0.075 m.",
             "Mínimo de dos caras: E.060 §10.5.4.",
             "Cumple As requerido con separación constructiva. Separación 10.0 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
-            "ld = 44.8 cm exigida frente a 187.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.6·1.0·4.5826) · 12.7 mm = 447.7 mm",
+            "ld = 44.8 cm exigida frente a 187.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. ld = 420·1.000 / (2.6·1.0·4.5826) · 12.7 mm = 447.7 mm",
             "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
           ],
           "governing_combo": "U1",
@@ -283,7 +283,7 @@
             "Peralte efectivo 0.7020 m medido desde la fibra comprimida de esta cara, con recubrimiento 0.040 m.",
             "Mínimo de dos caras: E.060 §10.5.4.",
             "Cumple As requerido con separación constructiva. Separación 10.0 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
-            "ld = 58.2 cm exigida frente a 232.7 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.3 con 697 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.300 / (2.6·1.0·4.5826) · 12.7 mm = 582.0 mm",
+            "ld = 58.2 cm exigida frente a 232.7 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.3 con 697 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. ld = 420·1.300 / (2.6·1.0·4.5826) · 12.7 mm = 582.0 mm",
             "ENVOLVENTE DE COMBINACIONES. Cada efecto longitudinal se diseña para SU combinación factorizada más desfavorable, que puede no ser la misma: el momento positivo (cara inferior), el negativo (cara superior) y el cortante se toman cada uno de la combinación que lo hace máximo. E.060 §9.2 da la resistencia requerida «como mínimo» para cada combinación, y §9.1 exige φRn ≥ Ru en todas; tomar los tres efectos de una sola combinación puede dejar sin cubrir el que gobierna otra."
           ],
           "governing_combo": "U1",
@@ -326,7 +326,7 @@
             "Ancho de la franja transversal = lado de la columna paralelo al eje longitudinal + d/2 a cada lado, sin pasar del largo de la zapata (OV-1, 2026-10-29). Es un CRITERIO DE MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con UNA sola columna. El momento de la franja no depende de este ancho —toda la carga de la columna se reparte en ella—: el ancho fija el acero mínimo de la franja y dónde se concentra el refuerzo. La misma cifra aparece en los apuntes de Aragón §3.5, que son benchmark del programa y no su fuente.",
             "Momento de la franja con la carga de SU columna en equilibrio (decisión D-1b, 2026-10-22): envolvente de todas las combinaciones factorizadas y de los dos voladizos, con la excentricidad transversal e = (M_transversal + P·desplazamiento)/P y el campo de presión de `moment_at_critical_section` (contacto total o bloque triangular), el mismo de la zapata aislada. Hasta entonces se tomaba solo la combinación de mayor P con la carga uniforme, que ignoraba el momento transversal (del lado inseguro) y el desplazamiento (del lado conservador). Hipótesis que se mantiene: toda la carga de la columna se reparte en su franja.",
             "Cumple As requerido con separación constructiva. Separación 12.5 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
-            "ld = 83.4 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.1·1.0·4.5826) · 19.1 mm = 833.6 mm"
+            "ld = 83.4 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. ld = 420·1.000 / (2.1·1.0·4.5826) · 19.1 mm = 833.6 mm"
           ],
           "governing_combo": "U1",
           "code_name": "E.060",
@@ -346,7 +346,7 @@
             "Ancho de la franja transversal = lado de la columna paralelo al eje longitudinal + d/2 a cada lado, sin pasar del largo de la zapata (OV-1, 2026-10-29). Es un CRITERIO DE MODELACIÓN del programa, adoptado por el proyectista (decisión D-1a, 2026-10-22), NO una exigencia normativa: E.060 §15.10.1 remite a «los requisitos de diseño apropiados» y no fija ancho de franja para zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con UNA sola columna. El momento de la franja no depende de este ancho —toda la carga de la columna se reparte en ella—: el ancho fija el acero mínimo de la franja y dónde se concentra el refuerzo. La misma cifra aparece en los apuntes de Aragón §3.5, que son benchmark del programa y no su fuente.",
             "Momento de la franja con la carga de SU columna en equilibrio (decisión D-1b, 2026-10-22): envolvente de todas las combinaciones factorizadas y de los dos voladizos, con la excentricidad transversal e = (M_transversal + P·desplazamiento)/P y el campo de presión de `moment_at_critical_section` (contacto total o bloque triangular), el mismo de la zapata aislada. Hasta entonces se tomaba solo la combinación de mayor P con la carga uniforme, que ignoraba el momento transversal (del lado inseguro) y el desplazamiento (del lado conservador). Hipótesis que se mantiene: toda la carga de la columna se reparte en su franja.",
             "Cumple As requerido con separación constructiva. Separación 10.0 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
-            "ld = 110.9 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.1·1.0·4.5826) · 25.4 mm = 1108.5 mm"
+            "ld = 110.9 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. ld = 420·1.000 / (2.1·1.0·4.5826) · 25.4 mm = 1108.5 mm"
           ],
           "governing_combo": "U1",
           "code_name": "E.060",
@@ -365,7 +365,7 @@
           "hypotheses": [
             "Acero transversal mínimo fuera de las franjas (decisión D-1c, 2026-10-22). E.060 §15.10.4 exige en las zapatas combinadas el refuerzo mínimo de §10.5.4, y §10.5.4 lo pide «en la dirección de la luz» con la cuantía de §9.7: la dirección transversal trabaja a flexión (voladizos), de modo que también la tiene. Se dispone en la cara inferior, sobre la longitud que no cubre la unión de las franjas, con As = ρ(§9.7.2)·L_fuera·h —la misma sección bruta que el mínimo de cada franja—. Interpretación declarada: la «dirección de la luz» incluye la transversal. Separación máxima de §10.5.4. Desarrollo exigido por §9.7.6 con `development_length_available` sin cara gobernante —esa zona no tiene demanda de momento propia: toda la carga de cada columna va a su franja—, en la columna más restrictiva.",
             "Cumple As requerido con separación constructiva. Separación 12.5 cm frente al límite de 40.0 cm (E.060 §10.5.4 y §9.7.3: min(3h, 400 mm)).",
-            "ld = 56.0 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm"
+            "ld = 56.0 cm exigida frente a 167.5 cm disponibles desde la sección crítica (CUMPLE). psi_t = 1.0 con 75 mm de concreto por debajo de la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. ld = 420·1.000 / (2.6·1.0·4.5826) · 15.9 mm = 560.5 mm"
           ],
           "governing_combo": null,
           "code_name": "E.060",
@@ -391,6 +391,47 @@
           "code_name": "E.060",
           "code_reference": "§15.5.1 y §15.5.2 -> §11.12.1.1; Vc por E.060 §11.3.1.1, ec. 11-3 (aplicable a zapatas vía §15.5.1-15.5.2)",
           "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "design_field",
+          "scope": null,
+          "description": "Campo de presión de diseño factorizado: la resultante cae dentro de la huella",
+          "equation_symbolic": "|ex| < B/2 y |ey| < L/2 y Pu > 0 en toda combinación factorizada",
+          "equation_substituted": "B = 7.200 m, L = 4.000 m. Peor combinación: U1: Pu = 4691.00 kN, ex = +0.0021 m, ey = +0.0000 m, máx(2|ex|/B, 2|ey|/L) = 0.0006 → CONTACTO_TOTAL",
+          "result_value": 0.0005714251877116722,
+          "result_unit": "adimensional (e/(dim/2))",
+          "hypotheses": [
+            "Campo de presión de diseño: contacto unilateral con las cargas FACTORIZADAS y sin peso propio (engine/foundation/unilateral_contact.py), el mismo de punzonamiento, flexión y cortante. La reducción del sismo al 80 % no se aplica: es solo para el suelo (E.060 §15.2.5).",
+            "P12-9 B (decisión del proyectista, 2026-11-04): una resultante factorizada fuera de la huella, o sin compresión, no tiene campo de presión en equilibrio y la geometría se rechaza. Es criterio del programa sobre una imposibilidad física, no un artículo.",
+            "La zapata es rígida bajo el elemento soportado (H12-1)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.2.3 (solo compresiones sobre el suelo); criterio P12-9 del programa",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "top_reinforcement_y",
+          "scope": null,
+          "description": "Acero superior, dirección Y (momento negativo en la cara del elemento)",
+          "equation_symbolic": "M⁻ = wu·b·c²/2 − ∫∫ q_total·brazo dA ; q_total: contacto unilateral con Pu + f_CM·W ; As = f(M⁻) ≥ As_min ; Vu⁻ ≤ φVc",
+          "equation_substituted": "Ninguna combinación factorizada produce momento negativo en las caras y no hay levantamiento sísmico: no se requiere acero superior.",
+          "result_value": -1795.7734374999995,
+          "result_unit": "kN·m (momento negativo; ≤ 0: no hay)",
+          "hypotheses": [
+            "P12-14 A (decisión del proyectista, 2026-11-05): el campo del acero superior es el contacto unilateral con la carga TOTAL factorizada, Pu + f_CM·W, con el peso propio y el relleno en el centroide; el momento es el neto de ese campo y del peso sobre el voladizo de cada cara. El acero inferior sigue con su campo sin peso, que con contacto total es equivalente.",
+            "Peso propio y relleno repartidos uniformemente sobre la huella, como en la presión de contacto del motor.",
+            "P12-16: sección crítica en la cara del elemento (§15.4.2), a los dos lados; cortante a d de la cara con el concreto solo.",
+            "P12-17: el mínimo es el mismo de la cara inferior, repartido en el ancho total (§15.4.3).",
+            "P12-19 B: se exige con momento negativo en cualquier combinación factorizada. Con levantamiento sísmico (§21.12.2.4) se dispone además el mínimo en las dos direcciones; la malla en las dos direcciones es interpretación del programa.",
+            "Combinada: dirección TRANSVERSAL, cara de C1, la que gobierna entre las columnas; campo de la resultante de todas ellas. La dirección longitudinal se diseña con el diagrama (flexure_top)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.4.1 y §15.4.2 (cara); §21.12.2.4; mínimo de 10.5 (§10.5.4 y §9.7); §7.7.1 b) (recubrimiento); §11.12 (cortante, concreto solo)",
+          "status": "INFO",
           "open_tbd": null
         },
         {
@@ -428,16 +469,54 @@
           "code_reference": "E.060 §11.12.2.1, ec. 11-43 (gobernante de las tres); sección crítica §11.12.1.2; phi §9.3.2; transferencia de momento §11.12.7 (ec. 11-45, 11-46, 13-1)",
           "status": "PASS",
           "open_tbd": null
+        },
+        {
+          "id": "anchorage_C1",
+          "scope": null,
+          "description": "Anclaje del refuerzo de la columna C1 dentro de la zapata",
+          "equation_symbolic": "l_requerida <= h − r − 2·db_parrilla",
+          "equation_substituted": "disponible = h − r − 2·db_parrilla = 0.750 − 0.075 − 2·0.0160 = 0.6430 m. Faltan datos del proyecto: column.vertical_bar, column.vertical_bar_hooked. Sin la barra vertical y su terminación no puede compararse la longitud de anclaje.",
+          "result_value": 0.643,
+          "result_unit": "m (disponible)",
+          "hypotheses": [
+            "Interpretación del programa: el refuerzo vertical se desarrolla a fy en la interfase (cara superior de la zapata). En tracción si alguna combinación factorizada tiene sismo (§21.12.2.1), tracción neta o momento; en compresión si alguna tiene Pu > 0 (§12.3).",
+            "Hipótesis de modelación: la barra se apoya sobre la parrilla inferior; disponible = h − recubrimiento − 2·db de la parrilla. En compresión el gancho no cuenta (§12.5.5) y se descuenta el doblez con el diámetro mínimo de la Tabla 7.1.",
+            "Sin reducciones de §12.3.3 ni §12.5.3 (ψc = ψr = 1, permitido por §12.5.3); concreto de peso normal y barra sin recubrimiento epóxico (λ = ψe = 1)."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.7 (peralte compatible con el anclaje); §21.12.2.1; §12.3; §12.5; §7.2.1",
+          "status": "NO VERIFICADO",
+          "open_tbd": null
+        },
+        {
+          "id": "anchorage_C2",
+          "scope": null,
+          "description": "Anclaje del refuerzo de la columna C2 dentro de la zapata",
+          "equation_symbolic": "l_requerida <= h − r − 2·db_parrilla",
+          "equation_substituted": "disponible = h − r − 2·db_parrilla = 0.750 − 0.075 − 2·0.0160 = 0.6430 m. Faltan datos del proyecto: column.vertical_bar, column.vertical_bar_hooked. Sin la barra vertical y su terminación no puede compararse la longitud de anclaje.",
+          "result_value": 0.643,
+          "result_unit": "m (disponible)",
+          "hypotheses": [
+            "Interpretación del programa: el refuerzo vertical se desarrolla a fy en la interfase (cara superior de la zapata). En tracción si alguna combinación factorizada tiene sismo (§21.12.2.1), tracción neta o momento; en compresión si alguna tiene Pu > 0 (§12.3).",
+            "Hipótesis de modelación: la barra se apoya sobre la parrilla inferior; disponible = h − recubrimiento − 2·db de la parrilla. En compresión el gancho no cuenta (§12.5.5) y se descuenta el doblez con el diámetro mínimo de la Tabla 7.1.",
+            "Sin reducciones de §12.3.3 ni §12.5.3 (ψc = ψr = 1, permitido por §12.5.3); concreto de peso normal y barra sin recubrimiento epóxico (λ = ψe = 1)."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.7 (peralte compatible con el anclaje); §21.12.2.1; §12.3; §12.5; §7.2.1",
+          "status": "NO VERIFICADO",
+          "open_tbd": null
         }
       ],
       "stability": null,
-      "status": "PASS",
-      "status_label": "CONFORME",
+      "status": "NO VERIFICADO",
+      "status_label": "NO VERIFICADA",
       "scene": {
         "alternative_id": "COMB-001",
-        "status": "PASS",
-        "status_label": "CONFORME",
-        "status_note": "",
+        "status": "NO VERIFICADO",
+        "status_label": "NO VERIFICADA",
+        "status_note": "Esta alternativa NO puede presentarse como conforme: sobrevive al barrido porque ninguna verificación implementada la descarta (criterio NO_FAIL), no porque cumpla.",
         "longitudinal_direction": "X",
         "B_m": 7.2,
         "L_m": 4.0,
@@ -3351,7 +3430,7 @@
   "evaluated_count": 1,
   "discarded_count": 0,
   "truncated": false,
-  "search_note": "",
+  "search_note": "De las 1 alternativa(s) aceptada(s), 1 NO VERIFICADA(S). Aceptada significa que ninguna verificación implementada la descarta, NO que cumpla. Revise la traza; por ejemplo, con fuerzas horizontales la estabilidad de la zapata combinada no está implementada y el resultado queda NO VERIFICADO.",
   "search_boundary_note": "La alternativa recomendada está en el LÍMITE SUPERIOR del rango explorado: la longitud L = 7.20 m (máximo explorado), el ancho B = 4.00 m (máximo explorado), el peralte h = 0.75 m (máximo explorado). El barrido no miró más allá, de modo que no puede afirmarse que sea la mejor posible: amplíe el rango para comprobarlo.",
   "centering_length_m": 7.2038639876352395,
   "centering_note": "[S1] L = 2·3.6019 = 7.2039 m centra la resultante y deja presión uniforme. CRITERIO DE PREDIMENSIONAMIENTO: ni E.060 ni E.050 obligan a centrar la resultante; lo que exigen es ausencia de tracciones (§15.2) y presión dentro de la admisible. La geometría propuesta debe verificarse igual que cualquier otra.",
@@ -3368,8 +3447,8 @@
       "steel_mass_kg": 1111.7125254999999,
       "footing_area_m2": 28.8,
       "max_plan_dimension_m": 7.2,
-      "status": "PASS",
-      "status_label": "CONFORME",
+      "status": "NO VERIFICADO",
+      "status_label": "NO VERIFICADA",
       "in_pareto": true
     }
   ],
@@ -3385,22 +3464,22 @@
   "unresolved_groups": [],
   "accepted_count": 1,
   "status_summary": {
-    "PASS": 1
+    "NO VERIFICADO": 1
   },
-  "not_verified": [],
-  "accepted_with_findings": [],
-  "accepted_and_compliant": [
+  "not_verified": [
     "COMB-001"
   ],
-  "not_verified_count": 0,
+  "accepted_with_findings": [],
+  "accepted_and_compliant": [],
+  "not_verified_count": 1,
   "accepted_with_findings_count": 0,
-  "accepted_and_compliant_count": 1,
-  "can_claim_compliance": true,
+  "accepted_and_compliant_count": 0,
+  "can_claim_compliance": false,
   "scene": {
     "alternative_id": "COMB-001",
-    "status": "PASS",
-    "status_label": "CONFORME",
-    "status_note": "",
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "status_note": "Esta alternativa NO puede presentarse como conforme: sobrevive al barrido porque ninguna verificación implementada la descarta (criterio NO_FAIL), no porque cumpla.",
     "longitudinal_direction": "X",
     "B_m": 7.2,
     "L_m": 4.0,

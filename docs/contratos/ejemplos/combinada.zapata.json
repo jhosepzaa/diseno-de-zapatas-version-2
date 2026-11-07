@@ -7,6 +7,9 @@
     "project_name": "Demostración de contrato - combinada",
     "columns": [
       {
+        "element_type": "COLUMNA",
+        "vertical_bar": null,
+        "vertical_bar_hooked": null,
         "label": "C1",
         "shape": "cuadrada",
         "bx_m": 0.5,
@@ -42,6 +45,9 @@
         "load_cases": null
       },
       {
+        "element_type": "COLUMNA",
+        "vertical_bar": null,
+        "vertical_bar_hooked": null,
         "label": "C2",
         "shape": "cuadrada",
         "bx_m": 0.5,
@@ -93,13 +99,14 @@
       "cohesion_kPa": null,
       "FS_sliding_required": null,
       "FS_overturning_required": null,
+      "FS_overturning_seismic_required": null,
       "allow_temporary_increase_30pct": false,
       "allow_seismic_reduction_80pct": false,
+      "surcharge_kPa": 0.0,
       "founded_on_rock": false,
       "use_effective_area_e050_art28": false,
       "qadm_declared_for_effective_area": false,
-      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra.",
-      "surcharge_kPa": 0.0
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
     },
     "search": {
       "length_min_m": 7.2,
@@ -113,7 +120,8 @@
       "h_step_m": 0.05,
       "first_column_edge_distance_m": 0.25,
       "longitudinal_direction": "X",
-      "auto_ranges": false
+      "auto_ranges": false,
+      "self_weight_dead_load_factor": null
     },
     "top_cover": {
       "case": "contacto_suelo_barras_pequenas",

@@ -168,6 +168,7 @@ _ADIMENSIONALES_SUELO = {
     "soil.mu_friction_soil_concrete": "coeficiente de fricción, adimensional (E.020 art. 22.2)",
     "soil.FS_sliding_required": "factor de seguridad, adimensional",
     "soil.FS_overturning_required": "factor de seguridad, adimensional",
+    "soil.FS_overturning_seismic_required": "factor de seguridad, adimensional",
 }
 # Los pesos de optimización (`weights.*`) se retiraron el 2026-10-27.
 
@@ -176,12 +177,15 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         **_ADIMENSIONALES_SUELO,
         "search.max_LB_ratio": "cociente de dos longitudes, adimensional",
         "search.cover_override_mm": "recubrimiento SIEMPRE en mm (E.060 §7.7); no pasa por units.length",
+        "search.top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1 b), P12-18",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "top_n": "número de alternativas a devolver",
         "combination_definitions[].factors": "factores de combinación declarados por el usuario, adimensionales (E.060 §9.2)",
     },
     "CombinedDesignRequest": {
         **_ADIMENSIONALES_SUELO,
         "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "top_n": "número de alternativas a devolver",
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },

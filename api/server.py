@@ -297,6 +297,8 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 ),
                 rebar_x_label=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m * 100:.1f} cm",
                 rebar_y_label=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m * 100:.1f} cm",
+                top_rebar_x_label=mapping.top_rebar_label(c, "x"),
+                top_rebar_y_label=mapping.top_rebar_label(c, "y"),
                 rebar_options_x=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_x],
                 rebar_options_y=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_y],
                 short_direction=mapping.short_direction_to_dto(c),
@@ -588,6 +590,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     shape=c.shape,
                     bx_m=length_to_m(c.bx_m, units.length),
                     by_m=length_to_m(c.by_m, units.length),
+                    **mapping.supported_element_fields(c),
                 ),
                 distance_from_first_m=length_to_m(c.distance_from_first_m, units.length),
                 transverse_offset_m=length_to_m(c.transverse_offset_m, units.length),
@@ -626,6 +629,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                 first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction,
                 site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -645,6 +649,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
             params = CombinedSearchParameters(
                 **rangos, first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction, site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
         else:
             params, resultado = _barrer(rangos)
@@ -918,6 +923,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
                 shape=c.shape,
                 bx_m=length_to_m(c.bx_m, units.length),
                 by_m=length_to_m(c.by_m, units.length),
+                **mapping.supported_element_fields(c),
             ),
             distance_from_first_m=length_to_m(c.distance_from_first_m, units.length),
             transverse_offset_m=length_to_m(c.transverse_offset_m, units.length),
@@ -944,6 +950,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
         top_cover=TopCoverDeclaration(
             case=request.top_cover.case, explicit_mm=request.top_cover.explicit_mm
         ),
+        self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
     )
     return HTMLResponse(
         render_combined_report_html(
@@ -1062,6 +1069,7 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             shape=dto.shape,
             bx_m=length_to_m(dto.bx_m, units.length),
             by_m=length_to_m(dto.by_m, units.length),
+            **mapping.supported_element_fields(dto),
         )
 
     # Los tres modos van SIN valor por defecto en el motor a propósito: ninguna norma
@@ -1082,6 +1090,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.exterior.hook_type_x,
             hook_type_y=request.exterior.hook_type_y,
+            top_hook_type_x=request.exterior.top_hook_type_x,
+            top_hook_type_y=request.exterior.top_hook_type_y,
         ),
         interior=ConnectedElement(
             label=request.interior.label,
@@ -1091,6 +1101,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.interior.hook_type_x,
             hook_type_y=request.interior.hook_type_y,
+            top_hook_type_x=request.interior.top_hook_type_x,
+            top_hook_type_y=request.interior.top_hook_type_y,
         ),
         beam=ConnectingBeamSpec(
             b_m=length_to_m(request.beam.b_m, units.length),

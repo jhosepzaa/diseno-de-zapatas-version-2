@@ -173,6 +173,12 @@ TBD vigentes de la conectada:
 | C12 | Contacto unilateral / despegue | **resuelto en aislada y combinada** (decisión 1, 2026-09-20): `unilateral_contact` lo resuelve por equilibrio. En la CONECTADA el despegue del sistema sigue rechazando el candidato, que es otra cosa: ahí lo que despega es una zapata entera, no parte de una huella |
 | C13 | Factorización del peso propio explícito en combinaciones factorizadas | **cerrado.** Modo por casos: × factor de CM de la composición. Modo directo: factor declarado por el proyectista (`beam.self_weight_dead_load_factor`); sin declararlo, NO VERIFICADO sin `open_tbd` |
 
+TBD de las tres tipologías:
+
+| TBD | Tema | Estado |
+|---|---|---|
+| C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **cerrado en las tres** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05): el motor diseña el acero superior (`engine/foundation/top_reinforcement.py`) y `uplift_top_steel` toma su estado, sin TBD. En la combinada, desde que su diagrama longitudinal usa el contacto unilateral con despegue (decisión del proyectista del mismo día, `docs/fase12_implementacion_placas.md` §7 ter) |
+
 C2 quedó resuelto (k_s se cancela en cuerpo rígido); C3, C6–C10 son históricos; ver
 `docs/fase4_auditoria.html` antes de reutilizar su número. Los TBD nuevos toman el
 siguiente número libre.
@@ -478,6 +484,58 @@ La causa del fallo es explícita (`PunchingFailureCause`):
 borde y esquina con 3 o 2 lados son usables. El diagnóstico al usuario sigue la causa
 física real.
 
+### Placas y elemento soportado (Fase 12, 2026-11-04)
+
+Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
+`docs/fase12_implementacion_placas.md`). Las tres tipologías, una sola implementación:
+
+- **La placa rectangular es una columna alargada** (P12-1 A). `Column.element_type` solo
+  rotula; placa y columna de la misma sección dan el mismo resultado (I12-1).
+- **Campo de diseño** (`engine/foundation/design_field.py`): una resultante factorizada fuera
+  de la huella, o Pu ≤ 0, es FAIL (P12-9 B); el despegue en una combinación con sismo pide
+  acero superior (`uplift_top_steel`, que toma su estado; TBD-C16 cerrado, P12-6 A).
+- **Anclaje del elemento** (`engine/foundation/supported_element.py`, E.060 §15.7 y
+  §21.12.2.1, P12-5 A): datos `vertical_bar` y `vertical_bar_hooked`; sin ellos, NO
+  VERIFICADO sin `open_tbd`. §21.12.2.3 es una indicación INFO (P12-7 A).
+- **FS al volteo con sismo** declarable aparte (`FS_overturning_seismic_required`, P12-4 B).
+- Placas en L, T e irregulares: **fuera de alcance** por decisión del proyectista (2026-11-05);
+  solo columnas y muros rectangulares.
+- **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
+  `engine/foundation/top_reinforcement.py`:
+  - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;
+  - f_CM es el de la composición; en modo directo, `self_weight_dead_load_factor` declarado o
+    NO VERIFICADO;
+  - recubrimiento superior por defecto de §7.7.1 b) (40 o 50 mm según la barra);
+  - gancho de la barra superior declarado aparte (`top_hook_type_x/_y`, P12-21 B); sin él,
+    barra recta;
+  - se exige con momento negativo en cualquier factorizada y, con levantamiento sísmico, el
+    mínimo en las dos direcciones;
+  - en la combinada, la dirección longitudinal es `flexure_top` (diagrama) y la transversal
+    usa el mismo `design_top_reinforcement` con el campo de la resultante y la cara de la
+    columna que gobierna.
+
+### Edificio dual y cimentación corrida (Fase 13, decisiones D13-1 a D13-8, 2026-11-05)
+
+Análisis y decisiones en `docs/fase13_analisis_cimentacion_corrida.md`. **Aún sin implementar.**
+Reglas cerradas:
+- **Corrida** = cuarta tipología: continua de E.050 5.17 (L > 10B) bajo un muro recto en una
+  dirección. Con L ≤ 10B es FAIL por alcance, el espejo de H6. Un muro corto lleva una zapata
+  bajo muro (combinada o aislada), no una corrida.
+- **`MURO_ALBANILERIA`** SÍ cambia el cálculo: sección crítica de flexión en el punto medio
+  entre el eje y la cara (E.060 §15.4.2, §22.7.5 b) y la de cortante desde ahí. Excepción
+  declarada a P12-1, que sigue valiendo para COLUMNA y PLACA.
+- **Reparto longitudinal:** cuerpo rígido DECLARADO por el proyectista; sin declaración, NO
+  VERIFICADO. Sin Winkler: no hay k_s.
+- **Lindero:** vigas de conexión a lo largo de los pórticos, con conectada de doble lindero,
+  eje por eje. Es hipótesis de modelación, no norma.
+- **Concreto simple o ciclópeo:** solo bajo muros sin columnas de pórtico (E.060 §22.2.3 c).
+  - El f'c declarado del ciclópeo es el de DISEÑO, ≤ 10 MPa (§22.10.2.3).
+  - El de la matriz se declara aparte, ≥ 14 MPa (§22.10.1 a).
+- **Signos de ETABS:**
+  - reacciones con `etabs/conversion.py::reaccion_a_carga`;
+  - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en
+    `docs/fase13_revision_modelo_dual.md`).
+
 ### Combinada
 
 - Tiene motor propio: geometría, presiones, verificaciones, búsqueda y Pareto.
@@ -506,6 +564,12 @@ física real.
   de la columna PARALELO al eje longitudinal + d, sin pasar del largo de la zapata, y el
   voladizo se mide con el lado transversal. Antes de OV-1 (2026-10-29) el ancho usaba el lado
   transversal; con columnas cuadradas no hay diferencia.
+- **Diagrama longitudinal con despegue (TBD-C16, 2026-11-05).** Con contacto total, el lineal
+  de siempre. Si el campo de diseño despega, la reacción es la MARGINAL del contacto unilateral
+  (`beam_diagram.build_beam_diagram_from_field`, integrales exactas): acero inferior y cortante
+  con el campo de las factorizadas sin peso propio, como la aislada; acero superior con
+  Pu + f_CM·W y el peso factorizado como carga descendente (P12-14 A). Sin f_CM en modo directo
+  (`search.self_weight_dead_load_factor`), la cara superior queda NO VERIFICADA sin `open_tbd`.
 - **Cortante longitudinal (C-V): criterio de concreto solo. CERRADO** (decisión 6,
   2026-09-20). Vu > φVc → FAIL y descarte. Es un criterio del programa, **más estricto** que
   E.060 (que admite Vn = Vc + Vs): no presentarlo como prohibición normativa **ni como
@@ -682,7 +746,9 @@ Decisiones cerradas (no reabrir sin decisión explícita):
   zapata que cuelga de la viga (tracción arriba) no está implementado.
 - **Ganchos:** se declaran por zapata y dirección (`hook_type_x/_y`); nunca se suponen. Con
   E.060 §15.6.2 la zapata de lindero suele necesitarlo: hacia el lindero la barra solo
-  tiene el ancho de la columna (`docs/freeze_desarrollo_columna_descentrada.md`).
+  tiene el ancho de la columna (`docs/freeze_desarrollo_columna_descentrada.md`). El de la
+  barra SUPERIOR se declara aparte (`top_hook_type_x/_y`, P12-21 B, 2026-11-07, también en la
+  aislada): el de la parrilla inferior no se extiende a la superior.
 - **Linderos** (2026-09-28): el del inicio es `EdgeAnchor`; el del fondo y los laterales
   (`site_limits`) RECORTAN el barrido, porque las zapatas se modelan centradas sobre su
   columna en la dirección transversal. Correrlas exigiría torsión en la viga y reparto

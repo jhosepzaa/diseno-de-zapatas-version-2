@@ -36,7 +36,7 @@ from engine.optimization.combined_generator import (
 from engine.reports.combined_report import render_combined_report_html
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import FullContactModel
-from tests.test_combined_footing_phase2 import CODE, TAPA, _specs
+from tests.test_combined_footing_phase2 import CODE, TAPA, _specs_con_barra as _specs  # P12-20: barra declarada
 
 MAT = dict(concrete=MaterialConcrete(fc_MPa=21.0), steel=MaterialSteel(fy_MPa=420.0))
 ACEPTA = (CheckStatus.PASS, CheckStatus.INFO)
@@ -238,9 +238,9 @@ def test_la_memoria_avisa_cuando_la_alternativa_no_es_conforme(sin_H, con_H):
 
 
 def _payload(Hx: float) -> dict:
-    from tests.test_api_combined_phase2 import _request
+    from tests.test_api_combined_phase2 import _con_barra, _request
 
-    p = _request()
+    p = _con_barra(_request())  # P12-20: barra vertical declarada
     for col in p["columns"]:
         for combo in col["combinations"]:
             combo["Hx_kN"] = Hx if combo["type"] == "SERVICIO" else 1.4 * Hx

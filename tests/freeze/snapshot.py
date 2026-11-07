@@ -100,6 +100,13 @@ DIAGNOSTIC_FIELDS = frozenset({
 # recorrieran siempre, cada caso conectado ganaría claves `None` y el baseline entero
 # cambiaría por un campo que en ellos no significa nada.
 OPTIONAL_WHEN_NONE_FIELDS = frozenset({
+    # Fase 12, P12-6 A (2026-11-05): acero superior, solo cuando alguna dirección lo requiere.
+    ("FootingCandidate", "top_reinforcement"),
+    # TBD-C16 en la combinada (2026-11-05): acero superior transversal, solo cuando se requiere o
+    # falta el factor; marca de diagrama con despegue, solo cuando el campo despega. Ninguna
+    # combinada congelada despega. Se protege con `tests/test_tbd_c16_combinada.py`.
+    ("CombinedFootingResult", "top_reinforcement_transverse"),
+    ("BeamDiagram", "partial_contact"),
     ("CoupleDistribution", "beam_self_weight_breakdown"),
     ("CoupleDistribution", "beam_node_reaction_kN"),
     # Fase 10B: factor del peso de la viga, solo en el modo de cargas por casos.

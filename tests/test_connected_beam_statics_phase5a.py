@@ -79,11 +79,25 @@ def _caso(nombre: str):
     return next(c for c in CONNECTED_CASES if c.name == nombre)
 
 
+def _con_barra_vertical(layout):
+    """P12-20 (aprobado el 2026-11-07): la barra vertical del elemento se declara AQUÍ, en la
+    copia que resuelve este archivo, y no en los casos congelados (opción A). Sin ella el
+    anclaje de P12-5 queda NO VERIFICADO por dato faltante y mueve `overall_status`, que esta
+    referencia anterior a 5A exige. 1/2" con gancho, la barra supuesta del proyecto; no cambia
+    ningún número de estos casos (docs/p12_20_revision_congelamiento.md §3, experimento)."""
+    def con_barra(elemento):
+        col = elemento.column.model_copy(update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})
+        return elemento.model_copy(update={"column": col})
+    return layout.model_copy(update={
+        "exterior": con_barra(layout.exterior), "interior": con_barra(layout.interior),
+    })
+
+
 def _resolver_caso(nombre: str):
     c = _caso(nombre)
     return c, solve_connected_footing(
-        c.build_layout(), c.geometry, soil=c.soil, concrete=c.concrete, steel=c.steel,
-        code=CODE, contact_model=KERN, depth_params=c.depth_params,
+        _con_barra_vertical(c.build_layout()), c.geometry, soil=c.soil, concrete=c.concrete,
+        steel=c.steel, code=CODE, contact_model=KERN, depth_params=c.depth_params,
     )
 
 
@@ -631,6 +645,17 @@ ENTRADAS_NUEVAS_TRAS_5A = frozenset({
     # H7 (2026-09-20): E.050 art. 23.1, Df/B <= 5, también en las tres tipologías.
     "zap_ext/shallow_foundation",
     "zap_int/shallow_foundation",
+    # Fase 12 (P12-20, aprobado el 2026-11-07): campo de diseño (P12-9), anclaje del elemento
+    # (P12-5) y acero superior (P12-6 A), en las dos zapatas. Solo adiciones: el orden de las
+    # demás entradas es idéntico al de la referencia (docs/p12_20_revision_congelamiento.md §4.2).
+    "zap_ext/design_field",
+    "zap_int/design_field",
+    "zap_ext/anchorage",
+    "zap_int/anchorage",
+    "zap_ext/top_reinforcement_x",
+    "zap_int/top_reinforcement_x",
+    "zap_ext/top_reinforcement_y",
+    "zap_int/top_reinforcement_y",
 })
 
 # E.060 §15.6.2 (2026-09-28, aprobado por el proyectista junto con su diff de baselines,

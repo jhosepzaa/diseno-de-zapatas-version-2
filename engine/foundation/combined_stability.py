@@ -82,6 +82,8 @@ from engine.soil.stability import (
     E030_UNREDUCED_NOTE,
     ECCENTRICITY_TERM_NOTE,
     ENVELOPE_NOTE,
+    FS_SOURCE_DECLARED,
+    FS_SOURCE_DECLARED_SEISMIC,
     OverturningResult,
     SlidingResult,
     _fs_overturning_required,
@@ -374,7 +376,9 @@ def _check_overturning_axis(
         return m_total, m_dead, m_aplicado, lectura, h_force, N, m_estab, m_volc, fs
 
     def _fs_req(r: _Resultant) -> float:
-        return _fs_overturning_required(r.as_combination(), soil.FS_overturning_required)[0]
+        return _fs_overturning_required(
+            r.as_combination(), soil.FS_overturning_required, soil.FS_overturning_seismic_required
+        )[0]
 
     # Un eje sin momento ni fuerza horizontal PROPIOS no tiene volcamiento que verificar:
     # su FS sería infinito. Se declara no aplicable, igual que en la zapata aislada, en
@@ -398,7 +402,7 @@ def _check_overturning_axis(
     gob = min(activos, key=lambda r: _valores(r)[8] / _fs_req(r))
     m_total, m_dead, m_aplicado, lectura, h_force, N, m_estab, m_volc, fs = _valores(gob)
     fs_required, fs_source = _fs_overturning_required(
-        gob.as_combination(), soil.FS_overturning_required
+        gob.as_combination(), soil.FS_overturning_required, soil.FS_overturning_seismic_required
     )
 
     pivote = (
@@ -448,7 +452,9 @@ def _check_overturning_axis(
         code_reference=(
             "E.050 art. 17.1 (cargas de servicio); E.020 art. 20.1 (solo carga muerta); "
             + (
-                "FS adoptado por el proyectista" if soil.FS_overturning_required is not None
+                "FS adoptado por el proyectista para el volteo con sismo; E.030 art. 64.2 "
+                "exige 1,20" if fs_source == FS_SOURCE_DECLARED_SEISMIC
+                else "FS adoptado por el proyectista" if fs_source == FS_SOURCE_DECLARED
                 else "FS 1,50: criterio del programa (D10-2b), más estricto que E.030 art. 64.2 "
                      "(1,20 por volteo sísmico)"
                 if gob.includes_seismic_loads

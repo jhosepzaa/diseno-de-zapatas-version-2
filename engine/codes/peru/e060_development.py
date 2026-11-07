@@ -298,3 +298,19 @@ def hook_development_length(
         ),
         code_reference="E.060 §12.5.2 y §12.5.3",
     )
+
+
+def compression_development_length(db_m: float, fy_MPa: float, fc_MPa: float) -> tuple[float, str, str]:
+    """§12.3.1–12.3.2: ldc = max(0,24·λ·fy/sqrt(f'c)·db; 0,043·λ·fy·db; 200 mm), λ = 1.
+
+    Sin los factores de §12.3.3: el de (a) no aplica a elementos con responsabilidad sísmica
+    y pide el acero requerido del elemento, que el motor no posee; el de (b) pide el
+    confinamiento, que no se declara. Devuelve (ldc, ecuación, sustitución)."""
+    root = min(math.sqrt(fc_MPa), SQRT_FC_MAX_MPA)
+    ldc = max(.24 * fy_MPa / root * db_m, .043 * fy_MPa * db_m, .2)
+    return (
+        ldc,
+        "ldc = max(0.24·fy/sqrt(f'c)·db, 0.043·fy·db, 200 mm)",
+        f"ldc = max(0.24·{fy_MPa:g}/{root:.4f}·{db_m * 1000:.1f}, 0.043·{fy_MPa:g}·{db_m * 1000:.1f}, 200)"
+        f" = {ldc * 1000:.1f} mm",
+    )

@@ -55,7 +55,20 @@ def _con_H(layout, Hx: float = 0.0, Hy: float = 0.0, solo_factorizada: bool = Fa
     return layout.model_copy(update={"columns": columnas})
 
 
+def _con_barra(layout):
+    """P12-20 (aprobado el 2026-11-07): barra vertical declarada (1/2" con gancho) en la copia
+    que resuelve esta prueba, no en el caso congelado (opción A). Sin ella el anclaje (P12-5)
+    queda NO VERIFICADO por dato faltante y PASS deja de ser alcanzable."""
+    columnas = [
+        c.model_copy(update={"placement": c.placement.model_copy(update={
+            "column": c.placement.column.model_copy(update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})})
+        for c in layout.columns
+    ]
+    return layout.model_copy(update={"columns": columnas})
+
+
 def _resolver(layout):
+    layout = _con_barra(layout)
     return solve_combined_footing(layout, BASE.h_m, soil=BASE.soil, concrete=BASE.concrete,
                                   steel=BASE.steel, code=CODE, contact_model=KERN,
                                   top_cover=BASE.top_cover)

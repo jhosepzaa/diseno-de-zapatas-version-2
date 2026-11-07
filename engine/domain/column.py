@@ -17,11 +17,43 @@ from engine.units.validators import COLUMN_DIM_RANGE_M, PlausibilityWarning, che
 
 ColumnShape = Literal["rectangular", "cuadrada"]
 
+# Fase 12 (P12-1 A, 2026-11-04): la placa rectangular es una columna alargada. La etiqueta
+# solo cambia cómo se NOMBRA el elemento en la traza y la memoria; ninguna ecuación la lee
+# (invariante I12-1: placa y columna de la misma sección dan el mismo resultado).
+ElementType = Literal["COLUMNA", "PLACA"]
+
 
 class Column(BaseModel):
     shape: ColumnShape
     bx_m: float = Field(..., gt=0, description="Dimensión de columna en X [m]")
     by_m: float = Field(..., gt=0, description="Dimensión de columna en Y [m]")
+    element_type: ElementType = Field(
+        default="COLUMNA",
+        description="COLUMNA o PLACA (muro de concreto). Solo rotula; no cambia el cálculo.",
+    )
+    # P12-5 A (2026-11-04): datos del refuerzo vertical del elemento, para verificar que el
+    # peralte permite anclarlo (E.060 §15.7, segunda frase; §21.12.2.1). Opcionales: sin
+    # ellos la verificación queda NO VERIFICADA, sin TBD (es un dato del proyecto).
+    vertical_bar: str | None = Field(
+        default=None,
+        description="Designación de la barra vertical de mayor diámetro que ancla en la zapata, p. ej. 3/4\".",
+    )
+    vertical_bar_hooked: bool | None = Field(
+        default=None,
+        description="True si las barras verticales terminan en gancho estándar de 90° en la zapata.",
+    )
+
+    @model_validator(mode="after")
+    def _barra_del_catalogo(self) -> "Column":
+        if self.vertical_bar is not None:
+            from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+            rebar_by_designation(self.vertical_bar)
+        return self
+
+    @property
+    def element_label(self) -> str:
+        return "placa" if self.element_type == "PLACA" else "columna"
 
     @model_validator(mode="after")
     def _cuadrada_consistente(self) -> "Column":
@@ -33,8 +65,10 @@ class Column(BaseModel):
 
     def plausibility_warnings(self) -> list[PlausibilityWarning]:
         warnings = []
+        lo, hi = COLUMN_DIM_RANGE_M
         for name, value in (("bx_m", self.bx_m), ("by_m", self.by_m)):
-            w = check_range(name, value, *COLUMN_DIM_RANGE_M, "m")
+            # Una placa es larga por definición: solo se mira el mínimo.
+            w = check_range(name, value, lo, float("inf") if self.element_type == "PLACA" else hi, "m")
             if w:
                 warnings.append(w)
         return warnings
