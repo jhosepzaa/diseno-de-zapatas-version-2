@@ -738,6 +738,7 @@ def evaluate_candidate(
         assumed_db_mm=depth_params.assumed_bar_diameter_mm, side_cover_m=cover_m,
         top_cover=depth_params.top_cover,
         seismic_uplift_combos=[c.name for c in campo_diseno.seismic_uplift],
+        top_hooks=(depth_params.top_hook_type_x, depth_params.top_hook_type_y),
     )
     for entrada in top_reinforcement_trace_entries(acero_superior):
         trace.add(entrada)

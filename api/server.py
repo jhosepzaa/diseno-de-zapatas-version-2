@@ -1090,6 +1090,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.exterior.hook_type_x,
             hook_type_y=request.exterior.hook_type_y,
+            top_hook_type_x=request.exterior.top_hook_type_x,
+            top_hook_type_y=request.exterior.top_hook_type_y,
         ),
         interior=ConnectedElement(
             label=request.interior.label,
@@ -1099,6 +1101,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.interior.hook_type_x,
             hook_type_y=request.interior.hook_type_y,
+            top_hook_type_x=request.interior.top_hook_type_x,
+            top_hook_type_y=request.interior.top_hook_type_y,
         ),
         beam=ConnectingBeamSpec(
             b_m=length_to_m(request.beam.b_m, units.length),

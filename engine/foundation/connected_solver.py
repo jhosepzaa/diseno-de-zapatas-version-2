@@ -745,6 +745,8 @@ def solve_connected_footing(
     def _con_ganchos(elemento) -> DepthSearchParameters:
         return depth_params.model_copy(update={
             "hook_type_x": elemento.hook_type_x, "hook_type_y": elemento.hook_type_y,
+            "top_hook_type_x": elemento.top_hook_type_x,
+            "top_hook_type_y": elemento.top_hook_type_y,
         })
 
     exterior = evaluate_candidate(

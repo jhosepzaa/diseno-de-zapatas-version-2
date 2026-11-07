@@ -383,6 +383,8 @@ def build_report(
             ReportRow(label="Relación L/B máxima", value=_f(geometry_params.max_LB_ratio)),
             ReportRow(label="Gancho declarado en X", value=depth_params.hook_type_x),
             ReportRow(label="Gancho declarado en Y", value=depth_params.hook_type_y),
+            ReportRow(label="Gancho de la barra superior en X", value=depth_params.top_hook_type_x),
+            ReportRow(label="Gancho de la barra superior en Y", value=depth_params.top_hook_type_y),
             ReportRow(label="Interpretación de E.060 §15.7", value=min_depth_interpretation,
                       reference="Siempre el peralte efectivo d ≥ 300 mm (interpretación adoptada)"),
         ],

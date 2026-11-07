@@ -50,6 +50,17 @@ class DepthSearchParameters(BaseModel):
         default="ninguno",
         description="Gancho declarado en dirección Y. NUNCA se asume: por defecto no hay gancho.",
     )
+    # Fase 12, P12-21 B (2026-11-07): el gancho de la barra SUPERIOR se declara aparte. Con la
+    # columna en el borde la barra superior solo dispone del ancho de la columna hacia el
+    # borde, igual que la inferior; declarar el gancho de una no lo declara para la otra.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = Field(
+        default="ninguno",
+        description="Gancho de la barra superior en X. NUNCA se asume: por defecto, recta.",
+    )
+    top_hook_type_y: Literal["ninguno", "90", "180"] = Field(
+        default="ninguno",
+        description="Gancho de la barra superior en Y. NUNCA se asume: por defecto, recta.",
+    )
     cover_override_mm: float | None = Field(
         default=None,
         description="Recubrimiento a usar en vez del valor por defecto de E.060 §7.7.1 a) (75 mm).",

@@ -375,9 +375,10 @@ despegan en la factorizada y no declaraban factor de CM: su acero superior queda
 (P12-15). El proyectista autorizó declarar 1,25 en los seis (2026-11-05, `tests/freeze/cases.py`).
 Resultado:
 - 13 a 15: INFO, no se requiere acero superior;
-- 16 a 18 (columna de borde y de esquina): **FAIL por desarrollo** de la barra superior. Ver
-  P12-21 en §7 ter. Los tres ya estaban rechazados por la presión de contacto, así que su
-  estado global no cambia; solo se suma la verificación a `trazas_en_fallo`.
+- 16 a 18 (columna de borde y de esquina): daban **FAIL por desarrollo** de la barra superior
+  recta. Con P12-21 B (2026-11-07) se declaró el gancho superior de 90° en las mismas direcciones
+  que el inferior y pasan (PASS). Los tres siguen rechazados por la presión de contacto, como
+  antes.
 
 Ningún número existente cambia.
 
@@ -407,7 +408,7 @@ Pruebas: `tests/test_tbd_c16_combinada.py` (5).
 **Efecto en los congelados:** ninguna combinada congelada despega; solo aparece la entrada
 nueva `top_reinforcement_y` (INFO). Ningún número cambia.
 
-**P12-21 · Desarrollo de la barra superior con la columna en el borde (PENDIENTE).**
+**P12-21 · Desarrollo de la barra superior con la columna en el borde. CERRADA: B (2026-11-07).**
 - En los casos 16 a 18 la columna está en el borde. El momento negativo gobierna en la cara del
   voladizo largo y la barra superior solo dispone, del otro lado, del ancho de la columna:
   0,425 m frente a 0,58 m (1/2") y 0,73 m (5/8") exigidos.
@@ -416,7 +417,23 @@ nueva `top_reinforcement_y` (INFO). Ningún número cambia.
   la parrilla inferior, y la barra superior se verifica recta.
 - El As que pide el momento es muy pequeño (0,37 cm² frente a un mínimo de 40 cm²): manda el
   mínimo.
-- Pasa igual en cualquier zapata de lindero aislada que despegue. Se presenta al proyectista.
+- Pasa igual en cualquier zapata de lindero aislada que despegue. Se presentó al proyectista.
+
+Opciones: A, extender el gancho declarado a las dos parrillas; **B, declarar el de la barra
+superior aparte**; C, reducir ld por exceso de refuerzo (§12.2.5); D, dejar el FAIL.
+
+**Decisión B (2026-11-07).** Implementación:
+- `top_hook_type_x/_y` en `DepthSearchParameters` y en `ConnectedElement` (por zapata), sin
+  valor por defecto distinto de «ninguno». En la API: `search.top_hook_type_x/_y` (aislada) y
+  `exterior/interior.top_hook_type_x/_y` (conectada). Aditivos.
+- `select_face_rebar(..., hook_type)`: con gancho, la longitud exigida es la ldg de §12.5.2
+  con los mismos factores que la parrilla inferior (`development_check`), sin las reducciones
+  de §12.5.3. La nota de desarrollo dice cuál se usó.
+- `design_top_reinforcement(..., top_hooks)` lo aplica por dirección. La combinada no tiene
+  ganchos declarables en ninguna cara: su acero superior sigue recto, como el inferior.
+- Casos congelados 16 a 18: gancho superior de 90° en las mismas direcciones que el inferior.
+- Pruebas: `tests/test_p12_21_gancho_superior.py` (5), con la ldg escrita a mano. Mutación
+  (ignorar el gancho): cuatro fallan. Revertida.
 
 ## 8. Pedidos a la sesión de planta (Codex)
 
@@ -432,4 +449,4 @@ Están en `docs/coordinacion_claude_codex_agente.md`, «Pedidos abiertos», del 
 | 12D · §21.12.2.3, §21.12.2.4 B y P12-9 | **hecha**; sin efecto en los números congelados |
 | 12E · E2E con placas | pendiente, después de la derivación de la planta |
 | 12F · placas irregulares | **descartada** (cambio de enfoque, 2026-11-05) |
-| 12G · acero superior (P12-6 A) | **hecho en las tres** (2026-11-05, §7 bis y §7 ter); P12-21 (desarrollo de la barra superior en el borde) pendiente de decisión; escena 3D y memoria pendientes |
+| 12G · acero superior (P12-6 A) | **hecho en las tres** (2026-11-05, §7 bis y §7 ter); P12-21 cerrada (B, gancho superior declarado aparte); escena 3D y memoria pendientes |

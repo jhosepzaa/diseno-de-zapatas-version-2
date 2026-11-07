@@ -236,8 +236,11 @@ def design_top_reinforcement(
     side_cover_m: float,
     top_cover: TopCoverDeclaration | None,
     seismic_uplift_combos: list[str],
+    top_hooks: tuple[str, str] = ("ninguno", "ninguno"),
 ) -> TopReinforcementResult:
-    """`element_rect` = (x0, x1, y0, y1) del elemento soportado, desde el centroide de la huella."""
+    """`element_rect` = (x0, x1, y0, y1) del elemento soportado, desde el centroide de la huella.
+
+    `top_hooks` = ganchos DECLARADOS de la barra superior en (X, Y) (P12-21 B). Nunca se asumen."""
     x0, x1, y0, y1 = element_rect
     d_estimado = h_m - (top_cover.resolve_mm()[0] if top_cover else default_top_cover_mm(assumed_db_mm)[0]) / 1000.0 - assumed_db_mm / 2000.0
 
@@ -262,9 +265,9 @@ def design_top_reinforcement(
 
     tol = 1e-9 * max(1.0, max((abs(c.P_kN) for c in combos), default=1.0) * max(B_m, L_m))
     resultados = {}
-    for direccion, ancho, caras, cants, dim_elem in (
-        ("X", L_m, ("+x", "-x"), (x0 + B_m / 2, B_m / 2 - x1), x1 - x0),
-        ("Y", B_m, ("+y", "-y"), (y0 + L_m / 2, L_m / 2 - y1), y1 - y0),
+    for direccion, ancho, caras, cants, dim_elem, gancho in (
+        ("X", L_m, ("+x", "-x"), (x0 + B_m / 2, B_m / 2 - x1), x1 - x0, top_hooks[0]),
+        ("Y", B_m, ("+y", "-y"), (y0 + L_m / 2, L_m / 2 - y1), y1 - y0, top_hooks[1]),
     ):
         propias = [dm for dm in demandas if dm.face in caras]
         peor_M = max(propias, key=lambda dm: dm.M_kNm, default=None)
@@ -320,6 +323,7 @@ def design_top_reinforcement(
             barra = select_face_rebar(
                 "superior", flex.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover_mm / 1000.0,
                 fy_MPa=fy_MPa, fc_MPa=fc_MPa, available_length_m=disponible,
+                hook_type=gancho,
             )
             if top_cover is not None or default_top_cover_mm(barra.diameter_mm)[0] == cover_mm:
                 break

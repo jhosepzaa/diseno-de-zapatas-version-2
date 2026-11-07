@@ -274,6 +274,9 @@ class SearchInput(BaseModel):
     cover_override_mm: float | None = None
     hook_type_x: str = "ninguno"
     hook_type_y: str = "ninguno"
+    # Fase 12, P12-21 B (2026-11-07), aditivo: gancho de la barra SUPERIOR, aparte. Nunca se asume.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
+    top_hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
     # Fase 12, P12-15 y P12-18 (2026-11-05), aditivos. El factor de CM del peso propio solo se
     # usa en modo DIRECTO; el recubrimiento superior, None = E.060 §7.7.1 b) según la barra.
     self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
@@ -1241,6 +1244,9 @@ class ConnectedColumnInput(SupportedElementInput):
     # 2026-09-28 (aditivo): gancho del acero de ESTA zapata. Nunca se asume.
     hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
     hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
+    # Fase 12, P12-21 B (2026-11-07), aditivo: gancho de la barra SUPERIOR de esta zapata.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
+    top_hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
     combinations: list[LoadCombinationInput] = Field(default_factory=list)
     load_cases: list[LoadCaseInput] | None = Field(default=None, description="Fase 10B, modo por casos")
 

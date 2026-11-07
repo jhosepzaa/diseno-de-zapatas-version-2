@@ -506,6 +506,8 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   - f_CM es el de la composición; en modo directo, `self_weight_dead_load_factor` declarado o
     NO VERIFICADO;
   - recubrimiento superior por defecto de §7.7.1 b) (40 o 50 mm según la barra);
+  - gancho de la barra superior declarado aparte (`top_hook_type_x/_y`, P12-21 B); sin él,
+    barra recta;
   - se exige con momento negativo en cualquier factorizada y, con levantamiento sísmico, el
     mínimo en las dos direcciones;
   - en la combinada, la dirección longitudinal es `flexure_top` (diagrama) y la transversal
@@ -744,7 +746,9 @@ Decisiones cerradas (no reabrir sin decisión explícita):
   zapata que cuelga de la viga (tracción arriba) no está implementado.
 - **Ganchos:** se declaran por zapata y dirección (`hook_type_x/_y`); nunca se suponen. Con
   E.060 §15.6.2 la zapata de lindero suele necesitarlo: hacia el lindero la barra solo
-  tiene el ancho de la columna (`docs/freeze_desarrollo_columna_descentrada.md`).
+  tiene el ancho de la columna (`docs/freeze_desarrollo_columna_descentrada.md`). El de la
+  barra SUPERIOR se declara aparte (`top_hook_type_x/_y`, P12-21 B, 2026-11-07, también en la
+  aislada): el de la parrilla inferior no se extiende a la superior.
 - **Linderos** (2026-09-28): el del inicio es `EdgeAnchor`; el del fondo y los laterales
   (`site_limits`) RECORTAN el barrido, porque las zapatas se modelan centradas sobre su
   columna en la dirección transversal. Correrlas exigiría torsión en la viga y reparto

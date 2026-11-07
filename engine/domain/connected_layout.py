@@ -394,6 +394,13 @@ class ConnectedElement(BaseModel):
     hook_type_y: Literal["ninguno", "90", "180"] = Field(
         default="ninguno", description="Gancho declarado en las barras de la dirección Y."
     )
+    # Fase 12, P12-21 B (2026-11-07): gancho de la barra SUPERIOR, aparte. Nunca se supone.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = Field(
+        default="ninguno", description="Gancho de la barra superior en la dirección X."
+    )
+    top_hook_type_y: Literal["ninguno", "90", "180"] = Field(
+        default="ninguno", description="Gancho de la barra superior en la dirección Y."
+    )
 
     def placement_for(self, B_m: float, L_m: float) -> ColumnPlacement:
         if self.anchor is None:

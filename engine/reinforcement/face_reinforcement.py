@@ -41,7 +41,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from engine.codes.peru.e060_development import development_length_table_12_1, psi_t_top_bar
+from engine.codes.peru.e060_development import (
+    development_length_table_12_1,
+    hook_development_length,
+    psi_t_top_bar,
+)
 from engine.reinforcement.rebar_selector import select_rebar
 from engine.results.status import CheckStatus
 
@@ -257,8 +261,14 @@ def select_face_rebar(
     fy_MPa: float,
     fc_MPa: float,
     available_length_m: float,
+    hook_type: str = "ninguno",
 ) -> FaceRebar:
     """Selecciona el armado de una cara y verifica su separación máxima.
+
+    `hook_type` (P12-21 B, 2026-11-07): gancho DECLARADO por el proyectista ("90" o "180").
+    Nunca se asume. Con gancho, la longitud exigida es la ldg de §12.5.2 con los mismos
+    factores que la parrilla inferior (`development_check`): sin las reducciones de §12.5.3,
+    que exigen datos que el motor no tiene.
 
     El peralte efectivo se recalcula con el diámetro REAL seleccionado, no con el
     supuesto: es el mismo motivo por el que existe la iteración de punto fijo de
@@ -279,7 +289,11 @@ def select_face_rebar(
     ld = development_length_table_12_1(
         db_m=db_m, fy_MPa=fy_MPa, fc_MPa=fc_MPa, psi_t=psi_t, psi_e=1.0
     )
-    desarrollo_ok = ld.ld_m <= available_length_m + 1e-9
+    gancho = None
+    if hook_type != "ninguno":
+        gancho = hook_development_length(db_m, fy_MPa, fc_MPa, hook_type)
+    ld_exigida = gancho.ldg_m if gancho is not None else ld.ld_m
+    desarrollo_ok = ld_exigida <= available_length_m + 1e-9
 
     estado = seleccion.status
     if not espaciamiento_ok and estado is CheckStatus.PASS:
@@ -299,14 +313,23 @@ def select_face_rebar(
         spacing_reference=ref,
         spacing_ok=espaciamiento_ok,
         d_real_m=effective_depth_for_face(face, h_m, cover_m, db_m),
-        ld_required_m=ld.ld_m,
+        ld_required_m=ld_exigida,
         ld_available_m=available_length_m,
         development_ok=desarrollo_ok,
         development_note=(
+            (
+                f"Gancho de {hook_type}° declarado por el proyectista: ldg = "
+                f"{gancho.ldg_m * 100:.1f} cm exigida (E.060 §12.5) frente a "
+                f"{available_length_m * 100:.1f} cm disponibles desde la sección crítica "
+                f"({'CUMPLE' if desarrollo_ok else 'NO CUMPLE'}). Recta habría exigido "
+                f"{ld.ld_m * 100:.1f} cm. {gancho.equation_substituted}"
+            )
+            if gancho is not None else
             f"ld = {ld.ld_m * 100:.1f} cm exigida frente a {available_length_m * 100:.1f} cm "
             f"disponibles desde la sección crítica ({'CUMPLE' if desarrollo_ok else 'NO CUMPLE'}). "
             f"psi_t = {psi_t:.1f} con {concreto_debajo * 1000:.0f} mm de concreto por debajo de "
-            f"la barra (E.060 §12.2.4, Tabla 12.2). {ld.equation_substituted}"
+            f"la barra (E.060 §12.2.4, Tabla 12.2). Barra recta: no se asume ningún gancho. "
+            f"{ld.equation_substituted}"
         ),
         status=estado,
         note=(

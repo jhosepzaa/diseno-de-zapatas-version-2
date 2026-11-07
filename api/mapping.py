@@ -226,6 +226,7 @@ def build_search(
             h_step_m=h_step,
             cover_override_mm=dto.cover_override_mm,
             hook_type_x=dto.hook_type_x, hook_type_y=dto.hook_type_y,
+            top_hook_type_x=dto.top_hook_type_x, top_hook_type_y=dto.top_hook_type_y,
             self_weight_dead_load_factor=dto.self_weight_dead_load_factor,
             top_cover=(
                 TopCoverDeclaration(case=dto.top_cover.case, explicit_mm=dto.top_cover.explicit_mm)

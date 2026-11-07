@@ -297,7 +297,8 @@ CASES += [
         # §15.6.2 una barra recta no se ancla en el ancho de una columna de 0,50 m.
         # 2026-11-05, decisión del proyectista: factor de CM 1,25 del peso propio (P12-15).
         # El caso despega en la factorizada y, en modo directo, el acero superior lo necesita.
-        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "self_weight_dead_load_factor": 1.25}),
+        # 2026-11-07, P12-21 B: gancho de 90° también en la barra superior, en las mismas direcciones.
+        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "top_hook_type_x": "90", "self_weight_dead_load_factor": 1.25}),
     ),
     FreezeCase(
         name="17_columna_de_esquina",
@@ -314,7 +315,8 @@ CASES += [
         # §15.6.2 una barra recta no se ancla en el ancho de una columna de 0,50 m.
         # 2026-11-05, decisión del proyectista: factor de CM 1,25 del peso propio (P12-15).
         # El caso despega en la factorizada y, en modo directo, el acero superior lo necesita.
-        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "hook_type_y": "90", "self_weight_dead_load_factor": 1.25}),
+        # 2026-11-07, P12-21 B: gancho de 90° también en la barra superior, en las mismas direcciones.
+        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "hook_type_y": "90", "top_hook_type_x": "90", "top_hook_type_y": "90", "self_weight_dead_load_factor": 1.25}),
     ),
     FreezeCase(
         name="18_borde_con_momento",
@@ -331,7 +333,8 @@ CASES += [
         # §15.6.2 una barra recta no se ancla en el ancho de una columna de 0,50 m.
         # 2026-11-05, decisión del proyectista: factor de CM 1,25 del peso propio (P12-15).
         # El caso despega en la factorizada y, en modo directo, el acero superior lo necesita.
-        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "self_weight_dead_load_factor": 1.25}),
+        # 2026-11-07, P12-21 B: gancho de 90° también en la barra superior, en las mismas direcciones.
+        depth_params=DEPTH_PARAMS.model_copy(update={"hook_type_x": "90", "top_hook_type_x": "90", "self_weight_dead_load_factor": 1.25}),
     ),
 ]
 

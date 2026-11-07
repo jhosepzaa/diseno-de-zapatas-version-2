@@ -9,6 +9,16 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Aviso: gancho de la barra superior · 2026-11-07 · sesión principal
+
+Decisión del proyectista P12-21 B: el gancho de la barra SUPERIOR se declara aparte del de la
+parrilla inferior. Campos nuevos, aditivos y con «ninguno» por defecto:
+`search.top_hook_type_x/_y` (aislada) y `exterior/interior.top_hook_type_x/_y` (conectada).
+Con la columna en el borde y levantamiento, la barra superior recta no cabe hacia el borde, igual
+que la inferior: el agente debería tratarlo como hoy trata `hook_type_x/_y` en las zapatas de
+lindero. Si se declara por defecto, va rotulado como SUPUESTO, y esa política la confirma antes
+el proyectista. No regenerar `baseline_proyecto.json`.
+
 ## Pedido: barra vertical por defecto en el agente · 2026-11-05 · sesión principal
 
 Decisión del proyectista: el agente declara **1/2" con gancho** por defecto en todo elemento

@@ -386,5 +386,5 @@ a D13-8».
 
 Siguen abiertos y condicionan la implementación:
 - P12-20, el congelamiento de la fase 12;
-- P12-14 a P12-19, el acero superior por levantamiento: las zonas en tracción de la corrida
-  quedarán NO VERIFICADAS (TBD-C16) hasta que se cierren.
+- ~~P12-14 a P12-19, el acero superior por levantamiento~~: cerradas e implementadas el
+  2026-11-05 (TBD-C16 cerrado en las tres tipologías). La corrida usará el mismo modelo.
