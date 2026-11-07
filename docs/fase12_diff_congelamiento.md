@@ -1,5 +1,8 @@
 # Fase 12 · diff por caso del congelamiento (2026-11-04)
 
+> **Sustituido** por `docs/p12_20_revision_congelamiento.md` (2026-11-07), que incluye el acero
+> superior y los tres congelamientos. Se conserva como registro.
+
 Salida de `py -3 -B docs/datos/fase12_diff_congelamiento.py`, sin regenerar nada. Contexto en `docs/fase12_implementacion_placas.md` §5.
 
 ## baseline.json
