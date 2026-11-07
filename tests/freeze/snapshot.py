@@ -106,6 +106,8 @@ OPTIONAL_WHEN_NONE_FIELDS = frozenset({
     # falta el factor; marca de diagrama con despegue, solo cuando el campo despega. Ninguna
     # combinada congelada despega. Se protege con `tests/test_tbd_c16_combinada.py`.
     ("CombinedFootingResult", "top_reinforcement_transverse"),
+    # MA B (2026-11-07): masa del acero superior no incluida en steel_mass_kg; None si no hay.
+    ("AlternativeMetrics", "top_steel_mass_kg"),
     ("BeamDiagram", "partial_contact"),
     ("CoupleDistribution", "beam_self_weight_breakdown"),
     ("CoupleDistribution", "beam_node_reaction_kN"),

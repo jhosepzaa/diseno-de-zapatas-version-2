@@ -181,6 +181,8 @@ def _comparison_table(alternative_set: AlternativeSet, limit: int = 20) -> Repor
             _f(a.candidate.contact_pressure.qmax_kPa, 1),
             _f(a.metrics.concrete_volume_m3, 3),
             _f(a.metrics.steel_mass_kg, 1),
+            # MA B: acero superior aparte; «—» si no hay.
+            _f(a.metrics.top_steel_mass_kg, 1) if a.metrics.top_steel_mass_kg is not None else "—",
             a.candidate.overall_status.value,
         ]
         for a in alternative_set.valid[:limit]
@@ -192,7 +194,7 @@ def _comparison_table(alternative_set: AlternativeSet, limit: int = 20) -> Repor
     return ReportTable(
         title="Alternativas válidas",
         headers=["ID", "B (m)", "L (m)", "h (m)", "Acero X", "Acero Y",
-                 "q máx (kPa)", "V. concreto (m³)", "Acero (kg)", "Estado"],
+                 "q máx (kPa)", "V. concreto (m³)", "Acero inferior (kg)", "Acero superior (kg)", "Estado"],
         rows=rows,
         note=note,
     )

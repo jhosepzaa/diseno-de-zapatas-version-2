@@ -22,7 +22,7 @@ import type {
  * publique (UI-D13 en `docs/contratos_ui_codex.md`) la interfaz no lo redacta por su cuenta.
  */
 
-export type CampoMetrado = "concreto_m3" | "acero_kg" | "area_huella_m2" | "excavacion_m3" | "longitud_sistema_m" | "vano_viga_m";
+export type CampoMetrado = "concreto_m3" | "acero_kg" | "acero_superior_kg" | "acero_total_kg" | "area_huella_m2" | "excavacion_m3" | "longitud_sistema_m" | "vano_viga_m";
 
 export interface FilaMetrado {
   id: string;
@@ -55,11 +55,25 @@ export interface Metrados {
 }
 
 const vacio = (): Record<CampoMetrado, number | null> => ({
-  concreto_m3: null, acero_kg: null, area_huella_m2: null, excavacion_m3: null,
+  concreto_m3: null, acero_kg: null, acero_superior_kg: null, acero_total_kg: null,
+  area_huella_m2: null, excavacion_m3: null,
   longitud_sistema_m: null, vano_viga_m: null,
 });
 
 const NO_ENTREGA = "el contrato de esta tipología no lo entrega";
+
+/** MA B (2026-11-07): el acero superior que NO entra en `steel_mass_kg`, y el total. Es una suma
+ *  de dos números que entrega el motor, no un cálculo de ingeniería. */
+const acero = (base: number, superior: number | null | undefined) => ({
+  acero_kg: base,
+  acero_superior_kg: superior ?? null,
+  acero_total_kg: base + (superior ?? 0),
+});
+const COLUMNAS_ACERO_SUP: Columna[] = [
+  { campo: "acero_superior_kg", titulo: "Acero superior", unidad: "kg", origen: "top_steel_mass_kg",
+    nota: "vacío: no hay acero superior fuera del contabilizado arriba" },
+  { campo: "acero_total_kg", titulo: "Acero inferior + superior", unidad: "kg", origen: "steel_mass_kg + top_steel_mass_kg" },
+];
 
 export function metradosAislada(d: DesignResponse): Metrados {
   // `table` trae TODAS las aceptadas con concreto y acero; el área y la excavación solo
@@ -74,7 +88,7 @@ export function metradosAislada(d: DesignResponse): Metrados {
       valores: {
         ...vacio(),
         concreto_m3: r.concrete_volume_m3,
-        acero_kg: r.steel_mass_kg,
+        ...acero(r.steel_mass_kg, r.top_steel_mass_kg),
         area_huella_m2: a ? a.footing_area_m2 : null,
         excavacion_m3: a ? a.excavation_volume_m3 : null,
       },
@@ -86,7 +100,8 @@ export function metradosAislada(d: DesignResponse): Metrados {
     fuente: "listas table (todas las aceptadas) y top (detalle)",
     columnas: [
       { campo: "concreto_m3", titulo: "Concreto", unidad: "m³", origen: "concrete_volume_m3" },
-      { campo: "acero_kg", titulo: "Acero", unidad: "kg", origen: "steel_mass_kg" },
+      { campo: "acero_kg", titulo: "Acero (parrilla inferior)", unidad: "kg", origen: "steel_mass_kg" },
+      ...COLUMNAS_ACERO_SUP,
       { campo: "area_huella_m2", titulo: "Área de huella", unidad: "m²", origen: "footing_area_m2", nota },
       { campo: "excavacion_m3", titulo: "Excavación", unidad: "m³", origen: "excavation_volume_m3", nota },
     ],
@@ -103,7 +118,7 @@ export function metradosCombinada(d: CombinedDesignResponse): Metrados {
     valores: {
       ...vacio(),
       concreto_m3: r.concrete_volume_m3,
-      acero_kg: r.steel_mass_kg,
+      ...acero(r.steel_mass_kg, r.top_steel_mass_kg),
       area_huella_m2: r.footing_area_m2,
     },
   }));
@@ -113,6 +128,7 @@ export function metradosCombinada(d: CombinedDesignResponse): Metrados {
     columnas: [
       { campo: "concreto_m3", titulo: "Concreto", unidad: "m³", origen: "concrete_volume_m3" },
       { campo: "acero_kg", titulo: "Acero", unidad: "kg", origen: "steel_mass_kg" },
+      ...COLUMNAS_ACERO_SUP,
       { campo: "area_huella_m2", titulo: "Área de huella", unidad: "m²", origen: "footing_area_m2" },
     ],
     filas,
@@ -129,7 +145,7 @@ export function metradosConectada(d: ConnectedDesignResponse): Metrados {
     valores: {
       ...vacio(),
       concreto_m3: a.concrete_volume_m3,
-      acero_kg: a.steel_mass_kg,
+      ...acero(a.steel_mass_kg, a.top_steel_mass_kg),
       area_huella_m2: a.footing_area_m2 ?? null,
       longitud_sistema_m: a.system_length_m,
       vano_viga_m: a.beam_span_m,
@@ -141,6 +157,7 @@ export function metradosConectada(d: ConnectedDesignResponse): Metrados {
     columnas: [
       { campo: "concreto_m3", titulo: "Concreto del sistema", unidad: "m³", origen: "concrete_volume_m3" },
       { campo: "acero_kg", titulo: "Acero del sistema", unidad: "kg", origen: "steel_mass_kg" },
+      ...COLUMNAS_ACERO_SUP,
       { campo: "area_huella_m2", titulo: "Área de huella", unidad: "m²", origen: "footing_area_m2" },
       { campo: "longitud_sistema_m", titulo: "Longitud del sistema", unidad: "longitud", origen: "system_length_m" },
       { campo: "vano_viga_m", titulo: "Vano libre de la viga", unidad: "longitud", origen: "beam_span_m" },

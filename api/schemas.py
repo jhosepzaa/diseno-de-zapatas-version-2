@@ -127,12 +127,22 @@ class SupportedElementInput(BaseModel):
     barra vertical y su gancho alimentan la verificación de anclaje de E.060 §15.7 (P12-5 A);
     sin ellos queda NO VERIFICADA. Diámetros por designación del catálogo: unidad de obra."""
 
-    element_type: Literal["COLUMNA", "PLACA"] = "COLUMNA"
-    vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4"')
+    # Fase 13 (D13-2 A), aditivo: MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2).
+    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA"] = "COLUMNA"
+    # M2 A (2026-11-07): «SIN_REFUERZO» solo en el muro de albañilería confinada.
+    vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4", o SIN_REFUERZO')
     vertical_bar_hooked: bool | None = None
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "SupportedElementInput":
+        from engine.domain.column import VERTICAL_BAR_NONE
+
+        if self.vertical_bar == VERTICAL_BAR_NONE:
+            if self.element_type != "MURO_ALBANILERIA":
+                raise ValueError(
+                    "vertical_bar = SIN_REFUERZO solo se admite en un muro de albañilería (M2 A)."
+                )
+            return self
         if self.vertical_bar is not None:
             from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 
@@ -514,6 +524,8 @@ class AlternativeDetailOut(BaseModel):
     # Métricas
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     footing_area_m2: float
     excavation_volume_m3: float
     constructive_complexity: float
@@ -578,6 +590,8 @@ class ComparisonRowOut(BaseModel):
     qmax_kPa: float
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     max_dimension_m: float
     complexity: float
     status: str
@@ -874,6 +888,8 @@ class CombinedComparisonRowOut(BaseModel):
     transverse_shift_m: float = 0.0
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     footing_area_m2: float
     max_plan_dimension_m: float
     status: str = Field(..., description="CheckStatus crudo: el que usan los criterios")
@@ -1427,6 +1443,8 @@ class ConnectedAlternativeOut(BaseModel):
     interior_h_m: float
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     system_length_m: float
     beam_span_m: float
     delta_P_kN: float

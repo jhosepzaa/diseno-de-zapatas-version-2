@@ -3446,6 +3446,7 @@
       "transverse_shift_m": 0.0,
       "concrete_volume_m3": 21.6,
       "steel_mass_kg": 1111.7125254999999,
+      "top_steel_mass_kg": null,
       "footing_area_m2": 28.8,
       "max_plan_dimension_m": 7.2,
       "status": "NO VERIFICADO",

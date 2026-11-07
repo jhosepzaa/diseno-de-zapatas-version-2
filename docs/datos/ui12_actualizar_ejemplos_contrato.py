@@ -22,9 +22,10 @@ import fase12_diff_ejemplos_contrato as diffmod  # noqa: E402
 from api.server import app  # noqa: E402
 
 E = RAIZ / "docs" / "contratos" / "ejemplos"
-PERMITIDAS = {"aislada": r"^table\[[^\]]+\]\.steel_top$",
-              "combinada": r"^top\[[^\]]+\]\.top_transverse_rebar_label$",
-              "conectada": r"^$a"}
+# 2026-11-07 (segunda pasada): + `top_steel_mass_kg` (MA B) en las tres.
+PERMITIDAS = {"aislada": r"^(table|top)\[[^\]]+\]\.(steel_top|top_steel_mass_kg)$",
+              "combinada": r"^(top|comparison)\[[^\]]+\]\.(top_transverse_rebar_label|top_steel_mass_kg)$",
+              "conectada": r"^(accepted|comparison)\[[^\]]+\]\.top_steel_mass_kg$"}
 
 
 def main() -> None:

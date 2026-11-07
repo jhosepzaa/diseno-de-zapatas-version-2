@@ -165,6 +165,8 @@ export interface AlternativeDetail {
   cover_mm: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   footing_area_m2: number;
   excavation_volume_m3: number;
   constructive_complexity: number;
@@ -219,6 +221,8 @@ export interface ComparisonRow {
   qmax_kPa: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   max_dimension_m: number;
   complexity: number;
   status: CheckStatus;
@@ -367,7 +371,8 @@ export interface UnitsInput {
 
 /** Fase 12: qué es el elemento soportado y con qué barra ancla en la zapata (E.060 §15.7). */
 export interface ElementoSoportadoInput {
-  element_type?: "COLUMNA" | "PLACA";
+  /** Fase 13 (D13-2 A): MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2). */
+  element_type?: "COLUMNA" | "PLACA" | "MURO_ALBANILERIA";
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
 }
@@ -673,6 +678,8 @@ export interface CombinedComparisonRowOut {
   transverse_shift_m?: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   footing_area_m2: number;
   max_plan_dimension_m: number;
   status: CheckStatus;
@@ -1138,6 +1145,8 @@ export interface ConnectedAlternativeOut {
   interior_h_m: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   system_length_m: number;
   beam_span_m: number;
   delta_P_kN: number;

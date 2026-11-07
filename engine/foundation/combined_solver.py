@@ -43,6 +43,7 @@ from engine.foundation.top_reinforcement import (
     top_reinforcement_trace_entries,
 )
 from engine.foundation.unilateral_contact import ContactFieldImpossible, solve_unilateral_contact
+from engine.foundation.element_section import element_section, element_section_trace_entry
 from engine.beam.beam_shear import BeamShearResult
 from engine.foundation.depth_solver import (
     effective_qadm,
@@ -480,10 +481,19 @@ def _cargas_del_diagrama(
                 position_m=layout.longitudinal_position_m(col),
                 P_kN=combo.P_kN,
                 M_kNm=M,
-                width_m=layout.column_width_along(col, direccion),
+                # Fase 13 (D13-2 A): las «caras» del diagrama son las de la sección del elemento
+                # (el punto medio entre eje y cara en un muro de albañilería).
+                width_m=_ancho_seccion(col, direccion),
             )
         )
     return cargas
+
+
+def _ancho_seccion(col: ColumnOnFooting, direccion: str) -> float:
+    """Dimensión, en `direccion`, de la sección desde la que se miden flexión y cortante
+    (`element_section`). Para COLUMNA y PLACA es la de la columna, sin cambio."""
+    sec = element_section(col.placement.column)
+    return sec.bx_m if direccion == "X" else sec.by_m
 
 
 @dataclass(frozen=True)
@@ -1293,12 +1303,15 @@ def solve_combined_footing(
         # transversal para las dos cosas, y con columnas rectangulares la franja salía de otro
         # ancho). Es la misma dirección en que D-1c mide la longitud cubierta por las franjas.
         b_col = layout.column_width_along(col, transversal)
+        # Fase 13 (D13-2 A): el voladizo que flexiona se mide desde la sección del elemento; el
+        # desarrollo de la barra, desde la cara (M3 B). Para COLUMNA y PLACA coinciden.
+        b_sec = _ancho_seccion(col, transversal)
         longitudinal = layout.longitudinal_direction
         c_long = layout.column_width_along(col, longitudinal)
         dim_longitudinal = layout.longitudinal_length_m
         ancho_franja = min(c_long + 2.0 * TRANSVERSE_STRIP_EXTENSION_FACTOR * d_bottom, dim_longitudinal)
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
-        cants = (dim_transversal / 2.0 + off - b_col / 2.0, dim_transversal / 2.0 - off - b_col / 2.0)
+        cants = (dim_transversal / 2.0 + off - b_sec / 2.0, dim_transversal / 2.0 - off - b_sec / 2.0)
         combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(
             col, transversal, dim_transversal, b_col, ancho_franja, off, cants,
         )
@@ -1313,7 +1326,7 @@ def solve_combined_footing(
             select_face_rebar(
                 "inferior", res.As_design_m2, width_m=ancho_franja, h_m=h_m,
                 cover_m=cover_bottom_m, fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
-                available_length_m=max(voladizo - cover_bottom_m, 0.0),
+                available_length_m=max(voladizo - (b_col - b_sec) / 2.0 - cover_bottom_m, 0.0),
             )
             if res.As_design_m2 == res.As_design_m2
             else None
@@ -1431,7 +1444,8 @@ def solve_combined_footing(
             continue
         e_transv = M_transv / P_u
         for col in layout.columns:
-            b_col = layout.column_width_along(col, transversal)
+            # Fase 13 (D13-2 A): desde la sección del elemento (§15.5.2).
+            b_col = _ancho_seccion(col, transversal)
             off = col.offset_y_m if transversal == "Y" else col.offset_x_m
             # (voladizo, ¿está del lado de mayor presión?)
             lados = (
@@ -1584,7 +1598,8 @@ def solve_combined_footing(
             )
             r = check_punching_shear(
                 P_u_column_kN=combo.P_kN, field_P_u_kN=P_campo, B_m=B, L_m=L,
-                bx_m=col.placement.column.bx_m, by_m=col.placement.column.by_m, d_m=d_bottom,
+                # Fase 13 (M1 A): desde la sección del elemento.
+                bx_m=_ancho_seccion(col, "X"), by_m=_ancho_seccion(col, "Y"), d_m=d_bottom,
                 fc_MPa=concrete.fc_MPa, code=code,
                 Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
                 offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
@@ -1635,6 +1650,11 @@ def solve_combined_footing(
     # --- Fase 12: anclaje de cada elemento (P12-5 A) y estribos de borde (P12-7 A) ----
     for col in layout.columns:
         elemento = col.placement.column
+        entrada_seccion = element_section_trace_entry(
+            elemento, entry_id=f"element_section_{col.label}"
+        )
+        if entrada_seccion is not None:
+            trace.add(entrada_seccion)
         anclaje = anchorage_trace_entry(
             elemento, col.loads.factored, h_m, cover_bottom_m, db,
             concrete.fc_MPa, steel.fy_MPa,

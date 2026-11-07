@@ -508,6 +508,8 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   - recubrimiento superior por defecto de §7.7.1 b) (40 o 50 mm según la barra);
   - gancho de la barra superior declarado aparte (`top_hook_type_x/_y`, P12-21 B); sin él,
     barra recta;
+  - su masa va aparte, en `top_steel_mass_kg` (MA B): `steel_mass_kg`, el orden y la búsqueda
+    siguen con la parrilla inferior (en la combinada, también con su cara superior longitudinal);
   - se exige con momento negativo en cualquier factorizada y, con levantamiento sísmico, el
     mínimo en las dos direcciones;
   - en la combinada, la dirección longitudinal es `flexure_top` (diagrama) y la transversal
@@ -516,14 +518,20 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
 
 ### Edificio dual y cimentación corrida (Fase 13, decisiones D13-1 a D13-8, 2026-11-05)
 
-Análisis y decisiones en `docs/fase13_analisis_cimentacion_corrida.md`. **Aún sin implementar.**
-Reglas cerradas:
+Análisis y decisiones en `docs/fase13_analisis_cimentacion_corrida.md`. **Paso 1 (muro de
+albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas cerradas:
 - **Corrida** = cuarta tipología: continua de E.050 5.17 (L > 10B) bajo un muro recto en una
   dirección. Con L ≤ 10B es FAIL por alcance, el espejo de H6. Un muro corto lleva una zapata
   bajo muro (combinada o aislada), no una corrida.
 - **`MURO_ALBANILERIA`** SÍ cambia el cálculo: sección crítica de flexión en el punto medio
   entre el eje y la cara (E.060 §15.4.2, §22.7.5 b) y la de cortante desde ahí. Excepción
-  declarada a P12-1, que sigue valiendo para COLUMNA y PLACA.
+  declarada a P12-1, que sigue valiendo para COLUMNA y PLACA. Una sola regla:
+  `engine/foundation/element_section.py` (núcleo de espesor t/2 en la dirección del espesor, el
+  lado menor). Decisiones del 2026-11-07 (`docs/fase13_paso1_decisiones_muro_albanileria.md`):
+  - M1 A: el punzonamiento también se mide desde esa sección;
+  - M2 A: «sin refuerzo vertical propio» se declara (`vertical_bar = "SIN_REFUERZO"`, solo en el
+    muro) y da INFO; sin declarar, NO VERIFICADO;
+  - M3 B: el acero superior y el desarrollo se miden desde la CARA del muro.
 - **Reparto longitudinal:** cuerpo rígido DECLARADO por el proyectista; sin declaración, NO
   VERIFICADO. Sin Winkler: no hay k_s.
 - **Lindero:** vigas de conexión a lo largo de los pórticos, con conectada de doble lindero,

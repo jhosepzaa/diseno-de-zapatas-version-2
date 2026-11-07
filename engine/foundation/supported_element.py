@@ -42,7 +42,7 @@ from typing import Iterable
 
 from engine.codes.peru.e060_development import compression_development_length, hook_development_length
 from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
-from engine.domain.column import Column
+from engine.domain.column import VERTICAL_BAR_NONE, Column
 from engine.domain.loads import LoadCombination
 from engine.results.calculation_trace import CalculationTraceEntry
 from engine.results.status import CheckStatus
@@ -117,6 +117,25 @@ def anchorage_trace_entry(
         f"disponible = h − r − 2·db_parrilla = {h_m:.3f} − {cover_m:.3f} − 2·{db_mat_m:.4f} "
         f"= {disponible:.4f} m"
     )
+    # M2 A (2026-11-07): muro de albañilería declarado SIN refuerzo vertical propio (confinado):
+    # el refuerzo está en las columnas de confinamiento, que se verifican como columnas.
+    if column.vertical_bar == VERTICAL_BAR_NONE:
+        return CalculationTraceEntry(
+            **{**base, "hypotheses": list(ANCHORAGE_HYPOTHESES) + [
+                "M2 A (decisión del proyectista, 2026-11-07): el muro de albañilería confinada no "
+                "tiene refuerzo vertical propio; el que se ancla en la cimentación (E.070 12.2) es "
+                "el de las columnas de confinamiento, que se verifican como columnas. Lo DECLARA "
+                "el proyectista; sin declararlo, la verificación queda NO VERIFICADA.",
+            ]},
+            equation_symbolic="sin refuerzo vertical propio declarado → no hay barra que anclar",
+            equation_substituted=(
+                f"{disp_txt}. Declarado sin refuerzo vertical propio (albañilería confinada): no "
+                f"hay longitud de anclaje que comparar en este elemento."
+            ),
+            result_value=disponible,
+            result_unit="m (disponible)",
+            status=CheckStatus.INFO,
+        )
     faltan = [
         campo for campo, valor in (
             ("column.vertical_bar", column.vertical_bar),

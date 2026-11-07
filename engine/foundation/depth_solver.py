@@ -32,6 +32,7 @@ from engine.domain.loads import LoadCaseSet, LoadCombination
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.domain.soil import PressureBasis, SoilProfile
+from engine.foundation.element_section import element_section, element_section_trace_entry
 from engine.foundation.design_field import (
     DESIGN_FIELD_DISCARD_REASON,
     assess_design_field,
@@ -600,13 +601,24 @@ def evaluate_candidate(
         e = _ecc(c)
         return e.ex_m, e.ey_m
 
+    # Fase 13 (D13-2 A y M1 A): flexión, cortante y punzonamiento se miden desde la sección del
+    # elemento. Para COLUMNA y PLACA es la cara, y los voladizos son los mismos objetos de arriba
+    # (bit a bit lo de antes). Para el muro de albañilería, el punto medio entre eje y cara. El
+    # desarrollo y el acero superior siguen en la cara (M3 B).
+    seccion = element_section(column)
+    cants_x_flex = seccion.cantilevers(cants_x, column.bx_m, "X")
+    cants_y_flex = seccion.cantilevers(cants_y, column.by_m, "Y")
+    entrada_seccion = element_section_trace_entry(column)
+    if entrada_seccion is not None:
+        trace.add(entrada_seccion)
+
     demand_x = _worst_directional_demand(
-        load_case_set, dim_along_e_m=B_m, cantilevers_m=cants_x, d_m=d_m,
+        load_case_set, dim_along_e_m=B_m, cantilevers_m=cants_x_flex, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ex_m,
         transverse_ecc_selector=lambda c: _ecc(c).ey_m, dim_transverse_m=L_m,
     )
     demand_y = _worst_directional_demand(
-        load_case_set, dim_along_e_m=L_m, cantilevers_m=cants_y, d_m=d_m,
+        load_case_set, dim_along_e_m=L_m, cantilevers_m=cants_y_flex, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ey_m,
         transverse_ecc_selector=lambda c: _ecc(c).ex_m, dim_transverse_m=B_m,
     )
@@ -632,7 +644,7 @@ def evaluate_candidate(
         )
         p = check_punching_shear(
             P_u_column_kN=combo.P_kN,
-            B_m=B_m, L_m=L_m, bx_m=column.bx_m, by_m=column.by_m, d_m=d_m,
+            B_m=B_m, L_m=L_m, bx_m=seccion.bx_m, by_m=seccion.by_m, d_m=d_m,
             fc_MPa=concrete.fc_MPa, code=code,
             Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
             offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,

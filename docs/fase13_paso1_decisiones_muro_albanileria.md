@@ -3,8 +3,10 @@
 D13-2 A ya está aprobada: el tipo `MURO_ALBANILERIA` lleva la sección crítica de flexión al punto
 medio entre el eje y la cara (E.060 §15.4.2) y, con ella, la de cortante (§15.5.2). Para
 implementarla quedan tres preguntas que la decisión no cerró. Además hay una de la fase 12, sobre
-la masa de acero. Todas se presentan aquí con el texto de la norma; **nada de esto está
-implementado.**
+la masa de acero. Todas se presentan aquí con el texto de la norma.
+
+**Decididas por el proyectista el 2026-11-07: M1 A, M2 A, M3 B y MA B. Implementadas el mismo
+día** (§ «Implementación» al final).
 
 Textos usados, de `docs/normativa/texto/e.060-concreto-armado-sencico.txt` y
 `docs/normativa/texto/e.070-albanileria-sencico.txt`:
@@ -86,3 +88,27 @@ falta.
   memoria. El orden y la búsqueda no cambian: siguen con la parrilla inferior, como limitación
   declarada.
 - **C.** Dejarlo como está y decirlo en la memoria.
+
+## Implementación (2026-11-07)
+
+| Pieza | Qué hace |
+|---|---|
+| `Column.element_type = "MURO_ALBANILERIA"` | Nuevo tipo. Exige `bx ≠ by` (el espesor es el lado menor). Rótulo: «muro de albañilería» |
+| `engine/foundation/element_section.py` | Única regla: para el muro, núcleo de espesor t/2 en la dirección del espesor; a lo largo, la cara del extremo. Da los voladizos de flexión y cortante y las dimensiones del punzonamiento. Entrada de traza `element_section` (o `element_section_<columna>` en la combinada), solo para muros |
+| Aislada y conectada (`depth_solver`) | Flexión, cortante en una dirección y punzonamiento desde la sección del elemento (D13-2 A, M1 A). Desarrollo y acero superior, desde la cara (M3 B) |
+| Combinada (`combined_solver`) | El diagrama longitudinal usa el ancho de la sección; la franja transversal flexiona desde la sección y desarrolla desde la cara; el cortante transversal y el punzonamiento, desde la sección |
+| `vertical_bar = "SIN_REFUERZO"` (M2 A) | Solo para el muro: anclaje INFO. Sin declarar nada, NO VERIFICADO |
+| `AlternativeMetrics.top_steel_mass_kg` (MA B) | Acero superior no incluido en `steel_mass_kg`. En la combinada, el superior transversal, porque su cara superior longitudinal ya estaba incluida. El orden y la búsqueda no cambian. API: `top_steel_mass_kg` en el detalle, la tabla, la comparación combinada y la conectada. Metrado: «Acero superior» y «Acero inferior + superior». Memoria de la aislada: columna «Acero superior (kg)» |
+| Pantalla | «Muro de albañilería» en el tipo de elemento y «Sin refuerzo vertical propio (confinada)» en la barra |
+
+Pruebas:
+- `tests/test_fase13_muro_albanileria.py` (7): flexión, cortante y punzonamiento reconstruidos a
+  mano, desarrollo y acero superior iguales a los de la placa, anclaje según lo declarado y
+  combinada. Mutación (factor 1,0 en vez de 0,5): tres fallan; revertida.
+- `tests/test_masa_acero_superior.py` (2).
+
+Congelados: sin cambios. No hay muros congelados, y `top_steel_mass_kg` vale None donde no hay
+acero superior (`OPTIONAL_WHEN_NONE_FIELDS`). Ejemplos de contrato: solo la clave nueva.
+
+Pendiente: el metrado del proyecto en planta (`api/proyecto_planta.py`) todavía no suma el acero
+superior. Se hará con su propio diff contra `baseline_proyecto.json`.
