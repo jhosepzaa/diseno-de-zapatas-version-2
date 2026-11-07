@@ -25,6 +25,11 @@ Pedido: declarar 1/2" con gancho (`vertical_bar`, `vertical_bar_hooked`) en los 
 pruebas, o que lo declare el agente por defecto cuando llegue el encargo de la barra por defecto
 (`docs/prompt_codex_barra_vertical_por_defecto.md`). No cambiar la expectativa de CONFORME.
 
+Además, la prueba E2E `ui/e2e/proyecto_planta.e2e.ts` (de la sesión principal) falla por lo mismo:
+el proyecto se crea desde la planta y sus elementos no llevan barra. Se resolverá con la misma
+entrega (la derivación de la planta debe llevar `vertical_bar` y `vertical_bar_hooked` a la
+petición del grupo). Integrado en `main` el 2026-11-07 con estas cinco pruebas anotadas.
+
 ## Aviso: gancho de la barra superior · 2026-11-07 · sesión principal
 
 Decisión del proyectista P12-21 B: el gancho de la barra SUPERIOR se declara aparte del de la

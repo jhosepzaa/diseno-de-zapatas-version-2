@@ -2,7 +2,32 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-03.
+Última actualización: 2026-11-07.
+
+## Integración de la fase 12 en `main` · 2026-11-07
+
+Decisión del proyectista: integrar `fase12-placas` en `main` sin esperar a la sesión de planta.
+Respaldo previo: etiqueta `respaldo-main-antes-fase12-20261107`.
+
+Validación del merge:
+- pytest: 3001 aprobadas y 4 omitidas;
+- Vitest: 181 de 181;
+- tsc, ESLint y build sin errores;
+- Playwright: 30 aprobadas y 2 omitidas.
+
+**Pendientes anotados (no se corrigen en esta sesión).** Cinco pruebas fallan por una sola causa: el
+elemento no declara la barra vertical, y el anclaje (P12-5 A) queda NO VERIFICADO por dato faltante.
+Se comprobó con un experimento, ya revertido: con 1/2" con gancho supuesto, las cinco pasan.
+- `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`
+- `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`
+- `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`
+- `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`
+- `ui/e2e/proyecto_planta.e2e.ts` («Grupo G2» espera CONFORME)
+
+Las cuatro primeras son de la sesión de planta. La quinta recorre un proyecto creado desde la
+planta, cuyos elementos no llevan barra. Las cinco se resuelven cuando el agente o la derivación
+de la planta declaren la barra por defecto (`docs/prompt_codex_barra_vertical_por_defecto.md`).
+Pedido en `docs/coordinacion_claude_codex_agente.md`.
 
 ## Integración de `claude/agente` en `main` y holgura mínima · 2026-11-03
 
