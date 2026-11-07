@@ -317,6 +317,8 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                         designation_y=c.rebar_y.bar_designation,
                         label_x=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m * 100:.1f} cm",
                         label_y=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m * 100:.1f} cm",
+                        top_reinforcement=c.top_reinforcement,
+                        top_hooks=(depth_params.top_hook_type_x, depth_params.top_hook_type_y),
                     ).model_dump()
                 ),
                 governing_combos=c.governing_combos.model_dump(),
@@ -332,6 +334,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
             B_m=a.candidate.B_m, L_m=a.candidate.L_m, h_m=a.candidate.h_m, d_m=a.candidate.d_m,
             steel_x=f"{a.candidate.rebar_x.bar_designation} @ {a.candidate.rebar_x.spacing_m * 100:.1f} cm",
             steel_y=f"{a.candidate.rebar_y.bar_designation} @ {a.candidate.rebar_y.spacing_m * 100:.1f} cm",
+            steel_top=mapping.top_steel_summary(a.candidate),
             qmax_kPa=a.candidate.contact_pressure.qmax_kPa,
             concrete_volume_m3=a.metrics.concrete_volume_m3,
             steel_mass_kg=a.metrics.steel_mass_kg,
@@ -771,6 +774,11 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     if a.result.top_face else None
                 ),
                 transverse_outside_strips=_outside_out(a.result.transverse_outside_strips),
+                top_transverse_rebar_label=(
+                    f"{t.rebar.bar_designation} @ {t.rebar.spacing_m * 100:.1f} cm"
+                    if (t := a.result.top_reinforcement_transverse) is not None and t.rebar is not None
+                    else None
+                ),
                 punching=[
                     schemas.CombinedPunchingOut(
                         column_label=col.label,

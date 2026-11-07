@@ -50,7 +50,9 @@ class BarDTO(BaseModel):
 
     index: int
     direction: Literal["X", "Y"]
-    layer: Literal["inferior", "superior"]
+    # "inferior"/"superior": las dos capas de la parrilla INFERIOR (X abajo, Y encima).
+    # "cara_superior": la parrilla de la cara superior de la zapata (Fase 12, P12-6 A).
+    layer: Literal["inferior", "superior", "cara_superior"]
     diameter_m: float
     length_m: float
     start: Vec3
@@ -73,7 +75,9 @@ class LayerSummaryDTO(BaseModel):
     """Resumen del armado de una dirección, tal como lo resolvió el motor."""
 
     direction: Literal["X", "Y"]
-    layer: Literal["inferior", "superior"]
+    # "inferior"/"superior": las dos capas de la parrilla INFERIOR (X abajo, Y encima).
+    # "cara_superior": la parrilla de la cara superior de la zapata (Fase 12, P12-6 A).
+    layer: Literal["inferior", "superior", "cara_superior"]
     bar_designation: str
     diameter_mm: float
     spacing_cm: float
@@ -172,6 +176,50 @@ def _bars_for_layer(layer: BarLayerGeometry, B_m: float, L_m: float) -> list[Bar
     ]
 
 
+def _top_bars_and_layers(
+    top, B_m: float, L_m: float, h_m: float, side_cover_m: float,
+    top_hooks: tuple[str, str],
+) -> tuple[list[BarDTO], list[LayerSummaryDTO]]:
+    """Parrilla SUPERIOR (Fase 12, P12-6 A), tal como la resolvió el motor.
+
+    Se dibuja lo que trae `TopReinforcementResult`: barra, separación, número de barras y
+    recubrimiento de cada dirección. La X va arriba y la Y justo debajo, en contacto: es una
+    convención de DIBUJO para que las dos capas no se crucen, no un cálculo (el motor diseña las
+    dos direcciones con el mismo d). Las barras se dibujan rectas, de borde a borde menos el
+    recubrimiento lateral."""
+    bars: list[BarDTO] = []
+    layers: list[LayerSummaryDTO] = []
+    if top is None:
+        return bars, layers
+    db_x = top.x.rebar.diameter_mm / 1000.0 if top.x.rebar is not None else 0.0
+    for res, hook in ((top.x, top_hooks[0]), (top.y, top_hooks[1])):
+        rb = res.rebar
+        if rb is None or res.cover_mm is None:
+            continue
+        db = rb.diameter_mm / 1000.0
+        cover = res.cover_mm / 1000.0
+        z = h_m - cover - db / 2.0 - (db_x if res.direction == "Y" else 0.0)
+        largo = (B_m if res.direction == "X" else L_m) - 2.0 * side_cover_m
+        ancho = (L_m if res.direction == "X" else B_m) - 2.0 * side_cover_m
+        for i, t in enumerate(_bar_positions(rb.n_bars, rb.spacing_m, ancho)):
+            if res.direction == "X":
+                inicio, fin = Vec3(x=-largo / 2, y=t, z=z), Vec3(x=largo / 2, y=t, z=z)
+            else:
+                inicio, fin = Vec3(x=t, y=-largo / 2, z=z), Vec3(x=t, y=largo / 2, z=z)
+            bars.append(BarDTO(
+                index=i, direction=res.direction, layer="cara_superior", diameter_m=db,
+                length_m=largo, start=inicio, end=fin,
+                has_hook=hook != "ninguno", hook_type=hook,
+            ))
+        layers.append(LayerSummaryDTO(
+            direction=res.direction, layer="cara_superior", bar_designation=rb.bar_designation,
+            diameter_mm=rb.diameter_mm, spacing_cm=rb.spacing_m * 100.0, n_bars=rb.n_bars,
+            bar_length_m=largo, d_m=rb.d_real_m,
+            label=f"{rb.bar_designation} @ {rb.spacing_m * 100:.1f} cm",
+        ))
+    return bars, layers
+
+
 def _layer_summary(
     layer: BarLayerGeometry, designation: str, label: str
 ) -> LayerSummaryDTO:
@@ -237,9 +285,15 @@ def build_footing_scene(
     # Con valor por defecto: una escena de columna concéntrica no cambia de firma.
     column_offset_x_m: float = 0.0,
     column_offset_y_m: float = 0.0,
+    # Fase 12 (P12-6 A): parrilla superior; None = no se requiere y la escena no cambia.
+    top_reinforcement=None,
+    top_hooks: tuple[str, str] = ("ninguno", "ninguno"),
 ) -> FootingSceneDTO:
     """Ensambla la escena a partir de resultados YA calculados por el motor."""
     lx, ly = rebar_geometry.layer_x, rebar_geometry.layer_y
+    barras_sup, capas_sup = _top_bars_and_layers(
+        top_reinforcement, B_m, L_m, h_m, lx.side_cover_m, top_hooks
+    )
 
     return FootingSceneDTO(
         alternative_id=alternative_id,
@@ -268,10 +322,10 @@ def build_footing_scene(
             center=Vec3(x=0.0, y=0.0, z=h_m / 2.0),
             size=Vec3(x=B_m - 2 * cover_m, y=L_m - 2 * cover_m, z=h_m - 2 * cover_m),
         ),
-        bars=_bars_for_layer(lx, B_m, L_m) + _bars_for_layer(ly, B_m, L_m),
+        bars=_bars_for_layer(lx, B_m, L_m) + _bars_for_layer(ly, B_m, L_m) + barras_sup,
         layers=[
             _layer_summary(lx, designation_x, label_x),
             _layer_summary(ly, designation_y, label_y),
-        ],
+        ] + capas_sup,
         dimensions=_dimensions(B_m, L_m, h_m, column_bx_m, column_by_m),
     )

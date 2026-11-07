@@ -127,8 +127,8 @@ function SceneContent({ scene, vis }: { scene: FootingSceneOut; vis: Visibility 
         </mesh>
       )}
 
-      {vis.barsX && barsX.map((b) => <Bar key={`x-${b.index}`} bar={b} />)}
-      {vis.barsY && barsY.map((b) => <Bar key={`y-${b.index}`} bar={b} />)}
+      {vis.barsX && barsX.map((b) => <Bar key={`x-${b.layer}-${b.index}`} bar={b} />)}
+      {vis.barsY && barsY.map((b) => <Bar key={`y-${b.layer}-${b.index}`} bar={b} />)}
 
       {vis.dimensions && scene.dimensions.map((d) => <Dimension key={d.id} dim={d} />)}
     </group>

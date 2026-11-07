@@ -1775,6 +1775,7 @@
       "d_m": 0.31075,
       "steel_x": "3/8\" @ 10.0 cm",
       "steel_y": "3/8\" @ 10.0 cm",
+      "steel_top": null,
       "qmax_kPa": 144.71005917159763,
       "concrete_volume_m3": 2.08,
       "steel_mass_kg": 56.515290000000014,

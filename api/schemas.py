@@ -573,6 +573,8 @@ class ComparisonRowOut(BaseModel):
     d_m: float
     steel_x: str
     steel_y: str
+    # Fase 12 (P12-6 A), aditivo: acero de la cara superior; None = no se requiere.
+    steel_top: str | None = None
     qmax_kPa: float
     concrete_volume_m3: float
     steel_mass_kg: float
@@ -828,6 +830,8 @@ class CombinedAlternativeOut(BaseModel):
     has_top_steel: bool
     bottom_face: CombinedFaceOut
     top_face: CombinedFaceOut | None
+    # Fase 12 (TBD-C16 en la combinada), aditivo: acero superior TRANSVERSAL; None = no se requiere.
+    top_transverse_rebar_label: str | None = None
     # D-1c (2026-10-22), aditivo: None si las franjas cubren toda la longitud.
     transverse_outside_strips: CombinedOutsideStripsOut | None = None
     punching: list[CombinedPunchingOut]

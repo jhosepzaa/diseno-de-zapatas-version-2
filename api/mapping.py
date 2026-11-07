@@ -510,6 +510,14 @@ def build_site_limits(dto: "schemas.SiteLimitsInput | None", units) -> SiteLimit
     return limites
 
 
+def top_steel_summary(candidate) -> str | None:
+    """«X: … · Y: …» del acero superior para la tabla comparativa; None si no se requiere."""
+    x, y = top_rebar_label(candidate, "x"), top_rebar_label(candidate, "y")
+    if x is None and y is None:
+        return None
+    return f"X: {x or 'no'} · Y: {y or 'no'}"
+
+
 def top_rebar_label(candidate, direction: str) -> str | None:
     """Rótulo del acero superior de una dirección (Fase 12, P12-6 A). None si no se requiere."""
     sup = getattr(candidate, "top_reinforcement", None)

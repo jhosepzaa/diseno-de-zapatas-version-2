@@ -377,6 +377,19 @@ export default function CombinedInputPanel({
             queda enterrada bajo relleno o protegida. Es un dato de proyecto, así que el
             programa no lo elige — sin declararlo, el cálculo se rechaza.
           </div>
+          {modo === "directo" && (
+            <div className="combo-field" style={{ marginTop: 10 }}>
+              <label htmlFor="comb-f-cm" title="Modo directo: el programa no sabe qué parte de las cargas es muerta. Sin este factor, si la zapata despega, la cara superior queda NO VERIFICADA (P12-15).">
+                Factor de carga muerta del peso propio<span className="hint-mark" aria-hidden="true">?</span>
+              </label>
+              <input id="comb-f-cm" type="number" min={0} step={0.05}
+                value={value.search.self_weight_dead_load_factor ?? ""}
+                onChange={(e) => {
+                  const n = e.target.value === "" ? null : Number(e.target.value);
+                  setSearch({ self_weight_dead_load_factor: n != null && n > 0 ? n : null });
+                }} />
+            </div>
+          )}
         </div>
       </div>
 

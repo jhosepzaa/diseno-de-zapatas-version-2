@@ -380,6 +380,7 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                 {fmt.con(a.M_negative_kNm, "moment", 0)} ·
                 dirección longitudinal {a.longitudinal_direction}
                 {a.has_top_steel ? " · requiere acero de cara superior" : " · sin acero superior"}
+                {a.top_transverse_rebar_label ? ` · superior transversal ${a.top_transverse_rebar_label}` : ""}
               </div>
             </div>
           ))}

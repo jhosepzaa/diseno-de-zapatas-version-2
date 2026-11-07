@@ -135,6 +135,20 @@ def _fila_cara(titulo: str, cara, u: ReportUnits) -> str:
     )
 
 
+def _fila_superior_transversal(result) -> str:
+    """Fase 12 (TBD-C16 en la combinada): acero superior TRANSVERSAL, tal como lo dio el motor."""
+    t = getattr(result, "top_reinforcement_transverse", None)
+    if t is None:
+        return ""
+    rb = t.rebar
+    armado = f"{_e(rb.bar_designation)} @ {_cm(rb.spacing_m)} cm" if rb else "—"
+    return (
+        f"<p class='nota'><b>Acero superior transversal (dirección {_e(t.direction)}):</b> "
+        f"{armado}. {_e(t.reason)} Estado: <b>{_e(t.status.value)}</b>. Modelo de la aislada "
+        f"(P12-14 a P12-19) con el campo de la resultante; detalle en la traza.</p>"
+    )
+
+
 def _cm(metros: float) -> str:
     """Separación en cm SIN perder el medio centímetro: 0,125 m es «12.5», no «12».
 
@@ -346,6 +360,7 @@ cortante longitudinal: <b>{_e(_combo_de(result, "shear_longitudinal"))}</b>.
 {_fila_cara('Inferior (M positivo)', result.bottom_face, u)}
 {_fila_cara('Superior (M negativo)', result.top_face, u)}
 </tbody></table>
+{_fila_superior_transversal(result)}
 <p class="nota">El acero mínimo repartido en dos caras sigue <b>E.060 §10.5.4</b>: la cara en
 tracción por flexión no puede bajar de ρ = 0,0012. El recubrimiento de la cara superior se
 declara según <b>§7.7.1</b> — no se supone, porque la tabla no da un valor único para esa cara.</p>

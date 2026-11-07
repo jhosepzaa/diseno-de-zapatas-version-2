@@ -120,6 +120,37 @@ def _rebar_tables(alternative: Alternative) -> list[ReportTable]:
                 ),
             )
         )
+    # Fase 12, P12-6 A: acero de la cara superior, tal como lo resolvió el motor. Solo existe
+    # cuando alguna dirección lo requiere o falta el factor de CM (P12-15).
+    sup = getattr(c, "top_reinforcement", None)
+    if sup is not None:
+        filas = []
+        for res in (sup.x, sup.y):
+            rb = res.rebar
+            filas.append([
+                res.direction,
+                "sí" if res.required else "no",
+                _f(res.Mu_kNm) if res.Mu_kNm > 0 else "—",
+                _f(res.flexure.As_design_m2 * 1e4) if res.flexure is not None else "—",
+                f"{rb.bar_designation} @ {rb.spacing_m * 100:.1f} cm" if rb is not None else "—",
+                _f(rb.ld_required_m * 1000, 0) if rb is not None else "—",
+                _f(rb.ld_available_m * 1000, 0) if rb is not None else "—",
+                res.status.value,
+            ])
+        tables.append(
+            ReportTable(
+                title="Acero de la cara superior (E.060 §15.4.1 y §21.12.2.4)",
+                headers=["Dirección", "Se requiere", "Mu⁻ (kN·m)", "As diseño (cm²)", "Armado",
+                         "ld req. (mm)", "ld disp. (mm)", "Estado"],
+                rows=filas,
+                note=(
+                    "Momento negativo en la cara del elemento con el contacto unilateral de la "
+                    "carga total Pu + f_CM·W (P12-14 A); con levantamiento sísmico, el mínimo en las "
+                    "dos direcciones (P12-19). El gancho de la barra superior solo cuenta si se "
+                    "declara (P12-21 B). Detalle en la traza: top_reinforcement_x y _y."
+                ),
+            )
+        )
     return tables
 
 

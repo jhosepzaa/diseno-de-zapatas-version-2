@@ -42,6 +42,7 @@
         "development_ok": true,
         "status": "PASS"
       },
+      "top_transverse_rebar_label": null,
       "transverse_outside_strips": {
         "length_m": 5.1995000000000005,
         "rho_min": 0.0018,
