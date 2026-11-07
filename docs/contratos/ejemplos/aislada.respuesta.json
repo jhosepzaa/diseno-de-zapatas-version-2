@@ -63,6 +63,8 @@
       "punching_amplification": 1.2551287786161591,
       "rebar_x_label": "3/8\" @ 10.0 cm",
       "rebar_y_label": "3/8\" @ 10.0 cm",
+      "top_rebar_x_label": null,
+      "top_rebar_y_label": null,
       "rebar_options_x": [
         {
           "label": "3/8\" @ 7.5 cm",
@@ -1481,6 +1483,67 @@
           "open_tbd": null
         },
         {
+          "id": "design_field",
+          "scope": null,
+          "description": "Campo de presión de diseño factorizado: la resultante cae dentro de la huella",
+          "equation_symbolic": "|ex| < B/2 y |ey| < L/2 y Pu > 0 en toda combinación factorizada",
+          "equation_substituted": "B = 2.000 m, L = 2.600 m. Peor combinación: U1: Pu = 630.00 kN, ex = +0.0889 m, ey = +0.0556 m, máx(2|ex|/B, 2|ey|/L) = 0.0889 → CONTACTO_TOTAL",
+          "result_value": 0.08888888888888889,
+          "result_unit": "adimensional (e/(dim/2))",
+          "hypotheses": [
+            "Campo de presión de diseño: contacto unilateral con las cargas FACTORIZADAS y sin peso propio (engine/foundation/unilateral_contact.py), el mismo de punzonamiento, flexión y cortante. La reducción del sismo al 80 % no se aplica: es solo para el suelo (E.060 §15.2.5).",
+            "P12-9 B (decisión del proyectista, 2026-11-04): una resultante factorizada fuera de la huella, o sin compresión, no tiene campo de presión en equilibrio y la geometría se rechaza. Es criterio del programa sobre una imposibilidad física, no un artículo.",
+            "La zapata es rígida bajo el elemento soportado (H12-1)."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.2.3 (solo compresiones sobre el suelo); criterio P12-9 del programa",
+          "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "top_reinforcement_x",
+          "scope": null,
+          "description": "Acero superior, dirección X (momento negativo en la cara del elemento)",
+          "equation_symbolic": "M⁻ = wu·b·c²/2 − ∫∫ q_total·brazo dA ; q_total: contacto unilateral con Pu + f_CM·W ; As = f(M⁻) ≥ As_min ; Vu⁻ ≤ φVc",
+          "equation_substituted": "Ninguna combinación factorizada produce momento negativo en las caras y no hay levantamiento sísmico: no se requiere acero superior.",
+          "result_value": -81.08799999999997,
+          "result_unit": "kN·m (momento negativo; ≤ 0: no hay)",
+          "hypotheses": [
+            "P12-14 A (decisión del proyectista, 2026-11-05): el campo del acero superior es el contacto unilateral con la carga TOTAL factorizada, Pu + f_CM·W, con el peso propio y el relleno en el centroide; el momento es el neto de ese campo y del peso sobre el voladizo de cada cara. El acero inferior sigue con su campo sin peso, que con contacto total es equivalente.",
+            "Peso propio y relleno repartidos uniformemente sobre la huella, como en la presión de contacto del motor.",
+            "P12-16: sección crítica en la cara del elemento (§15.4.2), a los dos lados; cortante a d de la cara con el concreto solo.",
+            "P12-17: el mínimo es el mismo de la cara inferior, repartido en el ancho total (§15.4.3).",
+            "P12-19 B: se exige con momento negativo en cualquier combinación factorizada. Con levantamiento sísmico (§21.12.2.4) se dispone además el mínimo en las dos direcciones; la malla en las dos direcciones es interpretación del programa."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.4.1 y §15.4.2 (cara); §21.12.2.4; mínimo de 10.5 (§10.5.4 y §9.7); §7.7.1 b) (recubrimiento); §11.12 (cortante, concreto solo)",
+          "status": "INFO",
+          "open_tbd": null
+        },
+        {
+          "id": "top_reinforcement_y",
+          "scope": null,
+          "description": "Acero superior, dirección Y (momento negativo en la cara del elemento)",
+          "equation_symbolic": "M⁻ = wu·b·c²/2 − ∫∫ q_total·brazo dA ; q_total: contacto unilateral con Pu + f_CM·W ; As = f(M⁻) ≥ As_min ; Vu⁻ ≤ φVc",
+          "equation_substituted": "Ninguna combinación factorizada produce momento negativo en las caras y no hay levantamiento sísmico: no se requiere acero superior.",
+          "result_value": -133.1027537551206,
+          "result_unit": "kN·m (momento negativo; ≤ 0: no hay)",
+          "hypotheses": [
+            "P12-14 A (decisión del proyectista, 2026-11-05): el campo del acero superior es el contacto unilateral con la carga TOTAL factorizada, Pu + f_CM·W, con el peso propio y el relleno en el centroide; el momento es el neto de ese campo y del peso sobre el voladizo de cada cara. El acero inferior sigue con su campo sin peso, que con contacto total es equivalente.",
+            "Peso propio y relleno repartidos uniformemente sobre la huella, como en la presión de contacto del motor.",
+            "P12-16: sección crítica en la cara del elemento (§15.4.2), a los dos lados; cortante a d de la cara con el concreto solo.",
+            "P12-17: el mínimo es el mismo de la cara inferior, repartido en el ancho total (§15.4.3).",
+            "P12-19 B: se exige con momento negativo en cualquier combinación factorizada. Con levantamiento sísmico (§21.12.2.4) se dispone además el mínimo en las dos direcciones; la malla en las dos direcciones es interpretación del programa."
+          ],
+          "governing_combo": "U1",
+          "code_name": "E.060",
+          "code_reference": "§15.4.1 y §15.4.2 (cara); §21.12.2.4; mínimo de 10.5 (§10.5.4 y §9.7); §7.7.1 b) (recubrimiento); §11.12 (cortante, concreto solo)",
+          "status": "INFO",
+          "open_tbd": null
+        },
+        {
           "id": "punching",
           "scope": null,
           "description": "Punzonamiento alrededor de la columna",
@@ -1620,6 +1683,25 @@
           "code_name": "E.060",
           "code_reference": "E.060 §15.6 (sección crítica en cara de columna) → Cap. 12; E.060 §12.2.2, Tabla 12.1; mínimo §12.2.1; factores Tabla 12.2",
           "status": "PASS",
+          "open_tbd": null
+        },
+        {
+          "id": "anchorage",
+          "scope": null,
+          "description": "Anclaje del refuerzo de la columna dentro de la zapata",
+          "equation_symbolic": "l_requerida <= h − r − 2·db_parrilla",
+          "equation_substituted": "disponible = h − r − 2·db_parrilla = 0.400 − 0.075 − 2·0.0095 = 0.3060 m. Faltan datos del proyecto: column.vertical_bar, column.vertical_bar_hooked. Sin la barra vertical y su terminación no puede compararse la longitud de anclaje.",
+          "result_value": 0.306,
+          "result_unit": "m (disponible)",
+          "hypotheses": [
+            "Interpretación del programa: el refuerzo vertical se desarrolla a fy en la interfase (cara superior de la zapata). En tracción si alguna combinación factorizada tiene sismo (§21.12.2.1), tracción neta o momento; en compresión si alguna tiene Pu > 0 (§12.3).",
+            "Hipótesis de modelación: la barra se apoya sobre la parrilla inferior; disponible = h − recubrimiento − 2·db de la parrilla. En compresión el gancho no cuenta (§12.5.5) y se descuenta el doblez con el diámetro mínimo de la Tabla 7.1.",
+            "Sin reducciones de §12.3.3 ni §12.5.3 (ψc = ψr = 1, permitido por §12.5.3); concreto de peso normal y barra sin recubrimiento epóxico (λ = ψe = 1)."
+          ],
+          "governing_combo": null,
+          "code_name": "E.060",
+          "code_reference": "§15.7 (peralte compatible con el anclaje); §21.12.2.1; §12.3; §12.5; §7.2.1",
+          "status": "NO VERIFICADO",
           "open_tbd": null
         },
         {

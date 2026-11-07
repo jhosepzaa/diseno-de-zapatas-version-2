@@ -44,6 +44,15 @@ def _request(**overrides) -> dict:
     return base
 
 
+def _con_barra(payload: dict) -> dict:
+    """P12-20 (aprobado el 2026-11-07): la misma petición con la barra vertical DECLARADA en
+    cada columna (1/2" con gancho). Sin ella el anclaje (P12-5) queda NO VERIFICADO por dato
+    faltante. `_request()` no se toca."""
+    for c in payload["columns"]:
+        c.update(vertical_bar='1/2"', vertical_bar_hooked=True)
+    return payload
+
+
 def _design(payload: dict) -> dict:
     r = client.post("/api/design-combined", json=payload)
     assert r.status_code == 200, r.text

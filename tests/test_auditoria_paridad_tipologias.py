@@ -139,7 +139,18 @@ def test_una_combinada_por_debajo_del_minimo_se_descarta():
 
 
 def test_una_combinada_holgada_cumple_y_no_estorba():
-    r = _solve_combined(_combinada_ligera(0.40))
+    # P12-20 (aprobado por el proyectista el 2026-11-07): las columnas declaran la barra vertical
+    # (1/2" con gancho) y h pasa de 0,40 a 0,50 m. Sin la barra el anclaje (P12-5) queda NO
+    # VERIFICADO por dato faltante; con ella, a 0,40 m la barra no se ancla en compresión
+    # (FAIL) y a 0,50 m sí. La prueba sigue comprobando que §15.7 no estorba.
+    caso = _combinada_ligera(0.50)
+    columnas = [
+        c.model_copy(update={"placement": c.placement.model_copy(update={
+            "column": c.placement.column.model_copy(update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})})
+        for c in caso.layout.columns
+    ]
+    r = _solve_combined(dataclasses.replace(
+        caso, layout=caso.layout.model_copy(update={"columns": columnas})))
     assert r.trace.by_id("min_depth").status is CheckStatus.PASS
     assert r.overall_status is CheckStatus.PASS
     assert not r.discard_reasons

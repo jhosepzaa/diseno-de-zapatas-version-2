@@ -29,8 +29,8 @@ from engine.optimization.combined_generator import (
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import FullContactModel
 from engine.visualization.combined_scene import COLUMN_STUB_HEIGHT_M, build_combined_scene
-from tests.test_api_combined_phase2 import _request
-from tests.test_combined_footing_phase2 import CODE, TAPA, _specs
+from tests.test_api_combined_phase2 import _con_barra, _request
+from tests.test_combined_footing_phase2 import CODE, TAPA, _specs_con_barra as _specs  # P12-20: barra declarada
 
 MAT = dict(concrete=MaterialConcrete(fc_MPa=21.0), steel=MaterialSteel(fy_MPa=420.0))
 BORDE = 0.25

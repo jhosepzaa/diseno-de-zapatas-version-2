@@ -9,6 +9,22 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Pedido: barra vertical en cuatro pruebas de la planta y del agente · 2026-11-07 · sesión principal
+
+El proyectista aprobó el congelamiento de la fase 12 (P12-20, opción A,
+`docs/p12_20_revision_congelamiento.md`) y la propuesta para las pruebas que esperan CONFORME.
+Estas cuatro son de la sesión de planta (CLAUDE.md §15) y fallan SOLO porque el elemento no
+declara la barra vertical (P12-5 A: anclaje NO VERIFICADO por dato faltante). Se comprobó con un
+experimento: con 1/2" con gancho supuesto, las cuatro pasan.
+- `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`
+- `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`
+- `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`
+- `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`
+
+Pedido: declarar 1/2" con gancho (`vertical_bar`, `vertical_bar_hooked`) en los elementos de esas
+pruebas, o que lo declare el agente por defecto cuando llegue el encargo de la barra por defecto
+(`docs/prompt_codex_barra_vertical_por_defecto.md`). No cambiar la expectativa de CONFORME.
+
 ## Aviso: gancho de la barra superior · 2026-11-07 · sesión principal
 
 Decisión del proyectista P12-21 B: el gancho de la barra SUPERIOR se declara aparte del de la

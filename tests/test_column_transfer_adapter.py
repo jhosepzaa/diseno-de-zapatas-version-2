@@ -233,7 +233,9 @@ def test_real_concentric_design_can_pass_local_transfer_without_global_claim():
 def test_new_association_rejects_unsupported_fields_ignored_by_legacy(place):
     source=source_payload('aislada')
     if place=='design':source['design']['supports']=['F1','F2']
-    elif place=='column':source['design']['column']['element_type']='MURO'
+    # 2026-11-07 (P12-20): `element_type` ya es un campo del contrato (Fase 12, P12-1: COLUMNA
+    # o PLACA), así que no sirve como campo no representado. Se usa uno que sigue sin existir.
+    elif place=='column':source['design']['column']['wall_length_m']=3.0
     elif place=='combination':source['design']['combinations'][0]['support_id']='no-existe'
     else:source['design']['soil']['unknown_parameter']=10
     response=client.post('/api/column-transfer/association-context',json=source)

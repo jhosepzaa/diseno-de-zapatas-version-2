@@ -184,9 +184,9 @@ def test_las_tres_tipologias_declaran_el_mismo_vocabulario():
 
 
 def test_la_api_entrega_estado_crudo_y_rotulo_por_separado():
-    from tests.test_api_combined_phase2 import _request
+    from tests.test_api_combined_phase2 import _con_barra, _request
 
-    d = TestClient(app).post("/api/design-combined", json=_request()).json()
+    d = TestClient(app).post("/api/design-combined", json=_con_barra(_request())).json()  # P12-20
     a = d["top"][0]
     assert a["status"] == "PASS", "El criterio sigue viajando como CheckStatus"
     assert a["status_label"] == "CONFORME", "El rótulo es del vocabulario único"

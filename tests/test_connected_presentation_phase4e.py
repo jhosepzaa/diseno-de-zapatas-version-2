@@ -75,8 +75,12 @@ def _peticion(**cambios) -> dict:
         # Gancho de 90° en la zapata de lindero (2026-09-28, E.060 §15.6.2).
         "exterior": {"label": "Z1", "bx_m": 0.50, "by_m": 0.50,
                      "hook_type_x": "90", "hook_type_y": "90",
+                     # P12-20 (2026-11-07): barra vertical declarada; sin ella el anclaje
+                     # (P12-5) queda NO VERIFICADO por dato faltante.
+                     "vertical_bar": '1/2"', "vertical_bar_hooked": True,
                      "combinations": _combos(850.0)},
         "interior": {"label": "Z2", "bx_m": 0.50, "by_m": 0.50,
+                     "vertical_bar": '1/2"', "vertical_bar_hooked": True,
                      "combinations": _combos(1100.0)},
         "anchor": {"edge": "X_MIN", "face_clearance_m": 0.0},
         "beam": {"b_m": 0.35, "h_m": 1.20, "d_m": 1.10,

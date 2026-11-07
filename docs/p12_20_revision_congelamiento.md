@@ -1,6 +1,7 @@
 # P12-20 · Revisión del congelamiento de la Fase 12 (2026-11-07)
 
-Documento para la aprobación del proyectista (CLAUDE.md §11). **No se ha regenerado nada.**
+Documento para la aprobación del proyectista (CLAUDE.md §11). **Aprobado el 2026-11-07: opción A
+y las propuestas para las 39 pruebas.** La ejecución está en §7.
 Sustituye a `docs/fase12_diff_congelamiento.md` (2026-11-04), que no incluía el acero superior.
 
 Código revisado: rama `fase12-placas`, commit `d726a09`. Todo lo que sigue sale de la ejecución
@@ -174,3 +175,31 @@ peralte elegido, como en S1. Si pasa, se informa antes de tocar la expectativa.
 - Solo FAIL descarta: los cambios de estado son a NO VERIFICADO, que no descarta, y
   `n_descartes` no cambia en ningún caso.
 - Un NO VERIFICADO no se presenta como conforme: los rótulos pasan de CONFORME a NO VERIFICADA.
+
+## 7. Ejecución (2026-11-07)
+
+1. **Congelamientos (commit `ca767dd`).** Antes de regenerar, el diff se volvió a sacar y era
+   idéntico al revisado. Después, los baselines nuevos se compararon con la copia anterior usando
+   el mismo clasificador, y el resultado fue **exactamente** el de §2. La regeneración había
+   cambiado los finales de línea de `baseline.json` y `baseline_connected.json` (de LF a CRLF);
+   se restauraron los originales para que el diff de git muestre solo el cambio real.
+2. **Pruebas.** Se aplicaron las propuestas de §4. La barra se declara en los datos de cada
+   prueba, no en los casos congelados. Donde la prueba resuelve un caso congelado (5A, D4 y
+   decisiones de la conectada), se declara en la copia que resuelve la prueba.
+3. **Ejemplos de contrato.** Script `docs/datos/p12_20_regenerar_ejemplos_contrato.py`: se
+   detiene si el diff no es el revisado, si la petición cambia algo más que añadir campos, o si
+   la respuesta difiere entre la petición completada y la original. No se detuvo. CRLF conservado.
+4. **Pedido a la sesión de planta** por sus cuatro pruebas (§4.1), en
+   `docs/coordinacion_claude_codex_agente.md`.
+
+**Dos cosas que este documento no había previsto**, ambas consecuencia directa de lo aprobado:
+- `tests/freeze/test_freeze_connected.py::test_el_estado_de_las_verificaciones_implementadas_es_contrato_duro`
+  es una prueba de PROPIEDAD dentro de `tests/freeze/`, no una comparación de baseline: la había
+  contado por error entre las 112 comparaciones. Exigía que en Z1 y Z3 la única entrada sin
+  pendiente peor que PASS fuera el volcamiento. Con la opción A el anclaje sin barra también lo
+  es (es el cambio de `implemented_checks_status` de Z1 aprobado en §2). Se admite esa segunda
+  causa, solo con el estado NO VERIFICADO y solo en las dos entradas de anclaje; lo demás se
+  sigue exigiendo igual.
+- `tests/test_d9_datos_tecnicos_explicitados.py::test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2`
+  fija el hash de `baseline.json` y `baseline_connected.json`. Se actualizó con nota y hash
+  anterior, como en las regeneraciones aprobadas del 2026-10-22 y del 2026-10-24.

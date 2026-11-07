@@ -9,12 +9,17 @@
     "analysis_model": "ARTICULADO",
     "couple_transfer_mode": "EQUILIBRIO_EN_CIMENTACION",
     "exterior": {
+      "element_type": "COLUMNA",
+      "vertical_bar": null,
+      "vertical_bar_hooked": null,
       "label": "Z1",
       "shape": "cuadrada",
       "bx_m": 0.5,
       "by_m": 0.5,
       "hook_type_x": "90",
       "hook_type_y": "90",
+      "top_hook_type_x": "ninguno",
+      "top_hook_type_y": "ninguno",
       "combinations": [
         {
           "name": "S1",
@@ -44,12 +49,17 @@
       "load_cases": null
     },
     "interior": {
+      "element_type": "COLUMNA",
+      "vertical_bar": null,
+      "vertical_bar_hooked": null,
       "label": "Z2",
       "shape": "cuadrada",
       "bx_m": 0.5,
       "by_m": 0.5,
       "hook_type_x": "ninguno",
       "hook_type_y": "ninguno",
+      "top_hook_type_x": "ninguno",
+      "top_hook_type_y": "ninguno",
       "combinations": [
         {
           "name": "S1",
@@ -110,13 +120,14 @@
       "cohesion_kPa": null,
       "FS_sliding_required": null,
       "FS_overturning_required": 1.5,
+      "FS_overturning_seismic_required": null,
       "allow_temporary_increase_30pct": false,
       "allow_seismic_reduction_80pct": false,
+      "surcharge_kPa": 0.0,
       "founded_on_rock": false,
       "use_effective_area_e050_art28": false,
       "qadm_declared_for_effective_area": false,
-      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra.",
-      "surcharge_kPa": 0.0
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
     },
     "search": {
       "ext_long_min_m": 2.0,

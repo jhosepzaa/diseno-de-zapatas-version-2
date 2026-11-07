@@ -20,7 +20,7 @@ from engine.results.limitations import (
 from engine.results.status import CheckStatus
 from tests.golden_cases.common import (
     CODE,
-    COLUMN_40x40,
+    COLUMN_40x40_CON_BARRA,
     CONCRETE_21,
     CONTACT_MODEL,
     DEPTH_PARAMS_DEFAULT,
@@ -60,7 +60,9 @@ SOIL_WITH_STABILITY_PARAMS = SOIL_150_BRUTA.model_copy(
 def _evaluate(loads: LoadCaseSet, soil=SOIL_150_BRUTA, B=2.4, L=2.4, h=0.50):
     return evaluate_candidate(
         B_m=B, L_m=L, h_m=h,
-        column=COLUMN_40x40, soil=soil, concrete=CONCRETE_21, steel=STEEL_420,
+        # P12-20 (2026-11-07): barra vertical declarada, para que el anclaje (P12-5) no deje NO
+        # VERIFICADO por dato faltante lo que estas pruebas miden.
+        column=COLUMN_40x40_CON_BARRA, soil=soil, concrete=CONCRETE_21, steel=STEEL_420,
         load_case_set=loads, code=CODE, contact_model=CONTACT_MODEL, depth_params=DEPTH_PARAMS_DEFAULT,
     )
 

@@ -31,7 +31,7 @@ from engine.optimization.combined_generator import (
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import FullContactModel
 from docs.analisis.c1_cortante_longitudinal import Carga, reconstruir
-from tests.test_combined_footing_phase2 import CODE, TAPA, _specs
+from tests.test_combined_footing_phase2 import CODE, TAPA, _specs_con_barra as _specs  # P12-20: barra declarada
 
 FC = 21.0
 MAT = dict(concrete=MaterialConcrete(fc_MPa=FC), steel=MaterialSteel(fy_MPa=420.0))

@@ -71,12 +71,13 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
 
 def test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2():
     hashes = {
-        # Regenerado con aprobación en la fase 4 de la ronda del 2026-10-22: solo K1–K4
-        # (docs/decisiones_ronda_2026_10_22.md). Hash anterior 3e5b4c38….
-        "baseline.json": "a4269e948c7cbaba305f3ddd3996a98cf2a610ecb38a69fcd0dafe001f20d0f2",
-        # Regenerado con aprobación el 2026-10-24: solo Z8 y Z15, por el relleno sobre la viga
-        # en el vano (B2, docs/analisis_no_verificado_2026_10_24.md). Hash anterior 9ac23c21….
-        "baseline_connected.json": "15cc406a7b1c2ab5d8a9a9cef013c4536cd6a7241e84a5457826438067a450e6",
+        # Regenerado con aprobación el 2026-11-07: P12-20, opción A, entradas de la fase 12 y
+        # estados del anclaje sin barra (docs/p12_20_revision_congelamiento.md). Hash anterior
+        # a4269e94….
+        "baseline.json": "14ce61f58d3f29040eaf033cc691b85937d8f4799adff3df2d2f05a4bf57a5df",
+        # Regenerado con aprobación el 2026-11-07: P12-20, opción A (mismo documento). Hash
+        # anterior 15cc406a….
+        "baseline_connected.json": "a0523d432ae6bc1d00fc6a62e46b1b7d35831d1d7395b49c0eda00fa8cb5e6bd",
         "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
     }
     for nombre, esperado in hashes.items():
