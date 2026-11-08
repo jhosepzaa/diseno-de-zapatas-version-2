@@ -1064,7 +1064,8 @@ def _distribute_articulated(
         )
 
     eje = layout.longitudinal_axis
-    M_ext = combo_ext.Mx_kNm if eje == "X" else combo_ext.My_kNm
+    # El momento de columna entra en el cuerpo libre referido a s (E.050 28.1 lo refiere a la planta).
+    M_ext = layout.exterior.anchor.s_direction() * (combo_ext.Mx_kNm if eje == "X" else combo_ext.My_kNm)
     M_int = combo_int.Mx_kNm if eje == "X" else combo_int.My_kNm
 
     a = layout.exterior.anchor.axis_distance_to_column_center_m(layout.exterior.column)
@@ -1430,8 +1431,10 @@ def _distribute_rigid_body(
         )
 
     eje = layout.longitudinal_axis
-    M_ext = combo_ext.Mx_kNm if eje == "X" else combo_ext.My_kNm
-    M_int = combo_int.Mx_kNm if eje == "X" else combo_int.My_kNm
+    # Los dos momentos entran en la recta referidos a s (E.050 28.1 los refiere a la planta).
+    sentido = layout.exterior.anchor.s_direction()
+    M_ext = sentido * (combo_ext.Mx_kNm if eje == "X" else combo_ext.My_kNm)
+    M_int = sentido * (combo_int.Mx_kNm if eje == "X" else combo_int.My_kNm)
 
     fe, fi = footprints.exterior, footprints.interior
     a = layout.exterior.anchor.axis_distance_to_column_center_m(layout.exterior.column)
@@ -1481,15 +1484,14 @@ def _distribute_rigid_body(
     # `evaluate_candidate` añade el peso propio por su cuenta, de modo que recibe la
     # carga NETA. Y compone la excentricidad como ex = (M + P·offset)/(P + W): el
     # momento que hay que entregarle es el que reproduce la excentricidad REAL de la
-    # resultante respecto del centroide de su zapata.
+    # resultante respecto del centroide de su zapata. `e_res` está en s y `ex` en la planta.
     P_ext_corr = R_ext - W_ext
     P_int_corr = R_int - W_int
     offset_ext = layout.exterior.anchor.offset_sign() * (fe.length_m / 2.0 - a)
     e_res_ext = x_R_ext - fe.centroid_m
     e_res_int = x_R_int - fi.centroid_m
-    signo = layout.exterior.anchor.offset_sign()
-    M_ext_corr = signo * (e_res_ext * R_ext) - P_ext_corr * offset_ext
-    M_int_corr = signo * (e_res_int * R_int)
+    M_ext_corr = sentido * (e_res_ext * R_ext) - P_ext_corr * offset_ext
+    M_int_corr = sentido * (e_res_int * R_int)
 
     delta_P = P_ext_corr - combo_ext.P_kN
 

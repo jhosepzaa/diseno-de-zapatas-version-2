@@ -364,6 +364,16 @@ class EdgeAnchor(BaseModel):
         transmite a la zapata de lindero."""
         return _EDGE_SIGN[self.edge]
 
+    def s_direction(self) -> float:
+        """Signo de la coordenada de planta respecto de `s`: +1 si `s` crece con +X o +Y.
+
+        `s` nace en el lindero y crece hacia el interior, de modo que es lo contrario de
+        `offset_sign`. **Una sola regla para pasar de `s` a la planta y al revés.** Antes de
+        2026-11-08 faltaba, y dos signos salieron mal (`docs/fase13_defectos_signo_conectada.md`):
+        el momento de columna con lindero en X_MAX o Y_MAX y la excentricidad que recibe cada
+        zapata en CUERPO_RIGIDO."""
+        return -_EDGE_SIGN[self.edge]
+
     def fits_in(self, column: Column, B_m: float, L_m: float) -> bool:
         """¿Cabe la columna con esta holgura dentro de la geometría dada?"""
         dim = B_m if self.axis == "X" else L_m

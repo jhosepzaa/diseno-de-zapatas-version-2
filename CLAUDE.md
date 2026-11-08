@@ -359,6 +359,9 @@ Leer `docs/convenciones_ejes.md` y `docs/fase5a_estatica_viga.md` antes de tocar
 - **Cuerpo libre:** momentos antihorarios positivos, `Σ(s_i − s_c)·F_up + ΣM_app = 0`.
 - **Momento de columna:** `ex = Mx/Q` (E.050 28.1). En el cuerpo libre entra como
   `applied_moment_in_free_body(M) = −M`.
+- **De `s` a la planta:** `EdgeAnchor.s_direction()`, una sola regla. El momento de columna y la
+  excentricidad de cada zapata están en la planta, y `s` crece hacia −X o −Y con el lindero en X_MAX o
+  Y_MAX. Faltarla produjo dos defectos (`docs/fase13_defectos_signo_conectada.md`).
 - **Esfuerzos en la viga:** porción izquierda, `M(s) = ΣF_up·(s − s_i) + M_E050` para s > a;
   positivo = tracción abajo.
 - **Ruido numérico:** un extremo de diseño por debajo de la tolerancia de cierre de su

@@ -1,0 +1,403 @@
+{
+  "Z12_aragon_p2_cuerpo_rigido": [
+    {
+      "actual": -0.0127087497,
+      "anterior": 0.0127087497,
+      "clave": "numeros.exterior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 0.00432434143,
+      "anterior": 0.00451017647,
+      "clave": "numeros.exterior.flexure_x.As_required_m2"
+    },
+    {
+      "actual": 805.931116,
+      "anterior": 839.737057,
+      "clave": "numeros.exterior.flexure_x.Mu_kNm"
+    },
+    {
+      "actual": 1265.65414,
+      "anterior": 1271.47906,
+      "clave": "numeros.exterior.punching.Vu_kN"
+    },
+    {
+      "actual": 2969.48747,
+      "anterior": 3067.62313,
+      "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN"
+    },
+    {
+      "actual": 2.34620769,
+      "anterior": 2.41264149,
+      "clave": "numeros.exterior.punching.moment_transfer.amplification_factor"
+    },
+    {
+      "actual": 746.830264,
+      "anterior": 787.292235,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm"
+    },
+    {
+      "actual": 1.20278978,
+      "anterior": 1.26795485,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa"
+    },
+    {
+      "actual": 1.63080339,
+      "anterior": 1.6846982,
+      "clave": "numeros.exterior.punching.moment_transfer.ratio"
+    },
+    {
+      "actual": 0.893465246,
+      "anterior": 0.897577242,
+      "clave": "numeros.exterior.punching.moment_transfer.v_direct_MPa"
+    },
+    {
+      "actual": 2.09625503,
+      "anterior": 2.16553209,
+      "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa"
+    },
+    {
+      "actual": 0.695080574,
+      "anterior": 0.698279544,
+      "clave": "numeros.exterior.punching.ratio"
+    },
+    {
+      "actual": 124.625677,
+      "anterior": 118.800756,
+      "clave": "numeros.exterior.punching.soil_relief_kN"
+    },
+    {
+      "actual": 0.00432434143,
+      "anterior": 0.00451017647,
+      "clave": "numeros.exterior.rebar_options_x[0].As_required_m2"
+    },
+    {
+      "actual": 0.00432434143,
+      "anterior": 0.00451017647,
+      "clave": "numeros.exterior.rebar_options_x[1].As_required_m2"
+    },
+    {
+      "actual": 0.00432434143,
+      "anterior": 0.00451017647,
+      "clave": "numeros.exterior.rebar_options_x[2].As_required_m2"
+    },
+    {
+      "actual": 0.00432434143,
+      "anterior": 0.00451017647,
+      "clave": "numeros.exterior.rebar_options_x[3].As_required_m2"
+    },
+    {
+      "actual": 678.825826,
+      "anterior": 706.195105,
+      "clave": "numeros.exterior.shear_x.Vu_kN"
+    },
+    {
+      "actual": 0.451685681,
+      "anterior": 0.469896997,
+      "clave": "numeros.exterior.shear_x.ratio"
+    },
+    {
+      "actual": -0.129273359,
+      "anterior": 0.129273359,
+      "clave": "numeros.interior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 729.804605,
+      "anterior": 759.780912,
+      "clave": "numeros.statics[0].M_ext_corrected_kNm"
+    },
+    {
+      "actual": -271.700506,
+      "anterior": 271.700506,
+      "clave": "numeros.statics[0].M_int_corrected_kNm"
+    },
+    {
+      "actual": 1021.72645,
+      "anterior": 1063.69328,
+      "clave": "numeros.statics[1].M_ext_corrected_kNm"
+    },
+    {
+      "actual": -380.380709,
+      "anterior": 380.380709,
+      "clave": "numeros.statics[1].M_int_corrected_kNm"
+    },
+    {
+      "actual": 1.63080339,
+      "anterior": 1.6846982,
+      "clave": "numeros.traza[zap_ext/punching].result_value"
+    },
+    {
+      "actual": 0.451685681,
+      "anterior": 0.469896997,
+      "clave": "numeros.traza[zap_ext/shear_x].result_value"
+    },
+    {
+      "actual": -7.05638733,
+      "anterior": -6.54417609,
+      "clave": "numeros.traza[zap_ext/top_reinforcement_x].result_value"
+    }
+  ],
+  "Z14_cuerpo_rigido_con_momento_de_columna": [
+    {
+      "actual": 0.00634158836,
+      "anterior": -0.00634158836,
+      "clave": "numeros.exterior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 0.0024482232,
+      "anterior": 0.00239353473,
+      "clave": "numeros.exterior.flexure_x.As_required_m2"
+    },
+    {
+      "actual": 730.300785,
+      "anterior": 714.229856,
+      "clave": "numeros.exterior.flexure_x.Mu_kNm"
+    },
+    {
+      "actual": 974.402663,
+      "anterior": 966.734522,
+      "clave": "numeros.exterior.punching.Vu_kN"
+    },
+    {
+      "actual": 1985.97559,
+      "anterior": 1946.56962,
+      "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN"
+    },
+    {
+      "actual": 2.03814672,
+      "anterior": 2.01355137,
+      "clave": "numeros.exterior.punching.moment_transfer.amplification_factor"
+    },
+    {
+      "actual": 530.875019,
+      "anterior": 514.218961,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm"
+    },
+    {
+      "actual": 0.407004833,
+      "anterior": 0.394235168,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa"
+    },
+    {
+      "actual": 0.621632572,
+      "anterior": 0.609298065,
+      "clave": "numeros.exterior.punching.moment_transfer.ratio"
+    },
+    {
+      "actual": 0.392049435,
+      "anterior": 0.38896417,
+      "clave": "numeros.exterior.punching.moment_transfer.v_direct_MPa"
+    },
+    {
+      "actual": 0.799054268,
+      "anterior": 0.783199338,
+      "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa"
+    },
+    {
+      "actual": 0.304998932,
+      "anterior": 0.302598719,
+      "clave": "numeros.exterior.punching.ratio"
+    },
+    {
+      "actual": 309.624574,
+      "anterior": 317.292715,
+      "clave": "numeros.exterior.punching.soil_relief_kN"
+    },
+    {
+      "actual": 0.0024482232,
+      "anterior": 0.00239353473,
+      "clave": "numeros.exterior.rebar_options_x[0].As_required_m2"
+    },
+    {
+      "actual": 0.0024482232,
+      "anterior": 0.00239353473,
+      "clave": "numeros.exterior.rebar_options_x[1].As_required_m2"
+    },
+    {
+      "actual": 0.0024482232,
+      "anterior": 0.00239353473,
+      "clave": "numeros.exterior.rebar_options_x[2].As_required_m2"
+    },
+    {
+      "actual": 455.166077,
+      "anterior": 442.176357,
+      "clave": "numeros.exterior.shear_x.Vu_kN"
+    },
+    {
+      "actual": 0.357492812,
+      "anterior": 0.347290533,
+      "clave": "numeros.exterior.shear_x.ratio"
+    },
+    {
+      "actual": 0.00697650816,
+      "anterior": -0.00697650816,
+      "clave": "numeros.interior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 694.674244,
+      "anterior": 681.069224,
+      "clave": "numeros.statics[0].M_ext_corrected_kNm"
+    },
+    {
+      "actual": 8.29962867,
+      "anterior": -8.29962867,
+      "clave": "numeros.statics[0].M_int_corrected_kNm"
+    },
+    {
+      "actual": 972.543941,
+      "anterior": 953.496914,
+      "clave": "numeros.statics[1].M_ext_corrected_kNm"
+    },
+    {
+      "actual": 11.6194801,
+      "anterior": -11.6194801,
+      "clave": "numeros.statics[1].M_int_corrected_kNm"
+    },
+    {
+      "actual": 0.621632572,
+      "anterior": 0.609298065,
+      "clave": "numeros.traza[zap_ext/punching].result_value"
+    },
+    {
+      "actual": 0.357492812,
+      "anterior": 0.347290533,
+      "clave": "numeros.traza[zap_ext/shear_x].result_value"
+    },
+    {
+      "actual": -730.300785,
+      "anterior": -714.229856,
+      "clave": "numeros.traza[zap_ext/top_reinforcement_x].result_value"
+    }
+  ],
+  "Z3_cuerpo_rigido_equilibrio": [
+    {
+      "actual": -5.05133814e-05,
+      "anterior": 5.05133814e-05,
+      "clave": "numeros.exterior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 0.00256613768,
+      "anterior": 0.00256659617,
+      "clave": "numeros.exterior.flexure_x.As_required_m2"
+    },
+    {
+      "actual": 764.913801,
+      "anterior": 765.048286,
+      "clave": "numeros.exterior.flexure_x.Mu_kNm"
+    },
+    {
+      "actual": 1027.93721,
+      "anterior": 1028.00138,
+      "clave": "numeros.exterior.punching.Vu_kN"
+    },
+    {
+      "actual": 2082.39568,
+      "anterior": 2082.72544,
+      "clave": "numeros.exterior.punching.moment_transfer.Vu_effective_kN"
+    },
+    {
+      "actual": 2.02580046,
+      "anterior": 2.02599478,
+      "clave": "numeros.exterior.punching.moment_transfer.amplification_factor"
+    },
+    {
+      "actual": 553.381417,
+      "anterior": 553.520798,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.Mu_kNm"
+    },
+    {
+      "actual": 0.424259766,
+      "anterior": 0.424366625,
+      "clave": "numeros.exterior.punching.moment_transfer.axis_x.shear_stress_MPa"
+    },
+    {
+      "actual": 0.65181314,
+      "anterior": 0.651916357,
+      "clave": "numeros.exterior.punching.moment_transfer.ratio"
+    },
+    {
+      "actual": 0.41358898,
+      "anterior": 0.413614798,
+      "clave": "numeros.exterior.punching.moment_transfer.v_direct_MPa"
+    },
+    {
+      "actual": 0.837848746,
+      "anterior": 0.837981423,
+      "clave": "numeros.exterior.punching.moment_transfer.v_max_MPa"
+    },
+    {
+      "actual": 0.321755846,
+      "anterior": 0.321775931,
+      "clave": "numeros.exterior.punching.ratio"
+    },
+    {
+      "actual": 332.029086,
+      "anterior": 331.964918,
+      "clave": "numeros.exterior.punching.soil_relief_kN"
+    },
+    {
+      "actual": 0.00256613768,
+      "anterior": 0.00256659617,
+      "clave": "numeros.exterior.rebar_options_x[0].As_required_m2"
+    },
+    {
+      "actual": 0.00256613768,
+      "anterior": 0.00256659617,
+      "clave": "numeros.exterior.rebar_options_x[1].As_required_m2"
+    },
+    {
+      "actual": 0.00256613768,
+      "anterior": 0.00256659617,
+      "clave": "numeros.exterior.rebar_options_x[2].As_required_m2"
+    },
+    {
+      "actual": 475.151874,
+      "anterior": 475.260574,
+      "clave": "numeros.exterior.shear_x.Vu_kN"
+    },
+    {
+      "actual": 0.373189893,
+      "anterior": 0.373275268,
+      "clave": "numeros.exterior.shear_x.ratio"
+    },
+    {
+      "actual": -6.11698574e-05,
+      "anterior": 6.11698574e-05,
+      "clave": "numeros.interior.eccentricity_governing.ex_m"
+    },
+    {
+      "actual": 728.49645,
+      "anterior": 728.610299,
+      "clave": "numeros.statics[0].M_ext_corrected_kNm"
+    },
+    {
+      "actual": -0.0694529595,
+      "anterior": 0.0694529595,
+      "clave": "numeros.statics[0].M_int_corrected_kNm"
+    },
+    {
+      "actual": 1019.89503,
+      "anterior": 1020.05442,
+      "clave": "numeros.statics[1].M_ext_corrected_kNm"
+    },
+    {
+      "actual": -0.0972341434,
+      "anterior": 0.0972341434,
+      "clave": "numeros.statics[1].M_int_corrected_kNm"
+    },
+    {
+      "actual": 0.65181314,
+      "anterior": 0.651916357,
+      "clave": "numeros.traza[zap_ext/punching].result_value"
+    },
+    {
+      "actual": 0.373189893,
+      "anterior": 0.373275268,
+      "clave": "numeros.traza[zap_ext/shear_x].result_value"
+    },
+    {
+      "actual": -764.913801,
+      "anterior": -765.048286,
+      "clave": "numeros.traza[zap_ext/top_reinforcement_x].result_value"
+    }
+  ]
+}
