@@ -165,6 +165,19 @@ def check_shape_ratio(B_m: float, L_m: float, limit: float = MAX_L_OVER_B) -> Sh
     )
 
 
+def check_continuous_foundation(B_m: float, L_m: float, limit: float = MAX_L_OVER_B) -> ShapeRatioResult:
+    """E.050 5.17, el espejo de H6 (D13-1 A): la corrida exige L > 10B. Con L ≤ 10B es una zapata."""
+    mayor, menor = max(B_m, L_m), min(B_m, L_m)
+    ratio = mayor / menor
+    ok = ratio > limit + 1e-9
+    return ShapeRatioResult(
+        ratio=ratio, limit=limit, ok=ok, long_side_m=mayor, short_side_m=menor,
+        equation_substituted=(
+            f"{mayor:.3f} / {menor:.3f} = {ratio:.3f} {'>' if ok else '<='} {limit:.0f}"
+        ),
+    )
+
+
 # =========================================================================
 # E.050 art. 23.1 -- cimentación SUPERFICIAL
 # =========================================================================

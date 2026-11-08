@@ -44,6 +44,14 @@ from engine.foundation.top_reinforcement import (
 )
 from engine.foundation.unilateral_contact import ContactFieldImpossible, solve_unilateral_contact
 from engine.foundation.element_section import element_section, element_section_trace_entry
+from engine.foundation.strip_footing import (
+    STRIP_NODES_NOTE,
+    STRIP_PER_METER_NOTE,
+    StripDeclaration,
+    per_meter_transverse_demand,
+    rigid_body_trace_entry,
+    wall_punching_trace_entry,
+)
 from engine.beam.beam_shear import BeamShearResult
 from engine.foundation.depth_solver import (
     effective_qadm,
@@ -75,6 +83,7 @@ from engine.codes.peru.e050_soils import (
     SHAPE_RATIO_EXCEEDED_NOTE,
     SHAPE_RATIO_READING,
     check_shallow_foundation,
+    check_continuous_foundation,
     check_shape_ratio,
 )
 from engine.domain.combined_layout import (
@@ -630,8 +639,13 @@ def solve_combined_footing(
     top_cover: TopCoverDeclaration,
     assumed_bar_diameter_mm: float = 16.0,
     self_weight_dead_load_factor: float | None = None,
+    strip: StripDeclaration | None = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
+
+    `strip` (Fase 13, D13-1 A): la verifica como ZAPATA CORRIDA, otra tipología que comparte el
+    modelo longitudinal. Exige L > 10B y diseña el sentido transversal por metro
+    (`strip_footing.py`). Sin él, todo es como siempre.
 
     `top_cover` es obligatorio y sin valor por defecto: la tabla de E.060 §7.7.1 no
     da un recubrimiento único para la cara superior.
@@ -714,24 +728,42 @@ def solve_combined_footing(
     # --- E.050 art. 23.3: proporción en planta -------------------------------
     # Desde H6 (2026-09-20) la regla es la misma en las tres tipologías y vive en
     # `engine.codes.peru.e050_soils`. Aquí solo se traza.
-    forma = check_shape_ratio(B, L)
+    forma = check_continuous_foundation(B, L) if strip is not None else check_shape_ratio(B, L)
     ratio, shape_ok = forma.ratio, forma.ok
     trace.add(
         CalculationTraceEntry(
             id="shape_ratio",
-            description="Proporción de la zapata combinada",
-            equation_symbolic="lado mayor / lado menor <= 10",
+            description=(
+                "Proporción de la zapata corrida" if strip is not None
+                else "Proporción de la zapata combinada"
+            ),
+            equation_symbolic=(
+                "lado mayor / lado menor > 10" if strip is not None
+                else "lado mayor / lado menor <= 10"
+            ),
             equation_substituted=forma.equation_substituted,
             result_value=ratio,
             result_unit="—",
-            hypotheses=[SHAPE_RATIO_READING]
-            + ([] if shape_ok else [SHAPE_RATIO_EXCEEDED_NOTE]),
+            hypotheses=(
+                ["D13-1 A: la corrida es la cimentación continua de E.050 5.17 (L > 10B); con L ≤ 10B "
+                 "es una zapata, y la resuelven las otras tipologías. Es FAIL por alcance."]
+                if strip is not None
+                else [SHAPE_RATIO_READING] + ([] if shape_ok else [SHAPE_RATIO_EXCEEDED_NOTE])
+            ),
             code_name="E.050",
-            code_reference=forma.code_reference,
+            code_reference=("E.050 5.17 y art. 23.3" if strip is not None else forma.code_reference),
             status=CheckStatus.PASS if shape_ok else CheckStatus.FAIL,
         )
     )
-    if not shape_ok:
+    if strip is not None:
+        trace.add(rigid_body_trace_entry(strip))
+        if not shape_ok:
+            descartar(
+                "shape_ratio", "proporcion_no_mayor_que_10", None,
+                f"Proporción {ratio:.2f} ≤ 10: E.050 5.17 no la clasifica como cimentación "
+                f"continua; es una zapata.",
+            )
+    elif not shape_ok:
         descartar(
             "shape_ratio", "proporcion_mayor_que_10", None,
             f"Proporción {ratio:.2f} > 10: E.050 art. 23.3 clasifica esa forma como cimentación "
@@ -1131,8 +1163,12 @@ def solve_combined_footing(
             ),
         )
 
+    # Defecto corregido el 2026-11-08 (Fase 13): sin momento positivo, el «máximo» caía en el extremo
+    # libre, con M = 0, y se exigía allí la longitud de desarrollo con 0 cm disponibles. Sin demanda
+    # no hay sección crítica: solo el mínimo, con la referencia en el centro, como en la cara superior.
     bottom = _cara(
-        "inferior", dia_pos.M_max_positive_kNm, dia_pos.x_M_max_positive_m,
+        "inferior", dia_pos.M_max_positive_kNm,
+        dia_pos.x_M_max_positive_m if dia_pos.M_max_positive_kNm > 1e-9 else layout.longitudinal_length_m / 2.0,
         d_bottom, cover_bottom_m, traccionada=True,
     )
     top = (
@@ -1294,7 +1330,90 @@ def solve_combined_footing(
     transversal = "Y" if layout.longitudinal_direction == "X" else "X"
     dim_transversal = L if transversal == "Y" else B
     tiras: list[TransverseStrip] = []
-    for col in layout.columns:
+    # Corrida: el muro da la sección y su eje es el de sus nudos (APOYO_SIN_SECCION).
+    muro_elemento = None
+    muro_offset = 0.0
+    demanda_metro = None
+    if strip is not None:
+        nudos = [c for c in layout.columns if c.placement.column.element_type == "APOYO_SIN_SECCION"]
+        if not nudos:
+            raise ValueError("Una zapata corrida necesita los nudos del muro (APOYO_SIN_SECCION).")
+        desplazamientos = {
+            round(c.offset_y_m if transversal == "Y" else c.offset_x_m, 9) for c in nudos
+        }
+        if len(desplazamientos) != 1:
+            raise ValueError(
+                f"Los nudos de un muro recto están en un mismo eje; se recibieron {sorted(desplazamientos)}."
+            )
+        muro_offset = desplazamientos.pop()
+        muro_elemento = strip.wall_element(layout.longitudinal_length_m, layout.longitudinal_direction)
+        sec_muro = element_section(muro_elemento)
+        t_sec = sec_muro.by_m if transversal == "Y" else sec_muro.bx_m
+        combos_metro = [
+            (nombre, P, ex, ey) for nombre, P, ex, ey, _ in _combos_del_campo(layout) if P > 0.0
+        ]
+        demanda_metro = per_meter_transverse_demand(
+            combos_metro, B, L, layout.longitudinal_direction, muro_offset, t_sec, d_bottom,
+        )
+        largo_c = layout.longitudinal_length_m
+        Mu_total = demanda_metro.Mu_kNm_per_m * largo_c
+        res = design_flexure(
+            Mu_total, b_m=largo_c, h_m=h_m, d_m=d_bottom,
+            cantilever_m=demanda_metro.cantilever_section_m,
+            fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+        )
+        # El desarrollo se mide desde la CARA del muro (M3 B); el momento, desde su sección.
+        c_cara = max(demanda_metro.cantilever_section_m - (strip.wall_thickness_m - t_sec) / 2.0, 0.0)
+        armado = (
+            select_face_rebar(
+                "inferior", res.As_design_m2, width_m=largo_c, h_m=h_m, cover_m=cover_bottom_m,
+                fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
+                available_length_m=max(c_cara - cover_bottom_m, 0.0),
+            )
+            if res.As_design_m2 == res.As_design_m2 else None
+        )
+        estado_tira = armado.status if armado else res.status
+        tiras.append(
+            TransverseStrip(
+                column_label=strip.wall_label, strip_width_m=largo_c,
+                cantilever_m=demanda_metro.cantilever_section_m, Mu_kNm=Mu_total,
+                As_required_m2=res.As_required_m2, As_min_m2=res.As_min_m2,
+                As_design_m2=res.As_design_m2, rebar=armado, status=estado_tira,
+                criterion_note=STRIP_PER_METER_NOTE,
+            )
+        )
+        trace.add(
+            CalculationTraceEntry(
+                id=f"transverse_strip_{strip.wall_label}",
+                description=f"Flexión transversal de la corrida, por metro, bajo el muro {strip.wall_label}",
+                equation_symbolic="Mu/m = máx ∫ q⁺(s_extremo, t)·|t − t_sección| dt ; As = f(Mu/m · L)",
+                equation_substituted=(
+                    f"voladizo {demanda_metro.cantilever_section_m:.4f} m ({demanda_metro.side}), "
+                    f"s = {demanda_metro.longitudinal_position_m:+.3f} m, "
+                    f"Mu = {demanda_metro.Mu_kNm_per_m:.2f} kN·m/m -> "
+                    f"As = {res.As_design_m2 * 1e4 / largo_c:.2f} cm²/m"
+                ),
+                result_value=res.As_design_m2 * 1e4 / largo_c, result_unit="cm²/m",
+                hypotheses=[STRIP_PER_METER_NOTE]
+                + ([armado.note, armado.development_note] if armado else []),
+                governing_combo=demanda_metro.combo,
+                code_name="E.060", code_reference="§15.4.1; §15.4.2; §10.2",
+                status=estado_tira,
+            )
+        )
+        if estado_tira is CheckStatus.FAIL:
+            motivo, aspecto = "sección insuficiente", "seccion"
+            if armado is not None and not armado.development_ok:
+                aspecto = "longitud_desarrollo"
+                motivo = (
+                    f"longitud de desarrollo insuficiente ({armado.ld_required_m * 100:.1f} cm "
+                    f"exigidos frente a {armado.ld_available_m * 100:.1f} cm disponibles)"
+                )
+            elif armado is not None and not armado.spacing_ok:
+                motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
+            descartar(f"transverse_strip_{strip.wall_label}", aspecto, strip.wall_label,
+                      f"Franja transversal de {strip.wall_label}: {motivo}.")
+    for col in ([] if strip is not None else layout.columns):
         if not col.loads.factored:
             continue
         # El voladizo se mide con el lado de la columna EN la dirección transversal; el ancho
@@ -1382,7 +1501,8 @@ def solve_combined_footing(
                       f"Franja transversal de {col.label}: {motivo}.")
 
     # --- Acero transversal mínimo fuera de las franjas (D-1c, E.060 §15.10.4) ---
-    fuera = _transverse_outside_strips(
+    # En la corrida el armado transversal corre en toda la longitud: no hay nada fuera.
+    fuera = None if strip is not None else _transverse_outside_strips(
         layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
     )
     if fuera is not None:
@@ -1428,8 +1548,14 @@ def solve_combined_footing(
     # b_w = longitud completa de la zapata en ese plano, y Vu integrando la presión de
     # contacto sobre el área que queda fuera. Ver las tres notas de arriba.
     peor_vu, peor_vu_combo, peor_vu_col, peor_vu_c = 0.0, "", "", 0.0
+    if strip is not None:
+        # Corrida: por metro, con la presión pico y desde la sección del muro (b_w = 1 m).
+        peor_vu = demanda_metro.Vu_kN_per_m
+        peor_vu_combo = demanda_metro.Vu_combo or ""
+        peor_vu_col = strip.wall_label
+        peor_vu_c = demanda_metro.cantilever_section_m
     # Solo las FACTORIZADAS: el cortante es diseño por resistencia (E.060 §15.2.1).
-    for nombre in [c.name for c in layout.columns[0].loads.factored]:
+    for nombre in ([] if strip is not None else [c.name for c in layout.columns[0].loads.factored]):
         P_u = 0.0
         M_transv = 0.0
         for col in layout.columns:
@@ -1464,7 +1590,8 @@ def solve_combined_footing(
                     peor_vu_col, peor_vu_c = col.label, voladizo
 
     shear_t = check_shear_oneway(
-        peor_vu, concrete.fc_MPa, bw_m=layout.longitudinal_length_m, d_m=d_bottom, code=code
+        peor_vu, concrete.fc_MPa, bw_m=(1.0 if strip is not None else layout.longitudinal_length_m),
+        d_m=d_bottom, code=code,
     )
     trace.add(
         CalculationTraceEntry(
@@ -1474,14 +1601,16 @@ def solve_combined_footing(
             equation_substituted=(
                 f"Voladizo transversal gobernante {peor_vu_c:.4f} m en {peor_vu_col or '—'} "
                 f"(combinación {peor_vu_combo or '—'}), sección crítica a d = {d_bottom:.4f} m "
-                f"de la cara | b_w = {layout.longitudinal_length_m:.3f} m | "
+                f"de la cara | b_w = {(1.0 if strip is not None else layout.longitudinal_length_m):.3f} m | "
                 f"{shear_t.equation_substituted}"
             ),
             result_value=shear_t.Vu_kN, result_unit="kN",
             hypotheses=[
-                TRANSVERSE_SHEAR_NOTE,
-                TRANSVERSE_SHEAR_PRESSURE_NOTE,
-                TRANSVERSE_SHEAR_SECTION_NOTE,
+                *([STRIP_PER_METER_NOTE] if strip is not None else [
+                    TRANSVERSE_SHEAR_NOTE,
+                    TRANSVERSE_SHEAR_PRESSURE_NOTE,
+                    TRANSVERSE_SHEAR_SECTION_NOTE,
+                ]),
                 "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante.",
             ],
             governing_combo=peor_vu_combo or None,
@@ -1541,13 +1670,19 @@ def solve_combined_footing(
         combos_sup.append(TopCombo(nombre, P_res, ex_res, ey_res, sismo, f_cm, origen))
     transversal_sup: TopDirectionResult | None = None
     entrada_transversal = None
-    for col in layout.columns:
-        cc = col.placement.column
+    # En la corrida gobierna la cara del muro (M3 B): se evalúa una sola vez, con su rectángulo.
+    elementos_sup = [(c.label, c.placement.column, c.offset_x_m, c.offset_y_m) for c in layout.columns]
+    if strip is not None:
+        elementos_sup = [(
+            strip.wall_label, muro_elemento,
+            muro_offset if transversal == "X" else 0.0, muro_offset if transversal == "Y" else 0.0,
+        )]
+    for rotulo_sup, cc, off_x_sup, off_y_sup in elementos_sup:
         r_col = design_top_reinforcement(
             B_m=B, L_m=L, h_m=h_m,
             element_rect=(
-                col.offset_x_m - cc.bx_m / 2, col.offset_x_m + cc.bx_m / 2,
-                col.offset_y_m - cc.by_m / 2, col.offset_y_m + cc.by_m / 2,
+                off_x_sup - cc.bx_m / 2, off_x_sup + cc.bx_m / 2,
+                off_y_sup - cc.by_m / 2, off_y_sup + cc.by_m / 2,
             ),
             combos=combos_sup, W_total_kN=self_weight.W_total_kN,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
@@ -1563,7 +1698,7 @@ def solve_combined_footing(
                 if e.id == f"top_reinforcement_{dir_transversal.lower()}"
             )
             entrada_transversal.hypotheses.append(
-                f"Combinada: dirección TRANSVERSAL, cara de {col.label}, la que gobierna entre las "
+                f"Dirección TRANSVERSAL, cara de {rotulo_sup}, la que gobierna entre los elementos; "
                 "columnas; campo de la resultante de todas ellas. La dirección longitudinal se "
                 "diseña con el diagrama (flexure_top)."
             )
@@ -1590,8 +1725,12 @@ def solve_combined_footing(
         trace.add(entrada_levantamiento)
 
     punzonamientos: list[PunchingShearResult] = []
+    if strip is not None:
+        trace.add(wall_punching_trace_entry(strip.wall_label))
     for col in layout.columns:
         if col.placement.column.element_type == "APOYO_SIN_SECCION":
+            if strip is not None:
+                continue  # los nudos del muro: la entrada es una sola, la del muro
             # D13-6 A: es una carga, no una columna; no punzona. Se deja constancia en la traza.
             trace.add(
                 CalculationTraceEntry(
@@ -1669,8 +1808,21 @@ def solve_combined_footing(
             )
 
     # --- Fase 12: anclaje de cada elemento (P12-5 A) y estribos de borde (P12-7 A) ----
+    if strip is not None:
+        trace.add(element_section_trace_entry(muro_elemento, entry_id=f"element_section_{strip.wall_label}"))
+        anclaje_muro = anchorage_trace_entry(
+            muro_elemento, [k for c in layout.columns for k in c.loads.factored], h_m, cover_bottom_m, db,
+            concrete.fc_MPa, steel.fy_MPa,
+            entry_id=f"anchorage_{strip.wall_label}",
+            element_name=f"{muro_elemento.element_label} {strip.wall_label}",
+        )
+        trace.add(anclaje_muro)
+        if anclaje_muro.status is CheckStatus.FAIL:
+            descartar(f"anchorage_{strip.wall_label}", "anclaje", strip.wall_label, ANCHORAGE_DISCARD_REASON)
     for col in layout.columns:
         elemento = col.placement.column
+        if strip is not None and elemento.element_type == "APOYO_SIN_SECCION":
+            continue  # los nudos del muro no tienen elemento propio
         entrada_seccion = element_section_trace_entry(
             elemento, entry_id=f"element_section_{col.label}"
         )

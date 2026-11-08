@@ -510,6 +510,19 @@ def build_site_limits(dto: "schemas.SiteLimitsInput | None", units) -> SiteLimit
     return limites
 
 
+def build_strip(dto, units):
+    """La declaración de la corrida, en SI (Fase 13)."""
+    from engine.foundation.strip_footing import StripDeclaration
+
+    return StripDeclaration(
+        wall_label=dto.wall_label,
+        wall_thickness_m=length_to_m(dto.wall_thickness_m, units.length),
+        rigid_body=dto.rigid_body_declaration,
+        wall_vertical_bar=dto.wall_vertical_bar,
+        wall_vertical_bar_hooked=dto.wall_vertical_bar_hooked,
+    )
+
+
 def top_steel_summary(candidate) -> str | None:
     """«X: … · Y: …» del acero superior para la tabla comparativa; None si no se requiere."""
     x, y = top_rebar_label(candidate, "x"), top_rebar_label(candidate, "y")

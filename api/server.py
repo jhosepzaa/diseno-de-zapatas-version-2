@@ -134,6 +134,7 @@ def reference() -> dict:
 _PETICIONES_CON_UNIDADES: dict[str, type] = {
     "aislada": schemas.DesignRequest,
     "combinada": schemas.CombinedDesignRequest,
+    "corrida": schemas.StripDesignRequest,
     "conectada": schemas.ConnectedDesignRequest,
     "viga": schemas.BeamDesignRequest,
 }
@@ -556,6 +557,20 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
 
     El recubrimiento de la cara superior es obligatorio: la tabla de §7.7.1 no da un
     valor único para esa cara."""
+    return _design_combined(request)
+
+
+@app.post("/api/design-strip", response_model=schemas.CombinedDesignResponse)
+def design_strip(request: schemas.StripDesignRequest) -> schemas.CombinedDesignResponse:
+    """Diseño de zapata corrida (Fase 13): cimentación continua de E.050 5.17 bajo un muro recto.
+
+    Los nudos del muro van en `columns` como APOYO_SIN_SECCION. Sin rangos, la longitud es la del
+    muro y sus elementos, y el ancho se busca entre lo que permiten E.050 art. 23.1 y 5.17."""
+    return _design_combined(request, strip=mapping.build_strip(request.strip, request.units))
+
+
+def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
+    """El barrido de combinada y corrida; `strip` (`StripDeclaration`) la verifica como corrida."""
     from engine.analysis.beam_diagram import length_to_center_resultant
     from engine.optimization.combined_generator import (
         ColumnSpec,
@@ -639,10 +654,36 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
                 code=E060ConcreteCode(), contact_model=mapping.contact_model_for(request.soil),
-                top_cover=top_cover,
+                top_cover=top_cover, strip=strip,
             )
 
-        if automatico:
+        if automatico and strip is not None:
+            # Corrida: longitud fija, la de sus elementos, y ancho entre E.050 art. 23.1 y 5.17.
+            from engine.foundation.strip_footing import strip_search_ranges
+
+            elementos = [
+                (sp.distance_from_first_m,
+                 sp.column.bx_m if s.longitudinal_direction == "X" else sp.column.by_m)
+                for sp in specs
+            ]
+            r_c = strip_search_ranges(
+                elementos, soil.Df_m, length_to_m(s.width_step_m, units.length)
+            )
+            borde_declarado = r_c.pop("first_edge_m")
+            rangos = dict(
+                **r_c,
+                h_min_m=length_to_m(s.h_min_m, units.length),
+                h_max_m=length_to_m(s.h_max_m, units.length),
+                h_step_m=length_to_m(s.h_step_m, units.length),
+            )
+            nota_auto = (
+                f"Búsqueda automática de la corrida (heurística): longitud {r_c['length_min_m']:.3f} m, "
+                f"la del muro y sus elementos; ancho de {r_c['width_min_m']:.3f} a "
+                f"{r_c['width_max_m']:.3f} m, entre E.050 art. 23.1 (Df/B ≤ 5) y 5.17 (L > 10B). Cada "
+                f"geometría se verifica igual."
+            )
+            params, resultado = _barrer(rangos)
+        elif automatico:
             # Estimación y dos pasadas, en el motor (engine/optimization/auto_search.py).
             from engine.optimization.auto_search import auto_combined_search
 
@@ -888,13 +929,31 @@ class CombinedReportRequest(schemas.CombinedDesignRequest):
     alternative_id: str | None = None
 
 
+class StripReportRequest(schemas.StripDesignRequest):
+    """Igual que el diseño de la corrida, más cuál alternativa reportar."""
+
+    alternative_id: str | None = None
+
+
 @app.post("/api/report-combined", response_class=HTMLResponse)
 def report_combined(request: CombinedReportRequest) -> HTMLResponse:
     """Memoria de cálculo de zapata combinada, con los diagramas V(x) y M(x)."""
+    base = schemas.CombinedDesignRequest(**request.model_dump(exclude={"alternative_id"}))
+    return _report_combined(request, design_combined(base))
+
+
+@app.post("/api/report-strip", response_class=HTMLResponse)
+def report_strip(request: StripReportRequest) -> HTMLResponse:
+    """Memoria de cálculo de la zapata corrida."""
+    base = schemas.StripDesignRequest(**request.model_dump(exclude={"alternative_id"}))
+    return _report_combined(
+        request, design_strip(base), strip=mapping.build_strip(request.strip, request.units)
+    )
+
+
+def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
     from engine.reports.combined_report import render_combined_report_html
 
-    base = schemas.CombinedDesignRequest(**request.model_dump(exclude={"alternative_id"}))
-    respuesta = design_combined(base)
     if not respuesta.top:
         raise HTTPException(
             status_code=422,
@@ -966,6 +1025,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
             case=request.top_cover.case, explicit_mm=request.top_cover.explicit_mm
         ),
         self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
+        strip=strip,
     )
     return HTMLResponse(
         render_combined_report_html(
@@ -973,6 +1033,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
             f"{request.project_name} — alternativa {elegido.id}",
             units=ReportUnits.from_input(request.units),
             loads=[(f"Columna {sp.label}", sp.loads) for sp in specs],
+            es_corrida=strip is not None,
             combinations_note=_nota_conjunto(request),
         )
     )
