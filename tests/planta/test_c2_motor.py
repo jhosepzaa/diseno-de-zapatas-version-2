@@ -80,8 +80,8 @@ def _relativa(huella, columna_xy):
 def test_aislada_que_cabe_y_rotulo_del_motor_sin_reescribir(aisladas):
     ev = aisladas["C2"]
     assert ev.elegida is not None and ev.posicion_en_orden_del_motor == 0
-    assert all(t.status is CheckStatus.PASS for t in ev.traza)
-    # Con todo lo de planta en PASS, el rótulo es el del motor: la planta no reescribe el mapa.
+    assert all(t.status is (CheckStatus.INFO if t.id.endswith('.barra_vertical') else CheckStatus.PASS) for t in ev.traza)
+    # Geometría PASS y procedencia INFO: el rótulo es el del motor, sin reescribir el mapa.
     assert ev.rotulo == ev.elegida.status_label == status_label(ev.elegida.status, ev.elegida.open_tbds)
     escena = ev.resultado.respuesta["top"][0]["scene"]
     assert escena["alternative_id"] == ev.elegida.id
@@ -139,7 +139,7 @@ def test_comparador_aisladas_que_se_pisan_frente_a_combinada(proyecto):
     dos_aisladas, combinada = r["opciones"]
     assert [i["status"] for i in dos_aisladas["interferencias"]] == ["FAIL"]
     assert dos_aisladas["status_label"] == "RECHAZADA"
-    assert combinada["status_label"] == "CONFORME" and combinada["interferencias"] == []
+    assert combinada["status_label"] == "NO VERIFICADA" and combinada["interferencias"] == []  # P12-5: falta anclaje
     assert combinada["volumen_concreto_m3"] == combinada["grupos"][0]["volumen_concreto_m3"]
     vol = [o["volumen_concreto_m3"] for o in r["opciones"]]
     assert r["orden_del_motor"] == sorted([1, 2], key=lambda n: vol[n - 1])
@@ -180,7 +180,7 @@ def test_lotes_interferencia_entre_grupos_aprobados(proyecto):
 def test_lotes_elemento_sin_cimentacion_impide_conforme(proyecto):
     p = modelo.abrir(_datos(PLANTA, grupos=[_aprobado("G1", "combinada", ["C2", "C3"], proyecto)]))
     r = comparador.disenar_planta(p)
-    assert r["grupos"]["G1"]["status_label"] == "CONFORME"
+    assert r["grupos"]["G1"]["status_label"] == "NO VERIFICADA"  # P12-5: no se declaró barra/gancho
     assert r["estado_proyecto"] == "NO VERIFICADO" and r["status_label"] == "NO VERIFICADA"
     assert "C1" in r["pendientes"][0]
 

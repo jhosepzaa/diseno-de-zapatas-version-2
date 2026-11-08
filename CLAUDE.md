@@ -869,6 +869,16 @@ ni estribos. Detalle en `docs/fase9b_vano_libre_y_metricas_viga.md`.
 - Cada tarea termina en un commit local con mensaje descriptivo. **Push solo cuando el usuario
   lo pida.** Antes de tocar `main` para algo arriesgado, crear una rama o una etiqueta de
   respaldo. Nunca reescribir commits publicados ni forzar el push.
+- **Coordinación viva:** consultar antes de cada fase y antes de pedir datos
+  `D:/zapata-codex/docs/coordinacion_claude_codex_agente.md` y los datos del caso en
+  `D:/zapata-codex/proyectos/Edificio-4-niveles/datos_compartidos.json`. Un archivo homónimo
+  en otra copia de trabajo no se considera actualizado. Protocolo en
+  `docs/protocolo_coordinacion_chats.md`.
+- **Excepción aprobada de barra vertical (2026-11-05):**
+  `docs/prompt_codex_barra_vertical_por_defecto.md`: la planta usa 1/2" con gancho cuando
+  falta el dato, rotulado SUPUESTO; conserva declaraciones y permite cambiarlas por
+  tarjeta a petición explícita. No cambia los valores por defecto del motor ni autoriza
+  inventar otros datos o regenerar baselines.
 - Antes de sobrescribir un archivo existente, leerlo. Para comparar resultados, copiar antes
   al directorio temporal de la sesión o usar `git stash`/`git worktree` con un commit conocido.
 - Los finales de línea importan en las referencias verificadas por hash: `.gitattributes`

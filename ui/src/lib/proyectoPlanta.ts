@@ -1,4 +1,4 @@
-import type { SoilInput, UnitsInput } from "./api";
+import type { MaterialsInput, SoilInput, UnitsInput } from "./api";
 import type { ElementoPlanta } from "./elementos";
 import type { Vertice } from "./lote";
 import { UNIDADES_APUNTES } from "./unidadesPredeterminadas";
@@ -46,7 +46,7 @@ export interface BorradorPlanta {
   resto: Record<string, unknown>;
 }
 
-export interface MaterialesBorrador {
+export interface MaterialesBorrador extends Partial<Omit<MaterialsInput, 'fc_MPa' | 'fy_MPa'>> {
   fc_MPa: number | null;
   fy_MPa: number | null;
 }
@@ -113,7 +113,7 @@ export function contenidoDelBorrador(b: BorradorPlanta): Record<string, unknown>
     version: 2,
     nombre: b.nombre,
     unidades: b.unidades,
-    materiales: { fc_MPa: b.materiales.fc_MPa, fy_MPa: b.materiales.fy_MPa },
+    materiales: { ...b.materiales },
     terreno: {
       lote: { vertices: t.lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) },
       perfil_suelo: t.perfil_suelo,
@@ -131,14 +131,14 @@ export function proyectoV2(b: BorradorPlanta): Record<string, unknown> | null {
 }
 
 /** Partes del v2 que el borrador guarda aparte, en `resto`, sin editarlas. */
-const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1"];
+const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1", "revision_lindero"];
 
 /** El borrador con lo que trae un archivo v2 (por ejemplo, el que devuelve una tarjeta del
  * agente aceptada): elementos, lote, suelo y materiales, y el resto tal cual. */
 export function desdeProyectoV2(b: BorradorPlanta, p: Record<string, unknown>): BorradorPlanta {
   const terreno = (p.terreno ?? {}) as Record<string, unknown>;
   const lote = (terreno.lote as { vertices?: { x_m: number; y_m: number }[] } | null)?.vertices;
-  const materiales = (p.materiales ?? {}) as { fc_MPa?: number; fy_MPa?: number };
+  const materiales = (p.materiales ?? {}) as Partial<MaterialesBorrador>;
   const resto: Record<string, unknown> = {};
   for (const k of PARTES_RESTO) if (p[k] !== undefined) resto[k] = p[k];
   return {
@@ -151,6 +151,7 @@ export function desdeProyectoV2(b: BorradorPlanta, p: Record<string, unknown>): 
       suelo: terreno.suelo ? { ...b.terreno.suelo, ...(terreno.suelo as object) } : b.terreno.suelo,
     },
     materiales: {
+      ...materiales,
       fc_MPa: materiales.fc_MPa ?? b.materiales.fc_MPa,
       fy_MPa: materiales.fy_MPa ?? b.materiales.fy_MPa,
     },

@@ -84,7 +84,7 @@ describe("tarjeta del agente aceptada: el v2 vuelve al borrador", () => {
     const b = borradorVacio();
     b.terreno.lote = [{ x_m: 0, y_m: 0 }, { x_m: 10, y_m: 0 }, { x_m: 10, y_m: 8 }];
     b.terreno.suelo = { ...b.terreno.suelo, qadm_kPa: 2, gamma_kNm3: 1.8, Df_m: 1.5 };
-    b.materiales = { fc_MPa: 210, fy_MPa: 4200 };
+    b.materiales = { fc_MPa: 210, fy_MPa: 4200, bar_type: 'corrugada', concrete_unit_weight_kNm3: 2.4 };
     const v2 = proyectoV2(b)!;
     const grupos = [{ id: "G1", tipologia: "aislada", miembros: ["C1"] }];
     const registro = [{ accion: "crear_grupo", tarjeta: "T1" }];
@@ -92,9 +92,11 @@ describe("tarjeta del agente aceptada: el v2 vuelve al borrador", () => {
     expect(nuevo.resto).toEqual({ grupos, registro });
     expect(nuevo.elementos).toEqual([{ id: "C1" }]);
     expect(nuevo.terreno.lote).toEqual(b.terreno.lote);
+    expect(nuevo.materiales).toEqual(b.materiales);
     const otra = proyectoV2(nuevo)!;
     expect(otra.grupos).toEqual(grupos);
     expect(otra.registro).toEqual(registro);
     expect(otra.formato).toBe("zapata-proyecto");
+    expect(otra.materiales).toEqual(b.materiales);
   });
 });

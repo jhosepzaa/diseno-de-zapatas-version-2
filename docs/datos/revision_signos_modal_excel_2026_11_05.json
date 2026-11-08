@@ -1,0 +1,571 @@
+{
+  "archivo": "D:\\Usuarios\\Documents\\etabs\\S17_MATERIAL UTILIZADO\\S17_MATERIAL UTILIZADO\\CORRECCIÓN SIGNOS X-Y.xlsx",
+  "sha256": "97758d3becd88aeb900851760edeb40a3e197adc30e907438b721973726e1598",
+  "hojas": [
+    {
+      "nombre": "SIGNO X",
+      "filas_datos": [
+        3,
+        73
+      ],
+      "apoyos": 71,
+      "apoyos_unicos": 71,
+      "fuente_casos": [
+        "SXDISEÑO"
+      ],
+      "fuente_modos": [
+        "MODO X"
+      ],
+      "niveles": [
+        "Base"
+      ],
+      "unidades": {
+        "G": "tonf",
+        "H": "tonf",
+        "I": "tonf",
+        "J": "tonf-m",
+        "K": "tonf-m",
+        "L": "tonf-m"
+      },
+      "desparejados": [],
+      "formulas_distintas": [],
+      "caches_inconsistentes": [],
+      "errores_excel": [],
+      "fuentes_espectrales_negativas": [],
+      "modal_cero_y_espectro_no_cero": [
+        {
+          "fila": 29,
+          "apoyo": "190",
+          "componente": "MZ",
+          "modal": "Y29",
+          "cqc": "L29",
+          "resultado": "AO29",
+          "magnitud": 2.953e-05
+        },
+        {
+          "fila": 30,
+          "apoyo": "195",
+          "componente": "MZ",
+          "modal": "Y30",
+          "cqc": "L30",
+          "resultado": "AO30",
+          "magnitud": 3.388e-06
+        },
+        {
+          "fila": 31,
+          "apoyo": "200",
+          "componente": "MZ",
+          "modal": "Y31",
+          "cqc": "L31",
+          "resultado": "AO31",
+          "magnitud": 2.963e-05
+        },
+        {
+          "fila": 32,
+          "apoyo": "205",
+          "componente": "MZ",
+          "modal": "Y32",
+          "cqc": "L32",
+          "resultado": "AO32",
+          "magnitud": 2.849e-05
+        },
+        {
+          "fila": 34,
+          "apoyo": "320",
+          "componente": "MZ",
+          "modal": "Y34",
+          "cqc": "L34",
+          "resultado": "AO34",
+          "magnitud": 6.885e-06
+        },
+        {
+          "fila": 35,
+          "apoyo": "324",
+          "componente": "MZ",
+          "modal": "Y35",
+          "cqc": "L35",
+          "resultado": "AO35",
+          "magnitud": 1.007e-05
+        },
+        {
+          "fila": 36,
+          "apoyo": "328",
+          "componente": "MZ",
+          "modal": "Y36",
+          "cqc": "L36",
+          "resultado": "AO36",
+          "magnitud": 2.043e-05
+        },
+        {
+          "fila": 38,
+          "apoyo": "340",
+          "componente": "MZ",
+          "modal": "Y38",
+          "cqc": "L38",
+          "resultado": "AO38",
+          "magnitud": 1.916e-05
+        },
+        {
+          "fila": 40,
+          "apoyo": "422",
+          "componente": "MZ",
+          "modal": "Y40",
+          "cqc": "L40",
+          "resultado": "AO40",
+          "magnitud": 1.323e-05
+        },
+        {
+          "fila": 41,
+          "apoyo": "426",
+          "componente": "MZ",
+          "modal": "Y41",
+          "cqc": "L41",
+          "resultado": "AO41",
+          "magnitud": 1.329e-05
+        },
+        {
+          "fila": 42,
+          "apoyo": "430",
+          "componente": "MZ",
+          "modal": "Y42",
+          "cqc": "L42",
+          "resultado": "AO42",
+          "magnitud": 2.279e-05
+        },
+        {
+          "fila": 44,
+          "apoyo": "442",
+          "componente": "MZ",
+          "modal": "Y44",
+          "cqc": "L44",
+          "resultado": "AO44",
+          "magnitud": 2.871e-05
+        },
+        {
+          "fila": 45,
+          "apoyo": "447",
+          "componente": "MZ",
+          "modal": "Y45",
+          "cqc": "L45",
+          "resultado": "AO45",
+          "magnitud": 2.352e-06
+        },
+        {
+          "fila": 46,
+          "apoyo": "452",
+          "componente": "MZ",
+          "modal": "Y46",
+          "cqc": "L46",
+          "resultado": "AO46",
+          "magnitud": 2.751e-05
+        },
+        {
+          "fila": 47,
+          "apoyo": "457",
+          "componente": "MZ",
+          "modal": "Y47",
+          "cqc": "L47",
+          "resultado": "AO47",
+          "magnitud": 3.27e-05
+        },
+        {
+          "fila": 49,
+          "apoyo": "524",
+          "componente": "MZ",
+          "modal": "Y49",
+          "cqc": "L49",
+          "resultado": "AO49",
+          "magnitud": 2.954e-05
+        },
+        {
+          "fila": 50,
+          "apoyo": "529",
+          "componente": "MZ",
+          "modal": "Y50",
+          "cqc": "L50",
+          "resultado": "AO50",
+          "magnitud": 3.23e-06
+        },
+        {
+          "fila": 51,
+          "apoyo": "534",
+          "componente": "MZ",
+          "modal": "Y51",
+          "cqc": "L51",
+          "resultado": "AO51",
+          "magnitud": 2.96e-05
+        },
+        {
+          "fila": 52,
+          "apoyo": "539",
+          "componente": "MZ",
+          "modal": "Y52",
+          "cqc": "L52",
+          "resultado": "AO52",
+          "magnitud": 2.796e-05
+        },
+        {
+          "fila": 54,
+          "apoyo": "654",
+          "componente": "MZ",
+          "modal": "Y54",
+          "cqc": "L54",
+          "resultado": "AO54",
+          "magnitud": 7.03e-06
+        },
+        {
+          "fila": 55,
+          "apoyo": "658",
+          "componente": "MZ",
+          "modal": "Y55",
+          "cqc": "L55",
+          "resultado": "AO55",
+          "magnitud": 9.533e-06
+        },
+        {
+          "fila": 56,
+          "apoyo": "662",
+          "componente": "MZ",
+          "modal": "Y56",
+          "cqc": "L56",
+          "resultado": "AO56",
+          "magnitud": 2.257e-05
+        },
+        {
+          "fila": 58,
+          "apoyo": "699",
+          "componente": "MZ",
+          "modal": "Y58",
+          "cqc": "L58",
+          "resultado": "AO58",
+          "magnitud": 1.93e-05
+        },
+        {
+          "fila": 60,
+          "apoyo": "711",
+          "componente": "MZ",
+          "modal": "Y60",
+          "cqc": "L60",
+          "resultado": "AO60",
+          "magnitud": 1.312e-05
+        },
+        {
+          "fila": 61,
+          "apoyo": "716",
+          "componente": "MZ",
+          "modal": "Y61",
+          "cqc": "L61",
+          "resultado": "AO61",
+          "magnitud": 1.302e-05
+        },
+        {
+          "fila": 62,
+          "apoyo": "721",
+          "componente": "MZ",
+          "modal": "Y62",
+          "cqc": "L62",
+          "resultado": "AO62",
+          "magnitud": 2.521e-05
+        },
+        {
+          "fila": 64,
+          "apoyo": "831",
+          "componente": "MZ",
+          "modal": "Y64",
+          "cqc": "L64",
+          "resultado": "AO64",
+          "magnitud": 2.872e-05
+        },
+        {
+          "fila": 65,
+          "apoyo": "835",
+          "componente": "MZ",
+          "modal": "Y65",
+          "cqc": "L65",
+          "resultado": "AO65",
+          "magnitud": 2.187e-06
+        },
+        {
+          "fila": 66,
+          "apoyo": "839",
+          "componente": "MZ",
+          "modal": "Y66",
+          "cqc": "L66",
+          "resultado": "AO66",
+          "magnitud": 2.753e-05
+        },
+        {
+          "fila": 67,
+          "apoyo": "843",
+          "componente": "MZ",
+          "modal": "Y67",
+          "cqc": "L67",
+          "resultado": "AO67",
+          "magnitud": 3.448e-05
+        }
+      ],
+      "puntos_no_en_f2k": [],
+      "puntos_f2k_faltantes": [],
+      "muestra_apoyo_6": {
+        "fila": 3,
+        "espectral": [
+          1.9332,
+          0.7864,
+          7.5498,
+          0.2603,
+          4.147,
+          0.028
+        ],
+        "modal": [
+          0.0171,
+          0.0068,
+          -0.0661,
+          -0.0023,
+          0.0369,
+          0.0002
+        ],
+        "resultado": [
+          1.9332,
+          0.7864,
+          -7.5498,
+          -0.2603,
+          4.147,
+          0.028
+        ]
+      }
+    },
+    {
+      "nombre": "SIGNO Y",
+      "filas_datos": [
+        3,
+        73
+      ],
+      "apoyos": 71,
+      "apoyos_unicos": 71,
+      "fuente_casos": [
+        "SYDISEÑO"
+      ],
+      "fuente_modos": [
+        "MODO Y"
+      ],
+      "niveles": [
+        "Base"
+      ],
+      "unidades": {
+        "G": "tonf",
+        "H": "tonf",
+        "I": "tonf",
+        "J": "tonf-m",
+        "K": "tonf-m",
+        "L": "tonf-m"
+      },
+      "desparejados": [],
+      "formulas_distintas": [],
+      "caches_inconsistentes": [],
+      "errores_excel": [],
+      "fuentes_espectrales_negativas": [],
+      "modal_cero_y_espectro_no_cero": [
+        {
+          "fila": 29,
+          "apoyo": "190",
+          "componente": "MZ",
+          "modal": "Y29",
+          "cqc": "L29",
+          "resultado": "AO29",
+          "magnitud": 1.078e-05
+        },
+        {
+          "fila": 30,
+          "apoyo": "195",
+          "componente": "MZ",
+          "modal": "Y30",
+          "cqc": "L30",
+          "resultado": "AO30",
+          "magnitud": 6.458e-06
+        },
+        {
+          "fila": 31,
+          "apoyo": "200",
+          "componente": "MZ",
+          "modal": "Y31",
+          "cqc": "L31",
+          "resultado": "AO31",
+          "magnitud": 1.606e-05
+        },
+        {
+          "fila": 34,
+          "apoyo": "320",
+          "componente": "MZ",
+          "modal": "Y34",
+          "cqc": "L34",
+          "resultado": "AO34",
+          "magnitud": 8.945e-06
+        },
+        {
+          "fila": 35,
+          "apoyo": "324",
+          "componente": "MZ",
+          "modal": "Y35",
+          "cqc": "L35",
+          "resultado": "AO35",
+          "magnitud": 9.098e-06
+        },
+        {
+          "fila": 41,
+          "apoyo": "426",
+          "componente": "MZ",
+          "modal": "Y41",
+          "cqc": "L41",
+          "resultado": "AO41",
+          "magnitud": 1.236e-05
+        },
+        {
+          "fila": 44,
+          "apoyo": "442",
+          "componente": "MZ",
+          "modal": "Y44",
+          "cqc": "L44",
+          "resultado": "AO44",
+          "magnitud": 1.022e-05
+        },
+        {
+          "fila": 45,
+          "apoyo": "447",
+          "componente": "MZ",
+          "modal": "Y45",
+          "cqc": "L45",
+          "resultado": "AO45",
+          "magnitud": 6.803e-06
+        },
+        {
+          "fila": 46,
+          "apoyo": "452",
+          "componente": "MZ",
+          "modal": "Y46",
+          "cqc": "L46",
+          "resultado": "AO46",
+          "magnitud": 7.742e-06
+        },
+        {
+          "fila": 49,
+          "apoyo": "524",
+          "componente": "MZ",
+          "modal": "Y49",
+          "cqc": "L49",
+          "resultado": "AO49",
+          "magnitud": 8.906e-06
+        },
+        {
+          "fila": 50,
+          "apoyo": "529",
+          "componente": "MZ",
+          "modal": "Y50",
+          "cqc": "L50",
+          "resultado": "AO50",
+          "magnitud": 5.835e-06
+        },
+        {
+          "fila": 51,
+          "apoyo": "534",
+          "componente": "MZ",
+          "modal": "Y51",
+          "cqc": "L51",
+          "resultado": "AO51",
+          "magnitud": 8.258e-06
+        },
+        {
+          "fila": 54,
+          "apoyo": "654",
+          "componente": "MZ",
+          "modal": "Y54",
+          "cqc": "L54",
+          "resultado": "AO54",
+          "magnitud": 1.021e-05
+        },
+        {
+          "fila": 55,
+          "apoyo": "658",
+          "componente": "MZ",
+          "modal": "Y55",
+          "cqc": "L55",
+          "resultado": "AO55",
+          "magnitud": 6.878e-06
+        },
+        {
+          "fila": 60,
+          "apoyo": "711",
+          "componente": "MZ",
+          "modal": "Y60",
+          "cqc": "L60",
+          "resultado": "AO60",
+          "magnitud": 1.149e-05
+        },
+        {
+          "fila": 61,
+          "apoyo": "716",
+          "componente": "MZ",
+          "modal": "Y61",
+          "cqc": "L61",
+          "resultado": "AO61",
+          "magnitud": 1.273e-05
+        },
+        {
+          "fila": 64,
+          "apoyo": "831",
+          "componente": "MZ",
+          "modal": "Y64",
+          "cqc": "L64",
+          "resultado": "AO64",
+          "magnitud": 4.567e-06
+        },
+        {
+          "fila": 65,
+          "apoyo": "835",
+          "componente": "MZ",
+          "modal": "Y65",
+          "cqc": "L65",
+          "resultado": "AO65",
+          "magnitud": 6.165e-06
+        },
+        {
+          "fila": 66,
+          "apoyo": "839",
+          "componente": "MZ",
+          "modal": "Y66",
+          "cqc": "L66",
+          "resultado": "AO66",
+          "magnitud": 3.332e-06
+        }
+      ],
+      "puntos_no_en_f2k": [],
+      "puntos_f2k_faltantes": [],
+      "muestra_apoyo_6": {
+        "fila": 3,
+        "espectral": [
+          0.499,
+          2.5081,
+          23.1251,
+          0.8124,
+          3.0518,
+          0.0898
+        ],
+        "modal": [
+          -0.017,
+          -0.0785,
+          0.718,
+          0.0254,
+          -0.0978,
+          -0.0029
+        ],
+        "resultado": [
+          -0.499,
+          -2.5081,
+          23.1251,
+          0.8124,
+          -3.0518,
+          -0.0898
+        ]
+      }
+    }
+  ]
+}

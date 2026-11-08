@@ -18,15 +18,8 @@ from typing import Any
 from pydantic import ValidationError
 
 from engine.results.status import CheckStatus
-from planta import candidatas, comparador, derivacion, herramientas, modelo
+from planta import candidatas, comparador, derivacion, herramientas, modelo, motor
 from planta.evaluacion import Evaluacion, base_de, evaluar, ordenar_miembros
-
-NOTA_ACCION_MOTOR = (
-    "La explicación es la del motor (su primera hipótesis). La tabla que dice dónde declara el "
-    "proyectista cada dato vive hoy en la interfaz (ui/src/lib/pendientes.ts) y aún no la sirve "
-    "el motor: pedida a la sesión principal."
-)
-
 
 def _ahora() -> datetime:
     return datetime.now(timezone.utc)
@@ -49,12 +42,13 @@ class Tarjeta:
     respondida_en: datetime | None = None
     error: str | None = None
     revision_proyecto: str | None = None
+    detalle_lindero: dict | None = None
 
     def a_json(self) -> dict:
         return {"id": self.id, "estado": self.estado, "creada_en": self.creada_en.isoformat(),
                 "respondida_en": self.respondida_en.isoformat() if self.respondida_en else None,
                 "error": self.error, "revision_proyecto": self.revision_proyecto,
-                **self.propuesta.model_dump(mode="json")}
+                **self.propuesta.model_dump(mode="json"), 'detalle_lindero': self.detalle_lindero}
 
 
 @dataclass
@@ -66,6 +60,8 @@ class Sesion:
     tarjetas: dict[str, Tarjeta] = field(default_factory=dict)
     mensajes: list = field(default_factory=list)                      # historial con el modelo
     en_curso: str | None = None                                       # herramienta que corre ahora (indicador)
+    revisiones_lindero: dict[str, dict] = field(default_factory=dict)   # id → documento previsualizado, nunca aplicado por el modelo
+    lecturas_archivos: dict[str, dict] = field(default_factory=dict)
 
     def __post_init__(self):
         self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
@@ -101,11 +97,51 @@ class Sesion:
         salida["aviso_e030_65_1"] = comparador.aviso_e030_65_1(p)
         salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]
         salida["sin_cargas"] = [e.id for e in p.elementos if not e.cargas]
+        from planta.lindero_modelo import vigente
+        salida['revision_lindero_vigente'] = vigente(p.revision_lindero, p.terreno.lote.vertices if p.terreno.lote else [])
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
         salida["conocimiento_contextual"] = consultar()
+        from planta.barras import efectivos
+        salida['barras_verticales_efectivas'] = [efectivos(e) for e in p.elementos if not e.fuera_de_alcance]
+        if d.revisar_lindero is not None or d.estimar_alineacion:
+            from planta.alineacion import estimar
+            from planta.linderos import vista_previa
+            doc = d.revisar_lindero or (p.revision_lindero.documento if p.revision_lindero else None)
+            if doc is None:
+                raise ErrorHerramienta('Falta un documento de lindero con referencias CAD/modelo.')
+            try:
+                if d.estimar_alineacion:
+                    a = estimar(doc.alineacion.referencias if doc.alineacion else [])
+                    doc = doc.model_copy(update={'alineacion': a})
+                vista = vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [],
+                                     self.proyecto['elementos'], p.unidades.length)
+            except (ValueError, OverflowError) as exc:
+                raise ErrorHerramienta(str(exc)) from exc
+            rid = f'R{len(self.revisiones_lindero) + 1}'
+            self.revisiones_lindero[rid] = {'documento': doc.model_dump(mode='json'),
+                                          'revision_proyecto': self.revision_proyecto}
+            salida['revision_lindero_propuesta'] = {'id': rid, **vista}
         return salida
 
     def _leer_etabs(self, d: herramientas.LeerEtabsEntrada) -> dict:
+        if d.archivo.lower().endswith('.f2k'):
+            from etabs.intercambio import leer as leer_archivos
+            if not d.ruta_excel or d.correspondencia_archivos is None:
+                raise ErrorHerramienta('F2K requiere el Excel y la correspondencia de casos/hojas declarada.')
+            try:
+                lectura=leer_archivos(d.archivo,d.ruta_excel,d.correspondencia_archivos)
+            except (ValueError,OSError,OverflowError) as exc:
+                raise ErrorHerramienta(str(exc)) from exc
+            ids=set(d.apoyos_archivos or lectura['agrupacion_geometrica']['apoyos_sin_seccion_ni_linea'])
+            if ids-lectura['apoyos'].keys(): raise ErrorHerramienta('Apoyos solicitados no presentes en el archivo.')
+            aid=f'A{len(self.lecturas_archivos)+1}'; self.lecturas_archivos[aid]=lectura
+            return {'lectura':aid,'resumen':{
+                'apoyos':len(lectura['apoyos']),'vectores':len(lectura['reacciones_por_apoyo_y_caso']),
+                'fuentes':lectura['fuentes'],'avisos':lectura['avisos'],
+                'agrupacion_geometrica':lectura['agrupacion_geometrica'],
+                'apoyos_solicitados':{k:v for k,v in lectura['apoyos'].items() if k in ids},
+                'reacciones_solicitadas':[r for r in lectura['reacciones_por_apoyo_y_caso'] if r['apoyo'] in ids]},
+                'propuesta':{'solo_revision':True,'motivo':'Datos conservados para el contrato de muros y apoyos sin sección; esta lectura no aplica números al proyecto.'}}
         from etabs import correspondencia
         from etabs.lector_api22 import leer
 
@@ -140,6 +176,8 @@ class Sesion:
         return comparador.disenar_planta(self._p(), d.grupos, registro=self.evaluaciones)
 
     def _leer_pendientes(self, d: herramientas.LeerPendientesEntrada) -> dict:
+        from api.pendientes import ContextoPendientes, pendientes_no_verificado
+
         evs = ([self._evaluacion(d.grupo)] if d.grupo else list(self.evaluaciones.values()))
         pendientes = []
         for ev in evs:
@@ -147,11 +185,22 @@ class Sesion:
                 if t.status is CheckStatus.NOT_VERIFIED:
                     pendientes.append({"grupo": ev.clave, "scope": t.scope, "id": t.id, "descripcion": t.description,
                                        "open_tbd": t.open_tbd, "accion_que_lo_resuelve": t.hypotheses[-1]})
-            for t in _traza_motor(ev):
+            traza_motor = _traza_motor(ev)
+            peticion = ev.peticion or {}
+            columnas = peticion.get('columns') or [peticion.get('exterior') or {}, peticion.get('interior') or {}]
+            por_casos = bool(peticion.get('load_cases')) or any(c.get('load_cases') for c in columnas)
+            contexto = ContextoPendientes(
+                modoDirecto=not por_casos,
+                muDeclarado=(peticion.get('soil') or {}).get('mu_friction_soil_concrete') is not None,
+                factorPesoVigaDeclarado=(peticion.get('beam') or {}).get('self_weight_dead_load_factor') is not None,
+            )
+            acciones = {(p.ambito, p.clave.split(':', 1)[1]): p.comoResolver
+                        for p in pendientes_no_verificado(traza_motor, contexto)}
+            for t in traza_motor:
                 if t.get("status") == "NO VERIFICADO":
                     pendientes.append({"grupo": ev.clave, "scope": t.get("scope") or "", "id": t["id"],
                                        "descripcion": t["description"], "open_tbd": t.get("open_tbd"),
-                                       "accion_que_lo_resuelve": (t["hypotheses"] or [""])[0] + " — " + NOTA_ACCION_MOTOR})
+                                       "accion_que_lo_resuelve": acciones[(t.get('scope'), t['id'])]})
         return {"pendientes": pendientes}
 
     def _explicar_rechazo(self, d: herramientas.ExplicarRechazoEntrada) -> dict:
@@ -179,6 +228,10 @@ class Sesion:
         p = self._p()
         ids = {e.id for e in p.elementos}
         grupos = {g.id for g in p.grupos}
+        if d.accion == 'declarar_barras' and d.elementos and set(d.elementos)-ids:
+            raise ErrorHerramienta('La declaración de barras nombra elementos que no existen.')
+        if d.accion == 'aplicar_lindero':
+            self._documento_lindero(d.revision_lindero)
         if d.miembros and set(d.miembros) - ids:
             raise ErrorHerramienta(f"Elementos que no existen: {sorted(set(d.miembros) - ids)}.")
         if d.accion in ("deshacer_grupo", "elegir_alternativa") and d.grupo not in grupos:
@@ -194,9 +247,31 @@ class Sesion:
             errores = co.validar(self.lecturas[d.lectura_etabs], co.Correspondencia(**d.correspondencia.model_dump()))
             if errores:
                 raise ErrorHerramienta(" ".join(errores))
+        if d.accion == "crear_grupo":
+            try:
+                self._preparar_grupo(p, d.tipologia, d.miembros)
+            except ValueError as exc:
+                raise ErrorHerramienta(str(exc)) from exc
         tid = f"T{len(self.tarjetas) + 1}"
         self.tarjetas[tid] = Tarjeta(tid, d, _ahora(), revision_proyecto=self.revision_proyecto)
+        if d.accion == 'aplicar_lindero':
+            from planta.lindero_modelo import DocumentoLindero
+            from planta.linderos import vista_previa
+            doc = DocumentoLindero.model_validate(self._documento_lindero(d.revision_lindero))
+            v = vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [], [], p.unidades.length)
+            self.tarjetas[tid].detalle_lindero = {
+                'documento': v['documento'], 'lote': v['lote'], 'unidad': v['unidad'],
+                'area_m2': v['area_m2'], 'ajuste': v['ajuste'], 'avisos': v['avisos'],
+            }
         return {"tarjeta": tid}
+
+    def _documento_lindero(self, rid: str) -> dict:
+        revision = self.revisiones_lindero.get(rid)
+        if revision is None:
+            raise ErrorHerramienta('La revisión de lindero no existe: usa leer_proyecto para previsualizarla primero.')
+        if revision['revision_proyecto'] != self.revision_proyecto:
+            raise ProyectoDesactualizado('El proyecto cambió después de revisar el lindero. Actualiza la vista previa.')
+        return revision['documento']
 
     def _evaluacion(self, clave: str) -> Evaluacion:
         if clave not in self.evaluaciones:
@@ -204,6 +279,17 @@ class Sesion:
         return self.evaluaciones[clave]
 
     # --------------------------------------------------------------- tarjetas
+
+    @staticmethod
+    def _preparar_grupo(proyecto, tipologia: str, miembros: list[str]) -> tuple[list[str], dict]:
+        base = base_de(proyecto, tipologia, miembros)
+        miembros = ordenar_miembros(proyecto, tipologia, miembros, base)
+        peticion = derivacion.peticion_efectiva(proyecto, tipologia, miembros, base)
+        _, faltan = motor.validar_peticion(tipologia, peticion)
+        if faltan:
+            raise ValueError(f"Faltan datos del grupo {tipologia}. Declárelos en 03 Cimentaciones › Datos de grupo: "
+                             + "; ".join(faltan))
+        return miembros, peticion
 
     def responder_tarjeta(self, tid: str, aceptar: bool) -> dict:
         """La respuesta del PROYECTISTA. Aceptar aplica la propuesta; las dos quedan en el registro."""
@@ -229,10 +315,26 @@ class Sesion:
         return self.proyecto
 
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
-        if d.accion == "crear_grupo":
+        if d.accion == 'declarar_barras':
+            from planta.unidades import regenerar_peticiones
+            from planta.barras import declarar
+            datos['elementos']=declarar(datos['elementos'],d.elementos,d.todos_elementos,d.barra_vertical,d.gancho_vertical)
+            datos=regenerar_peticiones(datos)
+        elif d.accion == 'aplicar_lindero':
+            from planta.lindero_modelo import DocumentoLindero
+            from planta.linderos import aplicar, vista_previa
+            from planta.unidades import regenerar_peticiones
+            doc = DocumentoLindero.model_validate(self._documento_lindero(d.revision_lindero))
+            p = self._p()
+            parche = aplicar(vista_previa(doc, p.terreno.lote.vertices if p.terreno.lote else [],
+                                          datos['elementos'], p.unidades.length))
+            datos['terreno']['lote'] = parche['lote']
+            datos['revision_lindero'] = parche['revision_lindero']
+            datos.setdefault('registro', []).append(parche['entrada_registro'])
+            datos = regenerar_peticiones(datos)
+        elif d.accion == "crear_grupo":
             p = modelo.abrir(datos)
-            base = base_de(p, d.tipologia, d.miembros)
-            miembros = ordenar_miembros(p, d.tipologia, d.miembros, base)
+            miembros, peticion = self._preparar_grupo(p, d.tipologia, d.miembros)
             usados = {g["id"] for g in datos.get("grupos", [])}
             gid = next(f"G{n}" for n in range(1, 10_000) if f"G{n}" not in usados)
             datos.setdefault("grupos", []).append({
@@ -240,7 +342,7 @@ class Sesion:
                 "propuesta": {"origen": "agente", "justificacion": d.justificacion, "propuesto_en": _ahora().isoformat()},
                 "aprobacion": {"estado": "aprobado", "decidido_en": _ahora().isoformat(),
                                "nota": "Propuesto por el agente, aprobado por el proyectista."},
-                "peticion": derivacion.peticion_efectiva(p, d.tipologia, miembros, base),
+                "peticion": peticion,
             })
         elif d.accion == "deshacer_grupo":
             datos["grupos"] = [g for g in datos.get("grupos", []) if g["id"] != d.grupo]
@@ -264,6 +366,10 @@ class Sesion:
                 if herramientas.ruta_prohibida_al_agente(cambio.ruta):
                     raise ValueError(f"Ruta prohibida al agente: {cambio.ruta}")
                 _asignar_ruta(datos, cambio.ruta, cambio.valor)
+                partes=cambio.ruta.split('.')
+                if len(partes)==3 and partes[0]=='elementos' and partes[-1] in ('vertical_bar','vertical_bar_hooked'):
+                    for e in datos['elementos']:
+                        if e['id']==partes[1]: e[partes[-1]+'_origin']='proyectista' if cambio.valor is not None else None
             if any(c.ruta.startswith("grupos.") for c in d.cambios) or any(c.ruta.startswith("elementos.") for c in d.cambios):
                 from planta.unidades import regenerar_peticiones
 

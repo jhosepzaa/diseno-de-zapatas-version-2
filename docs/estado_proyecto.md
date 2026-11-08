@@ -29,6 +29,162 @@ planta, cuyos elementos no llevan barra. Las cinco se resuelven cuando el agente
 de la planta declaren la barra por defecto (`docs/prompt_codex_barra_vertical_por_defecto.md`).
 Pedido en `docs/coordinacion_claude_codex_agente.md`.
 
+Última actualización: 2026-11-05.
+
+## Preparación de prueba: datos D13, F2K/Excel y barras · 2026-11-05
+
+Se recuperaron decisiones documentales de la sesión del motor hasta ae20171 (merge
+2dd4e79), incluidos suelo/materiales, D13-6 A y la excepción de barra supuesta. Datos
+originales y procedencia: `proyectos/Edificio-4-niveles/datos_compartidos.json`. Archivo
+abrible con suelo, materiales y lindero: `proyecto-preparado.zapata.json` en esa carpeta;
+no incluye elementos ni cimentaciones ficticias. El borrador anterior se conserva.
+
+Nuevo lector F2K SAFE12 + Excel final declarado, con 71 apoyos, 284 vectores, cinco líneas
+de muro, seis columnas sueltas y el apoyo 125 conservado. Revisión y descarga en
+01 Terreno → Revisar lindero → Revisar F2K y Excel, sin ETABS ni clave. No aplica todavía
+muros ni cargas al proyecto: espera DTO de MURO_ALBANILERIA/apoyo sin sección de D13.
+MZ omitida en 835/CM sigue desconocida y NO VERIFICADA; no se completa con cero.
+
+Barra 1/2 con gancho como SUPUESTO aprobado solo en la derivación de planta; valores
+explícitos y False prevalecen. Declaración manual por elemento/todos en 04 Agente,
+origen y trazas conservados. El motor directo no cambia. Agente actualizado con D13 y
+tarjeta explícita; sin llamadas reales a Anthropic. No se regeneran baselines.
+
+Coordinación: consultar la **ruta absoluta** del registro común y datos antes de cada fase
+o pregunta, conforme a `docs/protocolo_coordinacion_chats.md`; no hay memoria automática
+compartida entre chats. Informe y alcance: `docs/avance_version_prueba_2026_11_05.md`.
+Esta actualización sustituye los pendientes históricos de datos/lector/decisión de escalera
+que aparecen en las entradas anteriores; D13 de motor e integración completa siguen abiertos.
+
+## Lindero confirmado y escala inferida corregible · 2026-11-05
+
+El proyectista confirma el contorno completo y la calle junto al eje 1 y autoriza inferir
+escala/alineación con referencias CAD/modelo, con corrección asistida. Herramienta de similitud
+uniforme integrada: estima escala, giro y orígenes, conserva todos los residuos y no deforma
+el CAD ni mueve cargas. 01 Terreno permite editar y previsualizar antes de aceptar; archivos
+anteriores siguen admitidos. El agente usa las mismas ocho herramientas con revisión R… y
+tarjeta explícita, sin poder editar directamente la traza archivada.
+
+Paquete del nuevo edificio: cuatro ejes exteriores → escala ≈1 m/unidad CAD, giro 0°;
+lote 7,00×18,50 m, 129,50 m², calle L1–L2. Incluye 71 puntos F2K de referencia, sin
+importarlos como columnas. Borrador para abrir: `proyectos/Edificio-4-niveles/lindero.zapata.json`.
+Suelo y materiales vacíos. C3 resuelta por el proyectista como 25×25 cm; 125 identificado
+como apoyo de escalera, con cargas relevantes conservadas y cimentación pendiente.
+Lectores de producción F2K/Excel, lectura genérica DWG y motor de corrida siguen pendientes.
+Informe, pruebas y alcance: `docs/continuacion_lindero_4niveles_2026_11_05.md`.
+No se llama al proveedor real del agente ni se modifican engine o baselines.
+
+Validación focalizada final: 307 Python aprobadas/1 omitida; 188 Vitest, build y lint
+aprobados; cuatro recorridos de navegador aprobados y cuatro mutaciones detectadas.
+La batería Python completa no queda verde:
+148 fallos (112 freeze y 36 restantes) reproducidos en el commit anterior `1d0d5db`,
+además de dos expectativas de contexto ya corregidas y revalidadas. El informe conserva
+la distinción; no se integra en main ni se toca el congelamiento.
+
+## Sismo declarado, SERVICIO y propuesta de lindero · 2026-11-05
+
+El proyectista aclara que SXDISEÑO/SYDISEÑO ya incluyen escalamiento y se reciben de la
+tabla final AJ3:AO73; MODO X/Y solo da signos. Se registra como entrada declarada, sin
+volver a exigir definiciones de modos para recibirla. La nueva hoja SERVICIO, Base CM+CV,
+coincide con CM_ABOVE+CV_ABOVE del F2K en los 71 apoyos al transformar signos/unidades:
+máximas diferencias menores que 0,0005 kN o kN·m. SERVICIO es control, no carga adicional.
+
+Se prepara la propuesta de lote por caras exteriores del esquema CAD: 7,00×18,50 m si
+el DWG está en metros; en ejes F2K, X de −0,05 a 6,95 e Y de −0,125 a 18,375. Requiere
+confirmación de propiedad y unidades antes de aplicarse. No se desplazan acciones ni se
+modifican momentos de las columnas. Croquis, evidencia y coordinación con la revisión de
+Claude: `docs/lindero_y_servicio_4niveles_2026_11_05.md`.
+
+## Fuente sísmica recibida · Excel de signos modales · 2026-11-05
+
+Se revisa `CORRECCIÓN SIGNOS X-Y.xlsx`, sin modificarlo. SIGNO X y SIGNO Y contienen
+71 apoyos de Base cada una, exactamente los IDs del F2K. La hoja multiplica las magnitudes
+SXDISEÑO/SYDISEÑO por signos de MODO X/MODO Y. 1704 fórmulas y caches contrastadas con
+reconstrucción independiente. Los ceros modales no nulos en magnitud afectan solo a MZ.
+
+Pendiente histórico de la primera entrega: conocer definiciones/factores de casos y modos,
+versión/modelo y formalizar el uso del vector con signos. La aclaración posterior del
+proyectista, registrada arriba, resuelve la fuente y el escalamiento y permite recibir la
+tabla final declarada sin exigir esas definiciones. La asignación no acredita simultaneidad
+ni habilita por sí sola la importación de espectros crudos sin signos.
+No se habilita la importación ni se declara conformidad. Detalle y fuentes CSI:
+`docs/revision_signos_modal_excel_2026_11_05.md`.
+
+## Nuevo caso recibido · F2K y DWG de cuatro niveles · 2026-11-05
+
+Se revisan los archivos de `D:/Modelo para el programa/`, sin aplicar sus cargas ni fijar
+un lote. AutoCAD 2027 extrae el DWG sobre copia; fuentes originales intactas. En el sector
+estructural final revisado, 24 secciones de columna rectangulares; F2K con 59 tramos rectos
+en cinco alineamientos paralelos y 71 puntos cargados por cada nombre CM_ABOVE/CV_ABOVE.
+No se detecta placa irregular en esa representación; no acredita el modelo 3D completo.
+
+Faltan sismos y confirmar nivel/base exportada, unidades CAD y lindero. Hay una discrepancia
+C3 (leyenda/F2K 24×25 cm frente a seis contornos CAD de 0,25×0,25 unidades) y el punto
+cargado 125 sin sección/apoyo inequívoco. No se decide su interpretación. Faltan datos del
+suelo/detalle para diseñar. Evidencia y próximos pasos:
+`docs/revision_4niveles_f2k_dwg_2026_11_05.md`. El lector F2K de producción y la corrida
+siguen pendientes; esta entrega no valida la seguridad del edificio.
+
+## Nuevo alcance · columnas, muros rectos y corrida · 2026-11-05
+
+Decisión del proyectista: cambiar al nuevo plano/ETABS de sectores de concreto armado y
+albañilería; trabajar con columnas y muros regulares rectos. El desarrollo de placas
+irregulares (P12-10 a P12-13) queda fuera del plan activo de esta etapa. Se conserva su
+historial y la exclusión de diseño, sin sustituirlas por rectángulos.
+
+Tipologías objetivo: aislada, combinada, conectada y **corrida**. La corrida todavía
+requiere contrato, decisiones e implementación del motor; no se habilita por este anuncio.
+Linderos, interferencias, anclaje, estados y trazabilidad se conservan. El congelamiento
+pendiente de P12 no queda aprobado por este cambio de alcance.
+
+Archivos, datos y decisiones necesarios para ambas sesiones:
+`docs/alcance_columnas_muros_corridas_2026_11_05.md`. La unión/junta entre sectores y la
+clase de corrida deben aclararse con el caso nuevo. La E.070 no figura entre las fuentes
+registradas. Entrega documental: sin cambios de cálculo ni llamadas al agente.
+
+## P12 · derivación de placa rectangular y anclaje por elemento · 2026-11-04
+
+Se incorpora en la rama de planta el contrato `fase12-placas` (`17caee9`), sin integración
+en main. Placa rectangular admitida como `element_type=PLACA`; barra vertical y gancho
+declarados por elemento se conservan y derivan en las tres tipologías y en archivos v1/v2.
+Placa en L sigue fuera (P12-10 a P12-13 pendientes). El agente recibe P12-1/4/5/6/9 y no
+propone barra, gancho ni FS. Sin datos de anclaje se conserva NO VERIFICADA.
+
+Validación focalizada: 312 aprobadas y 1 omitida; 186 Vitest, tipos/build y lint aprobados;
+tres mutaciones detectadas. Freeze:
+112 fallos previstos por fase 12, 114 aprobadas y 3 omitidas; no se regeneran baselines.
+No está habilitado el cierre en main. La edición/selección en pantalla y el E2E con placas
+corresponden a la siguiente integración. Detalle: `docs/p12_derivacion_elementos_agente_2026_11_04.md`.
+
+## Flujo unificado y contratos F11 del agente · 2026-11-04
+
+La rama de planta incorpora el `main` aprobado hasta `a4b464e`, conservando la revisión
+del lindero en 01 Terreno. Navegación vigente: **01 Terreno → 02 Columnas y Placas →
+03 Cimentaciones → 04 Agente**. «04 Proyecto completo» queda histórico por duplicar
+ETABS, grupos y archivo con otro borrador. Las revisiones del lindero se conservan también
+al guardar/abrir borradores incompletos y al cambiar unidades.
+
+Se cierran F11-3 (recubrimiento superior declarado antes de proponer y aceptar una
+combinada), F11-10 (botones de tarjeta) y la propagación de decisión A a la planta/agente:
+posición omitida = elección del programa, posición explícita = conservada. El agente usa
+la guía central de pendientes de la API. No se llama al proveedor; red neuronal aplazada.
+Se corrige además la pérdida de los materiales opcionales ya declarados al abrir,
+guardar o aceptar una tarjeta, conservando el peso específico del concreto del archivo.
+Python completo con freeze: 2994 aprobadas y 4 omitidas.
+Interfaz final: 186 Vitest, cuatro recorridos de navegador, tipos/build y lint aprobados;
+tres mutaciones detectadas, sin proveedor real.
+Validación y límites: `docs/cierre_f11_agente_2026_11_03.md`.
+
+## Revisión de lindero integrada · 2026-11-03
+
+01 Terreno incorpora **Revisar lindero**: carga del archivo de revisión, superposición,
+fuentes, confirmaciones y aceptación explícita. Se entrega el paquete de Juliaca con los
+once vértices aprobados y las 29 referencias gráficas; estas referencias no se importan
+como elementos. Se puede preparar el lote sin completar el suelo. La revisión y sus
+trazas se guardan en el v2; una edición posterior se distingue del contorno archivado.
+La lectura directa DWG sigue pendiente. Sin cambios en motor o baselines y sin activar IA.
+Detalle, uso y validación: `docs/revision_lindero_integrada_2026_11_03.md`.
+
 ## Integración de `claude/agente` en `main` y holgura mínima · 2026-11-03
 
 Sesión principal, a pedido del proyectista (`docs/integracion_claude_agente_2026_11_03.md`):

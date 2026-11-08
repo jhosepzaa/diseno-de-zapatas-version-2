@@ -17,6 +17,33 @@ from planta import modelo
 router = APIRouter(prefix="/api/planta/etabs", tags=["Planta · ETABS"])
 
 
+from etabs.intercambio import CorrespondenciaArchivos
+
+
+class LeerArchivosEntrada(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    ruta_f2k: str = Field(min_length=1)
+    ruta_excel: str = Field(min_length=1)
+    correspondencia: CorrespondenciaArchivos
+
+
+@router.get('/archivos/caso')
+def configuracion_archivos_del_caso() -> dict:
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).resolve().parents[1]/'proyectos/Edificio-4-niveles/importacion.json').read_text(encoding='utf-8'))
+
+
+@router.post('/archivos/leer')
+def leer_archivos(req: LeerArchivosEntrada) -> dict:
+    """Lectura y agrupación documental. No escribe en el proyecto ni llama al motor."""
+    from etabs.intercambio import leer as leer_intercambio
+    try:
+        return leer_intercambio(req.ruta_f2k, req.ruta_excel, req.correspondencia)
+    except (ValueError, OSError, OverflowError) as exc:
+        raise _422(exc) from exc
+
+
 def _422(exc: Exception) -> HTTPException:
     if isinstance(exc, ValidationError):
         return HTTPException(422, detail=exc.errors(include_context=False, include_input=False, include_url=False))

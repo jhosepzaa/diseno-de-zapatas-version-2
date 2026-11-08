@@ -1,6 +1,6 @@
 import type { UnitsInput } from "./api";
 import type { ElementoPlanta } from "./elementos";
-import { borradorVacio, contenidoDelBorrador, type BorradorPlanta } from "./proyectoPlanta";
+import { borradorVacio, contenidoDelBorrador, type BorradorPlanta, type MaterialesBorrador } from "./proyectoPlanta";
 
 export { contenidoDelBorrador };
 
@@ -20,7 +20,7 @@ export { contenidoDelBorrador };
  */
 
 /** Lo del archivo v2 que estas pestañas no editan y viaja en `borrador.resto`. */
-const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1"];
+const PARTES_RESTO = ["grupos", "criterios", "registro", "plantillas", "origen_v1", "revision_lindero"];
 
 /** El borrador de la pantalla a partir de un archivo abierto (v2 o borrador v2). Reemplaza
  * todo: no mezcla con el proyecto que hubiera antes. */
@@ -28,7 +28,7 @@ export function borradorDesdeArchivo(p: Record<string, unknown>): BorradorPlanta
   const vacio = borradorVacio();
   const terreno = (p.terreno ?? {}) as Record<string, unknown>;
   const lote = (terreno.lote as { vertices?: { x_m: number; y_m: number }[] } | null)?.vertices ?? [];
-  const materiales = (p.materiales ?? {}) as { fc_MPa?: number | null; fy_MPa?: number | null };
+  const materiales = (p.materiales ?? {}) as Partial<MaterialesBorrador>;
   const resto: Record<string, unknown> = {};
   for (const k of PARTES_RESTO) if (p[k] !== undefined && p[k] !== null) resto[k] = p[k];
   return {
@@ -42,7 +42,7 @@ export function borradorDesdeArchivo(p: Record<string, unknown>): BorradorPlanta
       suelo: { ...vacio.terreno.suelo, ...((terreno.suelo ?? {}) as object) },
     },
     elementos: (Array.isArray(p.elementos) ? p.elementos : []) as ElementoPlanta[],
-    materiales: { fc_MPa: materiales.fc_MPa ?? null, fy_MPa: materiales.fy_MPa ?? null },
+    materiales: { ...materiales, fc_MPa: materiales.fc_MPa ?? null, fy_MPa: materiales.fy_MPa ?? null },
     resto,
   };
 }

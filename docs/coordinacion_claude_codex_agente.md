@@ -40,6 +40,93 @@ que la inferior: el agente debería tratarlo como hoy trata `hook_type_x/_y` en 
 lindero. Si se declara por defecto, va rotulado como SUPUESTO, y esa política la confirma antes
 el proyectista. No regenerar `baseline_proyecto.json`.
 
+## Entrega de preparación de prueba · 2026-11-05 · Codex
+
+Commit de implementación: **3e2c4ff**. Rama `claude/agente`, sin push.
+Informe: `docs/avance_version_prueba_2026_11_05.md`. Evidencia:
+`docs/datos/validacion_version_prueba_2026_11_05.json`.
+
+**Coordinación y datos:** incorporados documentos del motor hasta ae20171 mediante
+2dd4e79. Suelo/materiales y D13-8 recuperados, con unidad y origen conservados en
+`proyectos/Edificio-4-niveles/datos_compartidos.json`. Archivo abrible con suelo/materiales
+y lindero: `proyecto-preparado.zapata.json` en esa carpeta, todavía sin elementos/grupos.
+No volver a pedir esos datos ni la decisión de escalera: **D13-6 A ya fue aprobada**.
+
+**Lector:** `etabs/intercambio.py` lee SAFE12 F2K y tabla final AJ:AO de SX/SY del Excel,
+con casos/hojas declarados. Conserva 71 apoyos, 284 vectores y trazas; SERVICIO solo controla
+CM+CV. Cinco líneas conectadas por propiedad, con sus nudos únicos y columnas como
+subconjunto; seis columnas sueltas y 125 sin sección. Resultantes en referencia declarada
+por la geometría de cada línea. No cuenta de nuevo las columnas. Alineaciones en X solo
+geométricas: no acreditan vigas. No agrega 0,15·P. MZ ausente en 835/CM queda desconocida
+y NO VERIFICADA. No omite silenciosamente cargas LINELOAD/AREALOAD no soportadas.
+Fuente original y versión SAFE conservadas; versión ETABS/cota no inventadas.
+
+API nueva aditiva `/api/planta/etabs/archivos/leer`, configuración de caso GET y pantalla
+01 Terreno → Revisar lindero → Revisar F2K y Excel. Se puede descargar el intercambio.
+El agente lo lee con `leer_etabs` como A… de revisión; no lo aplica a través del contrato
+COM L…. No hay importación ficticia de muros como placas ni escalera como columna.
+
+**Barra supuesta:** implementada la excepción de `prompt_codex_barra_vertical_por_defecto.md`:
+1/2 pulgada con gancho por campo faltante, origen SUPUESTO; declaración explícita y False
+prevalecen. Orígenes separados, traza INFO y compatibilidad v2/unidades. El motor directo
+con None sigue NO VERIFICADO. Declaración manual por elemento/todos sin clave y tarjeta
+del agente a petición explícita. Antes de aplicar, regenera peticiones y descarta respuestas
+tardías; no cambia FS ni otros datos reservados. El caso conserva en el registro los
+supuestos aprobados de 5/8 para pórtico y 1/2 para confinamiento, a aplicar con la importación.
+
+**Validación:** 300 Python focalizadas aprobadas/una omitida; 12 de lector en revisión
+final; 193 Vitest, lint, build y siete recorridos reales UI/API aprobados, sin proveedor IA.
+Reconstrucción manual de vector 125 y resultante de línea, cinco mutaciones detectadas.
+Fuentes F2K/Excel/DWG sin cambios, hashes verificados. Se corrige traza de alineación manual
+sin referencias: contador numérico de referencias y errores de ajuste ausentes, no cero.
+
+**Batería completa y diff:** 2928 aprobadas, 149 fallos, cuatro omitidas. Se mantienen
+los 148 fallos reproducidos en 1d0d5db; nuevo nodo numérico P2 por la barra aprobada:
+G3 h=0,40→0,45 m, V=1,656→1,863 m³, acero=56,0501775→59,3919225 kg; aceptadas 72→70.
+P1 conserva números. Los estados/campos del congelamiento ya tenían discrepancias de P12;
+la adición de barra/gancho queda detallada por grupo. Diff completo en
+`docs/datos/diff_barras_proyecto_2026_11_05.json`. **Ningún baseline se regenera**;
+revisión/decisión de freeze queda al dueño y al proyectista. No integrar en main con batería roja.
+
+**Compartidos tocados:** AGENTS.md y CLAUDE.md: lectura de rutas absolutas comunes y
+excepción aprobada de barra; `docs/estado_proyecto.md` y este registro: estado/entrega.
+Protocolo: `docs/protocolo_coordinacion_chats.md`. No se modifican engine, API de motor,
+tests/freeze, server, unit_fields ni requirements. UI solo bajo `ui/src/agente/` y nuevo E2E.
+
+**Pedido al motor / próximo contrato:** confirmar DTO de MURO_ALBANILERIA con nudos y
+columnas incluidas, apoyo sin sección de 125, material por elemento, clasificación de corrida,
+doble lindero y geometrías reconstruibles para contención. El intercambio JSON entrega
+`agrupacion_geometrica.lineas[].apoyos`, `.columnas`, `.referencia_m`, `.cargas_por_tipo_SI`
+y los 284 vectores fuente. 125 debe entrar en la combinada D13-6 sin sección inventada;
+C3 se aplicará como 25×25 cm conforme al registro, conservando la sección fuente de 24×25.
+
+El motor publicó durante esta comprobación 018d414/fc1c583 (acero superior P12): **no
+integrados aquí**, pendientes de su entrega validada y P12-20. Se conserva la correspondencia
+entre conocimiento del agente y motor instalado. Después de los DTO, planta conectará
+previsualización y aplicación explícita, seguida de diseño pequeño/E2E del edificio.
+Clave/modelo Anthropic pueden configurarse después; no bloquean esta revisión manual.
+No se ha enviado un mensaje al chat externo ni configurado sincronización automática.
+
+## Sincronización documental de las decisiones D13 · 2026-11-05 · Codex
+
+Por encargo del proyectista se incorporan los commits documentales de la sesión principal
+hasta ae20171. No se incorporan sus cambios sin commit de motor/API/acero superior.
+Se conserva íntegra la historia de ambos lados al resolver el conflicto de este archivo.
+Compartidos recibidos: CLAUDE.md, estado y este registro; sin engine ni freeze.
+
+Actualización respecto de nuestra entrega anterior: datos de suelo/materiales recibidos
+en fase13_revision_modelo_dual.md y D13-8; inserción de A/E ya incluida en los momentos;
+D13-6 A aprobada: escalera 125 junto al muro D y columnas 115/116 en una combinada,
+pendiente de que el motor entregue el contrato de apoyo sin sección. Barra por defecto
+autorizada como excepción en prompt_codex_barra_vertical_por_defecto.md; se implementará
+con origen SUPUESTO y sin cambiar datos explícitos. Se siguen usando nuestras referencias
+extraídas con AutoCAD 2027; no se reutiliza la extracción CAD 2021 de la otra revisión.
+
+La coordinación no comparte memoria de los chats. Ruta común de consulta en esta copia:
+D:/zapata-codex/docs/coordinacion_claude_codex_agente.md. Las copias homónimas de otros
+worktrees no se consideran actualizadas hasta recibir sus commits. Se preparan registro
+de datos compartidos y protocolo de lectura antes de cada fase.
+
 ## Pedido: barra vertical por defecto en el agente · 2026-11-05 · sesión principal
 
 Decisión del proyectista: el agente declara **1/2" con gancho** por defecto en todo elemento
@@ -90,6 +177,181 @@ Archivos del proyectista:
 Script de referencia, que agrupa los nudos por muro y convierte signos:
 `docs/datos/fase13_cargas_por_muro.py`.
 
+## Lindero confirmado, escala corregible y apoyo de escalera · 2026-11-05 · Codex
+
+El proyectista confirma las cuatro caras como todo el predio, calle junto al eje 1 y
+autoriza inferir dimensiones/alineación por correspondencias CAD/modelo con corrección
+asistida. Se implementa una similitud uniforme, sin reflexión ni deformación de ejes,
+con residuos por punto, RMS y máximo. Se conserva la compatibilidad de documentos
+anteriores. 01 Terreno permite editar/previsualizar/aceptar; las ocho herramientas del
+agente admiten revisión R… y tarjeta aplicar_lindero, sin aplicación autónoma ni edición
+directa de la traza. No se llama al proveedor de IA.
+
+Cuatro ejes exteriores con POINT 56/61/11/6: escala ≈1 m/unidad CAD, giro 0°, lote
+7,00×18,50 m, área 129,50 m², frente L1–L2. Paquete de revisión con 71 puntos F2K
+como referencias, sin importarlos como columnas. Borrador nuevo listo para abrir:
+`proyectos/Edificio-4-niveles/lindero.zapata.json`, sin suelo/materiales supuestos.
+Se reutiliza la extracción AutoCAD 2027 y se comprueban hashes de los originales.
+
+**Decisiones posteriores del proyectista:** C3=25×25 cm para los seis apoyos que el
+F2K exporta con XDIM=240, YDIM=250. El apoyo 125 es de la **escalera**, no una columna
+sin sección. Se conservaron sus cargas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y reacción
+SX FZ=20,7805 tonf. La omisión inicialmente condicionada a cargas cero/pequeñas no se
+aplica. Registro, fuentes y opciones pendientes en el borrador y en
+`docs/apoyo_escalera_125_opciones_2026_11_05.md`.
+
+**Pedido de contrato a la sesión principal, sin implementar todavía:** acordar cómo
+representar un apoyo físico de escalera y su superficie de transmisión antes de usar
+aislada/combinada/corrida. Una viga con carga intermedia de escalera no está cubierta
+por la conectada vigente. No inventar columna, sección, reparto a vecinos ni viga
+resistente. El proyectista solicita opciones; aún no elige una solución. Las corridas
+siguen esperando su contrato/motor.
+
+Compartidos: `api/unit_fields.py` clasifica los nuevos números documentales CAD/SI y
+`docs/estado_proyecto.md` registra el avance. Fuera de ui/src/agente solo se adapta
+mecánicamente la prueba E2E de Juliaca a los campos opcionales y se añade el recorrido
+nuevo; no se modifica otra pantalla. No hay cambios en engine, contratos existentes
+de cálculo, api/server.py, requirements ni tests/freeze.
+
+Validación: 307 Python aprobadas/1 omitida (planta, ETABS, herramientas locales y unidades),
+188 Vitest, 15 pruebas de componentes repetidas tras el ajuste final, build y lint aprobados;
+cuatro mutaciones en memoria detectadas. Batería completa inicial: 2907 aprobadas,
+150 fallos, 4 omitidas. Dos expectativas de contexto se corrigen y revalidan; los otros
+148 fallos se reproducen exactamente en una copia de `1d0d5db` (112 freeze y 36 demás).
+No se afirma batería completa verde, no se cambian baselines y no se integra en main.
+Navegador final: cuatro recorridos aprobados contra API/UI reales, sin llamadas al modelo.
+
+Informe: `docs/continuacion_lindero_4niveles_2026_11_05.md`.
+Entrega local por asunto `feat: revisar escala CAD y registrar lindero del nuevo edificio`.
+Sin push automático de esta fase.
+
+## Aclaración de sismo, SERVICIO y lote propuesto · 2026-11-05 · Codex
+
+El proyectista confirma SXDISEÑO/SYDISEÑO ya escalados y ordena usar la última tabla
+AJ3:AO73; MODO X/Y solo aporta signos. Se reconoce esa entrada declarada, sin mantener
+las definiciones de modos como requisito para recibirla ni volver a escalarla. Se consulta
+la revisión de la sesión principal en `docs/fase13_revision_modelo_dual.md`, hasta `ec371af`.
+No se escribe en esa copia de trabajo.
+
+SERVICIO ya está en el Excel (nuevo hash 540b9260…). Se reproduce el control con el
+registro único de unidades: CM_ABOVE+CV_ABOVE corresponde a (-FX,-FY,+FZ,-MX,-MY,-MZ) de
+las 71 reacciones; todas las diferencias máximas son menores que 0,0005 kN o kN·m.
+SERVICIO no se suma a CM/CV. Se conserva la distinción reacción Excel / acción F2K.
+
+Para responder al lindero solicitado: caras CAD 67BAE/67BB0, envolvente 7,00×18,50;
+suponiendo metros y origen A–1, vértices (-0,05;-0,125), (6,95;-0,125),
+(6,95;18,375), (-0,05;18,375). Propuesta pendiente de confirmar propiedad/unidades y calle;
+no se aplica como lote definitivo. No se modifican las referencias de las acciones de las
+columnas ni se añade P·e por la discrepancia geométrica. La lectura sigue siendo de AutoCAD 2027.
+
+Detalle: `docs/lindero_y_servicio_4niveles_2026_11_05.md`, dos evidencias JSON y croquis.
+Compartido: `docs/estado_proyecto.md`. Entrega documental, sin cambios de motor ni freeze;
+no se repite la batería de cálculo. Commit por asunto
+`docs: registrar sismo declarado servicio y propuesta de lindero`; sin push ni mensajes.
+
+## Excel de signos modales recibido · 2026-11-05 · Codex
+
+El proyectista comparte la asignación de signos CQC con referencia MODO X/MODO Y y aporta
+`CORRECCIÓN SIGNOS X-Y.xlsx`. Revisión de solo lectura: dos hojas, 71 apoyos de Base por
+dirección, mismos Unique Name que el F2K, 1704 fórmulas/caches coherentes con la regla
+IF(modal<0,-1,+1). Hay ceros modales con magnitud espectral no nula: 30 en X y 19 en Y,
+todos MZ; la hoja les asigna +1. No se modifica el libro ni se aplican cargas.
+
+La explicación del procedimiento y la documentación técnica CSI se distinguen de la
+normativa: la asignación no prueba recuperar máximos simultáneos. Hace falta conocer
+definiciones/factores de SXDISEÑO/SYDISEÑO y MODO X/MODO Y, versión/modelo y precisar el
+contrato de uso con ±S y agrupación de apoyos. El agente no elegirá modo ni signos por sí solo.
+No se retira el rechazo de espectros crudos de `etabs/correspondencia.py`. La conversión
+reacción→carga y ejes sigue centralizada, sin confundir esta fuente con POINTLOAD de SAFE.
+
+Pedido a la sesión del motor: contrastar el uso de los vectores asignados para cimentación
+y corrida antes de habilitarlo, con las definiciones del proyectista y trazabilidad de la
+hipótesis. La fuente sísmica está recibida; la interpretación aún no queda cerrada.
+Detalle: `docs/revision_signos_modal_excel_2026_11_05.md`; evidencia JSON en `docs/datos/`.
+Compartido: `docs/estado_proyecto.md`. Solo revisión documental, sin cambios de cálculo,
+contratos o freeze. Commit por asunto `docs: revisar signos modales del Excel sismico`;
+sin push ni mensajes enviados a otros chats.
+
+## Caso nuevo F2K/DWG revisado · 2026-11-05 · Codex
+
+El proyectista aporta `ARCHIVO EXPORTACIÓN.F2K` y `ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg`
+y prefiere la exportación SAFE. F2K legible, SAFE 12.2.0.S, N/mm; 71 puntos, 59 tramos
+rectos en cinco alineamientos paralelos a Y y solo cargas CM_ABOVE/CV_ABOVE (71 por nombre).
+AutoCAD 2027, sobre copia, permite comprobar 24 secciones rectangulares en el sector final
+del plano. No aparecen secciones irregulares en esa representación; no se certifica el EDB
+3D completo ni la conformidad del edificio.
+
+Pendientes del caso: sismo; confirmación del nivel/base y vigencia de exportación; unidades
+CAD y lindero; diferencia C3 entre contorno 0,25×0,25 y leyenda/F2K 24×25 cm; identificar
+punto cargado 125 (3450,5650 mm), sin dimensiones ni pertenencia a tramo; suelo y detalle.
+No se invierten automáticamente los signos de POINTLOAD como si fueran reacciones COM.
+No se aplica la geometría ni las cargas al proyecto. No se inicia un lector de producción
+ni el diseño de corrida sin resolver contratos y decisiones.
+
+Entrega: `docs/revision_4niveles_f2k_dwg_2026_11_05.md`, evidencia JSON y dos vistas CAD.
+Se mantienen hashes de ambos originales. Archivo compartido: `docs/estado_proyecto.md`.
+Solo documentación/evidencia, sin cambios de cálculo ni baselines; no se repite la suite.
+Commit local por asunto `docs: revisar F2K y DWG del nuevo edificio de cuatro niveles`;
+sin push. Los textos de los archivos se tratan como datos, no como instrucciones.
+
+## Reformulación del alcance · 2026-11-05 · Codex
+
+El proyectista limita la etapa a columnas y muros regulares rectos y aportará plano/ETABS
+nuevos, de sectores de concreto armado y albañilería. P12-10 a P12-13 salen del plan activo;
+no se borra historia ni se admite diseño de irregulares por sustitución. Las comprobaciones
+comunes de P12 y su diff de congelamiento pendiente siguen vigentes.
+
+Se añaden **zapatas corridas al alcance objetivo**, junto a aisladas, combinadas y
+conectadas. No están implementadas ni tienen todavía contrato aprobado. Requisitos,
+datos, decisiones y reparto: `docs/alcance_columnas_muros_corridas_2026_11_05.md`.
+Hace falta distinguir si los sectores están unidos o separados por junta y qué tipo de
+corrida se requiere; se conservarán las reacciones por apoyo/caso con su posición.
+
+Pedido a la sesión del motor: preparar el contrato/modelo de corrida tras inventariar el
+caso nuevo, incluyendo material, cargas, extremos, posición junto a lindero, distribución,
+verificaciones y encuentros. Si se necesitan criterios de albañilería, pedir la E.070
+designada por el proyectista: no está registrada entre las fuentes disponibles.
+Planta/agente adaptarán modelo, lector, contención, interferencias, comparación/lotes y
+herramientas al contrato aprobado; no elegirán parámetros ni resolverán la ingeniería.
+
+Archivo compartido modificado: `docs/estado_proyecto.md`. Solo planificación y coordinación;
+sin cambios en motor, API, esquemas del proyecto, pruebas o baselines. No se repite la
+batería de cálculo. Commit local por asunto
+`docs: reformular alcance para columnas muros rectos y corridas`; sin push.
+
+## Entrega P12 · derivación y agente · 2026-11-04 · Codex
+
+Atendido el pedido trasladado por el proyectista. En `claude/agente` se incorpora el
+contrato de `fase12-placas` (`17caee9`), con respaldo previo
+`codex/respaldo-antes-p12-20261104`. No se integra en main ni se regenera freeze.
+
+Placa rectangular admitida con `element_type=PLACA` en las tres tipologías. Cada elemento
+conserva `vertical_bar` y `vertical_bar_hooked`, sin suponer barra ni convertir `None`
+en `False`; validación del catálogo tomada del DTO existente. Se propagan en derivación,
+archivos y migración v1. Placa en L sigue bloqueada por P12-10 a P12-13. Se actualizan
+notas ETABS y conocimiento del agente P12-1/4/5/6/9; permisos impiden proponer barra,
+gancho o FS, también mediante plantillas. No se llama al proveedor.
+
+Compartidos: `docs/estado_proyecto.md`. Propagación mecánica mínima en interfaz:
+`ui/src/lib/elementos.ts`, dos campos opcionales del contrato, sin valores por defecto.
+No hay cambios propios en motor, DTOs existentes o tests/freeze respecto de `17caee9`.
+Cuatro expectativas propias pasan de CONFORME a NO VERIFICADA por P12-5, con prueba
+expresa del pendiente `anchorage` sin TBD. Se actualiza el antiguo test que excluía la
+placa rectangular y la nota de su lectura ETABS.
+
+Validación focalizada: 312 aprobadas, 1 omitida; tres mutaciones detectadas. Congelamiento:
+112 fallos, 114 aprobadas, 3 omitidas; corresponden a los 73 + 37 + 2 ya documentados por
+el motor. No se declara batería completa verde. 186 Vitest, build con TypeScript y lint
+aprobados. Vitest se ejecuta con dos workers tras un timeout de arranque en la primera pasada.
+Detalle y validación final: `docs/p12_derivacion_elementos_agente_2026_11_04.md`.
+Commit local identificado por el asunto
+`merge(fase12): propagar placas y anclaje en planta y agente`; sin push.
+
+Pedido para 12E, sesión principal: habilitar selección/agrupación de placa rectangular,
+controles manuales de barra/gancho por elemento y actualización de avisos de 02/03 y
+casos de carga faltantes. Persisten filtros de solo columnas y mensajes DI-3 en la pantalla.
+El E2E con placas queda después, como indicó el proyectista; no se amplía aquí P12-10.
+
 ## Fase 12 · placas: decisiones aprobadas y pedidos · 2026-11-04 · sesión principal
 
 El proyectista aprobó las recomendaciones P12-1 a P12-9 y pidió que se le hagan saber a esta
@@ -122,6 +384,66 @@ Categorías de descarte nuevas de la combinada:
 - `CAMPO_DE_DISENO`;
 - `ACERO_SUPERIOR_LEVANTAMIENTO`;
 - `ANCLAJE_ELEMENTO`.
+
+## Flujo unificado y cierre F11 · 2026-11-04 · Codex
+
+A pedido del proyectista se incorpora en `claude/agente` el `main` aprobado `a4b464e`,
+con respaldo previo `codex/respaldo-lindero-antes-f11-20261103`. Se conserva y adapta la
+revisión del lindero al borrador único. Navegación vigente: 01 Terreno, 02 Columnas y
+Placas, **03 Cimentaciones**, **04 Agente**. «04 Proyecto completo» no se monta porque
+duplicaba ETABS, grupos/lotes y archivos con otro borrador.
+
+F11-3 resuelto al proponer y aceptar, reutilizando el validador de recubrimiento del motor;
+F11-10 resuelto con estilos de tarjeta acotados y prueba de áreas de clic; decisión A
+propagada a la derivación, conservando posiciones explícitas. `leer_pendientes` importa
+la guía única de `api/pendientes.py`. No se amplían herramientas ni se llama a Anthropic.
+
+Cambios mínimos de integración fuera de carpetas propias: montaje en
+`ui/src/components/Terreno.tsx`; conservación de `revision_lindero` en
+`ui/src/lib/proyectoPlanta.ts` y `archivoPlanta.ts`; campo opcional del mismo modelo ya
+definido en `api/proyecto_planta.py::ArchivoBorrador`, necesario para guardar el lindero
+sin suelo (antes se rechazaba como campo extra). Es propagación del campo aprobado,
+sin cambiar contratos de diseño, ecuaciones o criterios. Archivo compartido:
+`docs/estado_proyecto.md`. Los cambios de motor y freeze se importan de `main` sin
+ediciones propias ni regeneración de baselines.
+
+En los dos adaptadores de interfaz se corrige también la pérdida de campos de materiales
+de `main`: la fixture declaraba peso específico 2,4 tonf/m³ y el guardado devolvía
+2,44732 tonf/m³ al descartar el campo y tomar el predeterminado del contrato. Se preservan
+los materiales ya declarados (también al aceptar tarjetas); no se calcula ni se elige
+otro valor. Se amplían las pruebas existentes de ambos adaptadores y se mantiene la
+comparación completa de materiales en navegador. Python completo: 2994 aprobadas,
+4 omitidas; el ajuste posterior afecta solo a interfaz y documentación.
+Interfaz final: 186 Vitest y cuatro E2E aprobados; tipos/build y lint aprobados.
+Tres mutaciones detectadas, además de la reproducción previa de la pérdida de materiales.
+
+Detalle y resultados: `docs/cierre_f11_agente_2026_11_03.md` (cierre del 2026-11-04).
+Entrega identificada por
+el asunto `merge(main): unificar flujo y cerrar pendientes F11 del agente`; local,
+sin push ni integración en `main`. Red neuronal aplazada por el proyectista.
+
+## Revisión del lindero integrada · 2026-11-03 · Codex
+
+El proyectista pide iniciar esta integración. No hacen falta nuevos archivos ni decisiones
+para el contorno ya aprobado. Se implementa el archivo `zapata-lindero` y la vista previa
+manual en 01 Terreno, con aceptación explícita, archivo v2, procedencia, trazas SI y aviso
+de edición posterior. Se incluye `proyectos/Juliaca-lindero-revisado.lindero.json`.
+Las referencias ETABS no se importan como elementos. La lectura directa de DWG sigue
+pendiente. No se activa Anthropic ni se cambian criterios de ingeniería o baselines.
+
+Campos aditivos propios: `Proyecto.revision_lindero` y rutas `/api/planta/lindero/*`.
+Archivos compartidos: `api/unit_fields.py`, clasificación de los números nuevos con fuente
+y traza en SI; `docs/estado_proyecto.md`, estado actualizado. Integración mínima autorizada
+en `ui/src/components/Terreno.tsx`: botón y montaje de `ui/src/agente/RevisionLindero.tsx`.
+El agente lee vigencia documental pero no puede proponer cambios a `revision_lindero*`.
+
+Pruebas y alcance: `docs/revision_lindero_integrada_2026_11_03.md`. Suite planta/ETABS:
+181 aprobadas y 1 omitida; focalizada 80 aprobadas, con solapamiento; 13 finales de revisión
+y unidades aprobadas; Vitest 175, dos recorridos reales de navegador, tipos, lint y build
+aprobados; 67 finales de agente/auditoría aprobadas al precisar sus instrucciones de vigencia
+documental. Cuatro mutaciones detectadas. Antes de main sigue siendo obligatoria la batería
+completa con freeze. Commit local identificado por el asunto
+`feat(planta): integrar revision manual del lindero en Terreno`; sin push ni merge.
 
 ## Superposición aprobada y panel integrado · 2026-11-03 · Codex
 
@@ -287,9 +609,9 @@ Detalle: `docs/fase_manual_integracion_2026_11_01.md`.
 | 2026-11-05 | Principal → planta | **Cambio de enfoque del proyectista:** no se trabajará con placas irregulares (L, T, Y). Solo columnas y muros rectangulares de un solo sentido, de concreto y de albañilería (edificación dual). Las tipologías serán aislada, combinada, conectada y **zapata corrida** (nueva, fase 13). La sección en L del modelo v2 queda fuera de alcance: no se deriva ni se propone. El pedido P12-10 de abajo queda **retirado**. Lo que necesitará la planta para muros y corridas se pedirá cuando se cierren las decisiones de la fase 13 | Indicación del proyectista, 2026-11-05 | abierto |
 | 2026-11-04 | Principal → planta | **P12-10 (retirado el 2026-11-05):** si el proyectista aprueba representar las secciones irregulares como unión de rectángulos, `Seccion` pasaría de «L con dos alas» a N alas, cada una con su giro (L, T, U, H, cruz, Y). No implementar hasta la decisión | Ampliación del alcance pedida por el proyectista el 2026-11-04 (`docs/fase12_implementacion_placas.md` §6) | en espera |
 | 2026-11-03 | Principal → planta | Para saber: la pestaña 03 se llama ahora **«Cimentaciones»** y su cinta **«Herramientas de Cimentaciones»** (F11-11, a pedido del proyectista). Los E2E de `claude/agente` que buscan `/Cimentación 3D/` o «Herramientas de Cimentación 3D» (`apoyo.ts`, `columnas`, `detalle`, `terreno`) se corrigen al integrar en `main`; las rutas `/disenar` y `/comparar` llevan además `rechazos` en cada grupo (F11-4, aditivo) | Cambio de rótulo, sin cambio de comportamiento | informado |
-| 2026-11-03 | Principal → planta | Al aceptar una tarjeta «crear_grupo» de una combinada, exigir el recubrimiento de la cara superior (`top_cover.case` o `top_cover.explicit_mm`), como `/api/proyecto-planta/grupos/crear` | **F11-3** (`docs/fase11_cierre_e2e_auditoria.md`): sin él el grupo se crea aprobado y no se puede diseñar (error del motor, «Sin diseñar»). El DTO lo tiene opcional; el motor lo necesita (E.060 §7.7.1 depende de la exposición) | abierto |
-| 2026-11-03 | Principal → planta | Tarjeta del agente (`ui/src/agente/`): «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde de la tarjeta | **F11-10**, captura `flujo_07_agente_tarjeta` del E2E del flujo completo | abierto |
-| 2026-11-03 | Principal → planta | En la derivación de la combinada (`planta.derivacion` o `evaluacion.base_de`), dejar `search.first_column_edge_distance_m = None` cuando la plantilla o el grupo no lo declaran, igual que `api.proyecto_planta._posicion_de_la_combinada`. Afecta a `/api/planta/*` y al agente | **Decisión A del proyectista (2026-11-03):** en la planta la posición de la combinada la elige el programa. Con el 0,25 m del contrato la zapata crecía de lado: en el caso congelado `P2_tres_tipologias_si`, 2,60 × 7,25 m y 15,08 m³ con la posición fija; 4,50 × 2,80 m y 6,30 m³ con la elegida (`docs/fase10_memoria_proyecto.md` §8) | abierto |
+| 2026-11-03 | Principal → planta | Al aceptar una tarjeta «crear_grupo» de una combinada, exigir el recubrimiento de la cara superior (`top_cover.case` o `top_cover.explicit_mm`), como `/api/proyecto-planta/grupos/crear` | **F11-3** (`docs/fase11_cierre_e2e_auditoria.md`): sin él el grupo se crea aprobado y no se puede diseñar (error del motor, «Sin diseñar»). El DTO lo tiene opcional; el motor lo necesita (E.060 §7.7.1 depende de la exposición) | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
+| 2026-11-03 | Principal → planta | Tarjeta del agente (`ui/src/agente/`): «Aceptar» ocupa todo el ancho y «Rechazar» queda descolocado sobre el borde de la tarjeta | **F11-10**, captura `flujo_07_agente_tarjeta` del E2E del flujo completo | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
+| 2026-11-03 | Principal → planta | En la derivación de la combinada (`planta.derivacion` o `evaluacion.base_de`), dejar `search.first_column_edge_distance_m = None` cuando la plantilla o el grupo no lo declaran, igual que `api.proyecto_planta._posicion_de_la_combinada`. Afecta a `/api/planta/*` y al agente | **Decisión A del proyectista (2026-11-03):** en la planta la posición de la combinada la elige el programa. Con el 0,25 m del contrato la zapata crecía de lado: en el caso congelado `P2_tres_tipologias_si`, 2,60 × 7,25 m y 15,08 m³ con la posición fija; 4,50 × 2,80 m y 6,30 m³ con la elegida (`docs/fase10_memoria_proyecto.md` §8) | **resuelto** en la rama de planta el 2026-11-04; ver cierre F11 |
 | 2026-11-02 | Principal → planta | **URGENTE.** Aplicar `api.proyecto_planta.con_defectos_en_unidades(datos)` antes de derivar peticiones en las rutas `/api/planta/{disenar,comparar,candidatas}` y en la sesión del agente (o moverla a `planta.derivacion`, que es su sitio natural) | **Defecto de unidades:** los valores por defecto de los contratos están en SI (24 kN/m³ de concreto, pasos de búsqueda de 0,1 m…), pero una petición se lee en sus unidades. Un proyecto en tonf/m³ que no declaraba el peso del concreto diseñaba con **24 tonf/m³**. Corregido en las rutas de la pantalla (`/api/proyecto-planta/*`), con prueba de tonf frente a SI (`docs/fase10_memoria_proyecto.md` §4) | **resuelto en la API general** el 2026-11-03: el validador previo de las cuatro peticiones rellena los valores por defecto en las unidades de la petición (`api.unit_fields.fill_unit_defaults`). `planta/motor.py` valida con esos contratos, de modo que `/api/planta/*` y el agente quedan cubiertos sin cambiar nada. Queda opcional, para que la plantilla y el archivo guarden el valor en las unidades del proyecto: llamar a `con_defectos_en_unidades` (o a `fill_unit_defaults`) al derivar |
 | 2026-11-02 | Principal → planta | Para saber: el archivo del proyecto en planta admite un **borrador v2** (`borrador: true`, `faltantes`, `problemas`), definido en `api/proyecto_planta.py::ArchivoBorrador` sin tocar `planta/modelo.py`. `modelo.abrir` sigue rechazando un borrador (no es un proyecto), y es lo correcto: el agente y las herramientas de planta trabajan solo con proyectos completos | Decisión del proyectista 1A: el proyecto se guarda siempre (`docs/archivo_proyecto_planta.md`) | informativo |
 | 2026-10-31 | Principal → planta | Opcional: que `agente/sesion.py::_aplicar` («crear_grupo») use `api.proyecto_planta.crear_grupo` en vez de su copia del alta del grupo (misma derivación: `base_de`, `ordenar_miembros`, `peticion_efectiva`) | Una sola implementación del alta de un grupo. La de la pantalla además rechaza un miembro con grupo vivo y una placa, y crea el grupo PENDIENTE (el agente lo crea aprobado porque lo acepta el proyectista en la tarjeta) | abierto |

@@ -41,12 +41,21 @@ class Resultado:
 def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, list[str]]:
     """El DTO de la petición, o la lista de lo que falta (rutas del contrato)."""
     try:
-        return PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion), []
+        dto = PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion)
     except ValidationError as exc:
         return None, [
             ".".join(str(p) for p in e["loc"]) + f": {e['msg']}"
             for e in exc.errors(include_context=False, include_input=False, include_url=False)
         ]
+    if tipologia == "combinada":
+        # F11-3: el DTO permite omitirlo por compatibilidad; el dominio exige la declaración.
+        # Se reutiliza su validador, sin reproducir opciones ni valores normativos.
+        from engine.reinforcement.face_reinforcement import TopCoverDeclaration
+        try:
+            TopCoverDeclaration(**dto.top_cover.model_dump()).resolve_mm()
+        except ValueError as exc:
+            return None, [f"top_cover: recubrimiento de la cara superior no declarado o inválido: {exc}"]
+    return dto, []
 
 
 def disenar(tipologia: str, dto: BaseModel) -> Resultado:

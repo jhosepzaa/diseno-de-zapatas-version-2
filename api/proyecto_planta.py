@@ -435,6 +435,7 @@ class ArchivoBorrador(BaseModel):
     registro: list[dict[str, Any]] = Field(default_factory=list)
     plantillas: dict[str, dict[str, Any]] = Field(default_factory=dict)
     origen_v1: dict[str, Any] | None = None
+    revision_lindero: modelo.RevisionLindero | None = None
     faltantes: list[str] = Field(default_factory=list)
     problemas: list[str] = Field(default_factory=list)
 

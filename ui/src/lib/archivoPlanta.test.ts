@@ -14,7 +14,7 @@ function lleno() {
   b.terreno.lote = [{ x_m: 0, y_m: 0 }, { x_m: 10, y_m: 0 }, { x_m: 10, y_m: 8 }];
   b.terreno.zona_sismica = 4;
   b.terreno.suelo = { ...b.terreno.suelo, qadm_kPa: 2, gamma_kNm3: 1.8, Df_m: 1.5 };
-  b.materiales = { fc_MPa: 210, fy_MPa: null };
+  b.materiales = { fc_MPa: 210, fy_MPa: null, bar_type: 'corrugada', concrete_unit_weight_kNm3: 2.4 };
   b.elementos = [nuevoElemento("columna", 5, 4, { col_b: 0.4, col_h: 0.4, placa_L: 1.5, placa_t: 0.25 }, [])];
   b.resto = { grupos: [{ id: "G1" }], criterios: { holgura_minima_m: 0.1 } };
   return b;

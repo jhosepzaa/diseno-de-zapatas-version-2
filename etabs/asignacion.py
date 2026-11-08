@@ -142,8 +142,10 @@ def vista_previa(proyecto, lectura: LecturaEtabs, corr: Correspondencia) -> dict
         fila["estado"] = "actualiza" if actuales else "nuevo"
         fila["cargas_actuales"] = actuales
         fila["cargas_nuevas"] = list(nuevas.values())
-        if e.tipo != "columna":
-            fila["nota"] = "Placa: sus cargas se leen y se suman respecto de su punto, pero no se diseña (DI-3)."
+        if e.fuera_de_alcance:
+            fila["nota"] = "Placa en L: se leen sus cargas, pero no se diseña (P12-10 a P12-13 pendientes)."
+        elif e.tipo == "placa":
+            fila["nota"] = "Placa rectangular: cargas sumadas respecto de su punto; alcance P12-1. Barra y gancho los declara el proyectista."
         elementos.append(fila)
     return {
         "elementos": elementos,

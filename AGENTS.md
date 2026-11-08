@@ -21,6 +21,12 @@
    pendientes abiertos y qué decisiones esperan al proyectista.
 3. El documento de la fase concreta que se vaya a tocar, enlazado desde la tabla de fases.
 
+Para coordinar los chats, consultar también la **ruta absoluta común**
+`D:/zapata-codex/docs/coordinacion_claude_codex_agente.md` y los datos del caso en
+`D:/zapata-codex/proyectos/Edificio-4-niveles/datos_compartidos.json` antes de pedir un dato.
+Las copias homónimas de otro worktree no están sincronizadas automáticamente.
+Rutina y entregas: [`docs/protocolo_coordinacion_chats.md`](docs/protocolo_coordinacion_chats.md).
+
 ## Lo que no se puede ignorar aunque no se lea nada más
 
 Estas cuatro reglas se repiten aquí a propósito: si alguien llega a este archivo y no
