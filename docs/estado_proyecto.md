@@ -2,7 +2,26 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-07.
+Última actualización: 2026-11-08.
+
+## Integración de la planta en `main` · 2026-11-08
+
+Decisión del proyectista: integrar `claude/agente` (hasta `8cd448a`: lector F2K y Excel, barra
+vertical por defecto rotulada SUPUESTO) y aprobar el diff de `baseline_proyecto.json`. Respaldo:
+etiqueta `respaldo-main-antes-planta-20261108`.
+
+**Qué cambia en el baseline de proyecto** (36 claves, comprobadas contra el diff revisado):
+- P1: G1, G2 y el proyecto vuelven a PASS y CONFORME;
+- P2: G2 y G3 vuelven a PASS y CONFORME;
+- P2/G3: h 0,40 → 0,45 m, 1,656 → 1,863 m³, 56,05 → 59,39 kg, 72 → 70 aceptadas, porque a 0,40 m la
+  barra de 1/2" con gancho no se ancla en compresión (P12-5 A);
+- las peticiones derivadas llevan `element_type`, `vertical_bar` y `vertical_bar_hooked`.
+
+Invariante: `baseline.json` y `baseline_connected.json` no cambian. Solo cambian G3 y los estados.
+
+**Pendiente anotado:** cuatro pruebas de la planta esperan NO VERIFICADA y con la barra por defecto
+dan CONFORME. Pedido en el registro maestro (`D:/zapata-codex/docs/coordinacion_claude_codex_agente.md`,
+entrada del 2026-11-08). Sustituye al pendiente de las cinco pruebas de abajo.
 
 ## Integración de la fase 12 en `main` · 2026-11-07
 
