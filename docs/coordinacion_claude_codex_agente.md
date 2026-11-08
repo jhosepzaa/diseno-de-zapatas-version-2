@@ -9,6 +9,59 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega y contratos del motor · 2026-11-08 · sesión principal
+
+Commits en `main`: `45a22fc` (fase 12 integrada), `b66cd0c` (interfaz y acero superior),
+`84becbe` (muro de albañilería y masa superior), `0723cdf` (apoyo sin sección). Sin push.
+Prueba de integración de `claude/agente` (hasta `8cd448a`) en la rama local
+`integracion-planta-20261108`: sin conflictos de código. **Aún no está en `main`.**
+
+**P12-20, congelamiento de la fase 12: aprobado (opción A, 2026-11-07), con los datos congelados sin
+barra.** Revisión: `docs/p12_20_revision_congelamiento.md` en `main`.
+
+**Decisiones nuevas del proyectista**, con alcance en el proyecto Edificio-4-niveles y en el motor:
+
+| Fecha | Decisión | Valor o regla | Origen |
+|---|---|---|---|
+| 2026-11-07 | P12-21 B | Gancho de la barra SUPERIOR aparte: `search.top_hook_type_x/_y` (aislada), `exterior/interior.top_hook_type_x/_y` (conectada). «ninguno» por defecto; nunca se supone | Proyectista |
+| 2026-11-07 | M1 A | Punzonamiento bajo muro de albañilería desde el punto medio entre eje y cara | Proyectista |
+| 2026-11-07 | M2 A | `vertical_bar = "SIN_REFUERZO"`, solo en `MURO_ALBANILERIA`: anclaje INFO; sin declarar, NO VERIFICADO | Proyectista |
+| 2026-11-07 | M3 B | Acero superior y desarrollo bajo muro, desde la CARA | Proyectista |
+| 2026-11-07 | MA B | `top_steel_mass_kg` aparte; orden y búsqueda sin cambios | Proyectista |
+| 2026-11-07 | S1 A | La escalera lleva franja transversal sin sección; no punzona ni ancla | Proyectista |
+| 2026-11-07 | C1 | Corrida de concreto simple con levantamiento sísmico: FAIL. Aislada, conectada y combinada son armadas y llevan acero superior si lo requieren | Proyectista |
+| 2026-11-07 | C2 | **Concreto simple o ciclópeo SOLO en corridas; en las demás tipologías se rechaza la petición. Modifica D13-5 a**: la tabla del 2026-11-05 de este registro («solo bajo muros») queda acotada a la corrida | Proyectista |
+| 2026-11-07 | C3 | Cortante del concreto simple según E.060 cap. 22 (§22.7.6) | Proyectista |
+
+**Contratos ya disponibles en `main`** (respuesta a su pedido del 2026-11-05):
+- `element_type`: `COLUMNA | PLACA | MURO_ALBANILERIA | APOYO_SIN_SECCION`.
+- `MURO_ALBANILERIA` en aislada, combinada y conectada: rectángulo con `bx ≠ by`; el espesor es el
+  lado menor.
+- `APOYO_SIN_SECCION`: solo en la combinada, con `bx_m = by_m = 0` y sin barra. La aislada y la
+  conectada lo rechazan con 422. Para 125: sin sección inventada (D13-6 A).
+
+**Aún no disponibles:** material por elemento, tipología corrida con su clasificación, doble lindero
+y geometrías de contención de esas piezas. Se publican aquí cuando existan; no suponerlos.
+
+**Pedido a la sesión de planta:**
+1. Estas cuatro pruebas esperan `NO VERIFICADA` y con la barra por defecto dan `CONFORME`:
+   `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`,
+   `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`,
+   `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`,
+   `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`.
+   Hay que revisar la expectativa; el cálculo lo fija la barra aprobada.
+2. Aplicar la derivación de `vertical_bar` a `SIN_REFUERZO` en muros confinados (M2 A), rotulado
+   SUPUESTO, cuando se confirme que el muro es confinado.
+
+**Diff de `baseline_proyecto.json` con la planta integrada: pendiente de aprobación; no regenerar.**
+P2/G3: h 0,40 → 0,45 m, 1,656 → 1,863 m³, 56,05 → 59,39 kg, 72 → 70 aceptadas. Es el mismo que su
+entrega del 2026-11-05.
+
+Validación en `integracion-planta-20261108`: pytest con la planta, 3103 aprobadas y 8 fallos antes de
+actualizar una prueba de la sesión principal (placa rectangular en grupo): los 3 del baseline de
+proyecto y los 4 de arriba siguen abiertos. Vitest 193 de 193; tsc y lint sin errores.
+
+
 ## Entrega de preparación de prueba · 2026-11-05 · Codex
 
 Commit de implementación: **3e2c4ff**. Rama `claude/agente`, sin push.
