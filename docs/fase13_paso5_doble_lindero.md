@@ -153,6 +153,16 @@ en INFO bajo responsabilidad del proyectista: el motor no comprueba el detalle.
 Con la regla de L4 A, el ensayo da 16 alternativas. Quedan NO VERIFICADAS por L5 A y por el punzonamiento
 de las columnas extremas, que en ese ensayo quedan en tracción con 0,9 CM − S: es el cuerpo libre local de H2.
 
+**L6 A · Carga vertical de cada eje: la reacción de la corrida sobre su tramo.** Con los datos reales, el sismo
+Y levantaba los tramos extremos si cada uno se miraba solo. En el eje 1 de A, con 0,9 CM − S: 0,9·(138 + 106)
+− (222 + 67) ≈ −69 kN. La recta despegaba y se rechazaban las geometrías evaluadas, y D13-3 A dice que ese
+vuelco lo resuelve la continuidad del muro. Ahora la carga del eje es la reacción del contacto a lo largo, sin
+excentricidad transversal, menos el peso del tramo. El momento sobre el eje de la corrida sigue siendo el de
+sus cargas. Una sola pasada, sin iterar con lo que la viga devuelve: es hipótesis declarada.
+
+Con despegue a lo largo, esa reacción no es lineal en los casos. La diferencia con las cargas directas va en una
+componente propia, `REPARTO`, que ni estabiliza ni se reduce con el sismo.
+
 ## 5. Implementación prevista (tras las decisiones)
 
 1. `ConnectedElement.anchor` también en la interior y el modelo que resulte de §2 bis, con la interior

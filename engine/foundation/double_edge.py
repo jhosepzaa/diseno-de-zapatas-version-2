@@ -443,11 +443,23 @@ def _nodo_de_viga(
     def resta(c: LoadCombination, p: LoadCombination) -> LoadCombination:
         comp = None
         if c.composition is not None:
-            negados = [_accion(g, eje_viga, g.P_kN, _momento_t(g, eje_viga), -1.0) for g in p.composition.components]
+            # Neto por caso: un aporte negado no es una carga que «reste» (E.020 art. 20.1), y la
+            # estabilidad lee el signo de cada componente.
+            netos: dict[tuple, ComponentAction] = {}
+            for grupo, signo in ((c.composition.components, 1.0), (p.composition.components, -1.0)):
+                for g in grupo:
+                    clave = (g.case_name, g.kind, g.level, g.factor)
+                    v = _accion(g, eje_viga, g.P_kN, _momento_t(g, eje_viga), signo).model_copy(update={"origin": None})
+                    previo = netos.get(clave)
+                    if previo is not None:
+                        v = v.model_copy(update={
+                            "P_kN": previo.P_kN + v.P_kN, "Mx_kNm": previo.Mx_kNm + v.Mx_kNm,
+                            "My_kNm": previo.My_kNm + v.My_kNm,
+                        })
+                    netos[clave] = v
             comp = LoadComposition(
-                components=[_accion(g, eje_viga, g.P_kN, _momento_t(g, eje_viga)) for g in c.composition.components]
-                + negados,
-                redistributed=True, dead_load_factor=c.composition.dead_load_factor,
+                components=list(netos.values()), redistributed=True,
+                dead_load_factor=c.composition.dead_load_factor,
             )
         campos = {
             "P_kN": c.P_kN - p.P_kN,

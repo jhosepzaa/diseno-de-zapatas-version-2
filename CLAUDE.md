@@ -565,6 +565,10 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
     calculada (§15.6.2 y §12.1.1): se informa su desarrollo y no se exige. Es lectura adoptada.
   - L5 A, corrida: el desarrollo inferior transversal se calcula también a través del muro. Si no
     alcanza, NO VERIFICADO sin `open_tbd`; `wall_side_anchorage_declared` lo deja en INFO.
+  - L6 A: la carga vertical de cada eje es la reacción de la corrida sobre su tramo, por el contacto a
+    lo largo (D13-3 A), menos su peso; el momento sobre el eje de la corrida sigue siendo el de sus
+    cargas. Una sola pasada. La diferencia va en una componente `REPARTO`, que no estabiliza ni se reduce.
+  - La viga también puede ir a una zapata concéntrica de dimensiones declaradas (ejes 1 y 2, D13-4 A).
   - P12-21 B en la corrida: `top_hook_type_transverse`.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;

@@ -315,6 +315,37 @@ def test_el_reparto_con_tramos_coincide_con_la_recta_escrita_a_mano():
     assert d.P_ext_corrected_kN + d.P_int_corrected_kN == pytest.approx(P1 + P2, rel=1e-12)
 
 
+def test_lo_que_entrega_la_viga_no_resta_carga_estabilizante_por_haber_negado_un_caso():
+    """Defecto del 2026-11-08: el nodo guardaba cada caso del tramo negado aparte, y E.020 art. 20.1 lee
+    un aporte no muerto negativo como carga que resta. Con todo simétrico, el neto por caso es cero."""
+    from engine.domain.loads import ComponentAction, LoadComposition
+    from engine.soil.stability import stabilizing_axial_kN
+
+    def con_casos(lado):
+        columnas = []
+        for c in lado.layout.columns:
+            def k(x):
+                P_cm = 0.7 * x.P_kN
+                comp = [
+                    ComponentAction(case_name="CM", kind="CM", factor=1.0, P_kN=P_cm, Mx_kNm=0.7 * x.Mx_kNm, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0),
+                    ComponentAction(case_name="CV", kind="CV", factor=1.0, P_kN=x.P_kN - P_cm, Mx_kNm=0.3 * x.Mx_kNm, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0),
+                ]
+                return x.model_copy(update={"composition": LoadComposition(components=comp, dead_load_factor=1.0)})
+            columnas.append(c.model_copy(update={"loads": LoadCaseSet(
+                service=[k(x) for x in c.loads.service], factored=[k(x) for x in c.loads.factored],
+            )}))
+        return lado.model_copy(update={"layout": lado.layout.model_copy(update={"columns": columnas})})
+
+    B = 1.0
+    a, b = con_casos(_lado("A", B, 200.0, 30.0, -1.0)), con_casos(_lado("E", B, 200.0, 30.0, +1.0))
+    tie = _vigas()[0]
+    ta, tb = tributary_tramos(a.layout, ["A1", "A2"])[0], tributary_tramos(b.layout, ["E1", "E2"])[0]
+    r = solve_beam_tie(tie, a, b, ta, tb, soil=SUELO, concrete=CONCRETO, steel=ACERO)
+    nodo = _nodo_de_viga(a, tie, ta, r.corrected.exterior, r.input_a, "X")
+    n, exacta = stabilizing_axial_kN(nodo.loads.service[0], 0.0)
+    assert exacta and n == pytest.approx(0.0, abs=1e-6)
+
+
 def test_la_carga_de_la_viga_no_punzona_ni_cuenta_como_nudo_del_muro():
     r = _sistema(_lado("A", 1.2, 200.0, 30.0, -1.0), _lado("E", 1.2, 200.0, 30.0, +1.0))
     ids = {e.id for e in r.line_a.trace.entries}
