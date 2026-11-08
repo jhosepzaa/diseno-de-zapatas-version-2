@@ -16,7 +16,7 @@ from engine.foundation.double_edge import BeamTie, DoubleEdgeResult, LineSide, s
 from engine.foundation.strip_footing import StripDeclaration, strip_search_ranges
 from engine.optimization.combined_generator import ColumnSpec, auto_transverse_shift, build_layout
 from engine.optimization.combined_metrics import compute_combined_metrics
-from engine.optimization.metrics import STEEL_DENSITY_KGM3
+from engine.optimization.metrics import STEEL_DENSITY_KGM3, compute_metrics
 from engine.optimization.ordering import ORDER_CRITERION_NOTE, order_alternatives
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.soil.contact_pressure import ContactPressureModel
@@ -68,6 +68,10 @@ class DoubleEdgeSet(BaseModel):
     discard_summary: dict[str, int] = Field(default_factory=dict)
 
 
+# E.060 §7.7.1 a): la zapata se vacía contra el suelo. Es lo que usa la conectada para comparar.
+COVER_CONTACT_SOIL_M = 0.075
+
+
 def _ventana(line: StripLine, df_m: float, paso: float) -> tuple[float, float, list[float]]:
     """(longitud, distancia del primer elemento al extremo, anchos) de una línea."""
     direccion = "Y" if line.edge[0] == "X" else "X"
@@ -106,6 +110,10 @@ def _volumen_y_acero(result: DoubleEdgeResult, a: LineSide, b: LineSide, ties: l
     for tie, viga, luz in zip(ties, result.beams, result.beam_clear_spans_m):
         vol += tie.beam.b_m * tie.beam.h_m * luz
         acero += (viga.As_negative_m2 + viga.As_positive_m2) * tie.axis_distance_m * STEEL_DENSITY_KGM3
+    for z in result.far_footings.values():
+        m = compute_metrics(z, df_m, COVER_CONTACT_SOIL_M)
+        vol += m.concrete_volume_m3
+        acero += m.steel_mass_kg
     return vol, acero
 
 

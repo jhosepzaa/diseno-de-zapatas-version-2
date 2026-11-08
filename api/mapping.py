@@ -520,6 +520,43 @@ def build_strip(dto, units):
         rigid_body=dto.rigid_body_declaration,
         wall_vertical_bar=dto.wall_vertical_bar,
         wall_vertical_bar_hooked=dto.wall_vertical_bar_hooked,
+        wall_side_anchorage_declared=dto.wall_side_anchorage_declared,
+        top_hook_type_transverse=dto.top_hook_type_transverse,
+    )
+
+
+def build_beam_spec(dto, units):
+    """La viga de conexión, en SI: una sola traducción para la conectada y el doble lindero."""
+    from engine.domain.connected_layout import (
+        BeamSelfWeightMode,
+        BeamSupportMode,
+        ConnectingBeamSpec,
+        StiffnessDeclaration,
+    )
+
+    return ConnectingBeamSpec(
+        b_m=length_to_m(dto.b_m, units.length),
+        h_m=length_to_m(dto.h_m, units.length),
+        d_m=length_to_m(dto.d_m, units.length),
+        support_mode=BeamSupportMode(dto.support_mode),
+        # TBD-C1 (decisión 4): sin declarar equivale a NO_EVALUADA, que es lo que
+        # había antes. El defecto no responde la pregunta, la deja sin responder.
+        stiffness_declaration=(
+            StiffnessDeclaration.NO_EVALUADA
+            if dto.stiffness_declaration is None
+            else StiffnessDeclaration(dto.stiffness_declaration)
+        ),
+        self_weight_mode=BeamSelfWeightMode(dto.self_weight_mode),
+        # 2026-09-23: faltaba la conversión. `materials.concrete_unit_weight_kNm3`
+        # sí pasaba por el registro; este no, de modo que un peso declarado en
+        # tonf/m³ se leía como kN/m³ y el peso propio de la viga salía 9,8 veces
+        # menor. Con las unidades por defecto (kN/m³) el factor es 1 y nada cambia.
+        concrete_unit_weight_kNm3=unit_weight_to_kNm3(dto.concrete_unit_weight_kNm3, units.unit_weight),
+        soffit_above_base_m=(
+            None if dto.soffit_above_base_m is None else length_to_m(dto.soffit_above_base_m, units.length)
+        ),
+        # TBD-C13: adimensional, no pasa por conversión de unidades.
+        self_weight_dead_load_factor=dto.self_weight_dead_load_factor,
     )
 
 

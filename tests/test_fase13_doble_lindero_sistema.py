@@ -103,6 +103,68 @@ def _sistema(a, b, **kw):
     )
 
 
+# --- Viga hasta una zapata concéntrica (ejes 1 y 2) -----------------------------------------------
+
+def _vigas_con_lejana():
+    from engine.foundation.double_edge import FarFooting
+
+    viga = _vigas()[0].beam
+    lejana = FarFooting(
+        label="Z7", column=Column(shape="rectangular", bx_m=0.30, by_m=0.25, vertical_bar='5/8"', vertical_bar_hooked=True),
+        loads=_cargas(200.0), B_m=1.5, L_m=1.5, h_m=0.60,
+    )
+    return [
+        BeamTie(label="1", column_a="A1", far_footing=lejana, axis_distance_m=2.65, beam=viga),
+        BeamTie(label="2", column_a="A2", column_b="E2", axis_distance_m=6.90, beam=viga),
+        BeamTie(label="3", column_b="E1", far_footing=lejana.model_copy(update={"label": "Z8"}), axis_distance_m=2.65, beam=viga),
+    ]
+
+
+def test_una_viga_nombra_sus_dos_extremos():
+    viga = _vigas()[0].beam
+    with pytest.raises(ValueError, match="una columna de cada corrida"):
+        BeamTie(label="1", column_a="A1", axis_distance_m=6.9, beam=viga)
+    with pytest.raises(ValueError, match="una sola columna"):
+        BeamTie(label="1", column_a="A1", column_b="E1", far_footing=_vigas_con_lejana()[0].far_footing,
+                axis_distance_m=6.9, beam=viga)
+
+
+def test_la_viga_hasta_una_zapata_concentrica_reparte_con_la_recta_escrita_a_mano():
+    r = solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_con_lejana(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert set(r.far_footings) == {"Z7", "Z8"}
+    z = r.far_footings["Z7"]
+    # A a mano: tramo de 6 m × 1,0 m con la columna a 0,20 m y 2 nudos a 0,075 m; zapata de 1,5 × 1,5 m.
+    A1, A2 = 6.0, 2.25
+    x1, x2 = 0.5, A_COL + 2.65
+    W1, W2 = A1 * DF * GAMMA, A2 * DF * GAMMA
+    xc = (A1 * x1 + A2 * x2) / (A1 + A2)
+    I = 6.0 / 12.0 + 1.5 * 1.5**3 / 12.0 + A1 * (x1 - xc) ** 2 + A2 * (x2 - xc) ** 2
+    P1, P2 = 260.0, 200.0
+    Pt = P1 + P2 + W1 + W2
+    momento = 200.0 * A_COL + 60.0 * A_MURO + P2 * x2 + W1 * x1 + W2 * x2
+    p = lambda s: Pt / (A1 + A2) + (momento - Pt * xc) / I * (s - xc)
+    R2 = 1.5 * 1.5 * (p(x2 - 0.75) + p(x2 + 0.75)) / 2.0
+    # La zapata lleva la carga corregida de servicio más su peso: su presión media es R2 / área.
+    assert z.contact_pressure.qavg_kPa == pytest.approx(R2 / A2, rel=1e-9)
+    assert any(e.scope == "zapata_Z7" for e in r.trace.entries)
+
+
+def test_una_corrida_sin_vigas_se_rechaza():
+    viga = _vigas()[0].beam
+    lejana = _vigas_con_lejana()[0].far_footing
+    with pytest.raises(ValueError, match="Ninguna viga llega a la corrida E"):
+        solve_double_edge(
+            _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0),
+            [BeamTie(label="1", column_a="A1", far_footing=lejana, axis_distance_m=2.65, beam=viga)],
+            soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+            top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+        )
+
+
 # --- Tramos tributarios --------------------------------------------------------------------------
 
 def test_los_tramos_parten_la_corrida_por_los_puntos_medios():
@@ -285,3 +347,114 @@ def test_el_lado_que_gobierna_decide_cual_se_cruza():
     offset = 0.60 - 0.075  # lindero en +X: gobierna el voladizo hacia −X
     e = wall_side_development_entry(_muro(), 0.40, offset, 0.60, 0.075, "lado −")
     assert e.result_value == pytest.approx(0.075, abs=1e-12)
+
+
+# --- La API --------------------------------------------------------------------------------------
+
+def _peticion(hook="90", declarado=True):
+    from copy import deepcopy
+
+    casos = [
+        {"name": "S1", "type": "SERVICIO", "P_kN": 0.0, "Mx_kNm": 0.0},
+        {"name": "U1", "type": "FACTORIZADA", "P_kN": 0.0, "Mx_kNm": 0.0},
+    ]
+
+    def cargas(P):
+        c = deepcopy(casos)
+        c[0]["P_kN"], c[1]["P_kN"] = P, 1.4 * P
+        return c
+
+    def linea(et, signo, borde):
+        columnas = [
+            {"label": f"{et}{i + 1}", "shape": "rectangular", "bx_m": 0.40, "by_m": 0.25,
+             "distance_from_first_m": y - NUDOS[0], "transverse_offset_m": -signo * A_COL,
+             "vertical_bar": '5/8"', "vertical_bar_hooked": True, "combinations": cargas(150.0)}
+            for i, y in enumerate(EJES)
+        ] + [
+            {"label": f"N{et}{i + 1}", "shape": "cuadrada", "bx_m": 0.0, "by_m": 0.0,
+             "element_type": "APOYO_SIN_SECCION",
+             "distance_from_first_m": y - NUDOS[0], "transverse_offset_m": -signo * A_MURO,
+             "combinations": cargas(30.0)}
+            for i, y in enumerate(NUDOS)
+        ]
+        return {
+            "label": et, "edge": borde, "columns": columnas,
+            "strip": {"wall_label": et, "wall_thickness_m": 0.15, "rigid_body_declaration": "CUERPO_RIGIDO",
+                      "wall_vertical_bar": "SIN_REFUERZO", "top_hook_type_transverse": hook,
+                      "wall_side_anchorage_declared": declarado},
+        }
+
+    return {
+        "project_name": "Prueba",
+        "line_a": linea("A", -1.0, "X_MIN"), "line_b": linea("E", +1.0, "X_MAX"),
+        "beams": [
+            {"label": str(i + 1), "column_a": f"A{i + 1}", "column_b": f"E{i + 1}", "axis_distance_m": 6.90,
+             "beam": {"b_m": 0.35, "h_m": 0.70, "d_m": 0.62, "support_mode": "SIN_APOYO",
+                      "self_weight_mode": "DESPRECIADO", "stiffness_declaration": "DECLARADA_POR_PROYECTISTA"}}
+            for i in range(2)
+        ],
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
+        "soil": {"qadm_kPa": 245.0, "gamma_kNm3": 18.0, "Df_m": DF},
+        "top_cover": {"case": "contacto_suelo_barras_pequenas"},
+        "search": {"width_step_m": 0.40, "h_min_m": 0.60, "h_max_m": 0.70, "h_step_m": 0.10, "max_systems": 100},
+    }
+
+
+def test_la_api_devuelve_alternativas_ordenadas_y_con_su_estado():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    r = TestClient(app).post("/api/design-double-edge", json=_peticion())
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["evaluated_count"] >= 1 and j["accepted_count"] >= 1, j["discard_summary"]
+    volumenes = [a["concrete_volume_m3"] for a in j["alternatives"]]
+    assert volumenes == sorted(volumenes)
+    primera = j["alternatives"][0]
+    assert primera["status_label"] in ("CONFORME", "ACEPTADA CON OBSERVACIONES", "NO VERIFICADA")
+    assert [v["label"] for v in primera["beams"]] == ["1", "2"]
+
+
+def test_la_memoria_rotula_el_sistema_y_rechaza_un_id_inexistente():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    cliente = TestClient(app)
+    r = cliente.post("/api/report-double-edge", json=_peticion())
+    assert r.status_code == 200, r.text
+    assert "doble lindero" in r.text and "Corrida A" in r.text and "Corrida E" in r.text
+    assert "strip_torsion_A" in r.text
+    r = cliente.post("/api/report-double-edge", json={**_peticion(), "alternative_id": "DL-999"})
+    assert r.status_code == 422 and "DL-999" in r.text
+
+
+def test_dos_lineas_del_mismo_lado_se_rechazan_en_la_peticion():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    p = _peticion()
+    p["line_b"]["edge"] = "X_MIN"
+    r = TestClient(app).post("/api/design-double-edge", json=p)
+    assert r.status_code == 422 and "linderos opuestos" in r.text
+
+
+def test_cambiar_de_unidades_no_cambia_el_resultado():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    cliente = TestClient(app)
+    base = cliente.post("/api/design-double-edge", json=_peticion()).json()
+    r = cliente.post("/api/units/rewrite", json={
+        "typology": "doble_lindero", "request": _peticion(),
+        "units": {"length": "cm", "force": "tonf", "moment": "tonf·m"},
+    })
+    assert r.status_code == 200, r.text
+    otra = cliente.post("/api/design-double-edge", json=r.json()["request"]).json()
+    assert otra["accepted_count"] == base["accepted_count"]
+    assert otra["alternatives"][0]["concrete_volume_m3"] == pytest.approx(
+        base["alternatives"][0]["concrete_volume_m3"], rel=1e-3
+    )

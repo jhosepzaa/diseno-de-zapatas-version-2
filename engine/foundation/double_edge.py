@@ -28,7 +28,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from engine.analysis.connected_statics import correct_loads
 from engine.analysis.connecting_beam_statics import ConnectingBeamStatics, solve_connecting_beam
@@ -56,10 +56,13 @@ from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import SoilProfile
 from engine.beam.beam_trace import build_beam_trace
 from engine.foundation.combined_solver import CombinedFootingResult, solve_combined_footing
+from engine.domain.search_parameters import DepthSearchParameters
 from engine.foundation.connected_solver import _system_trace
+from engine.foundation.depth_solver import evaluate_candidate
 from engine.foundation.strip_footing import StripDeclaration
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
+from engine.results.footing_candidate import FootingCandidate
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import ContactPressureModel
 
@@ -93,14 +96,45 @@ class LineSide(BaseModel):
     edge: str = Field(..., description="Borde de la corrida junto al lindero: X_MIN | X_MAX | Y_MIN | Y_MAX")
 
 
-class BeamTie(BaseModel):
-    """Una viga entre las dos corridas. Corre transversal a ellas, por el eje de dos columnas."""
+class FarFooting(BaseModel):
+    """La zapata concéntrica del otro extremo, cuando la viga no llega a la otra corrida.
+
+    D13-4 A: en los ejes 1 y 2 la viga va de la corrida a la columna interior. Sus dimensiones se
+    declaran: el motor las verifica con las cargas corregidas y no las busca."""
 
     label: str = Field(..., min_length=1)
-    column_a: str
-    column_b: str
+    column: Column
+    loads: LoadCaseSet
+    B_m: float = Field(..., gt=0)
+    L_m: float = Field(..., gt=0)
+    h_m: float = Field(..., gt=0)
+    hook_type_x: str = "ninguno"
+    hook_type_y: str = "ninguno"
+    top_hook_type_x: str = "ninguno"
+    top_hook_type_y: str = "ninguno"
+
+
+class BeamTie(BaseModel):
+    """Una viga que corre transversal a las corridas, por el eje de sus columnas.
+
+    O une las dos corridas (`column_a` y `column_b`), o una corrida con una zapata concéntrica
+    (`far_footing` y una sola columna)."""
+
+    label: str = Field(..., min_length=1)
+    column_a: str | None = None
+    column_b: str | None = None
+    far_footing: FarFooting | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamSpec
+
+    @model_validator(mode="after")
+    def _extremos(self) -> "BeamTie":
+        n = sum(x is not None for x in (self.column_a, self.column_b))
+        if self.far_footing is None and n != 2:
+            raise ValueError(f"Viga {self.label}: sin zapata concéntrica, debe nombrar una columna de cada corrida.")
+        if self.far_footing is not None and n != 1:
+            raise ValueError(f"Viga {self.label}: con zapata concéntrica, nombra una sola columna de corrida.")
+        return self
 
 
 @dataclass(frozen=True)
@@ -220,8 +254,8 @@ class BeamStatics:
 
     tie: BeamTie
     layout: ConnectedFootingLayout
-    tramo_a: Tramo
-    tramo_b: Tramo
+    tramo_a: Tramo | None
+    tramo_b: Tramo | None
     footprints: object
     corrected: object
     beam_statics: list[ConnectingBeamStatics]
@@ -229,36 +263,50 @@ class BeamStatics:
 
 
 def solve_beam_tie(
-    tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo, tramo_b: Tramo,
+    tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo | None, tramo_b: Tramo | None,
     *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
     seismic: SeismicContext | None = None,
     longitudinal_db_mm: float = 25.4, stirrup_diameter_mm: float = 9.525, n_legs: int = 2,
 ) -> BeamStatics:
     """El sistema plano de una viga y su diseño, con los motores existentes."""
     eje_viga = a.edge[0]
+
+    def extremo(side: LineSide, nombre: str, tramo: Tramo) -> ConnectedElement:
+        return ConnectedElement(
+            label=f"{side.label}/{nombre}", column=tramo.column.placement.column,
+            loads=tramo_loads(side.layout, tramo, eje_viga),
+            anchor=EdgeAnchor(
+                edge=side.edge, face_clearance_m=max(_holgura(side.layout, tramo.column, side.edge), 0.0),
+            ),
+        )
+
+    lejana = tie.far_footing
+    if lejana is None:
+        exterior, interior = extremo(a, tie.column_a, tramo_a), extremo(b, tie.column_b, tramo_b)
+        lado_ext, tramo_ext = a, tramo_a
+    else:
+        # La corrida es la zapata de lindero, y s nace en su borde.
+        lado_ext, nombre, tramo_ext = (a, tie.column_a, tramo_a) if tramo_a is not None else (b, tie.column_b, tramo_b)
+        exterior = extremo(lado_ext, nombre, tramo_ext)
+        interior = ConnectedElement(label=lejana.label, column=lejana.column, loads=lejana.loads)
     layout = ConnectedFootingLayout(
         analysis_model=AnalysisModel.CUERPO_RIGIDO,
-        exterior=ConnectedElement(
-            label=f"{a.label}/{tie.column_a}", column=tramo_a.column.placement.column,
-            loads=tramo_loads(a.layout, tramo_a, eje_viga),
-            anchor=EdgeAnchor(edge=a.edge, face_clearance_m=max(_holgura(a.layout, tramo_a.column, a.edge), 0.0)),
-        ),
-        interior=ConnectedElement(
-            label=f"{b.label}/{tie.column_b}", column=tramo_b.column.placement.column,
-            loads=tramo_loads(b.layout, tramo_b, eje_viga),
-            anchor=EdgeAnchor(edge=b.edge, face_clearance_m=max(_holgura(b.layout, tramo_b.column, b.edge), 0.0)),
-        ),
+        exterior=exterior,
+        interior=interior,
         beam=tie.beam,
         couple_transfer_mode=CoupleTransferMode.EQUILIBRIO_EN_CIMENTACION,
         axis_distance_m=tie.axis_distance_m,
         longitudinal_axis=eje_viga,
     )
-    ancho_a = a.layout.transverse_width_m
-    ancho_b = b.layout.transverse_width_m
-    if eje_viga == "X":
-        huellas = layout.footprints(ancho_a, tramo_a.length_m, a.h_m, ancho_b, tramo_b.length_m, b.h_m)
+    ancho_e = lado_ext.layout.transverse_width_m
+    ext_B, ext_L = (ancho_e, tramo_ext.length_m) if eje_viga == "X" else (tramo_ext.length_m, ancho_e)
+    if lejana is not None:
+        int_B, int_L, int_h = lejana.B_m, lejana.L_m, lejana.h_m
     else:
-        huellas = layout.footprints(tramo_a.length_m, ancho_a, a.h_m, tramo_b.length_m, ancho_b, b.h_m)
+        ancho_i = b.layout.transverse_width_m
+        int_B, int_L = (ancho_i, tramo_b.length_m) if eje_viga == "X" else (tramo_b.length_m, ancho_i)
+        int_h = b.h_m
+    huellas = layout.footprints(ext_B, ext_L, lado_ext.h_m, int_B, int_L, int_h)
     corregidas = correct_loads(layout, huellas, soil, concrete.unit_weight_kNm3)
     estatica = [
         solve_connecting_beam(layout, d, huellas)
@@ -347,6 +395,18 @@ def torsion_threshold_kNm(B_m: float, h_m: float, fc_MPa: float, phi: float) -> 
     return phi * 0.083 * raiz * acp**2 / pcp * 1000.0
 
 
+def _tramo_y_cargas(bs: BeamStatics, which: str) -> tuple[Tramo, LoadCaseSet] | None:
+    """El tramo de la corrida `which` en esta viga, y lo que recibe. None si la viga no llega a ella.
+
+    La corrida es siempre el extremo que tiene ancla: el exterior, salvo la segunda de un par."""
+    tramo = bs.tramo_a if which == "a" else bs.tramo_b
+    if tramo is None:
+        return None
+    if bs.tie.far_footing is not None or which == "a":
+        return tramo, bs.corrected.exterior
+    return tramo, bs.corrected.interior
+
+
 def strip_torsion_entry(
     side: LineSide, ties: list[BeamStatics], which: str, concrete: MaterialConcrete, phi_shear: float,
 ) -> CalculationTraceEntry:
@@ -355,8 +415,10 @@ def strip_torsion_entry(
     eje_viga = side.edge[0]
     peor = (0.0, None, None)
     for bs in ties:
-        tramo = bs.tramo_a if which == "a" else bs.tramo_b
-        grupo = bs.corrected.exterior if which == "a" else bs.corrected.interior
+        par = _tramo_y_cargas(bs, which)
+        if par is None:
+            continue
+        tramo, grupo = par
         pos_col = layout.longitudinal_position_m(tramo.column)
         for k in grupo.factored:
             total = _momento_t(k, eje_viga) + k.P_kN * _offset_t(layout, tramo.column)
@@ -428,6 +490,9 @@ class DoubleEdgeResult(BaseModel):
     beams: list[ConnectingBeamResult]
     beam_labels: list[str]
     beam_clear_spans_m: list[float] = Field(default_factory=list, description="Vano libre entre zapatas [m]")
+    far_footings: dict[str, FootingCandidate] = Field(
+        default_factory=dict, description="Las zapatas concéntricas de los extremos que no son corrida.",
+    )
     trace: CalculationTrace
     overall_status: CheckStatus
     discard_reasons: list[str] = Field(default_factory=list)
@@ -445,15 +510,44 @@ def solve_double_edge(
     eje_viga = a.edge[0]
     if not ties:
         raise ValueError("Doble lindero sin vigas: no hay nada que restituya el momento de las corridas.")
-    tramos_a = {t.column.label: t for t in tributary_tramos(a.layout, [v.column_a for v in ties])}
-    tramos_b = {t.column.label: t for t in tributary_tramos(b.layout, [v.column_b for v in ties])}
+    def tramos_de(side: LineSide, nombres: list[str]) -> dict[str, Tramo]:
+        if not nombres:
+            raise ValueError(f"Ninguna viga llega a la corrida {side.label}: nada restituye su momento.")
+        return {t.column.label: t for t in tributary_tramos(side.layout, nombres)}
+
+    tramos_a = tramos_de(a, [v.column_a for v in ties if v.column_a is not None])
+    tramos_b = tramos_de(b, [v.column_b for v in ties if v.column_b is not None])
 
     resueltas = [
-        solve_beam_tie(v, a, b, tramos_a[v.column_a], tramos_b[v.column_b], soil=soil, concrete=concrete, steel=steel)
+        solve_beam_tie(
+            v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
+        )
         for v in ties
     ]
-    nodos_a = [_nodo_de_viga(a, r.tie, r.tramo_a, r.corrected.exterior, eje_viga) for r in resueltas]
-    nodos_b = [_nodo_de_viga(b, r.tie, r.tramo_b, r.corrected.interior, eje_viga) for r in resueltas]
+
+    def nodos(side: LineSide, which: str) -> list[ColumnOnFooting]:
+        salida = []
+        for r in resueltas:
+            par = _tramo_y_cargas(r, which)
+            if par is not None:
+                salida.append(_nodo_de_viga(side, r.tie, par[0], par[1], eje_viga))
+        return salida
+
+    nodos_a, nodos_b = nodos(a, "a"), nodos(b, "b")
+
+    def zapata_lejana(r: BeamStatics) -> FootingCandidate:
+        f = r.tie.far_footing
+        return evaluate_candidate(
+            B_m=f.B_m, L_m=f.L_m, h_m=f.h_m, column=f.column, soil=soil, concrete=concrete, steel=steel,
+            load_case_set=r.corrected.interior, code=code, contact_model=contact_model,
+            depth_params=DepthSearchParameters(
+                h_min_m=f.h_m, h_max_m=f.h_m, h_step_m=0.05,
+                hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
+                top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
+            ),
+        )
+
+    lejanas = {r.tie.far_footing.label: zapata_lejana(r) for r in resueltas if r.tie.far_footing is not None}
 
     def corrida(side: LineSide, nodos: list[ColumnOnFooting]) -> CombinedFootingResult:
         return solve_combined_footing(
@@ -467,8 +561,8 @@ def solve_double_edge(
 
     traza = CalculationTrace()
     phi = code.phi_factors().cortante
-    traza.add(tributary_trace_entry(a, [r.tramo_a for r in resueltas]))
-    traza.add(tributary_trace_entry(b, [r.tramo_b for r in resueltas]))
+    traza.add(tributary_trace_entry(a, [r.tramo_a for r in resueltas if r.tramo_a is not None]))
+    traza.add(tributary_trace_entry(b, [r.tramo_b for r in resueltas if r.tramo_b is not None]))
     traza.add(strip_torsion_entry(a, resueltas, "a", concrete, phi))
     traza.add(strip_torsion_entry(b, resueltas, "b", concrete, phi))
     motivos = [f"[{a.label}] {m}" for m in r_a.discard_reasons] + [f"[{b.label}] {m}" for m in r_b.discard_reasons]
@@ -483,13 +577,18 @@ def solve_double_edge(
         motivos += [f"[eje {r.tie.label}] {m}" for m in m_sistema]
         if r.design.status is CheckStatus.FAIL:
             motivos += [f"[viga {r.tie.label}] {m}" for m in r.design.messages if m]
+    for nombre, z in lejanas.items():
+        for e in z.trace.entries:
+            traza.add(e.model_copy(update={"scope": f"zapata_{nombre}"}))
+        motivos += [f"[{nombre}] {m}" for m in z.discard_reasons]
     estado = CheckStatus.worst(
         [e.status for e in traza.entries] + [r_a.overall_status, r_b.overall_status]
-        + [r.design.status for r in resueltas]
+        + [r.design.status for r in resueltas] + [z.overall_status for z in lejanas.values()]
     )
     return DoubleEdgeResult(
         line_a=r_a, line_b=r_b, beams=[r.design for r in resueltas],
         beam_labels=[r.tie.label for r in resueltas],
         beam_clear_spans_m=[r.footprints.interior.start_m - r.footprints.exterior.end_m for r in resueltas],
+        far_footings=lejanas,
         trace=traza, overall_status=estado, discard_reasons=motivos,
     )

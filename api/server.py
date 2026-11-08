@@ -28,6 +28,7 @@ from api.planta_etabs import router as planta_etabs_router
 from api.planta_agente import router as planta_agente_router
 from api.pendientes import router as pendientes_router
 from api.proyecto_planta import router as proyecto_planta_router
+from api.doble_lindero import router as doble_lindero_router
 from api.memoria_proyecto import router as memoria_proyecto_router
 from api.sitio_e030 import router as sitio_e030_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
@@ -68,6 +69,7 @@ app.include_router(planta_agente_router)
 app.include_router(sitio_e030_router)
 app.include_router(pendientes_router)
 app.include_router(proyecto_planta_router)
+app.include_router(doble_lindero_router)
 app.include_router(memoria_proyecto_router)
 
 app.add_middleware(
@@ -135,6 +137,7 @@ _PETICIONES_CON_UNIDADES: dict[str, type] = {
     "aislada": schemas.DesignRequest,
     "combinada": schemas.CombinedDesignRequest,
     "corrida": schemas.StripDesignRequest,
+    "doble_lindero": schemas.DoubleEdgeDesignRequest,
     "conectada": schemas.ConnectedDesignRequest,
     "viga": schemas.BeamDesignRequest,
 }
@@ -1128,14 +1131,10 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
     from engine.domain.column import Column
     from engine.domain.connected_layout import (
         AnalysisModel,
-        BeamSelfWeightMode,
-        BeamSupportMode,
         ConnectedElement,
         ConnectedFootingLayout,
-        ConnectingBeamSpec,
         CoupleTransferMode,
         EdgeAnchor,
-        StiffnessDeclaration,
     )
 
     units = request.units
@@ -1186,33 +1185,7 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             top_hook_type_x=request.interior.top_hook_type_x,
             top_hook_type_y=request.interior.top_hook_type_y,
         ),
-        beam=ConnectingBeamSpec(
-            b_m=length_to_m(request.beam.b_m, units.length),
-            h_m=length_to_m(request.beam.h_m, units.length),
-            d_m=length_to_m(request.beam.d_m, units.length),
-            support_mode=BeamSupportMode(request.beam.support_mode),
-            # TBD-C1 (decisión 4): sin declarar equivale a NO_EVALUADA, que es lo que
-            # había antes. El defecto no responde la pregunta, la deja sin responder.
-            stiffness_declaration=(
-                StiffnessDeclaration.NO_EVALUADA
-                if request.beam.stiffness_declaration is None
-                else StiffnessDeclaration(request.beam.stiffness_declaration)
-            ),
-            self_weight_mode=BeamSelfWeightMode(request.beam.self_weight_mode),
-            # 2026-09-23: faltaba la conversión. `materials.concrete_unit_weight_kNm3`
-            # sí pasaba por el registro; este no, de modo que un peso declarado en
-            # tonf/m³ se leía como kN/m³ y el peso propio de la viga salía 9,8 veces
-            # menor. Con las unidades por defecto (kN/m³) el factor es 1 y nada cambia.
-            concrete_unit_weight_kNm3=mapping.unit_weight_to_kNm3(
-                request.beam.concrete_unit_weight_kNm3, units.unit_weight
-            ),
-            soffit_above_base_m=(
-                None if request.beam.soffit_above_base_m is None
-                else length_to_m(request.beam.soffit_above_base_m, units.length)
-            ),
-            # TBD-C13: adimensional, no pasa por conversión de unidades.
-            self_weight_dead_load_factor=request.beam.self_weight_dead_load_factor,
-        ),
+        beam=mapping.build_beam_spec(request.beam, units),
         axis_distance_m=length_to_m(request.axis_distance_m, units.length),
         longitudinal_axis=request.longitudinal_axis,
     )

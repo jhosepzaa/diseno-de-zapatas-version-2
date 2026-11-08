@@ -166,6 +166,42 @@ UNIT_FIELDS["StripDesignRequest"] = {
 }
 
 
+def _linea_doble(prefijo: str) -> dict[str, str]:
+    return {
+        f"{prefijo}.edge_clearance_m": "length",
+        f"{prefijo}.columns[].bx_m": "length",
+        f"{prefijo}.columns[].by_m": "length",
+        f"{prefijo}.columns[].distance_from_first_m": "length",
+        f"{prefijo}.columns[].transverse_offset_m": "length",
+        **_bloque_cargas(f"{prefijo}.columns[]."),
+        f"{prefijo}.strip.wall_thickness_m": "length",
+    }
+
+
+UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
+    **_linea_doble("line_a"),
+    **_linea_doble("line_b"),
+    "beams[].axis_distance_m": "length",
+    "beams[].far_footing.bx_m": "length",
+    "beams[].far_footing.by_m": "length",
+    "beams[].far_footing.B_m": "length",
+    "beams[].far_footing.L_m": "length",
+    "beams[].far_footing.h_m": "length",
+    **_bloque_cargas("beams[].far_footing."),
+    "beams[].beam.b_m": "length",
+    "beams[].beam.h_m": "length",
+    "beams[].beam.d_m": "length",
+    "beams[].beam.soffit_above_base_m": "length",
+    "beams[].beam.concrete_unit_weight_kNm3": "unit_weight",
+    **_MATERIALES,
+    **_SUELO,
+    "search.width_step_m": "length",
+    "search.h_min_m": "length",
+    "search.h_max_m": "length",
+    "search.h_step_m": "length",
+}
+
+
 # --- Campos numéricos que NO se convierten, y por qué ---------------------------
 # Cada motivo se comprueba contra el código: o el campo es adimensional, o su
 # unidad es FIJA y no depende de lo que el usuario elija en los desplegables.
@@ -206,6 +242,15 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         **_ADIMENSIONALES_SUELO,
         "beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
         "search.max_systems": "tope de sistemas evaluados, un conteo",
+        "top_n": "número de alternativas a devolver",
+        "combination_definitions[].factors": "factores de combinación, adimensionales",
+    },
+    "DoubleEdgeDesignRequest": {
+        **_ADIMENSIONALES_SUELO,
+        "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
+        "search.max_systems": "tope de sistemas evaluados, un conteo",
+        "beams[].beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
         "top_n": "número de alternativas a devolver",
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },
