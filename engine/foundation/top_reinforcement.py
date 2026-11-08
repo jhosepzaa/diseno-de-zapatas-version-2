@@ -323,7 +323,7 @@ def design_top_reinforcement(
             barra = select_face_rebar(
                 "superior", flex.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover_mm / 1000.0,
                 fy_MPa=fy_MPa, fc_MPa=fc_MPa, available_length_m=disponible,
-                hook_type=gancho,
+                hook_type=gancho, calculated_tension=hay_momento,
             )
             if top_cover is not None or default_top_cover_mm(barra.diameter_mm)[0] == cover_mm:
                 break
@@ -338,8 +338,10 @@ def design_top_reinforcement(
             f"{motivo} As = {flex.As_required_m2 * 1e4:.2f} cm² por flexión, mínimo "
             f"{flex.As_min_m2 * 1e4:.2f} cm² → {flex.As_design_m2 * 1e4:.2f} cm²; "
             f"{barra.bar_designation} @ {barra.spacing_m * 100:.1f} cm ({barra.n_bars} barras); "
-            f"desarrollo {barra.ld_required_m * 100:.1f} cm exigidos, {barra.ld_available_m * 100:.1f} "
-            "cm disponibles"
+            + (
+                f"desarrollo {barra.ld_required_m * 100:.1f} cm exigidos, {barra.ld_available_m * 100:.1f} "
+                "cm disponibles" if hay_momento else "sin tracción calculada que desarrollar"
+            )
             + (f"; Vu = {Vu:.2f} kN, φVc = {cortante.phi_Vc_kN:.2f} kN" if cortante else "; sin cortante neto hacia abajo")
             + (f". Sin factor de CM en {', '.join(faltan)}: esas combinaciones no se verifican." if faltan else ".")
         )

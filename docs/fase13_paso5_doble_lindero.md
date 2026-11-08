@@ -134,6 +134,25 @@ tiene diseño a torsión en zapatas.
   corrida.
 - **C.** No verificarla y declararlo como hipótesis. Dejaría un efecto real sin mirar.
 
+## 4 bis. Decisiones que aparecieron al implementar (2026-11-08)
+
+Un ensayo con 6 columnas de 180 kN, muro de 27 kN/m y 18,25 m de largo, rechazaba las 625 geometrías
+por una sola causa. Se consultó con la evidencia:
+
+**L4 A · Mínimo de §21.12.2.4 sin momento negativo: no exigir desarrollo.** Con muro de 15 cm al ras del
+lindero hay 7,5 cm disponibles frente a 72 cm en barra recta, y §12.5.1 pide al menos 15 cm con gancho.
+§15.6.2 dice «La tracción o compresión calculadas» y §12.1.1, «La tracción o compresión calculada», y sin
+momento negativo no hay ninguna. **Lectura adoptada por el proyectista**, en las tres tipologías, con diff
+vacío en los tres congelamientos. Con momento negativo se sigue exigiendo.
+
+**L5 A · Desarrollo inferior transversal hacia el lado del muro: declarable.** §15.6.2 exige desarrollar «a
+cada lado». Antes la corrida solo miraba hacia el voladizo. Ahora calcula el otro lado, a través del muro
+y barra recta. Si no alcanza queda NO VERIFICADO sin `open_tbd`, y `wall_side_anchorage_declared` lo deja
+en INFO bajo responsabilidad del proyectista: el motor no comprueba el detalle.
+
+Con la regla de L4 A, el ensayo da 16 alternativas. Quedan NO VERIFICADAS por L5 A y por el punzonamiento
+de las columnas extremas, que en ese ensayo quedan en tracción con 0,9 CM − S: es el cuerpo libre local de H2.
+
 ## 5. Implementación prevista (tras las decisiones)
 
 1. `ConnectedElement.anchor` también en la interior y el modelo que resulte de §2 bis, con la interior

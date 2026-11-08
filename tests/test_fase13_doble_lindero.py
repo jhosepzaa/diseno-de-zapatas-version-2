@@ -207,6 +207,35 @@ def test_la_api_recorre_el_doble_lindero_y_rechaza_el_articulado():
     assert "solo se admite CUERPO_RIGIDO" in r.text
 
 
+def test_la_estatica_de_la_viga_cierra_contra_el_reparto():
+    """Con la otra zapata anclada su centroide cae antes del corte, y su peso no es del cuerpo."""
+    from engine.analysis.connecting_beam_statics import solve_connecting_beam
+
+    lay = _layout()
+    fp = lay.footprints(B, ELL, H, B, ELL, H)
+    d = distribute_couple(
+        lay, fp, lay.exterior.loads.factored[0], lay.interior.loads.factored[0], SUELO,
+        concrete_unit_weight_kNm3=GAMMA,
+    )
+    v = solve_connecting_beam(lay, d, fp)
+    assert v.M_at_cut_kNm == pytest.approx(v.M_cut_declared_kNm, rel=1e-9)
+
+
+def test_el_momento_de_la_viga_en_la_cara_de_la_zapata_es_el_de_la_recta():
+    """Cuerpo libre a mano, a la izquierda del borde interior de la zapata, con todo simétrico:
+    R = P + W centrada, de modo que M = P·(B/2 − a)."""
+    from engine.analysis.connecting_beam_statics import solve_connecting_beam
+
+    lay = _layout(279.0, 279.0)
+    fp = lay.footprints(B, ELL, H, B, ELL, H)
+    d = distribute_couple(
+        lay, fp, lay.exterior.loads.factored[0], lay.interior.loads.factored[0], SUELO,
+        concrete_unit_weight_kNm3=GAMMA,
+    )
+    v = solve_connecting_beam(lay, d, fp)
+    assert v.M_max_negative_kNm == pytest.approx(279.0 * (B / 2.0 - 0.155), rel=1e-9)
+
+
 def test_el_articulado_se_rechaza():
     with pytest.raises(ValueError, match="solo se admite CUERPO_RIGIDO"):
         _layout(modelo=AnalysisModel.ARTICULADO)

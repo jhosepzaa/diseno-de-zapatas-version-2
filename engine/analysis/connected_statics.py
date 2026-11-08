@@ -1506,6 +1506,10 @@ def _distribute_rigid_body(
     # ΔW_i queda a la izquierda del eje pero descansa sobre la zapata interior: no es
     # de este cuerpo (9a). `_rigid_body_loads` lo pone último.
     cuerpo_izq = cargas[:-1] if bw is not None and bw.interior_increment_kN > 0.0 else cargas
+    if layout.interior.anchor is not None:
+        # Doble lindero: el peso de la otra zapata tampoco es de este cuerpo. Con ella centrada
+        # lo excluye `x < x_col_int`; anclada, su centroide cae antes del corte.
+        cuerpo_izq = [c for i, c in enumerate(cuerpo_izq) if i != 3]
     izq = [(x, -P) for x, P in cuerpo_izq if x < x_col_int - 1e-12]
     R_izq, x_izq = _integrate_footprint(
         fe, p0, p1, x_c

@@ -262,8 +262,13 @@ def select_face_rebar(
     fc_MPa: float,
     available_length_m: float,
     hook_type: str = "ninguno",
+    calculated_tension: bool = True,
 ) -> FaceRebar:
     """Selecciona el armado de una cara y verifica su separación máxima.
+
+    `calculated_tension=False` (L4 A, decisión del proyectista, 2026-11-08): es el mínimo de
+    §21.12.2.4 sin momento negativo en esa dirección. E.060 §15.6.2 y §12.1.1 piden desarrollar la
+    tracción «calculada» y aquí no hay ninguna: la longitud se informa y no se exige.
 
     `hook_type` (P12-21 B, 2026-11-07): gancho DECLARADO por el proyectista ("90" o "180").
     Nunca se asume. Con gancho, la longitud exigida es la ldg de §12.5.2 con los mismos
@@ -293,7 +298,7 @@ def select_face_rebar(
     if hook_type != "ninguno":
         gancho = hook_development_length(db_m, fy_MPa, fc_MPa, hook_type)
     ld_exigida = gancho.ldg_m if gancho is not None else ld.ld_m
-    desarrollo_ok = ld_exigida <= available_length_m + 1e-9
+    desarrollo_ok = ld_exigida <= available_length_m + 1e-9 or not calculated_tension
 
     estado = seleccion.status
     if not espaciamiento_ok and estado is CheckStatus.PASS:
@@ -317,6 +322,13 @@ def select_face_rebar(
         ld_available_m=available_length_m,
         development_ok=desarrollo_ok,
         development_note=(
+            (
+                f"Sin tracción calculada: es el mínimo de §21.12.2.4 sin momento negativo, y §15.6.2 y "
+                f"§12.1.1 piden desarrollar la tracción calculada (L4 A, lectura adoptada por el "
+                f"proyectista). Se informa y no se exige: {ld_exigida * 100:.1f} cm frente a "
+                f"{available_length_m * 100:.1f} cm disponibles."
+            )
+            if not calculated_tension else
             (
                 f"Gancho de {hook_type}° declarado por el proyectista: ldg = "
                 f"{gancho.ldg_m * 100:.1f} cm exigida (E.060 §12.5) frente a "

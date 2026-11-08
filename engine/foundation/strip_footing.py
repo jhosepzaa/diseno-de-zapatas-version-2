@@ -81,6 +81,17 @@ class StripDeclaration(BaseModel):
     )
     wall_vertical_bar: str | None = None
     wall_vertical_bar_hooked: bool | None = None
+    # L5 A (2026-11-08): E.060 §15.6.2 pide desarrollar «a cada lado» de la cara del muro; hacia el
+    # lindero puede no alcanzar. El proyectista puede declarar que un detalle de obra lo resuelve.
+    wall_side_anchorage_declared: bool = Field(
+        default=False,
+        description="El desarrollo del acero transversal hacia el lado del muro lo resuelve un detalle.",
+    )
+    # P12-21 B aplicado a la corrida (paso 5, 2026-11-08). Junto a un lindero, hacia él solo queda
+    # la distancia del muro al borde. Se declara; nunca se supone. Sin declarar, barra recta.
+    top_hook_type_transverse: Literal["ninguno", "90", "180"] = Field(
+        default="ninguno", description="Gancho de la barra superior TRANSVERSAL de la corrida."
+    )
 
     def wall_element(self, length_m: float, direction: str) -> Column:
         """El muro como elemento: el espesor va en la dirección transversal."""
@@ -202,6 +213,49 @@ def rigid_body_trace_entry(declaration: StripDeclaration) -> CalculationTraceEnt
         code_name="E.060",
         code_reference="§15.2.6",
         status=CheckStatus.INFO if declarado else CheckStatus.NOT_VERIFIED,
+    )
+
+
+def wall_side_development_entry(
+    declaration: StripDeclaration, ld_required_m: float, wall_offset_m: float, half_width_m: float,
+    cover_m: float, side: str,
+) -> CalculationTraceEntry:
+    """Desarrollo del acero inferior transversal hacia el lado del muro, E.060 §15.6.2 (L5 A).
+
+    La cara que gobierna es la del voladizo mayor, y ese lado lo verifica el armado. Este es el otro:
+    a través del muro y de lo que haya más allá. Con el muro al ras del lindero queda su espesor
+    menos el recubrimiento. Sin alcanzar no es FAIL: queda NO VERIFICADO, o INFO si el proyectista
+    declara el detalle."""
+    t = declaration.wall_thickness_m
+    voladizos = (
+        half_width_m + wall_offset_m - t / 2.0,  # hacia la menor coordenada
+        half_width_m - wall_offset_m - t / 2.0,  # hacia la mayor coordenada
+    )
+    # `side` nombra el voladizo que gobierna: el del otro lado es el que se cruza con el muro.
+    otro = voladizos[0] if side == "lado +" else voladizos[1]
+    disponible = max(t + otro - cover_m, 0.0)
+    alcanza = ld_required_m <= disponible + 1e-9
+    declarado = declaration.wall_side_anchorage_declared
+    return CalculationTraceEntry(
+        id=f"wall_side_development_{declaration.wall_label}",
+        description=f"Desarrollo del acero transversal hacia el lado del muro {declaration.wall_label}",
+        equation_symbolic="ld ≤ t + voladizo opuesto − recubrimiento",
+        equation_substituted=(
+            f"ld = {ld_required_m * 100:.1f} cm | t = {t:.3f} m, voladizo opuesto = {otro:.3f} m, "
+            f"recubrimiento = {cover_m:.3f} m -> {disponible * 100:.1f} cm disponibles"
+        ),
+        result_value=disponible,
+        result_unit="m",
+        hypotheses=[
+            "L5 A (decisión del proyectista): se calcula a través del muro, en barra recta. Si no "
+            "alcanza queda NO VERIFICADO, y una declaración de detalle de obra lo deja en INFO bajo su "
+            "responsabilidad: el motor no comprueba ese detalle.",
+        ] + (["El proyectista declara que un detalle de obra resuelve este desarrollo."] if declarado and not alcanza else []),
+        code_name="E.060",
+        code_reference="§15.6.2 y §15.6.3",
+        status=(
+            CheckStatus.PASS if alcanza else CheckStatus.INFO if declarado else CheckStatus.NOT_VERIFIED
+        ),
     )
 
 
