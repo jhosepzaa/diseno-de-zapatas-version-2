@@ -1,0 +1,34 @@
+{
+  "proyecto": "Edificio dual de cuatro niveles",
+  "fecha": "2026-11-05",
+  "registro_comun": "D:/zapata-codex/docs/coordinacion_claude_codex_agente.md",
+  "fuente_decisiones": "docs/fase13_revision_modelo_dual.md y docs/fase13_analisis_cimentacion_corrida.md §9, commit ae20171",
+  "declarados": [
+    {"campo": "terreno.suelo.qadm_kPa", "valor": 2.5, "unidad": "kgf/cm²", "magnitud": "pressure"},
+    {"campo": "terreno.suelo.Df_m", "valor": 1.7, "unidad": "m", "magnitud": "length"},
+    {"campo": "materiales.fc_MPa", "valor": 210, "unidad": "kgf/cm²", "magnitud": "strength"},
+    {"campo": "materiales.fy_MPa", "valor": 4200, "unidad": "kgf/cm²", "magnitud": "strength"}
+  ],
+  "supuestos_aprobados": [
+    {"campo": "terreno.suelo.gamma_kNm3", "valor": 1.8, "unidad": "tonf/m³", "magnitud": "unit_weight"},
+    {"campo": "terreno.suelo.mu_friction_soil_concrete", "valor": 0.5},
+    {"campo": "materiales.concrete_unit_weight_kNm3", "valor": 2.4, "unidad": "tonf/m³", "magnitud": "unit_weight"},
+    {"campo": "terreno.suelo.surcharge_kPa", "valor": 0, "unidad": "kPa", "magnitud": "pressure"},
+    {"campo": "terreno.perfil_suelo", "valor": "S2"},
+    {"campo": "terreno.zona_sismica", "valor": 4}
+  ],
+  "reservados_al_contrato_ciclopeo": {
+    "fc_diseno": {"valor": 100, "unidad": "kgf/cm²", "origen": "declarado"},
+    "fc_matriz": {"valor": 14, "unidad": "MPa", "origen": "supuesto_aprobado"},
+    "peso_unitario": {"valor": 2.3, "unidad": "tonf/m³", "origen": "supuesto_aprobado"}
+  },
+  "C3": {"bx_m": 0.25, "by_m": 0.25, "apoyos": ["95", "96", "105", "106", "115", "116"], "origen": "proyectista"},
+  "barras_del_caso": {
+    "portico": {"vertical_bar": "5/8\"", "vertical_bar_hooked": true, "origen": "supuesto_agente"},
+    "confinamiento": {"vertical_bar": "1/2\"", "vertical_bar_hooked": true, "origen": "supuesto_agente"}
+  },
+  "escalera": {"apoyo": "125", "decision": "D13-6 A aprobada: combinada con muro D y columnas 115/116", "estado": "pendiente de contrato del motor; no columna ficticia"},
+  "insercion_columnas_A_E": {"declaracion": "La excentricidad ya está en los momentos exportados", "agregar_015P": false},
+  "lindero": {"revision": "proyectos/Edificio-4-niveles-lindero.lindero.json", "calle": "eje 1, L1–L2", "propiedad_confirmada": true},
+  "regla": "Los supuestos aprobados conservan su origen; no son datos de un EMS ni se extrapolan a otro proyecto. Datos posteriores se registran con fuente y fecha."
+}

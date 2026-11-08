@@ -38,6 +38,26 @@ async function nombreDelProyecto(page: Page) {
   return page.getByLabel('Nombre del proyecto', { exact: true });
 }
 
+/** F11-10: ambos controles deben caber en la tarjeta y tener áreas de clic separadas. */
+async function comprobarBotones(page: Page, ancho: number) {
+  await page.setViewportSize({ width: ancho, height: 900 });
+  const tarjeta = page.getByRole('article', { name: 'Propuesta T1', exact: true });
+  const aceptar = tarjeta.getByRole('button', { name: 'Aceptar', exact: true });
+  const rechazar = tarjeta.getByRole('button', { name: 'Rechazar', exact: true });
+  await aceptar.scrollIntoViewIfNeeded();
+  const [c, a, r] = await Promise.all([tarjeta.boundingBox(), aceptar.boundingBox(), rechazar.boundingBox()]);
+  expect(c).not.toBeNull(); expect(a).not.toBeNull(); expect(r).not.toBeNull();
+  for (const b of [a!, r!]) {
+    expect(b.x).toBeGreaterThanOrEqual(c!.x - 1);
+    expect(b.x + b.width).toBeLessThanOrEqual(c!.x + c!.width + 1);
+    expect(b.y + b.height).toBeLessThanOrEqual(c!.y + c!.height + 1);
+  }
+  const solapeX = Math.min(a!.x + a!.width, r!.x + r!.width) - Math.max(a!.x, r!.x);
+  const solapeY = Math.min(a!.y + a!.height, r!.y + r!.height) - Math.max(a!.y, r!.y);
+  expect(solapeX <= 0 || solapeY <= 0).toBe(true);
+  await tarjeta.screenshot({ path: `e2e/salida/agente_tarjeta_f11_10_${ancho}.png` });
+}
+
 test('panel integrado: propone, acepta y conserva el registro al guardar, sin cambiar ingeniería', async ({ page, request }) => {
   const apertura = await request.post('/api/planta/proyecto/abrir', { data: JSON.parse(readFileSync(fixture, 'utf-8')) });
   expect(apertura.ok()).toBe(true);
@@ -54,6 +74,15 @@ test('panel integrado: propone, acepta y conserva el registro al guardar, sin ca
   await asistente.getByLabel('Mensaje para el agente').fill('Propón un nombre');
   await asistente.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(asistente.getByText('Renombrar ejemplo', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar el aviso', exact: true }).click();
+  await expect(page.locator('.aviso-flotante')).toBeHidden();
+  if (process.env.E2E_MUTAR_TARJETA === '1') {
+    // Mutación de prueba en memoria: reproduce el desbordamiento de F11-10.
+    await page.addStyleTag({ content: '.agente .agente-botones > button.primary { width: calc(100% + 28px) !important; margin: 0 -14px !important; }' });
+  }
+  await comprobarBotones(page, 1440);
+  await comprobarBotones(page, 390);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await asistente.getByRole('button', { name: 'Aceptar', exact: true }).click();
   await expect(await nombreDelProyecto(page)).toHaveValue('Ejemplo revisado por el proyectista');
   const descargaPrometida = page.waitForEvent('download');
@@ -65,6 +94,7 @@ test('panel integrado: propone, acepta y conserva el registro al guardar, sin ca
   expect(guardado.registro[0]).toMatchObject({ autor: 'agente', accion: 'cambiar_dato', respuesta: 'aceptada' });
   expect(guardado.terreno.suelo.qadm_kPa).toEqual(inicial.terreno.suelo.qadm_kPa);
   expect(guardado.elementos).toEqual(inicial.elementos);
+  expect(guardado.materiales).toEqual(inicial.materiales);
   await pestana(page, /Agente/);
   await page.screenshot({ path: 'e2e/salida/agente_integrado.png', fullPage: true });
 });

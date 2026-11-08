@@ -19,6 +19,8 @@ export interface EstadoAgente {
 }
 
 export type AccionPropuesta =
+  | "declarar_barras"
+  | "aplicar_lindero"
   | "aplicar_cargas_etabs"
   | "confirmar_correspondencia"
   | "crear_grupo"
@@ -44,6 +46,11 @@ export interface TarjetaAgente {
   miembros: string[] | null;
   alternativa: string | null;
   cambios: { ruta: string; valor: string | number | boolean | null }[] | null;
+  revision_lindero?: string | null;
+  detalle_lindero?: Record<string, unknown> | null;
+  barra_vertical?: string | null;
+  gancho_vertical?: boolean | null;
+  todos_elementos?: boolean;
 }
 
 export interface HerramientaUsada {

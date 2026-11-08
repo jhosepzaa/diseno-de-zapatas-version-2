@@ -56,6 +56,9 @@ class ColumnaEnEjes:
     x: float
     y: float
     casos: list[dict] | None   # load_cases de la API, o None si el elemento no tiene cargas
+    element_type: str = "COLUMNA"
+    vertical_bar: str | None = None
+    vertical_bar_hooked: bool | None = None
 
 
 @dataclass
@@ -100,8 +103,8 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
     salida = []
     for id_ in miembros:
         e = proyecto.elemento(id_)
-        if e.tipo != "columna":
-            raise DerivacionImposible(f"{id_} es una placa: fuera de alcance (DI-3).")
+        if e.fuera_de_alcance:
+            raise DerivacionImposible(f"{id_} es una placa en L: fuera de alcance; P12-10 a P12-13 pendientes.")
         giro = e.theta_deg % 180.0
         if math.isclose(giro, 0.0, abs_tol=1e-9) or math.isclose(giro, 180.0, abs_tol=1e-9):
             bx, by = e.seccion.bx_m, e.seccion.by_m
@@ -113,7 +116,9 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
                 "motor modela columnas alineadas con la zapata (θ múltiplo de 90°)."
             )
         forma = "cuadrada" if math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
-        salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e)))
+        salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e),
+                                   "PLACA" if e.tipo == "placa" else "COLUMNA",
+                                   e.vertical_bar, e.vertical_bar_hooked))
     con = [c for c in salida if c.casos is not None]
     if con and len(con) != len(salida):
         sin = [c.id for c in salida if c.casos is None]
@@ -127,6 +132,9 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
 
 
 def _seccion(prefijo: tuple, c: ColumnaEnEjes, partes: Partes) -> None:
+    partes.valores[prefijo + ("element_type",)] = c.element_type
+    partes.valores[prefijo + ("vertical_bar",)] = c.vertical_bar
+    partes.valores[prefijo + ("vertical_bar_hooked",)] = c.vertical_bar_hooked
     partes.valores[prefijo + ("shape",)] = c.forma
     partes.valores[prefijo + ("bx_m",)] = c.bx
     partes.valores[prefijo + ("by_m",)] = c.by
@@ -303,6 +311,13 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
             guardado, esperado_cmp = _casos_comparables(guardado), _casos_comparables(esperado)
         else:
             esperado_cmp = esperado
+        # Compatibilidad de archivos anteriores: None conserva la omisión original.
+        # La petición regenerada admite el supuesto aprobado, sin heredar otro valor
+        # de una plantilla ni permitir contradecir la declaración explícita del elemento.
+        from planta.barras import BARRA_PREDETERMINADA, GANCHO_PREDETERMINADO
+        if esperado is None and ((ruta[-1] == 'vertical_bar' and guardado == BARRA_PREDETERMINADA)
+                                 or (ruta[-1] == 'vertical_bar_hooked' and guardado is GANCHO_PREDETERMINADO)):
+            continue
         if not _iguales(guardado, esperado_cmp):
             errores.append(f"{'.'.join(map(str, ruta))}: la petición dice {guardado!r} y los elementos o el lote {esperado_cmp!r}")
     for nombre, coords in partes.relativas:
@@ -318,8 +333,8 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     """La petición del grupo con las partes derivadas escritas encima. Es la que va al motor.
 
     `base` aporta lo que es del grupo (búsqueda, ganchos, viga, declaraciones). Suelo,
-    materiales y unidades salen del proyecto. Nada de lo que falte se completa: si la base
-    no trae una declaración obligatoria, la validación del DTO lo dirá."""
+    materiales y unidades salen del proyecto. Si falta una declaración obligatoria, la
+    validación del DTO lo dirá. La excepción aprobada de barra supuesta se aplica al final."""
     import copy
 
     partes = partes_derivadas(proyecto, tipologia, miembros, base)
@@ -330,6 +345,11 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     salida["materials"] = proyecto.materiales.model_dump(mode="json", exclude_unset=True)
     salida["units"] = proyecto.unidades.model_dump(mode="json")
     if tipologia == "combinada":
+        # Decisión A (2026-11-03): una posición no declarada la elige el programa.
+        # Se escribe antes de validar el DTO, cuyo defecto histórico sigue siendo 0,25 m.
+        busqueda = salida.setdefault("search", {})
+        if isinstance(busqueda, dict):
+            busqueda.setdefault("first_column_edge_distance_m", None)
         columnas = salida.get("columns") or []
         salida["columns"] = [dict(columnas[i]) if i < len(columnas) else {} for i in range(len(miembros))]
         coords = dict(partes.relativas)["columns.transverse_offset_m"]
@@ -357,4 +377,11 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
             if isinstance(c, dict):
                 c.pop("combinations", None)
         salida.pop("combination_definitions", None)
+    from planta.barras import efectivos
+    columnas = ([salida['column']] if tipologia == 'aislada' else salida['columns'] if tipologia == 'combinada'
+                else [salida['exterior'],salida['interior']])
+    for id_, columna in zip(miembros,columnas):
+        barra = efectivos(proyecto.elemento(id_))
+        columna['vertical_bar'] = barra['vertical_bar']
+        columna['vertical_bar_hooked'] = barra['vertical_bar_hooked']
     return salida

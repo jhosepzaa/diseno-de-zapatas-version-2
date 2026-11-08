@@ -1,0 +1,208 @@
+{
+  "fecha": "2026-11-05",
+  "archivo_revision": "proyectos\\Edificio-4-niveles-lindero.lindero.json",
+  "propiedad_confirmada_por_proyectista": true,
+  "calle": "eje 1, L1–L2",
+  "alineacion": {
+    "origen_cad": {
+      "x": 212.4126381155691,
+      "y": 96.49750698466292
+    },
+    "origen_proyecto_m": {
+      "x_m": 3.45,
+      "y_m": 9.125
+    },
+    "escala_m_por_unidad": 1.0000000000000007,
+    "giro_grados": 0.0,
+    "procedencia": "estimada",
+    "referencias": [
+      {
+        "id": "A-1",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección A-1; F2K POINT 56",
+        "cad": {
+          "x": 208.9626381155691,
+          "y": 87.37250698466292
+        },
+        "proyecto_m": {
+          "x_m": 0.0,
+          "y_m": 0.0
+        }
+      },
+      {
+        "id": "E-1",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección E-1; F2K POINT 61",
+        "cad": {
+          "x": 215.8626381155691,
+          "y": 87.37250698466292
+        },
+        "proyecto_m": {
+          "x_m": 6.9,
+          "y_m": 0.0
+        }
+      },
+      {
+        "id": "E-8",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección E-8; F2K POINT 11",
+        "cad": {
+          "x": 215.8626381155691,
+          "y": 105.6225069846629
+        },
+        "proyecto_m": {
+          "x_m": 6.9,
+          "y_m": 18.25
+        }
+      },
+      {
+        "id": "A-8",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección A-8; F2K POINT 6",
+        "cad": {
+          "x": 208.9626381155691,
+          "y": 105.6225069846629
+        },
+        "proyecto_m": {
+          "x_m": 0.0,
+          "y_m": 18.25
+        }
+      }
+    ]
+  },
+  "ajuste": {
+    "residuos": [
+      {
+        "id": "A-1",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección A-1; F2K POINT 56",
+        "x_transformado_m": -1.9095836023552692e-14,
+        "y_transformado_m": -5.329070518200751e-15,
+        "dx_m": -1.9095836023552692e-14,
+        "dy_m": -5.329070518200751e-15,
+        "error_m": 1.9825487283453315e-14
+      },
+      {
+        "id": "E-1",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección E-1; F2K POINT 61",
+        "x_transformado_m": 6.8999999999999915,
+        "y_transformado_m": -5.329070518200751e-15,
+        "dx_m": -8.881784197001252e-15,
+        "dy_m": -5.329070518200751e-15,
+        "error_m": 1.03578512786223e-14
+      },
+      {
+        "id": "E-8",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección E-8; F2K POINT 11",
+        "x_transformado_m": 6.8999999999999915,
+        "y_transformado_m": 18.249999999999993,
+        "dx_m": -8.881784197001252e-15,
+        "dy_m": -7.105427357601002e-15,
+        "error_m": 1.1374233532693354e-14
+      },
+      {
+        "id": "A-8",
+        "fuente": "CAD 67C12/67C13 + 67C11, intersección A-8; F2K POINT 6",
+        "x_transformado_m": -1.9095836023552692e-14,
+        "y_transformado_m": 18.249999999999993,
+        "dx_m": -1.9095836023552692e-14,
+        "dy_m": -7.105427357601002e-15,
+        "error_m": 2.0374936843400458e-14
+      }
+    ],
+    "rms_m": 1.6162040936753856e-14,
+    "error_maximo_m": 2.0374936843400458e-14,
+    "avisos": [
+      "La escala y alineación son una propuesta corregible; el ajuste no demuestra que los puntos sean homólogos.",
+      "No se eliminan referencias ni se deforman ejes para hacer coincidir el dibujo.",
+      "Las coordenadas de destino deben venir del modelo o de una cota conocida; las fuerzas del Excel no dan distancias."
+    ],
+    "traza": {
+      "id": "lindero.ajuste_cad",
+      "scope": "proyecto",
+      "description": "Ajuste documental de escala, giro y posición CAD",
+      "equation_symbolic": "q = q0 + s R(θ)(p − p0); s = hypot(Σ(u·v), Σ(u×v))/Σ||u||²; RMS = sqrt(Σ||q−q_ref||²/n)",
+      "equation_substituted": "p0={'x': 212.4126381155691, 'y': 96.49750698466292}; q0={'x_m': 3.45, 'y_m': 9.125}; s=1.0000000000000007; θ=0.0°; n=4; RMS=1.6162040936753856e-14; máximo=2.0374936843400458e-14",
+      "result_value": 1.6162040936753856e-14,
+      "result_unit": "m",
+      "hypotheses": [
+        "Procedencia: estimada. Escala uniforme positiva; sin reflexión ni deformación anisótropa.",
+        "La fórmula de mínimos cuadrados estima parámetros; con corrección manual solo se evalúan los residuos.",
+        "La escala y alineación son una propuesta corregible; el ajuste no demuestra que los puntos sean homólogos.",
+        "No se eliminan referencias ni se deforman ejes para hacer coincidir el dibujo.",
+        "Las coordenadas de destino deben venir del modelo o de una cota conocida; las fuerzas del Excel no dan distancias."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (registro geométrico)",
+      "code_reference": "Decisión del proyectista 2026-11-05: inferir dimensiones y permitir corrección; DI-5",
+      "status": "INFO",
+      "open_tbd": null
+    }
+  },
+  "lote": {
+    "vertices": [
+      {
+        "x_m": -0.05000000000011573,
+        "y_m": -0.12500000000011902
+      },
+      {
+        "x_m": 6.950000000000003,
+        "y_m": -0.12500000000011902
+      },
+      {
+        "x_m": 6.950000000000003,
+        "y_m": 18.374999999999794
+      },
+      {
+        "x_m": -0.05000000000011573,
+        "y_m": 18.374999999999794
+      }
+    ]
+  },
+  "area_m2": 129.5000000000016,
+  "perimetro_m": 51.00000000000007,
+  "apoyos_referencia": 71,
+  "traza": [
+    {
+      "id": "lindero.transformacion",
+      "scope": "proyecto",
+      "description": "Transformación del contorno CAD a ejes del proyecto",
+      "equation_symbolic": "q = q0 + s R(θ)(p − p0)",
+      "equation_substituted": "alineación={'origen_cad': {'x': 212.4126381155691, 'y': 96.49750698466292}, 'origen_proyecto_m': {'x_m': 3.45, 'y_m': 9.125}, 'escala_m_por_unidad': 1.0000000000000007, 'giro_grados': 0.0, 'procedencia': 'estimada', 'referencias': [{'id': 'A-1', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección A-1; F2K POINT 56', 'cad': {'x': 208.9626381155691, 'y': 87.37250698466292}, 'proyecto_m': {'x_m': 0.0, 'y_m': 0.0}}, {'id': 'E-1', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección E-1; F2K POINT 61', 'cad': {'x': 215.8626381155691, 'y': 87.37250698466292}, 'proyecto_m': {'x_m': 6.9, 'y_m': 0.0}}, {'id': 'E-8', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección E-8; F2K POINT 11', 'cad': {'x': 215.8626381155691, 'y': 105.6225069846629}, 'proyecto_m': {'x_m': 6.9, 'y_m': 18.25}}, {'id': 'A-8', 'fuente': 'CAD 67C12/67C13 + 67C11, intersección A-8; F2K POINT 6', 'cad': {'x': 208.9626381155691, 'y': 105.6225069846629}, 'proyecto_m': {'x_m': 0.0, 'y_m': 18.25}}]}; vértices transformados=[(-0.05000000000011573, -0.12500000000011902), (6.950000000000003, -0.12500000000011902), (6.950000000000003, 18.374999999999794), (-0.05000000000011573, 18.374999999999794)]",
+      "result_value": 4.0,
+      "result_unit": "vértices",
+      "hypotheses": [
+        "Los números CAD se conservan en su unidad original y se transforman a SI mediante la escala propuesta.",
+        "Se usa la similitud documentada; sus residuos se muestran sin atribuir conformidad física.",
+        "El resultado verifica la transformación geométrica, no la titularidad ni la cimentación.",
+        "Escala y alineación inferidas desde cuatro intersecciones de ejes exteriores; no son una declaración de INSUNITS del DWG.",
+        "El ajuste de ejes no resuelve los centros de columnas laterales desplazados del eje F2K; no mover cargas ni sumar P·e automáticamente.",
+        "C3 está resuelta por declaración: 25×25 cm. Las secciones aún no se importan en este documento.",
+        "El proyectista identifica 125 como apoyo de la escalera. Cargas relevantes conservadas: CM FZ=32,2803 kN, CV FZ=6,722768 kN y SX FZ=20,7805 tonf. Falta definir su apoyo físico y cimentación; no inventar columna ni omitirlo.",
+        "Las coordenadas de 71 apoyos son referencias del F2K; no son 71 columnas ni sustituyen la agrupación de los muros."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "Documento de revisión del proyectista y DI-5",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "lindero.ajuste_cad",
+      "scope": "proyecto",
+      "description": "Ajuste documental de escala, giro y posición CAD",
+      "equation_symbolic": "q = q0 + s R(θ)(p − p0); s = hypot(Σ(u·v), Σ(u×v))/Σ||u||²; RMS = sqrt(Σ||q−q_ref||²/n)",
+      "equation_substituted": "p0={'x': 212.4126381155691, 'y': 96.49750698466292}; q0={'x_m': 3.45, 'y_m': 9.125}; s=1.0000000000000007; θ=0.0°; n=4; RMS=1.6162040936753856e-14; máximo=2.0374936843400458e-14",
+      "result_value": 1.6162040936753856e-14,
+      "result_unit": "m",
+      "hypotheses": [
+        "Procedencia: estimada. Escala uniforme positiva; sin reflexión ni deformación anisótropa.",
+        "La fórmula de mínimos cuadrados estima parámetros; con corrección manual solo se evalúan los residuos.",
+        "La escala y alineación son una propuesta corregible; el ajuste no demuestra que los puntos sean homólogos.",
+        "No se eliminan referencias ni se deforman ejes para hacer coincidir el dibujo.",
+        "Las coordenadas de destino deben venir del modelo o de una cota conocida; las fuerzas del Excel no dan distancias."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (registro geométrico)",
+      "code_reference": "Decisión del proyectista 2026-11-05: inferir dimensiones y permitir corrección; DI-5",
+      "status": "INFO",
+      "open_tbd": null
+    }
+  ],
+  "aplicado_a_proyecto_de_diseno": false
+}

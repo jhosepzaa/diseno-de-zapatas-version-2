@@ -1,0 +1,1300 @@
+{
+  "fecha": "2026-11-05",
+  "tipo": "revision documental; no verificacion de diseño",
+  "fuentes": [
+    {
+      "archivo": "D:\\Modelo para el programa\\ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+      "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa",
+      "bytes": 666181
+    },
+    {
+      "archivo": "D:\\Modelo para el programa\\ARCHIVO EXPORTACIÓN.F2K",
+      "sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e",
+      "bytes": 44784
+    }
+  ],
+  "lectura_dwg": {
+    "motor": "AutoCAD 2027 accoreconsole",
+    "dxf": "AC1032",
+    "insunits": 0,
+    "unidades_fisicas_confirmadas": false,
+    "columna_rectangular_comprobada_en_region_final": true,
+    "region_final_cad": [
+      180,
+      85,
+      200,
+      109
+    ],
+    "columnas_region_final": [
+      {
+        "handle": "6794E",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.4113533748889,
+            91.64750698466281,
+            0.0
+          ],
+          [
+            182.8113533748889,
+            91.89750698466283,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.4113533748889,
+            91.64750698466281
+          ],
+          [
+            182.8113533748889,
+            91.64750698466281
+          ],
+          [
+            182.8113533748889,
+            91.89750698466283
+          ],
+          [
+            182.4113533748889,
+            91.89750698466283
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "6794F",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.4113533748892,
+            95.14750698466275,
+            0.0
+          ],
+          [
+            182.8113533748891,
+            95.39750698466275,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.4113533748892,
+            95.14750698466275
+          ],
+          [
+            182.8113533748891,
+            95.14750698466275
+          ],
+          [
+            182.8113533748891,
+            95.39750698466275
+          ],
+          [
+            182.4113533748892,
+            95.39750698466275
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67950",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.4113533748889,
+            97.49750698466279,
+            0.0
+          ],
+          [
+            182.8113533748889,
+            97.74750698466276,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.4113533748889,
+            97.49750698466279
+          ],
+          [
+            182.8113533748889,
+            97.49750698466279
+          ],
+          [
+            182.8113533748889,
+            97.74750698466276
+          ],
+          [
+            182.4113533748889,
+            97.74750698466276
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67951",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.4113533748892,
+            105.4975069846628,
+            0.0
+          ],
+          [
+            182.8113533748891,
+            105.7475069846627,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.4113533748892,
+            105.4975069846628
+          ],
+          [
+            182.8113533748891,
+            105.4975069846628
+          ],
+          [
+            182.8113533748891,
+            105.7475069846627
+          ],
+          [
+            182.4113533748892,
+            105.7475069846627
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67952",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748892,
+            105.4975069846628,
+            0.0
+          ],
+          [
+            189.4113533748892,
+            105.7475069846627,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748892,
+            105.4975069846628
+          ],
+          [
+            189.4113533748892,
+            105.4975069846628
+          ],
+          [
+            189.4113533748892,
+            105.7475069846627
+          ],
+          [
+            189.0113533748892,
+            105.7475069846627
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67953",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748892,
+            101.347506984663,
+            0.0
+          ],
+          [
+            189.4113533748892,
+            101.597506984663,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748892,
+            101.347506984663
+          ],
+          [
+            189.4113533748892,
+            101.347506984663
+          ],
+          [
+            189.4113533748892,
+            101.597506984663
+          ],
+          [
+            189.0113533748892,
+            101.597506984663
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67954",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748891,
+            97.4975069846627,
+            0.0
+          ],
+          [
+            189.4113533748891,
+            97.7475069846627,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748891,
+            97.4975069846627
+          ],
+          [
+            189.4113533748891,
+            97.4975069846627
+          ],
+          [
+            189.4113533748891,
+            97.7475069846627
+          ],
+          [
+            189.0113533748891,
+            97.7475069846627
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67955",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748895,
+            95.14750698466277,
+            0.0
+          ],
+          [
+            189.4113533748894,
+            95.39750698466278,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748895,
+            95.14750698466277
+          ],
+          [
+            189.4113533748894,
+            95.14750698466277
+          ],
+          [
+            189.4113533748894,
+            95.39750698466278
+          ],
+          [
+            189.0113533748895,
+            95.39750698466278
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67956",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748891,
+            91.64750698466281,
+            0.0
+          ],
+          [
+            189.4113533748891,
+            91.89750698466283,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748891,
+            91.64750698466281
+          ],
+          [
+            189.4113533748891,
+            91.64750698466281
+          ],
+          [
+            189.4113533748891,
+            91.89750698466283
+          ],
+          [
+            189.0113533748891,
+            91.89750698466283
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67957",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.1113533748894,
+            91.64750698466281,
+            0.0
+          ],
+          [
+            185.4113533748894,
+            91.89750698466283,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            185.4113533748894,
+            91.64750698466281
+          ],
+          [
+            185.1113533748894,
+            91.64750698466281
+          ],
+          [
+            185.1113533748894,
+            91.89750698466283
+          ],
+          [
+            185.4113533748894,
+            91.89750698466283
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "handle": "67958",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            186.4113533748894,
+            91.64750698466281,
+            0.0
+          ],
+          [
+            186.7113533748893,
+            91.89750698466283,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.7113533748893,
+            91.64750698466281
+          ],
+          [
+            186.4113533748894,
+            91.64750698466281
+          ],
+          [
+            186.4113533748894,
+            91.89750698466283
+          ],
+          [
+            186.7113533748893,
+            91.89750698466283
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "handle": "67959",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.7863533748936,
+            105.4975069846628,
+            0.0
+          ],
+          [
+            186.0363533748936,
+            105.7475069846627,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.0363533748936,
+            105.4975069846628
+          ],
+          [
+            185.7863533748936,
+            105.4975069846628
+          ],
+          [
+            185.7863533748936,
+            105.7475069846627
+          ],
+          [
+            186.0363533748936,
+            105.7475069846627
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "6795A",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.7613533748936,
+            101.347506984663,
+            0.0
+          ],
+          [
+            186.0613533748936,
+            101.597506984663,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.0613533748936,
+            101.347506984663
+          ],
+          [
+            185.7613533748936,
+            101.347506984663
+          ],
+          [
+            185.7613533748936,
+            101.597506984663
+          ],
+          [
+            186.0613533748936,
+            101.597506984663
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "handle": "6795B",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.411353374889,
+            101.347506984663,
+            0.0
+          ],
+          [
+            182.811353374889,
+            101.597506984663,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.411353374889,
+            101.347506984663
+          ],
+          [
+            182.811353374889,
+            101.347506984663
+          ],
+          [
+            182.811353374889,
+            101.597506984663
+          ],
+          [
+            182.411353374889,
+            101.597506984663
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "6795C",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            184.6590895192525,
+            95.14750698466275,
+            0.0
+          ],
+          [
+            184.9090895192525,
+            95.39750698466275,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            184.9090895192525,
+            95.14750698466275
+          ],
+          [
+            184.6590895192525,
+            95.14750698466275
+          ],
+          [
+            184.6590895192525,
+            95.39750698466275
+          ],
+          [
+            184.9090895192525,
+            95.39750698466275
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "6795D",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            186.9113533748892,
+            95.14750698466275,
+            0.0
+          ],
+          [
+            187.1613533748892,
+            95.39750698466275,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            187.1613533748892,
+            95.14750698466275
+          ],
+          [
+            186.9113533748892,
+            95.14750698466275
+          ],
+          [
+            186.9113533748892,
+            95.39750698466275
+          ],
+          [
+            187.1613533748892,
+            95.39750698466275
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "6795E",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.7863533748936,
+            103.0975069846627,
+            0.0
+          ],
+          [
+            186.0363533748936,
+            103.3475069846627,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.0363533748936,
+            103.0975069846627
+          ],
+          [
+            185.7863533748936,
+            103.0975069846627
+          ],
+          [
+            185.7863533748936,
+            103.3475069846627
+          ],
+          [
+            186.0363533748936,
+            103.3475069846627
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "67960",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            184.6590895192525,
+            92.89750698466275,
+            0.0
+          ],
+          [
+            184.9090895192525,
+            93.14750698466275,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            184.9090895192525,
+            92.89750698466275
+          ],
+          [
+            184.6590895192525,
+            92.89750698466275
+          ],
+          [
+            184.6590895192525,
+            93.14750698466275
+          ],
+          [
+            184.9090895192525,
+            93.14750698466275
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "67961",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            186.9113533748892,
+            92.89750698466275,
+            0.0
+          ],
+          [
+            187.1613533748892,
+            93.14750698466275,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            187.1613533748892,
+            92.89750698466275
+          ],
+          [
+            186.9113533748892,
+            92.89750698466275
+          ],
+          [
+            186.9113533748892,
+            93.14750698466275
+          ],
+          [
+            187.1613533748892,
+            93.14750698466275
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "handle": "67971",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            182.4113533748892,
+            87.2475069846628,
+            0.0
+          ],
+          [
+            182.8113533748891,
+            87.4975069846628,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            182.4113533748892,
+            87.2475069846628
+          ],
+          [
+            182.8113533748891,
+            87.2475069846628
+          ],
+          [
+            182.8113533748891,
+            87.4975069846628
+          ],
+          [
+            182.4113533748892,
+            87.4975069846628
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67972",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            189.0113533748894,
+            87.24750698466278,
+            0.0
+          ],
+          [
+            189.4113533748893,
+            87.49750698466276,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            189.0113533748894,
+            87.24750698466278
+          ],
+          [
+            189.4113533748893,
+            87.24750698466278
+          ],
+          [
+            189.4113533748893,
+            87.49750698466276
+          ],
+          [
+            189.0113533748894,
+            87.49750698466276
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.4,
+          0.25
+        ]
+      },
+      {
+        "handle": "67973",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.1113533748892,
+            87.2475069846628,
+            0.0
+          ],
+          [
+            185.4113533748892,
+            87.4975069846628,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            185.4113533748892,
+            87.2475069846628
+          ],
+          [
+            185.1113533748892,
+            87.2475069846628
+          ],
+          [
+            185.1113533748892,
+            87.4975069846628
+          ],
+          [
+            185.4113533748892,
+            87.4975069846628
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "handle": "67974",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            186.4113533748892,
+            87.2475069846628,
+            0.0
+          ],
+          [
+            186.7113533748891,
+            87.4975069846628,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.7113533748891,
+            87.2475069846628
+          ],
+          [
+            186.4113533748892,
+            87.2475069846628
+          ],
+          [
+            186.4113533748892,
+            87.4975069846628
+          ],
+          [
+            186.7113533748891,
+            87.4975069846628
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      },
+      {
+        "handle": "67999",
+        "tipo": "LWPOLYLINE",
+        "bbox": [
+          [
+            185.7613533748892,
+            97.49750698466279,
+            0.0
+          ],
+          [
+            186.0613533748892,
+            97.74750698466276,
+            0.0
+          ]
+        ],
+        "puntos": [
+          [
+            186.0613533748892,
+            97.49750698466279
+          ],
+          [
+            185.7613533748892,
+            97.49750698466279
+          ],
+          [
+            185.7613533748892,
+            97.74750698466276
+          ],
+          [
+            186.0613533748892,
+            97.74750698466276
+          ]
+        ],
+        "cerrado": true,
+        "es_rectangulo": true,
+        "dimensiones_unidades_dibujo": [
+          0.3,
+          0.25
+        ]
+      }
+    ],
+    "limite_propiedad_confirmado": false,
+    "rotulos_lindero_en_textos_modelspace": []
+  },
+  "f2k": {
+    "formato": "SAFE 12.2.0.S",
+    "unidades_declaradas": [
+      "N",
+      "mm"
+    ],
+    "cabecera_origen": "$ File C:\\Users\\Luis\\Desktop\\MODELO EDIFICIO 4 PISOS\\MODELO EDIFICIO 4 PISOS.EDB saved 21/04/2023 11:09:25",
+    "puntos": 71,
+    "tramos_lineales": 59,
+    "alineamientos_paralelos_a_y": [
+      {
+        "x_mm": 0.0,
+        "y_min_mm": 0.0,
+        "y_max_mm": 18250.0,
+        "segmentos": 25
+      },
+      {
+        "x_mm": 2300.0,
+        "y_min_mm": 5650.0,
+        "y_max_mm": 7900.0,
+        "segmentos": 3
+      },
+      {
+        "x_mm": 3450.0,
+        "y_min_mm": 15850.0,
+        "y_max_mm": 18250.0,
+        "segmentos": 3
+      },
+      {
+        "x_mm": 4600.0,
+        "y_min_mm": 5650.0,
+        "y_max_mm": 7900.0,
+        "segmentos": 3
+      },
+      {
+        "x_mm": 6900.0,
+        "y_min_mm": 0.0,
+        "y_max_mm": 18250.0,
+        "segmentos": 25
+      }
+    ],
+    "puntos_carga_por_nombre": {
+      "CM_ABOVE": 71,
+      "CV_ABOVE": 71
+    },
+    "patrones": [
+      {
+        "linea": 580,
+        "seccion": "LOADS",
+        "tokens": [
+          "LOAD",
+          "CM",
+          "TYPE",
+          "DEAD",
+          "SELFWEIGHT",
+          "1",
+          "LTDFACTOR",
+          "3"
+        ]
+      },
+      {
+        "linea": 581,
+        "seccion": "LOADS",
+        "tokens": [
+          "LOAD",
+          "CV",
+          "TYPE",
+          "LIVE",
+          "SELFWEIGHT",
+          "0",
+          "LTDFACTOR",
+          "1"
+        ]
+      },
+      {
+        "linea": 582,
+        "seccion": "LOADS",
+        "tokens": [
+          "LOAD",
+          "CM_ABOVE",
+          "TYPE",
+          "DEAD",
+          "SELFWEIGHT",
+          "0",
+          "LTDFACTOR",
+          "3"
+        ]
+      },
+      {
+        "linea": 654,
+        "seccion": "LOADS",
+        "tokens": [
+          "LOAD",
+          "CV_ABOVE",
+          "TYPE",
+          "LIVE",
+          "SELFWEIGHT",
+          "0",
+          "LTDFACTOR",
+          "1"
+        ]
+      }
+    ],
+    "casos": [
+      {
+        "linea": 727,
+        "seccion": "LINEAR STATIC LOAD CASES",
+        "tokens": [
+          "LINSTAT",
+          "~Dummy",
+          "LOADAPPLIED",
+          "CM",
+          "SF",
+          "1"
+        ]
+      },
+      {
+        "linea": 728,
+        "seccion": "LINEAR STATIC LOAD CASES",
+        "tokens": [
+          "LINSTAT",
+          "CM",
+          "LOADAPPLIED",
+          "CM",
+          "SF",
+          "1"
+        ]
+      },
+      {
+        "linea": 729,
+        "seccion": "LINEAR STATIC LOAD CASES",
+        "tokens": [
+          "LINSTAT",
+          "CM",
+          "LOADAPPLIED",
+          "CM_ABOVE",
+          "SF",
+          "1"
+        ]
+      },
+      {
+        "linea": 730,
+        "seccion": "LINEAR STATIC LOAD CASES",
+        "tokens": [
+          "LINSTAT",
+          "CV",
+          "LOADAPPLIED",
+          "CV",
+          "SF",
+          "1"
+        ]
+      },
+      {
+        "linea": 731,
+        "seccion": "LINEAR STATIC LOAD CASES",
+        "tokens": [
+          "LINSTAT",
+          "CV",
+          "LOADAPPLIED",
+          "CV_ABOVE",
+          "SF",
+          "1"
+        ]
+      }
+    ],
+    "dimensiones_puntos": {
+      "6": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "11": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "16": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "21": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "26": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "31": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "36": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "41": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "46": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "51": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "56": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "61": {
+        "XDIM": 400.0,
+        "YDIM": 250.0
+      },
+      "66": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "71": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "79": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "84": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "89": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "94": {
+        "XDIM": 300.0,
+        "YDIM": 250.0
+      },
+      "106": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      },
+      "105": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      },
+      "115": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      },
+      "116": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      },
+      "95": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      },
+      "96": {
+        "XDIM": 240.0,
+        "YDIM": 250.0
+      }
+    },
+    "propiedades_lineales": [
+      "M-Cabeza e=24-W",
+      "M-Soga e=13-W"
+    ],
+    "puntos_carga_inexistentes": [],
+    "punto_sin_dimension_fuera_de_tramos": {
+      "id": "125",
+      "xy_mm": [
+        3450.0,
+        5650.0
+      ]
+    },
+    "secciones_sin_registros": [
+      "SLAB PROPERTIES",
+      "COLUMN PROPERTIES",
+      "WALL PROPERTIES",
+      "SOIL PROPERTIES",
+      "AREA CONNECTIVITY",
+      "MODAL LOAD CASES"
+    ],
+    "combinaciones_declaradas": false,
+    "nivel_exportado_confirmado": false,
+    "signos_para_motor_confirmados": false
+  },
+  "hallazgos": [
+    {
+      "id": "C3",
+      "detalle": "Leyenda C3 24x25 cm y F2K XDIM=240/YDIM=250; seis secciones del sector CAD final miden 0.25x0.25 unidades de dibujo. Confirmar sección válida y unidades."
+    },
+    {
+      "id": "SISMO",
+      "detalle": "No aparecen acciones sísmicas SX/SY ni otros nombres sísmicos en los patrones/casos inventariados."
+    },
+    {
+      "id": "ALCANCE",
+      "detalle": "No se detectan secciones irregulares en las 24 columnas de la región estructural final revisada; los 59 tramos exportados son rectos y paralelos a Y. No acredita el modelo 3D completo."
+    }
+  ],
+  "no_aplicado": [
+    "No se importan cargas al proyecto",
+    "No se fija lindero ni transformación",
+    "No se crea diseño",
+    "No se convierte ni se invierte el signo de acciones F2K"
+  ]
+}

@@ -12,6 +12,7 @@ import { contenidoDelBorrador, faltantes, type BorradorPlanta, type TerrenoBorra
 import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
 import { Num, SoilPanel, UnitsPanel } from "./SharedInputs";
 import { INERTE } from "../lib/inerte";
+import RevisionLindero from '../agente/RevisionLindero';
 
 /**
  * Pestaña 01 · Terreno (fase 4 de docs/plan_integracion_interfaz_cima.md).
@@ -61,6 +62,7 @@ export default function Terreno({
   const [frente, setFrente] = useState<number | null>(14);
   const [fondo, setFondo] = useState<number | null>(12);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
+  const [revisionAbierta, setRevisionAbierta] = useState(false);
   const [convirtiendo, setConvirtiendo] = useState(false);
   const [errorUnidades, setErrorUnidades] = useState<string | null>(null);
   const [nombre, setNombre] = useState(borrador.nombre);
@@ -161,6 +163,7 @@ export default function Terreno({
                 onChange={(e) => setFondo(e.target.value === "" ? null : Number(e.target.value))} />
             </label>
           </div>
+          <button className="cima-btn" onClick={() => setRevisionAbierta(true)}>Revisar lindero</button>
           <span className="cinta-rotulo">Forma del terreno ({u.length})</span>
         </div>
         <div className="cinta-grupo empuja">
@@ -172,7 +175,8 @@ export default function Terreno({
         </div>
       </div>
 
-      <section className="terreno" aria-label="Terreno" aria-busy={convirtiendo} {...bloqueo}>
+      {revisionAbierta ? <RevisionLindero borrador={borrador} onCambio={onCambio} reference={reference}
+        bloqueado={convirtiendo} onCerrar={() => setRevisionAbierta(false)} /> : <section className="terreno" aria-label="Terreno" aria-busy={convirtiendo} {...bloqueo}>
         <aside className="terreno-lateral" aria-label="Contenido seleccionado">
           <div className="terreno-cab">
             <span className="cinta-rotulo">Contenido seleccionado</span>
@@ -261,7 +265,7 @@ export default function Terreno({
         <PlanoLote lote={t.lote} paso={paso} aMetro={aMetro} unidad={u.length}
           onLote={(lote) => terreno({ lote })} onCursor={setCursor}
           onDeshacer={onDeshacer} onRehacer={onRehacer} />
-      </section>
+      </section>}
 
       <footer className="cima-estado" aria-label="Barra de estado">
         <span className="acento">TERRENO</span>

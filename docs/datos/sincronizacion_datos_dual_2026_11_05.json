@@ -1,0 +1,85 @@
+{
+  "fuente": "docs/fase13_revision_modelo_dual.md y docs/fase13_analisis_cimentacion_corrida.md §9, commit ae20171",
+  "valores": [
+    {
+      "campo": "terreno.suelo.qadm_kPa",
+      "valor": 2.5,
+      "unidad": "kgf/cm²",
+      "magnitud": "pressure",
+      "valor_en_proyecto_SI": 245.16625,
+      "origen": "declarados"
+    },
+    {
+      "campo": "terreno.suelo.Df_m",
+      "valor": 1.7,
+      "unidad": "m",
+      "magnitud": "length",
+      "valor_en_proyecto_SI": 1.7,
+      "origen": "declarados"
+    },
+    {
+      "campo": "materiales.fc_MPa",
+      "valor": 210,
+      "unidad": "kgf/cm²",
+      "magnitud": "strength",
+      "valor_en_proyecto_SI": 20.593965,
+      "origen": "declarados"
+    },
+    {
+      "campo": "materiales.fy_MPa",
+      "valor": 4200,
+      "unidad": "kgf/cm²",
+      "magnitud": "strength",
+      "valor_en_proyecto_SI": 411.8793,
+      "origen": "declarados"
+    },
+    {
+      "campo": "terreno.suelo.gamma_kNm3",
+      "valor": 1.8,
+      "unidad": "tonf/m³",
+      "magnitud": "unit_weight",
+      "valor_en_proyecto_SI": 17.65197,
+      "origen": "supuestos_aprobados"
+    },
+    {
+      "campo": "terreno.suelo.mu_friction_soil_concrete",
+      "valor": 0.5,
+      "valor_en_proyecto_SI": 0.5,
+      "origen": "supuestos_aprobados"
+    },
+    {
+      "campo": "materiales.concrete_unit_weight_kNm3",
+      "valor": 2.4,
+      "unidad": "tonf/m³",
+      "magnitud": "unit_weight",
+      "valor_en_proyecto_SI": 23.53596,
+      "origen": "supuestos_aprobados"
+    },
+    {
+      "campo": "terreno.suelo.surcharge_kPa",
+      "valor": 0,
+      "unidad": "kPa",
+      "magnitud": "pressure",
+      "valor_en_proyecto_SI": 0.0,
+      "origen": "supuestos_aprobados"
+    },
+    {
+      "campo": "terreno.perfil_suelo",
+      "valor": "S2",
+      "valor_en_proyecto_SI": "S2",
+      "origen": "supuestos_aprobados"
+    },
+    {
+      "campo": "terreno.zona_sismica",
+      "valor": 4,
+      "valor_en_proyecto_SI": 4,
+      "origen": "supuestos_aprobados"
+    }
+  ],
+  "escalera": {
+    "apoyo": "125",
+    "decision": "D13-6 A aprobada: combinada con muro D y columnas 115/116",
+    "estado": "pendiente de contrato del motor; no columna ficticia"
+  },
+  "estado": "proyecto vacío con datos preparados; no cimentaciones diseñadas"
+}

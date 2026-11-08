@@ -1,0 +1,9 @@
+{
+  "ruta_f2k": "D:/Modelo para el programa/ARCHIVO EXPORTACIÓN.F2K",
+  "ruta_excel": "D:/Usuarios/Documents/etabs/S17_MATERIAL UTILIZADO/S17_MATERIAL UTILIZADO/CORRECCIÓN SIGNOS X-Y.xlsx",
+  "correspondencia": {
+    "CM": "CM_ABOVE", "CV": "CV_ABOVE", "SX": "SXDISEÑO", "SY": "SYDISEÑO",
+    "hoja_SX": "SIGNO X", "hoja_SY": "SIGNO Y", "hoja_servicio": "SERVICIO",
+    "caso_servicio": "Pm=CM+CV", "sismo_final_confirmado": true
+  }
+}

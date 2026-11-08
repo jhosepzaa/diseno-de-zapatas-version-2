@@ -1,0 +1,66 @@
+{
+  "fecha": "2026-11-05",
+  "estado": "propuesto; pendiente de confirmacion del proyectista",
+  "alcance": "envolvente de las caras exteriores del esquema de muros; no hay entidad de propiedad confirmada",
+  "fuente_dwg": "D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+  "sha256_dwg": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa",
+  "lectura": "DXF extraido previamente con AutoCAD 2027, sin modificar DWG",
+  "hipotesis_unidad_cad": "1 unidad = 1 m, por confirmar para este archivo",
+  "vertices_cad": [
+    [
+      208.912638115569,
+      87.2475069846628
+    ],
+    [
+      215.9126381155691,
+      87.2475069846628
+    ],
+    [
+      215.9126381155691,
+      105.7475069846627
+    ],
+    [
+      208.912638115569,
+      105.7475069846627
+    ]
+  ],
+  "origen_ejes_A1_cad": [
+    208.9626381155691,
+    87.37250698466292
+  ],
+  "correspondencia": "eje A: X=0; eje 1: Y=0; giro 0; sin ajustar ejes interiores",
+  "vertices_ejes_f2k_m_condicionados_a_unidades": [
+    [
+      -0.05,
+      -0.125
+    ],
+    [
+      6.95,
+      -0.125
+    ],
+    [
+      6.95,
+      18.375
+    ],
+    [
+      -0.05,
+      18.375
+    ]
+  ],
+  "ancho_m_condicionado": 7.0,
+  "largo_m_condicionado": 18.5,
+  "area_m2_condicionada": 129.5,
+  "fuentes_geometricas": {
+    "cara_izquierda": "67BAE",
+    "cara_derecha": "67BB0",
+    "cota_1_8": "67C11",
+    "referencia_A": "67C12"
+  },
+  "confirmaciones_pendientes": [
+    "Propiedad coincide con las cuatro caras propuestas, sin areas adicionales ni retiros",
+    "Unidades reales del nuevo DWG en metros",
+    "Que lado da a la calle"
+  ],
+  "aplicado_al_proyecto": false,
+  "geometria_ni_momentos_de_columnas_modificados": true
+}

@@ -17,7 +17,7 @@ PLACAS (paños de muro con etiqueta de pier que tocan un apoyo)
     - con bordes sobre DOS rectas perpendiculares que se cortan en un extremo común → placa en
       L, con su punto en la esquina y un ala por recta;
     - cualquier otra forma, o espesores distintos en un mismo pier → no se importa, se informa.
-    Las placas están fuera de alcance (DI-3): se dibujan y se leen sus cargas, no se diseñan.
+    P12-1 admite la placa rectangular; las placas en L siguen fuera del diseño (P12-10 a P12-13).
     Hipótesis declarada: el largo va de nodo extremo a nodo extremo, sin prolongar medio
     espesor más allá de ellos.
 """

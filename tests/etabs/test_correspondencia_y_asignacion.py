@@ -121,7 +121,7 @@ def test_suma_de_la_placa_respecto_de_su_punto_a_mano(lectura):
             Mx += -r.M2 + r.F3 * (apoyos[n].x_m - 0.0)
             My += r.M1 + r.F3 * (apoyos[n].y_m - 22.6)
     assert (cm["P_kN"], cm["Mx_kNm"], cm["My_kNm"]) == pytest.approx((P, Mx, My))
-    assert fila["estado"] == "nuevo" and "DI-3" in fila["nota"]
+    assert fila["estado"] == "nuevo" and "P12-1" in fila["nota"]
     assert cm["etabs"] == {"version": "22", "archivo": DATOS["archivo"], "casos": ["CM"], "apoyos": EN_X0(lectura)}
 
 

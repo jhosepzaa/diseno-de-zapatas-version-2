@@ -11,6 +11,7 @@ import {
   type TarjetaAgente,
 } from "./api";
 import "./agente.css";
+import BarrasVerticales from './BarrasVerticales';
 
 /**
  * Panel del agente de proyecto (C3, DI-12).
@@ -38,6 +39,8 @@ const NOMBRE_HERRAMIENTA: Record<string, string> = {
 };
 
 const ACCION: Record<string, string> = {
+  declarar_barras: 'Declarar barras verticales',
+  aplicar_lindero: 'Aplicar el lindero revisado',
   aplicar_cargas_etabs: "Aplicar cargas de ETABS",
   confirmar_correspondencia: "Confirmar la correspondencia de casos",
   crear_grupo: "Crear un grupo de cimentación",
@@ -59,6 +62,9 @@ function Detalle({ t }: { t: TarjetaAgente }) {
   if (t.grupo) filas.push(["Grupo", t.grupo]);
   if (t.alternativa) filas.push(["Alternativa", t.alternativa]);
   if (t.lectura_etabs) filas.push(["Lectura de ETABS", t.lectura_etabs]);
+  if (t.barra_vertical) filas.push(['Barra vertical', t.barra_vertical]);
+  if (t.gancho_vertical != null) filas.push(['Gancho', t.gancho_vertical ? 'Con gancho' : 'Sin gancho']);
+  if (t.todos_elementos) filas.push(['Alcance', 'Todos los elementos']);
   if (t.elementos) filas.push(["Elementos", t.elementos.join(", ")]);
   if (t.correspondencia) {
     for (const k of ["CM", "CV", "SX", "SY"] as const) {
@@ -99,6 +105,9 @@ export function TarjetaPropuesta({
       <strong>{t.resumen}</strong>
       <p className="agente-justificacion">{t.justificacion}</p>
       <Detalle t={t} />
+      {t.detalle_lindero && <details><summary>Contorno, escala y errores de la propuesta</summary>
+        <pre>{JSON.stringify(t.detalle_lindero, null, 2)}</pre>
+      </details>}
       {obsoleta && t.estado === 'pendiente' && <p className="note warning">Los datos cambiaron: solicite una propuesta actualizada antes de aceptar.</p>}
       {t.estado === "pendiente" ? (
         <div className="agente-botones">
@@ -261,6 +270,7 @@ export default function PanelAgente({
     return (
       <section className="agente" aria-label="Agente de proyecto">
         <h3>Agente de proyecto</h3>
+        <BarrasVerticales proyecto={proyecto} onProyecto={onProyecto} bloqueado={bloqueado || enviando} />
         <p>
           Lee el proyecto y ETABS, prueba alternativas con el motor y te propone cambios en tarjetas.
           No calcula ni decide: cada número sale del motor y cada cambio lo aceptas tú.
@@ -292,6 +302,7 @@ export default function PanelAgente({
   return (
     <section className="agente" aria-label="Agente de proyecto">
       <h3>Agente de proyecto</h3>
+      <BarrasVerticales proyecto={proyecto} onProyecto={onProyecto} bloqueado={bloqueado || enviando} />
       <button type="button" disabled={enviando} onClick={() => { guardarSesion(null); setTurnos([]); setTarjetas([]); setError(null); }}>Finalizar conversación</button>
       {sesion.firma !== firma && <p className="note warning">El proyecto cambió. El próximo mensaje sincronizará los datos actuales; las propuestas anteriores deben revisarse de nuevo.</p>}
       <ol className="agente-conversacion">

@@ -118,7 +118,8 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
             return ev
     for i, a in enumerate(candidatas):
         huellas = huellas_alternativa(proyecto, tipologia, miembros, dto, a.fila)
-        traza = []
+        from planta.barras import trazas as trazas_barras
+        traza = trazas_barras(proyecto, miembros, clave)
         if lote is not None:
             traza += verificaciones.contencion(f"{clave}.{a.id}", huellas, lote)
         traza.append(verificaciones.sobre_columnas_ajenas(f"{clave}.{a.id}", huellas, ajenas))

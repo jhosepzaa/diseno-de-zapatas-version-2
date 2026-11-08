@@ -1,0 +1,104 @@
+{
+  "fecha": "2026-11-05",
+  "C3": {
+    "decision_proyectista_cm": [
+      25,
+      25
+    ],
+    "fuente_F2K_cm": [
+      24,
+      25
+    ],
+    "apoyos_con_XDIM_240_YDIM_250": [
+      "95",
+      "96",
+      "105",
+      "106",
+      "115",
+      "116"
+    ],
+    "aplicada_a_elementos": false,
+    "motivo": "Importación estructural aún pendiente."
+  },
+  "apoyo_125": {
+    "coordenadas_m": [
+      3.45,
+      5.65
+    ],
+    "declaracion_inicial": "No hay sección; omitir si cargas cero o muy pequeñas.",
+    "aclaracion_proyectista": "Es el apoyo de la escalera; solicita opciones de solución.",
+    "gravedad_SI": {
+      "CM_ABOVE": {
+        "FX": -9.809992000000001,
+        "FY": -24.15475,
+        "FZ": 32.2803,
+        "MX": -1.7109670000000001,
+        "MY": -0.07970959,
+        "MZ": -0.48842940000000007
+      },
+      "CV_ABOVE": {
+        "FX": -1.774977,
+        "FY": -4.891661,
+        "FZ": 6.722768,
+        "MX": -0.26370740000000004,
+        "MY": -0.11538920000000001,
+        "MZ": -0.054566470000000006
+      }
+    },
+    "sismos": {
+      "SXDISEÑO": {
+        "vector_tonf_tonfm": [
+          7.3445,
+          17.6806,
+          20.7805,
+          -0.2708,
+          1.8303,
+          -2.4416
+        ],
+        "vector_SI": [
+          72.024940925,
+          173.38745598999998,
+          203.78709032499998,
+          -2.65564082,
+          17.949111495,
+          -23.94391664
+        ]
+      },
+      "SYDISEÑO": {
+        "vector_tonf_tonfm": [
+          -0.9129,
+          -2.7649,
+          -2.915,
+          0.267,
+          0.3465,
+          -0.1818
+        ],
+        "vector_SI": [
+          -8.952490785,
+          -27.114406584999998,
+          -28.586384749999997,
+          2.61837555,
+          3.3980042249999998,
+          -1.7828489699999999
+        ]
+      }
+    },
+    "componentes": [
+      "FX",
+      "FY",
+      "FZ",
+      "MX",
+      "MY",
+      "MZ"
+    ],
+    "puede_omitirse_por_carga_cero": false,
+    "omitido": false,
+    "asignado_a_elemento": false,
+    "estado": "Apoyo de escalera identificado; apoyo físico y cimentación pendientes de decisión. No se elimina carga.",
+    "umbral_de_carga_pequena": null
+  },
+  "fuentes": {
+    "f2k_sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e",
+    "excel_sha256": "540b926060c9de8c33dce3157076af306a987694b63ad825b2f579a0c9e7b889"
+  }
+}

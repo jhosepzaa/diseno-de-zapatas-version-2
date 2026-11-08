@@ -1,0 +1,121 @@
+{
+  "fuente_baseline": "tests\\freeze\\baseline_proyecto.json",
+  "baseline_modificado": false,
+  "decision": "docs/prompt_codex_barra_vertical_por_defecto.md",
+  "casos": {
+    "P1_dos_aisladas_tonf": {
+      "geometria_y_cantidades_actuales": {
+        "G1.volumen_concreto_m3": 4.092,
+        "G1.masa_acero_kg": 165.07765,
+        "G1.piezas[0].zapata.z_inf_m": -1.5,
+        "G1.piezas[0].zapata.z_sup_m": -0.95,
+        "G1.piezas[1].columna.C1.z_inf_m": -0.95,
+        "G1.piezas[1].columna.C1.z_sup_m": 0.6,
+        "G2.volumen_concreto_m3": 3.3,
+        "G2.masa_acero_kg": 153.91809,
+        "G2.piezas[0].zapata.z_inf_m": -1.5,
+        "G2.piezas[0].zapata.z_sup_m": -1.0,
+        "G2.piezas[1].columna.C2.z_inf_m": -1.0,
+        "G2.piezas[1].columna.C2.z_sup_m": 0.6
+      },
+      "estados_y_barras_actuales": {
+        "proyecto.status_label": "CONFORME",
+        "G1.peticion.column.vertical_bar": "1/2\"",
+        "G1.peticion.column.vertical_bar_hooked": true,
+        "G1.alternativa": "ALT-009",
+        "G1.estado": "PASS",
+        "G1.status_label": "CONFORME",
+        "G2.peticion.column.vertical_bar": "1/2\"",
+        "G2.peticion.column.vertical_bar_hooked": true,
+        "G2.alternativa": "ALT-003",
+        "G2.estado": "PASS",
+        "G2.status_label": "CONFORME"
+      },
+      "diff_numeros": [],
+      "diff_estados": [
+        "  + G1.peticion.column.element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G1.peticion.column.vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G1.peticion.column.vertical_bar_hooked = True  (campo nuevo)",
+        "  + G2.peticion.column.element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G2.peticion.column.vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G2.peticion.column.vertical_bar_hooked = True  (campo nuevo)"
+      ]
+    },
+    "P2_tres_tipologias_si": {
+      "geometria_y_cantidades_actuales": {
+        "G1.volumen_concreto_m3": 10.2855,
+        "G1.masa_acero_kg": 394.941402,
+        "G1.piezas[0].zapata_exterior.z_inf_m": -1.5,
+        "G1.piezas[0].zapata_exterior.z_sup_m": -0.75,
+        "G1.piezas[1].zapata_interior.z_inf_m": -1.5,
+        "G1.piezas[1].zapata_interior.z_sup_m": -0.75,
+        "G1.piezas[2].viga.z_inf_m": -1.5,
+        "G1.piezas[2].viga.z_sup_m": -0.7,
+        "G1.piezas[3].columna.C1.z_inf_m": -0.75,
+        "G1.piezas[3].columna.C1.z_sup_m": 0.6,
+        "G1.piezas[4].columna.C2.z_inf_m": -0.75,
+        "G1.piezas[4].columna.C2.z_sup_m": 0.6,
+        "G2.volumen_concreto_m3": 6.3,
+        "G2.masa_acero_kg": 389.911462,
+        "G2.piezas[0].zapata.z_inf_m": -1.5,
+        "G2.piezas[0].zapata.z_sup_m": -1.0,
+        "G2.piezas[1].columna.C3.z_inf_m": -1.0,
+        "G2.piezas[1].columna.C3.z_sup_m": 0.6,
+        "G2.piezas[2].columna.C4.z_inf_m": -1.0,
+        "G2.piezas[2].columna.C4.z_sup_m": 0.6,
+        "G3.volumen_concreto_m3": 1.863,
+        "G3.masa_acero_kg": 59.3919225,
+        "G3.piezas[0].zapata.z_inf_m": -1.5,
+        "G3.piezas[0].zapata.z_sup_m": -1.05,
+        "G3.piezas[1].columna.C5.z_inf_m": -1.05,
+        "G3.piezas[1].columna.C5.z_sup_m": 0.6
+      },
+      "estados_y_barras_actuales": {
+        "proyecto.status_label": "NO VERIFICADA",
+        "G1.peticion.exterior.vertical_bar": "1/2\"",
+        "G1.peticion.exterior.vertical_bar_hooked": true,
+        "G1.peticion.interior.vertical_bar": "1/2\"",
+        "G1.peticion.interior.vertical_bar_hooked": true,
+        "G1.alternativa": "CONN-002",
+        "G1.estado": "NO VERIFICADO",
+        "G1.status_label": "NO VERIFICADA",
+        "G2.peticion.columns[0].vertical_bar": "1/2\"",
+        "G2.peticion.columns[0].vertical_bar_hooked": true,
+        "G2.peticion.columns[1].vertical_bar": "1/2\"",
+        "G2.peticion.columns[1].vertical_bar_hooked": true,
+        "G2.alternativa": "COMB-007",
+        "G2.estado": "PASS",
+        "G2.status_label": "CONFORME",
+        "G3.peticion.column.vertical_bar": "1/2\"",
+        "G3.peticion.column.vertical_bar_hooked": true,
+        "G3.alternativa": "ALT-009",
+        "G3.estado": "PASS",
+        "G3.status_label": "CONFORME"
+      },
+      "diff_numeros": [
+        "  ~ G3.masa_acero_kg: 56.0501775 -> 59.3919225",
+        "  ~ G3.piezas[0].zapata.z_sup_m: -1.1 -> -1.05",
+        "  ~ G3.piezas[1].columna.C5.z_inf_m: -1.1 -> -1.05",
+        "  ~ G3.volumen_concreto_m3: 1.656 -> 1.863"
+      ],
+      "diff_estados": [
+        "  + G1.peticion.exterior.element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G1.peticion.exterior.vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G1.peticion.exterior.vertical_bar_hooked = True  (campo nuevo)",
+        "  + G1.peticion.interior.element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G1.peticion.interior.vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G1.peticion.interior.vertical_bar_hooked = True  (campo nuevo)",
+        "  + G2.peticion.columns[0].element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G2.peticion.columns[0].vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G2.peticion.columns[0].vertical_bar_hooked = True  (campo nuevo)",
+        "  + G2.peticion.columns[1].element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G2.peticion.columns[1].vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G2.peticion.columns[1].vertical_bar_hooked = True  (campo nuevo)",
+        "  ~ G3.aceptadas_por_el_motor: 72 -> 70",
+        "  + G3.peticion.column.element_type = 'COLUMNA'  (campo nuevo)",
+        "  + G3.peticion.column.vertical_bar = '1/2\"'  (campo nuevo)",
+        "  + G3.peticion.column.vertical_bar_hooked = True  (campo nuevo)"
+      ]
+    }
+  }
+}

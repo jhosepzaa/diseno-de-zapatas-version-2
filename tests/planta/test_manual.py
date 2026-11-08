@@ -45,7 +45,7 @@ def test_crear_aprobar_guardar_abrir_y_disenar():
     assert reabierto.status_code == 200 and reabierto.json() == p
     diseno = C.post('/api/planta/disenar', json={'proyecto': p})
     assert diseno.status_code == 200, diseno.text
-    assert diseno.json()['grupos']['G23']['status_label'] == 'CONFORME'
+    assert diseno.json()['grupos']['G23']['status_label'] == 'NO VERIFICADA'  # P12-5: anclaje sin datos
     # C1 sigue sin cimentación: no se llama conforme a la planta incompleta.
     assert diseno.json()['status_label'] == 'NO VERIFICADA'
     assert [e['autor'] for e in p['registro']] == ['proyectista', 'proyectista']
