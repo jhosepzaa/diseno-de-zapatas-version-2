@@ -260,7 +260,9 @@ export function desdeCombinada(
   const girar = s.longitudinal_direction === "Y";
   const Df = Math.max(entrada.Df, s.h_m);
   const foot1 = desdeMotor(s.footing, Df, girar);
+  // Fase 13: un apoyo sin sección (la escalera, los nudos del muro) es una carga, no una caja.
   const cols = [...s.columns]
+    .filter((c) => c.box.size.x > 0 && c.box.size.y > 0)
     .map((c) => ({ label: c.label, caja: columnaHastaArriba(desdeMotor(c.box, Df, girar)) }))
     .sort((p, q) => p.caja.cx - q.caja.cx);
   const col1 = cols[0]?.caja ?? OCULTA();

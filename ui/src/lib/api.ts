@@ -468,10 +468,12 @@ export async function rewriteUnits<T extends { units: UnitsInput }>(
   request: T,
   units: UnitsInput,
 ): Promise<T> {
+  // Fase 13: la corrida tiene su propio contrato (el muro); con «combinada» se perdería al abrirla.
+  const conMuro = typology === "combinada" && !!(request as { strip?: unknown }).strip;
   const res = await fetch(`${BASE}/units/rewrite`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ typology, units, request }),
+    body: JSON.stringify({ typology: conMuro ? "corrida" : typology, units, request }),
   });
   if (!res.ok) {
     throw await errorDeRespuesta(res);
@@ -566,8 +568,21 @@ export interface TopCoverInput {
   explicit_mm: number | null;
 }
 
+/** Fase 13: la zapata corrida usa la pantalla de la combinada, con otra ruta y otras reglas. */
+export interface StripInput {
+  wall_label: string;
+  wall_thickness_m: number;
+  /** E.060 §15.2.6: sin declarar, la corrida queda NO VERIFICADA. */
+  rigid_body_declaration: "NO_EVALUADA" | "CUERPO_RIGIDO";
+  /** «SIN_REFUERZO» en albañilería confinada (M2 A); una designación si es armada. */
+  wall_vertical_bar?: string | null;
+  wall_vertical_bar_hooked?: boolean | null;
+}
+
 export interface CombinedDesignRequest {
   project_name: string;
+  /** Presente: se diseña como zapata corrida (`/design-strip`). */
+  strip?: StripInput | null;
   columns: CombinedColumnInput[];
   combination_definitions?: CombinationDefinitionInput[] | null;
   /** 2026-10-23: «E060_E030» = el programa forma las combinaciones desde CM, CV y sismo. */
@@ -796,7 +811,7 @@ export interface CombinedVisualBarOut {
 export async function runCombinedDesign(
   request: CombinedDesignRequest
 ): Promise<CombinedDesignResponse> {
-  const res = await fetch(`${BASE}/design-combined`, {
+  const res = await fetch(`${BASE}/${request.strip ? "design-strip" : "design-combined"}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
@@ -811,7 +826,7 @@ export async function openCombinedReport(
   request: CombinedDesignRequest,
   alternativeId?: string
 ): Promise<void> {
-  const res = await fetch(`${BASE}/report-combined`, {
+  const res = await fetch(`${BASE}/${request.strip ? "report-strip" : "report-combined"}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...request, alternative_id: alternativeId ?? null }),

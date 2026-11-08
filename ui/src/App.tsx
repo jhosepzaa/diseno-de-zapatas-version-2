@@ -394,6 +394,7 @@ export default function App() {
   );
   const listoAislada = useMemo(() => listoPara("aislada"), [listoPara]);
   const listoCombinada = useMemo(() => listoPara("combinada"), [listoPara]);
+  const esCorrida = tipologia === "combinada" && !!combRequest.strip;
   const listoConectada = useMemo(() => listoPara("conectada"), [listoPara]);
   const listoViga = useMemo(() => listoPara("viga"), [listoPara]);
 
@@ -996,7 +997,8 @@ export default function App() {
         onPestana={setPestana}
         vistaProyecto={pestana === "cimentacion" && vista03 === "proyecto"}
         onVistaProyecto={() => setVista03("proyecto")}
-        onConvertirEnPlanta={tipologia !== "viga" ? convertirEnPlanta : undefined}
+        // Fase 13: la planta y el detalle de acero aún no conocen la corrida; no se les manda.
+        onConvertirEnPlanta={tipologia !== "viga" && !esCorrida ? convertirEnPlanta : undefined}
         planta={enPlanta ? { sinGuardar: plantaSinGuardar, onGuardar: guardarPlanta, onAbrir: (f) => abrirPlantaDesdeArchivo(f) } : undefined}
       />
       {avisoPlanta && (
@@ -1147,14 +1149,14 @@ export default function App() {
           )}
           {panelDock === "acero" && <SteelWorkspace
             session={steelSession} update={setSteelSession}
-            source={tipologia !== "viga" && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
+            source={tipologia !== "viga" && !esCorrida && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
             alternatives={tipologia === "aislada" ? (result?.top ?? []) : tipologia === "combinada" ? (combResult?.top ?? []) : tipologia === "conectada" ? (connResult?.accepted ?? []).map(a => ({ id: a.id, status: a.overall_status })) : []}
           />}
           {panelDock === "detalle" && (
             <DetailChecks
               session={detailSession}
               onSessionChange={setDetailSession}
-              source={tipologia !== "viga" && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
+              source={tipologia !== "viga" && !esCorrida && calculada[tipologia] ? { foundation_type: tipologia, design: calculada[tipologia]! } : undefined}
               onClose={() => setPanelDock("resultados")}
             />
           )}

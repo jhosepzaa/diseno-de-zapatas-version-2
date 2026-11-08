@@ -1698,7 +1698,7 @@ def solve_combined_footing(
                 if e.id == f"top_reinforcement_{dir_transversal.lower()}"
             )
             entrada_transversal.hypotheses.append(
-                f"Dirección TRANSVERSAL, cara de {rotulo_sup}, la que gobierna entre los elementos; "
+                f"{'Corrida' if strip is not None else 'Combinada'}: dirección TRANSVERSAL, cara de {rotulo_sup}, la que gobierna entre las "
                 "columnas; campo de la resultante de todas ellas. La dirección longitudinal se "
                 "diseña con el diagrama (flexure_top)."
             )

@@ -1,0 +1,161 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 1,
+  "tipologia": "combinada",
+  "guardado_en": "2026-11-08T00:00:00Z",
+  "peticion": {
+    "project_name": "Corrida de prueba",
+    "columns": [
+      {
+        "label": "N1",
+        "shape": "cuadrada",
+        "bx_m": 0.0,
+        "by_m": 0.0,
+        "element_type": "APOYO_SIN_SECCION",
+        "distance_from_first_m": 0.0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 60.0,
+            "Mx_kNm": 0.0
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 84.0,
+            "Mx_kNm": 0.0
+          }
+        ]
+      },
+      {
+        "label": "C1",
+        "shape": "rectangular",
+        "bx_m": 0.25,
+        "by_m": 0.4,
+        "vertical_bar": "5/8\"",
+        "vertical_bar_hooked": true,
+        "distance_from_first_m": 4.0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 180.0,
+            "Mx_kNm": 0.0
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 251.99999999999997,
+            "Mx_kNm": 0.0
+          }
+        ]
+      },
+      {
+        "label": "N2",
+        "shape": "cuadrada",
+        "bx_m": 0.0,
+        "by_m": 0.0,
+        "element_type": "APOYO_SIN_SECCION",
+        "distance_from_first_m": 9.0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 60.0,
+            "Mx_kNm": 0.0
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 84.0,
+            "Mx_kNm": 0.0
+          }
+        ]
+      },
+      {
+        "label": "C2",
+        "shape": "rectangular",
+        "bx_m": 0.25,
+        "by_m": 0.4,
+        "vertical_bar": "5/8\"",
+        "vertical_bar_hooked": true,
+        "distance_from_first_m": 14.0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 180.0,
+            "Mx_kNm": 0.0
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 251.99999999999997,
+            "Mx_kNm": 0.0
+          }
+        ]
+      },
+      {
+        "label": "N3",
+        "shape": "cuadrada",
+        "bx_m": 0.0,
+        "by_m": 0.0,
+        "element_type": "APOYO_SIN_SECCION",
+        "distance_from_first_m": 18.0,
+        "combinations": [
+          {
+            "name": "S1",
+            "type": "SERVICIO",
+            "P_kN": 60.0,
+            "Mx_kNm": 0.0
+          },
+          {
+            "name": "U1",
+            "type": "FACTORIZADA",
+            "P_kN": 84.0,
+            "Mx_kNm": 0.0
+          }
+        ]
+      }
+    ],
+    "materials": {
+      "fc_MPa": 21.0,
+      "fy_MPa": 420.0,
+      "bar_type": "corrugada",
+      "concrete_unit_weight_kNm3": 24.0
+    },
+    "soil": {
+      "qadm_kPa": 245.0,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 18.0,
+      "Df_m": 1.2,
+      "source_notes": "prueba"
+    },
+    "search": {
+      "auto_ranges": true,
+      "width_step_m": 0.1,
+      "h_min_m": 0.5,
+      "h_max_m": 0.7,
+      "h_step_m": 0.1,
+      "first_column_edge_distance_m": null
+    },
+    "top_cover": {
+      "case": "contacto_suelo_barras_pequenas"
+    },
+    "strip": {
+      "wall_label": "A",
+      "wall_thickness_m": 0.15,
+      "rigid_body_declaration": "CUERPO_RIGIDO",
+      "wall_vertical_bar": "SIN_REFUERZO"
+    },
+    "units": {
+      "force": "kN",
+      "moment": "kN·m",
+      "pressure": "kPa",
+      "strength": "MPa",
+      "length": "m",
+      "unit_weight": "kN/m³"
+    }
+  }
+}
