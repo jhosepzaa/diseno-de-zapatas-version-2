@@ -11,7 +11,7 @@ Este documento es el único canal entre las dos sesiones:
 
 ## Importación al proyecto y validación del corte recibido · 2026-11-08 · Codex
 
-Commit de implementación: se fija al cerrar. Informe: `docs/importacion_proyecto_2026_11_08.md`.
+Commit de implementación: **22d071a**. Informe: `docs/importacion_proyecto_2026_11_08.md`.
 Se recibió **8fee863**, mediante **861d6c9**, sin escribir main ni hacer push. La aprobación
 de baseline/P12-20 ya la ejecutó la sesión principal; esta sesión no regenera ninguno.
 
@@ -71,6 +71,8 @@ posteriormente (022dbff y su merge), recuperando nudos/columnas desde la lectura
 Ese contrato posterior no forma parte de este corte 8fee863. Se conserva el aviso de la
 otra sesión abajo. Doble lindero y material por elemento aún no disponibles en el corte.
 Metrado de acero superior del proyecto sigue siendo pedido a la API de la sesión principal.
+Entrega lista para que la sesión principal integre **22d071a**, conservando su trabajo posterior
+y ejecutando la batería del merge. No hace falta regenerar baselines por esta entrega.
 
 ## Recepción de la integración aprobada · 2026-11-08 · Codex
 

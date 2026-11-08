@@ -1,5 +1,7 @@
 # Integración e importación del edificio dual · 2026-11-08
 
+Implementación: **22d071a**, rama `claude/agente`. Entrega local, sin push.
+
 Se recibe `main` hasta **8fee863**, mediante el merge local **861d6c9**, en `claude/agente`.
 La copia del motor siguió avanzando en paralelo; esta entrega queda fijada a esos contratos,
 sin tomar archivos sin commit ni modificar sus ecuaciones. La integración en main y el
