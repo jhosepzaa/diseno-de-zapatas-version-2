@@ -115,9 +115,9 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
                 f"La columna {id_} está girada {e.theta_deg}° respecto de los ejes del grupo: el "
                 "motor modela columnas alineadas con la zapata (θ múltiplo de 90°)."
             )
-        forma = "cuadrada" if math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
+        forma = "cuadrada" if e.tipo != 'apoyo_sin_seccion' and math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
         salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e),
-                                   "PLACA" if e.tipo == "placa" else "COLUMNA",
+                                   e.tipo_motor,
                                    e.vertical_bar, e.vertical_bar_hooked))
     con = [c for c in salida if c.casos is not None]
     if con and len(con) != len(salida):
@@ -202,6 +202,8 @@ def _eje_combinada(peticion: dict) -> str:
 def partes_derivadas(proyecto, tipologia: str, miembros: list[str], peticion: dict) -> Partes:
     """Lo que la petición del grupo tiene que decir de sus elementos y del lote."""
     cols = columnas_en_ejes(proyecto, miembros)
+    if tipologia != 'combinada' and any(c.element_type == 'APOYO_SIN_SECCION' for c in cols):
+        raise DerivacionImposible('El apoyo sin sección solo se admite en una combinada (S1 A).')
     partes = Partes()
     hay_cargas = cols[0].casos is not None
     if hay_cargas:
@@ -314,10 +316,12 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
         # Compatibilidad de archivos anteriores: None conserva la omisión original.
         # La petición regenerada admite el supuesto aprobado, sin heredar otro valor
         # de una plantilla ni permitir contradecir la declaración explícita del elemento.
-        from planta.barras import BARRA_PREDETERMINADA, GANCHO_PREDETERMINADO
-        if esperado is None and ((ruta[-1] == 'vertical_bar' and guardado == BARRA_PREDETERMINADA)
-                                 or (ruta[-1] == 'vertical_bar_hooked' and guardado is GANCHO_PREDETERMINADO)):
-            continue
+        if esperado is None and ruta[-1] in ('vertical_bar','vertical_bar_hooked'):
+            from planta.barras import efectivos
+            i=ruta[1] if ruta[0]=='columns' else 1 if ruta[0]=='interior' else 0
+            efectivo=efectivos(proyecto.elemento(miembros[i]))[ruta[-1]]
+            if _iguales(guardado,efectivo):
+                continue
         if not _iguales(guardado, esperado_cmp):
             errores.append(f"{'.'.join(map(str, ruta))}: la petición dice {guardado!r} y los elementos o el lote {esperado_cmp!r}")
     for nombre, coords in partes.relativas:

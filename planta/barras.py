@@ -20,7 +20,10 @@ def declarar(elementos, ids, todos, barra, gancho):
     salida=[]
     for e in modelos:
         d=e.model_dump(mode='json')
-        if todos or e.id in (ids or []):
+        if e.tipo == 'apoyo_sin_seccion':
+            if not todos and e.id in (ids or []):
+                raise ValueError('El apoyo sin sección no tiene barra ni gancho que declarar.')
+        elif todos or e.id in (ids or []):
             for k,v in [('vertical_bar',barra),('vertical_bar_hooked',gancho)]:
                 if v is not None: d[k]=v; d[k+'_origin']='proyectista'
         salida.append(Elemento.model_validate(d).model_dump(mode='json'))
@@ -29,6 +32,15 @@ def declarar(elementos, ids, todos, barra, gancho):
 
 def efectivos(elemento) -> dict:
     barra, gancho = elemento.vertical_bar, elemento.vertical_bar_hooked
+    if elemento.tipo == 'apoyo_sin_seccion':
+        return dict(elemento=elemento.id,vertical_bar=None,vertical_bar_hooked=None,
+                    vertical_bar_origin='no_aplica',vertical_bar_hooked_origin='no_aplica')
+    if elemento.tipo == 'muro':
+        supuesto = barra is None and elemento.confinado is True
+        return dict(elemento=elemento.id,vertical_bar='SIN_REFUERZO' if supuesto else barra,
+                    vertical_bar_hooked=None if supuesto or barra == 'SIN_REFUERZO' else gancho,
+                    vertical_bar_origin='supuesto_agente' if supuesto else elemento.vertical_bar_origin or ('proyectista' if barra else 'pendiente'),
+                    vertical_bar_hooked_origin='no_aplica' if supuesto or barra == 'SIN_REFUERZO' else elemento.vertical_bar_hooked_origin or ('proyectista' if gancho is not None else 'pendiente'))
     return {'elemento':elemento.id,
             'vertical_bar':barra if barra is not None else BARRA_PREDETERMINADA,
             'vertical_bar_hooked':gancho if gancho is not None else GANCHO_PREDETERMINADO,

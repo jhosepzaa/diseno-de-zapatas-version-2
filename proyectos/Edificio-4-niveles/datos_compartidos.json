@@ -106,7 +106,7 @@
   "escalera": {
     "apoyo": "125",
     "decision": "D13-6 A aprobada: combinada con muro D y columnas 115/116",
-    "estado": "pendiente de contrato del motor; no columna ficticia"
+    "estado": "Contrato APOYO_SIN_SECCION recibido de main 8fee863; importada sin sección ni barra. Grupo D13-6 A pendiente de crear y diseñar."
   },
   "insercion_columnas_A_E": {
     "declaracion": "La excentricidad ya está en los momentos exportados",
@@ -138,5 +138,21 @@
       "commit": "84becbe"
     },
     "registro": "docs/coordinacion_claude_codex_agente.md, entrada del 2026-11-08"
+  },
+  "decisiones_importacion_2026_11_08": {
+    "panos_entre_caras": {
+      "estado": "aprobado por el proyectista en este chat",
+      "regla": "13 paños entre caras de columnas, conservando cinco líneas originales y una asignación por nudo"
+    },
+    "traslado_referencia": {
+      "estado": "aprobado por el proyectista en este chat",
+      "regla": "Trasladar al centro CAD conservando la resultante global; no añadir otra excentricidad de inserción",
+      "implementacion": "etabs/asignacion.py::trasladar"
+    },
+    "archivo": "proyectos/Edificio-4-niveles/proyecto-importado.zapata.json",
+    "geometria": "proyectos/Edificio-4-niveles/geometria-importacion.json",
+    "confinamiento_panos": "Sin declarar; cada muro requiere confirmación antes de usar SIN_REFUERZO como supuesto",
+    "motor_recibido": "8fee863",
+    "merge_local": "861d6c9"
   }
 }

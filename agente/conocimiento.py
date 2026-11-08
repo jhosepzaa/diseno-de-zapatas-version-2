@@ -98,12 +98,12 @@ _FICHAS = (
     },
     {
         "id": "P12-6", "fecha": "2026-11-04", "estado": "decidido",
-        "alcance": "limitacion del refuerzo superior por levantamiento sismico",
+        "alcance": "refuerzo superior por levantamiento sismico y ganchos independientes",
         "contenido": (
-            "Si el campo de diseno despega con sismo, uplift_top_steel queda "
-            "NO VERIFICADO con TBD-C16, tambien para columnas. El motor todavia no disena "
-            "ese acero superior. Declarar la barra vertical no cierra esta limitacion; "
-            "P12-6 A y P12-14 a P12-19 siguen en analisis."
+            "El motor ya disena acero superior por levantamiento (P12-6 A y P12-14 a P12-19). "
+            "TBD-C16 fue cerrado por la sesion del motor. El gancho superior se declara "
+            "aparte del inferior (P12-21 B), nunca se supone. Declarar barra vertical no "
+            "demuestra que ese refuerzo ni su desarrollo cumplan; se lee su traza real."
         ),
         "fuente": "docs/fase12_implementacion_placas.md §1.2",
     },
@@ -124,11 +124,11 @@ def consultar() -> list[dict]:
     """Fichas revisables que puede leer el agente, sin promoverlas a datos de proyecto."""
     d13 = {
         'D13-1':'Corrida aprobada como cuarta tipología; el motor clasifica por su alcance, no la planta. Aún no está implementada aquí.',
-        'D13-2':'MURO_ALBANILERIA es un tipo propio que cambia las secciones críticas. No sustituirlo por PLACA para diseñarlo.',
+        'D13-2':'MURO_ALBANILERIA ya está disponible. Paños entre caras de columnas aprobados el 2026-11-08, conservando línea y nudos únicos. No sustituirlo por PLACA. SIN_REFUERZO solo con muro confirmado como confinado; en caso contrario se pide la declaración.',
         'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s ni usar Winkler.',
         'D13-4':'Conectada de doble lindero, eje por eje, aprobada como configuración nueva. La conectada actual sigue modelando un solo lindero.',
-        'D13-5':'Material simple/ciclópeo solo en el alcance aprobado; distinguir resistencia de diseño y de matriz. Esperar el contrato del motor.',
-        'D13-6':'Apoyos sin sección se conservan como cargas, no se inventa columna ni punzonamiento. La cimentación elegida de cada caso se lee de su registro.',
+        'D13-5':'C2 del 2026-11-07 limita el simple/ciclópeo a corridas. Las otras tres tipologías son armadas. Distinguir resistencia de diseño y matriz; esperar contrato de corrida.',
+        'D13-6':'APOYO_SIN_SECCION ya está disponible solo en combinada, con dimensiones cero y sin barra. No punzona ni ancla. Se conserva 125; su combinada con muro D y 115/116 está aprobada, pero no se crea automáticamente al importar.',
         'D13-7':'La corrida debe mantener la paridad de verificaciones y trazabilidad; una decisión aprobada no significa que ya exista esa verificación.',
         'D13-8':'Los datos y supuestos aprobados se registran por proyecto con origen, unidad y fuente. Consultar datos_compartidos.json del caso; no extrapolarlos a otros edificios.',
         'P12-barra-supuesta':'Excepción aprobada 2026-11-05: la planta usa 1/2 pulgada con gancho cuando falta, como SUPUESTO. Una declaración explícita prevalece. Cambios por elemento o globales requieren petición del usuario y tarjeta; el motor directo conserva None sin dato.',

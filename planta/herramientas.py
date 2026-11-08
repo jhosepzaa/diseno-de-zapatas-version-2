@@ -55,6 +55,7 @@ class LeerEtabsEntrada(_Estricto):
     ruta_excel: str | None = None
     correspondencia_archivos: CorrespondenciaArchivos | None = None
     apoyos_archivos: list[str] | None = None
+    archivo_geometria: str | None = Field(default=None,description='JSON de configuración geométrica declarada; permite revisar la importación A… sin aplicarla.')
 
 
 class ListarCandidatasEntrada(_Estricto):
@@ -86,6 +87,7 @@ class ExplicarRechazoEntrada(_Estricto):
 
 
 AccionPropuesta = Literal[
+    "importar_archivos",
     "declarar_barras",
     "aplicar_lindero",
     "aplicar_cargas_etabs",
@@ -165,6 +167,7 @@ class ProponerEntrada(_Estricto):
     @model_validator(mode="after")
     def _completa_y_permitida(self) -> "ProponerEntrada":
         requeridos = {
+            "importar_archivos": ("lectura_etabs",),
             "declarar_barras": ("declaracion_usuario",),
             "aplicar_lindero": ("revision_lindero",),
             "aplicar_cargas_etabs": ("lectura_etabs",),
@@ -183,15 +186,16 @@ class ProponerEntrada(_Estricto):
                 raise ValueError('Declare una barra o un gancho para cambiar.')
             if bool(self.elementos) == self.todos_elementos:
                 raise ValueError('Elija elementos concretos o todos_elementos, sin mezclar ambos.')
-            SupportedElementInput(vertical_bar=self.barra_vertical,vertical_bar_hooked=self.gancho_vertical)
+            SupportedElementInput(element_type='MURO_ALBANILERIA' if self.barra_vertical == 'SIN_REFUERZO' else 'COLUMNA',
+                                  vertical_bar=self.barra_vertical,vertical_bar_hooked=self.gancho_vertical)
         for cambio in self.cambios or []:
             if ruta_prohibida_al_agente(cambio.ruta):
                 raise ValueError(
                     f"El agente no propone valores para «{cambio.ruta}»: es un dato del proyectista "
                     "(DI-12). Puede señalar que falta, no completarlo."
                 )
-            if cambio.ruta.split('.')[-1] in ('vertical_bar','vertical_bar_hooked') and not self.declaracion_usuario:
-                raise ValueError('Cambiar barras exige una declaración explícita del usuario.')
+            if cambio.ruta.split('.')[-1] in ('vertical_bar','vertical_bar_hooked','confinado') and not self.declaracion_usuario:
+                raise ValueError('Cambiar barras o declarar confinamiento exige una declaración explícita del usuario.')
         return self
 
 

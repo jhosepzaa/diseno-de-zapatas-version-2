@@ -1,0 +1,418 @@
+{
+  "fecha": "2026-11-08",
+  "motor_recibido": "8fee863",
+  "merge_local": "861d6c9",
+  "resumen": {
+    "apoyos_fuente": 71,
+    "columnas": 24,
+    "paños": 13,
+    "apoyos_sin_seccion": 1
+  },
+  "puede_aplicar": true,
+  "errores": [],
+  "fuentes": [
+    {
+      "archivo": "D:\\Modelo para el programa\\ARCHIVO EXPORTACIÓN.F2K",
+      "sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e"
+    },
+    {
+      "archivo": "D:\\Usuarios\\Documents\\etabs\\S17_MATERIAL UTILIZADO\\S17_MATERIAL UTILIZADO\\CORRECCIÓN SIGNOS X-Y.xlsx",
+      "sha256": "540b926060c9de8c33dce3157076af306a987694b63ad825b2f579a0c9e7b889"
+    },
+    {
+      "archivo": "D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+      "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa"
+    }
+  ],
+  "conservacion": [
+    {
+      "id": "importar.conservacion.CM.P_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CM.P_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=4846.54297; importada=4846.54297; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CM.Hx_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CM.Hx_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-6.804100028009704e-07; importada=-6.804100028258257e-07; diferencia=-2.485533480423019e-17",
+      "result_value": -2.485533480423019e-17,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CM.Hy_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CM.Hy_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=6.299999952899538e-07; importada=6.299999956715929e-07; diferencia=3.8163916471489756e-16",
+      "result_value": 3.8163916471489756e-16,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CM.Mx_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CM.Mx_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=16682.170678681003; importada=16682.170678681003; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CM.My_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CM.My_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=42889.97494264449; importada=42889.97494264449; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CV.P_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CV.P_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=866.896281; importada=866.896281; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CV.Hx_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CV.Hx_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-1.2927000000292552e-06; importada=-1.2927000000374951e-06; diferencia=-8.239936510889834e-18",
+      "result_value": -8.239936510889834e-18,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CV.Hy_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CV.Hy_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-5.190000003586943e-07; importada=-5.190000003665006e-07; diferencia=-7.806255641895632e-18",
+      "result_value": -7.806255641895632e-18,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CV.Mx_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CV.Mx_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=2990.7921672360003; importada=2990.7921672360003; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.CV.My_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.CV.My_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=7647.520476740169; importada=7647.520476740169; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SX.P_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SX.P_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=1.0708861800000178; importada=1.0708861800000276; diferencia=9.769962616701378e-15",
+      "result_value": 9.769962616701378e-15,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SX.Hx_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SX.Hx_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-587.1937627149999; importada=-587.1937627149999; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SX.Hy_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SX.Hy_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=5.467207375; importada=5.467207375000005; diferencia=5.329070518200751e-15",
+      "result_value": 5.329070518200751e-15,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SX.Mx_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SX.Mx_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-4639.602852036251; importada=-4639.60285203625; diferencia=9.094947017729282e-13",
+      "result_value": 9.094947017729282e-13,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SX.My_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SX.My_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=46.28501477187125; importada=46.2850147718712; diferencia=-5.684341886080802e-14",
+      "result_value": -5.684341886080802e-14,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SY.P_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SY.P_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-0.7384407449999278; importada=-0.7384407449999352; diferencia=-7.327471962526033e-15",
+      "result_value": -7.327471962526033e-15,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SY.Hx_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SY.Hx_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-6.7842404699999985; importada=-6.7842404699999985; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SY.Hy_kN",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SY.Hy_kN",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=1626.547640305; importada=1626.547640305; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SY.Mx_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SY.Mx_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=-63.45196749499968; importada=-63.45196749499942; diferencia=2.5579538487363607e-13",
+      "result_value": 2.5579538487363607e-13,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "importar.conservacion.SY.My_kNm",
+      "scope": "proyecto",
+      "description": "Importación: importar.conservacion.SY.My_kNm",
+      "equation_symbolic": "resultante_global_fuente = resultante_global_importada",
+      "equation_substituted": "fuente=12677.01016646737; importada=12677.01016646737; diferencia=0.0",
+      "result_value": 0.0,
+      "result_unit": "kN·m",
+      "hypotheses": [
+        "Control numérico de conservación de datos, no verificación de seguridad.",
+        "Momentos llevados al origen global mediante M+P·coordenada; no se suma otra inserción.",
+        "Se usa el comparador numérico existente de derivación, no una tolerancia geotécnica."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (datos de entrada)",
+      "code_reference": "Decisiones del proyectista de importación; etabs/asignacion.py",
+      "status": "PASS",
+      "open_tbd": null
+    }
+  ],
+  "decisiones_aprobadas": [
+    "Paños entre caras de columnas",
+    "Traslado conservando la resultante global",
+    "C3=25x25 cm"
+  ],
+  "grupos_creados": 0,
+  "confinamiento_murossin_declarar": 13,
+  "archivo": "proyectos\\Edificio-4-niveles\\proyecto-importado.zapata.json",
+  "bytes": 651380
+}

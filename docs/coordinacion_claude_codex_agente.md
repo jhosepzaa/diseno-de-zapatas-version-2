@@ -9,6 +9,69 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Importación al proyecto y validación del corte recibido · 2026-11-08 · Codex
+
+Commit de implementación: se fija al cerrar. Informe: `docs/importacion_proyecto_2026_11_08.md`.
+Se recibió **8fee863**, mediante **861d6c9**, sin escribir main ni hacer push. La aprobación
+de baseline/P12-20 ya la ejecutó la sesión principal; esta sesión no regenera ninguno.
+
+**Decisiones expresas del proyectista en este chat:**
+- autoriza el merge local de la entrega del motor;
+- autoriza paños entre caras de columnas, con línea original y nudos contados una vez;
+- autoriza traslado al centro físico CAD conservando la resultante global, sin sumar otra inserción;
+- autoriza los cambios mecánicos de `ui/src/lib/elementos.ts` y
+  `ui/src/components/ColumnasPlacas.tsx` para tipos, rótulos y dibujo de muros/apoyo sin sección,
+  edición sin dimensiones ficticias y declaración de confinamiento.
+
+**Entrega:** importador determinista en `planta/importacion.py`, con 24 columnas, 13 paños y
+125 sin sección: **38 elementos**, **71 nudos** asignados una vez por caso y **284 vectores**
+conservados. Configuración CAD 2027 por handles y fuentes, revisable en SI, separada del lector.
+Conservación global comprobada en P/Hx/Hy/Mx/My de CM/CV/SX/SY; ejemplo manual 56/CM:
+15,86101 + 138,1006(0 − 0,15) = −4,85408 kN·m. C3 se importa como 25×25 cm por su decisión.
+MZ ausente en 835/CM sigue desconocida. Originales, geometría y trazas archivados íntegros
+en el registro; no se atribuye versión ETABS al F2K.
+
+Archivo abrible: `proyectos/Edificio-4-niveles/proyecto-importado.zapata.json`.
+Evidencia: `docs/datos/importacion_4niveles_2026_11_08.json`.
+No se crean ni aprueban grupos de cimentación al importar. El confinamiento de cada paño
+sigue sin declarar: SIN_REFUERZO solo por declaración o confirmación del proyectista.
+La escalera solo participa en combinada, sin barra, punzonamiento ni sección ficticia.
+
+**Programa:** 01 Terreno → Revisar lindero → Revisar F2K y Excel → cargar geometría →
+Previsualizar → Aceptar importación. Se distinguen nuevos/actualizaciones/conflictos;
+se releen fuentes al aplicar, se exigen revisiones vigentes y se conservan declaraciones.
+La actualización no duplica elementos y conserva identificadores renombrados por su vínculo
+de origen. Solo retira la aprobación de grupos afectados por cambios de datos de ingeniería.
+02 muestra muros y apoyo con sus rótulos reales, y permite confirmar confinamiento.
+
+**Agente:** mismas ocho herramientas; leer_etabs acepta archivo_geometria y prepara A…;
+proponer/importar_archivos crea tarjeta concreta. Rechazar no aplica; Aceptar relee fuentes.
+La configuración numérica procede de un archivo declarado, no de números escritos por el
+modelo. leer_proyecto resume el registro documental para no duplicar todo el archivo fuente
+en el contexto; la evidencia completa permanece en el proyecto. Sin proveedor real.
+Conocimiento actualizado a acero superior, P12-21 B, M2 A, S1 A y C2 recibidos.
+
+**Propiedad:** engine y contratos existentes de API intactos respecto del corte recibido;
+tests/freeze intactos. API nueva solo en planta_*. Se actualizan cuatro expectativas de
+pruebas propias según la barra supuesta aprobada; la planta incompleta sigue NO VERIFICADA.
+Se modifica `etabs/conversion.py` solo para permitir representar M3 desconocida como None;
+no se cambian signos ni ecuaciones. Compartidos de esta entrega: registro, estado y datos
+del caso; los dos archivos UI anteriores se modifican por autorización expresa.
+
+**Validación cerrada:** Python completa **3121 aprobadas / 4 omitidas / 0 fallos**, con freeze.
+Revisión focalizada final **337 aprobadas / 1 omitida**. Vitest **195/195**, lint/tipos/build
+aprobados; **8 recorridos de navegador** y una comprobación del importador con servidor
+recargado aprobados. Cinco mutaciones detectadas en memoria. Fuentes originales con hashes
+intactos. Evidencia: `docs/datos/validacion_integracion_importacion_2026_11_08.json`.
+Se resuelven las cuatro expectativas antiguas anotadas por el motor: el dato supuesto
+aprobado y verificado lleva esos grupos a CONFORME; el proyecto incompleto no asciende.
+
+**Siguiente entrega:** adaptar planta al StripDesignRequest de la corrida armada anunciada
+posteriormente (022dbff y su merge), recuperando nudos/columnas desde la lectura archivada.
+Ese contrato posterior no forma parte de este corte 8fee863. Se conserva el aviso de la
+otra sesión abajo. Doble lindero y material por elemento aún no disponibles en el corte.
+Metrado de acero superior del proyecto sigue siendo pedido a la API de la sesión principal.
+
 ## Recepción de la integración aprobada · 2026-11-08 · Codex
 
 Se incorpora main hasta **8fee863** a claude/agente, con autorización expresa del
@@ -17,6 +80,47 @@ La aprobación de P12-20 y del baseline_proyecto ya fue ejecutada por la sesión
 (20f4817); los pendientes históricos de aprobación de abajo quedan resueltos por esa entrega.
 Esta sesión valida y adapta planta a los contratos, sin editar algoritmos de engine,
 contratos existentes de API ni baselines. No escribe main y no hace push.
+
+## Doble lindero: decisiones y consulta abierta · 2026-11-08 · sesión principal
+
+Proyecto Edificio-4-niveles. Decisiones del proyectista, en el chat del motor. Ninguna está implementada.
+Son decisiones de modelación, sin valor ni unidad; análisis en `docs/fase13_paso5_doble_lindero.md` de
+la rama `fase13-doble-lindero` de la sesión principal, sin integrar en `main`.
+
+| Fecha | Decisión | Contenido | Alcance | Estado |
+|---|---|---|---|---|
+| 2026-11-08 | L1 A | Doble lindero solo con `CUERPO_RIGIDO` y `EQUILIBRIO_EN_CIMENTACION`; `ARTICULADO` y `PAR_PURO` se rechazan | Conectada de doble lindero | **Confirmada el 2026-11-08 con el modelo A de §2 bis:** el `CUERPO_RIGIDO` existente, generalizado (recta de presión sobre las dos huellas). Las ecuaciones de reacciones centradas de §2 quedan como historial |
+| 2026-11-08 | L2 A | Eje por eje con el tramo tributario, y la corrida entera recibe los momentos de las vigas; mismo ancho B por línea | Líneas A y E | Aprobada |
+| 2026-11-08 | L3 A | Torsión de la corrida frente a φ·Tth (E.060 §11.6.4.1): por debajo PASS; por encima NO VERIFICADO con TBD nuevo; nunca FAIL | Corrida con vigas | Aprobada |
+
+**Para la planta:** el contrato de doble lindero aún no existe. No derivar peticiones contra él.
+
+## Corrida disponible y planta integrada · 2026-11-08 · sesión principal
+
+`claude/agente` hasta `8cd448a` **ya está en `main`** (`8fee863`), con el diff de
+`baseline_proyecto.json` aprobado por el proyectista. **No integrar `main` de vuelta sin leer esto:**
+los commits posteriores a `8cd448a` de esta rama no están incluidos.
+
+**Corrida armada en `main`** (`022dbff` y su merge): `POST /api/design-strip`,
+`POST /api/report-strip`; `/api/units/rewrite` con `typology = "corrida"`. Documento:
+`docs/fase13_paso4_corrida.md`.
+
+Contrato `StripDesignRequest` = `CombinedDesignRequest` +
+`strip: {wall_label, wall_thickness_m, rigid_body_declaration: NO_EVALUADA | CUERPO_RIGIDO,
+wall_vertical_bar, wall_vertical_bar_hooked}`. En `columns`: cada NUDO del muro como
+`element_type = APOYO_SIN_SECCION` (bx = by = 0) en el mismo eje, y cada columna como `COLUMNA`, con
+`distance_from_first_m`. **La clasificación la decide el motor:** con L ≤ 10B da FAIL por alcance.
+Sin rangos, la longitud es la de sus elementos y el ancho se busca entre Df/B ≤ 5 y L > 10B.
+
+Decisiones del proyectista del 2026-11-08, en el proyecto Edificio-4-niveles:
+- transversal por metro, con la presión pico;
+- solo punzonan las columnas;
+- **se mantienen C2 y D13-5 a: en este edificio ninguna cimentación usa ciclópeo.** A y E son armadas
+  (tienen columnas de pórtico), y B, D y C no son corridas. El material no está implementado.
+
+**Aún no disponibles:** doble lindero (en análisis: `docs/fase13_paso5_doble_lindero.md`) y material
+por elemento. A y E, en el lindero, salen rechazadas por presión de contacto hasta tener el doble
+lindero: es lo esperado.
 
 ## Entrega y contratos del motor · 2026-11-08 · sesión principal
 

@@ -18,6 +18,8 @@ router = APIRouter(prefix="/api/planta/etabs", tags=["Planta · ETABS"])
 
 
 from etabs.intercambio import CorrespondenciaArchivos
+from planta.importacion import ConfiguracionImportacion
+from typing import Literal
 
 
 class LeerArchivosEntrada(BaseModel):
@@ -41,6 +43,45 @@ def leer_archivos(req: LeerArchivosEntrada) -> dict:
     try:
         return leer_intercambio(req.ruta_f2k, req.ruta_excel, req.correspondencia)
     except (ValueError, OSError, OverflowError) as exc:
+        raise _422(exc) from exc
+
+
+@router.get('/archivos/geometria-caso')
+def geometria_archivos_del_caso() -> dict:
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).resolve().parents[1]/'proyectos/Edificio-4-niveles/geometria-importacion.json').read_text(encoding='utf8'))
+
+
+class ImportarArchivosEntrada(LeerArchivosEntrada):
+    proyecto: dict
+    configuracion: ConfiguracionImportacion
+
+
+class AplicarArchivosEntrada(ImportarArchivosEntrada):
+    aceptar: Literal[True]
+    revision_proyecto: str
+    revision_entrada: str
+
+
+@router.post('/archivos/vista-previa')
+def vista_previa_archivos(req: ImportarArchivosEntrada) -> dict:
+    from planta.importacion import vista_previa
+    try:
+        lectura=leer_archivos(req)
+        return vista_previa(req.proyecto,lectura,req.configuracion)
+    except (ValueError,OSError,OverflowError) as exc:
+        raise _422(exc) from exc
+
+
+@router.post('/archivos/aplicar')
+def aplicar_archivos(req: AplicarArchivosEntrada) -> dict:
+    from planta.importacion import aplicar
+    try:
+        # Releer y validar las fuentes, en vez de confiar en números enviados por el cliente.
+        lectura=leer_archivos(req)
+        return {'proyecto':aplicar(req.proyecto,lectura,req.configuracion,req.revision_proyecto,req.revision_entrada)}
+    except (ValueError,OSError,OverflowError) as exc:
         raise _422(exc) from exc
 
 

@@ -1,0 +1,59 @@
+{
+  "fecha": "2026-11-08",
+  "rama": "claude/agente",
+  "motor_recibido": "8fee863",
+  "merge_local": "861d6c9",
+  "python_completo": {
+    "aprobadas": 3121,
+    "fallos": 0,
+    "omitidas": 4,
+    "segundos": 1156.33
+  },
+  "python_focal_final": {
+    "aprobadas": 337,
+    "fallos": 0,
+    "omitidas": 1,
+    "segundos": 32.111
+  },
+  "vitest": {
+    "archivos": 34,
+    "aprobadas": 195
+  },
+  "lint": "aprobado",
+  "build": "aprobado; aviso de tamaño de chunks",
+  "navegador": {
+    "recorridos": 8,
+    "aprobados": 8,
+    "comprobacion_final_servidor_recargado": "1 aprobada en 18.1 s; servidor detenido en finally"
+  },
+  "mutaciones_detectadas": [
+    "referencia",
+    "duplicar",
+    "revision",
+    "rechazar",
+    "mz"
+  ],
+  "fuentes_originales_sin_cambios": [
+    {
+      "archivo": "D:\\Modelo para el programa\\ARCHIVO EXPORTACIÓN.F2K",
+      "sha256": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e"
+    },
+    {
+      "archivo": "D:\\Usuarios\\Documents\\etabs\\S17_MATERIAL UTILIZADO\\S17_MATERIAL UTILIZADO\\CORRECCIÓN SIGNOS X-Y.xlsx",
+      "sha256": "540b926060c9de8c33dce3157076af306a987694b63ad825b2f579a0c9e7b889"
+    },
+    {
+      "archivo": "D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+      "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa"
+    }
+  ],
+  "engine_y_api_motor_iguales_al_corte": true,
+  "baselines_iguales_al_corte": true,
+  "proveedor_IA_real": false,
+  "proyecto": "proyectos/Edificio-4-niveles/proyecto-importado.zapata.json",
+  "cambios_compartidos_autorizados": [
+    "ui/src/lib/elementos.ts",
+    "ui/src/components/ColumnasPlacas.tsx"
+  ],
+  "alcance": "38 elementos importados; sin grupos de cimentación ni declaración de diseño conforme"
+}

@@ -12,14 +12,14 @@
 
 import type { Vertice } from "./lote";
 
-export type TipoElemento = "columna" | "placa" | "placa_L";
+export type TipoElemento = "columna" | "placa" | "placa_L" | "muro" | "apoyo_sin_seccion";
 export type TipoCarga = "CM" | "CV" | "SX" | "SY";
 export const TIPOS_CARGA: TipoCarga[] = ["CM", "CV", "SX", "SY"];
 
 export interface Rectangulo { cx_m: number; cy_m: number; bx_m: number; by_m: number }
 
 export interface SeccionElemento {
-  forma: "rectangular" | "cuadrada" | "L";
+  forma: "rectangular" | "cuadrada" | "L" | "sin_seccion";
   bx_m: number | null;
   by_m: number | null;
   /** Solo en la placa en L: sus dos alas, en ejes locales respecto del punto del elemento. */
@@ -30,7 +30,8 @@ export interface CargaElemento {
   tipo: TipoCarga;
   P_kN: number; Mx_kNm: number; My_kNm: number; Hx_kN: number; Hy_kN: number;
   /** «etabs» cuando la escribió la lectura de ETABS (`/api/planta/etabs/aplicar`). */
-  origen: "manual" | "etabs";
+  origen: "manual" | "etabs" | "archivo";
+  archivo?: { fuentes: Record<string,string>[]; casos: string[]; apoyos: string[]; leido_en: string; referencia: string } | null;
   etabs?: { version: string; archivo: string; casos: string[]; apoyos: string[] } | null;
 }
 
@@ -45,13 +46,16 @@ export interface ElementoPlanta {
   /** P12-5: declaraciones del proyectista; no se infieren de ETABS ni de la geometría. */
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
+  confinado?: boolean | null;
+  linea_fuente?: string | null;
+  clave_importacion?: string | null;
 }
 
 /** Sección con la que nace un elemento nuevo. Es solo el punto de partida del dibujo: el
  * proyectista la cambia en el panel del elemento. */
 export interface SeccionPorDefecto { col_b: number; col_h: number; placa_L: number; placa_t: number }
 
-const PREFIJO: Record<TipoElemento, string> = { columna: "C", placa: "P", placa_L: "PL" };
+const PREFIJO: Record<TipoElemento, string> = { columna: "C", placa: "P", placa_L: "PL", muro: "M", apoyo_sin_seccion: "A" };
 
 export function siguienteId(tipo: TipoElemento, existentes: ElementoPlanta[]): string {
   const pre = PREFIJO[tipo];
@@ -80,7 +84,8 @@ export function seccionDe(tipo: TipoElemento, d: SeccionPorDefecto): SeccionElem
   if (tipo === "columna") {
     return { forma: d.col_b === d.col_h ? "cuadrada" : "rectangular", bx_m: d.col_b, by_m: d.col_h, alas: null };
   }
-  if (tipo === "placa") return { forma: "rectangular", bx_m: d.placa_L, by_m: d.placa_t, alas: null };
+  if (tipo === "apoyo_sin_seccion") return { forma: "sin_seccion", bx_m: 0, by_m: 0, alas: null };
+  if (tipo === "placa" || tipo === "muro") return { forma: "rectangular", bx_m: d.placa_L, by_m: d.placa_t, alas: null };
   return { forma: "L", bx_m: null, by_m: null, alas: alasEnL(d.placa_L, d.placa_t) };
 }
 
@@ -107,6 +112,7 @@ export function duplicar(e: ElementoPlanta, existentes: ElementoPlanta[], dx: nu
 
 /** Rectángulos de la sección en coordenadas del proyecto, para dibujar. */
 export function poligonos(e: ElementoPlanta): Vertice[][] {
+  if (e.tipo === "apoyo_sin_seccion") return [];
   const t = (e.theta_deg * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
   const rects: Rectangulo[] = e.seccion.forma === "L"
     ? (e.seccion.alas ?? [])
@@ -127,7 +133,7 @@ export function carga(e: ElementoPlanta, tipo: TipoCarga): CargaElemento | undef
  * Una carga de ETABS que se edita a mano pasa a ser manual: ya no es la que leyó ETABS. */
 export function conCarga(e: ElementoPlanta, tipo: TipoCarga, patch: Partial<CargaElemento>): ElementoPlanta {
   const previa = carga(e, tipo) ?? { tipo, P_kN: 0, Mx_kNm: 0, My_kNm: 0, Hx_kN: 0, Hy_kN: 0, origen: "manual" as const };
-  const nueva: CargaElemento = { ...previa, ...patch, origen: "manual", etabs: null };
+  const nueva: CargaElemento = { ...previa, ...patch, origen: "manual", etabs: null, archivo: null };
   const vacia = !nueva.P_kN && !nueva.Mx_kNm && !nueva.My_kNm && !nueva.Hx_kN && !nueva.Hy_kN;
   const resto = e.cargas.filter((c) => c.tipo !== tipo);
   const cargas = vacia ? resto : [...resto, nueva];
@@ -156,7 +162,7 @@ export function enCero(c: CargaElemento): boolean {
  * el aviso «sin cargas».
  */
 export function casosFaltantes(elementos: ElementoPlanta[]): Record<string, TipoCarga[]> {
-  const conCargas = elementos.filter((e) => e.tipo === "columna" && !sinCargas(e));
+  const conCargas = elementos.filter((e) => e.tipo !== "placa_L" && !sinCargas(e));
   const todos = new Set(conCargas.flatMap((e) => e.cargas.map((c) => c.tipo)));
   const faltan: Record<string, TipoCarga[]> = {};
   for (const e of conCargas) {
@@ -203,6 +209,7 @@ export function ejesAutomaticos(elementos: ElementoPlanta[], tol: number): { x: 
 }
 
 export function textoSeccion(e: ElementoPlanta): string {
+  if (e.tipo === "apoyo_sin_seccion") return "sin sección (carga)";
   const f = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
   if (e.seccion.forma === "L") {
     const m = medidasL(e.seccion);
@@ -211,4 +218,4 @@ export function textoSeccion(e: ElementoPlanta): string {
   return `${f(e.seccion.bx_m)} × ${f(e.seccion.by_m)}`;
 }
 
-export const NOMBRE_TIPO: Record<TipoElemento, string> = { columna: "Columna", placa: "Placa", placa_L: "Placa en L" };
+export const NOMBRE_TIPO: Record<TipoElemento, string> = { columna: "Columna", placa: "Placa", placa_L: "Placa en L", muro: "Muro de albañilería", apoyo_sin_seccion: "Apoyo sin sección" };

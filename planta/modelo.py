@@ -134,13 +134,17 @@ class Seccion(_Estricto):
     elemento —que es el punto al que se refieren sus cargas—. El programa no infiere el
     espesor ni las proporciones de un ala."""
 
-    forma: ColumnShape | Literal["L"] = "rectangular"
-    bx_m: float | None = Field(default=None, gt=0)
-    by_m: float | None = Field(default=None, gt=0)
+    forma: ColumnShape | Literal["L", "sin_seccion"] = "rectangular"
+    bx_m: float | None = Field(default=None, ge=0)
+    by_m: float | None = Field(default=None, ge=0)
     alas: list[Rectangulo] | None = None
 
     @model_validator(mode="after")
     def _coherente(self) -> "Seccion":
+        if self.forma == 'sin_seccion':
+            if self.bx_m != 0 or self.by_m != 0 or self.alas is not None:
+                raise ValueError('Un apoyo sin sección lleva bx=by=0 y no tiene alas.')
+            return self
         if self.forma == "L":
             if self.alas is None or len(self.alas) != 2:
                 raise ValueError("Una sección en L se declara con sus dos alas.")
@@ -153,11 +157,15 @@ class Seccion(_Estricto):
             raise ValueError("Solo una sección en L lleva alas.")
         if self.bx_m is None or self.by_m is None:
             raise ValueError("Una sección rectangular o cuadrada necesita bx_m y by_m.")
+        if min(self.bx_m, self.by_m) <= 0:
+            raise ValueError('Una sección rectangular o cuadrada necesita dimensiones positivas.')
         if self.forma == "cuadrada" and not math.isclose(self.bx_m, self.by_m, rel_tol=1e-12):
             raise ValueError("Una sección cuadrada tiene bx_m igual a by_m.")
         return self
 
     def rectangulos_locales(self) -> list[Rectangulo]:
+        if self.forma == 'sin_seccion':
+            return []
         if self.forma == "L":
             return list(self.alas or [])
         return [Rectangulo(bx_m=self.bx_m, by_m=self.by_m)]
@@ -188,6 +196,14 @@ class OrigenEtabs(_Estricto):
     leido_en: datetime | None = None
 
 
+class OrigenArchivo(_Estricto):
+    fuentes: list[dict[str, str]] = Field(min_length=1)
+    casos: list[str] = Field(min_length=1)
+    apoyos: list[str] = Field(min_length=1)
+    leido_en: datetime
+    referencia: str
+
+
 class CargaPorTipo(_Estricto):
     """Una carga sin factorizar del elemento, en el punto del elemento y en ejes del proyecto.
 
@@ -201,19 +217,22 @@ class CargaPorTipo(_Estricto):
     My_kNm: float = 0.0
     Hx_kN: float = 0.0
     Hy_kN: float = 0.0
-    origen: Literal["manual", "etabs"] = "manual"
+    origen: Literal["manual", "etabs", "archivo"] = "manual"
     etabs: OrigenEtabs | None = None
+    archivo: OrigenArchivo | None = None
 
     @model_validator(mode="after")
     def _origen(self) -> "CargaPorTipo":
         if (self.origen == "etabs") != (self.etabs is not None):
             raise ValueError("Una carga de ETABS lleva su origen `etabs`, y una manual no lo lleva.")
+        if (self.origen == 'archivo') != (self.archivo is not None):
+            raise ValueError('Una carga de archivo conserva sus fuentes, casos, apoyos y referencia.')
         return self
 
 
 class Elemento(_Estricto):
     id: str = Field(min_length=1)
-    tipo: Literal["columna", "placa", "placa_L"]
+    tipo: Literal["columna", "placa", "placa_L", "muro", "apoyo_sin_seccion"]
     seccion: Seccion
     x_m: float
     y_m: float
@@ -223,11 +242,22 @@ class Elemento(_Estricto):
     vertical_bar_hooked: bool | None = None
     vertical_bar_origin: Literal['proyectista', 'supuesto_agente'] | None = None
     vertical_bar_hooked_origin: Literal['proyectista', 'supuesto_agente'] | None = None
+    confinado: bool | None = None
+    linea_fuente: str | None = None
+    clave_importacion: str | None = None
 
     @model_validator(mode="after")
     def _coherente(self) -> "Elemento":
         # P12-5: misma designación del catálogo y contrato que la API; sin inferir datos.
-        SupportedElementInput(vertical_bar=self.vertical_bar, vertical_bar_hooked=self.vertical_bar_hooked)
+        SupportedElementInput(element_type=self.tipo_motor, vertical_bar=self.vertical_bar, vertical_bar_hooked=self.vertical_bar_hooked)
+        if (self.tipo == 'apoyo_sin_seccion') != (self.seccion.forma == 'sin_seccion'):
+            raise ValueError('Solo el apoyo sin sección lleva sección nula.')
+        if self.tipo == 'apoyo_sin_seccion' and (self.vertical_bar is not None or self.vertical_bar_hooked is not None):
+            raise ValueError('Un apoyo sin sección es una carga: no tiene barra ni gancho.')
+        if self.tipo == 'muro' and (self.seccion.forma != 'rectangular' or self.seccion.bx_m == self.seccion.by_m):
+            raise ValueError('El muro de albañilería es rectangular con espesor menor que su longitud.')
+        if self.confinado is not None and self.tipo != 'muro':
+            raise ValueError('La declaración confinado corresponde al muro de albañilería.')
         if (self.tipo == "placa_L") != (self.seccion.forma == "L"):
             raise ValueError(f"El elemento {self.id}: una placa en L, y solo ella, tiene sección en L.")
         tipos = [c.tipo for c in self.cargas]
@@ -243,6 +273,11 @@ class Elemento(_Estricto):
                                  r.bx_m, r.by_m, self.theta_deg)
             for r in self.seccion.rectangulos_locales()
         ]
+
+    @property
+    def tipo_motor(self) -> str:
+        return {'placa': 'PLACA', 'muro': 'MURO_ALBANILERIA',
+                'apoyo_sin_seccion': 'APOYO_SIN_SECCION'}.get(self.tipo, 'COLUMNA')
 
     @property
     def fuera_de_alcance(self) -> bool:
@@ -411,6 +446,8 @@ class Proyecto(_Estricto):
                     f"El grupo {g.id} incluye placas en L {placas}: están fuera de alcance (P12-10 a P12-13), "
                     "se dibujan y se leen sus cargas pero no se diseñan."
                 )
+            if g.tipologia != 'combinada' and any(por_id[m].tipo == 'apoyo_sin_seccion' for m in g.miembros if m in por_id):
+                errores.append(f'El grupo {g.id}: un apoyo sin sección solo se admite en combinada (S1 A).')
             if g.aprobacion.estado == "aprobado":
                 for m in g.miembros:
                     aprobados_por_elemento.setdefault(m, []).append(g.id)
@@ -427,6 +464,8 @@ class Proyecto(_Estricto):
         if self.terreno.lote is not None:
             lote = self.terreno.lote.puntos()
             for e in self.elementos:
+                if e.tipo == 'apoyo_sin_seccion' and not geometria.punto_en_poligono((e.x_m,e.y_m),lote):
+                    errores.append(f'El apoyo {e.id} queda fuera del lote.')
                 if not all(geometria.convexo_dentro_de_poligono(h, lote) for h in e.huellas()):
                     errores.append(f"El elemento {e.id} queda fuera del lote.")
         for i, a in enumerate(self.elementos):
@@ -572,12 +611,14 @@ def _cargas_por_tipo(casos, elemento: str, notas: list[str]) -> list[CargaPorTip
 
 
 def _seccion(col) -> Seccion:
+    if col.element_type == 'APOYO_SIN_SECCION':
+        return Seccion(forma='sin_seccion',bx_m=0,by_m=0)
     return Seccion(forma=col.shape, bx_m=col.bx_m, by_m=col.by_m)
 
 
 def _soportado(col) -> dict:
     """Conserva en la migración v1 el tipo y los datos de anclaje declarados."""
-    return {"tipo": "placa" if col.element_type == "PLACA" else "columna",
+    return {"tipo": {'PLACA':'placa','MURO_ALBANILERIA':'muro','APOYO_SIN_SECCION':'apoyo_sin_seccion'}.get(col.element_type,'columna'),
             "vertical_bar": col.vertical_bar, "vertical_bar_hooked": col.vertical_bar_hooked}
 
 

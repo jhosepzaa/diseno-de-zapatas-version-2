@@ -196,6 +196,8 @@ def verificar_elementos(req: VerificarEntrada) -> dict:
             continue
         validos.append(e)
         dentro = None if lote is None else all(geometria.convexo_dentro_de_poligono(h, lote) for h in e.huellas())
+        if lote is not None and e.tipo == 'apoyo_sin_seccion':
+            dentro=geometria.punto_en_poligono((e.x_m,e.y_m),lote)
         salida.append({"id": e.id, "dentro_del_lote": dentro, "superpuesto_con": []})
     por_id = {f["id"]: f for f in salida if "error" not in f}
     for i, a in enumerate(validos):
