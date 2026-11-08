@@ -762,6 +762,37 @@ class CombinedDesignRequest(BaseModel):
         return self
 
 
+class StripInput(BaseModel):
+    """Fase 13 (D13-1 A, D13-3 A): lo que la zapata corrida añade a la combinada.
+
+    Los nudos del muro van en `columns` como APOYO_SIN_SECCION, y sus columnas como COLUMNA."""
+
+    wall_label: str = Field(default="M1", min_length=1)
+    wall_thickness_m: float = Field(default=0.15, gt=0)
+    # E.060 §15.2.6: sin declarar, la corrida queda NO VERIFICADA.
+    rigid_body_declaration: Literal["NO_EVALUADA", "CUERPO_RIGIDO"] = "NO_EVALUADA"
+    # M2 A: «SIN_REFUERZO» en albañilería confinada; una designación si es armada.
+    wall_vertical_bar: str | None = None
+    wall_vertical_bar_hooked: bool | None = None
+
+    @model_validator(mode="after")
+    def _barra_del_catalogo(self) -> "StripInput":
+        from engine.domain.column import VERTICAL_BAR_NONE
+
+        if self.wall_vertical_bar not in (None, VERTICAL_BAR_NONE):
+            from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+            rebar_by_designation(self.wall_vertical_bar)  # ValueError → 422
+        return self
+
+
+class StripDesignRequest(CombinedDesignRequest):
+    """Zapata corrida: mismas cargas, materiales y suelo que la combinada, y el muro."""
+
+    project_name: str = "Zapata corrida sin nombre"
+    strip: StripInput = Field(default_factory=StripInput)
+
+
 class CombinedOutsideStripsOut(BaseModel):
     """D-1c (2026-10-22): acero transversal mínimo fuera de las franjas, E.060 §15.10.4."""
 

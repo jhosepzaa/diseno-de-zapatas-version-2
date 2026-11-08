@@ -35,7 +35,8 @@ h1{font-size:18px} .e{border-left:3px solid #a4262c;background:#fbeced;padding:1
 }
 
 export async function abrirMemoria(tipologia: Tipologia, peticion: object, alternativeId?: string): Promise<void> {
-  const ruta = RUTA[tipologia];
+  // Fase 13: la corrida comparte pantalla con la combinada, pero no su memoria.
+  const ruta = tipologia === "combinada" && (peticion as { strip?: unknown }).strip ? "/api/report-strip" : RUTA[tipologia];
   if (!ruta) throw new Error(`No hay memoria para la tipología «${tipologia}».`);
 
   // Síncrono, dentro del gesto del usuario.

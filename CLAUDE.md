@@ -523,6 +523,10 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
 - **Corrida** = cuarta tipología: continua de E.050 5.17 (L > 10B) bajo un muro recto en una
   dirección. Con L ≤ 10B es FAIL por alcance, el espejo de H6. Un muro corto lleva una zapata
   bajo muro (combinada o aislada), no una corrida.
+  Implementada armada el 2026-11-08: `engine/foundation/strip_footing.py` y `/api/design-strip`
+  (`docs/fase13_paso4_corrida.md`). Comparte el solver de la combinada con `strip=`; sin ese
+  argumento, la combinada no cambia. Transversal por metro con la presión pico, solo punzonan las
+  columnas y los nudos del muro entran como `APOYO_SIN_SECCION`.
 - **`MURO_ALBANILERIA`** SÍ cambia el cálculo: sección crítica de flexión en el punto medio
   entre el eje y la cara (E.060 §15.4.2, §22.7.5 b) y la de cortante desde ahí. Excepción
   declarada a P12-1, que sigue valiendo para COLUMNA y PLACA. Una sola regla:

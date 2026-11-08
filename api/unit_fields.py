@@ -160,6 +160,11 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
 }
 
 
+UNIT_FIELDS["StripDesignRequest"] = {
+    **UNIT_FIELDS["CombinedDesignRequest"], "strip.wall_thickness_m": "length",
+}
+
+
 # --- Campos numéricos que NO se convierten, y por qué ---------------------------
 # Cada motivo se comprueba contra el código: o el campo es adimensional, o su
 # unidad es FIJA y no depende de lo que el usuario elija en los desplegables.
@@ -183,6 +188,13 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         "combination_definitions[].factors": "factores de combinación declarados por el usuario, adimensionales (E.060 §9.2)",
     },
     "CombinedDesignRequest": {
+        **_ADIMENSIONALES_SUELO,
+        "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
+        "top_n": "número de alternativas a devolver",
+        "combination_definitions[].factors": "factores de combinación, adimensionales",
+    },
+    "StripDesignRequest": {
         **_ADIMENSIONALES_SUELO,
         "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
         "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",

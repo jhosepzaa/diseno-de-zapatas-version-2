@@ -348,6 +348,60 @@ export default function CombinedInputPanel({
       </div>
 
       <div className="panel">
+        <h2>Zapata corrida</h2>
+        <div className="panel-body">
+          <div className="checkbox">
+            <input id="comb-corrida" type="checkbox" checked={!!value.strip}
+              onChange={(e) => onChange({
+                ...value,
+                strip: e.target.checked
+                  ? { wall_label: "M1", wall_thickness_m: 0.15, rigid_body_declaration: "NO_EVALUADA", wall_vertical_bar: null }
+                  : null,
+              })} />
+            <label htmlFor="comb-corrida">Diseñar como zapata corrida bajo un muro recto (E.050 5.17: L &gt; 10·B)</label>
+          </div>
+          {value.strip && (
+            <>
+              <div className="combo-fields">
+                <div className="combo-field">
+                  <label htmlFor="comb-muro">Muro</label>
+                  <input id="comb-muro" value={value.strip.wall_label}
+                    onChange={(e) => onChange({ ...value, strip: { ...value.strip!, wall_label: e.target.value } })} />
+                </div>
+                {num(`Espesor del muro (${u.length})`, value.strip.wall_thickness_m, (n) =>
+                  onChange({ ...value, strip: { ...value.strip!, wall_thickness_m: n } })
+                )}
+              </div>
+              <div className="combo-field">
+                <label htmlFor="comb-rigidez" title="E.060 §15.2.6 pide evaluar la rigidez de la conexión y no da método: la respuesta es suya. Sin declararla, la corrida queda NO VERIFICADA.">
+                  Rigidez longitudinal (E.060 §15.2.6)<span className="hint-mark" aria-hidden="true">?</span>
+                </label>
+                <select id="comb-rigidez" value={value.strip.rigid_body_declaration}
+                  onChange={(e) => onChange({ ...value, strip: { ...value.strip!, rigid_body_declaration: e.target.value as "NO_EVALUADA" | "CUERPO_RIGIDO" } })}>
+                  <option value="NO_EVALUADA">Sin evaluar</option>
+                  <option value="CUERPO_RIGIDO">Muro, sobrecimiento y corrida son un cuerpo rígido</option>
+                </select>
+              </div>
+              <div className="combo-field">
+                <label htmlFor="comb-muro-barra">Refuerzo vertical del muro</label>
+                <select id="comb-muro-barra" value={value.strip.wall_vertical_bar ?? ""}
+                  onChange={(e) => onChange({ ...value, strip: { ...value.strip!, wall_vertical_bar: e.target.value || null } })}>
+                  <option value="">Sin dato</option>
+                  <option value="SIN_REFUERZO">Sin refuerzo vertical propio (confinada)</option>
+                </select>
+              </div>
+              <div className="note info">
+                <strong>Cómo se declaran las cargas</strong>
+                Cada nudo del muro va arriba como «Apoyo sin sección», y cada columna que cae en el
+                muro, como columna. El sentido transversal se diseña por metro con la presión pico.
+                Esta versión es de concreto armado.
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="panel">
         <h2>Recubrimiento de la cara superior</h2>
         <div className="panel-body">
           <div className="combo-field">
