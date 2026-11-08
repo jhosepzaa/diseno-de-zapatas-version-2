@@ -236,13 +236,18 @@ def test_p12_9_resultante_dentro_de_la_huella_pasa():
 # =========================================================================
 
 
-def test_p12_6_despegue_con_sismo_no_verificado_con_tbd():
-    """A mano: e = 1300/1000 = 1,30 m > B/6 = 0,833 m → el campo despega; U1 tiene sismo."""
+def test_p12_6_despegue_con_sismo_modo_directo_sin_factor_no_verificado_sin_tbd():
+    """A mano: e = 1300/1000 = 1,30 m > B/6 = 0,833 m → el campo despega; U1 tiene sismo.
+
+    Desde P12-6 A (2026-11-05) el acero superior lo diseña el motor y TBD-C16 se cierra. En modo
+    directo sin factor de CM del peso propio (P12-15) queda NO VERIFICADO por dato faltante, sin
+    TBD; con el factor declarado, el levantamiento queda verificado por el acero diseñado."""
     r = _evaluar(_placa(), _directas(800.0, 300.0, 1000.0, 1300.0))
     e = r.trace.by_id("uplift_top_steel")
     assert e.status is CheckStatus.NOT_VERIFIED
-    assert e.open_tbd == "TBD-C16"
+    assert e.open_tbd is None
     assert "§21.12.2.4" in e.code_reference
+    # La variante con el factor declarado está en tests/test_fase12_acero_superior.py.
 
 
 def test_p12_6_sin_despegue_es_info_y_sin_sismo_no_hay_entrada():

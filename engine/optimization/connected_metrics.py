@@ -190,6 +190,11 @@ def compute_connected_metrics(
             m_ext.concrete_volume_m3 + m_int.concrete_volume_m3 + _beam_concrete_m3(result)
         ),
         steel_mass_kg=m_ext.steel_mass_kg + m_int.steel_mass_kg + _beam_steel_kg(result),
+        # MA B: las parrillas superiores de las dos zapatas; None si ninguna la tiene.
+        top_steel_mass_kg=(
+            None if m_ext.top_steel_mass_kg is None and m_int.top_steel_mass_kg is None
+            else (m_ext.top_steel_mass_kg or 0.0) + (m_int.top_steel_mass_kg or 0.0)
+        ),
         footing_area_m2=m_ext.footing_area_m2 + m_int.footing_area_m2,
         # La dimensión máxima en planta del SISTEMA: lo que ocupa de lindero a lindero.
         max_plan_dimension_m=max(

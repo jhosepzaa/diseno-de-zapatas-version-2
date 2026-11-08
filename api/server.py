@@ -275,6 +275,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 status_label=vocabulary_status_label(c.overall_status),
                 B_m=c.B_m, L_m=c.L_m, h_m=c.h_m, d_m=c.d_m, cover_mm=cover_mm,
                 concrete_volume_m3=m.concrete_volume_m3, steel_mass_kg=m.steel_mass_kg,
+                top_steel_mass_kg=m.top_steel_mass_kg,
                 footing_area_m2=m.footing_area_m2, excavation_volume_m3=m.excavation_volume_m3,
                 constructive_complexity=m.constructive_complexity_index,
                 self_weight_kN=c.self_weight.W_total_kN,
@@ -297,6 +298,8 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 ),
                 rebar_x_label=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m * 100:.1f} cm",
                 rebar_y_label=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m * 100:.1f} cm",
+                top_rebar_x_label=mapping.top_rebar_label(c, "x"),
+                top_rebar_y_label=mapping.top_rebar_label(c, "y"),
                 rebar_options_x=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_x],
                 rebar_options_y=[mapping.rebar_option_to_dto(o) for o in c.rebar_options_y],
                 short_direction=mapping.short_direction_to_dto(c),
@@ -315,6 +318,8 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                         designation_y=c.rebar_y.bar_designation,
                         label_x=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m * 100:.1f} cm",
                         label_y=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m * 100:.1f} cm",
+                        top_reinforcement=c.top_reinforcement,
+                        top_hooks=(depth_params.top_hook_type_x, depth_params.top_hook_type_y),
                     ).model_dump()
                 ),
                 governing_combos=c.governing_combos.model_dump(),
@@ -330,9 +335,11 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
             B_m=a.candidate.B_m, L_m=a.candidate.L_m, h_m=a.candidate.h_m, d_m=a.candidate.d_m,
             steel_x=f"{a.candidate.rebar_x.bar_designation} @ {a.candidate.rebar_x.spacing_m * 100:.1f} cm",
             steel_y=f"{a.candidate.rebar_y.bar_designation} @ {a.candidate.rebar_y.spacing_m * 100:.1f} cm",
+            steel_top=mapping.top_steel_summary(a.candidate),
             qmax_kPa=a.candidate.contact_pressure.qmax_kPa,
             concrete_volume_m3=a.metrics.concrete_volume_m3,
             steel_mass_kg=a.metrics.steel_mass_kg,
+            top_steel_mass_kg=a.metrics.top_steel_mass_kg,
             max_dimension_m=a.metrics.max_plan_dimension_m,
             complexity=a.metrics.constructive_complexity_index,
             status=a.candidate.overall_status.value,
@@ -627,6 +634,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                 first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction,
                 site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -646,6 +654,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
             params = CombinedSearchParameters(
                 **rangos, first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction, site_limits=limites,
+                self_weight_dead_load_factor=s.self_weight_dead_load_factor,
             )
         else:
             params, resultado = _barrer(rangos)
@@ -720,6 +729,7 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                 transverse_shift_m=s.alternative.transverse_shift_m,
                 concrete_volume_m3=s.alternative.metrics.concrete_volume_m3,
                 steel_mass_kg=s.alternative.metrics.steel_mass_kg,
+                top_steel_mass_kg=s.alternative.metrics.top_steel_mass_kg,
                 footing_area_m2=s.alternative.metrics.footing_area_m2,
                 max_plan_dimension_m=s.alternative.metrics.max_plan_dimension_m,
                 status=s.alternative.result.overall_status.value,
@@ -767,6 +777,11 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                     if a.result.top_face else None
                 ),
                 transverse_outside_strips=_outside_out(a.result.transverse_outside_strips),
+                top_transverse_rebar_label=(
+                    f"{t.rebar.bar_designation} @ {t.rebar.spacing_m * 100:.1f} cm"
+                    if (t := a.result.top_reinforcement_transverse) is not None and t.rebar is not None
+                    else None
+                ),
                 punching=[
                     schemas.CombinedPunchingOut(
                         column_label=col.label,
@@ -774,7 +789,11 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                         critical_section_sides=p.critical_section_sides,
                         alpha_s=p.alpha_s, ratio=p.ratio, governing_ratio=p.governing_ratio, status=p.status.value,
                     )
-                    for col, p in zip(specs, a.result.punching)
+                    # D13-6: el apoyo sin sección no punzona y no tiene fila.
+                    for col, p in zip(
+                        [s for s in specs if s.column.element_type != "APOYO_SIN_SECCION"],
+                        a.result.punching,
+                    )
                 ],
                 stability=_stability_out(a.result),
                 status=a.result.overall_status.value,
@@ -946,6 +965,7 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
         top_cover=TopCoverDeclaration(
             case=request.top_cover.case, explicit_mm=request.top_cover.explicit_mm
         ),
+        self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
     )
     return HTMLResponse(
         render_combined_report_html(
@@ -1085,6 +1105,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.exterior.hook_type_x,
             hook_type_y=request.exterior.hook_type_y,
+            top_hook_type_x=request.exterior.top_hook_type_x,
+            top_hook_type_y=request.exterior.top_hook_type_y,
         ),
         interior=ConnectedElement(
             label=request.interior.label,
@@ -1094,6 +1116,8 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             ),
             hook_type_x=request.interior.hook_type_x,
             hook_type_y=request.interior.hook_type_y,
+            top_hook_type_x=request.interior.top_hook_type_x,
+            top_hook_type_y=request.interior.top_hook_type_y,
         ),
         beam=ConnectingBeamSpec(
             b_m=length_to_m(request.beam.b_m, units.length),
@@ -1306,6 +1330,7 @@ def design_connected(
                 interior_h_m=g.interior_h_m,
                 concrete_volume_m3=a.metrics.concrete_volume_m3,
                 steel_mass_kg=a.metrics.steel_mass_kg,
+                top_steel_mass_kg=a.metrics.top_steel_mass_kg,
                 system_length_m=a.result.system_length_m,
                 beam_span_m=a.result.beam_span_m,
                 delta_P_kN=a.result.statics[0].delta_P_kN if a.result.statics else 0.0,

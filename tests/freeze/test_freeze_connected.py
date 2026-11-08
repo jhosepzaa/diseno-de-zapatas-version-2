@@ -337,6 +337,14 @@ def test_el_estado_de_las_verificaciones_implementadas_es_contrato_duro(actual):
         # En Z1 (ARTICULADO) ya no hay ninguna —la carga corregida queda centrada—; en
         # Z3 (CUERPO_RIGIDO) queda la excentricidad residual del reparto, y esa sí.
         no_pass = {k for k, v in sin_pendiente.items() if peor[v] > 0}  # PASS e INFO no cuentan
+        # Fase 12 (P12-20, opción A aprobada el 2026-11-07): los datos congelados no declaran
+        # la barra vertical del elemento, de modo que el anclaje de cada zapata queda NO
+        # VERIFICADO por DATO FALTANTE (P12-5 A), sin open_tbd. Es la otra causa admitida, y
+        # solo con ese estado; todo lo demás se sigue exigiendo igual que antes.
+        anclaje = {k for k in no_pass if k.endswith("/anchorage].status")}
+        assert anclaje == {"traza[zap_ext/anchorage].status", "traza[zap_int/anchorage].status"}, anclaje
+        assert all(sin_pendiente[k] == CheckStatus.NOT_VERIFIED.value for k in anclaje)
+        no_pass -= anclaje
         assert all("/overturning_" in k for k in no_pass), no_pass
         assert all(
             v == CheckStatus.NOT_VERIFIED.value

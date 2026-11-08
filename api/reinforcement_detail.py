@@ -39,7 +39,8 @@ def _combined(req,row):
     concrete,steel=mapping.build_materials(req.materials,req.units)
     result=solve_combined_footing(layout,row.h_m,soil=mapping.build_soil(req.soil,req.units),concrete=concrete,steel=steel,
         code=E060ConcreteCode(),contact_model=mapping.contact_model_for(req.soil),
-        top_cover=TopCoverDeclaration(case=req.top_cover.case,explicit_mm=req.top_cover.explicit_mm))
+        top_cover=TopCoverDeclaration(case=req.top_cover.case,explicit_mm=req.top_cover.explicit_mm),
+        self_weight_dead_load_factor=req.search.self_weight_dead_load_factor)
     return layout,result
 
 

@@ -221,7 +221,8 @@ export function desdeAislada(
     b: punto(bar.end, Df),
     diametro: bar.diameter_m,
     // Nombres del prototipo: Z1_inf_L_3 / Z1_inf_B_2, útiles al exportar.
-    nombre: `Z1_${bar.layer === "inferior" ? "inf" : "sup"}_${bar.direction === "X" ? "B" : "L"}_${bar.index + 1}`,
+    // "top": parrilla de la cara superior (Fase 12), distinta de la capa superior de la inferior.
+    nombre: `Z1_${bar.layer === "inferior" ? "inf" : bar.layer === "superior" ? "sup" : "top"}_${bar.direction === "X" ? "B" : "L"}_${bar.index + 1}`,
     // Escalonado de aparición: primero una capa, luego la otra, como en el diseño.
     retardo: (bar.direction === "X" ? 0 : 0.08) + (i / Math.max(1, s.bars.length)) * 0.45,
     estribo: false,

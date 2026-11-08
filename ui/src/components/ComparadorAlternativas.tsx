@@ -67,6 +67,7 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       { clave: "d", etiqueta: `d (${f.unidad("length")})` },
       { clave: "ax", etiqueta: "Acero X" },
       { clave: "ay", etiqueta: "Acero Y" },
+      { clave: "as", etiqueta: "Acero superior" },
       { clave: "q", etiqueta: `q máx (${f.unidad("pressure")})` },
       { clave: "vc", etiqueta: "Concreto (m³)" },
       { clave: "ms", etiqueta: "Acero (kg)" },
@@ -82,7 +83,7 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       pendientes: [],
       valores: {
         B: L(r.B_m), L: L(r.L_m), h: L(r.h_m), d: L(r.d_m),
-        ax: r.steel_x, ay: r.steel_y,
+        ax: r.steel_x, ay: r.steel_y, as: r.steel_top ?? "no se requiere",
         q: f.texto(r.qmax_kPa, "pressure"),
         vc: r.concrete_volume_m3.toFixed(2), ms: r.steel_mass_kg.toFixed(0),
         dm: L(r.max_dimension_m), cx: String(r.complexity),
@@ -112,6 +113,7 @@ function vistaAislada(d: DesignResponse, req: DesignRequest, f: Formateador): Vi
       { etiqueta: "Área efectiva E.050 art. 28", valor: req.soil.use_effective_area_e050_art28 ? "sí" : "no" },
       { etiqueta: "Incremento 30 % (§15.2.4)", valor: req.soil.allow_temporary_increase_30pct ? "habilitado" : "no" },
       { etiqueta: "Ganchos X / Y", valor: `${req.search.hook_type_x} / ${req.search.hook_type_y}` },
+      { etiqueta: "Ganchos de la barra superior X / Y", valor: `${req.search.top_hook_type_x ?? "ninguno"} / ${req.search.top_hook_type_y ?? "ninguno"}` },
     ],
     sinRotulo: d.table.some((r) => !r.status_label)
       ? "Hay filas sin `status_label`: se muestra su estado crudo del motor (CheckStatus). " +

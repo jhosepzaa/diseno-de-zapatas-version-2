@@ -102,7 +102,8 @@ export interface BoxOut { center: Vec3; size: Vec3; }
 export interface BarOut {
   index: number;
   direction: "X" | "Y";
-  layer: "inferior" | "superior";
+  /** "cara_superior": parrilla de la cara superior (P12-6 A); las otras dos son capas de la inferior. */
+  layer: "inferior" | "superior" | "cara_superior";
   diameter_m: number;
   length_m: number;
   start: Vec3;
@@ -121,7 +122,8 @@ export interface DimensionOut {
 
 export interface LayerSummaryOut {
   direction: "X" | "Y";
-  layer: "inferior" | "superior";
+  /** "cara_superior": parrilla de la cara superior (P12-6 A); las otras dos son capas de la inferior. */
+  layer: "inferior" | "superior" | "cara_superior";
   bar_designation: string;
   diameter_mm: number;
   spacing_cm: number;
@@ -163,6 +165,8 @@ export interface AlternativeDetail {
   cover_mm: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   footing_area_m2: number;
   excavation_volume_m3: number;
   constructive_complexity: number;
@@ -190,6 +194,9 @@ export interface AlternativeDetail {
   punching_amplification: number | null;
   rebar_x_label: string;
   rebar_y_label: string;
+  /** P12-6 A: acero superior; null = no se requiere en esa dirección. */
+  top_rebar_x_label?: string | null;
+  top_rebar_y_label?: string | null;
   rebar_options_x: RebarOption[];
   rebar_options_y: RebarOption[];
   short_direction: ShortDirection | null;
@@ -209,9 +216,13 @@ export interface ComparisonRow {
   d_m: number;
   steel_x: string;
   steel_y: string;
+  /** Fase 12: acero de la cara superior; null = no se requiere. */
+  steel_top?: string | null;
   qmax_kPa: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   max_dimension_m: number;
   complexity: number;
   status: CheckStatus;
@@ -360,7 +371,8 @@ export interface UnitsInput {
 
 /** Fase 12: qué es el elemento soportado y con qué barra ancla en la zapata (E.060 §15.7). */
 export interface ElementoSoportadoInput {
-  element_type?: "COLUMNA" | "PLACA";
+  /** Fase 13 (D13-2 A): MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2). */
+  element_type?: "COLUMNA" | "PLACA" | "MURO_ALBANILERIA" | "APOYO_SIN_SECCION";
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
 }
@@ -378,6 +390,13 @@ export interface DesignRequest {
     h_min_m: number | null; h_max_m: number | null; h_step_m: number;
     cover_override_mm: number | null;
     hook_type_x: string; hook_type_y: string;
+    /** P12-21 B: gancho de la barra SUPERIOR, aparte del inferior. Nunca se supone. */
+    top_hook_type_x?: "ninguno" | "90" | "180";
+    top_hook_type_y?: "ninguno" | "90" | "180";
+    /** P12-15: factor de CM del peso propio, solo en modo directo; null = sin declarar. */
+    self_weight_dead_load_factor?: number | null;
+    /** P12-18: recubrimiento superior; null = E.060 §7.7.1 b) según la barra. */
+    top_cover?: TopCoverInput | null;
   };
   units: UnitsInput;
   combinations: LoadCombinationInput[];
@@ -538,6 +557,8 @@ export interface CombinedSearchInput {
   longitudinal_direction: string;
   /** true = el programa estima los rangos; los de arriba se ignoran. */
   auto_ranges?: boolean;
+  /** P12-15: factor de CM del peso propio, solo en modo directo; null = sin declarar. */
+  self_weight_dead_load_factor?: number | null;
 }
 
 export interface TopCoverInput {
@@ -613,6 +634,8 @@ export interface CombinedAlternativeOut {
   M_positive_kNm: number;
   M_negative_kNm: number;
   has_top_steel: boolean;
+  /** Fase 12: acero superior transversal; null = no se requiere. */
+  top_transverse_rebar_label?: string | null;
   bottom_face: CombinedFaceOut;
   top_face: CombinedFaceOut | null;
   /** D-1c: null si las franjas cubren toda la longitud. */
@@ -655,6 +678,8 @@ export interface CombinedComparisonRowOut {
   transverse_shift_m?: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   footing_area_m2: number;
   max_plan_dimension_m: number;
   status: CheckStatus;
@@ -1015,6 +1040,9 @@ export interface ConnectedColumnInput extends ElementoSoportadoInput {
   /** Gancho del acero de ESTA zapata (2026-09-28). Nunca se asume: por defecto, barra recta. */
   hook_type_x?: "ninguno" | "90" | "180";
   hook_type_y?: "ninguno" | "90" | "180";
+  /** P12-21 B: gancho de la barra SUPERIOR de esta zapata. Nunca se supone. */
+  top_hook_type_x?: "ninguno" | "90" | "180";
+  top_hook_type_y?: "ninguno" | "90" | "180";
   combinations: LoadCombinationInput[];
   load_cases?: LoadCaseInput[] | null;
 }
@@ -1117,6 +1145,8 @@ export interface ConnectedAlternativeOut {
   interior_h_m: number;
   concrete_volume_m3: number;
   steel_mass_kg: number;
+  /** MA B: acero de la cara superior no incluido en steel_mass_kg; null = no hay. */
+  top_steel_mass_kg?: number | null;
   system_length_m: number;
   beam_span_m: number;
   delta_P_kN: number;

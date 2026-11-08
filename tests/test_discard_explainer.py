@@ -5,6 +5,7 @@ from engine.results.status import CheckStatus
 from tests.golden_cases.common import (
     CODE,
     COLUMN_40x40,
+    COLUMN_40x40_CON_BARRA,
     CONCRETE_21,
     CONTACT_MODEL,
     DEPTH_PARAMS_DEFAULT,
@@ -28,9 +29,10 @@ def _failing_candidate():
 
 
 def _passing_candidate():
+    # P12-20 (2026-11-07): barra vertical declarada; sin ella el anclaje queda NO VERIFICADO.
     return evaluate_candidate(
         B_m=2.0, L_m=2.0, h_m=0.50,
-        column=COLUMN_40x40, soil=SOIL_150_BRUTA, concrete=CONCRETE_21, steel=STEEL_420,
+        column=COLUMN_40x40_CON_BARRA, soil=SOIL_150_BRUTA, concrete=CONCRETE_21, steel=STEEL_420,
         load_case_set=LOADS, code=CODE, contact_model=CONTACT_MODEL, depth_params=DEPTH_PARAMS_DEFAULT,
     )
 

@@ -97,6 +97,10 @@ export default function DatosDeGrupo({ plantillas, criterios, unidades, onPlanti
           onCambio={(v) => set("aislada", { search: { ...aisBusqueda, hook_type_x: v } })} />
         <Seleccion etiqueta="Anclaje en Y" valor={String(aisBusqueda.hook_type_y ?? "ninguno")} opciones={GANCHOS}
           onCambio={(v) => set("aislada", { search: { ...aisBusqueda, hook_type_y: v } })} />
+        <Seleccion etiqueta="Anclaje de la barra superior en X" valor={String(aisBusqueda.top_hook_type_x ?? "ninguno")} opciones={GANCHOS}
+          onCambio={(v) => set("aislada", { search: { ...aisBusqueda, top_hook_type_x: v } })} />
+        <Seleccion etiqueta="Anclaje de la barra superior en Y" valor={String(aisBusqueda.top_hook_type_y ?? "ninguno")} opciones={GANCHOS}
+          onCambio={(v) => set("aislada", { search: { ...aisBusqueda, top_hook_type_y: v } })} />
         <p className="hint">Búsqueda automática de B, L y h. El gancho nunca se supone (E.060 §15.6.2).</p>
       </Panel>
 
@@ -138,6 +142,14 @@ export default function DatosDeGrupo({ plantillas, criterios, unidades, onPlanti
             onCambio={(v) => set("conectada", { interior: { ...int, hook_type_x: v } })} />
           <Seleccion etiqueta="Zapata interior, anclaje en Y" valor={String(int.hook_type_y ?? "ninguno")} opciones={GANCHOS}
             onCambio={(v) => set("conectada", { interior: { ...int, hook_type_y: v } })} />
+          <Seleccion etiqueta="Zapata de lindero, barra superior en X" valor={String(ext.top_hook_type_x ?? "ninguno")} opciones={GANCHOS}
+            onCambio={(v) => set("conectada", { exterior: { ...ext, top_hook_type_x: v } })} />
+          <Seleccion etiqueta="Zapata de lindero, barra superior en Y" valor={String(ext.top_hook_type_y ?? "ninguno")} opciones={GANCHOS}
+            onCambio={(v) => set("conectada", { exterior: { ...ext, top_hook_type_y: v } })} />
+          <Seleccion etiqueta="Zapata interior, barra superior en X" valor={String(int.top_hook_type_x ?? "ninguno")} opciones={GANCHOS}
+            onCambio={(v) => set("conectada", { interior: { ...int, top_hook_type_x: v } })} />
+          <Seleccion etiqueta="Zapata interior, barra superior en Y" valor={String(int.top_hook_type_y ?? "ninguno")} opciones={GANCHOS}
+            onCambio={(v) => set("conectada", { interior: { ...int, top_hook_type_y: v } })} />
         </div>
         <label className="check">
           <input type="checkbox" checked={!!conBusqueda.same_depth_both_footings}

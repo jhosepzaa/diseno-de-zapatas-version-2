@@ -127,12 +127,23 @@ class SupportedElementInput(BaseModel):
     barra vertical y su gancho alimentan la verificación de anclaje de E.060 §15.7 (P12-5 A);
     sin ellos queda NO VERIFICADA. Diámetros por designación del catálogo: unidad de obra."""
 
-    element_type: Literal["COLUMNA", "PLACA"] = "COLUMNA"
-    vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4"')
+    # Fase 13 (D13-2 A), aditivo: MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2).
+    # Fase 13 (D13-6 A): APOYO_SIN_SECCION solo en la combinada, con bx = by = 0.
+    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA", "APOYO_SIN_SECCION"] = "COLUMNA"
+    # M2 A (2026-11-07): «SIN_REFUERZO» solo en el muro de albañilería confinada.
+    vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4", o SIN_REFUERZO')
     vertical_bar_hooked: bool | None = None
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "SupportedElementInput":
+        from engine.domain.column import VERTICAL_BAR_NONE
+
+        if self.vertical_bar == VERTICAL_BAR_NONE:
+            if self.element_type != "MURO_ALBANILERIA":
+                raise ValueError(
+                    "vertical_bar = SIN_REFUERZO solo se admite en un muro de albañilería (M2 A)."
+                )
+            return self
         if self.vertical_bar is not None:
             from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 
@@ -248,6 +259,16 @@ class UnitsRewriteRequest(BaseModel):
     request: dict = Field(description="La petición completa de esa tipología, tal cual.")
 
 
+class TopCoverInput(BaseModel):
+    """Recubrimiento de la cara superior — E.060 §7.7.1.
+
+    Sin valor por defecto a propósito: la tabla de §7.7.1 no da uno único para esa
+    cara, porque depende de la exposición, que es un dato de proyecto."""
+
+    case: str | None = None
+    explicit_mm: float | None = None
+
+
 class SearchInput(BaseModel):
     # Los limites son OPCIONALES. Si se omiten, el motor estima el rango a partir
     # de la carga de servicio y la presion admisible (heuristica de busqueda).
@@ -264,6 +285,13 @@ class SearchInput(BaseModel):
     cover_override_mm: float | None = None
     hook_type_x: str = "ninguno"
     hook_type_y: str = "ninguno"
+    # Fase 12, P12-21 B (2026-11-07), aditivo: gancho de la barra SUPERIOR, aparte. Nunca se asume.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
+    top_hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
+    # Fase 12, P12-15 y P12-18 (2026-11-05), aditivos. El factor de CM del peso propio solo se
+    # usa en modo DIRECTO; el recubrimiento superior, None = E.060 §7.7.1 b) según la barra.
+    self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
+    top_cover: TopCoverInput | None = None
 
 
 class DesignRequest(BaseModel):
@@ -301,6 +329,13 @@ class DesignRequest(BaseModel):
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "DesignRequest":
         _expandir_conjunto_estandar(self, [self.load_cases], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _sin_apoyo_sin_seccion(self) -> "DesignRequest":
+        # D13-6: el apoyo sin sección solo existe en la combinada.
+        if self.column.element_type == "APOYO_SIN_SECCION":
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
         return self
 
 
@@ -497,6 +532,8 @@ class AlternativeDetailOut(BaseModel):
     # Métricas
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     footing_area_m2: float
     excavation_volume_m3: float
     constructive_complexity: float
@@ -530,6 +567,11 @@ class AlternativeDetailOut(BaseModel):
 
     rebar_x_label: str
     rebar_y_label: str
+    # Fase 12, P12-6 A (2026-11-05), aditivo: acero de la cara superior por dirección. None
+    # cuando esa dirección no lo requiere. El detalle (momento, desarrollo, cortante) va en la
+    # traza: top_reinforcement_x y top_reinforcement_y.
+    top_rebar_x_label: str | None = None
+    top_rebar_y_label: str | None = None
     rebar_options_x: list[RebarOptionOut]
     rebar_options_y: list[RebarOptionOut]
     short_direction: ShortDirectionOut | None
@@ -551,9 +593,13 @@ class ComparisonRowOut(BaseModel):
     d_m: float
     steel_x: str
     steel_y: str
+    # Fase 12 (P12-6 A), aditivo: acero de la cara superior; None = no se requiere.
+    steel_top: str | None = None
     qmax_kPa: float
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     max_dimension_m: float
     complexity: float
     status: str
@@ -657,16 +703,6 @@ class CombinedColumnInput(SupportedElementInput):
     load_cases: list[LoadCaseInput] | None = Field(default=None, description="Fase 10B, modo por casos")
 
 
-class TopCoverInput(BaseModel):
-    """Recubrimiento de la cara superior — E.060 §7.7.1.
-
-    Sin valor por defecto a propósito: la tabla de §7.7.1 no da uno único para esa
-    cara, porque depende de la exposición, que es un dato de proyecto."""
-
-    case: str | None = None
-    explicit_mm: float | None = None
-
-
 class SiteLimitsInput(BaseModel):
     """Linderos del terreno (2026-09-28): distancia libre de la CARA de la columna al
     lindero, en la unidad de longitud de la petición. `None` = sin límite por ese lado;
@@ -695,6 +731,9 @@ class CombinedSearchInput(BaseModel):
     first_column_edge_distance_m: float | None = 0.25
     longitudinal_direction: str = "X"
     auto_ranges: bool = False
+    # Fase 12, P12-15 (2026-11-05), aditivo: factor de CM del peso propio en modo DIRECTO para
+    # el acero superior de la combinada con despegue.
+    self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
 
 
 class CombinedDesignRequest(BaseModel):
@@ -813,6 +852,8 @@ class CombinedAlternativeOut(BaseModel):
     has_top_steel: bool
     bottom_face: CombinedFaceOut
     top_face: CombinedFaceOut | None
+    # Fase 12 (TBD-C16 en la combinada), aditivo: acero superior TRANSVERSAL; None = no se requiere.
+    top_transverse_rebar_label: str | None = None
     # D-1c (2026-10-22), aditivo: None si las franjas cubren toda la longitud.
     transverse_outside_strips: CombinedOutsideStripsOut | None = None
     punching: list[CombinedPunchingOut]
@@ -855,6 +896,8 @@ class CombinedComparisonRowOut(BaseModel):
     transverse_shift_m: float = 0.0
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     footing_area_m2: float
     max_plan_dimension_m: float
     status: str = Field(..., description="CheckStatus crudo: el que usan los criterios")
@@ -1229,6 +1272,9 @@ class ConnectedColumnInput(SupportedElementInput):
     # 2026-09-28 (aditivo): gancho del acero de ESTA zapata. Nunca se asume.
     hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
     hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
+    # Fase 12, P12-21 B (2026-11-07), aditivo: gancho de la barra SUPERIOR de esta zapata.
+    top_hook_type_x: Literal["ninguno", "90", "180"] = "ninguno"
+    top_hook_type_y: Literal["ninguno", "90", "180"] = "ninguno"
     combinations: list[LoadCombinationInput] = Field(default_factory=list)
     load_cases: list[LoadCaseInput] | None = Field(default=None, description="Fase 10B, modo por casos")
 
@@ -1386,6 +1432,13 @@ class ConnectedDesignRequest(BaseModel):
         _expandir_conjunto_estandar(self, [self.exterior.load_cases, self.interior.load_cases], self.soil)
         return self
 
+    @model_validator(mode="after")
+    def _sin_apoyo_sin_seccion(self) -> "ConnectedDesignRequest":
+        # D13-6: el apoyo sin sección solo existe en la combinada.
+        if "APOYO_SIN_SECCION" in (self.exterior.element_type, self.interior.element_type):
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
+        return self
+
 
 class OpenTbdOut(BaseModel):
     """Un pendiente abierto. NO es una verificación que haya salido mal."""
@@ -1405,6 +1458,8 @@ class ConnectedAlternativeOut(BaseModel):
     interior_h_m: float
     concrete_volume_m3: float
     steel_mass_kg: float
+    # MA B (2026-11-07), aditivo: acero superior no incluido en steel_mass_kg; None = no hay.
+    top_steel_mass_kg: float | None = None
     system_length_m: float
     beam_span_m: float
     delta_P_kN: float

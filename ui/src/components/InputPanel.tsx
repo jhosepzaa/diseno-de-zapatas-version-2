@@ -5,6 +5,7 @@ import type { DesignRequest, LoadCombinationInput, ReferenceData, UnitsInput } f
 import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales, modoDeCargas, type ModoCargas } from "./LoadCasesEditor";
 import CargasPorTipo, { COMBINATION_SET, casosPorTipo } from "./CargasPorTipo";
 import { MaterialsPanel, Num, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { TOP_COVER_CASES } from "../lib/opcionesDeclaraciones";
 
 /**
  * Panel de entrada. Solo recoge datos y declara EN QUÉ UNIDAD vienen: la
@@ -377,7 +378,40 @@ export default function InputPanel({
               </select>
             </div>
           </div>
-          <div className="hint">Los ganchos nunca se asumen: solo se consideran si Ud. los declara aquí.</div>
+          <div className="grid2">
+            {(["x", "y"] as const).map((eje) => {
+              const clave = eje === "x" ? "top_hook_type_x" : "top_hook_type_y";
+              return (
+                <div className="field" key={eje}>
+                  <label>Gancho de la barra superior {eje.toUpperCase()}</label>
+                  <select value={value.search[clave] ?? "ninguno"}
+                    onChange={(e) => setSearch({ [clave]: e.target.value as "ninguno" | "90" | "180" })}>
+                    <option value="ninguno">Sin gancho</option>
+                    <option value="90">Gancho 90°</option>
+                    <option value="180">Gancho 180°</option>
+                  </select>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hint">Los ganchos nunca se asumen: solo se consideran si Ud. los declara aquí. El de la barra superior se declara aparte del inferior.</div>
+          <div className="field" style={{ marginTop: 10 }}>
+            <label>Recubrimiento de la cara superior (E.060 §7.7.1)</label>
+            <select value={value.search.top_cover?.case ?? ""}
+              onChange={(e) => setSearch({ top_cover: e.target.value ? { case: e.target.value, explicit_mm: null } : null })}>
+              {TOP_COVER_CASES.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.value === "" ? "Por defecto: §7.7.1 b) según la barra (40 o 50 mm)" : o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          {modo === "directo" && (
+            <Num label="Factor de carga muerta del peso propio"
+              hint="Modo directo: el programa no sabe qué parte es carga muerta. Sin él, el acero superior de una combinación que despega queda NO VERIFICADO (P12-15)."
+              value={value.search.self_weight_dead_load_factor ?? null}
+              onChange={(v) => setSearch({ self_weight_dead_load_factor: v != null && v > 0 ? v : null })} step={0.05} />
+          )}
         </div>
       </div>
 

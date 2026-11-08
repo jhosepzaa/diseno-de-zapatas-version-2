@@ -57,7 +57,9 @@ from engine.soil.stability import (
 CODE = E060ConcreteCode()
 TAPA = TopCoverDeclaration(case="contacto_suelo_barras_pequenas")
 MAT = dict(concrete=MaterialConcrete(fc_MPa=21.0), steel=MaterialSteel(fy_MPa=420.0))
-COL = Column(shape="cuadrada", bx_m=0.50, by_m=0.50)
+# P12-20 (aprobado el 2026-11-07): barra vertical declarada (1/2" con gancho); sin ella el anclaje
+# (P12-5) queda NO VERIFICADO por dato faltante y PASS deja de ser alcanzable.
+COL = Column(shape="cuadrada", bx_m=0.50, by_m=0.50, vertical_bar='1/2"', vertical_bar_hooked=True)
 
 B, L, H = 8.0, 3.60, 0.80
 GAMMA, DF = 18.0, 1.50

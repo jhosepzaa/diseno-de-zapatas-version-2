@@ -38,6 +38,7 @@ from engine.units.unit_registry import (
     unit_weight_to_kNm3,
 )
 from engine.reinforcement.rebar_alternatives import RebarAlternative
+from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.footing_candidate import FootingCandidate
 from engine.results.limitations import LIMITATION_REGISTRY
 
@@ -225,6 +226,12 @@ def build_search(
             h_step_m=h_step,
             cover_override_mm=dto.cover_override_mm,
             hook_type_x=dto.hook_type_x, hook_type_y=dto.hook_type_y,
+            top_hook_type_x=dto.top_hook_type_x, top_hook_type_y=dto.top_hook_type_y,
+            self_weight_dead_load_factor=dto.self_weight_dead_load_factor,
+            top_cover=(
+                TopCoverDeclaration(case=dto.top_cover.case, explicit_mm=dto.top_cover.explicit_mm)
+                if dto.top_cover is not None else None
+            ),
         ),
         auto,
     )
@@ -501,3 +508,22 @@ def build_site_limits(dto: "schemas.SiteLimitsInput | None", units) -> SiteLimit
     if all(v is None for v in limites.model_dump().values()):
         return None
     return limites
+
+
+def top_steel_summary(candidate) -> str | None:
+    """«X: … · Y: …» del acero superior para la tabla comparativa; None si no se requiere."""
+    x, y = top_rebar_label(candidate, "x"), top_rebar_label(candidate, "y")
+    if x is None and y is None:
+        return None
+    return f"X: {x or 'no'} · Y: {y or 'no'}"
+
+
+def top_rebar_label(candidate, direction: str) -> str | None:
+    """Rótulo del acero superior de una dirección (Fase 12, P12-6 A). None si no se requiere."""
+    sup = getattr(candidate, "top_reinforcement", None)
+    if sup is None:
+        return None
+    res = sup.x if direction == "x" else sup.y
+    if res.rebar is None:
+        return None
+    return f"{res.rebar.bar_designation} @ {res.rebar.spacing_m * 100:.1f} cm"

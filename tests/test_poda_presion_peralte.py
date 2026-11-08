@@ -24,6 +24,9 @@ def _disenar(B: float, L: float, h_min: float, h_max: float, **suelo) -> dict:
     p = copy.deepcopy(EJEMPLO)
     p["search"].update(B_min_m=B, B_max_m=B, L_min_m=L, L_max_m=L, h_min_m=h_min, h_max_m=h_max)
     p["soil"].update(suelo)
+    # P12-20 (2026-11-07): barra vertical declarada; sin ella el anclaje (P12-5) queda NO
+    # VERIFICADO por dato faltante y ninguna alternativa sale CONFORME.
+    p["column"].update(vertical_bar='1/2"', vertical_bar_hooked=True)
     r = cliente.post("/api/design", json=p)
     assert r.status_code == 200, r.text
     return r.json()

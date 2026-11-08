@@ -26,12 +26,24 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from dataclasses import dataclass
+
 from engine.analysis.beam_diagram import (
     BeamDiagram,
     PointLoad,
     build_beam_diagram,
+    build_beam_diagram_from_field,
     critical_one_way_shear,
 )
+from engine.foundation.top_reinforcement import (
+    TOP_REINFORCEMENT_DISCARD_REASON,
+    TopCombo,
+    TopDirectionResult,
+    design_top_reinforcement,
+    top_reinforcement_trace_entries,
+)
+from engine.foundation.unilateral_contact import ContactFieldImpossible, solve_unilateral_contact
+from engine.foundation.element_section import element_section, element_section_trace_entry
 from engine.beam.beam_shear import BeamShearResult
 from engine.foundation.depth_solver import (
     effective_qadm,
@@ -383,7 +395,18 @@ class CombinedFootingResult(BaseModel):
 
     bottom_face: FaceDesign
     top_face: FaceDesign | None = Field(
-        default=None, description="None si el diagrama no produce momento negativo"
+        default=None,
+        description=(
+            "None si ningún diagrama del acero superior produce momento negativo y no hay "
+            "levantamiento sísmico (§21.12.2.4: entonces se dispone el mínimo)"
+        ),
+    )
+    top_reinforcement_transverse: TopDirectionResult | None = Field(
+        default=None,
+        description=(
+            "TBD-C16 en la combinada (2026-11-05): acero superior TRANSVERSAL, con el mismo "
+            "modelo que la aislada (P12-14 a P12-19). None si no se requiere y no falta dato."
+        ),
     )
     transverse_strips: list[TransverseStrip]
     transverse_outside_strips: TransverseOutsideStrips | None = Field(
@@ -430,8 +453,19 @@ def _combo_by_name(col: ColumnOnFooting, name: str, factored: bool) -> LoadCombi
 def _diagram_for(
     layout: CombinedFootingLayout, combo_name: str, factored: bool
 ) -> BeamDiagram | None:
-    """Diagrama de una combinación concreta. Devuelve None si la combinación no
+    """Diagrama LINEAL de una combinación concreta. Devuelve None si la combinación no
     existe como factorizada/servicio en las columnas."""
+    cargas = _cargas_del_diagrama(layout, combo_name, factored)
+    if cargas is None:
+        return None
+    return build_beam_diagram(
+        layout.longitudinal_length_m, layout.transverse_width_m, cargas
+    )
+
+
+def _cargas_del_diagrama(
+    layout: CombinedFootingLayout, combo_name: str, factored: bool
+) -> list[PointLoad] | None:
     direccion = layout.longitudinal_direction
     cargas: list[PointLoad] = []
     for col in layout.columns:
@@ -447,12 +481,142 @@ def _diagram_for(
                 position_m=layout.longitudinal_position_m(col),
                 P_kN=combo.P_kN,
                 M_kNm=M,
-                width_m=layout.column_width_along(col, direccion),
+                # Fase 13 (D13-2 A): las «caras» del diagrama son las de la sección del elemento
+                # (el punto medio entre eje y cara en un muro de albañilería).
+                width_m=_ancho_seccion(col, direccion),
             )
         )
-    return build_beam_diagram(
-        layout.longitudinal_length_m, layout.transverse_width_m, cargas
+    return cargas
+
+
+def _ancho_seccion(col: ColumnOnFooting, direccion: str) -> float:
+    """Dimensión, en `direccion`, de la sección desde la que se miden flexión y cortante
+    (`element_section`). Para COLUMNA y PLACA es la de la columna, sin cambio."""
+    sec = element_section(col.placement.column)
+    return sec.bx_m if direccion == "X" else sec.by_m
+
+
+@dataclass(frozen=True)
+class _DiagramasDeCombinacion:
+    inferior: BeamDiagram       # acero inferior, cortante y diagrama mostrado
+    superior: BeamDiagram | None  # acero superior; None = falta el factor de CM (P12-15)
+    despega: bool
+
+
+def _diagramas_factorizados(
+    layout: CombinedFootingLayout, combo_name: str, W_total_kN: float,
+    dead_load_factor: float | None,
+) -> _DiagramasDeCombinacion | None:
+    """TBD-C16 en la combinada (decisión del proyectista, 2026-11-05).
+
+    - Contacto total del campo de diseño: el diagrama lineal de siempre, el mismo para las dos
+      caras. El peso cancela con su propia reacción y M⁻ no depende del factor.
+    - Despegue: la reacción es la marginal del contacto unilateral.
+      - Acero inferior y cortante: campo de las cargas factorizadas SIN peso propio, el mismo
+        criterio que el campo de diseño de la aislada.
+      - Acero superior (P12-14 A): campo con Pu + f_CM·W, el peso en el centroide, y el peso
+        factorizado como carga descendente uniforme. Sin f_CM (modo directo sin declararlo,
+        P12-15) no se puede calcular: `superior = None`.
+    """
+    cargas = _cargas_del_diagrama(layout, combo_name, factored=True)
+    if cargas is None:
+        return None
+    Llong, ancho = layout.longitudinal_length_m, layout.transverse_width_m
+    eje = layout.longitudinal_direction
+    P = sum(c.P_kN for c in cargas)
+    if P <= 0.0:
+        lineal = build_beam_diagram(Llong, ancho, cargas)  # lanza el ValueError de siempre
+        return _DiagramasDeCombinacion(lineal, lineal, False)
+    e_long = (sum(c.P_kN * c.position_m for c in cargas) + sum(c.M_kNm for c in cargas)) / P - Llong / 2.0
+    M_t = 0.0
+    for col in layout.columns:
+        k = _combo_by_name(col, combo_name, factored=True)
+        if eje == "X":
+            M_t += k.My_kNm + k.P_kN * col.offset_y_m
+        else:
+            M_t += k.Mx_kNm + k.P_kN * col.offset_x_m
+    e_t = M_t / P
+    ex, ey = (e_long, e_t) if eje == "X" else (e_t, e_long)
+    try:
+        campo = solve_unilateral_contact(P, layout.B_m, layout.L_m, ex, ey)
+    except ContactFieldImpossible:
+        # Resultante fuera de la huella: el campo de diseño ya descarta la geometría (P12-9).
+        lineal = build_beam_diagram(Llong, ancho, cargas)
+        return _DiagramasDeCombinacion(lineal, lineal, False)
+    if campo.full_contact:
+        lineal = build_beam_diagram(Llong, ancho, cargas)
+        return _DiagramasDeCombinacion(lineal, lineal, False)
+
+    inferior = build_beam_diagram_from_field(Llong, ancho, cargas, campo, eje)
+    if dead_load_factor is None:
+        return _DiagramasDeCombinacion(inferior, None, True)
+    Wu = dead_load_factor * W_total_kN
+    if Wu <= 0.0:
+        return _DiagramasDeCombinacion(inferior, inferior, True)
+    Pt = P + Wu
+    campo_t = solve_unilateral_contact(Pt, layout.B_m, layout.L_m, P * ex / Pt, P * ey / Pt)
+    superior = build_beam_diagram_from_field(
+        Llong, ancho, cargas, campo_t, eje, distributed_down_kNm=Wu / Llong
     )
+    return _DiagramasDeCombinacion(inferior, superior, True)
+
+
+@dataclass(frozen=True)
+class _ResumenAceroSuperior:
+    """Lo que `uplift_trace_entry` lee del acero superior: estado y resumen."""
+
+    status: CheckStatus
+    summary: str
+
+
+def _combos_del_campo(layout: CombinedFootingLayout) -> list[tuple[str, float, float, float, bool]]:
+    """Resultante factorizada de todas las columnas respecto del centroide (P12-9 B)."""
+    combos_campo = []
+    for nombre in [c.name for c in layout.columns[0].loads.factored]:
+        P_res = Mx_res = My_res = 0.0
+        sismo = False
+        for col in layout.columns:
+            k = _combo_by_name(col, nombre, factored=True)
+            if k is None:
+                continue
+            P_res += k.P_kN
+            Mx_res += k.Mx_kNm + k.P_kN * col.offset_x_m
+            My_res += k.My_kNm + k.P_kN * col.offset_y_m
+            sismo = sismo or k.includes_seismic_loads
+        ex_res, ey_res = (Mx_res / P_res, My_res / P_res) if P_res > 0.0 else (0.0, 0.0)
+        combos_campo.append((nombre, P_res, ex_res, ey_res, sismo))
+    return combos_campo
+
+
+def _notas_despegue(
+    cara: str, con_despegue: list[str], sin_factor: list[str], levantamiento: list[str],
+    hay_negativo: bool,
+) -> list[str]:
+    notas: list[str] = []
+    if con_despegue:
+        notas.append(
+            "El campo de diseño despega en " + ", ".join(con_despegue) + ": el diagrama usa la "
+            "marginal del contacto unilateral (TBD-C16 en la combinada, decisión del proyectista "
+            "del 2026-11-05)."
+            + (
+                " Cara superior: campo con Pu + f_CM·W y el peso factorizado como carga "
+                "descendente (P12-14 A)." if cara == "superior" else
+                " Cara inferior y cortante: campo de las cargas factorizadas sin peso propio, como "
+                "en la aislada."
+            )
+        )
+    if cara == "superior" and sin_factor:
+        notas.append(
+            "P12-15: en modo directo el factor de CM del peso propio lo declara el proyectista "
+            "(self_weight_dead_load_factor); sin él, " + ", ".join(sin_factor) + " no se verifican "
+            "en la cara superior. Es dato faltante, no TBD."
+        )
+    if cara == "superior" and levantamiento and not hay_negativo:
+        notas.append(
+            "Levantamiento sísmico en " + ", ".join(levantamiento) + ": §21.12.2.4 exige refuerzo "
+            "superior no menor que el mínimo aunque el momento negativo sea nulo (P12-19)."
+        )
+    return notas
 
 
 def solve_combined_footing(
@@ -465,11 +629,16 @@ def solve_combined_footing(
     contact_model: ContactPressureModel,
     top_cover: TopCoverDeclaration,
     assumed_bar_diameter_mm: float = 16.0,
+    self_weight_dead_load_factor: float | None = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
 
     `top_cover` es obligatorio y sin valor por defecto: la tabla de E.060 §7.7.1 no
-    da un recubrimiento único para la cara superior."""
+    da un recubrimiento único para la cara superior.
+
+    `self_weight_dead_load_factor` (P12-15, 2026-11-05): factor de CM del peso propio y del
+    relleno en modo DIRECTO, para el acero superior con despegue. En modo por casos manda el
+    de la composición de cada combinación."""
     trace = CalculationTrace()
     discard_reasons: list[str] = []
     discard_records: list[CombinedDiscardRecord] = []
@@ -858,11 +1027,38 @@ def solve_combined_footing(
     #
     # Con una sola combinación factorizada los tres coinciden con ella: por eso ningún caso
     # congelado —todos con una— se mueve, y por eso el congelamiento no lo detectaba.
+    #
+    # TBD-C16 EN LA COMBINADA (decisión del proyectista, 2026-11-05). Con despegue del campo de
+    # diseño el diagrama ya no es lineal: la reacción es la marginal del contacto unilateral,
+    # y la cara superior se diseña con su propio diagrama, con el peso factorizado (P12-14 A).
+    # Con contacto total nada cambia. Ver `_diagramas_factorizados`.
+    def _factor_cm(nombre: str) -> tuple[float | None, str]:
+        k = _combo_by_name(layout.columns[0], nombre, factored=True)
+        if k is not None and k.composition is not None:
+            if k.composition.dead_load_factor is None:
+                return 0.0, "la combinación no contiene CM"
+            return k.composition.dead_load_factor, "factor de CM de la combinación"
+        if self_weight_dead_load_factor is not None:
+            return self_weight_dead_load_factor, "declarado por el proyectista"
+        return None, "modo directo sin factor declarado"
+
     diagramas: dict[str, "BeamDiagram"] = {}
+    diagramas_sup: dict[str, "BeamDiagram"] = {}
+    con_despegue: list[str] = []
+    sin_factor: list[str] = []
     for nombre in sorted({c.name for c in layout.columns[0].loads.factored}):
-        dia = _diagram_for(layout, nombre, factored=True)
-        if dia is not None:
-            diagramas[nombre] = dia
+        par = _diagramas_factorizados(
+            layout, nombre, self_weight.W_total_kN, _factor_cm(nombre)[0]
+        )
+        if par is None:
+            continue
+        diagramas[nombre] = par.inferior
+        if par.despega:
+            con_despegue.append(nombre)
+        if par.superior is None:
+            sin_factor.append(nombre)
+        else:
+            diagramas_sup[nombre] = par.superior
     if not diagramas:
         raise ValueError("No hay ninguna combinación factorizada común a todas las columnas.")
 
@@ -876,7 +1072,11 @@ def solve_combined_footing(
         lambda d: max(d.M_max_positive_kNm, d.M_max_negative_kNm)
     )
     nombre_pos, dia_pos = _gobernante(lambda d: d.M_max_positive_kNm)
-    nombre_neg, dia_neg = _gobernante(lambda d: d.M_max_negative_kNm)
+    if diagramas_sup:
+        nombre_neg = max(diagramas_sup, key=lambda n: (diagramas_sup[n].M_max_negative_kNm, n))
+        dia_neg = diagramas_sup[nombre_neg]
+    else:
+        nombre_neg, dia_neg = None, None
     # Cortante a d de la cara (formalizado por C1, 2026-10-13): E.060 §15.5.2 y
     # §11.1.3.1. Hasta esta fecha se tomaba máx |V| de todo el diagrama, conservador y
     # distinto de la norma (docs/auditoria_cv_cortante_longitudinal_combinada.md). La
@@ -908,7 +1108,10 @@ def solve_combined_footing(
     ancho = layout.transverse_width_m
     rho_min, rho_ref = code.rho_min_temperature(steel.fy_MPa, steel.bar_type)
     minimos = two_face_minimum(ancho, h_m, rho_min, rho_ref)
-    hay_negativo = dia_neg.has_negative_moment
+    hay_negativo = dia_neg is not None and dia_neg.has_negative_moment
+    # §21.12.2.4 (P12-19): con levantamiento sísmico, el mínimo arriba aunque no haya momento.
+    campo_diseno = assess_design_field(_combos_del_campo(layout), B, L)
+    levantamiento = [c.name for c in campo_diseno.seismic_uplift]
 
     def _cara(face: str, Mu: float, x: float, d: float, cover: float, traccionada: bool) -> FaceDesign:
         As_min, gobierna = minimos.for_face(traccionada)
@@ -938,9 +1141,19 @@ def solve_combined_footing(
             d_top, cover_top_m, traccionada=True,
         )
         if hay_negativo
+        # Solo el mínimo por levantamiento sísmico: la sección de referencia para el
+        # desarrollo es el centro, donde la barra dispone de más longitud a cada lado.
+        else _cara(
+            "superior", 0.0, layout.longitudinal_length_m / 2.0,
+            d_top, cover_top_m, traccionada=True,
+        )
+        if levantamiento
         else None
     )
-    combo_de_cara = {"inferior": nombre_pos, "superior": nombre_neg}
+    combo_de_cara = {
+        "inferior": nombre_pos,
+        "superior": nombre_neg if hay_negativo else (levantamiento[0] if levantamiento else None),
+    }
 
     # --- Armado real de cada cara ------------------------------------------
     for cara, cover in ((bottom, cover_bottom_m), (top, cover_top_m)):
@@ -975,13 +1188,21 @@ def solve_combined_footing(
                 ]
                 + ([cara.rebar.note] if cara.rebar else [])
                 + ([cara.rebar.development_note] if cara.rebar else [])
-                + [ENVELOPE_DESIGN_NOTE],
+                + [ENVELOPE_DESIGN_NOTE]
+                + (_notas_despegue(cara.face, con_despegue, sin_factor, levantamiento, hay_negativo)),
                 governing_combo=combo_de_cara[cara.face],
                 code_name="E.060",
-                code_reference=f"§10.2 y §15.4.1; mínimo por {cara.min_governed_by}",
+                code_reference=(
+                    f"§10.2 y §15.4.1; mínimo por {cara.min_governed_by}"
+                    + ("; §21.12.2.4" if cara.face == "superior" and levantamiento else "")
+                ),
                 # El estado incluye ya la longitud de desarrollo y la separación máxima:
-                # `select_face_rebar` degrada a FAIL si alguna no cumple.
-                status=cara.rebar.status if cara.rebar is not None else cara.status,
+                # `select_face_rebar` degrada a FAIL si alguna no cumple. Sin el factor de CM
+                # en una combinación que despega, la cara superior queda NO VERIFICADA (P12-15).
+                status=CheckStatus.worst(
+                    [cara.rebar.status if cara.rebar is not None else cara.status]
+                    + ([CheckStatus.NOT_VERIFIED] if cara.face == "superior" and sin_factor else [])
+                ),
             )
         )
         if cara.status is CheckStatus.FAIL:
@@ -1001,7 +1222,7 @@ def solve_combined_footing(
                 f"límite de {cara.rebar.spacing_limit_m * 100:.1f} cm ({cara.rebar.spacing_reference})."
             )
 
-    if not hay_negativo:
+    if top is None:
         trace.add(
             CalculationTraceEntry(
                 id="flexure_top",
@@ -1010,13 +1231,17 @@ def solve_combined_footing(
                 equation_substituted=(
                     "El diagrama no produce momento negativo en ninguna sección: la cara "
                     "superior no trabaja a tracción por flexión."
+                    if not sin_factor else
+                    "Sin factor de CM del peso propio en " + ", ".join(sin_factor)
+                    + ", combinaciones que despegan: no se puede calcular su momento negativo."
                 ),
                 result_value=0.0, result_unit="kN·m",
                 hypotheses=[
                     "No se diseña acero superior POR FLEXIÓN. El refuerzo por cambios "
                     "volumétricos de §9.7 sigue siendo exigible con independencia de esto."
-                ],
-                code_name="E.060", code_reference="§15.4.1", status=CheckStatus.INFO,
+                ] + _notas_despegue("superior", con_despegue, sin_factor, levantamiento, False),
+                code_name="E.060", code_reference="§15.4.1",
+                status=CheckStatus.NOT_VERIFIED if sin_factor else CheckStatus.INFO,
             )
         )
 
@@ -1078,12 +1303,15 @@ def solve_combined_footing(
         # transversal para las dos cosas, y con columnas rectangulares la franja salía de otro
         # ancho). Es la misma dirección en que D-1c mide la longitud cubierta por las franjas.
         b_col = layout.column_width_along(col, transversal)
+        # Fase 13 (D13-2 A): el voladizo que flexiona se mide desde la sección del elemento; el
+        # desarrollo de la barra, desde la cara (M3 B). Para COLUMNA y PLACA coinciden.
+        b_sec = _ancho_seccion(col, transversal)
         longitudinal = layout.longitudinal_direction
         c_long = layout.column_width_along(col, longitudinal)
         dim_longitudinal = layout.longitudinal_length_m
         ancho_franja = min(c_long + 2.0 * TRANSVERSE_STRIP_EXTENSION_FACTOR * d_bottom, dim_longitudinal)
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
-        cants = (dim_transversal / 2.0 + off - b_col / 2.0, dim_transversal / 2.0 - off - b_col / 2.0)
+        cants = (dim_transversal / 2.0 + off - b_sec / 2.0, dim_transversal / 2.0 - off - b_sec / 2.0)
         combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(
             col, transversal, dim_transversal, b_col, ancho_franja, off, cants,
         )
@@ -1098,7 +1326,7 @@ def solve_combined_footing(
             select_face_rebar(
                 "inferior", res.As_design_m2, width_m=ancho_franja, h_m=h_m,
                 cover_m=cover_bottom_m, fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
-                available_length_m=max(voladizo - cover_bottom_m, 0.0),
+                available_length_m=max(voladizo - (b_col - b_sec) / 2.0 - cover_bottom_m, 0.0),
             )
             if res.As_design_m2 == res.As_design_m2
             else None
@@ -1216,7 +1444,8 @@ def solve_combined_footing(
             continue
         e_transv = M_transv / P_u
         for col in layout.columns:
-            b_col = layout.column_width_along(col, transversal)
+            # Fase 13 (D13-2 A): desde la sección del elemento (§15.5.2).
+            b_col = _ancho_seccion(col, transversal)
             off = col.offset_y_m if transversal == "Y" else col.offset_x_m
             # (voladizo, ¿está del lado de mayor presión?)
             lados = (
@@ -1295,30 +1524,94 @@ def solve_combined_footing(
     # --- Fase 12: campo de diseño de la RESULTANTE (P12-9 B, P12-6 B) ------------
     # La misma verificación que la aislada, con la carga que produce el campo: la
     # resultante de todas las columnas respecto del centroide, como en el punzonamiento.
-    combos_campo = []
-    for nombre in [c.name for c in layout.columns[0].loads.factored]:
-        P_res = Mx_res = My_res = 0.0
-        sismo = False
-        for col in layout.columns:
-            k = _combo_by_name(col, nombre, factored=True)
-            if k is None:
-                continue
-            P_res += k.P_kN
-            Mx_res += k.Mx_kNm + k.P_kN * col.offset_x_m
-            My_res += k.My_kNm + k.P_kN * col.offset_y_m
-            sismo = sismo or k.includes_seismic_loads
-        ex_res, ey_res = (Mx_res / P_res, My_res / P_res) if P_res > 0.0 else (0.0, 0.0)
-        combos_campo.append((nombre, P_res, ex_res, ey_res, sismo))
-    campo_diseno = assess_design_field(combos_campo, B, L)
+    combos_campo = _combos_del_campo(layout)
     trace.add(design_field_trace_entry(campo_diseno))
     if campo_diseno.status is CheckStatus.FAIL:
         descartar("design_field", "resultante_fuera_de_la_huella", None, DESIGN_FIELD_DISCARD_REASON)
-    entrada_levantamiento = uplift_trace_entry(campo_diseno)
+
+    # --- Acero superior TRANSVERSAL (TBD-C16 en la combinada, 2026-11-05) -----------------
+    # El mismo modelo que la aislada (`design_top_reinforcement`, P12-14 a P12-19) con el campo
+    # de la RESULTANTE de todas las columnas. Se evalúa la cara transversal de cada columna con
+    # el plano a lo largo de toda la zapata y gobierna la peor, como en el cortante transversal
+    # (H2: gobierna el voladizo transversal mayor). La dirección longitudinal es `flexure_top`.
+    dir_transversal = "Y" if layout.longitudinal_direction == "X" else "X"
+    combos_sup = []
+    for nombre, P_res, ex_res, ey_res, sismo in combos_campo:
+        f_cm, origen = _factor_cm(nombre)
+        combos_sup.append(TopCombo(nombre, P_res, ex_res, ey_res, sismo, f_cm, origen))
+    transversal_sup: TopDirectionResult | None = None
+    entrada_transversal = None
+    for col in layout.columns:
+        cc = col.placement.column
+        r_col = design_top_reinforcement(
+            B_m=B, L_m=L, h_m=h_m,
+            element_rect=(
+                col.offset_x_m - cc.bx_m / 2, col.offset_x_m + cc.bx_m / 2,
+                col.offset_y_m - cc.by_m / 2, col.offset_y_m + cc.by_m / 2,
+            ),
+            combos=combos_sup, W_total_kN=self_weight.W_total_kN,
+            fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            assumed_db_mm=assumed_bar_diameter_mm, side_cover_m=cover_bottom_m,
+            top_cover=top_cover, seismic_uplift_combos=levantamiento,
+        )
+        res = r_col.y if dir_transversal == "Y" else r_col.x
+        clave = (res.status.severity, res.Mu_kNm)
+        if transversal_sup is None or clave > (transversal_sup.status.severity, transversal_sup.Mu_kNm):
+            transversal_sup = res
+            entrada_transversal = next(
+                e for e in top_reinforcement_trace_entries(r_col)
+                if e.id == f"top_reinforcement_{dir_transversal.lower()}"
+            )
+            entrada_transversal.hypotheses.append(
+                f"Combinada: dirección TRANSVERSAL, cara de {col.label}, la que gobierna entre las "
+                "columnas; campo de la resultante de todas ellas. La dirección longitudinal se "
+                "diseña con el diagrama (flexure_top)."
+            )
+    if entrada_transversal is not None:
+        trace.add(entrada_transversal)
+        if transversal_sup.status is CheckStatus.FAIL:
+            descartar(
+                entrada_transversal.id, "no_cumple", None,
+                TOP_REINFORCEMENT_DISCARD_REASON[dir_transversal],
+            )
+
+    estado_longitudinal = trace.by_id("flexure_top").status
+    resumen_superior = _ResumenAceroSuperior(
+        status=CheckStatus.worst(
+            [estado_longitudinal] + ([transversal_sup.status] if transversal_sup else [])
+        ),
+        summary=(
+            "longitudinal: " + (top.note if top is not None else "sin acero")
+            + " Transversal: " + (transversal_sup.note if transversal_sup else "—")
+        ),
+    )
+    entrada_levantamiento = uplift_trace_entry(campo_diseno, top=resumen_superior)
     if entrada_levantamiento is not None:
         trace.add(entrada_levantamiento)
 
     punzonamientos: list[PunchingShearResult] = []
     for col in layout.columns:
+        if col.placement.column.element_type == "APOYO_SIN_SECCION":
+            # D13-6 A: es una carga, no una columna; no punzona. Se deja constancia en la traza.
+            trace.add(
+                CalculationTraceEntry(
+                    id=f"punching_{col.label}",
+                    description=f"Punzonamiento alrededor del apoyo sin sección {col.label}",
+                    equation_symbolic="apoyo sin sección → no hay perímetro crítico",
+                    equation_substituted=(
+                        f"{col.label} es una carga sin sección (D13-6): entra al diagrama, a la "
+                        f"resultante y a su franja transversal, y no se verifica a punzonamiento."
+                    ),
+                    result_value=0.0, result_unit="—",
+                    hypotheses=[
+                        "D13-6 A (decisión del proyectista, 2026-11-05): la escalera es una carga "
+                        "y no una columna que punzone.",
+                    ],
+                    code_name="E.060", code_reference="§11.12.1.2 (no aplica)",
+                    status=CheckStatus.INFO,
+                )
+            )
+            continue
         evaluadas_punzonamiento = []
         for combo in col.loads.factored:
             P_campo, ex_campo, ey_campo = resultantes_factorizadas.get(
@@ -1326,7 +1619,8 @@ def solve_combined_footing(
             )
             r = check_punching_shear(
                 P_u_column_kN=combo.P_kN, field_P_u_kN=P_campo, B_m=B, L_m=L,
-                bx_m=col.placement.column.bx_m, by_m=col.placement.column.by_m, d_m=d_bottom,
+                # Fase 13 (M1 A): desde la sección del elemento.
+                bx_m=_ancho_seccion(col, "X"), by_m=_ancho_seccion(col, "Y"), d_m=d_bottom,
                 fc_MPa=concrete.fc_MPa, code=code,
                 Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
                 offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
@@ -1377,6 +1671,11 @@ def solve_combined_footing(
     # --- Fase 12: anclaje de cada elemento (P12-5 A) y estribos de borde (P12-7 A) ----
     for col in layout.columns:
         elemento = col.placement.column
+        entrada_seccion = element_section_trace_entry(
+            elemento, entry_id=f"element_section_{col.label}"
+        )
+        if entrada_seccion is not None:
+            trace.add(entrada_seccion)
         anclaje = anchorage_trace_entry(
             elemento, col.loads.factored, h_m, cover_bottom_m, db,
             concrete.fc_MPa, steel.fy_MPa,
@@ -1392,6 +1691,8 @@ def solve_combined_footing(
             L / 2.0 + col.offset_y_m - elemento.by_m / 2.0,
             L / 2.0 - col.offset_y_m - elemento.by_m / 2.0,
         )
+        if elemento.element_type == "APOYO_SIN_SECCION":
+            continue  # §21.12.2.3 es para columnas y bordes de muros: no aplica a una carga
         estribos = edge_stirrups_trace_entry(
             elemento, margenes, h_m,
             any(c.includes_seismic_loads for c in col.loads.factored),
@@ -1433,6 +1734,12 @@ def solve_combined_footing(
         contact_pressure=peor_res, contact_combo=peor_combo,
         diagram=mejor_dia, diagram_combo=mejor_nombre,
         bottom_face=bottom, top_face=top,
+        top_reinforcement_transverse=(
+            transversal_sup
+            if transversal_sup is not None and (transversal_sup.required or sin_factor
+                                                or transversal_sup.status is CheckStatus.NOT_VERIFIED)
+            else None
+        ),
         transverse_strips=tiras, transverse_outside_strips=fuera, shear_longitudinal=shear,
         shear_reinforcement=stirrups, punching=punzonamientos,
         stability=stability,

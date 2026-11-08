@@ -87,10 +87,17 @@ def _resolver(caso, declaracion=None):
 
     from tests.freeze.test_freeze_connected import _solve
 
-    if declaracion is None:
-        return _solve(caso)
-    viga = caso.layout.beam.model_copy(update={"stiffness_declaration": declaracion})
-    layout = caso.layout.model_copy(update={"beam": viga})
+    # P12-20 (aprobado el 2026-11-07): barra vertical declarada (1/2" con gancho) en la copia que
+    # resuelve esta prueba, no en el caso congelado (opción A). Sin ella el anclaje (P12-5)
+    # queda NO VERIFICADO por dato faltante y ninguna terna podría ser CONFORME.
+    def con_barra(elemento):
+        return elemento.model_copy(update={"column": elemento.column.model_copy(update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})
+    layout = caso.layout.model_copy(update={
+        "exterior": con_barra(caso.layout.exterior), "interior": con_barra(caso.layout.interior),
+    })
+    if declaracion is not None:
+        viga = layout.beam.model_copy(update={"stiffness_declaration": declaracion})
+        layout = layout.model_copy(update={"beam": viga})
     return _solve(dataclasses.replace(caso, layout=layout))
 
 
@@ -237,7 +244,16 @@ def test_el_rotulo_CONFORME_exige_la_declaracion_Y_todo_lo_demas():
     def rotulo(nombre, declaracion):
         caso = next(c for c in CONNECTED_CASES if c.name == nombre)
         viga = caso.layout.beam.model_copy(update={"stiffness_declaration": declaracion})
-        r = _solve(dataclasses.replace(caso, layout=caso.layout.model_copy(update={"beam": viga})))
+        # P12-20 (aprobado el 2026-11-07): barra vertical declarada en la copia, no en el caso
+        # congelado; sin ella el anclaje (P12-5) deja NO VERIFICADA cualquier terna.
+        def con_barra(elemento):
+            return elemento.model_copy(update={"column": elemento.column.model_copy(
+                update={"vertical_bar": '1/2"', "vertical_bar_hooked": True})})
+        layout = caso.layout.model_copy(update={
+            "beam": viga, "exterior": con_barra(caso.layout.exterior),
+            "interior": con_barra(caso.layout.interior),
+        })
+        r = _solve(dataclasses.replace(caso, layout=layout))
         abiertos = tuple(e.open_tbd for e in r.trace.entries if e.open_tbd)
         return status_label(r.overall_status, abiertos), abiertos
 

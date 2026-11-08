@@ -31,6 +31,14 @@ COMMON_SPACINGS_M = {0.10, 0.15, 0.20, 0.25, 0.30}
 class AlternativeMetrics(BaseModel):
     concrete_volume_m3: float = Field(..., description="B * L * h")
     steel_mass_kg: float = Field(..., description="Masa de la parrilla inferior en ambas direcciones")
+    # MA B (decisión del proyectista, 2026-11-07), aditivo. El acero de la cara superior que NO
+    # entra en `steel_mass_kg`: la parrilla superior de la aislada y de cada zapata de la
+    # conectada, y el superior TRANSVERSAL de la combinada (su cara superior longitudinal ya
+    # estaba en `steel_mass_kg`). None = no hay. El orden y la búsqueda siguen con
+    # `steel_mass_kg` (limitación declarada); el total es la suma de los dos.
+    top_steel_mass_kg: float | None = Field(
+        default=None, description="Acero de la cara superior no incluido en steel_mass_kg [kg]"
+    )
     footing_area_m2: float
     max_plan_dimension_m: float
     excavation_volume_m3: float = Field(..., description="B * L * Df -- volumen de excavación aproximado")
@@ -47,6 +55,22 @@ class AlternativeMetrics(BaseModel):
             "Menor = más simple de construir. Documentada para poder ajustarse."
         ),
     )
+
+
+def top_steel_mass_kg(candidate: FootingCandidate, cover_m: float) -> float | None:
+    """Masa de la parrilla superior (MA B): As colocado × largo de barra recta de borde a borde
+    menos el recubrimiento lateral, como la inferior. Sin ganchos ni traslapes. None si no hay."""
+    sup = getattr(candidate, "top_reinforcement", None)
+    if sup is None:
+        return None
+    volumen = 0.0
+    hay = False
+    for res, largo in ((sup.x, candidate.B_m), (sup.y, candidate.L_m)):
+        if res.rebar is None:
+            continue
+        hay = True
+        volumen += res.rebar.As_provided_m2 * max(largo - 2.0 * cover_m, 0.0)
+    return volumen * STEEL_DENSITY_KGM3 if hay else None
 
 
 def compute_metrics(candidate: FootingCandidate, Df_m: float, cover_m: float) -> AlternativeMetrics:
@@ -71,6 +95,7 @@ def compute_metrics(candidate: FootingCandidate, Df_m: float, cover_m: float) ->
     return AlternativeMetrics(
         concrete_volume_m3=concrete_volume,
         steel_mass_kg=steel_mass,
+        top_steel_mass_kg=top_steel_mass_kg(candidate, cover_m),
         footing_area_m2=candidate.B_m * candidate.L_m,
         max_plan_dimension_m=max(candidate.B_m, candidate.L_m),
         excavation_volume_m3=candidate.B_m * candidate.L_m * Df_m,

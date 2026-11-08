@@ -83,9 +83,19 @@ def compute_combined_metrics(
         + (0.5 if result.top_face is not None else 0.0)
     )
 
+    # MA B: el superior transversal, que no entra en `steel_mass_kg` (barras a lo largo del
+    # ancho, de borde a borde menos el recubrimiento lateral, como las franjas).
+    t = result.top_reinforcement_transverse
+    superior = (
+        t.rebar.As_provided_m2 * max(
+            (result.L_m if result.longitudinal_direction == "X" else result.B_m)
+            - 2.0 * result.bottom_face.cover_m, 0.0) * STEEL_DENSITY_KGM3
+        if t is not None and t.rebar is not None else None
+    )
     return AlternativeMetrics(
         concrete_volume_m3=area * result.h_m,
         steel_mass_kg=_steel_mass_kg(result),
+        top_steel_mass_kg=superior,
         footing_area_m2=area,
         max_plan_dimension_m=max(result.B_m, result.L_m),
         excavation_volume_m3=area * Df_m,

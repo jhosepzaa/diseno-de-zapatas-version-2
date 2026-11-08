@@ -219,6 +219,24 @@ export default function ConnectedInputPanel({
               </div>
             );
           })}
+          {(["x", "y"] as const).map((eje) => {
+            const clave = eje === "x" ? "top_hook_type_x" : "top_hook_type_y";
+            return (
+              <div className="combo-field" key={`sup-${eje}`}>
+                <label title="Gancho de la barra SUPERIOR, aparte del inferior (P12-21 B). Nunca se asume: solo cuenta si lo declara.">
+                  Gancho superior {eje.toUpperCase()}<span className="hint-mark" aria-hidden="true">?</span>
+                </label>
+                <select
+                  value={c[clave] ?? "ninguno"}
+                  onChange={(e) => setColumna(cual, { [clave]: e.target.value as "ninguno" | "90" | "180" })}
+                >
+                  <option value="ninguno">Sin gancho</option>
+                  <option value="90">90°</option>
+                  <option value="180">180°</option>
+                </select>
+              </div>
+            );
+          })}
         </div>
         {cual === "exterior" && sinGanchoHaciaLindero(value) && (
           <div className="note warn" role="note">

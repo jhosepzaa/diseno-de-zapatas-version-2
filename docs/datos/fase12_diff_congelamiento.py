@@ -17,7 +17,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-NUEVAS = ("design_field", "uplift_top_steel", "anchorage", "edge_stirrups")
+NUEVAS = ("design_field", "uplift_top_steel", "anchorage", "edge_stirrups", "top_reinforcement")
 
 
 def _es_nueva(clave: str) -> bool:

@@ -242,6 +242,22 @@ export default function AlternativeDetailView({
             <RebarTable title="Dirección X" options={alt.rebar_options_x} chosen={alt.rebar_x_label} />
             <RebarTable title="Dirección Y" options={alt.rebar_options_y} chosen={alt.rebar_y_label} />
 
+            <div style={{ marginBottom: 16 }}>
+              <h4>Acero superior — E.060 §15.4.1 y §21.12.2.4</h4>
+              {alt.top_rebar_x_label || alt.top_rebar_y_label ? (
+                <p>
+                  Dirección X: <span className="mono">{alt.top_rebar_x_label ?? "no se requiere"}</span>
+                  {" · "}
+                  Dirección Y: <span className="mono">{alt.top_rebar_y_label ?? "no se requiere"}</span>
+                </p>
+              ) : (
+                <p className="muted">
+                  No se requiere: ninguna combinación produce momento negativo y no hay levantamiento
+                  sísmico. El detalle está en la traza (top_reinforcement_x / _y).
+                </p>
+              )}
+            </div>
+
             {alt.short_direction && (
               <div>
                 <h4>Distribución en la dirección corta — E.060 §15.4.4 (ec. 15-1)</h4>

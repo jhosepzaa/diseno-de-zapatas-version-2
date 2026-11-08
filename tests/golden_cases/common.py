@@ -14,6 +14,12 @@ CODE = E060ConcreteCode()
 CONTACT_MODEL = KernCheckModel()
 
 COLUMN_40x40 = Column(shape="cuadrada", bx_m=0.40, by_m=0.40)
+# P12-20 (aprobado por el proyectista el 2026-11-07): la misma columna con la barra vertical
+# DECLARADA (1/2" con gancho, la supuesta del proyecto). Sin ella el anclaje de P12-5 queda NO
+# VERIFICADO por dato faltante y PASS deja de ser alcanzable. COLUMN_40x40 no se toca.
+COLUMN_40x40_CON_BARRA = COLUMN_40x40.model_copy(
+    update={"vertical_bar": '1/2"', "vertical_bar_hooked": True}
+)
 CONCRETE_21 = MaterialConcrete(fc_MPa=21.0, unit_weight_kNm3=24.0)
 STEEL_420 = MaterialSteel(fy_MPa=420.0, bar_type="corrugada")
 SOIL_150_BRUTA = SoilProfile(

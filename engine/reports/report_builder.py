@@ -120,6 +120,37 @@ def _rebar_tables(alternative: Alternative) -> list[ReportTable]:
                 ),
             )
         )
+    # Fase 12, P12-6 A: acero de la cara superior, tal como lo resolvió el motor. Solo existe
+    # cuando alguna dirección lo requiere o falta el factor de CM (P12-15).
+    sup = getattr(c, "top_reinforcement", None)
+    if sup is not None:
+        filas = []
+        for res in (sup.x, sup.y):
+            rb = res.rebar
+            filas.append([
+                res.direction,
+                "sí" if res.required else "no",
+                _f(res.Mu_kNm) if res.Mu_kNm > 0 else "—",
+                _f(res.flexure.As_design_m2 * 1e4) if res.flexure is not None else "—",
+                f"{rb.bar_designation} @ {rb.spacing_m * 100:.1f} cm" if rb is not None else "—",
+                _f(rb.ld_required_m * 1000, 0) if rb is not None else "—",
+                _f(rb.ld_available_m * 1000, 0) if rb is not None else "—",
+                res.status.value,
+            ])
+        tables.append(
+            ReportTable(
+                title="Acero de la cara superior (E.060 §15.4.1 y §21.12.2.4)",
+                headers=["Dirección", "Se requiere", "Mu⁻ (kN·m)", "As diseño (cm²)", "Armado",
+                         "ld req. (mm)", "ld disp. (mm)", "Estado"],
+                rows=filas,
+                note=(
+                    "Momento negativo en la cara del elemento con el contacto unilateral de la "
+                    "carga total Pu + f_CM·W (P12-14 A); con levantamiento sísmico, el mínimo en las "
+                    "dos direcciones (P12-19). El gancho de la barra superior solo cuenta si se "
+                    "declara (P12-21 B). Detalle en la traza: top_reinforcement_x y _y."
+                ),
+            )
+        )
     return tables
 
 
@@ -150,6 +181,8 @@ def _comparison_table(alternative_set: AlternativeSet, limit: int = 20) -> Repor
             _f(a.candidate.contact_pressure.qmax_kPa, 1),
             _f(a.metrics.concrete_volume_m3, 3),
             _f(a.metrics.steel_mass_kg, 1),
+            # MA B: acero superior aparte; «—» si no hay.
+            _f(a.metrics.top_steel_mass_kg, 1) if a.metrics.top_steel_mass_kg is not None else "—",
             a.candidate.overall_status.value,
         ]
         for a in alternative_set.valid[:limit]
@@ -161,7 +194,7 @@ def _comparison_table(alternative_set: AlternativeSet, limit: int = 20) -> Repor
     return ReportTable(
         title="Alternativas válidas",
         headers=["ID", "B (m)", "L (m)", "h (m)", "Acero X", "Acero Y",
-                 "q máx (kPa)", "V. concreto (m³)", "Acero (kg)", "Estado"],
+                 "q máx (kPa)", "V. concreto (m³)", "Acero inferior (kg)", "Acero superior (kg)", "Estado"],
         rows=rows,
         note=note,
     )
@@ -383,6 +416,8 @@ def build_report(
             ReportRow(label="Relación L/B máxima", value=_f(geometry_params.max_LB_ratio)),
             ReportRow(label="Gancho declarado en X", value=depth_params.hook_type_x),
             ReportRow(label="Gancho declarado en Y", value=depth_params.hook_type_y),
+            ReportRow(label="Gancho de la barra superior en X", value=depth_params.top_hook_type_x),
+            ReportRow(label="Gancho de la barra superior en Y", value=depth_params.top_hook_type_y),
             ReportRow(label="Interpretación de E.060 §15.7", value=min_depth_interpretation,
                       reference="Siempre el peralte efectivo d ≥ 300 mm (interpretación adoptada)"),
         ],

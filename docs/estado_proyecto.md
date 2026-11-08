@@ -2,6 +2,52 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
+Última actualización: 2026-11-08.
+
+## Integración de la planta en `main` · 2026-11-08
+
+Decisión del proyectista: integrar `claude/agente` (hasta `8cd448a`: lector F2K y Excel, barra
+vertical por defecto rotulada SUPUESTO) y aprobar el diff de `baseline_proyecto.json`. Respaldo:
+etiqueta `respaldo-main-antes-planta-20261108`.
+
+**Qué cambia en el baseline de proyecto** (36 claves, comprobadas contra el diff revisado):
+- P1: G1, G2 y el proyecto vuelven a PASS y CONFORME;
+- P2: G2 y G3 vuelven a PASS y CONFORME;
+- P2/G3: h 0,40 → 0,45 m, 1,656 → 1,863 m³, 56,05 → 59,39 kg, 72 → 70 aceptadas, porque a 0,40 m la
+  barra de 1/2" con gancho no se ancla en compresión (P12-5 A);
+- las peticiones derivadas llevan `element_type`, `vertical_bar` y `vertical_bar_hooked`.
+
+Invariante: `baseline.json` y `baseline_connected.json` no cambian. Solo cambian G3 y los estados.
+
+**Pendiente anotado:** cuatro pruebas de la planta esperan NO VERIFICADA y con la barra por defecto
+dan CONFORME. Pedido en el registro maestro (`D:/zapata-codex/docs/coordinacion_claude_codex_agente.md`,
+entrada del 2026-11-08). Sustituye al pendiente de las cinco pruebas de abajo.
+
+## Integración de la fase 12 en `main` · 2026-11-07
+
+Decisión del proyectista: integrar `fase12-placas` en `main` sin esperar a la sesión de planta.
+Respaldo previo: etiqueta `respaldo-main-antes-fase12-20261107`.
+
+Validación del merge:
+- pytest: 3001 aprobadas y 4 omitidas;
+- Vitest: 181 de 181;
+- tsc, ESLint y build sin errores;
+- Playwright: 30 aprobadas y 2 omitidas.
+
+**Pendientes anotados (no se corrigen en esta sesión).** Cinco pruebas fallan por una sola causa: el
+elemento no declara la barra vertical, y el anclaje (P12-5 A) queda NO VERIFICADO por dato faltante.
+Se comprobó con un experimento, ya revertido: con 1/2" con gancho supuesto, las cinco pasan.
+- `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`
+- `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`
+- `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`
+- `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`
+- `ui/e2e/proyecto_planta.e2e.ts` («Grupo G2» espera CONFORME)
+
+Las cuatro primeras son de la sesión de planta. La quinta recorre un proyecto creado desde la
+planta, cuyos elementos no llevan barra. Las cinco se resuelven cuando el agente o la derivación
+de la planta declaren la barra por defecto (`docs/prompt_codex_barra_vertical_por_defecto.md`).
+Pedido en `docs/coordinacion_claude_codex_agente.md`.
+
 Última actualización: 2026-11-05.
 
 ## Preparación de prueba: datos D13, F2K/Excel y barras · 2026-11-05
@@ -250,8 +296,8 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 8b · Archivo del proyecto en planta | **hecho** (2026-11-02): guardar siempre (v2 completo o borrador v2 con lo que falta), abrir con validación entera, convertir una cimentación suelta en proyecto, recientes, cambios sin guardar, nombre y unidades del proyecto | `docs/archivo_proyecto_planta.md` |
 | 10 · Memoria del proyecto | **hecha** (2026-11-02): memoria del proyecto completo en las unidades del proyecto (formato de memoria de cimentaciones: normas, materiales, suelo, cargas, combinaciones, planta, cuadro, diseño por cimentación, conjunto, metrado, decisiones, conclusiones y anexo); resultados de las memorias individuales en las unidades elegidas; **defecto de unidades corregido** en los valores por defecto, en la planta (2026-11-02) y en la API general (2026-11-03). **Casos de proyecto congelados** (2026-11-03, aprobados): `tests/freeze/baseline_proyecto.json`, dos proyectos (dos aisladas en tonf; conectada, combinada y aislada en SI). **Decisión A** (2026-11-03): en la planta la posición de la combinada la elige el programa salvo que se declare | `docs/fase10_memoria_proyecto.md` |
 | 11 · Cierre con E2E y auditoría | **hecha** (2026-11-03): E2E del flujo completo de un proyecto vacío a la memoria y el archivo (terreno, columna a mano, cargas a mano y de ETABS, agente sin clave y con tarjeta simulada, reglas R1–R3, diseño, 3D, memoria, guardar). Auditoría: 15 hallazgos; corregidos los 4 altos (proyecto no SI guardado como borrador; combinada sin recubrimiento superior; datos perdidos al cambiar de unidades; columnas con y sin sismo en un grupo, F11-1 con la decisión A + B: aviso y «Completar con cero») y los de presentación; después, F11-4 (motivo del rechazo del motor en la planta) y F11-11 (la pestaña 03 se llama «Cimentaciones»); abiertos dos pedidos a la sesión de planta | `docs/fase11_cierre_e2e_auditoria.md` |
-| 12 · Cimentación de placas | **implementación en la rama `fase12-placas`** (2026-11-04), decisiones P12-1 a P12-9 aprobadas: placa rectangular como columna alargada, FS al volteo con sismo declarable, anclaje del elemento (§15.7), campo de diseño fuera de la huella (FAIL), levantamiento sísmico (NO VERIFICADO, TBD-C16) y §21.12.2.3 (INFO). **Congelamiento pendiente de aprobación** (sin cambios de números; estados PASS → NO VERIFICADO por el anclaje sin datos). En análisis: placas irregulares (P12-10 a P12-13) y acero superior (P12-14 a P12-19). Falta la derivación de la planta (pedido a la sesión de planta) | `docs/fase12_analisis_cimentacion_placas.md`, `docs/fase12_implementacion_placas.md`, `docs/fase12_diff_congelamiento.md` |
-| 13 · Edificio dual y cimentación corrida | **decisiones D13-1 a D13-8 cerradas** (2026-11-05, recomendaciones aprobadas; zona Z4 y perfil S2): corrida como cuarta tipología, `MURO_ALBANILERIA`, cuerpo rígido declarado, conectada de doble lindero eje por eje, concreto simple o ciclópeo solo bajo muros sin columnas de pórtico, escalera en combinada con el muro D. Implementación pendiente; condicionada a P12-20 y P12-14 a P12-19 | `docs/fase13_revision_modelo_dual.md`, `docs/fase13_analisis_cimentacion_corrida.md` |
+| 12 · Cimentación de placas | **implementación en la rama `fase12-placas`** (2026-11-04), decisiones P12-1 a P12-9 aprobadas: placa rectangular como columna alargada, FS al volteo con sismo declarable, anclaje del elemento (§15.7), campo de diseño fuera de la huella (FAIL), levantamiento sísmico y §21.12.2.3 (INFO). Acero superior (P12-14 a P12-19) hecho en las tres tipologías el 2026-11-05: TBD-C16 cerrado; en la combinada el diagrama longitudinal usa el contacto unilateral con despegue. P12-21 cerrada el 2026-11-07 (B: gancho de la barra superior declarado aparte). **Congelamiento aprobado y regenerado el 2026-11-07** (P12-20, opción A: sin cambios de números; estados PASS → NO VERIFICADO por el anclaje sin datos; `docs/p12_20_revision_congelamiento.md`). Placas irregulares fuera de alcance. Falta la derivación de la planta (pedido a la sesión de planta) | `docs/fase12_analisis_cimentacion_placas.md`, `docs/fase12_implementacion_placas.md`, `docs/fase12_diff_congelamiento.md` |
+| 13 · Edificio dual y cimentación corrida | **decisiones D13-1 a D13-8 cerradas** (2026-11-05, recomendaciones aprobadas; zona Z4 y perfil S2): corrida como cuarta tipología, `MURO_ALBANILERIA`, cuerpo rígido declarado, conectada de doble lindero eje por eje, concreto simple o ciclópeo solo bajo muros sin columnas de pórtico, escalera en combinada con el muro D. **Paso 1 hecho el 2026-11-07**: muro de albañilería con M1 A, M2 A y M3 B, y masa del acero superior aparte (MA B), en `docs/fase13_paso1_decisiones_muro_albanileria.md`. Paso 2 (apoyo sin sección) hecho el mismo día; C1 a C3 decididas (`docs/fase13_pasos2y3_decisiones.md`), con el concreto simple solo en la corrida. Siguen los pasos 4 a 6 del §8 | `docs/fase13_revision_modelo_dual.md`, `docs/fase13_analisis_cimentacion_corrida.md` |
 
 Abierto de la integración:
 - ~~un modelo de prueba de ETABS 16 y de ETABS 22~~: resuelto con el modelo «MOD 01 1908 V1

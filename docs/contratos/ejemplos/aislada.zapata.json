@@ -6,6 +6,9 @@
   "peticion": {
     "project_name": "Demostración de contrato - aislada",
     "column": {
+      "element_type": "COLUMNA",
+      "vertical_bar": null,
+      "vertical_bar_hooked": null,
       "shape": "cuadrada",
       "bx_m": 0.4,
       "by_m": 0.4,
@@ -27,13 +30,14 @@
       "cohesion_kPa": null,
       "FS_sliding_required": null,
       "FS_overturning_required": null,
+      "FS_overturning_seismic_required": null,
       "allow_temporary_increase_30pct": false,
       "allow_seismic_reduction_80pct": false,
+      "surcharge_kPa": 0.0,
       "founded_on_rock": false,
       "use_effective_area_e050_art28": false,
       "qadm_declared_for_effective_area": false,
-      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra.",
-      "surcharge_kPa": 0.0
+      "source_notes": "Datos sintéticos de tests para demostrar el contrato; no usar como parámetros de obra."
     },
     "search": {
       "B_min_m": 2.0,
@@ -48,7 +52,11 @@
       "h_step_m": 0.05,
       "cover_override_mm": null,
       "hook_type_x": "ninguno",
-      "hook_type_y": "ninguno"
+      "hook_type_y": "ninguno",
+      "top_hook_type_x": "ninguno",
+      "top_hook_type_y": "ninguno",
+      "self_weight_dead_load_factor": null,
+      "top_cover": null
     },
     "units": {
       "force": "kN",

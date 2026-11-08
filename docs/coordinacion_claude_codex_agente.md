@@ -9,6 +9,15 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Recepción de la integración aprobada · 2026-11-08 · Codex
+
+Se incorpora main hasta **8fee863** a claude/agente, con autorización expresa del
+proyectista para el merge local. Se conservan ambos bloques de coordinación.
+La aprobación de P12-20 y del baseline_proyecto ya fue ejecutada por la sesión principal
+(20f4817); los pendientes históricos de aprobación de abajo quedan resueltos por esa entrega.
+Esta sesión valida y adapta planta a los contratos, sin editar algoritmos de engine,
+contratos existentes de API ni baselines. No escribe main y no hace push.
+
 ## Entrega y contratos del motor · 2026-11-08 · sesión principal
 
 Commits en `main`: `45a22fc` (fase 12 integrada), `b66cd0c` (interfaz y acero superior),
@@ -61,6 +70,37 @@ Validación en `integracion-planta-20261108`: pytest con la planta, 3103 aprobad
 actualizar una prueba de la sesión principal (placa rectangular en grupo): los 3 del baseline de
 proyecto y los 4 de arriba siguen abiertos. Vitest 193 de 193; tsc y lint sin errores.
 
+
+## Pedido: barra vertical en cuatro pruebas de la planta y del agente · 2026-11-07 · sesión principal
+
+El proyectista aprobó el congelamiento de la fase 12 (P12-20, opción A,
+`docs/p12_20_revision_congelamiento.md`) y la propuesta para las pruebas que esperan CONFORME.
+Estas cuatro son de la sesión de planta (CLAUDE.md §15) y fallan SOLO porque el elemento no
+declara la barra vertical (P12-5 A: anclaje NO VERIFICADO por dato faltante). Se comprobó con un
+experimento: con 1/2" con gancho supuesto, las cuatro pasan.
+- `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`
+- `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`
+- `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`
+- `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`
+
+Pedido: declarar 1/2" con gancho (`vertical_bar`, `vertical_bar_hooked`) en los elementos de esas
+pruebas, o que lo declare el agente por defecto cuando llegue el encargo de la barra por defecto
+(`docs/prompt_codex_barra_vertical_por_defecto.md`). No cambiar la expectativa de CONFORME.
+
+Además, la prueba E2E `ui/e2e/proyecto_planta.e2e.ts` (de la sesión principal) falla por lo mismo:
+el proyecto se crea desde la planta y sus elementos no llevan barra. Se resolverá con la misma
+entrega (la derivación de la planta debe llevar `vertical_bar` y `vertical_bar_hooked` a la
+petición del grupo). Integrado en `main` el 2026-11-07 con estas cinco pruebas anotadas.
+
+## Aviso: gancho de la barra superior · 2026-11-07 · sesión principal
+
+Decisión del proyectista P12-21 B: el gancho de la barra SUPERIOR se declara aparte del de la
+parrilla inferior. Campos nuevos, aditivos y con «ninguno» por defecto:
+`search.top_hook_type_x/_y` (aislada) y `exterior/interior.top_hook_type_x/_y` (conectada).
+Con la columna en el borde y levantamiento, la barra superior recta no cabe hacia el borde, igual
+que la inferior: el agente debería tratarlo como hoy trata `hook_type_x/_y` en las zapatas de
+lindero. Si se declara por defecto, va rotulado como SUPUESTO, y esa política la confirma antes
+el proyectista. No regenerar `baseline_proyecto.json`.
 
 ## Entrega de preparación de prueba · 2026-11-05 · Codex
 

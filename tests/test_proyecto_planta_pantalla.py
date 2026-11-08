@@ -86,7 +86,13 @@ def test_un_elemento_no_puede_estar_en_dos_grupos_vivos_ni_una_placa_en_ninguno(
     # Rechazado, el elemento queda libre.
     p["grupos"][0]["aprobacion"] = {"estado": "rechazado", "decidido_en": "2026-10-31T00:00:00Z"}
     assert _crear(p, "aislada", ["C2"])["grupo"] == "G2"
-    assert "fuera de alcance" in _crear(BASE, "aislada", ["P1"], esperado=422)["detail"]
+    # P12-1 A: la placa rectangular se diseña como una columna alargada, así que entra en un grupo.
+    # La placa en L sigue fuera de alcance (decisión del proyectista, 2026-11-05).
+    assert _crear(BASE, "aislada", ["P1"])["grupo"] == "G1"
+    con_l = copy.deepcopy(BASE)
+    con_l["elementos"].append({"id": "PL", "tipo": "placa_L", "x_m": 3, "y_m": 3, "seccion": {"forma": "L", "alas": [
+        {"cx_m": 0.0, "cy_m": 0.0, "bx_m": 1.0, "by_m": 0.25}, {"cx_m": 0.4, "cy_m": 0.5, "bx_m": 0.25, "by_m": 1.0}]}})
+    assert "fuera de alcance" in _crear(con_l, "aislada", ["PL"], esperado=422)["detail"]
 
 
 def test_disenar_da_el_estado_y_las_piezas_3d_reconstruidas_a_mano():
