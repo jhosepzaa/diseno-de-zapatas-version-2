@@ -17,8 +17,13 @@ import { fetchReference } from "../lib/api";
  */
 const SIN_REFUERZO = "SIN_REFUERZO";
 
+type Tipo = "COLUMNA" | "PLACA" | "MURO_ALBANILERIA" | "APOYO_SIN_SECCION";
+
 export interface ElementoSoportadoValor {
-  element_type?: "COLUMNA" | "PLACA" | "MURO_ALBANILERIA";
+  element_type?: Tipo;
+  /** Solo para el apoyo sin sección (D13-6): se fija en 0; las demás dimensiones las edita el panel. */
+  bx_m?: number;
+  by_m?: number;
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
 }
@@ -37,10 +42,12 @@ function designaciones(): Promise<string[]> {
 }
 
 export function ElementoSoportado({
-  valor, onChange,
+  valor, onChange, permitirApoyo = false,
 }: {
   valor: ElementoSoportadoValor;
   onChange: (cambio: ElementoSoportadoValor) => void;
+  /** D13-6: el apoyo sin sección (la escalera) solo existe en la zapata combinada. */
+  permitirApoyo?: boolean;
 }) {
   const id = useId();
   const [barras, setBarras] = useState<string[]>([]);
@@ -51,6 +58,7 @@ export function ElementoSoportado({
   }, []);
   const terminacion = valor.vertical_bar_hooked == null ? "" : valor.vertical_bar_hooked ? "gancho" : "recta";
   const esMuro = valor.element_type === "MURO_ALBANILERIA";
+  const esApoyo = valor.element_type === "APOYO_SIN_SECCION";
   const sinRefuerzo = valor.vertical_bar === SIN_REFUERZO;
   const faltan = !sinRefuerzo && (!valor.vertical_bar || valor.vertical_bar_hooked == null);
   return (
@@ -60,20 +68,27 @@ export function ElementoSoportado({
           <label htmlFor={`${id}-tipo`}>Elemento</label>
           <select id={`${id}-tipo`} value={valor.element_type ?? "COLUMNA"}
             onChange={(e) => {
-              const tipo = e.target.value as "COLUMNA" | "PLACA" | "MURO_ALBANILERIA";
+              const tipo = e.target.value as Tipo;
+              if (tipo === "APOYO_SIN_SECCION") {
+                // Una carga sin sección: bx = by = 0 y sin barra (D13-6).
+                onChange({ element_type: tipo, bx_m: 0, by_m: 0, vertical_bar: null, vertical_bar_hooked: null });
+                return;
+              }
+              const desdeApoyo = esApoyo ? { bx_m: 0.4, by_m: 0.4 } : {};
               // «Sin refuerzo vertical» solo existe para el muro de albañilería.
               onChange(tipo !== "MURO_ALBANILERIA" && sinRefuerzo
-                ? { element_type: tipo, vertical_bar: null, vertical_bar_hooked: null }
-                : { element_type: tipo });
+                ? { element_type: tipo, vertical_bar: null, vertical_bar_hooked: null, ...desdeApoyo }
+                : { element_type: tipo, ...desdeApoyo });
             }}>
             <option value="COLUMNA">Columna</option>
             <option value="PLACA">Placa (muro de concreto)</option>
             <option value="MURO_ALBANILERIA">Muro de albañilería</option>
+            {permitirApoyo && <option value="APOYO_SIN_SECCION">Apoyo sin sección (escalera)</option>}
           </select>
         </div>
         <div className="combo-field">
           <label htmlFor={`${id}-barra`}>Barra vertical</label>
-          <select id={`${id}-barra`} value={valor.vertical_bar ?? ""}
+          <select id={`${id}-barra`} value={valor.vertical_bar ?? ""} disabled={esApoyo}
             onChange={(e) => onChange(e.target.value === SIN_REFUERZO
               ? { vertical_bar: SIN_REFUERZO, vertical_bar_hooked: null }
               : { vertical_bar: e.target.value === "" ? null : e.target.value })}>
@@ -87,7 +102,7 @@ export function ElementoSoportado({
         </div>
         <div className="combo-field">
           <label htmlFor={`${id}-term`}>Terminación en la zapata</label>
-          <select id={`${id}-term`} value={terminacion} disabled={sinRefuerzo}
+          <select id={`${id}-term`} value={terminacion} disabled={sinRefuerzo || esApoyo}
             onChange={(e) => onChange({
               vertical_bar_hooked: e.target.value === "" ? null : e.target.value === "gancho",
             })}>
@@ -97,6 +112,12 @@ export function ElementoSoportado({
           </select>
         </div>
       </div>
+      {esApoyo && (
+        <p className="hint">
+          Apoyo sin sección: es una carga sobre la zapata (D13-6). Entra al diagrama y lleva su
+          franja transversal; no punzona ni tiene barra que anclar.
+        </p>
+      )}
       {esMuro && (
         <p className="hint">
           Muro de albañilería: la flexión, el cortante y el punzonamiento se miden desde el punto
@@ -104,7 +125,9 @@ export function ElementoSoportado({
         </p>
       )}
       <p className="hint">
-        {sinRefuerzo
+        {esApoyo
+          ? "Sin barra que anclar."
+          : sinRefuerzo
           ? "Declarado sin refuerzo vertical propio: el refuerzo que se ancla es el de las columnas de confinamiento, que se verifican como columnas."
           : faltan
           ? "Sin la barra vertical y su terminación, el anclaje en la zapata (E.060 §15.7) queda NO VERIFICADO."

@@ -789,7 +789,11 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
                         critical_section_sides=p.critical_section_sides,
                         alpha_s=p.alpha_s, ratio=p.ratio, governing_ratio=p.governing_ratio, status=p.status.value,
                     )
-                    for col, p in zip(specs, a.result.punching)
+                    # D13-6: el apoyo sin sección no punzona y no tiene fila.
+                    for col, p in zip(
+                        [s for s in specs if s.column.element_type != "APOYO_SIN_SECCION"],
+                        a.result.punching,
+                    )
                 ],
                 stability=_stability_out(a.result),
                 status=a.result.overall_status.value,

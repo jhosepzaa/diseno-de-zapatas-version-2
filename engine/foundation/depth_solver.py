@@ -606,6 +606,11 @@ def evaluate_candidate(
     # (bit a bit lo de antes). Para el muro de albañilería, el punto medio entre eje y cara. El
     # desarrollo y el acero superior siguen en la cara (M3 B).
     seccion = element_section(column)
+    if column.element_type == "APOYO_SIN_SECCION":
+        raise ValueError(
+            "Un apoyo sin sección solo se admite en la zapata combinada (D13-6): no hay sección "
+            "que punzone ni de la que medir la flexión en una zapata propia."
+        )
     cants_x_flex = seccion.cantilevers(cants_x, column.bx_m, "X")
     cants_y_flex = seccion.cantilevers(cants_y, column.by_m, "Y")
     entrada_seccion = element_section_trace_entry(column)

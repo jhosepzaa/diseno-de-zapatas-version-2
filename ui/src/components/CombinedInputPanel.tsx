@@ -281,7 +281,7 @@ export default function CombinedInputPanel({
                 {num(`bx (${u.length})`, c.bx_m, (n) => setColumna(i, conDimension(c, { bx_m: n })))}
                 {num(`by (${u.length})`, c.by_m, (n) => setColumna(i, conDimension(c, { by_m: n })))}
               </div>
-              <ElementoSoportado valor={c} onChange={(cambio) => setColumna(i, cambio)} />
+              <ElementoSoportado valor={c} permitirApoyo onChange={(cambio) => setColumna(i, cambio)} />
 
               {modo === "directo" && c.combinations.map((k, j) => (
                 <div className="combo-fields" key={j}>

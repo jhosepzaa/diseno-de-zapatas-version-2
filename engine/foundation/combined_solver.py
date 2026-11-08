@@ -1591,6 +1591,27 @@ def solve_combined_footing(
 
     punzonamientos: list[PunchingShearResult] = []
     for col in layout.columns:
+        if col.placement.column.element_type == "APOYO_SIN_SECCION":
+            # D13-6 A: es una carga, no una columna; no punzona. Se deja constancia en la traza.
+            trace.add(
+                CalculationTraceEntry(
+                    id=f"punching_{col.label}",
+                    description=f"Punzonamiento alrededor del apoyo sin sección {col.label}",
+                    equation_symbolic="apoyo sin sección → no hay perímetro crítico",
+                    equation_substituted=(
+                        f"{col.label} es una carga sin sección (D13-6): entra al diagrama, a la "
+                        f"resultante y a su franja transversal, y no se verifica a punzonamiento."
+                    ),
+                    result_value=0.0, result_unit="—",
+                    hypotheses=[
+                        "D13-6 A (decisión del proyectista, 2026-11-05): la escalera es una carga "
+                        "y no una columna que punzone.",
+                    ],
+                    code_name="E.060", code_reference="§11.12.1.2 (no aplica)",
+                    status=CheckStatus.INFO,
+                )
+            )
+            continue
         evaluadas_punzonamiento = []
         for combo in col.loads.factored:
             P_campo, ex_campo, ey_campo = resultantes_factorizadas.get(
@@ -1670,6 +1691,8 @@ def solve_combined_footing(
             L / 2.0 + col.offset_y_m - elemento.by_m / 2.0,
             L / 2.0 - col.offset_y_m - elemento.by_m / 2.0,
         )
+        if elemento.element_type == "APOYO_SIN_SECCION":
+            continue  # §21.12.2.3 es para columnas y bordes de muros: no aplica a una carga
         estribos = edge_stirrups_trace_entry(
             elemento, margenes, h_m,
             any(c.includes_seismic_loads for c in col.loads.factored),

@@ -532,11 +532,17 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
   - M2 A: «sin refuerzo vertical propio» se declara (`vertical_bar = "SIN_REFUERZO"`, solo en el
     muro) y da INFO; sin declarar, NO VERIFICADO;
   - M3 B: el acero superior y el desarrollo se miden desde la CARA del muro.
+- **`APOYO_SIN_SECCION`** (D13-6 A, S1 A, 2026-11-07): la escalera; carga con bx = by = 0, solo
+  en la combinada. Diagrama y franja transversal sin sección; no punzona ni ancla.
 - **Reparto longitudinal:** cuerpo rígido DECLARADO por el proyectista; sin declaración, NO
   VERIFICADO. Sin Winkler: no hay k_s.
 - **Lindero:** vigas de conexión a lo largo de los pórticos, con conectada de doble lindero,
   eje por eje. Es hipótesis de modelación, no norma.
-- **Concreto simple o ciclópeo:** solo bajo muros sin columnas de pórtico (E.060 §22.2.3 c).
+- **Concreto simple o ciclópeo:** SOLO en zapatas corridas (C2, 2026-11-07; la aislada, la
+  conectada y la combinada son siempre armadas y se rechaza la petición), y dentro de la corrida
+  solo bajo muros sin columnas de pórtico (E.060 §22.2.3 c). Con levantamiento sísmico, la corrida
+  simple es FAIL (C1: §21.12.2.4 exige refuerzo superior). Cortante según el cap. 22 (C3).
+  `docs/fase13_pasos2y3_decisiones.md`.
   - El f'c declarado del ciclópeo es el de DISEÑO, ≤ 10 MPa (§22.10.2.3).
   - El de la matriz se declara aparte, ≥ 14 MPa (§22.10.1 a).
 - **Signos de ETABS:**

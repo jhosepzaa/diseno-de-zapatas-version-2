@@ -372,7 +372,7 @@ export interface UnitsInput {
 /** Fase 12: qué es el elemento soportado y con qué barra ancla en la zapata (E.060 §15.7). */
 export interface ElementoSoportadoInput {
   /** Fase 13 (D13-2 A): MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2). */
-  element_type?: "COLUMNA" | "PLACA" | "MURO_ALBANILERIA";
+  element_type?: "COLUMNA" | "PLACA" | "MURO_ALBANILERIA" | "APOYO_SIN_SECCION";
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
 }

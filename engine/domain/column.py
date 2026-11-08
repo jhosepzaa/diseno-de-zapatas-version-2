@@ -24,7 +24,12 @@ ColumnShape = Literal["rectangular", "cuadrada"]
 # Fase 13, D13-2 A (2026-11-05): MURO_ALBANILERIA SÍ cambia el cálculo. Excepción declarada a
 # P12-1: la sección crítica va al punto medio entre el eje y la cara (E.060 §15.4.2), y la regla
 # vive en `engine/foundation/element_section.py`.
-ElementType = Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA"]
+#
+# Fase 13, D13-6 A y S1 A (2026-11-07): APOYO_SIN_SECCION, la escalera. Es una CARGA puntual sin
+# sección: entra al diagrama y a la resultante y lleva franja transversal de ancho sin sección,
+# pero no punzona ni tiene refuerzo que anclar. Solo la admite la zapata combinada; bx = by = 0.
+ElementType = Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA", "APOYO_SIN_SECCION"]
+SECTIONLESS_SUPPORT = "APOYO_SIN_SECCION"
 
 # M2 A (2026-11-07): el muro de albañilería CONFINADA no tiene refuerzo vertical propio: está en
 # las columnas de confinamiento (E.070 12.2), que se verifican como columnas. Se DECLARA con este
@@ -34,8 +39,9 @@ VERTICAL_BAR_NONE = "SIN_REFUERZO"
 
 class Column(BaseModel):
     shape: ColumnShape
-    bx_m: float = Field(..., gt=0, description="Dimensión de columna en X [m]")
-    by_m: float = Field(..., gt=0, description="Dimensión de columna en Y [m]")
+    # ge=0 solo para el apoyo sin sección (D13-6); `_dimensiones_segun_tipo` exige > 0 a los demás.
+    bx_m: float = Field(..., ge=0, description="Dimensión de columna en X [m]")
+    by_m: float = Field(..., ge=0, description="Dimensión de columna en Y [m]")
     element_type: ElementType = Field(
         default="COLUMNA",
         description=(
@@ -71,6 +77,19 @@ class Column(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _dimensiones_segun_tipo(self) -> "Column":
+        if self.element_type == SECTIONLESS_SUPPORT:
+            if self.bx_m != 0.0 or self.by_m != 0.0:
+                raise ValueError("Un apoyo sin sección (D13-6) se declara con bx = by = 0.")
+            if self.vertical_bar is not None or self.vertical_bar_hooked is not None:
+                raise ValueError("Un apoyo sin sección no tiene barra vertical que declarar.")
+        elif self.bx_m <= 0.0 or self.by_m <= 0.0:
+            raise ValueError(
+                f"bx y by deben ser mayores que cero (recibido {self.bx_m} × {self.by_m} m)."
+            )
+        return self
+
+    @model_validator(mode="after")
     def _muro_con_espesor(self) -> "Column":
         # El espesor del muro es su lado MENOR; con los dos iguales sería ambiguo en qué
         # dirección actúa la regla de §15.4.2 (element_section.py).
@@ -83,9 +102,10 @@ class Column(BaseModel):
 
     @property
     def element_label(self) -> str:
-        return {"PLACA": "placa", "MURO_ALBANILERIA": "muro de albañilería"}.get(
-            self.element_type, "columna"
-        )
+        return {
+            "PLACA": "placa", "MURO_ALBANILERIA": "muro de albañilería",
+            SECTIONLESS_SUPPORT: "apoyo sin sección",
+        }.get(self.element_type, "columna")
 
     @model_validator(mode="after")
     def _cuadrada_consistente(self) -> "Column":
@@ -98,6 +118,8 @@ class Column(BaseModel):
     def plausibility_warnings(self) -> list[PlausibilityWarning]:
         warnings = []
         lo, hi = COLUMN_DIM_RANGE_M
+        if self.element_type == SECTIONLESS_SUPPORT:
+            return warnings
         for name, value in (("bx_m", self.bx_m), ("by_m", self.by_m)):
             # Una placa es larga por definición: solo se mira el mínimo.
             largo = self.element_type in ("PLACA", "MURO_ALBANILERIA")

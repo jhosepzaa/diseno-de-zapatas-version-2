@@ -128,7 +128,8 @@ class SupportedElementInput(BaseModel):
     sin ellos queda NO VERIFICADA. Diámetros por designación del catálogo: unidad de obra."""
 
     # Fase 13 (D13-2 A), aditivo: MURO_ALBANILERIA cambia la sección crítica (E.060 §15.4.2).
-    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA"] = "COLUMNA"
+    # Fase 13 (D13-6 A): APOYO_SIN_SECCION solo en la combinada, con bx = by = 0.
+    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA", "APOYO_SIN_SECCION"] = "COLUMNA"
     # M2 A (2026-11-07): «SIN_REFUERZO» solo en el muro de albañilería confinada.
     vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4", o SIN_REFUERZO')
     vertical_bar_hooked: bool | None = None
@@ -328,6 +329,13 @@ class DesignRequest(BaseModel):
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "DesignRequest":
         _expandir_conjunto_estandar(self, [self.load_cases], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _sin_apoyo_sin_seccion(self) -> "DesignRequest":
+        # D13-6: el apoyo sin sección solo existe en la combinada.
+        if self.column.element_type == "APOYO_SIN_SECCION":
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
         return self
 
 
@@ -1422,6 +1430,13 @@ class ConnectedDesignRequest(BaseModel):
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "ConnectedDesignRequest":
         _expandir_conjunto_estandar(self, [self.exterior.load_cases, self.interior.load_cases], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _sin_apoyo_sin_seccion(self) -> "ConnectedDesignRequest":
+        # D13-6: el apoyo sin sección solo existe en la combinada.
+        if "APOYO_SIN_SECCION" in (self.exterior.element_type, self.interior.element_type):
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
         return self
 
 
