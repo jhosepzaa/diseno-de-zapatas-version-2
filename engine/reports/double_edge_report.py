@@ -10,7 +10,7 @@ from __future__ import annotations
 import html
 import re
 
-from engine.foundation.double_edge import DoubleEdgeResult, EJE_POR_EJE_NOTE, TORSION_NOTE
+from engine.foundation.double_edge import DoubleEdgeResult, EJE_POR_EJE_NOTE, REACTION_NOTE, TORSION_NOTE
 from engine.optimization.double_edge_generator import DoubleEdgeAlternative
 from engine.reports.combined_report import render_combined_report_html
 from engine.reports.report_units import ReportUnits
@@ -111,6 +111,7 @@ def render_double_edge_report_html(
 <li>Cada viga se resuelve como un cuerpo rígido con la misma recta de presión sobre sus dos tramos
 tributarios (L1 A). No es exigencia de la norma: E.060 §15.2.6 pide evaluar la conexión según su rigidez,
 y la respuesta la da el proyectista.</li>
+<li>{_e(REACTION_NOTE)}</li>
 <li>{_e(TORSION_NOTE)}</li>
 <li>Lo que la viga entrega a la corrida entra como una carga sin sección en su eje: no punzona.</li>
 </ul>

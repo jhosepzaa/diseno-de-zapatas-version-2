@@ -190,6 +190,89 @@ def test_la_carga_del_tramo_se_reduce_al_eje_de_su_columna():
     assert k.Mx_kNm == pytest.approx(2 * 30.0 * (A_COL - A_MURO) * -1.0 * -1.0 * -1.0, rel=1e-12)
 
 
+def _corrida_con_vuelco(et, B, signo, S_ext):
+    """Las cargas de sus elementos, con ±S en los dos extremos: el vuelco del muro en su plano."""
+    lay = _corrida(et, B, 200.0, 30.0, signo)
+    columnas = []
+    for c in lay.columns:
+        ds = {f"{et}1": -S_ext, f"{et}2": +S_ext}.get(c.label, 0.0)
+        columnas.append(c.model_copy(update={"loads": _cargas(c.loads.service[0].P_kN + ds)}))
+    return lay.model_copy(update={"columns": columnas})
+
+
+def test_la_carga_del_eje_es_la_reaccion_de_la_corrida_con_contacto_total():
+    """A mano: P + W = 2·260 + W, e = S·6/(P + W) desde el centro, q(s) lineal a lo largo."""
+    B, S_ext = 1.0, 30.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    W = B * LARGO * DF * GAMMA
+    P = 2 * 260.0
+    Pt = P + W
+    M = S_ext * (EJES[1] - EJES[0])  # par de ±S, separado 6 m
+    q = lambda s: Pt / (B * LARGO) + M * s / (B * LARGO**3 / 12.0)
+    R1 = B * 6.0 * (q(-6.0) + q(0.0)) / 2.0
+    k1, k2 = tramo_loads(lay, t1, "X", W).service[0], tramo_loads(lay, t2, "X", W).service[0]
+    assert k1.P_kN == pytest.approx(R1 - W / 2.0, rel=1e-9)
+    assert k1.P_kN + k2.P_kN == pytest.approx(P, rel=1e-9)
+    assert k1.P_kN == pytest.approx(260.0 - M / 6.0 * 0.75, rel=1e-9)
+
+
+def test_el_momento_sobre_el_eje_de_la_corrida_sigue_siendo_el_de_sus_cargas():
+    B, S_ext = 1.0, 30.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1 = tributary_tramos(lay, ["A1", "A2"])[0]
+    W = B * LARGO * DF * GAMMA
+    k = tramo_loads(lay, t1, "X", W).service[0]
+    t_col, t_muro = -(B / 2.0 - A_COL), -(B / 2.0 - A_MURO)
+    propio = (200.0 - S_ext) * t_col + 2 * 30.0 * t_muro
+    assert k.Mx_kNm + k.P_kN * t_col == pytest.approx(propio, rel=1e-9)
+
+
+def test_con_despegue_a_lo_largo_la_reaccion_es_la_del_bloque_triangular():
+    """e > L/6: q(s) triangular de longitud 3·(L/2 − e), y el tramo levantado solo devuelve su parte."""
+    B, S_ext = 1.0, 350.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    W = B * LARGO * DF * GAMMA
+    Pt = 2 * 260.0 + W
+    M = S_ext * 6.0
+    e = M / Pt
+    assert e > LARGO / 6.0, "El caso existe para que despegue"
+    a = 3.0 * (LARGO / 2.0 - e)
+    q_max = 2.0 * Pt / (a * B)
+    # Tramo 2, de s = 0 al extremo cargado: la cuña va de s = 6 − a a s = 6.
+    q_en_0 = q_max * (a - 6.0) / a if a > 6.0 else 0.0
+    R2 = B * (q_max + q_en_0) / 2.0 * min(a, 6.0)
+    k2 = tramo_loads(lay, t2, "X", W).service[0]
+    assert k2.P_kN == pytest.approx(R2 - W / 2.0, rel=1e-9)
+    k1 = tramo_loads(lay, t1, "X", W).service[0]
+    assert k1.P_kN + k2.P_kN == pytest.approx(2 * 260.0, rel=1e-9)
+
+
+def test_la_diferencia_va_en_su_propia_componente():
+    """Con composición: no es de ningún caso, y por eso ni estabiliza ni se reduce con el sismo."""
+    from engine.domain.loads import ComponentAction, LoadComposition
+
+    B = 1.0
+    lay = _corrida_con_vuelco("A", B, -1.0, 30.0)
+    columnas = []
+    for c in lay.columns:
+        def con(k):
+            return k.model_copy(update={"composition": LoadComposition(components=[ComponentAction(
+                case_name="CM", kind="CM", factor=1.0, P_kN=k.P_kN, Mx_kNm=k.Mx_kNm, My_kNm=k.My_kNm, Hx_kN=0.0, Hy_kN=0.0,
+            )], dead_load_factor=1.0)})
+        columnas.append(c.model_copy(update={"loads": LoadCaseSet(
+            service=[con(k) for k in c.loads.service], factored=[con(k) for k in c.loads.factored],
+        )}))
+    lay = lay.model_copy(update={"columns": columnas})
+    t1 = tributary_tramos(lay, ["A1", "A2"])[0]
+    k = tramo_loads(lay, t1, "X", B * LARGO * DF * GAMMA).service[0]
+    assert sum(c.P_kN for c in k.composition.components) == pytest.approx(k.P_kN, rel=1e-12)
+    assert k.composition.total("P_kN", {"CM"}) == pytest.approx(200.0 - 30.0 + 60.0, rel=1e-12)
+    reparto = [c for c in k.composition.components if c.kind == "REPARTO"]
+    assert len(reparto) == 1 and reparto[0].P_kN == pytest.approx(30.0 * 0.25, rel=1e-9)
+
+
 # --- Lo que la viga entrega a la corrida ----------------------------------------------------------
 
 def test_con_todo_simetrico_la_viga_restituye_el_momento_y_no_reparte_carga():
@@ -199,7 +282,7 @@ def test_con_todo_simetrico_la_viga_restituye_el_momento_y_no_reparte_carga():
     tie = _vigas()[0]
     ta, tb = tributary_tramos(a.layout, ["A1", "A2"])[0], tributary_tramos(b.layout, ["E1", "E2"])[0]
     r = solve_beam_tie(tie, a, b, ta, tb, soil=SUELO, concrete=CONCRETO, steel=ACERO)
-    nodo = _nodo_de_viga(a, tie, ta, r.corrected.exterior, "X")
+    nodo = _nodo_de_viga(a, tie, ta, r.corrected.exterior, r.input_a, "X")
     k = nodo.loads.service[0]
     assert k.P_kN == pytest.approx(0.0, abs=1e-9)
     # Momento de las cargas propias del tramo sobre el centro de la corrida:

@@ -59,7 +59,9 @@ from engine.foundation.combined_solver import CombinedFootingResult, solve_combi
 from engine.domain.search_parameters import DepthSearchParameters
 from engine.foundation.connected_solver import _system_trace
 from engine.foundation.depth_solver import evaluate_candidate
+from engine.foundation.self_weight import compute_self_weight
 from engine.foundation.strip_footing import StripDeclaration
+from engine.foundation.unilateral_contact import ContactFieldImpossible, solve_unilateral_contact
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
 from engine.results.footing_candidate import FootingCandidate
@@ -76,6 +78,15 @@ EJE_POR_EJE_NOTE = (
     "una parrilla, y se resuelve eje por eje, con el tramo tributario de la corrida como zapata de "
     "cada extremo. Es hipótesis de modelación, no norma."
 )
+REACTION_NOTE = (
+    "L6 A (decisión del proyectista): la carga vertical de cada eje es la reacción de la corrida sobre "
+    "su tramo, según el contacto a lo largo (D13-3 A), menos el peso del tramo; el vuelco del muro en su "
+    "plano lo resuelve la continuidad, no cada tramo solo. El momento transversal sigue siendo el de sus "
+    "cargas, sobre el eje de la corrida. Una sola pasada: esa reacción se calcula sin excentricidad "
+    "transversal y sin lo que la viga le devuelve a la corrida."
+)
+REDISTRIBUTION_CASE = "reparto a lo largo de la corrida"
+REDISTRIBUTION_KIND = "REPARTO"
 TORSION_NOTE = (
     "L3 A (decisión del proyectista): Tu en el eje de la viga, sumando los momentos de las cargas del "
     "lado y descontando la parte del momento de la reacción proporcional a la longitud de ese lado. "
@@ -199,11 +210,61 @@ def _accion(comp: ComponentAction, eje_viga: str, P: float, M: float, factor_sig
     })
 
 
-def tramo_loads(layout: CombinedFootingLayout, tramo: Tramo, eje_viga: str) -> LoadCaseSet:
-    """La carga del tramo, reducida al eje de su columna en la dirección de la viga.
+def _factor_peso(combo: LoadCombination) -> float:
+    """Factor del peso de la corrida en la combinación: el mismo criterio que D10C-1."""
+    if combo.composition is None or combo.type is not LoadCombinationType.FACTORIZADA:
+        return 1.0
+    return combo.composition.dead_load_factor or 0.0
 
-    `M = Σ (M_j + P_j·(t_j − t_col))`: el mismo momento que producen los elementos sobre el centro de
-    la corrida, una vez que la conectada le suma `P·offset` de la columna (E.050 28.1)."""
+
+def tramo_reaction_kN(
+    layout: CombinedFootingLayout, tramo: Tramo, nombre: str, W_total_kN: float,
+) -> tuple[float, float]:
+    """(reacción de la corrida sobre el tramo, peso factorizado del tramo), L6 A.
+
+    El campo es el del contacto a lo largo: la resultante de TODOS los elementos, con su peso, y sin
+    excentricidad transversal, que es la que restituyen las vigas."""
+    a_lo_largo_x = layout.longitudinal_direction == "X"
+    P = M = 0.0
+    k = None
+    for c in layout.columns:
+        k = _combo(c, nombre)
+        P += k.P_kN
+        M += (k.Mx_kNm + k.P_kN * c.offset_x_m) if a_lo_largo_x else (k.My_kNm + k.P_kN * c.offset_y_m)
+    Wu = _factor_peso(k) * W_total_kN
+    Pt = P + Wu
+    if Pt <= 0.0:
+        raise ValueError(f"DESPEGUE: en «{nombre}» la corrida no tiene carga hacia abajo (P + W = {Pt:.2f} kN).")
+    e = M / Pt
+    try:
+        campo = (
+            solve_unilateral_contact(Pt, layout.B_m, layout.L_m, e, 0.0) if a_lo_largo_x
+            else solve_unilateral_contact(Pt, layout.B_m, layout.L_m, 0.0, e)
+        )
+    except ContactFieldImpossible as exc:
+        raise ValueError(f"DESPEGUE: en «{nombre}» la resultante cae fuera de la corrida: {exc}") from exc
+    largo = layout.longitudinal_length_m
+    s0, s1 = tramo.start_m - largo / 2.0, tramo.end_m - largo / 2.0
+    R = (
+        campo.force_over_rectangle(s0, s1, -layout.L_m / 2.0, layout.L_m / 2.0) if a_lo_largo_x
+        else campo.force_over_rectangle(-layout.B_m / 2.0, layout.B_m / 2.0, s0, s1)
+    )
+    return R, Wu * tramo.length_m / largo
+
+
+def tramo_loads(
+    layout: CombinedFootingLayout, tramo: Tramo, eje_viga: str, W_total_kN: float | None = None,
+) -> LoadCaseSet:
+    """Lo que recibe el eje de su tramo, reducido al eje de su columna en la dirección de la viga.
+
+    El momento es `M = Σ (M_j + P_j·t_j) − P·t_col`: una vez que la conectada le suma `P·offset` de la
+    columna (E.050 28.1), queda el de las cargas del tramo sobre el eje de la corrida.
+
+    Con `W_total_kN`, P es la reacción de la corrida sobre el tramo menos su peso (L6 A). Sin él, la
+    suma de sus cargas directas.
+
+    La diferencia con las cargas directas no es de ningún caso: va en una componente propia, que ni
+    estabiliza ni se reduce con el sismo, porque con despegue a lo largo no es lineal en los casos."""
     t_col = _offset_t(layout, tramo.column)
 
     def una(nombre: str, tipo: LoadCombinationType) -> LoadCombination:
@@ -222,6 +283,19 @@ def tramo_loads(layout: CombinedFootingLayout, tramo: Tramo, eje_viga: str) -> L
                     _accion(g, eje_viga, g.P_kN, _momento_t(g, eje_viga) + g.P_kN * brazo)
                     for g in k.composition.components
                 ]
+        if W_total_kN is not None:
+            R, Wu = tramo_reaction_kN(layout, tramo, nombre, W_total_kN)
+            P_eje = R - Wu
+            diferencia = P_eje - P
+            P = P_eje
+            M -= diferencia * t_col
+            if hay_comp:
+                comps.append(ComponentAction(
+                    case_name=REDISTRIBUTION_CASE, kind=REDISTRIBUTION_KIND, factor=1.0, P_kN=diferencia,
+                    Mx_kNm=-diferencia * t_col if eje_viga == "X" else 0.0,
+                    My_kNm=-diferencia * t_col if eje_viga == "Y" else 0.0,
+                    Hx_kN=0.0, Hy_kN=0.0,
+                ))
         composicion = None
         if hay_comp:
             composicion = LoadComposition(
@@ -256,6 +330,8 @@ class BeamStatics:
     layout: ConnectedFootingLayout
     tramo_a: Tramo | None
     tramo_b: Tramo | None
+    input_a: LoadCaseSet | None
+    input_b: LoadCaseSet | None
     footprints: object
     corrected: object
     beam_statics: list[ConnectingBeamStatics]
@@ -271,10 +347,21 @@ def solve_beam_tie(
     """El sistema plano de una viga y su diseño, con los motores existentes."""
     eje_viga = a.edge[0]
 
+    def peso(side: LineSide) -> float:
+        return compute_self_weight(
+            B_m=side.layout.B_m, L_m=side.layout.L_m, h_m=side.h_m, Df_m=soil.Df_m,
+            concrete_unit_weight_kNm3=concrete.unit_weight_kNm3, soil_unit_weight_kNm3=soil.gamma_kNm3,
+        ).W_total_kN
+
+    entradas = {
+        "a": None if tramo_a is None else tramo_loads(a.layout, tramo_a, eje_viga, peso(a)),
+        "b": None if tramo_b is None else tramo_loads(b.layout, tramo_b, eje_viga, peso(b)),
+    }
+
     def extremo(side: LineSide, nombre: str, tramo: Tramo) -> ConnectedElement:
         return ConnectedElement(
             label=f"{side.label}/{nombre}", column=tramo.column.placement.column,
-            loads=tramo_loads(side.layout, tramo, eje_viga),
+            loads=entradas["a"] if side is a else entradas["b"],
             anchor=EdgeAnchor(
                 edge=side.edge, face_clearance_m=max(_holgura(side.layout, tramo.column, side.edge), 0.0),
             ),
@@ -344,15 +431,15 @@ def solve_beam_tie(
         seismic=seismic or SeismicContext(qadm_kPa=soil.qadm_kPa),
         stirrup_diameter_mm=stirrup_diameter_mm, n_legs=n_legs,
     )
-    return BeamStatics(tie, layout, tramo_a, tramo_b, huellas, corregidas, estatica, diseno)
+    return BeamStatics(
+        tie, layout, tramo_a, tramo_b, entradas["a"], entradas["b"], huellas, corregidas, estatica, diseno,
+    )
 
 
 def _nodo_de_viga(
-    side: LineSide, tie: BeamTie, tramo: Tramo, corregidas: LoadCaseSet, eje_viga: str
+    side: LineSide, tie: BeamTie, tramo: Tramo, corregidas: LoadCaseSet, propias: LoadCaseSet, eje_viga: str,
 ) -> ColumnOnFooting:
-    """Lo que la viga le entrega a la corrida: la carga corregida menos la carga propia del tramo."""
-    propias = tramo_loads(side.layout, tramo, eje_viga)
-
+    """Lo que la viga le entrega a la corrida: la carga corregida menos la que el eje recibió de ella."""
     def resta(c: LoadCombination, p: LoadCombination) -> LoadCombination:
         comp = None
         if c.composition is not None:
@@ -473,7 +560,7 @@ def tributary_trace_entry(side: LineSide, tramos: list[Tramo]) -> CalculationTra
         ),
         result_value=sum(largos),
         result_unit="m",
-        hypotheses=[EJE_POR_EJE_NOTE],
+        hypotheses=[EJE_POR_EJE_NOTE, REACTION_NOTE],
         code_name="N/A (criterio de modelación)",
         code_reference="Sin artículo: hipótesis de modelación aceptada por el proyectista (D13-4 A)",
         status=CheckStatus.INFO,
@@ -530,7 +617,8 @@ def solve_double_edge(
         for r in resueltas:
             par = _tramo_y_cargas(r, which)
             if par is not None:
-                salida.append(_nodo_de_viga(side, r.tie, par[0], par[1], eje_viga))
+                propias = r.input_a if which == "a" else r.input_b
+                salida.append(_nodo_de_viga(side, r.tie, par[0], par[1], propias, eje_viga))
         return salida
 
     nodos_a, nodos_b = nodos(a, "a"), nodos(b, "b")
