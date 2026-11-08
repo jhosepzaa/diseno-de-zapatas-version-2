@@ -179,6 +179,14 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
     propias unidades lo devuelve idéntico."""
     if "combination_set" not in original:
         salida.pop("combination_set", None)
+    # Campos aditivos del paso 5 (2026-11-08): sin declarar, no aparecen.
+    if "interior_anchor" not in original:
+        salida.pop("interior_anchor", None)
+    muro = original.get("strip")
+    if isinstance(muro, dict) and isinstance(salida.get("strip"), dict):
+        for campo in ("wall_side_anchorage_declared", "top_hook_type_transverse"):
+            if campo not in muro:
+                salida["strip"].pop(campo, None)
     if original.get("combination_set"):
         if "combination_definitions" in original:
             salida["combination_definitions"] = original["combination_definitions"]

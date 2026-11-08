@@ -163,6 +163,38 @@ sus cargas. Una sola pasada, sin iterar con lo que la viga devuelve: es hipótes
 Con despegue a lo largo, esa reacción no es lineal en los casos. La diferencia con las cargas directas va en una
 componente propia, `REPARTO`, que ni estabiliza ni se reduce con el sismo.
 
+## 4 ter. Ensayo con los datos reales (2026-11-08)
+
+Líneas A y E de `D:/zapata-codex/proyectos/Edificio-4-niveles/proyecto-importado.zapata.json`, con las
+combinaciones E.060/E.030 del programa. **Esto es un ensayo, no un diseño.** Son SUPUESTOS de este ensayo, no
+datos del proyecto:
+- viga de 0,35 × 0,70 m (d = 0,62 m);
+- zapatas concéntricas de 2,00 × 2,00 × 0,60 m en 79, 84, 89 y 94;
+- ganchos de 90° en esas zapatas y en la barra superior de la corrida;
+- rigidez (§15.2.6) y detalle de anclaje (L5 A) declarados.
+
+Barrido: 8 anchos por línea (0,40 a 1,80 m) y 16 parejas de peraltes (0,60 a 0,90 m), unos 4 minutos.
+
+| FS al deslizamiento | Sistemas | DESPEGUE en algún eje | Otro FAIL | Aceptadas |
+|---|---|---|---|---|
+| 1,50, adoptado por el programa | 1024 | 958 | 66, todos con deslizamiento | 0 |
+| 1,25, E.020 art. 22.1, declarado | 1020 | 958 | 61 | 1 |
+
+La aceptada, DL-001: B = 1,00 m y h = 0,80 m en las dos líneas, unos 44,9 m³, **NO VERIFICADA**. Las ocho vigas y
+las cuatro zapatas salen conformes (Mu⁻ de 141 a 201 kN·m). Queda sin verificar:
+
+- **Torsión (TBD-C17):** Tu = 98 kN·m en U2 +SY frente a φ·Tth = 56,9 kN·m, en las dos corridas.
+- **Punzonamiento de las columnas extremas** 56, 6, 61 y 11: en U3 ±SY la columna está en tracción y el cuerpo
+  libre local de H2 no queda demostrado.
+
+Observaciones:
+- El deslizamiento lo gobierna S2 +SY: H ≈ 680 kN a lo largo del muro. El FS depende mucho del peso de la corrida,
+  y el ancho no puede crecer sin que despegue el eje 1.
+- El despegue del eje 1 (tramo corto, de 2,33 m, con poca reacción) es sensible a las dimensiones de la zapata
+  concéntrica, que aquí son supuestas: conviene buscarlas, no declararlas.
+- Las vigas de los ejes 3 a 6 pasan bajo las columnas interiores de esos mismos ejes (106 y 116 en y = 7,90; 71 en
+  10,25; 66 en 14,10; 96 en 18,25). El modelo no lo mira: **falta comprobar la interferencia** con sus zapatas.
+
 ## 5. Implementación prevista (tras las decisiones)
 
 1. `ConnectedElement.anchor` también en la interior y el modelo que resulte de §2 bis, con la interior
@@ -170,5 +202,9 @@ componente propia, `REPARTO`, que ni estabiliza ni se reduce con el sismo.
 2. `strip.beam_restoring`: momentos de las vigas para la resultante de la corrida.
 3. Orquestación por par de líneas (A y E): ancho común por línea, en el motor.
 4. Verificación de torsión según L3.
-5. API, memoria, pantalla y contrato a la planta. Los ejes 1 y 2, de A a una columna interior, ya los
-   resuelve la conectada actual, con el tramo tributario como zapata de lindero.
+5. API, memoria, pantalla y contrato a la planta.
+
+**Estado:** hechos del 1 al 4, la API (`/api/design-double-edge`, `/api/report-double-edge`) y la memoria. Los ejes
+1 y 2, de una corrida a una columna interior, los resuelve `BeamTie.far_footing` en el mismo sistema, porque su
+tramo también restituye el momento de la corrida. **Sin hacer:** la pantalla, la búsqueda de las zapatas
+concéntricas y la interferencia de las vigas.

@@ -39,7 +39,7 @@ class DoubleEdgeSearch(BaseModel):
     h_min_m: float = Field(default=0.50, gt=0)
     h_max_m: float = Field(default=1.00, gt=0)
     h_step_m: float = Field(default=0.10, gt=0)
-    max_systems: int = Field(default=400, gt=0)
+    max_systems: int = Field(default=1500, gt=0)
     self_weight_dead_load_factor: float | None = None
 
 
