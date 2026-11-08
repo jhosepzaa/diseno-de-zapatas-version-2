@@ -66,6 +66,7 @@ from engine.domain.connected_layout import (
     Footprints,
     check_beam_support_supported,
     check_couple_mode_compatible,
+    check_double_edge_supported,
 )
 from engine.foundation.self_weight import compute_self_weight
 from engine.domain.loads import (
@@ -1492,6 +1493,11 @@ def _distribute_rigid_body(
     e_res_int = x_R_int - fi.centroid_m
     M_ext_corr = sentido * (e_res_ext * R_ext) - P_ext_corr * offset_ext
     M_int_corr = sentido * (e_res_int * R_int)
+    if layout.interior.anchor is not None:
+        # Doble lindero (L1 A): su columna también va descentrada, y el término es el mismo que
+        # el de la exterior. Sin `anchor` no existe y la concéntrica no cambia ni un bit.
+        a2 = layout.interior.anchor.axis_distance_to_column_center_m(layout.interior.column)
+        M_int_corr -= P_int_corr * layout.interior.anchor.offset_sign() * (fi.length_m / 2.0 - a2)
 
     delta_P = P_ext_corr - combo_ext.P_kN
 
@@ -1617,6 +1623,7 @@ def distribute_couple(
     # ejecuta: sin esta guarda la combinación incompatible volvería a entrar por ahí.
     check_couple_mode_compatible(layout.analysis_model, layout.couple_transfer_mode)
     check_beam_support_supported(layout.beam.support_mode)
+    check_double_edge_supported(layout.analysis_model, layout.exterior.anchor, layout.interior.anchor)
     estrategia = DISTRIBUTION_STRATEGIES[layout.analysis_model]
     return _checked(
         estrategia(layout, footprints, combo_ext, combo_int, soil, concrete_unit_weight_kNm3)

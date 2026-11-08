@@ -1,7 +1,8 @@
 # Fase 13 · paso 5 · Conectada de doble lindero (análisis, 2026-11-08)
 
 **Decidido por el proyectista el 2026-11-08: L1 A, L2 A y L3 A.** L1 se aprobó sobre las ecuaciones
-de §2, que resultaron no ser las del `CUERPO_RIGIDO` del motor: **pendiente de confirmar, ver §2 bis.**
+de §2, que resultaron no ser las del `CUERPO_RIGIDO` del motor (§2 bis). **Confirmada el mismo día con
+el modelo A de §2 bis: el `CUERPO_RIGIDO` existente, generalizado. §2 queda como historial.**
 
 Tipo de tarea: **análisis** (CLAUDE.md §17). **Nada de esto está implementado.** D13-4 A ya está
 aprobada: vigas de conexión a lo largo de los pórticos en X, eje por eje, con el tramo tributario

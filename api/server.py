@@ -1175,6 +1175,12 @@ def _build_connected_layout(request: schemas.ConnectedDesignRequest):
             loads=mapping.build_loads(
                 request.interior.combinations, units, request.interior.load_cases, request.combination_definitions
             ),
+            anchor=(
+                None if request.interior_anchor is None else EdgeAnchor(
+                    edge=request.interior_anchor.edge,
+                    face_clearance_m=length_to_m(request.interior_anchor.face_clearance_m, units.length),
+                )
+            ),
             hook_type_x=request.interior.hook_type_x,
             hook_type_y=request.interior.hook_type_y,
             top_hook_type_x=request.interior.top_hook_type_x,

@@ -1132,6 +1132,8 @@ export interface ConnectedDesignRequest {
   exterior: ConnectedColumnInput;
   interior: ConnectedColumnInput;
   anchor: EdgeAnchorInput;
+  /** Fase 13: la segunda zapata también junto a un lindero, en el borde opuesto. */
+  interior_anchor?: EdgeAnchorInput | null;
   beam: ConnectingBeamInput;
   axis_distance_m: number;
   longitudinal_axis: string;

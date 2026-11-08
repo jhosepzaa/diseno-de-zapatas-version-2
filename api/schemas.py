@@ -1440,6 +1440,9 @@ class ConnectedDesignRequest(BaseModel):
     exterior: ConnectedColumnInput
     interior: ConnectedColumnInput
     anchor: EdgeAnchorInput = Field(default_factory=EdgeAnchorInput)
+    # Fase 13, L1 A: la segunda zapata también junto a un lindero, en el borde opuesto. Solo con
+    # CUERPO_RIGIDO. None = concéntrica, como siempre.
+    interior_anchor: EdgeAnchorInput | None = None
     beam: ConnectingBeamInput
     axis_distance_m: float = Field(..., gt=0)
     longitudinal_axis: str = "X"

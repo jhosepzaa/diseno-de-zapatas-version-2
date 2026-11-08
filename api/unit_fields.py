@@ -116,6 +116,7 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
         "interior.by_m": "length",
         **_bloque_cargas("interior."),
         "anchor.face_clearance_m": "length",
+        "interior_anchor.face_clearance_m": "length",
         "beam.b_m": "length",
         "beam.h_m": "length",
         "beam.d_m": "length",
