@@ -84,6 +84,12 @@ def crear(req: Crear):
 
 
 def _rechazos(ev):
+    if ev.tipologia=='doble_lindero':
+        r=ev.resultado
+        if not r or r.aceptadas:return None
+        return dict(evaluadas=r.evaluadas,titular=r.error or '',
+            motivos=[dict(motivo=k,cuenta=v,causa_principal=None,ejemplo='',referencias=[]) for k,v in (r.respuesta or {}).get('discard_summary',{}).items()],
+            varias_causas_por_geometria=True,busqueda_automatica=True,nota_busqueda=r.nota)
     from api.proyecto_planta import rechazos_del_motor
     # Mismo DTO de respuesta. El adaptador de presentación de combinada conoce todos
     # sus campos; no cambia estados, acciones ni geometrías de la corrida.
@@ -92,7 +98,6 @@ def _rechazos(ev):
 
 @router.post('/disenar')
 def disenar(req: Entrada):
-    from api.proyecto_planta import piezas_3d
     try:
         datos = _abrir(req.proyecto)
         p = modelo.abrir(datos)
@@ -100,11 +105,28 @@ def disenar(req: Entrada):
         salida = comparador.disenar_planta(p, None, registro)
         for gid, ev in registro.items():
             salida['grupos'][gid]['rechazos'] = _rechazos(ev)
-        salida['piezas'] = {gid: piezas_3d(p, ev) for gid, ev in registro.items()}
+        salida['piezas'] = {gid: _piezas(p, ev) for gid, ev in registro.items()}
         salida['proyecto'] = datos
         return salida
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
+
+
+def _piezas(p,ev):
+    from api.proyecto_planta import piezas_3d
+    if ev.tipologia!='doble_lindero':return piezas_3d(p,ev)
+    if ev.elegida is None:return []
+    from engine.units.unit_registry import to_si
+    f=ev.elegida.fila;df=to_si(p.terreno.suelo.Df_m,'length',p.unidades.length)
+    alturas={'line_a':f['h_a_m'],'line_b':f['h_b_m']}
+    alturas.update({'zapata_'+z['label']:z['h_m'] for z in f['far_footings']})
+    cotas={}
+    for v in ev.peticion['beams']:
+        alturas['viga_'+v['label']]=to_si(v['beam']['h_m'],'length',p.unidades.length)
+        cotas['viga_'+v['label']]=to_si(v['beam'].get('soffit_above_base_m') or 0,'length',p.unidades.length)
+    return [dict(pieza='viga' if h.pieza.startswith('viga_') else 'zapata',elemento=h.pieza,
+                 vertices_m=h.vertices,z_inf_m=-df+cotas.get(h.pieza,0),
+                 z_sup_m=-df+cotas.get(h.pieza,0)+alturas[h.pieza]) for h in ev.huellas]
 
 
 @router.post('/comparar')

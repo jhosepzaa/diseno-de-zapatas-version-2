@@ -15,6 +15,7 @@ async function abrirPantalla(page: Page): Promise<void> {
   const proyecto = page.getByRole("button", { name: "Proyecto en planta" });
   if (await proyecto.count()) await proyecto.click();
   await page.getByRole("button", { name: "Doble lindero" }).click();
+  await page.getByRole("button", { name: /Ensayo independiente con JSON/ }).click();
 }
 
 test("doble lindero: abre, calcula por su ruta, presenta el estado del motor y abre la memoria", async ({ page, context }) => {

@@ -1,0 +1,106 @@
+"""Enlace revisable del proyecto importado con el doble lindero; no calcula ingeniería."""
+import copy
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, ConfigDict
+
+from planta import doble_lindero as dl, modelo, motor, unidades
+from planta.importacion import firma
+from planta.evaluacion import evaluar, fila
+
+router=APIRouter(prefix='/api/planta/doble-lindero',tags=['Planta · doble lindero'])
+
+
+class Entrada(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    proyecto:dict
+    peticion:dict|None=None
+
+
+class Crear(Entrada):
+    revision_proyecto:str
+    revision_peticion:str
+
+
+def _preparar(req):
+    p=modelo.abrir(unidades.regenerar_peticiones(req.proyecto))
+    base=copy.deepcopy(req.peticion if req.peticion is not None else p.plantillas.get('doble_lindero',{}))
+    ms=dl.miembros(p,base)
+    peticion=dl.derivar(p,ms,base)
+    dto,faltan=motor.validar_peticion('doble_lindero',peticion)
+    return p,ms,peticion,dto,faltan
+
+
+@router.post('/vista-previa')
+def vista_previa(req:Entrada):
+    try:
+        p,ms,peticion,dto,faltan=_preparar(req)
+        return dict(peticion=peticion,miembros=ms,datos_faltantes=faltan,puede_crear=dto is not None,
+                    revision_proyecto=firma(req.proyecto),revision_peticion=firma(peticion),
+                    contencion_previa=[t.model_dump(mode='json') for t in dl.precontencion(p,peticion)],
+                    predimensionamiento=[t.model_dump(mode='json') for t in dl.trazas_predimensionamiento(p,peticion)],
+                    aviso='Conexiones propuestas para revisión. Ni la plantilla ni el predimensionamiento aprueban el diseño.')
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc
+
+
+@router.post('/crear')
+def crear(req:Crear):
+    try:
+        p,ms,peticion,dto,faltan=_preparar(req)
+        if req.revision_proyecto!=firma(req.proyecto) or req.revision_peticion!=firma(peticion):
+            raise ValueError('La vista previa está obsoleta; revise de nuevo las conexiones y declaraciones.')
+        if faltan:raise ValueError('Faltan datos: '+'; '.join(faltan))
+        ocupados={m for g in p.grupos if g.aprobacion.estado!='rechazado' for m in g.miembros}
+        if ocupados.intersection(ms):raise ValueError('Hay elementos con un grupo activo; retire ese grupo antes de duplicar cargas.')
+        ahora=datetime.now(timezone.utc).isoformat()
+        datos=modelo.guardar(p);ids={g.id for g in p.grupos}
+        gid=next(f'G{i}' for i in range(1,100000) if f'G{i}' not in ids)
+        datos['grupos'].append(dict(id=gid,tipologia='doble_lindero',miembros=ms,peticion=peticion,
+            propuesta=dict(origen='proyectista',justificacion='Vinculación revisada: dos corridas y vigas eje por eje.',propuesto_en=ahora),
+            aprobacion=dict(estado='pendiente')))
+        datos['registro'].append(dict(id=f'doble-{ahora}',fecha=ahora,autor='proyectista',accion='crear_grupo',
+            resumen=f'{gid}: doble lindero pendiente de aprobación',justificacion='Se conservan nudos originales, columnas y cruces; crear no aprueba ni verifica el sistema.',
+            respuesta='aceptada',respondida_en=ahora))
+        return dict(proyecto=modelo.guardar(modelo.abrir(datos)),grupo=gid)
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc
+
+
+@router.post('/probar')
+def probar(req:Entrada):
+    try:
+        p,ms,peticion,dto,faltan=_preparar(req)
+        ev=evaluar(p,'prueba-doble','doble_lindero',ms,peticion)
+        return dict(evaluacion=fila(ev),peticion=peticion,
+                    traza_rechazadas={id_:[t.model_dump(mode='json') for t in ts] for id_,ts in ev.traza_descartadas.items()})
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc
+
+
+@router.post('/guardar-plantilla')
+def guardar_plantilla(req:Entrada):
+    """Acción manual: conserva declaraciones aun incompletas, sin aprobar grupos."""
+    try:
+        p,ms,peticion,dto,faltan=_preparar(req)
+        base={k:copy.deepcopy(peticion.get(k,{})) for k in ('top_cover','search')}
+        for l in ('line_a','line_b'):
+            v=peticion[l]
+            base[l]=dict(label=v['label'],edge=v['edge'],strip={k:x for k,x in v['strip'].items()
+                if k in ('rigid_body_declaration','wall_side_anchorage_declared','top_hook_type_transverse')})
+        base['beams']=[]
+        for v in peticion['beams']:
+            b={k:copy.deepcopy(v[k]) for k in ('label','column_a','column_b','beam') if k in v}
+            b['beam'].pop('concrete_unit_weight_kNm3',None)  # es el material único del proyecto
+            if v.get('far_footing'):
+                b['far_footing']={k:x for k,x in v['far_footing'].items() if k in ('label','B_m','L_m','h_m','hook_type_x','hook_type_y','top_hook_type_x','top_hook_type_y')}
+            base['beams'].append(b)
+        datos=modelo.guardar(p);datos['plantillas']['doble_lindero']=base
+        ahora=datetime.now(timezone.utc).isoformat()
+        datos['registro'].append(dict(id='plantilla-doble-'+ahora,fecha=ahora,autor='proyectista',accion='declarar_plantilla_doble',
+            resumen='Declaraciones manuales de doble lindero; no aprueba grupos ni acredita un diseño.',
+            justificacion='Plantilla conservada con datos pendientes: '+'; '.join(faltan),respuesta='aceptada',respondida_en=ahora))
+        return dict(proyecto=modelo.guardar(modelo.abrir(datos)),datos_faltantes=faltan)
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc

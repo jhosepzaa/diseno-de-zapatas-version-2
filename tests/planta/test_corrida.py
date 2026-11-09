@@ -53,7 +53,7 @@ def test_lineas_originales_y_resultante_reconstruida_sin_llamar_al_traslado():
         assert len({c.id for c in cols}) == len(cols)
         assert all(c.element_type in ('COLUMNA','APOYO_SIN_SECCION') for c in cols)
         assert not any('_P' in c.id for c in cols)  # nunca sumar también los paños
-        archivo = json.loads(p.registro[-1].justificacion)['lectura']
+        archivo = json.loads(next(r for r in reversed(p.registro) if r.accion=='importar_f2k_excel').justificacion)['lectura']
         fuente = next(g for g in archivo['agrupacion_geometrica']['lineas'] if g['id']==l['linea'])
         for tipo in ('CM','CV','SX','SY'):
             rs = [r for r in archivo['reacciones_por_apoyo_y_caso'] if r['apoyo'] in fuente['apoyos'] and r['tipo']==tipo]

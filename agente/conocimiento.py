@@ -126,7 +126,7 @@ def consultar() -> list[dict]:
         'D13-1':'Corrida armada disponible: contrato StripDesignRequest, /api/design-strip y /api/report-strip, recibido de main 25aa1a4. La planta conserva miembros físicos y recupera los nudos originales archivados, una sola vez; no suma también sus paños. El motor clasifica su alcance (L>10B).',
         'D13-2':'MURO_ALBANILERIA ya está disponible. Paños entre caras de columnas aprobados el 2026-11-08, conservando línea y nudos únicos. No sustituirlo por PLACA. SIN_REFUERZO solo con muro confirmado como confinado; en caso contrario se pide la declaración.',
         'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s ni usar Winkler.',
-        'D13-4':'Conectada de doble lindero, eje por eje, aprobada como configuración nueva. La conectada actual sigue modelando un solo lindero.',
+        'D13-4':'Doble lindero disponible en la entrega 6185a83: dos corridas con vigas eje por eje, solo CUERPO_RIGIDO y EQUILIBRIO_EN_CIMENTACION. L1/L2/L6: reparto tributario y restitución por viga, componente REPARTO sin estabilizar ni reducirla. El punto medio se reparte por mitades. L3/L7: por encima del umbral de torsión queda NO VERIFICADO con TBD-C17; su diseño está aplazado. L5/L9 son declaraciones del proyectista, no verificaciones calculadas ni permisos para levantar FAIL. L8: declarar los cruces de vigas; no omitirlos para obtener CONFORME. El enlace a planta aplica además contención exacta e interferencias. Que pase el motor no demuestra que quepa en el terreno. No adoptar dimensiones/ganchos/declaraciones del ensayo real como datos del edificio.',
         'D13-5':'Solo está implementada la corrida de concreto armado. Simple/ciclópeo no disponible aunque C2 lo limita a corridas. No enviar otro material por el contrato armado.',
         'D13-6':'La carga de escalera APOYO_SIN_SECCION se conserva en combinada, con dimensiones cero y sin barra; no punzona ni ancla. Su grupo con muro D y 115/116 está aprobado, pero no se crea automáticamente al importar. El contrato de corrida también usa APOYO_SIN_SECCION para sus nudos fuente de muro, recuperados sin duplicar paños; eso no convierte la escalera en un muro.',
         'D13-7':'La corrida debe mantener la paridad de verificaciones y trazabilidad; una decisión aprobada no significa que ya exista esa verificación.',
@@ -134,6 +134,6 @@ def consultar() -> list[dict]:
         'P12-barra-supuesta':'Excepción aprobada 2026-11-05: la planta usa 1/2 pulgada con gancho cuando falta, como SUPUESTO. Una declaración explícita prevalece. Cambios por elemento o globales requieren petición del usuario y tarjeta; el motor directo conserva None sin dato.',
     }
     return deepcopy(list(_FICHAS)) + [
-        {'id':id_, 'fecha':'2026-11-05','estado':'decidido','alcance':'contrato aprobado; consultar disponibilidad real del motor',
-         'contenido':contenido,'fuente':'docs/prompt_codex_barra_vertical_por_defecto.md' if id_.startswith('P12') else 'docs/fase13_analisis_cimentacion_corrida.md §9'}
+        {'id':id_, 'fecha':'2026-11-09' if id_=='D13-4' else '2026-11-05','estado':'decidido','alcance':'contrato aprobado; consultar disponibilidad real del motor',
+         'contenido':contenido,'fuente':('docs/fase13_paso5_doble_lindero.md' if id_=='D13-4' else 'docs/prompt_codex_barra_vertical_por_defecto.md' if id_.startswith('P12') else 'docs/fase13_analisis_cimentacion_corrida.md §9')}
         for id_,contenido in d13.items()]

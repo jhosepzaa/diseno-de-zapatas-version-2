@@ -175,5 +175,18 @@
     "L8": "Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática",
     "signos": "Corregidos los dos defectos de la conectada: cambia ΔP con lindero en X_MAX o Y_MAX y momento de columna",
     "L9": "Punzonamiento con la columna en tracción: declarable por elemento (tension_punching_declared); sin declarar, NO VERIFICADO"
+  },
+  "decisiones_2026_11_09": {
+    "viga_predimensionamiento": {
+      "origen": "proyectista, chat de planta 2026-11-09",
+      "peralte_inicial": "h = distancia entre ejes / 7",
+      "ancho": "no superar el ancho de la columna; caso actual 0,25 m en ambos extremos",
+      "ajuste": "aumentar peralte si no verifica, manteniendo el límite de ancho",
+      "pendientes": [
+        "peralte efectivo d o datos de su determinación",
+        "peso propio y su declaración",
+        "rango e incremento para búsqueda de peralte"
+      ]
+    }
   }
 }

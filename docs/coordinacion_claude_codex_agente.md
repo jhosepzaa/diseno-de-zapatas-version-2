@@ -9,6 +9,86 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Revisión rigurosa y enlace al edificio · 2026-11-09 · Codex
+
+Se recibe por avance local **6185a83** de fase13-doble-lindero-2, conservando este registro
+sin confirmar. Incluye 0d514a3 (punto medio/cruces), 594ad21 (L9), 116a40a/72c9bf1
+(zapatas buscadas/pantalla/cache) y 6185a83 (memoria conjunta). Auditoría inicial: **117
+pruebas aprobadas** de doble lindero, signos, memoria y unidades. No se modifica el motor.
+
+**Nueva decisión del proyectista en este chat (2026-11-09):** predimensionar viga con
+h = L/7, **L entre ejes** (confirmado expresamente); b no supera el ancho de columna;
+si no verifica, aumentar el peralte manteniendo el ancho limitado. En las ocho conexiones
+propuestas del caso, los dos extremos tienen 0,25 m de ancho transversal, sin ambigüedad
+entre extremos. Faltan d/recubrimiento y modo de peso propio. No se autoriza heredar los
+supuestos de ensayo ni declarar rigidez/L5/L9 por el agente.
+
+**Pedido al motor:** incorporar la búsqueda de peralte de viga según esa regla con
+controles de alcance/rango visibles. El contrato actual recibe b/h/d fijos: no se le
+atribuye optimización del peralte que todavía no hace. Coordinar la forma de declarar d
+sin suponer diámetros o recubrimientos. Se sigue conectando geometría/cargas con datos
+pendientes, sin adoptar la viga 0,35 × 0,70 m del ensayo.
+
+**Hallazgo geométrico para revisar en conjunto:** 79 y 84 están en Y=0, con lindero de
+calle Y=-0,125 m. Una zapata concéntrica de L=1,00 m (mínimo del rango publicado del
+motor) llega a Y=-0,50 m: invade la calle 0,375 m. FarFooting hoy es concéntrica y no tiene
+ancla transversal. El enlace de planta debe RECHAZAR esa huella por contención aunque
+el motor acepte su resistencia. No mover ni omitir estos apoyos. Se documentará y pedirá
+la solución de ingeniería con evidencia; no se cambia el modelo para hacerlo pasar.
+
+La memoria conjunta de corridas recibida queda disponible; el sistema doble requiere
+su memoria propia y sus huellas. El agente incorporará estas decisiones como contexto
+con fuente y registro revisado por proyecto, sin entrenamiento de pesos ni aplicación
+automática de criterios aprendidos.
+
+**Pedidos adicionales al propietario del motor/API:**
+- `api/memoria_proyecto.py` ya admite corrida, pero no `doble_lindero`. Ampliar cuadro,
+  huellas, trazas y anexos sin omitir componentes ni confundir aceptación resistente con
+  contención. Se deshabilita únicamente la memoria conjunta de grupos dobles mientras llega.
+- `engine/reports/double_edge_report.py::_tabla_lejanas` afirma incondicionalmente que las
+  dimensiones son declaradas y no se buscan. Con 116a40a/72c9bf1 ya pueden salir del barrido;
+  corregir ese rótulo según su origen. No se edita ese archivo desde planta.
+
+**Conexión implementada:** dos líneas completas y cuatro zapatas lejanas, 26 miembros
+físicos / 56 nudos originales / 224 vectores. No se duplican paños. Las ocho vigas usan
+distancias entre centros CAD: cuatro de 2,65 m y cuatro de 6,60 m; h0 = L/7 con traza INFO.
+El FS de deslizamiento 1,25 ya declarado se sincroniza al proyecto, con su fuente.
+Los cruces 106/116, 71, 66 y 96 llegan a L8. L9 es manual por elemento; no se responde
+por memoria ni se usa para levantar un FAIL. Las plantillas incompletas pueden guardarse.
+La creación queda pendiente y los datos derivados se regeneran desde el proyecto.
+
+**Archivos de interfaz compartidos, adaptación mínima al enlace:** `ui/src/App.tsx`
+monta `ui/src/agente/DobleProyecto.tsx`; `ui/src/components/ProyectoCimentaciones.tsx`
+protege la memoria conjunta aún no ampliada; `ui/src/lib/api.ts` enruta lotes/comparación
+y evita crear por el contrato antiguo; `ui/src/lib/elementos.ts` conserva L9;
+`ui/src/lib/gruposPlanta.ts` añade el rótulo de configuración. `ui/e2e/doble_lindero.e2e.ts`
+entra expresamente al ensayo independiente. No cambia la pantalla nativa del motor.
+`api/server.py` solo importa/monta `planta_doble_lindero.router` (dos líneas).
+Compartidos documentales: este registro, `docs/estado_proyecto.md` y datos comunes del caso.
+
+**Validación:** batería Python completa **3247 aprobadas / 4 omitidas / 0 fallos**,
+incluidos freeze (11 min 38 s). Focal de cierre **372 aprobadas / 1 omitida**;
+contratos iniciales 449/1; auditoría recibida 117. Vitest **198/198**, tipos/lint/build
+aprobados. Seis mutaciones deliberadas detectadas en memoria. Sin regenerar baselines
+ni ampliar tolerancias/tiempos. Se corrigió una incompatibilidad propia de serialización:
+L9 false no añade un campo a peticiones históricas que lo omitían; retirar True sí retira
+su efecto. La primera prueba de persistencia detectó una edición simultánea con revisión;
+se bloquean los campos durante la consulta. Cierre E2E: **4/4** contra API real y build
+final, sin solicitudes al agente; guardar/reabrir conserva d, cota y L9 individual sin
+aprobar grupos. Capturas revisadas y servidor temporal detenido. Los commits se anotan
+al cerrar la entrega.
+
+Informe: `docs/revision_motor_enlace_doble_2026_11_09.md`.
+Evidencia: `docs/datos/validacion_doble_lindero_2026_11_09.json`.
+
+## Recepción de bbe0d36 y memoria conjunta con corrida · 2026-11-09 · sesión principal
+
+Se incorporó `claude/agente` (bbe0d36) en la rama `fase13-doble-lindero-2` (101b1aa), sin integrar todavía en `main`. Único conflicto: el título de la pestaña en `App.tsx`. Sin cambios en `engine/` ni en baselines por esa incorporación.
+
+**Pedido resuelto:** `api/memoria_proyecto.py` ya presenta corridas (cuadro, metrado, recubrimiento y anexo), con el acero transversal por metro de su traza. El botón de memoria conjunta de `ProyectoCimentaciones.tsx` queda habilitado con corridas: **ese archivo se tocó por este pedido.** Pruebas en `tests/test_memoria_corrida.py`.
+
+**Pantalla nueva compartida:** `ui/src/components/DobleLindero.tsx`, entrada «Doble lindero» en la cinta del proyecto, y vista `doble` en `App.tsx`.
+
 ## Corrida en planta y arranque directo: entrega validada · 2026-11-08 · Codex
 
 Corte recibido: **25aa1a4**, merge local **c17cc13**. Incorpora d86bb08/022dbff.
@@ -171,6 +251,8 @@ la rama `fase13-doble-lindero` de la sesión principal, sin integrar en `main`.
 - Las conectadas con lindero en X_MAX o Y_MAX y momento de columna cambian de ΔP: revisar los ejes que arrancan en la línea E.
 - La corrida en lindero admite `strip.top_hook_type_transverse` y `strip.wall_side_anchorage_declared`.
 - Pendientes para derivar: los elementos interiores de `crossings`, y que el muro sigue yendo como `APOYO_SIN_SECCION`.
+- `beams[].far_footing` admite ir sin `B_m`, `L_m` y `h_m`: el motor la busca (`search.far_*`). Campo nuevo en todo elemento: `tension_punching_declared` (L9). Sin integrar: rama `fase13-doble-lindero-2`.
+- La petición que usó el ensayo real está en `ensayo_real.py`, en el directorio temporal de la sesión principal; su contrato, en `api/schemas.py`.
 
 **L7, revisada el 2026-11-08 por el proyectista: §11.6 queda aplazado.** Se aprobó con Tu = 98 kN·m, y corregido el reparto es de 49 kN·m, por debajo del umbral en las alternativas revisadas. TBD-C17 sigue vigente por encima del umbral.
 
