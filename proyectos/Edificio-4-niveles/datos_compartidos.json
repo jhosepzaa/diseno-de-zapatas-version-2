@@ -27,6 +27,14 @@
       "valor": 4200,
       "unidad": "kgf/cm²",
       "magnitud": "strength"
+    },
+    {
+      "campo": "terreno.suelo.FS_sliding_required",
+      "valor": 1.25,
+      "unidad": "adimensional",
+      "procedencia": "proyectista, chat del motor, 2026-11-08; E.020 art. 22.1",
+      "estado": "declarado",
+      "alcance": "Edificio-4-niveles: deslizamiento. El volteo sigue con el adoptado por el programa (1,50)"
     }
   ],
   "supuestos_aprobados": [
@@ -154,5 +162,17 @@
     "confinamiento_panos": "Sin declarar; cada muro requiere confirmación antes de usar SIN_REFUERZO como supuesto",
     "motor_recibido": "8fee863",
     "merge_local": "861d6c9"
+  },
+  "decisiones_2026_11_08": {
+    "fuente": "proyectista, chat del motor; detalle en docs/fase13_paso5_doble_lindero.md y docs/fase13_defectos_signo_conectada.md de la sesión principal",
+    "L1": "A: doble lindero solo con CUERPO_RIGIDO, la recta de presión del motor sobre las dos huellas",
+    "L2": "A: eje por eje con tramo tributario, y la corrida recibe lo que entrega la viga; un ancho por línea",
+    "L3": "A: torsión frente a φ·Tth; por encima, NO VERIFICADO con TBD-C17, hasta implementar §11.6",
+    "L4": "A: el mínimo de §21.12.2.4 sin momento negativo no exige desarrollo; las tres tipologías",
+    "L5": "A: desarrollo inferior hacia el lado del muro, declarable",
+    "L6": "A: la carga vertical del eje es la reacción de la corrida sobre su tramo, menos su peso",
+    "L7": "Implementar el diseño a torsión de E.060 §11.6 en la corrida, con análisis previo",
+    "L8": "Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática",
+    "signos": "Corregidos los dos defectos de la conectada: cambia ΔP con lindero en X_MAX o Y_MAX y momento de columna"
   }
 }

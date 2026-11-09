@@ -9,6 +9,15 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Publicación de la entrega y recepción de notas posteriores · 2026-11-08 · Codex
+
+El proyectista solicita subir la entrega a GitHub. Se publica la rama claude/agente,
+con implementación 22d071a y cierre 7e2cd8f, más las notas posteriores recibidas de la
+sesión principal en este registro y en datos_compartidos.json. Son recepción documental
+para la siguiente fase: el corte de código validado continúa siendo el descrito en la
+entrega de importación. La incorporación de contratos posteriores y el uso de los datos
+nuevos requieren la siguiente integración y validación; no se recalcula el proyecto aquí.
+
 ## Importación al proyecto y validación del corte recibido · 2026-11-08 · Codex
 
 Commit de implementación: **22d071a**. Informe: `docs/importacion_proyecto_2026_11_08.md`.
@@ -95,7 +104,21 @@ la rama `fase13-doble-lindero` de la sesión principal, sin integrar en `main`.
 | 2026-11-08 | L2 A | Eje por eje con el tramo tributario, y la corrida entera recibe los momentos de las vigas; mismo ancho B por línea | Líneas A y E | Aprobada |
 | 2026-11-08 | L3 A | Torsión de la corrida frente a φ·Tth (E.060 §11.6.4.1): por debajo PASS; por encima NO VERIFICADO con TBD nuevo; nunca FAIL | Corrida con vigas | Aprobada |
 
-**Para la planta:** el contrato de doble lindero aún no existe. No derivar peticiones contra él.
+| 2026-11-08 | Defectos de signo | Corregir los dos de la conectada y regenerar solo Z3, Z12 y Z14. Con el lindero en X_MAX o Y_MAX cambia ΔP cuando hay momento de columna | Conectada | Aprobada; `main` todavía no la tiene: rama `fase13-doble-lindero`, commit 302071f |
+| 2026-11-08 | L4 A | El mínimo de E.060 §21.12.2.4 sin momento negativo no exige desarrollo (§15.6.2 y §12.1.1: tracción «calculada»). Lectura adoptada, diff vacío | Las tres tipologías | Aprobada |
+| 2026-11-08 | L5 A | Desarrollo inferior transversal de la corrida hacia el lado del muro: se calcula; si no alcanza, NO VERIFICADO; declarable con `wall_side_anchorage_declared` | Corrida | Aprobada |
+
+| 2026-11-08 | L6 A | La carga vertical de cada eje es la reacción de la corrida sobre su tramo, por el contacto a lo largo, menos su peso. El momento sobre el eje de la corrida, el de sus cargas | Doble lindero | Aprobada |
+
+| 2026-11-08 | FS al deslizamiento | 1,25, adimensional, declarado (E.020 art. 22.1); el volteo sigue en 1,50. Dato en `datos_compartidos.json` | Edificio-4-niveles | Aprobada |
+| 2026-11-08 | L7 | Implementar el diseño a torsión de E.060 §11.6 en la corrida, con análisis previo. Hasta entonces, TBD-C17 | Corrida con vigas | Aprobada, sin implementar |
+| 2026-11-08 | L8 | Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática | Doble lindero | Aprobada, sin implementar |
+
+**Ensayo con `proyecto-importado.zapata.json`, líneas A y E:** el importador de la planta entrega los muros como elementos con su sección (0,13 m) y carga en el centro; el ensayo los pasa a `APOYO_SIN_SECCION`. Resultado y supuestos en `docs/fase13_paso5_doble_lindero.md` §4 ter de la rama. Es ensayo, no diseño.
+
+**Para la planta:** el contrato de doble lindero (`POST /api/design-double-edge`) ya existe en la rama, sin integrar en `main`: no derivar peticiones contra él todavía. Cuando se
+integre, las conectadas con lindero en X_MAX o Y_MAX y momento de columna cambian de ΔP: revisar los ejes
+que arrancan en la línea E.
 
 ## Corrida disponible y planta integrada · 2026-11-08 · sesión principal
 
