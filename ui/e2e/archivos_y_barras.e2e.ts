@@ -6,7 +6,7 @@ test('F2K y tabla final de Excel: revisión real y descarga sin modificar el pro
   let ia = 0;
   page.on('request', r => { if (r.url().includes('/agente/') && r.method() === 'POST') ia++; });
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByRole('button', { name: 'Revisar lindero', exact: true }).click();
   await page.getByRole('button', { name: 'Revisar F2K y Excel', exact: true }).click();
@@ -38,7 +38,7 @@ test('F2K y tabla final de Excel: revisión real y descarga sin modificar el pro
 
 test('proyecto preparado recupera suelo y conserva el lindero confirmado', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   page.on('dialog', d => d.accept());
   await page.getByLabel('Abrir un proyecto en planta').setInputFiles(path.resolve('../proyectos/Edificio-4-niveles/proyecto-preparado.zapata.json'));
@@ -59,7 +59,7 @@ test('declaración de barras sin clave: por elemento, global, sin gancho y archi
   let ia = 0;
   page.on('request', r => { if (r.url().includes('/agente/') && r.method() === 'POST') ia++; });
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   page.on('dialog', d => d.accept());
   await page.getByLabel('Abrir un proyecto en planta').setInputFiles(path.resolve('e2e/fixtures/planta_manual.zapata.json'));

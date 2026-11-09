@@ -34,24 +34,23 @@ export function vigilar(page: Page): string[] {
  * Guardar, Abrir y el botón de cálculo, que antes vivían en la cabecera. */
 export const cinta = (page: Page) => page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" });
 
-/** Desde Inicio, entra en la tipología con sus datos de ejemplo. */
+/** Desde el espacio de trabajo, entra en el diseño individual. */
 export async function entrar(page: Page, t: Tipologia): Promise<void> {
   await page.goto("/");
-  await expect(page.getByText("Motor conectado")).toBeVisible();
-  if (t === "viga") {
-    await page.getByRole("button", { name: "Abrir", exact: true }).click();
-  } else {
-    const i = { aislada: 0, combinada: 1, conectada: 2 }[t];
-    await page.getByRole("button", { name: "Empezar" }).nth(i).click();
-  }
+  await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
+  const proyecto = page.getByRole("button", { name: "Diseño individual", exact: true });
+  if (await proyecto.count()) await proyecto.click();
+  await page.getByRole("tablist", { name: "Tipo de cimentación", exact: true }).getByRole("tab", { name: { aislada: "Aislada", combinada: "Combinada", conectada: "Conectada", viga: "Viga" }[t], exact: true }).click();
   await expect(page.getByText("Datos de ejemplo", { exact: true }).first()).toBeVisible();
 }
 
-/** Abre un proyecto `.zapata.json` desde Inicio, como lo haría el usuario. */
+/** Abre un archivo individual desde el menú del espacio de trabajo. */
 export async function abrirProyecto(page: Page, ruta: string): Promise<void> {
   await page.goto("/");
-  await expect(page.getByText("Motor conectado")).toBeVisible();
-  await page.locator('input[type="file"]').first().setInputFiles(path.resolve(ruta));
+  await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
+  await page.getByText("Archivos recientes", { exact: true }).click();
+  await page.getByLabel("Abrir archivo de cimentación o proyecto", { exact: true }).setInputFiles(path.resolve(ruta));
   await expect(cinta(page).getByRole("button", { name: "Calcular" })).toBeVisible();
 }
 

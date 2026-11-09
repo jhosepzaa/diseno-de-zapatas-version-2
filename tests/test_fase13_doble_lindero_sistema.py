@@ -175,6 +175,31 @@ def test_los_tramos_parten_la_corrida_por_los_puntos_medios():
     ]
 
 
+def _con_nudo_en_el_corte():
+    lay = _corrida("A", 1.2, 200.0, 30.0, -1.0)
+    medio = ColumnOnFooting(
+        label="NM", placement=ColumnPlacement(column=NUDO, offset_x_m=-(0.6 - A_MURO), offset_y_m=0.0),
+        loads=_cargas(80.0),
+    )
+    return lay.model_copy(update={"columns": list(lay.columns) + [medio]})
+
+
+def test_un_elemento_en_el_punto_medio_se_reparte_por_mitades():
+    lay = _con_nudo_en_el_corte()
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    k1, k2 = tramo_loads(lay, t1, "X").service[0], tramo_loads(lay, t2, "X").service[0]
+    assert k1.P_kN == pytest.approx(200.0 + 2 * 30.0 + 40.0, rel=1e-12)
+    assert k2.P_kN == pytest.approx(200.0 + 2 * 30.0 + 40.0, rel=1e-12)
+    assert k1.P_kN + k2.P_kN == pytest.approx(sum(c.loads.service[0].P_kN for c in lay.columns), rel=1e-12)
+
+
+def test_cada_elemento_se_reparte_entero_entre_los_tramos():
+    lay = _con_nudo_en_el_corte()
+    tramos = tributary_tramos(lay, ["A1", "A2"])
+    for c in lay.columns:
+        assert sum(t.share_of(c) for t in tramos) == pytest.approx(1.0, abs=1e-12)
+
+
 def test_una_viga_que_nombra_otra_columna_se_rechaza():
     with pytest.raises(ValueError, match="no están en la corrida"):
         tributary_tramos(_corrida("A", 1.2, 200.0, 30.0, -1.0), ["A1", "A9"])
@@ -374,6 +399,131 @@ def test_lindero_igual_o_sin_vigas_se_rechaza():
         )
 
 
+# --- Búsqueda de la zapata concéntrica -------------------------------------------------------------
+
+def test_los_candidatos_van_de_menor_a_mayor_volumen():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    c = FarFootingSearch(side_min_m=1.0, side_max_m=1.4, side_step_m=0.2, h_min_m=0.5, h_max_m=0.6, h_step_m=0.1).candidates()
+    volumenes = [s * s * h for s, h in c]
+    assert volumenes == sorted(volumenes) and len(c) == 6
+
+
+def _vigas_sin_dimensiones():
+    return [
+        v if v.far_footing is None else v.model_copy(update={"far_footing": v.far_footing.model_copy(
+            update={"B_m": None, "L_m": None, "h_m": None})})
+        for v in _vigas_con_lejana()
+    ]
+
+
+def _sistema_buscado(**kw):
+    return solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_sin_dimensiones(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"), **kw,
+    )
+
+
+def test_sin_dimensiones_toma_la_menor_viable_y_la_guarda():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    busqueda = FarFootingSearch()
+    cache: dict = {}
+    r = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    z = r.far_footings["Z7"]
+    assert z.B_m == z.L_m and not z.overall_status.discards
+    # Ninguna de menor volumen era viable: la primera del orden que pasa es esta.
+    assert (z.B_m, z.h_m) == cache[("1", 1.0, 0.80)]
+    assert (z.B_m, z.h_m) in busqueda.candidates()
+    # La guardada se reutiliza: con la caché rellena no se vuelve a buscar y da lo mismo.
+    otra = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    assert otra.far_footings["Z7"].B_m == z.B_m
+
+
+def test_guardar_las_vigas_no_cambia_el_resultado():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    busqueda = FarFootingSearch()
+    sin = _sistema_buscado(far_search=busqueda)
+    cache: dict = {}
+    con = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    otra = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    for r in (con, otra):
+        assert [v.Mu_negative_kNm for v in r.beams] == [v.Mu_negative_kNm for v in sin.beams]
+        assert r.overall_status == sin.overall_status
+        assert r.far_footings["Z7"].B_m == sin.far_footings["Z7"].B_m
+    assert any(isinstance(k, tuple) and k[0] == "viga" for k in cache)
+
+
+def test_sin_dimensiones_ni_rango_se_rechaza():
+    with pytest.raises(ValueError, match="no hay rango de búsqueda"):
+        _sistema_buscado()
+
+
+def test_declarar_solo_una_parte_de_las_dimensiones_se_rechaza():
+    v = _vigas_con_lejana()[0]
+    with pytest.raises(ValueError, match="las tres dimensiones"):
+        BeamTie(label="1", column_a="A1", axis_distance_m=2.65, beam=v.beam,
+                far_footing=v.far_footing.model_copy(update={"h_m": None}))
+
+
+# --- Cruces de la viga (L8) -----------------------------------------------------------------------
+
+def _viga_con(*cruces):
+    from engine.foundation.double_edge import BeamCrossing
+
+    return _vigas()[0].model_copy(update={"crossings": [BeamCrossing(**c) for c in cruces]})
+
+
+def test_un_elemento_sobre_el_eje_de_la_viga_cruza():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_viga_con(dict(label="71", s_m=3.30, size_along_m=0.30, size_across_m=0.25)))
+    assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd is None and e.result_value == 1.0
+    assert "71" in e.equation_substituted
+
+
+def test_lo_que_queda_al_lado_no_cruza_y_tocar_tampoco():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    # La viga mide 0,35 m: (0,35 + 0,25)/2 = 0,30 m. A esa distancia se tocan y no se cruzan.
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=3.3, t_m=0.30, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.INFO and e.result_value == 0.0
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=3.3, t_m=0.29, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.NOT_VERIFIED
+
+
+def test_fuera_del_tramo_entre_ejes_no_cruza():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=8.0, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.INFO
+
+
+def test_sin_elementos_declarados_lo_dice():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_vigas()[0])
+    assert e.status is CheckStatus.INFO and any("no declara" in h for h in e.hypotheses)
+
+
+def test_el_cruce_deja_el_sistema_no_verificado_sin_cambiar_la_estatica():
+    a, b = _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0)
+    sin = _sistema(a, b)
+    vigas = _vigas()
+    from engine.foundation.double_edge import BeamCrossing
+
+    vigas[0] = vigas[0].model_copy(update={"crossings": [BeamCrossing(label="71", s_m=3.3, size_along_m=0.3, size_across_m=0.25)]})
+    con = solve_double_edge(
+        a, b, vigas, soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(),
+        contact_model=KernCheckModel(), top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert any(e.id == "beam_crossing" and e.status is CheckStatus.NOT_VERIFIED for e in con.trace.entries)
+    assert con.beams[0].Mu_negative_kNm == sin.beams[0].Mu_negative_kNm
+    assert con.line_a.overall_status == sin.line_a.overall_status
+
+
 # --- Torsión (L3 A) -------------------------------------------------------------------------------
 
 def test_el_umbral_es_la_ecuacion_11_19():
@@ -407,6 +557,46 @@ def test_por_encima_del_umbral_queda_no_verificado_con_tbd_y_nunca_fail():
     e = _entrada_torsion(r, "A")
     assert e.result_value >= torsion_threshold_kNm(B, 0.5, 21.0, 0.85)
     assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd == "TBD-C17"
+
+
+# --- L9: punzonamiento con la columna en tracción ---------------------------------------------------
+
+def _punzonamiento(P=-100.0, **kw):
+    from engine.foundation.punching_shear import check_punching_shear
+
+    return check_punching_shear(
+        P_u_column_kN=P, field_P_u_kN=800.0, B_m=1.0, L_m=12.0, bx_m=0.40, by_m=0.25, d_m=0.70, fc_MPa=21.0,
+        code=E060ConcreteCode(), offset_x_m=-0.30, offset_y_m=-3.0, **kw,
+    )
+
+
+def test_con_la_columna_en_traccion_y_sin_declarar_queda_no_verificado():
+    assert _punzonamiento().status is CheckStatus.NOT_VERIFIED
+
+
+def test_declararlo_lo_deja_en_info_sin_cambiar_ningun_numero():
+    sin, con = _punzonamiento(), _punzonamiento(tension_declared=True)
+    assert con.status is CheckStatus.INFO and "L9" in con.completeness_note
+    assert con.governing_ratio == sin.governing_ratio and con.bo_m == sin.bo_m
+
+
+def test_la_declaracion_no_aplica_a_una_columna_comprimida():
+    a, b = _punzonamiento(P=300.0), _punzonamiento(P=300.0, tension_declared=True)
+    assert a.status == b.status and a.governing_ratio == b.governing_ratio
+
+
+def test_la_declaracion_llega_desde_la_api_y_se_queda_fuera_si_no_se_declara():
+    from fastapi.testclient import TestClient
+
+    from api import mapping, schemas
+    from api.server import app
+
+    p = _peticion()
+    r = TestClient(app).post("/api/units/rewrite", json={"typology": "doble_lindero", "request": p, "units": p.get("units") or {}})
+    assert r.status_code == 200, r.text
+    assert "tension_punching_declared" not in r.json()["request"]["line_a"]["columns"][0]
+    entrada = schemas.CombinedColumnInput(label="C", bx_m=0.4, by_m=0.25, tension_punching_declared=True)
+    assert mapping.supported_element_fields(entrada)["tension_punching_declared"] is True
 
 
 # --- L4 A y L5 A ----------------------------------------------------------------------------------

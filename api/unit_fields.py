@@ -182,6 +182,10 @@ UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
     **_linea_doble("line_a"),
     **_linea_doble("line_b"),
     "beams[].axis_distance_m": "length",
+    "beams[].crossings[].s_m": "length",
+    "beams[].crossings[].t_m": "length",
+    "beams[].crossings[].size_along_m": "length",
+    "beams[].crossings[].size_across_m": "length",
     "beams[].far_footing.bx_m": "length",
     "beams[].far_footing.by_m": "length",
     "beams[].far_footing.B_m": "length",
@@ -199,6 +203,12 @@ UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
     "search.h_min_m": "length",
     "search.h_max_m": "length",
     "search.h_step_m": "length",
+    "search.far_side_min_m": "length",
+    "search.far_side_max_m": "length",
+    "search.far_side_step_m": "length",
+    "search.far_h_min_m": "length",
+    "search.far_h_max_m": "length",
+    "search.far_h_step_m": "length",
 }
 
 

@@ -59,7 +59,7 @@ def huellas_alternativa(proyecto, tipologia: str, miembros: list[str], peticion,
         cy = y - _m(peticion.column.offset_y_m, u)
         return [Huella("zapata", _rect(cx, cy, fila["B_m"], fila["L_m"]))]
 
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         eje = fila.get("longitudinal_direction") or peticion.search.longitudinal_direction
         borde = fila.get("first_column_edge_distance_m")
         if borde is None:
@@ -71,6 +71,10 @@ def huellas_alternativa(proyecto, tipologia: str, miembros: list[str], peticion,
                 )
             borde = _m(borde_decl, u)
         x0, y0 = pos[miembros[0]]
+        if tipologia == 'corrida':
+            from planta.corrida import columnas
+            primero = columnas(proyecto, miembros)[0][0]
+            x0, y0 = _m(primero.x, u), _m(primero.y, u)
         s0, t0 = (x0, y0) if eje == "X" else (y0, x0)
         # Línea de referencia transversal: la de la primera columna menos su offset declarado.
         t_ref = t0 - _m(peticion.columns[0].transverse_offset_m, u)

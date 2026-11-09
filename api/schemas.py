@@ -133,6 +133,8 @@ class SupportedElementInput(BaseModel):
     # M2 A (2026-11-07): «SIN_REFUERZO» solo en el muro de albañilería confinada.
     vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4", o SIN_REFUERZO')
     vertical_bar_hooked: bool | None = None
+    # L9 (2026-11-08): sin declarar, el punzonamiento con la columna en tracción queda NO VERIFICADO.
+    tension_punching_declared: bool = False
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "SupportedElementInput":
@@ -1489,11 +1491,23 @@ class DoubleEdgeLineInput(BaseModel):
 
 
 class FarFootingInput(ConnectedColumnInput):
-    """La zapata concéntrica de una viga que no llega a la otra corrida (ejes 1 y 2, D13-4 A)."""
+    """La zapata concéntrica de una viga que no llega a la otra corrida (ejes 1 y 2, D13-4 A).
 
-    B_m: float = Field(..., gt=0)
-    L_m: float = Field(..., gt=0)
-    h_m: float = Field(..., gt=0)
+    Sin dimensiones, el programa busca la menor viable en `search`. Las tres, o ninguna."""
+
+    B_m: float | None = Field(default=None, gt=0)
+    L_m: float | None = Field(default=None, gt=0)
+    h_m: float | None = Field(default=None, gt=0)
+
+
+class BeamCrossingInput(BaseModel):
+    """Un elemento interior que revisar contra la viga (L8), en coordenadas de la viga."""
+
+    label: str = Field(..., min_length=1)
+    s_m: float
+    t_m: float = 0.0
+    size_along_m: float = Field(..., gt=0)
+    size_across_m: float = Field(..., gt=0)
 
 
 class BeamTieInput(BaseModel):
@@ -1505,6 +1519,7 @@ class BeamTieInput(BaseModel):
     far_footing: FarFootingInput | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamInput
+    crossings: list[BeamCrossingInput] = Field(default_factory=list)
 
 
 class DoubleEdgeSearchInput(BaseModel):
@@ -1516,6 +1531,12 @@ class DoubleEdgeSearchInput(BaseModel):
         default=1500, gt=0, description="Tope de sistemas: si se alcanza, la respuesta lo dice (`truncated`).",
     )
     self_weight_dead_load_factor: float | None = None
+    far_side_min_m: float = Field(default=1.0, gt=0)
+    far_side_max_m: float = Field(default=3.0, gt=0)
+    far_side_step_m: float = Field(default=0.2, gt=0)
+    far_h_min_m: float = Field(default=0.5, gt=0)
+    far_h_max_m: float = Field(default=0.8, gt=0)
+    far_h_step_m: float = Field(default=0.1, gt=0)
 
 
 class DoubleEdgeDesignRequest(BaseModel):

@@ -568,7 +568,13 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
   - L6 A: la carga vertical de cada eje es la reacción de la corrida sobre su tramo, por el contacto a
     lo largo (D13-3 A), menos su peso; el momento sobre el eje de la corrida sigue siendo el de sus
     cargas. Una sola pasada. La diferencia va en una componente `REPARTO`, que no estabiliza ni se reduce.
-  - La viga también puede ir a una zapata concéntrica de dimensiones declaradas (ejes 1 y 2, D13-4 A).
+  - La viga también puede ir a una zapata concéntrica (ejes 1 y 2, D13-4 A), declarada o buscada: la de
+    menor volumen que no despega ni falla.
+  - L7: el diseño a torsión de §11.6 queda aplazado por decisión del proyectista.
+  - L8: `BeamTie.crossings` revisa los cruces de la viga con elementos interiores y avisa con NO VERIFICADO, sin
+    cambiar la estática.
+  - L9, las tres tipologías: `Column.tension_punching_declared`. Con la columna en tracción, el punzonamiento
+    queda NO VERIFICADO; declarado, INFO, sin cálculo.
   - P12-21 B en la corrida: `top_hook_type_transverse`.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;

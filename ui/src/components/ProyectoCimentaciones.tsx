@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
+import Corridas from "../agente/Corridas";
 import {
   candidatasPlanta, compararPlanta, crearGrupoPlanta, disenarPlanta, regenerarProyectoPlanta,
   type CandidatasPlanta, type ComparacionPlanta, type DisenoPlanta, type FilaGrupoPlanta, type GrupoPlanta,
@@ -91,7 +92,7 @@ function Distintivo({ estado, rotulo }: { estado: string | null | undefined; rot
 
 const NOMBRE_APROBACION = { pendiente: "Pendiente", aprobado: "Aprobado", rechazado: "Rechazado" } as const;
 
-export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual, diseno, onDiseno }: {
+export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual, onDobleLindero, diseno, onDiseno }: {
   borrador: BorradorPlanta;
   /** Cada llamada es un paso del historial de deshacer. */
   onCambio: (b: BorradorPlanta) => void;
@@ -100,6 +101,8 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   onIndividual: (tipologia: TipologiaPlanta, peticion: Record<string, unknown>) => Promise<void>;
   /** Pasa al diseño individual sin abrir ningún grupo. */
   onDisenoIndividual: () => void;
+  /** Fase 13: dos corridas en linderos opuestos unidas por vigas. */
+  onDobleLindero?: () => void;
   /** El último diseño de la planta y la firma del proyecto con que se pidió. Vive en `App`
    * para que no se pierda al ir y volver del diseño individual. */
   diseno: { firma: string; r: DisenoPlanta } | null;
@@ -233,6 +236,11 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
             <button className="cima-btn" onClick={onDisenoIndividual} title="El diseño de una cimentación suelta, con sus propios datos">
               Diseño individual
             </button>
+            {onDobleLindero && (
+              <button className="cima-btn" onClick={onDobleLindero} title="Dos corridas en linderos opuestos unidas por vigas">
+                Doble lindero
+              </button>
+            )}
           </div>
           <span className="cinta-rotulo">Vista</span>
         </div>
@@ -263,6 +271,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
           {lateral === "grupos" && (
             <>
               <EstadoProyecto diseno={diseno?.r ?? null} vigente={vigente} totales={totales} />
+              <Corridas borrador={borrador} onCambio={onCambio} />
 
               {sel.length > 0 && (
                 <div className="panel">
@@ -353,7 +362,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
                           aria-pressed={sel.includes(id)}>{id}</button>
                       ))}</div>}
                   {borrador.elementos.some((e) => e.tipo !== "columna") && (
-                    <p className="hint">Las placas se dibujan y se leen sus cargas, pero su cimentación está fuera del alcance (DI-3).</p>
+                    <p className="hint">Muros regulares y placas rectangulares se conservan en sus grupos. Las placas irregulares siguen fuera de alcance.</p>
                   )}
                 </div>
               </div>

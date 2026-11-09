@@ -18,7 +18,7 @@ const ICONO: Record<DestinoRiel, ReactNode> = {
 };
 
 const NOMBRE: Record<DestinoRiel, string> = {
-  inicio: "Inicio",
+  inicio: "Terreno",
   datos: "Datos",
   modelo: "Modelo",
   resultados: "Resultados",

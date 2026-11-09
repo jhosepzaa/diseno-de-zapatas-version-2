@@ -9,7 +9,7 @@ from api import mapping, schemas
 from api.mapping import length_to_m
 from engine.codes.peru.e060_concrete import E060ConcreteCode
 from engine.domain.column import Column
-from engine.foundation.double_edge import BeamTie, FarFooting
+from engine.foundation.double_edge import BeamCrossing, BeamTie, FarFooting, FarFootingSearch
 from engine.optimization.combined_generator import ColumnSpec
 from engine.optimization.double_edge_generator import (
     DoubleEdgeSearch,
@@ -54,8 +54,9 @@ def _zapata_lejana(request, z) -> FarFooting:
             **mapping.supported_element_fields(z),
         ),
         loads=mapping.build_loads(z.combinations, units, z.load_cases, request.combination_definitions),
-        B_m=length_to_m(z.B_m, units.length), L_m=length_to_m(z.L_m, units.length),
-        h_m=length_to_m(z.h_m, units.length),
+        B_m=None if z.B_m is None else length_to_m(z.B_m, units.length),
+        L_m=None if z.L_m is None else length_to_m(z.L_m, units.length),
+        h_m=None if z.h_m is None else length_to_m(z.h_m, units.length),
         hook_type_x=z.hook_type_x, hook_type_y=z.hook_type_y,
         top_hook_type_x=z.top_hook_type_x, top_hook_type_y=z.top_hook_type_y,
     )
@@ -83,6 +84,14 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
                 far_footing=None if v.far_footing is None else _zapata_lejana(request, v.far_footing),
                 axis_distance_m=length_to_m(v.axis_distance_m, units.length),
                 beam=mapping.build_beam_spec(v.beam, units),
+                crossings=[
+                    BeamCrossing(
+                        label=c.label, s_m=length_to_m(c.s_m, units.length), t_m=length_to_m(c.t_m, units.length),
+                        size_along_m=length_to_m(c.size_along_m, units.length),
+                        size_across_m=length_to_m(c.size_across_m, units.length),
+                    )
+                    for c in v.crossings
+                ],
             )
             for v in request.beams
         ],
@@ -93,6 +102,14 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
             h_step_m=length_to_m(s.h_step_m, units.length),
             max_systems=s.max_systems,
             self_weight_dead_load_factor=s.self_weight_dead_load_factor,
+            far_footing=FarFootingSearch(
+                side_min_m=length_to_m(s.far_side_min_m, units.length),
+                side_max_m=length_to_m(s.far_side_max_m, units.length),
+                side_step_m=length_to_m(s.far_side_step_m, units.length),
+                h_min_m=length_to_m(s.far_h_min_m, units.length),
+                h_max_m=length_to_m(s.far_h_max_m, units.length),
+                h_step_m=length_to_m(s.far_h_step_m, units.length),
+            ),
         ),
         soil=soil, concrete=concrete, steel=steel, code=E060ConcreteCode(),
         contact_model=mapping.contact_model_for(request.soil), top_cover=top_cover,

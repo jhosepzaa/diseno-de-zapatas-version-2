@@ -43,12 +43,14 @@ class Tarjeta:
     error: str | None = None
     revision_proyecto: str | None = None
     detalle_lindero: dict | None = None
+    detalle_importacion: dict | None = None
 
     def a_json(self) -> dict:
         return {"id": self.id, "estado": self.estado, "creada_en": self.creada_en.isoformat(),
                 "respondida_en": self.respondida_en.isoformat() if self.respondida_en else None,
                 "error": self.error, "revision_proyecto": self.revision_proyecto,
-                **self.propuesta.model_dump(mode="json"), 'detalle_lindero': self.detalle_lindero}
+                **self.propuesta.model_dump(mode="json"), 'detalle_lindero': self.detalle_lindero,
+                'detalle_importacion':self.detalle_importacion}
 
 
 @dataclass
@@ -62,6 +64,7 @@ class Sesion:
     en_curso: str | None = None                                       # herramienta que corre ahora (indicador)
     revisiones_lindero: dict[str, dict] = field(default_factory=dict)   # id → documento previsualizado, nunca aplicado por el modelo
     lecturas_archivos: dict[str, dict] = field(default_factory=dict)
+    importaciones_archivos: dict[str, dict] = field(default_factory=dict)
 
     def __post_init__(self):
         self.proyecto = modelo.guardar(modelo.abrir(self.proyecto))
@@ -94,6 +97,12 @@ class Sesion:
         p = self._p()
         salida = {k: v for k, v in self.proyecto.items()
                   if d.secciones is None or k in d.secciones or k in ("nombre", "unidades")}
+        if 'registro' in salida:
+            # El archivo conserva toda la evidencia; no reenviar cientos de kB de lectura
+            # documental al modelo en cada consulta del proyecto.
+            salida['registro']=[{**r,'justificacion':'Lectura fuente, configuración SI y trazas completas archivadas en el proyecto; consultar leer_etabs para revisar los datos originales.',
+                                'detalle_archivado':True} if r.get('accion')=='importar_f2k_excel' else r
+                               for r in salida['registro']]
         salida["aviso_e030_65_1"] = comparador.aviso_e030_65_1(p)
         salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]
         salida["sin_cargas"] = [e.id for e in p.elementos if not e.cargas]
@@ -135,13 +144,23 @@ class Sesion:
             ids=set(d.apoyos_archivos or lectura['agrupacion_geometrica']['apoyos_sin_seccion_ni_linea'])
             if ids-lectura['apoyos'].keys(): raise ErrorHerramienta('Apoyos solicitados no presentes en el archivo.')
             aid=f'A{len(self.lecturas_archivos)+1}'; self.lecturas_archivos[aid]=lectura
+            vista=None
+            if d.archivo_geometria:
+                from pathlib import Path
+                from planta.importacion import ConfiguracionImportacion, vista_previa
+                try:
+                    cfg=ConfiguracionImportacion.model_validate_json(Path(d.archivo_geometria).read_text(encoding='utf8'))
+                    vista=vista_previa(self.proyecto,lectura,cfg)
+                    self.importaciones_archivos[aid]=dict(geometria=d.archivo_geometria,vista=vista)
+                except (ValueError,OSError) as exc: raise ErrorHerramienta(str(exc)) from exc
             return {'lectura':aid,'resumen':{
                 'apoyos':len(lectura['apoyos']),'vectores':len(lectura['reacciones_por_apoyo_y_caso']),
                 'fuentes':lectura['fuentes'],'avisos':lectura['avisos'],
                 'agrupacion_geometrica':lectura['agrupacion_geometrica'],
                 'apoyos_solicitados':{k:v for k,v in lectura['apoyos'].items() if k in ids},
                 'reacciones_solicitadas':[r for r in lectura['reacciones_por_apoyo_y_caso'] if r['apoyo'] in ids]},
-                'propuesta':{'solo_revision':True,'motivo':'Datos conservados para el contrato de muros y apoyos sin sección; esta lectura no aplica números al proyecto.'}}
+                'propuesta':{'solo_revision':True,'importacion':vista,
+                            'motivo':'Para aplicar esta vista, proponer importar_archivos; requiere tarjeta Aceptar/Rechazar. Sin geometría declarada, solo se revisan fuentes.'}}
         from etabs import correspondencia
         from etabs.lector_api22 import leer
 
@@ -232,6 +251,12 @@ class Sesion:
             raise ErrorHerramienta('La declaración de barras nombra elementos que no existen.')
         if d.accion == 'aplicar_lindero':
             self._documento_lindero(d.revision_lindero)
+        if d.accion == 'importar_archivos':
+            ctx=self.importaciones_archivos.get(d.lectura_etabs)
+            if ctx is None or not ctx['vista']['puede_aplicar']:
+                raise ErrorHerramienta('Falta una vista válida: usa leer_etabs con el archivo de geometría declarado.')
+            if ctx['vista']['revision_proyecto'] != self.revision_proyecto:
+                raise ErrorHerramienta('La vista de importación quedó obsoleta; vuelve a revisarla.')
         if d.miembros and set(d.miembros) - ids:
             raise ErrorHerramienta(f"Elementos que no existen: {sorted(set(d.miembros) - ids)}.")
         if d.accion in ("deshacer_grupo", "elegir_alternativa") and d.grupo not in grupos:
@@ -254,6 +279,9 @@ class Sesion:
                 raise ErrorHerramienta(str(exc)) from exc
         tid = f"T{len(self.tarjetas) + 1}"
         self.tarjetas[tid] = Tarjeta(tid, d, _ahora(), revision_proyecto=self.revision_proyecto)
+        if d.accion == 'importar_archivos':
+            v=self.importaciones_archivos[d.lectura_etabs]['vista']
+            self.tarjetas[tid].detalle_importacion={k:v[k] for k in ('resumen','filas','avisos','traza')}
         if d.accion == 'aplicar_lindero':
             from planta.lindero_modelo import DocumentoLindero
             from planta.linderos import vista_previa
@@ -315,7 +343,17 @@ class Sesion:
         return self.proyecto
 
     def _aplicar(self, d: herramientas.ProponerEntrada, datos: dict) -> dict:
-        if d.accion == 'declarar_barras':
+        if d.accion == 'importar_archivos':
+            from pathlib import Path
+            from planta.importacion import ConfiguracionImportacion, aplicar
+            from etabs.intercambio import CorrespondenciaArchivos, leer
+            ctx=self.importaciones_archivos[d.lectura_etabs]
+            anterior=self.lecturas_archivos[d.lectura_etabs]
+            cfg=ConfiguracionImportacion.model_validate_json(Path(ctx['geometria']).read_text(encoding='utf8'))
+            lectura=leer(anterior['fuentes'][0]['archivo'],anterior['fuentes'][1]['archivo'],
+                         CorrespondenciaArchivos.model_validate(anterior['correspondencia']))
+            datos=aplicar(datos,lectura,cfg,ctx['vista']['revision_proyecto'],ctx['vista']['revision_entrada'])
+        elif d.accion == 'declarar_barras':
             from planta.unidades import regenerar_peticiones
             from planta.barras import declarar
             datos['elementos']=declarar(datos['elementos'],d.elementos,d.todos_elementos,d.barra_vertical,d.gancho_vertical)
@@ -400,7 +438,7 @@ def _traza_motor(ev: Evaluacion, alternativa: str | None = None) -> list[dict]:
         return []
     objetivo = alternativa or (ev.elegida.id if ev.elegida else None)
     r = ev.resultado.respuesta
-    if ev.tipologia in ("aislada", "combinada"):
+    if ev.tipologia in ("aislada", "combinada", "corrida"):
         for a in r.get("top", []):
             if a.get("id") == objetivo:
                 return a.get("trace", [])

@@ -60,6 +60,7 @@ def supported_element_fields(dto: schemas.SupportedElementInput) -> dict:
         "element_type": dto.element_type,
         "vertical_bar": dto.vertical_bar,
         "vertical_bar_hooked": dto.vertical_bar_hooked,
+        "tension_punching_declared": dto.tension_punching_declared,
     }
 
 

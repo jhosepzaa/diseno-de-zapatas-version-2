@@ -9,6 +9,253 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Corrida en planta y arranque directo: entrega validada · 2026-11-08 · Codex
+
+Corte recibido: **25aa1a4**, merge local **c17cc13**. Incorpora d86bb08/022dbff.
+La incorporación se hace en claude/agente sin escribir main ni tocar algoritmos/baselines.
+Se mantiene este corte estable para validarlo; las notas posteriores de c5a6c76 y L9
+se conservan como recepción documental y no son cálculos disponibles en esta entrega.
+
+**Implementado (2498619):** cuarta tipología en el modelo v2,
+derivación con columnas físicas y nudos originales archivados (sin sumar otra vez los paños),
+validación de línea completa, unidades, dispatch /api/design-strip, huella exacta,
+comparación/lotes, trazas y esquemas del agente. Corrida no evaluada conserva NO VERIFICADA.
+API aditiva propia en api/planta_corridas.py; no se cambia api/proyecto_planta.py.
+
+**Interfaz solicitada por el proyectista:** se retira la pantalla inicial de tarjetas;
+abre directamente Terreno. Diseño individual permanece en Cimentaciones. Archivos recientes
+y manuales quedan en el menú del espacio de trabajo. Corridas tiene creación manual por
+línea fuente, recubrimiento explícito y rigidez sin evaluar hasta declararla. Crear deja el
+grupo pendiente. Cambios mecánicos necesarios en App/Cima/RielTecnico/ProyectoCimentaciones,
+cliente/tipos/etiquetas de grupos y pruebas E2E; ui/src/agente contiene el panel nuevo.
+Compartido api/server.py: solo importa y monta planta_corridas.router (dos líneas).
+
+**Pedido a la sesión principal:** api/memoria_proyecto.py todavía solo enumera tres
+tipologías (NOMBRE_TIPOLOGIA, _armado, _traza_motor y tablas; KeyError al recibir corrida).
+Ampliar la memoria conjunta para corrida con sus nudos y armado por metro, sin presentarla
+como combinada. Mientras llega el contrato, el botón de memoria conjunta queda inactivo si
+hay corridas aprobadas; su memoria individual /api/report-strip sí está disponible. No se
+modifica ese archivo reservado ni se parchean sus variables en tiempo de ejecución.
+
+**Alcance:** las líneas se pueden probar, pero eso no las clasifica ni aprueba. A/E necesitan
+el doble lindero posterior para el caso real; los muros cortos B/C/D no se convierten en
+corridas por elegir el botón. Irregulares, simple/ciclópeo y nuevo contrato L9 siguen fuera
+de este corte. La API real de Anthropic sigue sin activarse.
+
+**Cierre de validación:** Python completa **3143 aprobadas / 4 omitidas / 0 fallos**,
+con freeze (25 min 54 s); contratos **359/1 omitida**; focal final **9/9** (incluye la
+prueba de permisos recogida después de la batería completa). Vitest **195/195** en
+34 archivos con límites originales; tipos, lint y build aprobados. Cuatro recorridos
+de navegador y tres repeticiones finales aprobados; capturas revisadas, sin superposición
+del menú. Tres mutaciones deliberadas en memoria detectadas. Servidor propio detenido.
+No se modifica engine, contratos reservados de API ni baselines respecto de 25aa1a4.
+No se hace push. Informe: docs/integracion_corrida_planta_2026_11_08.md; evidencia:
+docs/datos/validacion_corrida_planta_2026_11_08.json.
+
+**Otros compartidos de cierre:** docs/estado_proyecto.md registra la entrega y límites;
+este documento conserva la recepción de las notas c5a6c76/L9 de la sesión principal;
+datos_compartidos.json conserva su actualización de L7/L9 como recepción documental.
+Esas notas no cambian el código probado ni el proyecto importado de este corte.
+
+## Publicación de la entrega y recepción de notas posteriores · 2026-11-08 · Codex
+
+El proyectista solicita subir la entrega a GitHub. Se publica la rama claude/agente,
+con implementación 22d071a y cierre 7e2cd8f, más las notas posteriores recibidas de la
+sesión principal en este registro y en datos_compartidos.json. Son recepción documental
+para la siguiente fase: el corte de código validado continúa siendo el descrito en la
+entrega de importación. La incorporación de contratos posteriores y el uso de los datos
+nuevos requieren la siguiente integración y validación; no se recalcula el proyecto aquí.
+
+## Importación al proyecto y validación del corte recibido · 2026-11-08 · Codex
+
+Commit de implementación: **22d071a**. Informe: `docs/importacion_proyecto_2026_11_08.md`.
+Se recibió **8fee863**, mediante **861d6c9**, sin escribir main ni hacer push. La aprobación
+de baseline/P12-20 ya la ejecutó la sesión principal; esta sesión no regenera ninguno.
+
+**Decisiones expresas del proyectista en este chat:**
+- autoriza el merge local de la entrega del motor;
+- autoriza paños entre caras de columnas, con línea original y nudos contados una vez;
+- autoriza traslado al centro físico CAD conservando la resultante global, sin sumar otra inserción;
+- autoriza los cambios mecánicos de `ui/src/lib/elementos.ts` y
+  `ui/src/components/ColumnasPlacas.tsx` para tipos, rótulos y dibujo de muros/apoyo sin sección,
+  edición sin dimensiones ficticias y declaración de confinamiento.
+
+**Entrega:** importador determinista en `planta/importacion.py`, con 24 columnas, 13 paños y
+125 sin sección: **38 elementos**, **71 nudos** asignados una vez por caso y **284 vectores**
+conservados. Configuración CAD 2027 por handles y fuentes, revisable en SI, separada del lector.
+Conservación global comprobada en P/Hx/Hy/Mx/My de CM/CV/SX/SY; ejemplo manual 56/CM:
+15,86101 + 138,1006(0 − 0,15) = −4,85408 kN·m. C3 se importa como 25×25 cm por su decisión.
+MZ ausente en 835/CM sigue desconocida. Originales, geometría y trazas archivados íntegros
+en el registro; no se atribuye versión ETABS al F2K.
+
+Archivo abrible: `proyectos/Edificio-4-niveles/proyecto-importado.zapata.json`.
+Evidencia: `docs/datos/importacion_4niveles_2026_11_08.json`.
+No se crean ni aprueban grupos de cimentación al importar. El confinamiento de cada paño
+sigue sin declarar: SIN_REFUERZO solo por declaración o confirmación del proyectista.
+La escalera solo participa en combinada, sin barra, punzonamiento ni sección ficticia.
+
+**Programa:** 01 Terreno → Revisar lindero → Revisar F2K y Excel → cargar geometría →
+Previsualizar → Aceptar importación. Se distinguen nuevos/actualizaciones/conflictos;
+se releen fuentes al aplicar, se exigen revisiones vigentes y se conservan declaraciones.
+La actualización no duplica elementos y conserva identificadores renombrados por su vínculo
+de origen. Solo retira la aprobación de grupos afectados por cambios de datos de ingeniería.
+02 muestra muros y apoyo con sus rótulos reales, y permite confirmar confinamiento.
+
+**Agente:** mismas ocho herramientas; leer_etabs acepta archivo_geometria y prepara A…;
+proponer/importar_archivos crea tarjeta concreta. Rechazar no aplica; Aceptar relee fuentes.
+La configuración numérica procede de un archivo declarado, no de números escritos por el
+modelo. leer_proyecto resume el registro documental para no duplicar todo el archivo fuente
+en el contexto; la evidencia completa permanece en el proyecto. Sin proveedor real.
+Conocimiento actualizado a acero superior, P12-21 B, M2 A, S1 A y C2 recibidos.
+
+**Propiedad:** engine y contratos existentes de API intactos respecto del corte recibido;
+tests/freeze intactos. API nueva solo en planta_*. Se actualizan cuatro expectativas de
+pruebas propias según la barra supuesta aprobada; la planta incompleta sigue NO VERIFICADA.
+Se modifica `etabs/conversion.py` solo para permitir representar M3 desconocida como None;
+no se cambian signos ni ecuaciones. Compartidos de esta entrega: registro, estado y datos
+del caso; los dos archivos UI anteriores se modifican por autorización expresa.
+
+**Validación cerrada:** Python completa **3121 aprobadas / 4 omitidas / 0 fallos**, con freeze.
+Revisión focalizada final **337 aprobadas / 1 omitida**. Vitest **195/195**, lint/tipos/build
+aprobados; **8 recorridos de navegador** y una comprobación del importador con servidor
+recargado aprobados. Cinco mutaciones detectadas en memoria. Fuentes originales con hashes
+intactos. Evidencia: `docs/datos/validacion_integracion_importacion_2026_11_08.json`.
+Se resuelven las cuatro expectativas antiguas anotadas por el motor: el dato supuesto
+aprobado y verificado lleva esos grupos a CONFORME; el proyecto incompleto no asciende.
+
+**Siguiente entrega:** adaptar planta al StripDesignRequest de la corrida armada anunciada
+posteriormente (022dbff y su merge), recuperando nudos/columnas desde la lectura archivada.
+Ese contrato posterior no forma parte de este corte 8fee863. Se conserva el aviso de la
+otra sesión abajo. Doble lindero y material por elemento aún no disponibles en el corte.
+Metrado de acero superior del proyecto sigue siendo pedido a la API de la sesión principal.
+Entrega lista para que la sesión principal integre **22d071a**, conservando su trabajo posterior
+y ejecutando la batería del merge. No hace falta regenerar baselines por esta entrega.
+
+## Recepción de la integración aprobada · 2026-11-08 · Codex
+
+Se incorpora main hasta **8fee863** a claude/agente, con autorización expresa del
+proyectista para el merge local. Se conservan ambos bloques de coordinación.
+La aprobación de P12-20 y del baseline_proyecto ya fue ejecutada por la sesión principal
+(20f4817); los pendientes históricos de aprobación de abajo quedan resueltos por esa entrega.
+Esta sesión valida y adapta planta a los contratos, sin editar algoritmos de engine,
+contratos existentes de API ni baselines. No escribe main y no hace push.
+
+## Doble lindero: decisiones y consulta abierta · 2026-11-08 · sesión principal
+
+Proyecto Edificio-4-niveles. Decisiones del proyectista, en el chat del motor. Ninguna está implementada.
+Son decisiones de modelación, sin valor ni unidad; análisis en `docs/fase13_paso5_doble_lindero.md` de
+la rama `fase13-doble-lindero` de la sesión principal, sin integrar en `main`.
+
+| Fecha | Decisión | Contenido | Alcance | Estado |
+|---|---|---|---|---|
+| 2026-11-08 | L1 A | Doble lindero solo con `CUERPO_RIGIDO` y `EQUILIBRIO_EN_CIMENTACION`; `ARTICULADO` y `PAR_PURO` se rechazan | Conectada de doble lindero | **Confirmada el 2026-11-08 con el modelo A de §2 bis:** el `CUERPO_RIGIDO` existente, generalizado (recta de presión sobre las dos huellas). Las ecuaciones de reacciones centradas de §2 quedan como historial |
+| 2026-11-08 | L2 A | Eje por eje con el tramo tributario, y la corrida entera recibe los momentos de las vigas; mismo ancho B por línea | Líneas A y E | Aprobada |
+| 2026-11-08 | L3 A | Torsión de la corrida frente a φ·Tth (E.060 §11.6.4.1): por debajo PASS; por encima NO VERIFICADO con TBD nuevo; nunca FAIL | Corrida con vigas | Aprobada |
+
+| 2026-11-08 | Defectos de signo | Corregir los dos de la conectada y regenerar solo Z3, Z12 y Z14. Con el lindero en X_MAX o Y_MAX cambia ΔP cuando hay momento de columna | Conectada | Aprobada; `main` todavía no la tiene: rama `fase13-doble-lindero`, commit 302071f |
+| 2026-11-08 | L4 A | El mínimo de E.060 §21.12.2.4 sin momento negativo no exige desarrollo (§15.6.2 y §12.1.1: tracción «calculada»). Lectura adoptada, diff vacío | Las tres tipologías | Aprobada |
+| 2026-11-08 | L5 A | Desarrollo inferior transversal de la corrida hacia el lado del muro: se calcula; si no alcanza, NO VERIFICADO; declarable con `wall_side_anchorage_declared` | Corrida | Aprobada |
+
+| 2026-11-08 | L6 A | La carga vertical de cada eje es la reacción de la corrida sobre su tramo, por el contacto a lo largo, menos su peso. El momento sobre el eje de la corrida, el de sus cargas | Doble lindero | Aprobada |
+
+| 2026-11-08 | FS al deslizamiento | 1,25, adimensional, declarado (E.020 art. 22.1); el volteo sigue en 1,50. Dato en `datos_compartidos.json` | Edificio-4-niveles | Aprobada |
+| 2026-11-08 | L7 | Implementar el diseño a torsión de E.060 §11.6 en la corrida, con análisis previo. Hasta entonces, TBD-C17 | Corrida con vigas | Aprobada, sin implementar |
+| 2026-11-08 | L8 | Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática | Doble lindero | Aprobada, sin implementar |
+
+**Ensayo con `proyecto-importado.zapata.json`, líneas A y E:** el importador de la planta entrega los muros como elementos con su sección (0,13 m) y carga en el centro; el ensayo los pasa a `APOYO_SIN_SECCION`. Resultado y supuestos en `docs/fase13_paso5_doble_lindero.md` §4 ter de la rama. Es ensayo, no diseño.
+
+**Integrado en `main`: `c5a6c76`** (2026-11-08), con etiqueta `respaldo-main-antes-doble-lindero-20261108` y sin push. Pruebas antes de integrar: pytest 3188 aprobadas y las 4 de planta anotadas; Vitest 193 de 193; Playwright 38 aprobadas, 2 omitidas y 1 intermitente (`detalle.e2e`, C3 combinada) que pasa sola.
+
+**Para la planta:**
+- `POST /api/design-double-edge` y `/api/report-double-edge` ya están en `main`, con el contrato de `api/schemas.py`. Falta integrar, en `fase13-doble-lindero-2`, el reparto en el punto medio y `beams[].crossings`: un muro entero en un tramo dobla su par, de modo que **no usar esta versión para resultados del caso**.
+- Las conectadas con lindero en X_MAX o Y_MAX y momento de columna cambian de ΔP: revisar los ejes que arrancan en la línea E.
+- La corrida en lindero admite `strip.top_hook_type_transverse` y `strip.wall_side_anchorage_declared`.
+- Pendientes para derivar: los elementos interiores de `crossings`, y que el muro sigue yendo como `APOYO_SIN_SECCION`.
+
+**L7, revisada el 2026-11-08 por el proyectista: §11.6 queda aplazado.** Se aprobó con Tu = 98 kN·m, y corregido el reparto es de 49 kN·m, por debajo del umbral en las alternativas revisadas. TBD-C17 sigue vigente por encima del umbral.
+
+**L9, 2026-11-08:** el punzonamiento con la columna en tracción es declarable por elemento, `tension_punching_declared`, en las tres tipologías. Sin declarar, NO VERIFICADO; declarado, INFO, sin cálculo. Sin integrar: rama `fase13-doble-lindero-2`.
+
+## Corrida disponible y planta integrada · 2026-11-08 · sesión principal
+
+`claude/agente` hasta `8cd448a` **ya está en `main`** (`8fee863`), con el diff de
+`baseline_proyecto.json` aprobado por el proyectista. **No integrar `main` de vuelta sin leer esto:**
+los commits posteriores a `8cd448a` de esta rama no están incluidos.
+
+**Corrida armada en `main`** (`022dbff` y su merge): `POST /api/design-strip`,
+`POST /api/report-strip`; `/api/units/rewrite` con `typology = "corrida"`. Documento:
+`docs/fase13_paso4_corrida.md`.
+
+Contrato `StripDesignRequest` = `CombinedDesignRequest` +
+`strip: {wall_label, wall_thickness_m, rigid_body_declaration: NO_EVALUADA | CUERPO_RIGIDO,
+wall_vertical_bar, wall_vertical_bar_hooked}`. En `columns`: cada NUDO del muro como
+`element_type = APOYO_SIN_SECCION` (bx = by = 0) en el mismo eje, y cada columna como `COLUMNA`, con
+`distance_from_first_m`. **La clasificación la decide el motor:** con L ≤ 10B da FAIL por alcance.
+Sin rangos, la longitud es la de sus elementos y el ancho se busca entre Df/B ≤ 5 y L > 10B.
+
+Decisiones del proyectista del 2026-11-08, en el proyecto Edificio-4-niveles:
+- transversal por metro, con la presión pico;
+- solo punzonan las columnas;
+- **se mantienen C2 y D13-5 a: en este edificio ninguna cimentación usa ciclópeo.** A y E son armadas
+  (tienen columnas de pórtico), y B, D y C no son corridas. El material no está implementado.
+
+**Aún no disponibles:** doble lindero (en análisis: `docs/fase13_paso5_doble_lindero.md`) y material
+por elemento. A y E, en el lindero, salen rechazadas por presión de contacto hasta tener el doble
+lindero: es lo esperado.
+
+## Entrega y contratos del motor · 2026-11-08 · sesión principal
+
+Commits en `main`: `45a22fc` (fase 12 integrada), `b66cd0c` (interfaz y acero superior),
+`84becbe` (muro de albañilería y masa superior), `0723cdf` (apoyo sin sección). Sin push.
+Prueba de integración de `claude/agente` (hasta `8cd448a`) en la rama local
+`integracion-planta-20261108`: sin conflictos de código. **Aún no está en `main`.**
+
+**P12-20, congelamiento de la fase 12: aprobado (opción A, 2026-11-07), con los datos congelados sin
+barra.** Revisión: `docs/p12_20_revision_congelamiento.md` en `main`.
+
+**Decisiones nuevas del proyectista**, con alcance en el proyecto Edificio-4-niveles y en el motor:
+
+| Fecha | Decisión | Valor o regla | Origen |
+|---|---|---|---|
+| 2026-11-07 | P12-21 B | Gancho de la barra SUPERIOR aparte: `search.top_hook_type_x/_y` (aislada), `exterior/interior.top_hook_type_x/_y` (conectada). «ninguno» por defecto; nunca se supone | Proyectista |
+| 2026-11-07 | M1 A | Punzonamiento bajo muro de albañilería desde el punto medio entre eje y cara | Proyectista |
+| 2026-11-07 | M2 A | `vertical_bar = "SIN_REFUERZO"`, solo en `MURO_ALBANILERIA`: anclaje INFO; sin declarar, NO VERIFICADO | Proyectista |
+| 2026-11-07 | M3 B | Acero superior y desarrollo bajo muro, desde la CARA | Proyectista |
+| 2026-11-07 | MA B | `top_steel_mass_kg` aparte; orden y búsqueda sin cambios | Proyectista |
+| 2026-11-07 | S1 A | La escalera lleva franja transversal sin sección; no punzona ni ancla | Proyectista |
+| 2026-11-07 | C1 | Corrida de concreto simple con levantamiento sísmico: FAIL. Aislada, conectada y combinada son armadas y llevan acero superior si lo requieren | Proyectista |
+| 2026-11-07 | C2 | **Concreto simple o ciclópeo SOLO en corridas; en las demás tipologías se rechaza la petición. Modifica D13-5 a**: la tabla del 2026-11-05 de este registro («solo bajo muros») queda acotada a la corrida | Proyectista |
+| 2026-11-07 | C3 | Cortante del concreto simple según E.060 cap. 22 (§22.7.6) | Proyectista |
+
+**Contratos ya disponibles en `main`** (respuesta a su pedido del 2026-11-05):
+- `element_type`: `COLUMNA | PLACA | MURO_ALBANILERIA | APOYO_SIN_SECCION`.
+- `MURO_ALBANILERIA` en aislada, combinada y conectada: rectángulo con `bx ≠ by`; el espesor es el
+  lado menor.
+- `APOYO_SIN_SECCION`: solo en la combinada, con `bx_m = by_m = 0` y sin barra. La aislada y la
+  conectada lo rechazan con 422. Para 125: sin sección inventada (D13-6 A).
+
+**Aún no disponibles:** material por elemento, tipología corrida con su clasificación, doble lindero
+y geometrías de contención de esas piezas. Se publican aquí cuando existan; no suponerlos.
+
+**Pedido a la sesión de planta:**
+1. Estas cuatro pruebas esperan `NO VERIFICADA` y con la barra por defecto dan `CONFORME`:
+   `tests/agente/test_agente.py::test_bucle_ejecuta_la_herramienta_y_responde`,
+   `tests/planta/test_c2_motor.py::test_comparador_aisladas_que_se_pisan_frente_a_combinada`,
+   `tests/planta/test_c2_motor.py::test_lotes_elemento_sin_cimentacion_impide_conforme`,
+   `tests/planta/test_manual.py::test_crear_aprobar_guardar_abrir_y_disenar`.
+   Hay que revisar la expectativa; el cálculo lo fija la barra aprobada.
+2. Aplicar la derivación de `vertical_bar` a `SIN_REFUERZO` en muros confinados (M2 A), rotulado
+   SUPUESTO, cuando se confirme que el muro es confinado.
+
+**Diff de `baseline_proyecto.json` con la planta integrada: pendiente de aprobación; no regenerar.**
+P2/G3: h 0,40 → 0,45 m, 1,656 → 1,863 m³, 56,05 → 59,39 kg, 72 → 70 aceptadas. Es el mismo que su
+entrega del 2026-11-05.
+
+Validación en `integracion-planta-20261108`: pytest con la planta, 3103 aprobadas y 8 fallos antes de
+actualizar una prueba de la sesión principal (placa rectangular en grupo): los 3 del baseline de
+proyecto y los 4 de arriba siguen abiertos. Vitest 193 de 193; tsc y lint sin errores.
+
+
 ## Pedido: barra vertical en cuatro pruebas de la planta y del agente · 2026-11-07 · sesión principal
 
 El proyectista aprobó el congelamiento de la fase 12 (P12-20, opción A,

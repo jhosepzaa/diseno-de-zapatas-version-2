@@ -4,31 +4,176 @@
   "registro_comun": "D:/zapata-codex/docs/coordinacion_claude_codex_agente.md",
   "fuente_decisiones": "docs/fase13_revision_modelo_dual.md y docs/fase13_analisis_cimentacion_corrida.md §9, commit ae20171",
   "declarados": [
-    {"campo": "terreno.suelo.qadm_kPa", "valor": 2.5, "unidad": "kgf/cm²", "magnitud": "pressure"},
-    {"campo": "terreno.suelo.Df_m", "valor": 1.7, "unidad": "m", "magnitud": "length"},
-    {"campo": "materiales.fc_MPa", "valor": 210, "unidad": "kgf/cm²", "magnitud": "strength"},
-    {"campo": "materiales.fy_MPa", "valor": 4200, "unidad": "kgf/cm²", "magnitud": "strength"}
+    {
+      "campo": "terreno.suelo.qadm_kPa",
+      "valor": 2.5,
+      "unidad": "kgf/cm²",
+      "magnitud": "pressure"
+    },
+    {
+      "campo": "terreno.suelo.Df_m",
+      "valor": 1.7,
+      "unidad": "m",
+      "magnitud": "length"
+    },
+    {
+      "campo": "materiales.fc_MPa",
+      "valor": 210,
+      "unidad": "kgf/cm²",
+      "magnitud": "strength"
+    },
+    {
+      "campo": "materiales.fy_MPa",
+      "valor": 4200,
+      "unidad": "kgf/cm²",
+      "magnitud": "strength"
+    },
+    {
+      "campo": "terreno.suelo.FS_sliding_required",
+      "valor": 1.25,
+      "unidad": "adimensional",
+      "procedencia": "proyectista, chat del motor, 2026-11-08; E.020 art. 22.1",
+      "estado": "declarado",
+      "alcance": "Edificio-4-niveles: deslizamiento. El volteo sigue con el adoptado por el programa (1,50)"
+    }
   ],
   "supuestos_aprobados": [
-    {"campo": "terreno.suelo.gamma_kNm3", "valor": 1.8, "unidad": "tonf/m³", "magnitud": "unit_weight"},
-    {"campo": "terreno.suelo.mu_friction_soil_concrete", "valor": 0.5},
-    {"campo": "materiales.concrete_unit_weight_kNm3", "valor": 2.4, "unidad": "tonf/m³", "magnitud": "unit_weight"},
-    {"campo": "terreno.suelo.surcharge_kPa", "valor": 0, "unidad": "kPa", "magnitud": "pressure"},
-    {"campo": "terreno.perfil_suelo", "valor": "S2"},
-    {"campo": "terreno.zona_sismica", "valor": 4}
+    {
+      "campo": "terreno.suelo.gamma_kNm3",
+      "valor": 1.8,
+      "unidad": "tonf/m³",
+      "magnitud": "unit_weight"
+    },
+    {
+      "campo": "terreno.suelo.mu_friction_soil_concrete",
+      "valor": 0.5
+    },
+    {
+      "campo": "materiales.concrete_unit_weight_kNm3",
+      "valor": 2.4,
+      "unidad": "tonf/m³",
+      "magnitud": "unit_weight"
+    },
+    {
+      "campo": "terreno.suelo.surcharge_kPa",
+      "valor": 0,
+      "unidad": "kPa",
+      "magnitud": "pressure"
+    },
+    {
+      "campo": "terreno.perfil_suelo",
+      "valor": "S2"
+    },
+    {
+      "campo": "terreno.zona_sismica",
+      "valor": 4
+    }
   ],
   "reservados_al_contrato_ciclopeo": {
-    "fc_diseno": {"valor": 100, "unidad": "kgf/cm²", "origen": "declarado"},
-    "fc_matriz": {"valor": 14, "unidad": "MPa", "origen": "supuesto_aprobado"},
-    "peso_unitario": {"valor": 2.3, "unidad": "tonf/m³", "origen": "supuesto_aprobado"}
+    "fc_diseno": {
+      "valor": 100,
+      "unidad": "kgf/cm²",
+      "origen": "declarado"
+    },
+    "fc_matriz": {
+      "valor": 14,
+      "unidad": "MPa",
+      "origen": "supuesto_aprobado"
+    },
+    "peso_unitario": {
+      "valor": 2.3,
+      "unidad": "tonf/m³",
+      "origen": "supuesto_aprobado"
+    }
   },
-  "C3": {"bx_m": 0.25, "by_m": 0.25, "apoyos": ["95", "96", "105", "106", "115", "116"], "origen": "proyectista"},
+  "C3": {
+    "bx_m": 0.25,
+    "by_m": 0.25,
+    "apoyos": [
+      "95",
+      "96",
+      "105",
+      "106",
+      "115",
+      "116"
+    ],
+    "origen": "proyectista"
+  },
   "barras_del_caso": {
-    "portico": {"vertical_bar": "5/8\"", "vertical_bar_hooked": true, "origen": "supuesto_agente"},
-    "confinamiento": {"vertical_bar": "1/2\"", "vertical_bar_hooked": true, "origen": "supuesto_agente"}
+    "portico": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "confinamiento": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    }
   },
-  "escalera": {"apoyo": "125", "decision": "D13-6 A aprobada: combinada con muro D y columnas 115/116", "estado": "pendiente de contrato del motor; no columna ficticia"},
-  "insercion_columnas_A_E": {"declaracion": "La excentricidad ya está en los momentos exportados", "agregar_015P": false},
-  "lindero": {"revision": "proyectos/Edificio-4-niveles-lindero.lindero.json", "calle": "eje 1, L1–L2", "propiedad_confirmada": true},
-  "regla": "Los supuestos aprobados conservan su origen; no son datos de un EMS ni se extrapolan a otro proyecto. Datos posteriores se registran con fuente y fecha."
+  "escalera": {
+    "apoyo": "125",
+    "decision": "D13-6 A aprobada: combinada con muro D y columnas 115/116",
+    "estado": "Contrato APOYO_SIN_SECCION recibido de main 8fee863; importada sin sección ni barra. Grupo D13-6 A pendiente de crear y diseñar."
+  },
+  "insercion_columnas_A_E": {
+    "declaracion": "La excentricidad ya está en los momentos exportados",
+    "agregar_015P": false
+  },
+  "lindero": {
+    "revision": "proyectos/Edificio-4-niveles-lindero.lindero.json",
+    "calle": "eje 1, L1–L2",
+    "propiedad_confirmada": true
+  },
+  "regla": "Los supuestos aprobados conservan su origen; no son datos de un EMS ni se extrapolan a otro proyecto. Datos posteriores se registran con fuente y fecha.",
+  "decisiones_2026_11_07": {
+    "concreto_simple": {
+      "regla": "Solo en zapatas corridas; en aislada, conectada y combinada se rechaza",
+      "decision": "C2",
+      "origen": "proyectista",
+      "modifica": "D13-5 a"
+    },
+    "escalera_125": {
+      "contrato": "element_type APOYO_SIN_SECCION, bx_m=by_m=0, solo en combinada",
+      "decision": "S1 A; D13-6 A",
+      "origen": "proyectista",
+      "commit": "0723cdf"
+    },
+    "muro_albanileria": {
+      "contrato": "element_type MURO_ALBANILERIA; vertical_bar SIN_REFUERZO si es confinado",
+      "decision": "M1 A, M2 A, M3 B",
+      "origen": "proyectista",
+      "commit": "84becbe"
+    },
+    "registro": "docs/coordinacion_claude_codex_agente.md, entrada del 2026-11-08"
+  },
+  "decisiones_importacion_2026_11_08": {
+    "panos_entre_caras": {
+      "estado": "aprobado por el proyectista en este chat",
+      "regla": "13 paños entre caras de columnas, conservando cinco líneas originales y una asignación por nudo"
+    },
+    "traslado_referencia": {
+      "estado": "aprobado por el proyectista en este chat",
+      "regla": "Trasladar al centro CAD conservando la resultante global; no añadir otra excentricidad de inserción",
+      "implementacion": "etabs/asignacion.py::trasladar"
+    },
+    "archivo": "proyectos/Edificio-4-niveles/proyecto-importado.zapata.json",
+    "geometria": "proyectos/Edificio-4-niveles/geometria-importacion.json",
+    "confinamiento_panos": "Sin declarar; cada muro requiere confirmación antes de usar SIN_REFUERZO como supuesto",
+    "motor_recibido": "8fee863",
+    "merge_local": "861d6c9"
+  },
+  "decisiones_2026_11_08": {
+    "fuente": "proyectista, chat del motor; detalle en docs/fase13_paso5_doble_lindero.md y docs/fase13_defectos_signo_conectada.md de la sesión principal",
+    "L1": "A: doble lindero solo con CUERPO_RIGIDO, la recta de presión del motor sobre las dos huellas",
+    "L2": "A: eje por eje con tramo tributario, y la corrida recibe lo que entrega la viga; un ancho por línea",
+    "L3": "A: torsión frente a φ·Tth; por encima, NO VERIFICADO con TBD-C17, hasta implementar §11.6",
+    "L4": "A: el mínimo de §21.12.2.4 sin momento negativo no exige desarrollo; las tres tipologías",
+    "L5": "A: desarrollo inferior hacia el lado del muro, declarable",
+    "L6": "A: la carga vertical del eje es la reacción de la corrida sobre su tramo, menos su peso",
+    "L7": "Aplazada por el proyectista: con el reparto corregido Tu = 49 kN·m queda bajo φ·Tth = 56,9 kN·m. Por encima del umbral, TBD-C17",
+    "L8": "Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática",
+    "signos": "Corregidos los dos defectos de la conectada: cambia ΔP con lindero en X_MAX o Y_MAX y momento de columna",
+    "L9": "Punzonamiento con la columna en tracción: declarable por elemento (tension_punching_declared); sin declarar, NO VERIFICADO"
+  }
 }

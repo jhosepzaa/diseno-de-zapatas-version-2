@@ -973,7 +973,8 @@ def solve_combined_footing(
         CalculationTraceEntry(
             id="contact_pressure",
             description=(
-                f"Presión de contacto bajo la zapata combinada (modelo {peor_res.model_name})"
+                f"Presión de contacto bajo la zapata {'corrida' if strip is not None else 'combinada'} "
+                f"(modelo {peor_res.model_name})"
             ),
             equation_symbolic=(
                 contact_pressure_equation_symbolic(peor_res)
@@ -1020,7 +1021,7 @@ def solve_combined_footing(
             trace.add(
                 CalculationTraceEntry(
                     id=check_id,
-                    description=f"Estabilidad de la zapata combinada — {etiqueta}",
+                    description=f"Estabilidad de la zapata {'corrida' if strip is not None else 'combinada'} — {etiqueta}",
                     equation_symbolic=(
                         "FS = (μ·N + c·A) / H" if check_id == "sliding"
                         else "FS = M_estabilizador / M_volcador, con M_volcador envolvente"
@@ -1781,6 +1782,7 @@ def solve_combined_footing(
                 Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
                 offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
                 ex_m=ex_campo, ey_m=ey_campo,
+                tension_declared=col.placement.column.tension_punching_declared,
             )
             evaluadas_punzonamiento.append((combo, r))
         if not evaluadas_punzonamiento:
@@ -1896,6 +1898,14 @@ def solve_combined_footing(
                 )
             )
 
+    if strip is not None:
+        # Comparte el solver, y las hipótesis se escribieron para la combinada: la memoria de una
+        # corrida no la llama así. Es prosa: ni los motivos de descarte ni los números cambian.
+        for entrada in trace.entries:
+            entrada.hypotheses = [
+                h.replace("zapata combinada", "zapata corrida").replace("de la combinada", "de la corrida")
+                for h in entrada.hypotheses
+            ]
     return CombinedFootingResult(
         B_m=B, L_m=L, h_m=h_m, d_bottom_m=d_bottom, d_top_m=d_top,
         longitudinal_direction=layout.longitudinal_direction,

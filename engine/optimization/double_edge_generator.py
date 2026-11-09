@@ -12,7 +12,15 @@ from engine.codes.base import IConcreteCode
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.site_limits import SiteLimits
 from engine.domain.soil import SoilProfile
-from engine.foundation.double_edge import BeamTie, DoubleEdgeResult, LineSide, solve_double_edge
+from engine.foundation.double_edge import (
+    FAR_SEARCH_NOTE,
+    BeamTie,
+    DoubleEdgeResult,
+    FarFootingSearch,
+    LineDiscarded,
+    LineSide,
+    solve_double_edge,
+)
 from engine.foundation.strip_footing import StripDeclaration, strip_search_ranges
 from engine.optimization.combined_generator import ColumnSpec, auto_transverse_shift, build_layout
 from engine.optimization.combined_metrics import compute_combined_metrics
@@ -41,6 +49,7 @@ class DoubleEdgeSearch(BaseModel):
     h_step_m: float = Field(default=0.10, gt=0)
     max_systems: int = Field(default=1500, gt=0)
     self_weight_dead_load_factor: float | None = None
+    far_footing: FarFootingSearch = Field(default_factory=FarFootingSearch)
 
 
 class DoubleEdgeAlternative(BaseModel):
@@ -137,6 +146,7 @@ def generate_double_edge(
 
     salida = DoubleEdgeSet()
     aceptadas: list[DoubleEdgeAlternative] = []
+    guardadas: dict = {}
     total = len(anchos_a) * len(anchos_b) * len(parejas)
     for ba in anchos_a:
         for bb in anchos_b:
@@ -152,7 +162,14 @@ def generate_double_edge(
                         a, b, ties, soil=soil, concrete=concrete, steel=steel, code=code,
                         contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
+                        far_search=params.far_footing, far_cache=guardadas, stop_on_line_fail=True,
                     )
+                except LineDiscarded as exc:
+                    salida.discarded_count += 1
+                    for m in exc.reasons:
+                        clave = m.split(":")[0][:80]
+                        salida.discard_summary[clave] = salida.discard_summary.get(clave, 0) + 1
+                    continue
                 except ValueError as exc:
                     salida.unresolved_count += 1
                     clave = str(exc).split(":")[0].split(" en ")[0][:80]
@@ -177,6 +194,8 @@ def generate_double_edge(
         f"sistemas evaluados.",
         ORDER_CRITERION_NOTE,
     ]
+    if any(t.far_footing is not None and t.far_footing.B_m is None for t in ties):
+        notas.append(FAR_SEARCH_NOTE)
     if salida.truncated:
         notas.insert(0, f"Búsqueda truncada en {params.max_systems} sistemas: el resultado NO es exhaustivo.")
     salida.search_note = " ".join(notas)

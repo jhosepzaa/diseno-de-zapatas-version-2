@@ -39,6 +39,7 @@ const NOMBRE_HERRAMIENTA: Record<string, string> = {
 };
 
 const ACCION: Record<string, string> = {
+  importar_archivos: 'Importar F2K y Excel revisados',
   declarar_barras: 'Declarar barras verticales',
   aplicar_lindero: 'Aplicar el lindero revisado',
   aplicar_cargas_etabs: "Aplicar cargas de ETABS",
@@ -105,6 +106,9 @@ export function TarjetaPropuesta({
       <strong>{t.resumen}</strong>
       <p className="agente-justificacion">{t.justificacion}</p>
       <Detalle t={t} />
+      {t.detalle_importacion && <details><summary>Elementos, cargas y traza de la importación</summary>
+        <pre>{JSON.stringify(t.detalle_importacion, null, 2)}</pre>
+      </details>}
       {t.detalle_lindero && <details><summary>Contorno, escala y errores de la propuesta</summary>
         <pre>{JSON.stringify(t.detalle_lindero, null, 2)}</pre>
       </details>}

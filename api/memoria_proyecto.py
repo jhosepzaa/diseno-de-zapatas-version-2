@@ -40,7 +40,8 @@ from planta.evaluacion import Evaluacion
 
 router = APIRouter(prefix="/api/proyecto-planta", tags=["Proyecto en planta · memoria"])
 
-NOMBRE_TIPOLOGIA = {"aislada": "Zapata aislada", "combinada": "Zapata combinada", "conectada": "Zapatas conectadas con viga"}
+NOMBRE_TIPOLOGIA = {"aislada": "Zapata aislada", "combinada": "Zapata combinada", "conectada": "Zapatas conectadas con viga",
+                    "corrida": "Zapata corrida"}
 NOMBRE_PIEZA = {"zapata": "Zapata", "zapata_exterior": "Zapata exterior", "zapata_interior": "Zapata interior", "viga": "Viga de conexión"}
 NOMBRE_TIPO_CARGA = {"CM": "Carga muerta", "CV": "Carga viva", "SX": "Sismo X", "SY": "Sismo Y"}
 _CLASE = {"PASS": "PASS", "INFO": "INFO", "WARNING": "WARNING", "NO VERIFICADO": "NOVER", "FAIL": "FAIL"}
@@ -123,7 +124,7 @@ def _respuesta_elegida(ev: Evaluacion) -> tuple[dict | None, list[dict]]:
     if ev.elegida is None or ev.resultado is None or ev.resultado.respuesta is None:
         return None, []
     r = ev.resultado.respuesta
-    if ev.tipologia in ("aislada", "combinada"):
+    if ev.tipologia in ("aislada", "combinada", "corrida"):
         top = next((a for a in r.get("top", []) if a.get("id") == ev.elegida.id), None)
         return top, (top or {}).get("trace", [])
     fila = next((a for a in r.get("accepted", []) if a.get("id") == ev.elegida.id), None)
@@ -136,6 +137,14 @@ def _acero_conectada(traza: list[dict], ambito: str, eje: str) -> str:
     for t in traza:
         if t.get("scope") == ambito and t.get("id") == f"rebar_{eje}":
             return t.get("equation_substituted", "").split("->")[0].strip() or "—"
+    return "ver anexo"
+
+
+def _transversal_corrida(traza: list[dict]) -> str:
+    """El acero transversal de la corrida, por metro, tal como lo dice su traza."""
+    for t in traza:
+        if t.get("id", "").startswith("transverse_strip_"):
+            return t.get("equation_substituted", "").split("->")[-1].strip() or "ver anexo"
     return "ver anexo"
 
 
@@ -154,6 +163,15 @@ def piezas_del_cuadro(ev: Evaluacion, u: ReportUnits) -> list[list[str]]:
     if ev.tipologia == "aislada":
         return [["Zapata", L(fila["B_m"]), L(fila["L_m"]), L(fila["h_m"]),
                  _e(fila.get("rebar_x_label") or "—"), _e(fila.get("rebar_y_label") or "—"), "—"]]
+    if ev.tipologia == "corrida":
+        largo, ancho = fila["length_m"], fila["width_m"]
+        eje = fila.get("longitudinal_direction") or "X"
+        B, Lg = (largo, ancho) if eje == "X" else (ancho, largo)
+        a_lo_largo = f"{_barra(fila.get('bottom_face'))} (longitudinal, {eje})"
+        transversal = f"{_transversal_corrida(traza)} (transversal, por metro)"
+        superior = _barra(fila.get("top_face")) if fila.get("has_top_steel") else "—"
+        return [["Zapata corrida", L(B), L(Lg), L(fila["h_m"]), _e(a_lo_largo if eje == "X" else transversal),
+                 _e(a_lo_largo if eje == "Y" else transversal), _e(superior)]]
     if ev.tipologia == "combinada":
         largo, ancho = fila["length_m"], fila["width_m"]
         eje = fila.get("longitudinal_direction") or "X"
@@ -210,6 +228,8 @@ def _svg_planta(p, diseno: dict, registro: dict[str, Evaluacion]) -> str:
             cx = min(x for x, _ in vs); cy = max(y for _, y in vs)
             partes.append(f"<text x='{cx + f * 0.3:.3f}' y='{-cy + f * 1.1:.3f}' font-size='{f:.3f}' fill='#14171f'>{_e(gid)}</text>")
     for eid, ss in secciones:
+        if not ss:
+            continue  # un apoyo sin sección no tiene nada que dibujar: su carga está en el cuadro
         for s in ss:
             partes.append(f"<polygon points='{poly(s)}' fill='#14171f'/>")
         cx = max(x for s in ss for x, _ in s); cy = max(y for s in ss for _, y in s)
@@ -356,11 +376,13 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
     indice = "<div class='toc'><ul style='list-style:none;padding-left:0'>" + "".join(f"<li>{_e(t)}</li>" for t in titulos) + "</ul></div>"
 
     contar = {"aislada": ("zapata aislada", "zapatas aisladas"), "combinada": ("zapata combinada", "zapatas combinadas"),
-              "conectada": ("par de zapatas conectadas", "pares de zapatas conectadas")}
+              "conectada": ("par de zapatas conectadas", "pares de zapatas conectadas"),
+              "corrida": ("zapata corrida", "zapatas corridas")}
     resumen_tipos = ", ".join(f"{n} {contar[t][0] if n == 1 else contar[t][1]}" for t, n in cuenta.items() if n)
     alcance = [
         "Diseño de las cimentaciones superficiales de concreto armado de las columnas del proyecto: zapatas "
-        "aisladas, combinadas y conectadas con viga, con las verificaciones implementadas en el programa.",
+        "aisladas, combinadas" + (", conectadas con viga y corridas" if cuenta["corrida"] else " y conectadas con viga")
+        + ", con las verificaciones implementadas en el programa.",
         "La presión admisible del suelo es la que declara el proyectista a partir del estudio de mecánica de "
         "suelos; el programa no calcula capacidad portante ni asentamientos.",
         "No se considera el nivel freático.",
@@ -382,7 +404,7 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
     normas = _tabla(["Norma", "Título", "Para qué"], [[f"RNE {n}", t, d] for n, t, d in NORMAS])
 
     m = p.materiales
-    tapa = {g.tipologia: (g.peticion.get("top_cover") or {}) for g in p.grupos if g.tipologia == "combinada"}
+    tapa = {g.tipologia: (g.peticion.get("top_cover") or {}) for g in p.grupos if g.tipologia in ("combinada", "corrida")}
     materiales = _tabla(["Material", "Valor"], [
         ["Concreto, f'c", f"{_num(m.fc_MPa, 1)} {u.strength}"],
         ["Acero de refuerzo, fy", f"{_num(m.fy_MPa, 1)} {u.strength} ({_e(m.bar_type)})"],
@@ -390,7 +412,10 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
         ["Recubrimiento de la cara inferior", "75 mm (concreto vaciado contra el suelo)"],
     ] + ([["Recubrimiento de la cara superior (combinadas)",
            _e(RECUBRIMIENTO_SUPERIOR.get(tapa["combinada"].get("case") or "", f"{tapa['combinada'].get('explicit_mm')} mm (declarado)"))]]
-         if "combinada" in tapa else []))
+         if "combinada" in tapa else [])
+       + ([["Recubrimiento de la cara superior (corridas)",
+            _e(RECUBRIMIENTO_SUPERIOR.get(tapa["corrida"].get("case") or "", f"{tapa['corrida'].get('explicit_mm')} mm (declarado)"))]]
+          if "corrida" in tapa else []))
 
     planta = (_svg_planta(p, diseno, registro)
               + "<p class='ref'>Coordenadas del proyecto. Línea discontinua: límite del lote. Cimentaciones coloreadas "
@@ -411,7 +436,10 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
     cuadro = (_tabla(["Cimentación", "Elementos", "Pieza", f"B ({u.length})", f"L ({u.length})", f"h ({u.length})",
                       "Acero inferior X", "Acero inferior Y", "Acero superior", "Estado"], filas_cuadro, num={3, 4, 5})
               + "<p class='ref'>B a lo largo de X y L a lo largo de Y (E.050 art. 28.1). Armado: barra @ separación. "
-                "El armado de las franjas transversales de las combinadas y de la viga de conexión está en el anexo.</p>")
+                "El armado de las franjas transversales de las combinadas y de la viga de conexión está en el anexo."
+              + (" En las corridas, el acero transversal va por metro, con la presión pico a lo largo, y el mismo "
+                 "armado corre en toda la longitud; los nudos del muro son cargas sin sección." if cuenta["corrida"] else "")
+              + "</p>")
     metrado = (_tabla(["Cimentación", "Tipo", "Concreto (m³)", "Acero (kg)"],
                       filas_metrado + [["<strong>Total</strong>", "", f"<strong>{tot_v:.2f}</strong>", f"<strong>{tot_a:.1f}</strong>"]],
                       num={2, 3})

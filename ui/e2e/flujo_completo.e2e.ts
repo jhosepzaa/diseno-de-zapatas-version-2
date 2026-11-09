@@ -44,7 +44,7 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await captura(page, "inicio");
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   const pestanas = page.getByRole("tablist", { name: "Pestañas del proyecto" });
 
   // ---------------------------------------------------------------- 1. Terreno
@@ -209,7 +209,7 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
     await route.fulfill({ json: { proyecto: p, tarjeta: { ...tarjeta, estado: "aceptada", respondida_en: new Date().toISOString() } } });
   });
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await pestanas.getByRole("tab", { name: /Agente/ }).click();
   await page.getByRole("button", { name: "Activar el agente" }).click();
   await page.getByLabel("Mensaje para el agente").fill("¿Cómo agruparías las columnas?");

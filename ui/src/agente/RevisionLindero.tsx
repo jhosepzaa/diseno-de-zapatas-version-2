@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Plano from '../components/Plano';
 import type { ReferenceData } from '../lib/api';
-import { contenidoDelBorrador, type BorradorPlanta } from '../lib/proyectoPlanta';
+import { contenidoDelBorrador, desdeProyectoV2, type BorradorPlanta } from '../lib/proyectoPlanta';
 import type { Vertice } from '../lib/lote';
 import { postRevision, type Archivo } from './linderoApi';
 import './revisionLindero.css';
@@ -83,7 +83,9 @@ export default function RevisionLindero({ borrador, onCambio, onCerrar, referenc
   const v = vista?.datos;
   const obsoleta = vista?.firma !== firma;
 
-  if (archivos) return <RevisionArchivos onCerrar={() => setArchivos(false)} />;
+  if (archivos) return <RevisionArchivos onCerrar={() => setArchivos(false)}
+    proyecto={contenidoDelBorrador(borrador)} bloqueado={bloqueado}
+    onProyecto={p => onCambio(desdeProyectoV2(actual.current, p as Record<string,unknown>))} />;
 
   return <section className="terreno revision-lindero" aria-label="Revisión del lindero">
     <aside className="terreno-lateral">

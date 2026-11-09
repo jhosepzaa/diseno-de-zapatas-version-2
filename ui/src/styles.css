@@ -2020,3 +2020,14 @@ code.tbd, .tbd {
   .cima-header .brand { gap: 8px; }
   .cima-header .brand .div { display: none; }
 }
+
+/* Fase 13: doble lindero */
+.doble-lindero { grid-row: 4; grid-column: 1 / -1; min-height: 0; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; background: var(--bg); }
+.doble-lindero > * { flex: none; }
+.doble-resumen { margin: 0; }
+.doble-titulo { margin: 8px 0 0; font-size: 14px; }
+.doble-tabla { overflow-x: auto; }
+.doble-tabla table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.doble-tabla th, .doble-tabla td { padding: 4px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.doble-tabla tr.sel { background: var(--acc-ring); }
+.doble-lista { margin: 4px 0 0; padding-left: 18px; }

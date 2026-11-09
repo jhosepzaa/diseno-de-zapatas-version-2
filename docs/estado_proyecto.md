@@ -4,6 +4,51 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-08.
 
+## Corrida armada en planta y arranque directo · 2026-11-08
+
+La rama de planta incorpora **25aa1a4** mediante **c17cc13**. El proyecto v2 admite
+`corrida` y deriva `StripDesignRequest` desde columnas físicas y nudos originales del
+muro archivados en la importación, sin duplicar las cargas de los paños. Se conservan
+unidades, trazas, contención, interferencias y estados del motor. La creación queda
+pendiente de aprobación; recubrimiento explícito y rigidez sin evaluar hasta declararla.
+
+El programa abre directamente **01 Terreno**, sin pantalla inicial de tipologías.
+Recientes/manuales quedan en el menú del encabezado; diseño individual, en Cimentaciones.
+La corrida dispone de diseño y memoria individual. La **memoria conjunta de corridas**
+espera ampliación de su contrato por la sesión principal: se informa y no se ejecuta un
+informe que la omita. El doble lindero posterior todavía no forma parte de este corte;
+A/E del edificio no se dan por diseñadas. Sin llamada real al agente de Anthropic.
+
+Informe: `docs/integracion_corrida_planta_2026_11_08.md`. Evidencia y cierre de pruebas:
+`docs/datos/validacion_corrida_planta_2026_11_08.json` y registro común de coordinación.
+
+## Importación estructural del edificio dual · 2026-11-08
+
+La rama de planta recibe main 8fee863 mediante 861d6c9, con autorización del proyectista.
+Se importan **38 elementos**: 24 columnas, 13 paños de albañilería entre caras y el apoyo
+125 sin sección. Se conservan los 71 nudos y 284 vectores originales, con traslado al
+centro CAD conservando la resultante global, por decisión expresa de esta entrega.
+Fuentes y trazas se archivan; MZ ausente permanece desconocida. Se aplica C3=25×25 cm.
+
+Archivo listo para abrir: `proyectos/Edificio-4-niveles/proyecto-importado.zapata.json`.
+La pantalla permite previsualizar y aceptar importación/actualización, sin duplicar,
+con comprobación de revisiones y conservación de declaraciones. La pestaña 02 muestra
+muros y escalera; el confinamiento de los paños se declara, no se supone automáticamente.
+Ninguna cimentación se crea ni se presenta como diseñada al importar.
+
+Agente: tarjeta importar_archivos sobre lectura y geometría declaradas, sin nuevas
+herramientas ni números propuestos por el modelo. Aceptar/Rechazar probado localmente;
+sin llamada real a Anthropic. Informe: `docs/importacion_proyecto_2026_11_08.md`.
+
+Validación del corte: **3121 Python aprobadas / 4 omitidas / 0 fallos**, con freeze;
+**337 focalizadas / 1 omitida**, **195 Vitest**, tipos/lint/build, ocho recorridos de navegador
+y comprobación final con servidor recargado aprobados. Cinco mutaciones detectadas.
+Motor/API y baselines intactos respecto del corte recibido; fuentes originales sin cambios.
+
+Próximo paso: recibir y validar corrida armada (entrega del motor posterior al corte
+8fee863) y adaptar la derivación desde los nudos originales. El doble lindero sigue
+pendiente de la entrega del motor. Se conservan todas las entradas históricas siguientes.
+
 ## Integración de la planta en `main` · 2026-11-08
 
 Decisión del proyectista: integrar `claude/agente` (hasta `8cd448a`: lector F2K y Excel, barra
@@ -297,7 +342,7 @@ Plan: `docs/plan_integracion_interfaz_cima.md`, fases 0 a 11.
 | 10 · Memoria del proyecto | **hecha** (2026-11-02): memoria del proyecto completo en las unidades del proyecto (formato de memoria de cimentaciones: normas, materiales, suelo, cargas, combinaciones, planta, cuadro, diseño por cimentación, conjunto, metrado, decisiones, conclusiones y anexo); resultados de las memorias individuales en las unidades elegidas; **defecto de unidades corregido** en los valores por defecto, en la planta (2026-11-02) y en la API general (2026-11-03). **Casos de proyecto congelados** (2026-11-03, aprobados): `tests/freeze/baseline_proyecto.json`, dos proyectos (dos aisladas en tonf; conectada, combinada y aislada en SI). **Decisión A** (2026-11-03): en la planta la posición de la combinada la elige el programa salvo que se declare | `docs/fase10_memoria_proyecto.md` |
 | 11 · Cierre con E2E y auditoría | **hecha** (2026-11-03): E2E del flujo completo de un proyecto vacío a la memoria y el archivo (terreno, columna a mano, cargas a mano y de ETABS, agente sin clave y con tarjeta simulada, reglas R1–R3, diseño, 3D, memoria, guardar). Auditoría: 15 hallazgos; corregidos los 4 altos (proyecto no SI guardado como borrador; combinada sin recubrimiento superior; datos perdidos al cambiar de unidades; columnas con y sin sismo en un grupo, F11-1 con la decisión A + B: aviso y «Completar con cero») y los de presentación; después, F11-4 (motivo del rechazo del motor en la planta) y F11-11 (la pestaña 03 se llama «Cimentaciones»); abiertos dos pedidos a la sesión de planta | `docs/fase11_cierre_e2e_auditoria.md` |
 | 12 · Cimentación de placas | **implementación en la rama `fase12-placas`** (2026-11-04), decisiones P12-1 a P12-9 aprobadas: placa rectangular como columna alargada, FS al volteo con sismo declarable, anclaje del elemento (§15.7), campo de diseño fuera de la huella (FAIL), levantamiento sísmico y §21.12.2.3 (INFO). Acero superior (P12-14 a P12-19) hecho en las tres tipologías el 2026-11-05: TBD-C16 cerrado; en la combinada el diagrama longitudinal usa el contacto unilateral con despegue. P12-21 cerrada el 2026-11-07 (B: gancho de la barra superior declarado aparte). **Congelamiento aprobado y regenerado el 2026-11-07** (P12-20, opción A: sin cambios de números; estados PASS → NO VERIFICADO por el anclaje sin datos; `docs/p12_20_revision_congelamiento.md`). Placas irregulares fuera de alcance. Falta la derivación de la planta (pedido a la sesión de planta) | `docs/fase12_analisis_cimentacion_placas.md`, `docs/fase12_implementacion_placas.md`, `docs/fase12_diff_congelamiento.md` |
-| 13, paso 5 · Doble lindero | **Motor, API y memoria en la rama `fase13-doble-lindero`, sin integrar** (2026-11-08; L1 a L6, `docs/fase13_paso5_doble_lindero.md`). Corrige además dos signos de la conectada, con freeze dirigido de Z3, Z12 y Z14 (`docs/fase13_defectos_signo_conectada.md`). Sin pantalla. Ensayo real: una alternativa, NO VERIFICADA, y solo con FS al deslizamiento de 1,25 declarado |
+| 13, paso 5 · Doble lindero | **Motor, API y memoria integrados en `main`** (`c5a6c76`, 2026-11-08; L1 a L6, `docs/fase13_paso5_doble_lindero.md`). Corrige además dos signos de la conectada, con freeze dirigido de Z3, Z12 y Z14 (`docs/fase13_defectos_signo_conectada.md`). En `fase13-doble-lindero-2`, sin integrar: el reparto en el punto medio y los cruces (L8). Sin pantalla. Ensayo real, con FS al deslizamiento de 1,25 declarado y supuestos: 13 alternativas, todas sin llegar a CONFORME en las revisadas (§4 quater) |
 | 13 · Edificio dual y cimentación corrida | **decisiones D13-1 a D13-8 cerradas** (2026-11-05, recomendaciones aprobadas; zona Z4 y perfil S2): corrida como cuarta tipología, `MURO_ALBANILERIA`, cuerpo rígido declarado, conectada de doble lindero eje por eje, concreto simple o ciclópeo solo bajo muros sin columnas de pórtico, escalera en combinada con el muro D. **Paso 1 hecho el 2026-11-07**: muro de albañilería con M1 A, M2 A y M3 B, y masa del acero superior aparte (MA B), en `docs/fase13_paso1_decisiones_muro_albanileria.md`. Paso 2 (apoyo sin sección) hecho el mismo día; C1 a C3 decididas (`docs/fase13_pasos2y3_decisiones.md`), con el concreto simple solo en la corrida. Siguen los pasos 4 a 6 del §8 | `docs/fase13_revision_modelo_dual.md`, `docs/fase13_analisis_cimentacion_corrida.md` |
 
 Abierto de la integración:
