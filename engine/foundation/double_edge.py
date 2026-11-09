@@ -798,16 +798,10 @@ def solve_double_edge(
             if despegue is not None:
                 motivo = f"DESPEGUE con {s:.2f} m en {despegue}"
                 continue
-            try:
-                r = solve_beam_tie(
-                    prueba, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b),
-                    soil=soil, concrete=concrete, steel=steel, entradas=entradas,
-                )
-            except ValueError as exc:
-                motivo = str(exc)
-                continue
+            # Para elegir la zapata bastan sus cargas: el diseño de la viga no decide aquí.
+            corregidas = correct_loads(layout, huellas, soil, concrete.unit_weight_kNm3)
             z = evaluate_far_footing(
-                prueba.far_footing, r.corrected.interior, soil=soil, concrete=concrete, steel=steel, code=code,
+                prueba.far_footing, corregidas.interior, soil=soil, concrete=concrete, steel=steel, code=code,
                 contact_model=contact_model,
             )
             if z.overall_status.discards:
@@ -821,13 +815,24 @@ def solve_double_edge(
             far_cache[clave] = mensaje
         raise ValueError(mensaje)
 
-    ties = [con_dimensiones(v) for v in ties]
-    resueltas = [
-        solve_beam_tie(
+    def resuelta(v: BeamTie) -> BeamStatics:
+        """Una viga hasta una zapata concéntrica solo depende de su corrida: en el barrido se guarda."""
+        lado = a if v.column_a is not None else b
+        clave = (
+            ("viga", v.label, lado.layout.transverse_width_m, lado.h_m, v.far_footing.B_m, v.far_footing.h_m)
+            if v.far_footing is not None and far_cache is not None else None
+        )
+        if clave is not None and clave in far_cache:
+            return far_cache[clave]
+        r = solve_beam_tie(
             v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
         )
-        for v in ties
-    ]
+        if clave is not None:
+            far_cache[clave] = r
+        return r
+
+    ties = [con_dimensiones(v) for v in ties]
+    resueltas = [resuelta(v) for v in ties]
 
     def nodos(side: LineSide, which: str) -> list[ColumnOnFooting]:
         salida = []

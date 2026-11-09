@@ -441,6 +441,21 @@ def test_sin_dimensiones_toma_la_menor_viable_y_la_guarda():
     assert otra.far_footings["Z7"].B_m == z.B_m
 
 
+def test_guardar_las_vigas_no_cambia_el_resultado():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    busqueda = FarFootingSearch()
+    sin = _sistema_buscado(far_search=busqueda)
+    cache: dict = {}
+    con = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    otra = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    for r in (con, otra):
+        assert [v.Mu_negative_kNm for v in r.beams] == [v.Mu_negative_kNm for v in sin.beams]
+        assert r.overall_status == sin.overall_status
+        assert r.far_footings["Z7"].B_m == sin.far_footings["Z7"].B_m
+    assert any(isinstance(k, tuple) and k[0] == "viga" for k in cache)
+
+
 def test_sin_dimensiones_ni_rango_se_rechaza():
     with pytest.raises(ValueError, match="no hay rango de búsqueda"):
         _sistema_buscado()
