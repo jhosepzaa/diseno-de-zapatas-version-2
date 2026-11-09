@@ -4,6 +4,24 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-08.
 
+## Corrida armada en planta y arranque directo · 2026-11-08
+
+La rama de planta incorpora **25aa1a4** mediante **c17cc13**. El proyecto v2 admite
+`corrida` y deriva `StripDesignRequest` desde columnas físicas y nudos originales del
+muro archivados en la importación, sin duplicar las cargas de los paños. Se conservan
+unidades, trazas, contención, interferencias y estados del motor. La creación queda
+pendiente de aprobación; recubrimiento explícito y rigidez sin evaluar hasta declararla.
+
+El programa abre directamente **01 Terreno**, sin pantalla inicial de tipologías.
+Recientes/manuales quedan en el menú del encabezado; diseño individual, en Cimentaciones.
+La corrida dispone de diseño y memoria individual. La **memoria conjunta de corridas**
+espera ampliación de su contrato por la sesión principal: se informa y no se ejecuta un
+informe que la omita. El doble lindero posterior todavía no forma parte de este corte;
+A/E del edificio no se dan por diseñadas. Sin llamada real al agente de Anthropic.
+
+Informe: `docs/integracion_corrida_planta_2026_11_08.md`. Evidencia y cierre de pruebas:
+`docs/datos/validacion_corrida_planta_2026_11_08.json` y registro común de coordinación.
+
 ## Importación estructural del edificio dual · 2026-11-08
 
 La rama de planta recibe main 8fee863 mediante 861d6c9, con autorización del proyectista.

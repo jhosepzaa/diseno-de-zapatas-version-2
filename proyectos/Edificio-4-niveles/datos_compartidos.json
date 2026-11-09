@@ -171,8 +171,9 @@
     "L4": "A: el mínimo de §21.12.2.4 sin momento negativo no exige desarrollo; las tres tipologías",
     "L5": "A: desarrollo inferior hacia el lado del muro, declarable",
     "L6": "A: la carga vertical del eje es la reacción de la corrida sobre su tramo, menos su peso",
-    "L7": "Implementar el diseño a torsión de E.060 §11.6 en la corrida, con análisis previo",
+    "L7": "Aplazada por el proyectista: con el reparto corregido Tu = 49 kN·m queda bajo φ·Tth = 56,9 kN·m. Por encima del umbral, TBD-C17",
     "L8": "Cruces de viga con columnas o zapatas interiores: se revisan y avisan como NO VERIFICADO, sin cambiar la estática",
-    "signos": "Corregidos los dos defectos de la conectada: cambia ΔP con lindero en X_MAX o Y_MAX y momento de columna"
+    "signos": "Corregidos los dos defectos de la conectada: cambia ΔP con lindero en X_MAX o Y_MAX y momento de columna",
+    "L9": "Punzonamiento con la columna en tracción: declarable por elemento (tension_punching_declared); sin declarar, NO VERIFICADO"
   }
 }

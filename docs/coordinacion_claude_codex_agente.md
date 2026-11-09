@@ -9,6 +9,54 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Corrida en planta y arranque directo: entrega validada · 2026-11-08 · Codex
+
+Corte recibido: **25aa1a4**, merge local **c17cc13**. Incorpora d86bb08/022dbff.
+La incorporación se hace en claude/agente sin escribir main ni tocar algoritmos/baselines.
+Se mantiene este corte estable para validarlo; las notas posteriores de c5a6c76 y L9
+se conservan como recepción documental y no son cálculos disponibles en esta entrega.
+
+**Implementado (2498619):** cuarta tipología en el modelo v2,
+derivación con columnas físicas y nudos originales archivados (sin sumar otra vez los paños),
+validación de línea completa, unidades, dispatch /api/design-strip, huella exacta,
+comparación/lotes, trazas y esquemas del agente. Corrida no evaluada conserva NO VERIFICADA.
+API aditiva propia en api/planta_corridas.py; no se cambia api/proyecto_planta.py.
+
+**Interfaz solicitada por el proyectista:** se retira la pantalla inicial de tarjetas;
+abre directamente Terreno. Diseño individual permanece en Cimentaciones. Archivos recientes
+y manuales quedan en el menú del espacio de trabajo. Corridas tiene creación manual por
+línea fuente, recubrimiento explícito y rigidez sin evaluar hasta declararla. Crear deja el
+grupo pendiente. Cambios mecánicos necesarios en App/Cima/RielTecnico/ProyectoCimentaciones,
+cliente/tipos/etiquetas de grupos y pruebas E2E; ui/src/agente contiene el panel nuevo.
+Compartido api/server.py: solo importa y monta planta_corridas.router (dos líneas).
+
+**Pedido a la sesión principal:** api/memoria_proyecto.py todavía solo enumera tres
+tipologías (NOMBRE_TIPOLOGIA, _armado, _traza_motor y tablas; KeyError al recibir corrida).
+Ampliar la memoria conjunta para corrida con sus nudos y armado por metro, sin presentarla
+como combinada. Mientras llega el contrato, el botón de memoria conjunta queda inactivo si
+hay corridas aprobadas; su memoria individual /api/report-strip sí está disponible. No se
+modifica ese archivo reservado ni se parchean sus variables en tiempo de ejecución.
+
+**Alcance:** las líneas se pueden probar, pero eso no las clasifica ni aprueba. A/E necesitan
+el doble lindero posterior para el caso real; los muros cortos B/C/D no se convierten en
+corridas por elegir el botón. Irregulares, simple/ciclópeo y nuevo contrato L9 siguen fuera
+de este corte. La API real de Anthropic sigue sin activarse.
+
+**Cierre de validación:** Python completa **3143 aprobadas / 4 omitidas / 0 fallos**,
+con freeze (25 min 54 s); contratos **359/1 omitida**; focal final **9/9** (incluye la
+prueba de permisos recogida después de la batería completa). Vitest **195/195** en
+34 archivos con límites originales; tipos, lint y build aprobados. Cuatro recorridos
+de navegador y tres repeticiones finales aprobados; capturas revisadas, sin superposición
+del menú. Tres mutaciones deliberadas en memoria detectadas. Servidor propio detenido.
+No se modifica engine, contratos reservados de API ni baselines respecto de 25aa1a4.
+No se hace push. Informe: docs/integracion_corrida_planta_2026_11_08.md; evidencia:
+docs/datos/validacion_corrida_planta_2026_11_08.json.
+
+**Otros compartidos de cierre:** docs/estado_proyecto.md registra la entrega y límites;
+este documento conserva la recepción de las notas c5a6c76/L9 de la sesión principal;
+datos_compartidos.json conserva su actualización de L7/L9 como recepción documental.
+Esas notas no cambian el código probado ni el proyecto importado de este corte.
+
 ## Publicación de la entrega y recepción de notas posteriores · 2026-11-08 · Codex
 
 El proyectista solicita subir la entrega a GitHub. Se publica la rama claude/agente,
@@ -116,9 +164,17 @@ la rama `fase13-doble-lindero` de la sesión principal, sin integrar en `main`.
 
 **Ensayo con `proyecto-importado.zapata.json`, líneas A y E:** el importador de la planta entrega los muros como elementos con su sección (0,13 m) y carga en el centro; el ensayo los pasa a `APOYO_SIN_SECCION`. Resultado y supuestos en `docs/fase13_paso5_doble_lindero.md` §4 ter de la rama. Es ensayo, no diseño.
 
-**Para la planta:** el contrato de doble lindero (`POST /api/design-double-edge`) ya existe en la rama, sin integrar en `main`: no derivar peticiones contra él todavía. Cuando se
-integre, las conectadas con lindero en X_MAX o Y_MAX y momento de columna cambian de ΔP: revisar los ejes
-que arrancan en la línea E.
+**Integrado en `main`: `c5a6c76`** (2026-11-08), con etiqueta `respaldo-main-antes-doble-lindero-20261108` y sin push. Pruebas antes de integrar: pytest 3188 aprobadas y las 4 de planta anotadas; Vitest 193 de 193; Playwright 38 aprobadas, 2 omitidas y 1 intermitente (`detalle.e2e`, C3 combinada) que pasa sola.
+
+**Para la planta:**
+- `POST /api/design-double-edge` y `/api/report-double-edge` ya están en `main`, con el contrato de `api/schemas.py`. Falta integrar, en `fase13-doble-lindero-2`, el reparto en el punto medio y `beams[].crossings`: un muro entero en un tramo dobla su par, de modo que **no usar esta versión para resultados del caso**.
+- Las conectadas con lindero en X_MAX o Y_MAX y momento de columna cambian de ΔP: revisar los ejes que arrancan en la línea E.
+- La corrida en lindero admite `strip.top_hook_type_transverse` y `strip.wall_side_anchorage_declared`.
+- Pendientes para derivar: los elementos interiores de `crossings`, y que el muro sigue yendo como `APOYO_SIN_SECCION`.
+
+**L7, revisada el 2026-11-08 por el proyectista: §11.6 queda aplazado.** Se aprobó con Tu = 98 kN·m, y corregido el reparto es de 49 kN·m, por debajo del umbral en las alternativas revisadas. TBD-C17 sigue vigente por encima del umbral.
+
+**L9, 2026-11-08:** el punzonamiento con la columna en tracción es declarable por elemento, `tension_punching_declared`, en las tres tipologías. Sin declarar, NO VERIFICADO; declarado, INFO, sin cálculo. Sin integrar: rama `fase13-doble-lindero-2`.
 
 ## Corrida disponible y planta integrada · 2026-11-08 · sesión principal
 
