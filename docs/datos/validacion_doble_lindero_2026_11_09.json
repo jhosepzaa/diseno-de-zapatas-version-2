@@ -1,0 +1,531 @@
+{
+  "fecha": "2026-11-09",
+  "rama": "claude/agente",
+  "corte_motor": "6185a83",
+  "proyecto": {
+    "archivo": "proyectos/Edificio-4-niveles/proyecto-importado.zapata.json",
+    "elementos": 38,
+    "grupos": 0,
+    "miembros_doble": 26,
+    "nudos": 56,
+    "vectores": 224,
+    "FS_deslizamiento": 1.25
+  },
+  "vigas": [
+    {
+      "label": "A1",
+      "L_entre_ejes_m": 2.65,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.37857142857142856,
+      "d_declarado": null
+    },
+    {
+      "label": "E1",
+      "L_entre_ejes_m": 2.6500000000000004,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.3785714285714286,
+      "d_declarado": null
+    },
+    {
+      "label": "A2",
+      "L_entre_ejes_m": 2.65,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.37857142857142856,
+      "d_declarado": null
+    },
+    {
+      "label": "E2",
+      "L_entre_ejes_m": 2.6500000000000004,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.3785714285714286,
+      "d_declarado": null
+    },
+    {
+      "label": "Eje3",
+      "L_entre_ejes_m": 6.6,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.9428571428571428,
+      "d_declarado": null
+    },
+    {
+      "label": "Eje4",
+      "L_entre_ejes_m": 6.6,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.9428571428571428,
+      "d_declarado": null
+    },
+    {
+      "label": "Eje5",
+      "L_entre_ejes_m": 6.6,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.9428571428571428,
+      "d_declarado": null
+    },
+    {
+      "label": "Eje6",
+      "L_entre_ejes_m": 6.6,
+      "b_m": 0.25,
+      "h_preliminar_m": 0.9428571428571428,
+      "d_declarado": null
+    }
+  ],
+  "faltantes": [
+    "beams.0.beam.d_m: Field required",
+    "beams.0.beam.support_mode: Field required",
+    "beams.0.beam.self_weight_mode: Field required",
+    "beams.1.beam.d_m: Field required",
+    "beams.1.beam.support_mode: Field required",
+    "beams.1.beam.self_weight_mode: Field required",
+    "beams.2.beam.d_m: Field required",
+    "beams.2.beam.support_mode: Field required",
+    "beams.2.beam.self_weight_mode: Field required",
+    "beams.3.beam.d_m: Field required",
+    "beams.3.beam.support_mode: Field required",
+    "beams.3.beam.self_weight_mode: Field required",
+    "beams.4.beam.d_m: Field required",
+    "beams.4.beam.support_mode: Field required",
+    "beams.4.beam.self_weight_mode: Field required",
+    "beams.5.beam.d_m: Field required",
+    "beams.5.beam.support_mode: Field required",
+    "beams.5.beam.self_weight_mode: Field required",
+    "beams.6.beam.d_m: Field required",
+    "beams.6.beam.support_mode: Field required",
+    "beams.6.beam.self_weight_mode: Field required",
+    "beams.7.beam.d_m: Field required",
+    "beams.7.beam.support_mode: Field required",
+    "beams.7.beam.self_weight_mode: Field required"
+  ],
+  "predimensionamiento": [
+    {
+      "id": "predimensionar.A1",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=2.65/7=0.37857142857142856 m",
+      "result_value": 0.37857142857142856,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.E1",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=2.6500000000000004/7=0.3785714285714286 m",
+      "result_value": 0.3785714285714286,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.A2",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=2.65/7=0.37857142857142856 m",
+      "result_value": 0.37857142857142856,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.E2",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=2.6500000000000004/7=0.3785714285714286 m",
+      "result_value": 0.3785714285714286,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.Eje3",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=6.6/7=0.9428571428571428 m",
+      "result_value": 0.9428571428571428,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.Eje4",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=6.6/7=0.9428571428571428 m",
+      "result_value": 0.9428571428571428,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.Eje5",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=6.6/7=0.9428571428571428 m",
+      "result_value": 0.9428571428571428,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    },
+    {
+      "id": "predimensionar.Eje6",
+      "scope": "proyecto",
+      "description": "Peralte inicial de viga propuesto para revisión",
+      "equation_symbolic": "h0=L_entre_ejes/7",
+      "equation_substituted": "h0=6.6/7=0.9428571428571428 m",
+      "result_value": 0.9428571428571428,
+      "result_unit": "m",
+      "hypotheses": [
+        "Regla declarada expresamente por el proyectista para este proyecto el 2026-11-09.",
+        "Solo predimensionamiento: no fija d, recubrimientos ni diámetros y no demuestra resistencia.",
+        "El aumento del peralte debe verificarse por el motor; no se amplía el ancho para hacerlo pasar."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (criterio del proyectista)",
+      "code_reference": "Registro de decisión del proyectista; regla L entre ejes/7",
+      "status": "INFO",
+      "open_tbd": null
+    }
+  ],
+  "contencion": [
+    {
+      "id": "contencion_lote.doble.minima.79.zapata_79",
+      "scope": "proyecto",
+      "description": "La huella de zapata 79 cabe dentro del lote",
+      "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+      "equation_substituted": "huella ['(2.300; -0.500)', '(3.300; -0.500)', '(3.300; 0.500)', '(2.300; 0.500)']: sale(n) vértice 1 (2.300; -0.500), vértice 2 (3.300; -0.500)",
+      "result_value": 2.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+        "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+        "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+      "status": "FAIL",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_lote.doble.minima.84.zapata_84",
+      "scope": "proyecto",
+      "description": "La huella de zapata 84 cabe dentro del lote",
+      "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+      "equation_substituted": "huella ['(3.600; -0.500)', '(4.600; -0.500)', '(4.600; 0.500)', '(3.600; 0.500)']: sale(n) vértice 1 (3.600; -0.500), vértice 2 (4.600; -0.500)",
+      "result_value": 2.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+        "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+        "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+      "status": "FAIL",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_lote.doble.minima.89.zapata_89",
+      "scope": "proyecto",
+      "description": "La huella de zapata 89 cabe dentro del lote",
+      "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+      "equation_substituted": "huella ['(2.300; 3.900)', '(3.300; 3.900)', '(3.300; 4.900)', '(2.300; 4.900)']: los 4 vértices dentro del lote y ningún lado del lote cruza la huella",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+        "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+        "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "contencion_lote.doble.minima.94.zapata_94",
+      "scope": "proyecto",
+      "description": "La huella de zapata 94 cabe dentro del lote",
+      "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+      "equation_substituted": "huella ['(3.600; 3.900)', '(4.600; 3.900)', '(4.600; 4.900)', '(3.600; 4.900)']: los 4 vértices dentro del lote y ningún lado del lote cruza la huella",
+      "result_value": 0.0,
+      "result_unit": "vértices fuera",
+      "hypotheses": [
+        "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+        "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+        "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+      ],
+      "governing_combo": null,
+      "code_name": "N/A (geometría del proyecto)",
+      "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+      "status": "PASS",
+      "open_tbd": null
+    }
+  ],
+  "prueba_geometrica": {
+    "tipologia": "doble_lindero",
+    "miembros": [
+      "6",
+      "16",
+      "26",
+      "36",
+      "46",
+      "56",
+      "linea_1_P1",
+      "linea_1_P2",
+      "linea_1_P3",
+      "linea_1_P4",
+      "linea_1_P5",
+      "11",
+      "21",
+      "31",
+      "41",
+      "51",
+      "61",
+      "linea_2_P1",
+      "linea_2_P2",
+      "linea_2_P3",
+      "linea_2_P4",
+      "linea_2_P5",
+      "79",
+      "84",
+      "89",
+      "94"
+    ],
+    "alternativa": null,
+    "estado_motor": null,
+    "estado": "FAIL",
+    "status_label": "RECHAZADA",
+    "open_tbds": [],
+    "volumen_concreto_m3": null,
+    "masa_acero_kg": null,
+    "posicion_en_orden_del_motor": null,
+    "aceptadas_por_el_motor": 0,
+    "descartadas_por_planta": 0,
+    "motivos": [
+      "La zapata concéntrica mínima del rango sale del lote; aumentar su tamaño en ese mismo centro no resuelve la invasión. Revise el modelo y el lindero frontal."
+    ],
+    "datos_faltantes": [],
+    "fuera_de_alcance": null,
+    "error_motor": null,
+    "truncado": false,
+    "nota_busqueda": "Poda geométrica previa: no se llamó al motor.",
+    "huellas": [],
+    "traza": [
+      {
+        "id": "contencion_lote.doble.minima.79.zapata_79",
+        "scope": "proyecto",
+        "description": "La huella de zapata 79 cabe dentro del lote",
+        "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+        "equation_substituted": "huella ['(2.300; -0.500)', '(3.300; -0.500)', '(3.300; 0.500)', '(2.300; 0.500)']: sale(n) vértice 1 (2.300; -0.500), vértice 2 (3.300; -0.500)",
+        "result_value": 2.0,
+        "result_unit": "vértices fuera",
+        "hypotheses": [
+          "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+          "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+          "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (geometría del proyecto)",
+        "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+        "status": "FAIL",
+        "open_tbd": null
+      },
+      {
+        "id": "contencion_lote.doble.minima.84.zapata_84",
+        "scope": "proyecto",
+        "description": "La huella de zapata 84 cabe dentro del lote",
+        "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+        "equation_substituted": "huella ['(3.600; -0.500)', '(4.600; -0.500)', '(4.600; 0.500)', '(3.600; 0.500)']: sale(n) vértice 1 (3.600; -0.500), vértice 2 (4.600; -0.500)",
+        "result_value": 2.0,
+        "result_unit": "vértices fuera",
+        "hypotheses": [
+          "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+          "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+          "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (geometría del proyecto)",
+        "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+        "status": "FAIL",
+        "open_tbd": null
+      },
+      {
+        "id": "contencion_lote.doble.minima.89.zapata_89",
+        "scope": "proyecto",
+        "description": "La huella de zapata 89 cabe dentro del lote",
+        "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+        "equation_substituted": "huella ['(2.300; 3.900)', '(3.300; 3.900)', '(3.300; 4.900)', '(2.300; 4.900)']: los 4 vértices dentro del lote y ningún lado del lote cruza la huella",
+        "result_value": 0.0,
+        "result_unit": "vértices fuera",
+        "hypotheses": [
+          "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+          "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+          "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (geometría del proyecto)",
+        "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+        "status": "PASS",
+        "open_tbd": null
+      },
+      {
+        "id": "contencion_lote.doble.minima.94.zapata_94",
+        "scope": "proyecto",
+        "description": "La huella de zapata 94 cabe dentro del lote",
+        "equation_symbolic": "huella ⊂ lote ⇔ vértices ∈ lote ∧ ningún lado del lote cruza el interior ∧ centroide ∈ lote",
+        "equation_substituted": "huella ['(3.600; 3.900)', '(4.600; 3.900)', '(4.600; 4.900)', '(3.600; 4.900)']: los 4 vértices dentro del lote y ningún lado del lote cruza la huella",
+        "result_value": 0.0,
+        "result_unit": "vértices fuera",
+        "hypotheses": [
+          "La huella se reconstruye con la geometría y la posición que entrega el motor (planta/huellas.py); los ejes del grupo son los del proyecto.",
+          "Tocar el lindero o a otra huella no es salir ni superponerse; la tolerancia es solo de redondeo numérico (planta/geometria.py, TOL_GEOMETRICA), no una holgura de proyecto.",
+          "Los linderos que recibió el motor salen de rayos desde el centro de cada columna (DI-5): solo acotan la búsqueda; esta comprobación es la exacta."
+        ],
+        "governing_combo": null,
+        "code_name": "N/A (geometría del proyecto)",
+        "code_reference": "DI-5 (docs/fase1_decisiones_interfaz_cima.md)",
+        "status": "PASS",
+        "open_tbd": null
+      }
+    ]
+  },
+  "reconstruccion_frente": {
+    "centro_y_m": 0,
+    "lado_minimo_m": 1,
+    "extremo_y_m": -0.5,
+    "lindero_y_m": -0.125,
+    "invasion_m": 0.375,
+    "referencia": "Aritmética independiente: 0 - 1/2 = -0,50; -0,125 - (-0,50) = 0,375 m"
+  },
+  "pruebas": {
+    "python_completa": {
+      "total": 3251,
+      "omitidas": 4,
+      "fallos": 0,
+      "errores": 0,
+      "duracion_s": 697.754
+    },
+    "focal_cierre": {
+      "total": 373,
+      "omitidas": 1,
+      "fallos": 0,
+      "errores": 0,
+      "duracion_s": 100.57
+    },
+    "auditoria_entrega": 117,
+    "contratos": {
+      "aprobadas": 449,
+      "omitidas": 1
+    },
+    "vitest": 198,
+    "navegador": {
+      "aprobadas": 4,
+      "duracion_s": 25.5,
+      "api_real": true,
+      "anthropic_llamadas": 0
+    },
+    "tipos": true,
+    "lint": true,
+    "build": true,
+    "mutaciones_detectadas": [
+      "contencion",
+      "cruces",
+      "reacciones",
+      "peralte",
+      "L9",
+      "memoria"
+    ]
+  },
+  "baseline_recibido": {
+    "cambios_numericos": 79,
+    "por_caso": {
+      "Z12_aragon_p2_cuerpo_rigido": 27,
+      "Z14_cuerpo_rigido_con_momento_de_columna": 26,
+      "Z3_cuerpo_rigido_equilibrio": 26
+    },
+    "cambios_estado": 0
+  },
+  "archivos_protegidos_modificados": [],
+  "capturas": [
+    "ui/e2e/salida/doble-proyecto-conexiones.png",
+    "ui/e2e/salida/doble-proyecto-contencion.png"
+  ],
+  "limites": [
+    "Edificio sin grupos aprobados ni diseño de planta cerrado.",
+    "Frente 79/84 rechazado por contención.",
+    "Motor aún sin búsqueda de peralte de viga.",
+    "Memoria conjunta de doble lindero pendiente.",
+    "Memoria contextual no entrena pesos ni adopta criterios sin declaración.",
+    "Sin llamada real a Anthropic."
+  ],
+  "fuentes_sha256": {
+    "proyectos\\Edificio-4-niveles\\proyecto-importado.zapata.json": "4f60cf8fbeaaaac1d2d86c030e10021ec8f001667e68540f5694755d60581780",
+    "proyectos\\Edificio-4-niveles\\datos_compartidos.json": "542e519b3d739458efff9890009370de45b97f8cef9ce64bf2f51341623c79f9"
+  }
+}

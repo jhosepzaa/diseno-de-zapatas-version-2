@@ -1486,7 +1486,7 @@ export function etabsAplicar(proyecto: unknown, lectura: LecturaEtabs, correspon
 // Las herramientas son de la planta (`planta/`); `api/proyecto_planta.py` las envuelve para
 // esta pantalla. La interfaz solo presenta y manda lo que el proyectista decide.
 
-export type TipologiaPlanta = "aislada" | "combinada" | "conectada" | "corrida";
+export type TipologiaPlanta = "aislada" | "combinada" | "conectada" | "corrida" | "doble_lindero";
 
 export interface GrupoPlanta {
   id: string;
@@ -1598,13 +1598,16 @@ async function postProyectoPlanta<T>(ruta: string, cuerpo: unknown): Promise<T> 
 
 export function crearGrupoPlanta(proyecto: unknown, tipologia: TipologiaPlanta, miembros: string[],
   propuesta: { origen: "proyectista" | "regla"; regla?: string | null; justificacion?: string } = { origen: "proyectista" }) {
+  if (tipologia === "corrida" || tipologia === "doble_lindero") {
+    throw new Error("Cree este grupo desde su panel de conexiones y declaraciones del proyecto.");
+  }
   return postProyectoPlanta<{ proyecto: Record<string, unknown>; grupo: string }>(
     "grupos/crear", { proyecto, tipologia, miembros, origen: propuesta.origen, regla: propuesta.regla ?? null,
       justificacion: propuesta.justificacion ?? "" });
 }
 
 export function disenarPlanta(proyecto: unknown) {
-  if ((proyecto as { grupos?: GrupoPlanta[] })?.grupos?.some(g => g.tipologia === "corrida")) {
+  if ((proyecto as { grupos?: GrupoPlanta[] })?.grupos?.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero")) {
     return postCorridas<DisenoPlanta>("disenar", { proyecto });
   }
   return postProyectoPlanta<DisenoPlanta>("disenar", { proyecto });
@@ -1615,7 +1618,7 @@ export function candidatasPlanta(proyecto: unknown) {
 }
 
 export function compararPlanta(proyecto: unknown, opciones: { tipologia: TipologiaPlanta; miembros: string[] }[][]) {
-  if (opciones.some(o => o.some(g => g.tipologia === "corrida"))) return postCorridas<ComparacionPlanta>("comparar", { proyecto, opciones });
+  if (opciones.some(o => o.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero"))) return postCorridas<ComparacionPlanta>("comparar", { proyecto, opciones });
   return postProyectoPlanta<ComparacionPlanta>("comparar", { proyecto, opciones });
 }
 

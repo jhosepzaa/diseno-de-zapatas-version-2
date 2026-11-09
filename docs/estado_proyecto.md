@@ -2,7 +2,36 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-08.
+Última actualización: 2026-11-09.
+
+## Doble lindero: revisión y enlace al edificio · 2026-11-09
+
+La rama de planta recibe **6185a83**; entrega local **6488031**. Conecta el contrato doble con líneas y cargas
+originales del proyecto importado: 26 miembros físicos, 56 nudos y 224 vectores, sin
+duplicar paños. La pantalla permite revisar, declarar, guardar y crear un grupo pendiente;
+no aprueba cimentaciones al importar. L9 se conserva por elemento. El agente consulta
+decisiones y respuestas anteriores como memoria contextual revisable, sin entrenar pesos.
+
+**Decisión nueva del proyectista:** h inicial = L/7, con **L entre ejes**; b limitado al
+ancho de columna. Si no verifica, aumentar h. El predimensionamiento queda trazado como
+INFO; d, peso propio, apoyo, recubrimiento y rigidez no se suponen. La búsqueda automática
+de peralte todavía se pide al propietario del motor.
+
+**Hallazgo que impide aprobar este esquema:** las zapatas concéntricas 79/84, centradas
+en Y=0, invaden 0,375 m la calle con el mínimo publicado de 1,00 m. Planta las RECHAZA
+por contención antes de barrer. Se solicita resolver el frente con el motor/proyectista;
+no se mueven apoyos ni se altera el lote. Los cruces interiores se conservan como L8.
+Los 38 elementos siguen importados y sin grupos aprobados.
+
+La memoria conjunta de corridas ya llegó con 6185a83. Su extensión al sistema doble y
+la corrección del rótulo de dimensiones de las zapatas lejanas están pedidas por el
+canal común. Sin llamada real a Anthropic. Informe y cierre:
+`docs/revision_motor_enlace_doble_2026_11_09.md` y registro de coordinación.
+
+Batería completa: **3247 Python aprobadas / 4 omitidas**, con freeze; focal de cierre
+372/1; **198 Vitest**, tipos/lint/build y **4 recorridos de navegador** con API real.
+Motor, contratos reservados y congelamientos
+intactos respecto de 6185a83. Los apartados siguientes conservan el estado de cada corte.
 
 ## Corrida armada en planta y arranque directo · 2026-11-08
 

@@ -46,6 +46,7 @@ export interface ElementoPlanta {
   /** P12-5: declaraciones del proyectista; no se infieren de ETABS ni de la geometría. */
   vertical_bar?: string | null;
   vertical_bar_hooked?: boolean | null;
+  tension_punching_declared?: boolean;
   confinado?: boolean | null;
   linea_fuente?: string | null;
   clave_importacion?: string | null;
