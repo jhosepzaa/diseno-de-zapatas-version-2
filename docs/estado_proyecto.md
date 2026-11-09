@@ -6,7 +6,7 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 ## Doble lindero: revisión y enlace al edificio · 2026-11-09
 
-La rama de planta recibe **6185a83** y conecta el contrato doble con líneas y cargas
+La rama de planta recibe **6185a83**; entrega local **6488031**. Conecta el contrato doble con líneas y cargas
 originales del proyecto importado: 26 miembros físicos, 56 nudos y 224 vectores, sin
 duplicar paños. La pantalla permite revisar, declarar, guardar y crear un grupo pendiente;
 no aprueba cimentaciones al importar. L9 se conserva por elemento. El agente consulta

@@ -75,8 +75,9 @@ L9 false no añade un campo a peticiones históricas que lo omitían; retirar Tr
 su efecto. La primera prueba de persistencia detectó una edición simultánea con revisión;
 se bloquean los campos durante la consulta. Cierre E2E: **4/4** contra API real y build
 final, sin solicitudes al agente; guardar/reabrir conserva d, cota y L9 individual sin
-aprobar grupos. Capturas revisadas y servidor temporal detenido. Los commits se anotan
-al cerrar la entrega.
+aprobar grupos. Capturas revisadas y servidor temporal detenido. Segunda ejecución final
+de Vitest: **198/198** en 111,43 s. **Entrega local: 6488031**, en `claude/agente`;
+sin push, sin escribir main. Árbol limpio al confirmar la implementación.
 
 Informe: `docs/revision_motor_enlace_doble_2026_11_09.md`.
 Evidencia: `docs/datos/validacion_doble_lindero_2026_11_09.json`.

@@ -3,6 +3,7 @@
 ## Resultado y alcance
 
 Se recibe **6185a83** en `claude/agente`, mediante avance local desde la entrega anterior.
+Implementación y evidencia confirmadas en **6488031**; el cierre documental lo sigue.
 No se escribe `main` ni se publica esta revisión. La entrega del motor incorpora el reparto
 del punto medio, los cruces L8, la declaración L9, las zapatas lejanas buscadas, su caché y
 la memoria conjunta de corridas. Se enlaza al proyecto importado sin modificar `engine/`,
