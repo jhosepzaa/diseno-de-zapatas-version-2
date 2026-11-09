@@ -24,7 +24,7 @@ async function abrirFixture(page: Page) {
     }));
   });
   await page.reload();
-  await page.getByRole('button', { name: 'Empezar' }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   page.on('dialog', (d) => d.accept());
   await page.locator('input[aria-label="Abrir un proyecto en planta"]').setInputFiles(fixture);
   await expect(page.locator('.aviso-flotante')).toContainText('abierto');

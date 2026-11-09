@@ -28,7 +28,7 @@ test("archivo del proyecto en planta: borrador, abrir, completo, recientes y con
     }));
   });
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   const cabecera = page.locator(".cima-header");
   await expect(cabecera.getByText("● Sin guardar")).toBeVisible();
 
@@ -65,12 +65,14 @@ test("archivo del proyecto en planta: borrador, abrir, completo, recientes y con
 
   // 4. Recientes en Inicio.
   await page.locator(".cima-header .brand-btn").click();
+  await page.getByText("Archivos recientes", { exact: true }).click();
   const recientes = page.getByLabel("Proyectos en planta recientes");
   await expect(recientes).toContainText("Edificio E2E archivo");
   await expect(recientes).toContainText("completo");
+  await page.getByText("Archivos recientes", { exact: true }).click();
 
   // 5. Un diseño individual convertido en proyecto de un grupo; falta el lote.
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Cimentaciones/ }).click();
   await page.getByRole("button", { name: "Diseño individual" }).click();
   await page.getByRole("button", { name: "Convertir en proyecto" }).click();

@@ -92,7 +92,7 @@ def test_bucle_ejecuta_la_herramienta_y_responde(sesion):
     assert r["respuesta"] == "La combinada C2–C3 sale CONFORME." and r["motivo_fin"] == "end_turn"
     assert [h["herramienta"] for h in r["herramientas"]] == ["comparar_alternativas"] and r["herramientas"][0]["ok"]
     resultado = json.loads(sesion.mensajes[2]["content"][0]["content"])
-    assert resultado["opciones"][0]["status_label"] == "NO VERIFICADA"  # P12-5: anclaje sin datos
+    assert resultado["opciones"][0]["status_label"] == "CONFORME"  # Barra supuesta aprobada y verificada por el motor.
     assert "O1.1" in sesion.evaluaciones
     p = cli.peticiones[0]
     assert p["model"] == "claude-opus-5-5" and p["fallbacks"] == "default" and p["betas"] == [config.BETA_RESPALDO]

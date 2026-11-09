@@ -28,6 +28,7 @@ from api.unit_fields import PROJECT_UNIT_FIELDS, UNIT_FIELDS
 from engine.units.unit_registry import convert_for_display
 
 _DTO_POR_TIPOLOGIA = {"aislada": "DesignRequest", "combinada": "CombinedDesignRequest",
+                      "corrida": "StripDesignRequest",
                       "conectada": "ConnectedDesignRequest"}
 
 

@@ -4,6 +4,51 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-08.
 
+## Corrida armada en planta y arranque directo · 2026-11-08
+
+La rama de planta incorpora **25aa1a4** mediante **c17cc13**. El proyecto v2 admite
+`corrida` y deriva `StripDesignRequest` desde columnas físicas y nudos originales del
+muro archivados en la importación, sin duplicar las cargas de los paños. Se conservan
+unidades, trazas, contención, interferencias y estados del motor. La creación queda
+pendiente de aprobación; recubrimiento explícito y rigidez sin evaluar hasta declararla.
+
+El programa abre directamente **01 Terreno**, sin pantalla inicial de tipologías.
+Recientes/manuales quedan en el menú del encabezado; diseño individual, en Cimentaciones.
+La corrida dispone de diseño y memoria individual. La **memoria conjunta de corridas**
+espera ampliación de su contrato por la sesión principal: se informa y no se ejecuta un
+informe que la omita. El doble lindero posterior todavía no forma parte de este corte;
+A/E del edificio no se dan por diseñadas. Sin llamada real al agente de Anthropic.
+
+Informe: `docs/integracion_corrida_planta_2026_11_08.md`. Evidencia y cierre de pruebas:
+`docs/datos/validacion_corrida_planta_2026_11_08.json` y registro común de coordinación.
+
+## Importación estructural del edificio dual · 2026-11-08
+
+La rama de planta recibe main 8fee863 mediante 861d6c9, con autorización del proyectista.
+Se importan **38 elementos**: 24 columnas, 13 paños de albañilería entre caras y el apoyo
+125 sin sección. Se conservan los 71 nudos y 284 vectores originales, con traslado al
+centro CAD conservando la resultante global, por decisión expresa de esta entrega.
+Fuentes y trazas se archivan; MZ ausente permanece desconocida. Se aplica C3=25×25 cm.
+
+Archivo listo para abrir: `proyectos/Edificio-4-niveles/proyecto-importado.zapata.json`.
+La pantalla permite previsualizar y aceptar importación/actualización, sin duplicar,
+con comprobación de revisiones y conservación de declaraciones. La pestaña 02 muestra
+muros y escalera; el confinamiento de los paños se declara, no se supone automáticamente.
+Ninguna cimentación se crea ni se presenta como diseñada al importar.
+
+Agente: tarjeta importar_archivos sobre lectura y geometría declaradas, sin nuevas
+herramientas ni números propuestos por el modelo. Aceptar/Rechazar probado localmente;
+sin llamada real a Anthropic. Informe: `docs/importacion_proyecto_2026_11_08.md`.
+
+Validación del corte: **3121 Python aprobadas / 4 omitidas / 0 fallos**, con freeze;
+**337 focalizadas / 1 omitida**, **195 Vitest**, tipos/lint/build, ocho recorridos de navegador
+y comprobación final con servidor recargado aprobados. Cinco mutaciones detectadas.
+Motor/API y baselines intactos respecto del corte recibido; fuentes originales sin cambios.
+
+Próximo paso: recibir y validar corrida armada (entrega del motor posterior al corte
+8fee863) y adaptar la derivación desde los nudos originales. El doble lindero sigue
+pendiente de la entrega del motor. Se conservan todas las entradas históricas siguientes.
+
 ## Integración de la planta en `main` · 2026-11-08
 
 Decisión del proyectista: integrar `claude/agente` (hasta `8cd448a`: lector F2K y Excel, barra

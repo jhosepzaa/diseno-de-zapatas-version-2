@@ -1,0 +1,4 @@
+.archivos-menu { position: relative; z-index: 50; flex-shrink: 0; }
+.archivos-menu > summary { cursor: pointer; padding: 5px 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+.archivos-contenido { position: fixed; top: 44px; right: 12px; width: min(420px, calc(100vw - 24px)); max-height: 75vh; overflow: auto; box-sizing: border-box; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 12px; box-shadow: 0 8px 24px #0003; }
+.archivos-contenido > div { margin: 8px 0; }

@@ -1,0 +1,77 @@
+{
+  "fecha": "2026-11-08",
+  "rama": "claude/agente",
+  "motor_recibido": "25aa1a4",
+  "merge_local": "c17cc13",
+  "implementacion": "2498619d44ee15844561fecdceddc2a7f403772c",
+  "python_completa": {
+    "aprobadas": 3143,
+    "omitidas": 4,
+    "fallos": 0,
+    "errores": 0,
+    "duracion_s": 1554.01,
+    "tests_xml": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "4",
+      "tests": "3147",
+      "time": "1553.430",
+      "timestamp": "2026-11-08T20:04:18.019034-05:00",
+      "hostname": "LAPTOP-GG5HRL7O"
+    },
+    "casos_freeze_en_xml": 229,
+    "comando": "PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -q --junitxml=.pytest_cache/corrida_completa.xml"
+  },
+  "python_contratos": {
+    "aprobadas": 359,
+    "omitidas": 1,
+    "duracion_s": 96.57
+  },
+  "python_final_focal": {
+    "aprobadas": 9,
+    "omitidas": 0,
+    "duracion_s": 8.29,
+    "incluye": "ocho pruebas de corrida y una de permisos del agente añadida tras recoger la batería completa"
+  },
+  "vitest": {
+    "aprobadas": 195,
+    "archivos": 34,
+    "fallos": 0,
+    "duracion_s": 108.46,
+    "limites_originales": true
+  },
+  "tipos": "aprobados",
+  "lint": "aprobado",
+  "build": "aprobado",
+  "navegador": {
+    "recorridos_aprobados": 4,
+    "repeticiones_finales_aprobadas": 3,
+    "duracion_inicial": "4.1m",
+    "duracion_final": "2.8m",
+    "canal": "chrome",
+    "servidor": "instancia propia 127.0.0.1:8024, detenida al finalizar",
+    "recorridos": [
+      "archivo_planta.e2e.ts",
+      "corrida_planta.e2e.ts",
+      "corrida.e2e.ts",
+      "importacion_4niveles.e2e.ts"
+    ]
+  },
+  "mutaciones_detectadas": [
+    "nudo_duplicado",
+    "referencia",
+    "archivo_obsoleto"
+  ],
+  "reconstruccion_independiente": "Conservación global de P, Hx, Hy, Mx y My en las cinco líneas y CM/CV/SX/SY; no llama al traslado probado.",
+  "archivos_protegidos": "Sin diferencias en engine/, api/schemas.py, api/mapping.py, api/proyecto_planta.py, api/memoria_proyecto.py ni tests/freeze respecto del corte recibido.",
+  "anthropic_real": false,
+  "push": false,
+  "limites": [
+    "Memoria conjunta de corridas pendiente del propietario; memoria individual disponible.",
+    "A/E requieren integrar doble lindero con reparto corregido antes de diseñar el edificio.",
+    "Solo líneas importadas completas; ediciones que invalidan la distribución nodal requieren revisión.",
+    "No implementa irregular, simple/ciclópeo ni L9 posterior."
+  ],
+  "informe": "docs/integracion_corrida_planta_2026_11_08.md"
+}

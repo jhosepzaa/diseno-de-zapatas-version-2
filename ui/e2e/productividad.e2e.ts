@@ -20,6 +20,7 @@ test("Inicio: los manuales del catálogo se abren en pestaña nueva", async ({ p
   const problemas = vigilar(page);
   const catalogo = await (await request.get(`${API}/api/documentation`)).json();
   await page.goto("/");
+  await page.getByText("Archivos recientes", { exact: true }).click();
   const seccion = page.locator(".docs-rejilla");
   await expect(seccion.getByRole("link")).toHaveCount(catalogo.documents.filter((d: { available: boolean }) => d.available).length);
   await expect(seccion).toContainText(/registros históricos/);

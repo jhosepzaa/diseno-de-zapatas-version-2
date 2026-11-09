@@ -9,7 +9,7 @@ test("columnas y placas: insertar, cargas, editar y deshacer", async ({ page }) 
   await entrar(page, "aislada");
   await page.evaluate(() => localStorage.removeItem("zapata:planta:borrador:v1"));
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   const pestanas = page.getByRole("tablist", { name: "Pestañas del proyecto" });
 
   // Un lote rectangular desde Terreno, para tener dónde poner las columnas.

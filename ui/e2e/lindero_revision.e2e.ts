@@ -17,7 +17,7 @@ async function abrirFixture(page: Page) {
     }));
   }, p);
   await page.reload();
-  await page.getByRole('button', { name: 'Empezar', exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   page.on('dialog', d => d.accept());
   await page.locator('input[aria-label="Abrir un proyecto en planta"]').setInputFiles(fixture);
   await expect(page.locator('.aviso-flotante')).toContainText('abierto');
@@ -72,7 +72,7 @@ test('lindero de Juliaca: vista previa, aplicación, archivo v2 y edición poste
 
 test('puede preparar el lindero sin suelo y sin importar referencias como elementos', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByRole('button', { name: 'Revisar lindero', exact: true }).click();
   const revision = page.getByRole('region', { name: 'Revisión del lindero', exact: true });

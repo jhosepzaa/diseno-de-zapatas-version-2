@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
+import Corridas from "../agente/Corridas";
 import {
   candidatasPlanta, compararPlanta, crearGrupoPlanta, disenarPlanta, regenerarProyectoPlanta,
   type CandidatasPlanta, type ComparacionPlanta, type DisenoPlanta, type FilaGrupoPlanta, type GrupoPlanta,
@@ -213,8 +214,10 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
             <button className="cima-btn acento" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
               Diseñar planta
             </button>
-            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0}
-              title="Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"
+            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0 || aprobados.some(g => g.tipologia === 'corrida')}
+              title={aprobados.some(g => g.tipologia === 'corrida')
+                ? "Memoria conjunta de corridas pendiente de contrato; abra el grupo en diseño individual para su memoria de corrida."
+                : "Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"}
               onClick={() => {
                 if (!proyecto) return;
                 setError(null);
@@ -270,6 +273,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
           {lateral === "grupos" && (
             <>
               <EstadoProyecto diseno={diseno?.r ?? null} vigente={vigente} totales={totales} />
+              <Corridas borrador={borrador} onCambio={onCambio} />
 
               {sel.length > 0 && (
                 <div className="panel">
@@ -360,7 +364,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
                           aria-pressed={sel.includes(id)}>{id}</button>
                       ))}</div>}
                   {borrador.elementos.some((e) => e.tipo !== "columna") && (
-                    <p className="hint">Las placas se dibujan y se leen sus cargas, pero su cimentación está fuera del alcance (DI-3).</p>
+                    <p className="hint">Muros regulares y placas rectangulares se conservan en sus grupos. Las placas irregulares siguen fuera de alcance.</p>
                   )}
                 </div>
               </div>

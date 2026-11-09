@@ -274,6 +274,7 @@ export default function ColumnasPlacas({
                         const p = m ? new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse()) : { x: e.x_m, y: -e.y_m };
                         setArrastre({ id: e.id, dx: p.x - e.x_m, dy: -p.y - e.y_m, x: e.x_m, y: e.y_m });
                       }}>
+                      {e.tipo === "apoyo_sin_seccion" && <circle cx={e.x_m} cy={-e.y_m} r={radio} />}
                       {poligonos(e).map((poli, i) => (
                         <polygon key={i} points={poli.map((q) => `${q.x_m},${-q.y_m}`).join(" ")} />
                       ))}
@@ -314,7 +315,7 @@ function avisos(e: ElementoPlanta, v: VerificacionElemento | undefined, faltan?:
   if (faltan?.length) a.push(`sin ${faltan.join(", ")} (otras columnas los declaran)`);
   if (v?.dentro_del_lote === false) a.push("fuera del terreno");
   if (v && v.superpuesto_con.length) a.push(`se superpone con ${v.superpuesto_con.join(", ")}`);
-  if (e.tipo !== "columna") a.push("fuera de alcance (DI-3)");
+  if (e.tipo === "placa_L") a.push("fuera de alcance (DI-3)");
   return a;
 }
 
@@ -325,9 +326,11 @@ function ListaElementos({ elementos, u, verifDe, sinRuta, faltan, completadas, o
   onElegir: (id: string) => void;
 }) {
   const nCol = elementos.filter((e) => e.tipo === "columna").length;
+  const nMuros = elementos.filter((e) => e.tipo === 'muro').length;
+  const nApoyos = elementos.filter((e) => e.tipo === 'apoyo_sin_seccion').length;
   return (
     <div className="panel">
-      <h2>{elementos.length} elementos · {nCol} columnas · {elementos.length - nCol} placas</h2>
+      <h2>{elementos.length} elementos · {nCol} columnas · {nMuros} muros · {nApoyos} apoyos sin sección · {elementos.length - nCol - nMuros - nApoyos} placas</h2>
       <div className="panel-body">
         {elementos.length === 0 ? (
           <p className="hint">Todavía no hay elementos. Elija Columna, Placa o Placa en L en la cinta y pulse sobre la planta.</p>
@@ -393,7 +396,7 @@ function PanelElemento({ e, u, paso, verif, faltan, ids, onCambio, onVolver, onR
       <h2>{NOMBRE_TIPO[e.tipo]} {e.id}</h2>
       <div className="panel-body">
         {a.length > 0 && <div className="note warn" role="status">{a.join(" · ")}</div>}
-        {e.tipo !== "columna" && (
+        {e.tipo === "placa_L" && (
           <p className="hint">
             Las placas se dibujan y se leen sus cargas, pero su cimentación está fuera del alcance del
             programa (DI-3): no se diseñan.
@@ -407,7 +410,7 @@ function PanelElemento({ e, u, paso, verif, faltan, ids, onCambio, onVolver, onR
         </div>
 
         <h4>Sección ({u.length})</h4>
-        {e.seccion.forma === "L" && L ? (
+        {e.tipo === "apoyo_sin_seccion" ? <p className="hint">Carga sin sección: solo se admite en una combinada; no tiene punzonamiento ni barra que anclar.</p> : e.seccion.forma === "L" && L ? (
           <div className="grid2">
             <Campo id="el-L" rotulo="Lado de cada ala" valor={L.L} paso={paso}
               onCambio={(v) => v && v > L.t && onCambio({ ...e, seccion: { ...e.seccion, alas: alasEnL(v, L.t) } })} />
@@ -423,6 +426,7 @@ function PanelElemento({ e, u, paso, verif, faltan, ids, onCambio, onVolver, onR
           </div>
         )}
 
+        {e.tipo === "muro" && <label><input type="checkbox" checked={e.confinado === true} onChange={ev => onCambio({ ...e, confinado: ev.target.checked })} />Confirmo que este paño es de albañilería confinada</label>}
         <h4>Ubicación</h4>
         <div className="grid3">
           <Campo id="el-x" rotulo={`X (${u.length})`} valor={e.x_m} paso={paso} onCambio={(v) => v != null && onCambio({ ...e, x_m: v })} />

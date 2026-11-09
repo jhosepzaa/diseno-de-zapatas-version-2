@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { peticionPlanta } from './archivosApi';
 
-interface Barra { elemento: string; vertical_bar: string; vertical_bar_hooked: boolean;
+interface Barra { elemento: string; vertical_bar: string | null; vertical_bar_hooked: boolean | null;
   vertical_bar_origin: string; vertical_bar_hooked_origin: string }
 
 export default function BarrasVerticales({ proyecto, onProyecto, bloqueado }: {
@@ -28,14 +28,16 @@ export default function BarrasVerticales({ proyecto, onProyecto, bloqueado }: {
   if (!elementos.length) return null;
   return <details>
     <summary>Barras verticales: declaraciones y supuestos</summary>
-    <p>Cuando falta un dato, la planta usa 1/2&quot; con gancho como SUPUESTO aprobado.
+    <p>Cuando falta un dato en una columna, la planta usa 1/2&quot; con gancho como SUPUESTO aprobado.
       El motor verifica si ancla; puede requerir más peralte. Un dato declarado prevalece.</p>
+    <p>En un muro confirmado como confinado se usa SIN_REFUERZO como supuesto; sin esa declaración se pide el dato.
+      El apoyo sin sección es una carga y no tiene barra ni gancho.</p>
     <table><thead><tr><th>Elemento</th><th>Barra</th><th>Gancho</th><th>Procedencia barra / gancho</th></tr></thead>
-      <tbody>{filas.map(r => <tr key={r.elemento}><td>{r.elemento}</td><td>{r.vertical_bar}</td>
-        <td>{r.vertical_bar_hooked ? 'Con gancho' : 'Sin gancho'}</td><td>{r.vertical_bar_origin === 'supuesto_agente' ? 'SUPUESTO' : 'Declarado'} / {r.vertical_bar_hooked_origin === 'supuesto_agente' ? 'SUPUESTO' : 'Declarado'}</td></tr>)}</tbody></table>
+      <tbody>{filas.map(r => <tr key={r.elemento}><td>{r.elemento}</td><td>{r.vertical_bar ?? '—'}</td>
+        <td>{r.vertical_bar_hooked == null ? '—' : r.vertical_bar_hooked ? 'Con gancho' : 'Sin gancho'}</td><td>{nombreOrigen(r.vertical_bar_origin)} / {nombreOrigen(r.vertical_bar_hooked_origin)}</td></tr>)}</tbody></table>
     <fieldset disabled={ocupado || bloqueado}>
       <label>Aplicar a<select aria-label="Elementos para declarar barras" value={seleccion} onChange={e => setSeleccion(e.target.value)}>
-        <option value="todos">Todos los elementos</option>{filas.map(r => <option key={r.elemento} value={r.elemento}>{r.elemento}</option>)}</select></label>
+        <option value="todos">Todos los elementos con sección</option>{filas.filter(r => r.vertical_bar_origin !== 'no_aplica').map(r => <option key={r.elemento} value={r.elemento}>{r.elemento}</option>)}</select></label>
       <label>Barra declarada<input aria-label="Barra vertical declarada" placeholder="Vacío: conservar" value={barra} onChange={e => setBarra(e.target.value)} /></label>
       <label>Gancho declarado<select aria-label="Gancho vertical declarado" value={gancho} onChange={e => setGancho(e.target.value)}>
         <option value="conservar">Conservar</option><option value="si">Con gancho</option><option value="no">Sin gancho</option></select></label>
@@ -60,4 +62,8 @@ export default function BarrasVerticales({ proyecto, onProyecto, bloqueado }: {
     </fieldset>
     {error && <p className="note fail" role="alert">{error}</p>}
   </details>;
+}
+
+function nombreOrigen(v: string) {
+  return v === 'supuesto_agente' ? 'SUPUESTO' : v === 'pendiente' ? 'Pendiente' : v === 'no_aplica' ? 'No aplica' : 'Declarado';
 }

@@ -59,7 +59,7 @@ class CargaZapata:
     My_kNm: float
     Hx_kN: float
     Hy_kN: float
-    torsion_kNm: float   # M3, informativo: el motor no la usa
+    torsion_kNm: float | None   # M3 informativo; None si la fuente no lo exporta. No se sustituye por cero.
 
 
 def reaccion_a_carga(r: Reaccion) -> CargaZapata:

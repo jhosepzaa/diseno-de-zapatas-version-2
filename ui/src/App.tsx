@@ -15,6 +15,8 @@ import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, t
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import PestanaAgente from "./components/PestanaAgente";
 import ProyectoCimentaciones from "./components/ProyectoCimentaciones";
+import DocumentacionEnlaces from "./components/DocumentacionEnlaces";
+import "./agente/archivos.css";
 import {
   anotarRecientePlanta, borradorDesdeArchivo, contenidoDelBorrador, descargar, leerRecientesPlanta, marcarGuardado,
   nombreDeArchivoPlanta, quitarRecientePlanta, sinGuardar, type RecientePlanta,
@@ -24,7 +26,7 @@ import { deshacer, historial, registrar, rehacer } from "./lib/lote";
 import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
-import Inicio, { type SaludUI } from "./components/Inicio";
+import { type SaludUI } from "./components/Inicio";
 import RielTecnico, { type DestinoRiel } from "./components/RielTecnico";
 import ComparadorAlternativas from "./components/ComparadorAlternativas";
 import MetradosView from "./components/MetradosView";
@@ -61,6 +63,7 @@ import {
   type DesignResponse,
   type ReferenceData,
   type Tipologia,
+  type TipologiaPlanta,
   type UnitsInput,
 } from "./lib/api";
 import { crearFormateador } from "./lib/units";
@@ -78,7 +81,7 @@ import {
   resumenViga,
   type ProyectoReciente,
 } from "./lib/recientes";
-import { fetchCatalogo, fetchSalud, type CatalogoTipologias } from "./lib/catalogo";
+import { fetchSalud } from "./lib/catalogo";
 import { abrirMemoria } from "./lib/memoria";
 
 /** Cómo se llama cada tipología en la pantalla. Un solo sitio. */
@@ -330,10 +333,10 @@ export default function App() {
   // Terna de la conectada que muestran el visor y las propiedades (fase 5, 2026-10-23).
   const [selConectada, setSelConectada] = useState(0);
   // --- Interfaz integral (2026-10-13): inicio, riel, pestañas del dock ---
-  const [vista, setVista] = useState<"inicio" | "diseno">("inicio");
+
   // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
   // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
-  const [pestana, setPestana] = useState<Pestana>("cimentacion");
+  const [pestana, setPestana] = useState<Pestana>("terreno");
   // La pestaña 04 se monta la primera vez que se abre y ya no se desmonta.
   const [agenteAbierto, setAgenteAbierto] = useState(false);
   if (pestana === "agente" && !agenteAbierto) setAgenteAbierto(true);
@@ -371,8 +374,6 @@ export default function App() {
   }, [error]);
   const [propsVisibles, setPropsVisibles] = useState(true);
   const [salud, setSalud] = useState<SaludUI>({ estado: "comprobando" });
-  const [catalogo, setCatalogo] = useState<CatalogoTipologias | null>(null);
-  const [errorCatalogo, setErrorCatalogo] = useState<string | null>(null);
   const [recientes, setRecientes] = useState<ProyectoReciente[]>(() => leerRecientes());
   const [abriendo, setAbriendo] = useState<string | null>(null);
   // Secciones del formulario activo que muestran un aviso o un error (índice del cajón).
@@ -561,12 +562,6 @@ export default function App() {
     const id = setInterval(comprobar, 20000);
     return () => { vivo = false; clearInterval(id); };
   }, []);
-  useEffect(() => {
-    if (salud.estado !== "ok" || catalogo) return;
-    fetchCatalogo()
-      .then((c) => { setCatalogo(c); setErrorCatalogo(null); })
-      .catch((e) => setErrorCatalogo(e instanceof Error ? e.message : String(e)));
-  }, [salud.estado, catalogo]);
 
   const run = async () => {
     setRunning(true);
@@ -594,10 +589,9 @@ export default function App() {
 
   // La pestaña del navegador dice qué tipología está abierta.
   useEffect(() => {
-    document.title = vista === "inicio" ? "CIMA · Inicio"
-      : pestana !== "cimentacion" || vista03 !== "individual" ? "CIMA · Proyecto en planta"
+    document.title = pestana !== "cimentacion" || vista03 !== "individual" ? "CIMA · Proyecto en planta"
       : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
-  }, [tipologia, vista, pestana, vista03]);
+  }, [tipologia, pestana, vista03]);
 
   // Cada resultado nuevo abre el dock a media altura; en la aislada, además, se vuelve a
   // la alternativa recomendada.
@@ -701,7 +695,8 @@ export default function App() {
   const enPlanta = pestana !== "cimentacion" || vista03 !== "individual";
   // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
   // por el motor a sus propias unidades como cualquier proyecto que se abre.
-  const abrirGrupoEnIndividual = async (t: Tipologia, peticion: Record<string, unknown>) => {
+  const abrirGrupoEnIndividual = async (tipoGrupo: TipologiaPlanta, peticion: Record<string, unknown>) => {
+    const t = tipoGrupo === "corrida" ? "combinada" : tipoGrupo;
     const unidades = peticion.units as UnitsInput;
     const validada = await rewriteUnits(t, peticion as { units: UnitsInput }, unidades);
     aplicarPeticion[t](validada as never);
@@ -745,7 +740,7 @@ export default function App() {
     if (r.faltantes.length) partes.push(`Falta: ${r.faltantes.join(", ")}.`);
     if (r.problemas.length) partes.push(`Por revisar: ${r.problemas.join(" ")}`);
     setAvisoPlanta({ texto: partes.join(" "), tipo: r.faltantes.length || r.problemas.length ? "warn" : "ok" });
-    setVista("diseno");
+
     // Lo primero que hace falta: el terreno si está incompleto; si no, las cimentaciones.
     if (r.faltantes.length) setPestana("terreno");
     else { setPestana("cimentacion"); setVista03("proyecto"); }
@@ -783,7 +778,8 @@ export default function App() {
 
   const entrarEnDiseno = (t: Tipologia) => {
     setTipologia(t);
-    setVista("diseno");
+    setPestana("cimentacion");
+    setVista03("individual");
     setDatosAbiertos(true);
   };
   const cargarEjemplo = (t: Tipologia) => {
@@ -841,7 +837,7 @@ export default function App() {
   // --- Riel técnico ------------------------------------------------------------
   const irA = (d: DestinoRiel) => {
     switch (d) {
-      case "inicio": setVista("inicio"); break;
+      case "inicio": setPestana("terreno"); break;
       case "datos": setDatosAbiertos((v) => !v); break;
       case "modelo": setDock("cerrado"); break;
       case "propiedades": setPropsVisibles((v) => !v); break;
@@ -926,34 +922,31 @@ export default function App() {
     return abrirMemoria(tipologia, enviada, id);
   };
 
-  const estadoTipo = (t: Tipologia) => ({
-    nombre: peticionDe[t].project_name,
-    ejemplo: esEjemplo(t, peticionDe[t]),
-    conResultado: resultadoDe[t] != null,
-  });
-
-  if (vista === "inicio") {
-    return (
-      <Inicio
-        salud={salud}
-        catalogo={catalogo}
-        errorCatalogo={errorCatalogo}
-        recientes={recientes}
-        actual={{ aislada: estadoTipo("aislada"), combinada: estadoTipo("combinada"), conectada: estadoTipo("conectada"), viga: estadoTipo("viga") }}
-        onDisenar={entrarEnDiseno}
-        onCargarEjemplo={cargarEjemplo}
-        onAbrirReciente={abrirReciente}
-        onQuitarReciente={(id) => setRecientes(quitarReciente(id))}
-        onAbrirArchivo={abrirArchivoDesdeInicio}
-        recientesPlanta={recientesPlanta}
-        onAbrirRecientePlanta={abrirRecientePlanta}
-        onQuitarRecientePlanta={(id) => setRecientesPlanta(quitarRecientePlanta(id))}
-        aviso={avisoProyecto}
-        abriendo={abriendo}
-        esEjemplo={esEjemplo}
-      />
-    );
-  }
+  const menuArchivos = (
+      <details className="archivos-menu">
+        <summary>Archivos recientes</summary>
+        <div className="archivos-contenido">
+        <label className="cima-btn">Abrir archivo
+          <input type="file" accept=".json,application/json" hidden aria-label="Abrir archivo de cimentación o proyecto"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; e.currentTarget.closest("details")?.removeAttribute("open"); if (f) void abrirArchivoDesdeInicio(f); }} />
+        </label>
+        {avisoProyecto && <p role="alert">{avisoProyecto}</p>}
+        <div aria-label="Proyectos en planta recientes">
+        {recientesPlanta.map((r) => <div key={r.id}>
+          <button disabled={!!abriendo} onClick={() => void abrirRecientePlanta(r)}>{r.nombre}</button>
+          <span>{r.borrador ? "borrador" : "completo"}</span>
+          <button aria-label={`Quitar ${r.nombre} de recientes`} onClick={() => setRecientesPlanta(quitarRecientePlanta(r.id))}>Quitar</button>
+        </div>)}
+        </div>
+        {recientes.map((r) => <div key={r.id}>
+          <button disabled={!!abriendo} onClick={() => void abrirReciente(r)}>{r.nombre || "Sin nombre"} · {r.tipologia}</button>
+          <button aria-label={`Quitar ${r.nombre} de recientes`} onClick={() => setRecientes(quitarReciente(r.id))}>Quitar</button>
+        </div>)}
+        {!enPlanta && <button onClick={() => cargarEjemplo(tipologia)}>Cargar datos de ejemplo</button>}
+        <div className="docs-rejilla"><DocumentacionEnlaces /></div>
+        </div>
+      </details>
+  );
 
   const pestanasDock = (
     <div className="seg sm dock-pestanas" role="tablist" aria-label="Contenido del dock">
@@ -992,8 +985,9 @@ export default function App() {
           conectada: resultadoDe.conectada != null, viga: resultadoDe.viga != null,
         }}
         salud={salud}
+        archivos={menuArchivos}
         ejemplo={!enPlanta && esEjemplo(tipologia, peticionDe[tipologia])}
-        onInicio={() => setVista("inicio")}
+        onInicio={() => setPestana("terreno")}
         pestana={pestana}
         onPestana={setPestana}
         vistaProyecto={pestana === "cimentacion" && vista03 !== "individual"}

@@ -1,0 +1,335 @@
+{
+  "columnas": {
+    "6": {
+      "x_m": 0.15,
+      "y_m": 18.25,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67951; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "11": {
+      "x_m": 6.75,
+      "y_m": 18.25,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67952; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "16": {
+      "x_m": 0.15,
+      "y_m": 14.1,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6795B; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "21": {
+      "x_m": 6.75,
+      "y_m": 14.1,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67953; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "26": {
+      "x_m": 0.15,
+      "y_m": 10.25,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67950; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "31": {
+      "x_m": 6.75,
+      "y_m": 10.25,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67954; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "36": {
+      "x_m": 0.15,
+      "y_m": 7.9,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6794F; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "41": {
+      "x_m": 6.75,
+      "y_m": 7.9,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67955; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "46": {
+      "x_m": 0.15,
+      "y_m": 4.4,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6794E; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "51": {
+      "x_m": 6.75,
+      "y_m": 4.4,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67956; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "56": {
+      "x_m": 0.15,
+      "y_m": -0.0,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67971; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "61": {
+      "x_m": 6.75,
+      "y_m": -0.0,
+      "bx_m": 0.4,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67972; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "66": {
+      "x_m": 3.45,
+      "y_m": 14.1,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6795A; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "71": {
+      "x_m": 3.45,
+      "y_m": 10.25,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67999; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "79": {
+      "x_m": 2.8,
+      "y_m": -0.0,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67973; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "84": {
+      "x_m": 4.1,
+      "y_m": -0.0,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67974; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "89": {
+      "x_m": 2.8,
+      "y_m": 4.4,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67957; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "94": {
+      "x_m": 4.1,
+      "y_m": 4.4,
+      "bx_m": 0.3,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67958; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "106": {
+      "x_m": 2.322736144,
+      "y_m": 7.9,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6795C; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "105": {
+      "x_m": 2.322736144,
+      "y_m": 5.65,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67960; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "115": {
+      "x_m": 4.575,
+      "y_m": 5.65,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67961; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "116": {
+      "x_m": 4.575,
+      "y_m": 7.9,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6795D; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "95": {
+      "x_m": 3.45,
+      "y_m": 15.85,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 6795E; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    },
+    "96": {
+      "x_m": 3.45,
+      "y_m": 18.25,
+      "bx_m": 0.25,
+      "by_m": 0.25,
+      "fuente": "AutoCAD 2027, polilínea 67959; correspondencia única revisable; origen A-1 CAD=(182.46135337488926, 87.37250698466292)"
+    }
+  },
+  "muros": {
+    "linea_1": {
+      "coordenada_transversal_m": 0.025,
+      "fuente": "AutoCAD 2027: caras 67BAE/67BAD y 67BB0/67BAF; espesor estructural del F2K. Interiores: eje F2K.",
+      "confinado": null
+    },
+    "linea_2": {
+      "coordenada_transversal_m": 6.875,
+      "fuente": "AutoCAD 2027: caras 67BAE/67BAD y 67BB0/67BAF; espesor estructural del F2K. Interiores: eje F2K.",
+      "confinado": null
+    },
+    "linea_3": {
+      "coordenada_transversal_m": 3.45,
+      "fuente": "AutoCAD 2027: caras 67BAE/67BAD y 67BB0/67BAF; espesor estructural del F2K. Interiores: eje F2K.",
+      "confinado": null
+    },
+    "linea_4": {
+      "coordenada_transversal_m": 2.3000000000000003,
+      "fuente": "AutoCAD 2027: caras 67BAE/67BAD y 67BB0/67BAF; espesor estructural del F2K. Interiores: eje F2K.",
+      "confinado": null
+    },
+    "linea_5": {
+      "coordenada_transversal_m": 4.6000000000000005,
+      "fuente": "AutoCAD 2027: caras 67BAE/67BAD y 67BB0/67BAF; espesor estructural del F2K. Interiores: eje F2K.",
+      "confinado": null
+    }
+  },
+  "barras": {
+    "6": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "11": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "16": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "21": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "26": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "31": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "36": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "41": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "46": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "51": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "56": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "61": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "66": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "71": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "79": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "84": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "89": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "94": {
+      "vertical_bar": "5/8\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "106": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "105": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "115": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "116": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "95": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    },
+    "96": {
+      "vertical_bar": "1/2\"",
+      "vertical_bar_hooked": true,
+      "origen": "supuesto_agente"
+    }
+  },
+  "apoyos_sin_seccion": [
+    "125"
+  ],
+  "paños_entre_caras_confirmados": true,
+  "traslado_referencia_confirmado": true,
+  "declaracion": "2026-11-08: el proyectista autoriza paños entre caras de columnas y traslado conservando la resultante global. Centros CAD del esquema de 24 columnas; C3=25x25 cm aprobada. Cada correspondencia es única y se muestra antes de aplicar. No crea cimentaciones.",
+  "fuentes_geometria": [
+    {
+      "archivo": "D:/Modelo para el programa/ESTRUCTURACIÓN FINAL-EDIFICIO 4 NIVELES.dwg",
+      "sha256": "7220dc12dc291b8b8ba41939dca7309c4b69a4c66dbe149d9e036c5ea8dc6afa"
+    }
+  ],
+  "sha256_f2k": "88cd4981104ff2953e3eaa1148ab74083f53252b20fe26efcb68b743e565e84e",
+  "sha256_excel": "540b926060c9de8c33dce3157076af306a987694b63ad825b2f579a0c9e7b889"
+}

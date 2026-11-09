@@ -3,18 +3,23 @@
  * Con la UI y la API reales.
  */
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { vigilar } from "./apoyo";
 
 test.describe.configure({ timeout: 300_000 });
 
+async function abrirPantalla(page: Page): Promise<void> {
+  await page.goto("/");
+  await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
+  const proyecto = page.getByRole("button", { name: "Proyecto en planta" });
+  if (await proyecto.count()) await proyecto.click();
+  await page.getByRole("button", { name: "Doble lindero" }).click();
+}
+
 test("doble lindero: abre, calcula por su ruta, presenta el estado del motor y abre la memoria", async ({ page, context }) => {
   const problemas = vigilar(page);
-  await page.goto("/");
-  await expect(page.getByText("Motor conectado")).toBeVisible();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
-  await page.getByRole("button", { name: "Proyecto en planta" }).click();
-  await page.getByRole("button", { name: "Doble lindero" }).click();
+  await abrirPantalla(page);
   await expect(page.getByRole("button", { name: "Calcular" })).toBeDisabled();
 
   await page.getByLabel("Abrir petición de doble lindero").setInputFiles(path.resolve("e2e/fixtures/doble_lindero.json"));
@@ -43,11 +48,7 @@ test("doble lindero: abre, calcula por su ruta, presenta el estado del motor y a
 });
 
 test("doble lindero: un archivo que no es una petición lo dice y no calcula", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("Motor conectado")).toBeVisible();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
-  await page.getByRole("button", { name: "Proyecto en planta" }).click();
-  await page.getByRole("button", { name: "Doble lindero" }).click();
+  await abrirPantalla(page);
   await page.getByLabel("Abrir petición de doble lindero").setInputFiles({
     name: "otra.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ columns: [] })),
   });

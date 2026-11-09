@@ -8,7 +8,7 @@ for (const type of ["aislada", "combinada", "conectada", "viga"] as Tipologia[])
     const source = type === "viga"
       ? JSON.parse(fs.readFileSync(path.resolve("src/test/fixtures/viga.json"), "utf-8")).peticion
       : JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_contexto_entrada.json`), "utf-8")).design;
-    await page.goto("/"); await expect(page.getByText("Motor conectado")).toBeVisible();
+    await page.goto("/"); await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
     await page.locator('input[type="file"]').first().setInputFiles({ name: `${type}.zapata.json`, mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ formato: "zapata-proyecto", version: 1, tipologia: type, peticion: source })) });
     await calcular(page, type); await abrirDock(page, "Traza");
     const trace = page.locator(".explorador"); await expect(trace).toContainText(/entradas · valores en SI/);
@@ -27,7 +27,7 @@ for (const type of ["aislada", "combinada", "conectada", "viga"] as Tipologia[])
 test("aislada: casos sin acciones muestran el rechazo del motor sin error interno", async ({ page }) => {
   const exceptions: string[] = []; page.on("pageerror", error => exceptions.push(error.message));
   const data = JSON.parse(fs.readFileSync(path.resolve("../docs/analisis/integracion_2026_10_16/r1_casos_peticion.json"), "utf-8"));
-  await page.goto("/"); await expect(page.getByText("Motor conectado")).toBeVisible();
+  await page.goto("/"); await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
   await page.locator('input[type="file"]').first().setInputFiles({ name: "sin-acciones.zapata.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ formato: "zapata-proyecto", version: 1, tipologia: "aislada", peticion: data })) });
   const response = page.waitForResponse(r => r.url().endsWith("/api/design"));
   await calcular(page, "aislada"); expect((await response).status()).toBe(422);

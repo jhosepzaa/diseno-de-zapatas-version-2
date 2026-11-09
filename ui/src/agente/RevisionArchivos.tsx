@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { peticionPlanta } from './archivosApi';
+import ImportacionArchivos from './ImportacionArchivos';
 
 interface Configuracion { ruta_f2k: string; ruta_excel: string; correspondencia: Record<string, string | boolean> }
 interface Lectura {
@@ -15,7 +16,9 @@ const VACIA: Configuracion = { ruta_f2k: '', ruta_excel: '', correspondencia: {
   CM: '', CV: '', SX: '', SY: '', hoja_SX: '', hoja_SY: '', hoja_servicio: '', caso_servicio: '', sismo_final_confirmado: false,
 } };
 
-export default function RevisionArchivos({ onCerrar }: { onCerrar: () => void }) {
+export default function RevisionArchivos({ onCerrar, proyecto, onProyecto, bloqueado = false }: {
+  onCerrar: () => void; proyecto?: unknown; onProyecto?: (p: unknown) => void; bloqueado?: boolean;
+}) {
   const [config, setConfig] = useState<Configuracion>(VACIA);
   const [lectura, setLectura] = useState<Lectura | null>(null);
   const [error, setError] = useState(''); const [ocupado, setOcupado] = useState(false);
@@ -37,8 +40,8 @@ export default function RevisionArchivos({ onCerrar }: { onCerrar: () => void })
   return <section className="agente" aria-label="Revisión de F2K y Excel">
     <h2>Revisar F2K y Excel</h2>
     <p>Lee geometría y cargas sin abrir ETABS. Conserva los sismos de la tabla final, ya corregidos y escalados.
-      Esta vista prepara los datos; todavía no crea muros ni cimentaciones en el proyecto.</p>
-    <fieldset disabled={ocupado}>
+      Revise los datos y la geometría antes de aceptar su importación al proyecto.</p>
+    <fieldset disabled={ocupado || bloqueado}>
       <button onClick={() => void tarea(async () => {
         const r = await peticionPlanta<Configuracion>('etabs/archivos/caso');
         if (vivo.current) cambiar(r);
@@ -85,6 +88,7 @@ export default function RevisionArchivos({ onCerrar }: { onCerrar: () => void })
         </tr>)}</tbody></table>
       <details><summary>Fuentes y trazas</summary><pre>{JSON.stringify({ fuentes: lectura.fuentes, traza: lectura.traza }, null, 2)}</pre></details>
       <button onClick={descargar}>Descargar lectura completa</button>
+      {proyecto && <ImportacionArchivos proyecto={proyecto} archivos={config} onProyecto={onProyecto} bloqueado={bloqueado || ocupado} />}
     </>}
   </section>;
 }

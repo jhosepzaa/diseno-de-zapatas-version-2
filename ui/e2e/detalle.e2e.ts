@@ -16,8 +16,8 @@ function watch(page: Page) {
 }
 test("detalle C3 y C4: motor real, memoria, desfase y móvil", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/"); await expect(page.getByText("Motor conectado")).toBeVisible();
-  await page.getByRole("button", { name: "Empezar", exact: true }).first().click(); await detail(page);
+  await page.goto("/"); await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click(); await detail(page);
   await page.getByRole("button", { name: "Usar ejemplo sintético" }).click();
   const c3 = page.waitForResponse(r => r.url().endsWith("/api/column-transfer/check"));
   await page.getByRole("button", { name: "Verificar detalle" }).click();
@@ -45,7 +45,7 @@ test("detalle C3 y C4: motor real, memoria, desfase y móvil", async ({ page }) 
 for (const type of ["aislada", "combinada", "conectada"]) test(`C3 asociación real desde ${type}`, async ({ page }) => {
   const errors = watch(page);
   const input = JSON.parse(fs.readFileSync(path.resolve(`../docs/contratos/c3_c4_ciclo2/${type}_asociada_entrada.json`), "utf-8"));
-  await page.goto("/"); await expect(page.getByText("Motor conectado")).toBeVisible();
+  await page.goto("/"); await expect(page.locator(".cima-header .salud.ok")).toBeVisible();
   await page.locator('input[type="file"]').first().setInputFiles({ name: "proyecto.zapata.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ formato: "zapata-proyecto", version: 1, tipologia: type, peticion: input.source.design })) });
   const calculate = page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" }).getByRole("button", { name: type === "aislada" ? "Generar alternativas" : "Calcular", exact: true });
   await expect(calculate).toBeEnabled(); await calculate.click(); await expect(page.getByRole("toolbar", { name: "Herramientas de Cimentaciones" }).getByRole("button", { name: "Calculando…" })).toHaveCount(0, { timeout: 180_000 });
