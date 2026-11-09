@@ -47,7 +47,7 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
             ".".join(str(p) for p in e["loc"]) + f": {e['msg']}"
             for e in exc.errors(include_context=False, include_input=False, include_url=False)
         ]
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         # F11-3: el DTO permite omitirlo por compatibilidad; el dominio exige la declaración.
         # Se reutiliza su validador, sin reproducir opciones ni valores normativos.
         from engine.reinforcement.face_reinforcement import TopCoverDeclaration
@@ -62,6 +62,7 @@ def disenar(tipologia: str, dto: BaseModel) -> Resultado:
     from api import server
 
     funcion = {"aislada": server.design, "combinada": server.design_combined,
+               "corrida": server.design_strip,
                "conectada": server.design_connected}[tipologia]
     try:
         respuesta = funcion(dto)
@@ -76,7 +77,7 @@ def disenar(tipologia: str, dto: BaseModel) -> Resultado:
         for f in filas:
             r.aceptadas.append(Aceptada(f.id, CheckStatus(f.status), f.status_label, [],
                                         f.concrete_volume_m3, f.steel_mass_kg, f.model_dump(mode="json")))
-    elif tipologia == "combinada":
+    elif tipologia in ("combinada", "corrida"):
         r.evaluadas, r.truncado, r.nota = respuesta.evaluated_count, respuesta.truncated, respuesta.search_note
         for f in respuesta.comparison:
             r.aceptadas.append(Aceptada(f.id, CheckStatus(f.status), f.status_label, [],

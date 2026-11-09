@@ -7,7 +7,7 @@ test('importación real: 38 elementos, actualizar sin duplicar, muros y escalera
   page.on('request', r => { if (r.url().includes('/agente/') && r.method() === 'POST') ia++; });
   page.on('dialog', d => d.accept());
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByLabel('Abrir un proyecto en planta').setInputFiles(path.resolve('../proyectos/Edificio-4-niveles/proyecto-preparado.zapata.json'));
   await expect(page.locator('.aviso-flotante')).toContainText('abierto');

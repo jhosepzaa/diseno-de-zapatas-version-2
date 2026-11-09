@@ -66,7 +66,7 @@ def base_de(proyecto, tipologia: str, miembros: list[str]) -> dict:
         if g.tipologia == tipologia and g.miembros == miembros:
             return copy.deepcopy(g.peticion)
     base = copy.deepcopy(proyecto.plantillas.get(tipologia, {}))
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         # Para una alternativa que aún no es grupo: el eje longitudinal es el de mayor
         # separación entre columnas, la misma regla del motor (CombinedFootingLayout).
         xs = [proyecto.elemento(m).x_m for m in miembros]
@@ -77,7 +77,7 @@ def base_de(proyecto, tipologia: str, miembros: list[str]) -> dict:
 
 
 def ordenar_miembros(proyecto, tipologia: str, miembros: list[str], base: dict) -> list[str]:
-    if tipologia != "combinada":
+    if tipologia not in ("combinada", "corrida"):
         return list(miembros)
     eje = (base.get("search") or {}).get("longitudinal_direction", "X")
     return sorted(miembros, key=lambda m: getattr(proyecto.elemento(m), "x_m" if eje == "X" else "y_m"))
@@ -97,6 +97,9 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
     if dto is None:
         ev.datos_faltantes = faltan
         return ev
+    if tipologia == 'corrida':
+        from planta.corrida import traza_nudos
+        ev.traza.append(traza_nudos(proyecto, miembros, clave))
     ev.resultado = motor.disenar(tipologia, dto)
     if ev.resultado.error is not None:
         ev.error_motor = ev.resultado.error
@@ -119,7 +122,7 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
     for i, a in enumerate(candidatas):
         huellas = huellas_alternativa(proyecto, tipologia, miembros, dto, a.fila)
         from planta.barras import trazas as trazas_barras
-        traza = trazas_barras(proyecto, miembros, clave)
+        traza = list(ev.traza) + trazas_barras(proyecto, miembros, clave)
         if lote is not None:
             traza += verificaciones.contencion(f"{clave}.{a.id}", huellas, lote)
         traza.append(verificaciones.sobre_columnas_ajenas(f"{clave}.{a.id}", huellas, ajenas))

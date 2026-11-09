@@ -123,12 +123,12 @@ _FICHAS = (
 def consultar() -> list[dict]:
     """Fichas revisables que puede leer el agente, sin promoverlas a datos de proyecto."""
     d13 = {
-        'D13-1':'Corrida aprobada como cuarta tipología; el motor clasifica por su alcance, no la planta. Aún no está implementada aquí.',
+        'D13-1':'Corrida armada disponible: contrato StripDesignRequest, /api/design-strip y /api/report-strip, recibido de main 25aa1a4. La planta conserva miembros físicos y recupera los nudos originales archivados, una sola vez; no suma también sus paños. El motor clasifica su alcance (L>10B).',
         'D13-2':'MURO_ALBANILERIA ya está disponible. Paños entre caras de columnas aprobados el 2026-11-08, conservando línea y nudos únicos. No sustituirlo por PLACA. SIN_REFUERZO solo con muro confirmado como confinado; en caso contrario se pide la declaración.',
         'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s ni usar Winkler.',
         'D13-4':'Conectada de doble lindero, eje por eje, aprobada como configuración nueva. La conectada actual sigue modelando un solo lindero.',
-        'D13-5':'C2 del 2026-11-07 limita el simple/ciclópeo a corridas. Las otras tres tipologías son armadas. Distinguir resistencia de diseño y matriz; esperar contrato de corrida.',
-        'D13-6':'APOYO_SIN_SECCION ya está disponible solo en combinada, con dimensiones cero y sin barra. No punzona ni ancla. Se conserva 125; su combinada con muro D y 115/116 está aprobada, pero no se crea automáticamente al importar.',
+        'D13-5':'Solo está implementada la corrida de concreto armado. Simple/ciclópeo no disponible aunque C2 lo limita a corridas. No enviar otro material por el contrato armado.',
+        'D13-6':'La carga de escalera APOYO_SIN_SECCION se conserva en combinada, con dimensiones cero y sin barra; no punzona ni ancla. Su grupo con muro D y 115/116 está aprobado, pero no se crea automáticamente al importar. El contrato de corrida también usa APOYO_SIN_SECCION para sus nudos fuente de muro, recuperados sin duplicar paños; eso no convierte la escalera en un muro.',
         'D13-7':'La corrida debe mantener la paridad de verificaciones y trazabilidad; una decisión aprobada no significa que ya exista esa verificación.',
         'D13-8':'Los datos y supuestos aprobados se registran por proyecto con origen, unidad y fuente. Consultar datos_compartidos.json del caso; no extrapolarlos a otros edificios.',
         'P12-barra-supuesta':'Excepción aprobada 2026-11-05: la planta usa 1/2 pulgada con gancho cuando falta, como SUPUESTO. Una declaración explícita prevalece. Cambios por elemento o globales requieren petición del usuario y tarjeta; el motor directo conserva None sin dato.',

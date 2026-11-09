@@ -9,7 +9,7 @@ test('lindero confirmado: 71 referencias, corrección, estimación y archivo sin
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   await page.getByRole('button', { name: 'Revisar lindero', exact: true }).click();
   const revision = page.getByRole('region', { name: 'Revisión del lindero', exact: true });
@@ -57,7 +57,7 @@ test('lindero confirmado: 71 referencias, corrección, estimación y archivo sin
 
 test('abre el borrador entregado del edificio sin pedir datos geotécnicos supuestos', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Empezar|Continuar/, exact: true }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole('tab', { name: '01 Terreno' }).click();
   page.on('dialog', d => d.accept());
   await page.locator('input[aria-label="Abrir un proyecto en planta"]').setInputFiles(path.resolve('../proyectos/Edificio-4-niveles/lindero.zapata.json'));

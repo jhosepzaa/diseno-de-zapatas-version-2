@@ -438,7 +438,7 @@ def _traza_motor(ev: Evaluacion, alternativa: str | None = None) -> list[dict]:
         return []
     objetivo = alternativa or (ev.elegida.id if ev.elegida else None)
     r = ev.resultado.respuesta
-    if ev.tipologia in ("aislada", "combinada"):
+    if ev.tipologia in ("aislada", "combinada", "corrida"):
         for a in r.get("top", []):
             if a.get("id") == objetivo:
                 return a.get("trace", [])

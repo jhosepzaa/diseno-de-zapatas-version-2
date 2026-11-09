@@ -1484,7 +1484,7 @@ export function etabsAplicar(proyecto: unknown, lectura: LecturaEtabs, correspon
 // Las herramientas son de la planta (`planta/`); `api/proyecto_planta.py` las envuelve para
 // esta pantalla. La interfaz solo presenta y manda lo que el proyectista decide.
 
-export type TipologiaPlanta = "aislada" | "combinada" | "conectada";
+export type TipologiaPlanta = "aislada" | "combinada" | "conectada" | "corrida";
 
 export interface GrupoPlanta {
   id: string;
@@ -1602,6 +1602,9 @@ export function crearGrupoPlanta(proyecto: unknown, tipologia: TipologiaPlanta, 
 }
 
 export function disenarPlanta(proyecto: unknown) {
+  if ((proyecto as { grupos?: GrupoPlanta[] })?.grupos?.some(g => g.tipologia === "corrida")) {
+    return postCorridas<DisenoPlanta>("disenar", { proyecto });
+  }
   return postProyectoPlanta<DisenoPlanta>("disenar", { proyecto });
 }
 
@@ -1610,7 +1613,16 @@ export function candidatasPlanta(proyecto: unknown) {
 }
 
 export function compararPlanta(proyecto: unknown, opciones: { tipologia: TipologiaPlanta; miembros: string[] }[][]) {
+  if (opciones.some(o => o.some(g => g.tipologia === "corrida"))) return postCorridas<ComparacionPlanta>("comparar", { proyecto, opciones });
   return postProyectoPlanta<ComparacionPlanta>("comparar", { proyecto, opciones });
+}
+
+async function postCorridas<T>(ruta: string, cuerpo: unknown): Promise<T> {
+  const res = await fetch(`${BASE}/planta/corridas/${ruta}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return res.json();
 }
 
 /** El proyecto con la petición de cada grupo reescrita desde sus elementos y el lote. */

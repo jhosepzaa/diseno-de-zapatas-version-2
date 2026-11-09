@@ -31,9 +31,9 @@ describe("grupos del proyecto en planta", () => {
     expect(gruposDe(borradorVacio())).toEqual([]);
   });
 
-  it("sin grupo quedan las columnas sin grupo vivo; las placas nunca entran", () => {
+  it("sin grupo quedan todos los elementos regulares sin grupo vivo", () => {
     const b = conGrupos(borrador(), [grupo("G1", ["C1"]), grupo("G2", ["C2", "C3"], "rechazado")]);
-    expect(sinGrupo(b)).toEqual(["C2", "C3"]);
+    expect(sinGrupo(b)).toEqual(["C2", "C3", "P1"]);
   });
 
   it("aprobar y rechazar llevan su fecha; volver a pendiente la quita", () => {

@@ -201,8 +201,16 @@ def _eje_combinada(peticion: dict) -> str:
 
 def partes_derivadas(proyecto, tipologia: str, miembros: list[str], peticion: dict) -> Partes:
     """Lo que la petición del grupo tiene que decir de sus elementos y del lote."""
-    cols = columnas_en_ejes(proyecto, miembros)
-    if tipologia != 'combinada' and any(c.element_type == 'APOYO_SIN_SECCION' for c in cols):
+    strip = {}
+    if tipologia == 'corrida':
+        from planta.corrida import columnas
+        cols, strip = columnas(proyecto, miembros)
+        if not strip and not ((peticion.get('strip') or {}).get('wall_label') and
+                              (peticion.get('strip') or {}).get('wall_thickness_m')):
+            raise DerivacionImposible('Declare el muro y su espesor; no se supone el espesor del contrato individual.')
+    else:
+        cols = columnas_en_ejes(proyecto, miembros)
+    if tipologia not in ('combinada', 'corrida') and any(c.element_type == 'APOYO_SIN_SECCION' for c in cols):
         raise DerivacionImposible('El apoyo sin sección solo se admite en una combinada (S1 A).')
     partes = Partes()
     hay_cargas = cols[0].casos is not None
@@ -215,8 +223,14 @@ def partes_derivadas(proyecto, tipologia: str, miembros: list[str], peticion: di
         _cargas((), cols[0], partes)
         return partes
 
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         eje = _eje_combinada(peticion)
+        if strip:
+            eje = strip['eje']
+            partes.valores[('search', 'longitudinal_direction')] = eje
+            for k, v in strip.items():
+                if k != 'eje':
+                    partes.valores[('strip', k)] = v
         eje_t = "Y" if eje == "X" else "X"
         s = [_coord(c, eje) for c in cols]
         if any(b < a - _TOL_REL * max(1.0, abs(a)) for a, b in zip(s, s[1:])):
@@ -304,6 +318,10 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
     except DerivacionImposible as exc:
         return [str(exc)]
     errores = []
+    if tipologia == 'corrida':
+        from planta.corrida import columnas
+        if len(validada.columns) != len(columnas(proyecto, miembros)[0]):
+            errores.append('columns: número de nudos distinto del archivo fuente.')
     for ruta, esperado in partes.valores.items():
         try:
             guardado = _leer(validada, ruta)
@@ -313,10 +331,12 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
             guardado, esperado_cmp = _casos_comparables(guardado), _casos_comparables(esperado)
         else:
             esperado_cmp = esperado
+        if tipologia == 'corrida' and ruta[0] == 'columns' and ruta[-1] == 'shape' and validada.columns[ruta[1]].element_type == 'APOYO_SIN_SECCION':
+            continue  # carga sin sección: el tag de forma del v1 no describe geometría
         # Compatibilidad de archivos anteriores: None conserva la omisión original.
         # La petición regenerada admite el supuesto aprobado, sin heredar otro valor
         # de una plantilla ni permitir contradecir la declaración explícita del elemento.
-        if esperado is None and ruta[-1] in ('vertical_bar','vertical_bar_hooked'):
+        if tipologia != 'corrida' and esperado is None and ruta[-1] in ('vertical_bar','vertical_bar_hooked'):
             from planta.barras import efectivos
             i=ruta[1] if ruta[0]=='columns' else 1 if ruta[0]=='interior' else 0
             efectivo=efectivos(proyecto.elemento(miembros[i]))[ruta[-1]]
@@ -348,18 +368,18 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     salida["soil"] = proyecto.terreno.suelo.model_dump(mode="json", exclude_unset=True)
     salida["materials"] = proyecto.materiales.model_dump(mode="json", exclude_unset=True)
     salida["units"] = proyecto.unidades.model_dump(mode="json")
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         # Decisión A (2026-11-03): una posición no declarada la elige el programa.
         # Se escribe antes de validar el DTO, cuyo defecto histórico sigue siendo 0,25 m.
         busqueda = salida.setdefault("search", {})
         if isinstance(busqueda, dict):
             busqueda.setdefault("first_column_edge_distance_m", None)
         columnas = salida.get("columns") or []
-        salida["columns"] = [dict(columnas[i]) if i < len(columnas) else {} for i in range(len(miembros))]
         coords = dict(partes.relativas)["columns.transverse_offset_m"]
+        salida["columns"] = [dict(columnas[i]) if i < len(columnas) else {} for i in range(len(coords))]
         # La línea de referencia transversal es del grupo: se conserva la de la petición
         # guardada. Sin petición previa, la de la primera columna.
-        if len(columnas) == len(miembros):
+        if len(columnas) == len(coords):
             referencia = columnas[0].get("transverse_offset_m", 0.0) - coords[0]
         else:
             referencia = -coords[0]
@@ -376,12 +396,14 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     if partes.valores.get(("combination_set",)) == "E060_E030":
         salida.pop("combinations", None)
         for c in ([salida.get("column")] if tipologia == "aislada" else
-                  salida.get("columns", []) if tipologia == "combinada" else
+                  salida.get("columns", []) if tipologia in ("combinada", "corrida") else
                   [salida.get("exterior"), salida.get("interior")]):
             if isinstance(c, dict):
                 c.pop("combinations", None)
         salida.pop("combination_definitions", None)
     from planta.barras import efectivos
+    if tipologia == 'corrida':
+        return salida  # barras resueltas en las columnas físicas; ningún anclaje por nudo
     columnas = ([salida['column']] if tipologia == 'aislada' else salida['columns'] if tipologia == 'combinada'
                 else [salida['exterior'],salida['interior']])
     for id_, columna in zip(miembros,columnas):

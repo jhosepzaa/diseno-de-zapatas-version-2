@@ -9,7 +9,7 @@ test("terreno: E.030 del motor, sin qa por defecto, lote editable y deshacer", a
   await entrar(page, "aislada");
   await page.evaluate(() => localStorage.removeItem("zapata:planta:borrador:v1"));
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Terreno/ }).click();
 
   const cinta = page.getByRole("toolbar", { name: "Herramientas de Terreno" });

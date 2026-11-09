@@ -47,7 +47,7 @@ test("etabs: leer, importar columnas, elegir casos, vista previa y aplicar carga
     }));
   });
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
   await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Columnas y Placas/ }).click();
 
   await page.getByRole("button", { name: "Extraer de ETABS 22" }).click();

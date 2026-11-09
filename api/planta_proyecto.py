@@ -210,7 +210,7 @@ def verificar_elementos(req: VerificarEntrada) -> dict:
 
 class GrupoDePrueba(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tipologia: Literal["aislada", "combinada", "conectada"]
+    tipologia: modelo.Tipologia
     miembros: list[str] = Field(min_length=1)
 
 

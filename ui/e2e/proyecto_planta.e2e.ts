@@ -35,7 +35,7 @@ test("proyecto en planta: agrupar, aprobar, diseñar y abrir un grupo", async ({
     }));
   });
   await page.reload();
-  await page.getByRole("button", { name: "Empezar" }).first().click();
+  await page.getByRole("tab", { name: /03.*Cimentaciones/ }).click();
 
   // Con columnas en el proyecto, la pestaña 03 abre el proyecto en planta.
   const cinta = page.getByRole("toolbar", { name: "Herramientas del proyecto en planta" });

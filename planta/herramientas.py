@@ -63,7 +63,7 @@ class ListarCandidatasEntrada(_Estricto):
 
 
 class AlternativaDePrueba(_Estricto):
-    tipologia: Literal["aislada", "combinada", "conectada"]
+    tipologia: Literal["aislada", "combinada", "conectada", "corrida"]
     miembros: list[str] = Field(min_length=1, description="En la conectada: [exterior, interior].")
 
 
@@ -108,6 +108,9 @@ RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
     "plantillas.*.*vertical_bar*",
     "plantillas.*.soil*",
     "plantillas.combinada.top_cover*",
+    "plantillas.corrida.top_cover*",
+    "plantillas.corrida.strip*",
+    "grupos.*.peticion.strip*",
     "revision_lindero*",
     "terreno.suelo*",
     "criterios*",
@@ -159,7 +162,7 @@ class ProponerEntrada(_Estricto):
     elementos: list[str] | None = Field(
         default=None, description="aplicar_cargas_etabs: elementos a los que se aplican; sin indicar, todos los asignados.")
     grupo: str | None = None
-    tipologia: Literal["aislada", "combinada", "conectada"] | None = None
+    tipologia: Literal["aislada", "combinada", "conectada", "corrida"] | None = None
     miembros: list[str] | None = None
     alternativa: str | None = None
     cambios: list[CambioPropuesto] | None = None

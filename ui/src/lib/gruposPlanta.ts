@@ -14,6 +14,7 @@ export const NOMBRE_TIPOLOGIA_PLANTA: Record<TipologiaPlanta, string> = {
   aislada: "Aislada",
   combinada: "Combinada",
   conectada: "Conectada",
+  corrida: "Corrida armada",
 };
 
 export function gruposDe(b: BorradorPlanta): GrupoPlanta[] {
@@ -38,7 +39,7 @@ export function decidir(g: GrupoPlanta, estado: GrupoPlanta["aprobacion"]["estad
 /** Los elementos que la planta puede cimentar (columnas) y que no tienen grupo vivo. */
 export function sinGrupo(b: BorradorPlanta): string[] {
   const ocupados = new Set(gruposDe(b).filter((g) => g.aprobacion.estado !== "rechazado").flatMap((g) => g.miembros));
-  return b.elementos.filter((e) => e.tipo === "columna" && !ocupados.has(e.id)).map((e) => e.id);
+  return b.elementos.filter((e) => e.tipo !== "placa_L" && !ocupados.has(e.id)).map((e) => e.id);
 }
 
 /** Grupos que nombran un elemento que ya no existe (se borró en la pestaña 02). */
@@ -89,7 +90,7 @@ export type Plantillas = Record<string, Record<string, unknown>>;
 
 /** Lo que falta para crear un grupo de cada tipología. La comprobación final la hace el
  * motor al crear el grupo; esto solo orienta. */
-export function faltantesPlantilla(plantillas: Plantillas): Record<"aislada" | "combinada" | "conectada", string[]> {
+export function faltantesPlantilla(plantillas: Plantillas): Record<TipologiaPlanta, string[]> {
   const comb = plantillas.combinada ?? {};
   const con = plantillas.conectada ?? {};
   const viga = (con.beam ?? {}) as Record<string, unknown>;
@@ -105,5 +106,7 @@ export function faltantesPlantilla(plantillas: Plantillas): Record<"aislada" | "
     aislada: [],
     combinada: tc.case || tc.explicit_mm ? [] : ["recubrimiento de la cara superior"],
     conectada: f,
+    corrida: (plantillas.corrida?.top_cover as { case?: string; explicit_mm?: number } | undefined)?.case ||
+      (plantillas.corrida?.top_cover as { explicit_mm?: number } | undefined)?.explicit_mm ? [] : ["recubrimiento de la cara superior"],
   };
 }

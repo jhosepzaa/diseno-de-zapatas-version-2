@@ -101,6 +101,7 @@ export function CimaHeader({
   onConvertirEnPlanta,
   planta,
   subtitulo,
+  archivos,
 }: {
   proyecto: string;
   tipologia: Tipologia;
@@ -133,6 +134,7 @@ export function CimaHeader({
   planta?: { sinGuardar: boolean; onGuardar: () => void; onAbrir: (f: File) => void };
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
+  archivos?: ReactNode;
 }) {
   return (
     <>
@@ -140,7 +142,7 @@ export function CimaHeader({
         <div className="brand">
           <div className="mark" aria-hidden="true" />
           {onInicio ? (
-            <button className="brand-btn" onClick={onInicio} title="Volver al inicio"><b>CIMA</b></button>
+            <button className="brand-btn" onClick={onInicio} title="Ir a Terreno"><b>CIMA</b></button>
           ) : (
             <b>CIMA</b>
           )}
@@ -157,6 +159,7 @@ export function CimaHeader({
         </div>
 
         <div className="acciones">
+          {archivos}
           {salud && (
             <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
               <span className="led" aria-hidden="true" />

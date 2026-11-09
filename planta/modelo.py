@@ -4,7 +4,7 @@ QUÉ ES UN PROYECTO
     terreno (lote, perfil, zona y EL suelo) + materiales + unidades + elementos con sus
     cargas por tipo + grupos de cimentación. Cada grupo guarda la PETICIÓN de su tipología
     tal como la acepta hoy la API (`DesignRequest`, `CombinedDesignRequest`,
-    `ConnectedDesignRequest`): el motor no cambia y cada grupo se diseña con su endpoint.
+    `ConnectedDesignRequest`, `StripDesignRequest`): el motor no cambia y cada grupo se diseña con su endpoint.
 
 DECISIONES DE CONTRATO (todas trazables a DI-1 o al encargo; ninguna es de ingeniería)
 - La petición de cada grupo se guarda LITERAL, como diccionario, y se valida contra su
@@ -43,6 +43,7 @@ from api.schemas import (
     DesignRequest,
     MaterialsInput,
     SoilInput,
+    StripDesignRequest,
     SupportedElementInput,
     UnitsInput,
 )
@@ -53,12 +54,13 @@ from planta.lindero_modelo import RevisionLindero
 FORMATO = "zapata-proyecto"
 VERSION = 2
 
-Tipologia = Literal["aislada", "combinada", "conectada"]
+Tipologia = Literal["aislada", "combinada", "conectada", "corrida"]
 
 PETICION_POR_TIPOLOGIA: dict[str, type[BaseModel]] = {
     "aislada": DesignRequest,
     "combinada": CombinedDesignRequest,
     "conectada": ConnectedDesignRequest,
+    "corrida": StripDesignRequest,
 }
 
 # Miembros que admite cada tipología, tal como las modela el motor.
@@ -66,6 +68,7 @@ MIEMBROS_POR_TIPOLOGIA: dict[str, tuple[int, int | None]] = {
     "aislada": (1, 1),
     "combinada": (2, None),
     "conectada": (2, 2),
+    "corrida": (2, None),
 }
 
 # DI-10, decidido: criterio del PROGRAMA, no de la norma. En metros; quien lo use lo lleva a
@@ -319,7 +322,8 @@ class Grupo(_Estricto):
     """Una cimentación del proyecto: sus elementos, su tipología y su petición.
 
     `miembros` va en el orden de la petición: el de `columns` en la combinada y
-    [exterior, interior] en la conectada."""
+    [exterior, interior] en la conectada. En corrida, los miembros siguen siendo elementos
+    físicos; los paños importados se expanden en sus nudos originales al derivar la petición."""
 
     id: str = Field(min_length=1)
     tipologia: Tipologia
@@ -338,10 +342,13 @@ class Grupo(_Estricto):
             cuantos = f"{minimo}" if minimo == maximo else f"{minimo} o más"
             raise ValueError(f"El grupo {self.id} ({self.tipologia}) necesita {cuantos} miembros.")
         peticion = self.peticion_validada()
+        if self.tipologia != 'corrida' and self.peticion.get('strip') is not None:
+            raise ValueError('La petición con strip pertenece a corrida; no se procesa como combinada.')
         columnas = {
             "aislada": 1,
             "combinada": len(getattr(peticion, "columns", [])),
             "conectada": 2,
+            "corrida": len(self.miembros),  # los paños se expanden en nudos fuente
         }[self.tipologia]
         if columnas != len(self.miembros):
             raise ValueError(
@@ -446,7 +453,7 @@ class Proyecto(_Estricto):
                     f"El grupo {g.id} incluye placas en L {placas}: están fuera de alcance (P12-10 a P12-13), "
                     "se dibujan y se leen sus cargas pero no se diseñan."
                 )
-            if g.tipologia != 'combinada' and any(por_id[m].tipo == 'apoyo_sin_seccion' for m in g.miembros if m in por_id):
+            if g.tipologia not in ('combinada', 'corrida') and any(por_id[m].tipo == 'apoyo_sin_seccion' for m in g.miembros if m in por_id):
                 errores.append(f'El grupo {g.id}: un apoyo sin sección solo se admite en combinada (S1 A).')
             if g.aprobacion.estado == "aprobado":
                 for m in g.miembros:
@@ -543,6 +550,9 @@ def migrar_v1(datos: dict) -> Proyecto:
     peticion = datos.get("peticion")
     if not isinstance(peticion, dict):
         raise ValueError("El archivo no contiene ninguna petición.")
+    tipologia_original = tipologia
+    if tipologia == 'combinada' and peticion.get('strip') is not None:
+        tipologia = 'corrida'  # compatibilidad con el archivo individual de 022dbff
     try:
         validada = PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion)
     except ValidationError as exc:
@@ -568,7 +578,7 @@ def migrar_v1(datos: dict) -> Proyecto:
         elementos=elementos,
         grupos=[grupo],
         origen_v1=OrigenV1(
-            tipologia=tipologia,
+            tipologia=tipologia_original,
             guardado_en=datos.get("guardado_en"),
             claves_cabecera=[k for k in datos if k != "peticion"],
             notas=notas,
@@ -633,7 +643,7 @@ def _elementos_v1(tipologia: str, req, notas: list[str]) -> list[Elemento]:
     if tipologia == "aislada":
         return [Elemento(id="C1", **_soportado(req.column), seccion=_seccion(req.column), x_m=0.0, y_m=0.0,
                          cargas=_cargas_por_tipo(req.load_cases, "C1", notas))]
-    if tipologia == "combinada":
+    if tipologia in ("combinada", "corrida"):
         eje = req.search.longitudinal_direction
         ids = _ids([c.label for c in req.columns])
         salida = []
