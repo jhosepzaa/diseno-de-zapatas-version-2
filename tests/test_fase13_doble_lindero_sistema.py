@@ -490,6 +490,46 @@ def test_por_encima_del_umbral_queda_no_verificado_con_tbd_y_nunca_fail():
     assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd == "TBD-C17"
 
 
+# --- L9: punzonamiento con la columna en tracción ---------------------------------------------------
+
+def _punzonamiento(P=-100.0, **kw):
+    from engine.foundation.punching_shear import check_punching_shear
+
+    return check_punching_shear(
+        P_u_column_kN=P, field_P_u_kN=800.0, B_m=1.0, L_m=12.0, bx_m=0.40, by_m=0.25, d_m=0.70, fc_MPa=21.0,
+        code=E060ConcreteCode(), offset_x_m=-0.30, offset_y_m=-3.0, **kw,
+    )
+
+
+def test_con_la_columna_en_traccion_y_sin_declarar_queda_no_verificado():
+    assert _punzonamiento().status is CheckStatus.NOT_VERIFIED
+
+
+def test_declararlo_lo_deja_en_info_sin_cambiar_ningun_numero():
+    sin, con = _punzonamiento(), _punzonamiento(tension_declared=True)
+    assert con.status is CheckStatus.INFO and "L9" in con.completeness_note
+    assert con.governing_ratio == sin.governing_ratio and con.bo_m == sin.bo_m
+
+
+def test_la_declaracion_no_aplica_a_una_columna_comprimida():
+    a, b = _punzonamiento(P=300.0), _punzonamiento(P=300.0, tension_declared=True)
+    assert a.status == b.status and a.governing_ratio == b.governing_ratio
+
+
+def test_la_declaracion_llega_desde_la_api_y_se_queda_fuera_si_no_se_declara():
+    from fastapi.testclient import TestClient
+
+    from api import mapping, schemas
+    from api.server import app
+
+    p = _peticion()
+    r = TestClient(app).post("/api/units/rewrite", json={"typology": "doble_lindero", "request": p, "units": p.get("units") or {}})
+    assert r.status_code == 200, r.text
+    assert "tension_punching_declared" not in r.json()["request"]["line_a"]["columns"][0]
+    entrada = schemas.CombinedColumnInput(label="C", bx_m=0.4, by_m=0.25, tension_punching_declared=True)
+    assert mapping.supported_element_fields(entrada)["tension_punching_declared"] is True
+
+
 # --- L4 A y L5 A ----------------------------------------------------------------------------------
 
 def _barra(**kw):

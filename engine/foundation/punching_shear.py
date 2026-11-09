@@ -484,10 +484,14 @@ def check_punching_shear(
     ex_m: float = 0.0,
     ey_m: float = 0.0,
     field_P_u_kN: float | None = None,
+    tension_declared: bool = False,
 ) -> PunchingShearResult:
     """`field_P_u_kN` es la carga que produce el CAMPO de presiones bajo la zapata, que
     en la combinada NO es la de la columna que punzona: ver `punching_demand`. Omitirlo
-    equivale a declarar que son la misma, que es el caso de la zapata aislada."""
+    equivale a declarar que son la misma, que es el caso de la zapata aislada.
+
+    `tension_declared` (L9): el cuerpo libre local hacia arriba queda en INFO y no en NO VERIFICADO,
+    por declaración del proyectista. No cambia ningún número ni levanta un FAIL."""
     phi = code.phi_factors().cortante
     section = build_critical_section(B_m, L_m, bx_m, by_m, d_m, offset_x_m, offset_y_m)
     bo = section.bo_m
@@ -574,8 +578,16 @@ def check_punching_shear(
         )
 
     if status is not CheckStatus.FAIL and (not local.field_available or local.upward_local_resultant):
-        status = CheckStatus.NOT_VERIFIED
-        completeness = "NO VERIFICADO: el cuerpo libre local no queda demostrado en este alcance."
+        if tension_declared and local.field_available:
+            status = CheckStatus.INFO
+            completeness = (
+                "L9: la columna queda en tracción y el cuerpo libre local va hacia arriba; el motor no lo "
+                "demuestra y el proyectista declara que lo resuelve, bajo su responsabilidad. No hay cálculo "
+                "de punzonamiento inverso. El anclaje de la barra a tracción se revisa aparte (§21.12.2.1)."
+            )
+        else:
+            status = CheckStatus.NOT_VERIFIED
+            completeness = "NO VERIFICADO: el cuerpo libre local no queda demostrado en este alcance."
     completeness += " " + local.equation_substituted
 
     if truncada:

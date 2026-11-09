@@ -133,6 +133,8 @@ class SupportedElementInput(BaseModel):
     # M2 A (2026-11-07): «SIN_REFUERZO» solo en el muro de albañilería confinada.
     vertical_bar: str | None = Field(default=None, description='Designación, p. ej. 3/4", o SIN_REFUERZO')
     vertical_bar_hooked: bool | None = None
+    # L9 (2026-11-08): sin declarar, el punzonamiento con la columna en tracción queda NO VERIFICADO.
+    tension_punching_declared: bool = False
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "SupportedElementInput":

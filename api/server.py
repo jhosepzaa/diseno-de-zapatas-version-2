@@ -179,14 +179,7 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
     propias unidades lo devuelve idéntico."""
     if "combination_set" not in original:
         salida.pop("combination_set", None)
-    # Campos aditivos del paso 5 (2026-11-08): sin declarar, no aparecen.
-    if "interior_anchor" not in original:
-        salida.pop("interior_anchor", None)
-    muro = original.get("strip")
-    if isinstance(muro, dict) and isinstance(salida.get("strip"), dict):
-        for campo in ("wall_side_anchorage_declared", "top_hook_type_transverse"):
-            if campo not in muro:
-                salida["strip"].pop(campo, None)
+    _sin_aditivos(salida, original)
     if original.get("combination_set"):
         if "combination_definitions" in original:
             salida["combination_definitions"] = original["combination_definitions"]
@@ -199,6 +192,24 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
             else:
                 salida["soil"].pop("allow_seismic_reduction_80pct", None)
     return salida
+
+
+_CAMPOS_ADITIVOS = {
+    "interior_anchor", "wall_side_anchorage_declared", "top_hook_type_transverse", "tension_punching_declared",
+}
+
+
+def _sin_aditivos(salida, original) -> None:
+    """Los campos aditivos del paso 5 (2026-11-08), a cualquier profundidad: sin declarar, no aparecen."""
+    if isinstance(salida, dict) and isinstance(original, dict):
+        for clave in list(salida):
+            if clave in _CAMPOS_ADITIVOS and clave not in original:
+                salida.pop(clave)
+            elif clave in original:
+                _sin_aditivos(salida[clave], original[clave])
+    elif isinstance(salida, list) and isinstance(original, list):
+        for a, b in zip(salida, original):
+            _sin_aditivos(a, b)
 
 
 def _estimate_geometry_count(g: GeometrySearchParameters) -> int:

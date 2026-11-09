@@ -1781,6 +1781,7 @@ def solve_combined_footing(
                 Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
                 offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
                 ex_m=ex_campo, ey_m=ey_campo,
+                tension_declared=col.placement.column.tension_punching_declared,
             )
             evaluadas_punzonamiento.append((combo, r))
         if not evaluadas_punzonamiento:

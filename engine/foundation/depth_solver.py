@@ -654,6 +654,7 @@ def evaluate_candidate(
             Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
             offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,
             ex_m=ecc_punching.ex_m, ey_m=ecc_punching.ey_m,
+            tension_declared=column.tension_punching_declared,
         )
         punzonamientos.append((combo, p))
     governing_punching_combo, punching_result = max(

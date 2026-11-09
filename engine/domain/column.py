@@ -60,6 +60,13 @@ class Column(BaseModel):
         default=None,
         description="True si las barras verticales terminan en gancho estándar de 90° en la zapata.",
     )
+    # L9 (2026-11-08): con la columna en tracción, el cuerpo libre local del punzonamiento va hacia
+    # arriba y el motor no lo demuestra. El proyectista puede declarar que lo resuelve; sin declarar,
+    # sigue NO VERIFICADO. Es una declaración, no un cálculo.
+    tension_punching_declared: bool = Field(
+        default=False,
+        description="El proyectista resuelve el punzonamiento de este elemento cuando queda en tracción.",
+    )
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "Column":
