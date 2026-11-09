@@ -125,6 +125,20 @@ class FarFooting(BaseModel):
     top_hook_type_y: str = "ninguno"
 
 
+class BeamCrossing(BaseModel):
+    """Un elemento interior en planta, para revisar si la viga le pasa por encima o a través (L8).
+
+    Coordenadas respecto de la viga: `s_m` a lo largo, desde el eje de la columna de su primer extremo y
+    hacia el otro; `t_m`, perpendicular a su eje. Los lados son los del elemento: la columna, o su
+    zapata si la tiene. El motor no conoce los demás elementos del proyecto: se los dice la petición."""
+
+    label: str = Field(..., min_length=1)
+    s_m: float
+    t_m: float = 0.0
+    size_along_m: float = Field(..., gt=0)
+    size_across_m: float = Field(..., gt=0)
+
+
 class BeamTie(BaseModel):
     """Una viga que corre transversal a las corridas, por el eje de sus columnas.
 
@@ -137,6 +151,7 @@ class BeamTie(BaseModel):
     far_footing: FarFooting | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamSpec
+    crossings: list[BeamCrossing] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _extremos(self) -> "BeamTie":
@@ -156,16 +171,26 @@ class Tramo:
     start_m: float
     end_m: float
     members: tuple[ColumnOnFooting, ...]
+    shares: tuple[float, ...] = ()
 
     @property
     def length_m(self) -> float:
         return self.end_m - self.start_m
 
+    def share_of(self, member: ColumnOnFooting) -> float:
+        """La parte de ese elemento que le toca a este tramo: 1, o 1/2 si cae justo en el corte."""
+        for m, parte in zip(self.members, self.shares or (1.0,) * len(self.members)):
+            if m is member or m.label == member.label:
+                return parte
+        return 0.0
+
 
 def tributary_tramos(layout: CombinedFootingLayout, column_labels: list[str]) -> list[Tramo]:
     """Parte la corrida entre sus vigas por los puntos medios, y sus extremos van a la viga más cercana.
 
-    Los elementos se asignan por su posición: una carga justo en el punto medio va al primer tramo."""
+    Los elementos se asignan por su posición. Uno justo en el punto medio se reparte por mitades: suele
+    ser un segmento de muro entre dos columnas, reducido a su centro, y darlo entero a un tramo dobla
+    la carga y la torsión de ese lado."""
     por_etiqueta = {c.label: c for c in layout.columns}
     faltan = [e for e in column_labels if e not in por_etiqueta]
     if faltan:
@@ -179,12 +204,18 @@ def tributary_tramos(layout: CombinedFootingLayout, column_labels: list[str]) ->
     for i, col in enumerate(columnas):
         ini, fin = cortes[i], cortes[i + 1]
         ultimo = i == len(columnas) - 1
-        miembros = tuple(
-            c for c in layout.columns
-            if (i == 0 or layout.longitudinal_position_m(c) > ini + 1e-9)
-            and (ultimo or layout.longitudinal_position_m(c) <= fin + 1e-9)
-        )
-        tramos.append(Tramo(column=col, start_m=ini, end_m=fin, members=miembros))
+        miembros, partes = [], []
+        for c in layout.columns:
+            s = layout.longitudinal_position_m(c)
+            en_inicio = i > 0 and abs(s - ini) <= 1e-9
+            en_fin = not ultimo and abs(s - fin) <= 1e-9
+            if en_inicio or en_fin:
+                miembros.append(c)
+                partes.append(0.5)
+            elif (i == 0 or s > ini) and (ultimo or s < fin):
+                miembros.append(c)
+                partes.append(1.0)
+        tramos.append(Tramo(column=col, start_m=ini, end_m=fin, members=tuple(miembros), shares=tuple(partes)))
     return tramos
 
 
@@ -275,12 +306,13 @@ def tramo_loads(
         for c in tramo.members:
             k = _combo(c, nombre)
             brazo = _offset_t(layout, c) - t_col
-            P += k.P_kN
-            M += _momento_t(k, eje_viga) + k.P_kN * brazo
+            parte = tramo.share_of(c)
+            P += parte * k.P_kN
+            M += parte * (_momento_t(k, eje_viga) + k.P_kN * brazo)
             if k.composition is not None:
                 hay_comp = True
                 comps += [
-                    _accion(g, eje_viga, g.P_kN, _momento_t(g, eje_viga) + g.P_kN * brazo)
+                    _accion(g, eje_viga, parte * g.P_kN, parte * (_momento_t(g, eje_viga) + g.P_kN * brazo))
                     for g in k.composition.components
                 ]
         if W_total_kN is not None:
@@ -529,7 +561,8 @@ def strip_torsion_entry(
                  [c for c in tramo.members if layout.longitudinal_position_m(c) > pos_col + 1e-9]),
             ):
                 cargas = sum(
-                    _momento_t(_combo(c, k.name), eje_viga) + _combo(c, k.name).P_kN * _offset_t(layout, c)
+                    tramo.share_of(c)
+                    * (_momento_t(_combo(c, k.name), eje_viga) + _combo(c, k.name).P_kN * _offset_t(layout, c))
                     for c in lado
                 )
                 T = abs(cargas - longitud / tramo.length_m * total)
@@ -557,6 +590,36 @@ def strip_torsion_entry(
         code_reference="§11.6.4.1, ec. (11-19), y §11.6.2",
         status=CheckStatus.NOT_VERIFIED if supera else CheckStatus.PASS,
         open_tbd=TBD_TORSION if supera else None,
+    )
+
+
+def beam_crossing_entry(tie: BeamTie) -> CalculationTraceEntry:
+    """L8 (decisión del proyectista): cruces de la viga con elementos interiores. No cambia la estática.
+
+    Solo mira la planta, entre los ejes de las dos columnas. Un cruce queda NO VERIFICADO sin `open_tbd`:
+    es un dato de proyecto cómo se resuelve en obra, no un hueco de la norma."""
+    cruces = [
+        c for c in tie.crossings
+        if -c.size_along_m / 2.0 < c.s_m < tie.axis_distance_m + c.size_along_m / 2.0
+        and abs(c.t_m) < (tie.beam.b_m + c.size_across_m) / 2.0 - 1e-9
+    ]
+    return CalculationTraceEntry(
+        id="beam_crossing",
+        description=f"Cruces de la viga {tie.label} con elementos interiores",
+        equation_symbolic="|t| < (b + lado)/2 y s dentro del tramo entre ejes",
+        equation_substituted=(
+            f"{len(tie.crossings)} elementos revisados; cruzan: "
+            + (", ".join(f"{c.label} (s = {c.s_m:.3f} m, t = {c.t_m:.3f} m)" for c in cruces) or "ninguno")
+        ),
+        result_value=float(len(cruces)),
+        result_unit="cruces",
+        hypotheses=[
+            "L8 (decisión del proyectista): se revisa y se avisa. La viga no recibe la carga de esos "
+            "elementos, y cómo se resuelve el paso en obra lo decide el proyectista.",
+        ] + ([] if tie.crossings else ["La petición no declara ningún elemento interior que revisar."]),
+        code_name="N/A (geometría)",
+        code_reference="Sin artículo: comprobación geométrica de la planta",
+        status=CheckStatus.NOT_VERIFIED if cruces else CheckStatus.INFO,
     )
 
 
@@ -674,6 +737,7 @@ def solve_double_edge(
             traza.add(e.model_copy(update={"scope": f"eje_{r.tie.label}"}))
         for e in build_beam_trace(r.design).entries:
             traza.add(e.model_copy(update={"scope": f"viga_{r.tie.label}"}))
+        traza.add(beam_crossing_entry(r.tie).model_copy(update={"scope": f"viga_{r.tie.label}"}))
         motivos += [f"[eje {r.tie.label}] {m}" for m in m_sistema]
         if r.design.status is CheckStatus.FAIL:
             motivos += [f"[viga {r.tie.label}] {m}" for m in r.design.messages if m]

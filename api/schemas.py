@@ -1496,6 +1496,16 @@ class FarFootingInput(ConnectedColumnInput):
     h_m: float = Field(..., gt=0)
 
 
+class BeamCrossingInput(BaseModel):
+    """Un elemento interior que revisar contra la viga (L8), en coordenadas de la viga."""
+
+    label: str = Field(..., min_length=1)
+    s_m: float
+    t_m: float = 0.0
+    size_along_m: float = Field(..., gt=0)
+    size_across_m: float = Field(..., gt=0)
+
+
 class BeamTieInput(BaseModel):
     """Una viga: entre una columna de cada corrida, o de una corrida a una zapata concéntrica."""
 
@@ -1505,6 +1515,7 @@ class BeamTieInput(BaseModel):
     far_footing: FarFootingInput | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamInput
+    crossings: list[BeamCrossingInput] = Field(default_factory=list)
 
 
 class DoubleEdgeSearchInput(BaseModel):

@@ -175,6 +175,31 @@ def test_los_tramos_parten_la_corrida_por_los_puntos_medios():
     ]
 
 
+def _con_nudo_en_el_corte():
+    lay = _corrida("A", 1.2, 200.0, 30.0, -1.0)
+    medio = ColumnOnFooting(
+        label="NM", placement=ColumnPlacement(column=NUDO, offset_x_m=-(0.6 - A_MURO), offset_y_m=0.0),
+        loads=_cargas(80.0),
+    )
+    return lay.model_copy(update={"columns": list(lay.columns) + [medio]})
+
+
+def test_un_elemento_en_el_punto_medio_se_reparte_por_mitades():
+    lay = _con_nudo_en_el_corte()
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    k1, k2 = tramo_loads(lay, t1, "X").service[0], tramo_loads(lay, t2, "X").service[0]
+    assert k1.P_kN == pytest.approx(200.0 + 2 * 30.0 + 40.0, rel=1e-12)
+    assert k2.P_kN == pytest.approx(200.0 + 2 * 30.0 + 40.0, rel=1e-12)
+    assert k1.P_kN + k2.P_kN == pytest.approx(sum(c.loads.service[0].P_kN for c in lay.columns), rel=1e-12)
+
+
+def test_cada_elemento_se_reparte_entero_entre_los_tramos():
+    lay = _con_nudo_en_el_corte()
+    tramos = tributary_tramos(lay, ["A1", "A2"])
+    for c in lay.columns:
+        assert sum(t.share_of(c) for t in tramos) == pytest.approx(1.0, abs=1e-12)
+
+
 def test_una_viga_que_nombra_otra_columna_se_rechaza():
     with pytest.raises(ValueError, match="no están en la corrida"):
         tributary_tramos(_corrida("A", 1.2, 200.0, 30.0, -1.0), ["A1", "A9"])
@@ -372,6 +397,62 @@ def test_lindero_igual_o_sin_vigas_se_rechaza():
             code=E060ConcreteCode(), contact_model=KernCheckModel(),
             top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
         )
+
+
+# --- Cruces de la viga (L8) -----------------------------------------------------------------------
+
+def _viga_con(*cruces):
+    from engine.foundation.double_edge import BeamCrossing
+
+    return _vigas()[0].model_copy(update={"crossings": [BeamCrossing(**c) for c in cruces]})
+
+
+def test_un_elemento_sobre_el_eje_de_la_viga_cruza():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_viga_con(dict(label="71", s_m=3.30, size_along_m=0.30, size_across_m=0.25)))
+    assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd is None and e.result_value == 1.0
+    assert "71" in e.equation_substituted
+
+
+def test_lo_que_queda_al_lado_no_cruza_y_tocar_tampoco():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    # La viga mide 0,35 m: (0,35 + 0,25)/2 = 0,30 m. A esa distancia se tocan y no se cruzan.
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=3.3, t_m=0.30, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.INFO and e.result_value == 0.0
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=3.3, t_m=0.29, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.NOT_VERIFIED
+
+
+def test_fuera_del_tramo_entre_ejes_no_cruza():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_viga_con(dict(label="X", s_m=8.0, size_along_m=0.3, size_across_m=0.25)))
+    assert e.status is CheckStatus.INFO
+
+
+def test_sin_elementos_declarados_lo_dice():
+    from engine.foundation.double_edge import beam_crossing_entry
+
+    e = beam_crossing_entry(_vigas()[0])
+    assert e.status is CheckStatus.INFO and any("no declara" in h for h in e.hypotheses)
+
+
+def test_el_cruce_deja_el_sistema_no_verificado_sin_cambiar_la_estatica():
+    a, b = _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0)
+    sin = _sistema(a, b)
+    vigas = _vigas()
+    from engine.foundation.double_edge import BeamCrossing
+
+    vigas[0] = vigas[0].model_copy(update={"crossings": [BeamCrossing(label="71", s_m=3.3, size_along_m=0.3, size_across_m=0.25)]})
+    con = solve_double_edge(
+        a, b, vigas, soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(),
+        contact_model=KernCheckModel(), top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert any(e.id == "beam_crossing" and e.status is CheckStatus.NOT_VERIFIED for e in con.trace.entries)
+    assert con.beams[0].Mu_negative_kNm == sin.beams[0].Mu_negative_kNm
+    assert con.line_a.overall_status == sin.line_a.overall_status
 
 
 # --- Torsión (L3 A) -------------------------------------------------------------------------------

@@ -195,6 +195,32 @@ Observaciones:
 - Las vigas de los ejes 3 a 6 pasan bajo las columnas interiores de esos mismos ejes (106 y 116 en y = 7,90; 71 en
   10,25; 66 en 14,10; 96 en 18,25). El modelo no lo mira: **falta comprobar la interferencia** con sus zapatas.
 
+## 4 quater. Corrección del reparto y decisiones del cierre (2026-11-08)
+
+**Decisiones:** FS al deslizamiento de 1,25 declarado para este proyecto (E.020 art. 22.1); integrar en `main`
+(hecho, `c5a6c76`); L7, implementar §11.6 con análisis previo; L8, revisar y avisar los cruces.
+
+**Defecto mío, corregido después de esas decisiones.** Un segmento de muro cae justo en el punto medio entre dos
+vigas, porque el importador lo reduce a su centro, y `tributary_tramos` lo daba entero a un tramo. Eso doblaba el
+par de ese lado: **Tu bajó de 98 a 49 kN·m**, con φ·Tth = 56,9 kN·m (B = 1,00 m, h = 0,80 m). Ahora se reparte por
+mitades. **L7 se aprobó sobre el número inflado**, de modo que queda en consulta.
+
+Barrido real después de la corrección, con FS de 1,25 y los mismos supuestos de §4 ter: 990 sistemas evaluados de
+1024, 624 con despegue en algún eje, 353 con otro FAIL y **13 aceptadas**.
+
+| Alternativa | B (A / E) | h (A / E) | Volumen | Estado |
+|---|---|---|---|---|
+| DL-001 | 1,00 / 1,00 m | 0,90 / 0,80 m | 46,8 m³ | NO VERIFICADA |
+| DL-002 | 1,20 / 1,00 m | 0,80 / 0,80 m | 47,6 m³ | NO VERIFICADA |
+| DL-006 | 1,40 / 1,00 m | 0,80 / 0,80 m | 50,3 m³ | NO VERIFICADA |
+
+Estas tres quedan sin verificar solo por el punzonamiento de las columnas extremas 56, 6, 61 y 11, sin TBD abierto.
+Con B = 1,00 m y h = 0,80 m en las dos líneas el deslizamiento da FS = 1,247, justo por debajo de 1,25.
+
+**L8 implementada:** `BeamTie.crossings`, entrada `beam_crossing`. El motor no conoce los demás elementos del
+proyecto: se los declara la petición. Este barrido no los declara. Con ellos, las vigas de los ejes 3 a 6 quedarían
+NO VERIFICADAS por los cruces indicados en §4 ter.
+
 ## 5. Implementación prevista (tras las decisiones)
 
 1. `ConnectedElement.anchor` también en la interior y el modelo que resulte de §2 bis, con la interior
