@@ -662,6 +662,15 @@ def solve_connected_footing(
             f"{geometry.exterior_B_m:.2f} × {geometry.exterior_L_m:.2f} m manteniendo la "
             f"holgura de {anchor.face_clearance_m:.3f} m al borde {anchor.edge}."
         )
+    anchor_int = layout.interior.anchor
+    if anchor_int is not None and not anchor_int.fits_in(
+        layout.interior.column, geometry.interior_B_m, geometry.interior_L_m
+    ):
+        raise ValueError(
+            f"La columna {layout.interior.label} no cabe en la zapata "
+            f"{geometry.interior_B_m:.2f} × {geometry.interior_L_m:.2f} m manteniendo la "
+            f"holgura de {anchor_int.face_clearance_m:.3f} m al borde {anchor_int.edge}."
+        )
 
     # --- 1. Estática: el único cálculo propio de esta fase -------------------
     # F1 — el contrato lleva las DOS huellas. La estrategia articulada solo usa la

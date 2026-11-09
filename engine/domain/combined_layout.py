@@ -86,6 +86,14 @@ class ColumnOnFooting(BaseModel):
     label: str = Field(..., min_length=1, description='Identificador, p.ej. "C1"')
     placement: ColumnPlacement
     loads: LoadCaseSet
+    beam_connection: bool = Field(
+        default=False,
+        description=(
+            "Fase 13, L2 A: no es un elemento, es lo que una viga de conexión le entrega a la corrida "
+            "en el eje de esa viga. No tiene sección y cae sobre una columna: no se le aplica la "
+            "comprobación de superposición."
+        ),
+    )
 
     @property
     def offset_x_m(self) -> float:
@@ -126,6 +134,8 @@ class CombinedFootingLayout(BaseModel):
         # ninguna estructura real (D-3, 2026-10-22: antes solo se miraba la coincidencia).
         for i, a in enumerate(self.columns):
             for b in self.columns[i + 1 :]:
+                if a.beam_connection or b.beam_connection:
+                    continue
                 if (
                     abs(a.offset_x_m - b.offset_x_m) < 1e-9
                     and abs(a.offset_y_m - b.offset_y_m) < 1e-9

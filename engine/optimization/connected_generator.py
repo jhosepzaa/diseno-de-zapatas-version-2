@@ -367,7 +367,8 @@ def recortar_por_linderos(
             f"ancho de cada zapata ≤ columna + 2·{menor:.3f} m (linderos laterales; las "
             f"zapatas de la conectada se modelan centradas sobre su columna)"
         )
-    if lim.end_clearance_m is not None:
+    # Con doble lindero la segunda zapata crece solo hacia adentro: el fondo no la limita.
+    if lim.end_clearance_m is not None and layout.interior.anchor is None:
         cambios["int_long_max_m"] = min(params.int_long_max_m, il_col + 2.0 * lim.end_clearance_m)
         partes.append(f"largo de la interior ≤ columna + 2·{lim.end_clearance_m:.3f} m (lindero del fondo)")
     if not cambios:

@@ -688,6 +688,15 @@ DISPENSADAS = (
     EXCLUIDAS_FORMULACION_VOLTEO | EXCLUIDAS_AUDITORIA_CITAS | EXCLUIDAS_DESARROLLO_COLUMNA_DESCENTRADA
 )
 
+# Signos de la conectada, aprobado por el proyectista el 2026-11-08: las claves y sus valores están
+# en el expediente (docs/fase13_defectos_signo_conectada.md). Como H2, se comprueban por caso
+# contra el baseline aprobado, no se saltan.
+_EXPEDIENTE_SIGNOS = Path(__file__).resolve().parents[1] / "docs/analisis/signos_conectada_diff_freeze.json"
+DISPENSADAS_SIGNOS_POR_CASO = {
+    nombre: {tuple(d["clave"].split(".", 1)) for d in filas}
+    for nombre, filas in json.loads(_EXPEDIENTE_SIGNOS.read_text(encoding="utf-8")).items()
+}
+
 # H2 aprobado el 2026-10-13 junto con su diff exacto: la referencia pre-5A
 # permanece intacta. Estas claves se exigen contra el baseline H2 aprobado,
 # por CASO; no quedan sin comprobación ni se dispensan por prefijo.
@@ -726,6 +735,11 @@ def test_la_dispensa_h2_coincide_con_las_49_claves_y_valores_aprobados():
     assert set(DISPENSADAS_H2_POR_CASO) == set(referencia["casos"]) == set(CORREGIDOS)
     assert sum(map(len, DISPENSADAS_H2_POR_CASO.values())) == 49
     baseline = json.loads(REFERENCIA.with_name("baseline_connected.json").read_text(encoding="utf-8"))
+    signos = {
+        (nombre, d["clave"]): d
+        for nombre, filas in json.loads(_EXPEDIENTE_SIGNOS.read_text(encoding="utf-8")).items()
+        for d in filas
+    }
     for nombre, diferencias in referencia["casos"].items():
         claves = {(d["clave"].split(".", 1)[0], d["clave"].split(".", 1)[1]) for d in diferencias}
         assert claves == DISPENSADAS_H2_POR_CASO[nombre]
@@ -733,8 +747,38 @@ def test_la_dispensa_h2_coincide_con_las_49_claves_y_valores_aprobados():
         for diferencia in diferencias:
             seccion, clave = diferencia["clave"].split(".", 1)
             assert _referencia()[nombre][seccion][clave] == diferencia["anterior"]
+            # Cadena de aprobaciones: lo que H2 dejó, si el arreglo de signos lo movió después
+            # (2026-11-08), tiene que ser el «anterior» de ese expediente, y el baseline, su «actual».
+            siguiente = signos.get((nombre, diferencia["clave"]))
+            if siguiente is not None:
+                assert siguiente["anterior"] == diferencia["actual"]
+                assert baseline[nombre][seccion][clave] == siguiente["actual"]
+                continue
             assert baseline[nombre][seccion][clave] == diferencia["actual"]
             assert diferencia["anterior"] != diferencia["actual"]
+
+
+def test_la_dispensa_de_signos_esta_acotada():
+    """79 claves numéricas: las excentricidades, la flexión, el cortante y el punzonamiento de la
+    zapata de lindero, y los momentos corregidos. Ningún estado, nada de la viga, ninguna reacción
+    y ninguna presión, porque el defecto solo invertía de qué lado queda la presión mayor."""
+    assert set(DISPENSADAS_SIGNOS_POR_CASO) == {
+        "Z3_cuerpo_rigido_equilibrio", "Z12_aragon_p2_cuerpo_rigido",
+        "Z14_cuerpo_rigido_con_momento_de_columna",
+    }
+    assert sum(map(len, DISPENSADAS_SIGNOS_POR_CASO.values())) == 79
+    prefijos = (
+        "exterior.flexure_x.", "exterior.shear_x.", "exterior.punching.", "exterior.rebar_options_x[",
+        "exterior.eccentricity_governing.", "interior.eccentricity_governing.",
+        "traza[zap_ext/punching]", "traza[zap_ext/shear_x]", "traza[zap_ext/top_reinforcement_x]",
+    )
+    for claves in DISPENSADAS_SIGNOS_POR_CASO.values():
+        for seccion, clave in claves:
+            assert seccion == "numeros", clave
+            es_momento_corregido = clave.startswith("statics[") and clave.endswith(
+                ("M_ext_corrected_kNm", "M_int_corrected_kNm")
+            )
+            assert clave.startswith(prefijos) or es_momento_corregido, clave
 
 
 def test_la_dispensa_de_desarrollo_esta_acotada():
@@ -770,6 +814,9 @@ def test_D3_no_mueve_zapatas_ni_reparto(nombre):
             if (seccion, clave) in DISPENSADAS:
                 continue
             if (seccion, clave) in DISPENSADAS_H2_POR_CASO[nombre]:
+                assert actual[seccion][clave] == aprobado_h2[seccion][clave], (nombre, clave)
+                continue
+            if (seccion, clave) in DISPENSADAS_SIGNOS_POR_CASO.get(nombre, ()):
                 assert actual[seccion][clave] == aprobado_h2[seccion][clave], (nombre, clave)
                 continue
             assert actual[seccion].get(clave, "<AUSENTE>") == valor, (

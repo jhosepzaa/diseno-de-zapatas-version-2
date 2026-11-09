@@ -26,6 +26,7 @@ PETICIONES = {
     "DesignRequest": schemas.DesignRequest,
     "CombinedDesignRequest": schemas.CombinedDesignRequest,
     "StripDesignRequest": schemas.StripDesignRequest,
+    "DoubleEdgeDesignRequest": schemas.DoubleEdgeDesignRequest,
     "ConnectedDesignRequest": schemas.ConnectedDesignRequest,
     "BeamDesignRequest": schemas.BeamDesignRequest,
 }

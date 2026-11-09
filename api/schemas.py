@@ -774,6 +774,10 @@ class StripInput(BaseModel):
     # M2 A: «SIN_REFUERZO» en albañilería confinada; una designación si es armada.
     wall_vertical_bar: str | None = None
     wall_vertical_bar_hooked: bool | None = None
+    # L5 A: un detalle de obra resuelve el desarrollo del acero transversal hacia el lado del muro.
+    wall_side_anchorage_declared: bool = False
+    # P12-21 B en la corrida: se declara; nunca se supone.
+    top_hook_type_transverse: Literal["ninguno", "90", "180"] = "ninguno"
 
     @model_validator(mode="after")
     def _barra_del_catalogo(self) -> "StripInput":
@@ -1440,6 +1444,9 @@ class ConnectedDesignRequest(BaseModel):
     exterior: ConnectedColumnInput
     interior: ConnectedColumnInput
     anchor: EdgeAnchorInput = Field(default_factory=EdgeAnchorInput)
+    # Fase 13, L1 A: la segunda zapata también junto a un lindero, en el borde opuesto. Solo con
+    # CUERPO_RIGIDO. None = concéntrica, como siempre.
+    interior_anchor: EdgeAnchorInput | None = None
     beam: ConnectingBeamInput
     axis_distance_m: float = Field(..., gt=0)
     longitudinal_axis: str = "X"
@@ -1469,6 +1476,149 @@ class ConnectedDesignRequest(BaseModel):
         if "APOYO_SIN_SECCION" in (self.exterior.element_type, self.interior.element_type):
             raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
         return self
+
+
+class DoubleEdgeLineInput(BaseModel):
+    """Una corrida en su lindero: sus elementos y su muro. `edge` es el borde junto al lindero."""
+
+    label: str = Field(..., min_length=1)
+    edge: Literal["X_MIN", "X_MAX", "Y_MIN", "Y_MAX"]
+    edge_clearance_m: float = Field(default=0.0, ge=0.0, description="Del elemento más cercano al lindero")
+    columns: list[CombinedColumnInput] = Field(..., min_length=2)
+    strip: StripInput
+
+
+class FarFootingInput(ConnectedColumnInput):
+    """La zapata concéntrica de una viga que no llega a la otra corrida (ejes 1 y 2, D13-4 A)."""
+
+    B_m: float = Field(..., gt=0)
+    L_m: float = Field(..., gt=0)
+    h_m: float = Field(..., gt=0)
+
+
+class BeamTieInput(BaseModel):
+    """Una viga: entre una columna de cada corrida, o de una corrida a una zapata concéntrica."""
+
+    label: str = Field(..., min_length=1)
+    column_a: str | None = None
+    column_b: str | None = None
+    far_footing: FarFootingInput | None = None
+    axis_distance_m: float = Field(..., gt=0)
+    beam: ConnectingBeamInput
+
+
+class DoubleEdgeSearchInput(BaseModel):
+    width_step_m: float = Field(default=0.10, gt=0)
+    h_min_m: float = Field(default=0.50, gt=0)
+    h_max_m: float = Field(default=1.00, gt=0)
+    h_step_m: float = Field(default=0.10, gt=0)
+    max_systems: int = Field(
+        default=1500, gt=0, description="Tope de sistemas: si se alcanza, la respuesta lo dice (`truncated`).",
+    )
+    self_weight_dead_load_factor: float | None = None
+
+
+class DoubleEdgeDesignRequest(BaseModel):
+    """Doble lindero (Fase 13, D13-4 A; L1 a L5). `line_a` y `line_b`, en linderos opuestos."""
+
+    project_name: str = "Doble lindero sin nombre"
+    combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
+    line_a: DoubleEdgeLineInput
+    line_b: DoubleEdgeLineInput
+    beams: list[BeamTieInput] = Field(..., min_length=1)
+    materials: MaterialsInput
+    soil: SoilInput
+    top_cover: TopCoverInput = Field(default_factory=TopCoverInput)
+    search: DoubleEdgeSearchInput = Field(default_factory=DoubleEdgeSearchInput)
+    units: UnitsInput = Field(default_factory=UnitsInput)
+    top_n: int = 5
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        return request_with_unit_defaults(cls, data)
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "DoubleEdgeDesignRequest":
+        _expandir_conjunto_estandar(
+            self,
+            [c.load_cases for c in self.line_a.columns + self.line_b.columns]
+            + [v.far_footing.load_cases for v in self.beams if v.far_footing is not None],
+            self.soil,
+        )
+        return self
+
+    @model_validator(mode="after")
+    def _lineas_coherentes(self) -> "DoubleEdgeDesignRequest":
+        if self.line_a.label == self.line_b.label:
+            raise ValueError("Las dos líneas deben tener etiquetas distintas.")
+        if self.line_a.edge[0] != self.line_b.edge[0] or self.line_a.edge == self.line_b.edge:
+            raise ValueError(
+                f"Las dos líneas deben estar en linderos opuestos: {self.line_a.edge} y {self.line_b.edge}."
+            )
+        return self
+
+
+class DoubleEdgeReportRequest(DoubleEdgeDesignRequest):
+    alternative_id: str | None = None
+
+
+class DoubleEdgeCheckOut(BaseModel):
+    scope: str | None = None
+    id: str
+    description: str
+    status: str
+    open_tbd: str | None = None
+
+
+class DoubleEdgeBeamOut(BaseModel):
+    label: str
+    clear_span_m: float
+    Mu_negative_kNm: float
+    Vu_kN: float
+    As_negative_m2: float
+    As_positive_m2: float
+    status: str
+    status_label: str
+
+
+class DoubleEdgeFarFootingOut(BaseModel):
+    label: str
+    B_m: float
+    L_m: float
+    h_m: float
+    status: str
+    status_label: str
+
+
+class DoubleEdgeAlternativeOut(BaseModel):
+    id: str
+    width_a_m: float
+    width_b_m: float
+    h_a_m: float
+    h_b_m: float
+    concrete_volume_m3: float
+    steel_mass_kg: float
+    status: str
+    status_label: str
+    beams: list[DoubleEdgeBeamOut]
+    far_footings: list[DoubleEdgeFarFootingOut] = Field(default_factory=list)
+    not_conforming: list[DoubleEdgeCheckOut]
+    discard_reasons: list[str]
+
+
+class DoubleEdgeDesignResponse(BaseModel):
+    """En SI. `alternatives` sobrevivieron al barrido: el estado de cada una es el que manda."""
+
+    evaluated_count: int
+    discarded_count: int
+    unresolved_count: int
+    accepted_count: int
+    truncated: bool
+    search_note: str
+    discard_summary: dict[str, int]
+    alternatives: list[DoubleEdgeAlternativeOut]
 
 
 class OpenTbdOut(BaseModel):

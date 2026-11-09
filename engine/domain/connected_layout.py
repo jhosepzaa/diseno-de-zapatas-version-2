@@ -206,6 +206,41 @@ def check_beam_support_supported(support_mode: "BeamSupportMode") -> None:
         )
 
 
+def check_double_edge_supported(
+    analysis_model: "AnalysisModel", exterior_anchor: "EdgeAnchor | None", interior_anchor: "EdgeAnchor | None"
+) -> None:
+    """Doble lindero (Fase 13, L1 A, 2026-11-08): la segunda zapata también junto a un lindero.
+
+    Solo con `CUERPO_RIGIDO`, y por una razón física: el `ARTICULADO` centra la resultante de la
+    zapata exterior con una rótula en el eje de la otra columna, y con los dos extremos excéntricos
+    esa rótula deja el par del segundo lindero sin nadie que lo equilibre. Es un rechazo por
+    validación, como D1, y no una conversión silenciosa.
+
+    La segunda zapata tiene que estar en el lindero OPUESTO y sobre el eje de la viga: es lo único
+    que el cuerpo libre plano representa.
+
+    Se llama desde el validador de `ConnectedFootingLayout` y a la entrada de `distribute_couple`,
+    porque `model_copy(update=…)` de pydantic v2 no ejecuta validadores."""
+    if interior_anchor is None:
+        return
+    if analysis_model is not AnalysisModel.CUERPO_RIGIDO:
+        raise ValueError(
+            f"Doble lindero con {analysis_model.value}: solo se admite CUERPO_RIGIDO con "
+            "EQUILIBRIO_EN_CIMENTACION (decisión L1 A). Con una rótula, el par del segundo lindero "
+            "no tiene quien lo equilibre."
+        )
+    if exterior_anchor is None or interior_anchor.axis != exterior_anchor.axis:
+        raise ValueError(
+            "Doble lindero: los dos bordes deben estar sobre el eje de la viga de conexión."
+        )
+    if interior_anchor.offset_sign() == exterior_anchor.offset_sign():
+        raise ValueError(
+            f"Doble lindero: la zapata {interior_anchor.edge} tiene que estar en el lindero opuesto "
+            f"al de la otra ({exterior_anchor.edge}); una viga no puede conectar dos zapatas "
+            "ancladas hacia el mismo lado."
+        )
+
+
 class StiffnessDeclaration(str, Enum):
     """TBD-C1 — declaración del proyectista sobre E.060 §15.2.6 (decisión 4, 2026-09-20).
 
@@ -364,6 +399,16 @@ class EdgeAnchor(BaseModel):
         transmite a la zapata de lindero."""
         return _EDGE_SIGN[self.edge]
 
+    def s_direction(self) -> float:
+        """Signo de la coordenada de planta respecto de `s`: +1 si `s` crece con +X o +Y.
+
+        `s` nace en el lindero y crece hacia el interior, de modo que es lo contrario de
+        `offset_sign`. **Una sola regla para pasar de `s` a la planta y al revés.** Antes de
+        2026-11-08 faltaba, y dos signos salieron mal (`docs/fase13_defectos_signo_conectada.md`):
+        el momento de columna con lindero en X_MAX o Y_MAX y la excentricidad que recibe cada
+        zapata en CUERPO_RIGIDO."""
+        return -_EDGE_SIGN[self.edge]
+
     def fits_in(self, column: Column, B_m: float, L_m: float) -> bool:
         """¿Cabe la columna con esta holgura dentro de la geometría dada?"""
         dim = B_m if self.axis == "X" else L_m
@@ -374,7 +419,8 @@ class ConnectedElement(BaseModel):
     """Una de las dos zapatas del sistema, con su columna y sus cargas.
 
     `anchor` describe la zapata de LINDERO; la interior lo deja en `None` y se
-    resuelve concéntrica, que es el caso habitual."""
+    resuelve concéntrica, que es el caso habitual. Si la segunda zapata también está junto a un
+    lindero (doble lindero, L1 A), lleva el suyo, en el borde opuesto."""
 
     label: str = Field(..., min_length=1)
     column: Column
@@ -656,8 +702,9 @@ class ConnectedFootingLayout(BaseModel):
         """Sitúa las dos huellas sobre el eje longitudinal.
 
         Origen en el borde de lindero. La zapata exterior arranca allí; la interior va
-        CENTRADA sobre su columna, que es el caso que resuelve el motor —su `anchor` es
-        None y `evaluate_candidate` la trata como concéntrica—."""
+        CENTRADA sobre su columna, que es el caso habitual —su `anchor` es None y
+        `evaluate_candidate` la trata como concéntrica—. Con doble lindero (L1 A) termina a
+        la distancia de su `anchor` más allá de su columna."""
         longitudinal = self.longitudinal_axis == "X"
         ext_len = ext_B_m if longitudinal else ext_L_m
         ext_wid = ext_L_m if longitudinal else ext_B_m
@@ -666,11 +713,16 @@ class ConnectedFootingLayout(BaseModel):
 
         a = self.exterior.anchor.axis_distance_to_column_center_m(self.exterior.column)
         x_col_int = a + self.axis_distance_m
+        if self.interior.anchor is None:
+            inicio_interior = x_col_int - int_len / 2.0
+        else:
+            a2 = self.interior.anchor.axis_distance_to_column_center_m(self.interior.column)
+            inicio_interior = x_col_int + a2 - int_len
         return Footprints(
             exterior=Footprint(length_m=ext_len, width_m=ext_wid, h_m=ext_h_m, start_m=0.0),
             interior=Footprint(
                 length_m=int_len, width_m=int_wid, h_m=int_h_m,
-                start_m=x_col_int - int_len / 2.0,
+                start_m=inicio_interior,
             ),
         )
 
@@ -690,6 +742,7 @@ class ConnectedFootingLayout(BaseModel):
                 f"{self.exterior.anchor.axis}, pero la viga corre sobre el eje "
                 f"{self.longitudinal_axis}. El par solo se reparte a lo largo de la viga."
             )
+        check_double_edge_supported(self.analysis_model, self.exterior.anchor, self.interior.anchor)
         if self.exterior.label == self.interior.label:
             raise ValueError("Las dos zapatas deben tener etiquetas distintas.")
         nombres_ext = {c.name for c in self.exterior.loads.service + self.exterior.loads.factored}

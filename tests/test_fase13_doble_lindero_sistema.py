@@ -1,0 +1,574 @@
+"""Fase 13, paso 5: dos corridas unidas por vigas (L2 A, L3 A, L4 A y L5 A, 2026-11-08).
+
+Las referencias se escriben a mano, sin llamar al código que se prueba.
+"""
+import math
+
+import pytest
+
+from engine.codes.peru.e060_concrete import E060ConcreteCode
+from engine.domain.column import Column
+from engine.domain.column_placement import ColumnPlacement
+from engine.domain.combined_layout import ColumnOnFooting, CombinedFootingLayout
+from engine.domain.connected_layout import (
+    BeamSelfWeightMode,
+    BeamSupportMode,
+    ConnectingBeamSpec,
+    StiffnessDeclaration,
+)
+from engine.domain.loads import LoadCaseSet, LoadCombination, LoadCombinationType
+from engine.domain.materials import MaterialConcrete, MaterialSteel
+from engine.domain.soil import PressureBasis, SoilProfile
+from engine.foundation.double_edge import (
+    BeamTie,
+    LineSide,
+    _nodo_de_viga,
+    solve_beam_tie,
+    solve_double_edge,
+    torsion_threshold_kNm,
+    tramo_loads,
+    tributary_tramos,
+)
+from engine.foundation.strip_footing import StripDeclaration, wall_side_development_entry
+from engine.reinforcement.face_reinforcement import TopCoverDeclaration, select_face_rebar
+from engine.results.status import CheckStatus
+from engine.soil.contact_pressure import KernCheckModel
+
+LARGO = 12.0
+GAMMA = 20.0
+DF = 1.70
+SUELO = SoilProfile(qadm_kPa=245.0, pressure_basis=PressureBasis.BRUTA, gamma_kNm3=GAMMA, Df_m=DF, source_notes="prueba")
+CONCRETO = MaterialConcrete(fc_MPa=21.0, unit_weight_kNm3=GAMMA)
+ACERO = MaterialSteel(fy_MPa=420.0)
+COL = Column(shape="rectangular", bx_m=0.40, by_m=0.25, vertical_bar='5/8"', vertical_bar_hooked=True)
+NUDO = Column(shape="cuadrada", bx_m=0.0, by_m=0.0, element_type="APOYO_SIN_SECCION")
+EJES = (3.0, 9.0)
+NUDOS = (1.0, 5.0, 7.0, 11.0)
+A_COL, A_MURO = 0.20, 0.075
+
+
+def _cargas(P, Mx=0.0):
+    return LoadCaseSet(
+        service=[LoadCombination(name="S1", type=LoadCombinationType.SERVICIO, P_kN=P, Mx_kNm=Mx)],
+        factored=[LoadCombination(name="U1", type=LoadCombinationType.FACTORIZADA, P_kN=1.4 * P, Mx_kNm=1.4 * Mx)],
+    )
+
+
+def _corrida(et, B, P_col, P_muro, signo, Mx=0.0):
+    """signo = −1: lindero hacia −X; +1: hacia +X. Los desplazamientos, desde el centro de la corrida."""
+    t_col, t_muro = signo * (B / 2.0 - A_COL), signo * (B / 2.0 - A_MURO)
+    elementos = [
+        ColumnOnFooting(
+            label=f"{et}{i + 1}", placement=ColumnPlacement(column=COL, offset_x_m=t_col, offset_y_m=y - LARGO / 2.0),
+            loads=_cargas(P_col, Mx),
+        )
+        for i, y in enumerate(EJES)
+    ] + [
+        ColumnOnFooting(
+            label=f"N{et}{i + 1}", placement=ColumnPlacement(column=NUDO, offset_x_m=t_muro, offset_y_m=y - LARGO / 2.0),
+            loads=_cargas(P_muro),
+        )
+        for i, y in enumerate(NUDOS)
+    ]
+    return CombinedFootingLayout(B_m=B, L_m=LARGO, columns=elementos)
+
+
+def _lado(et, B, P_col, P_muro, signo, h=0.80, **kw):
+    decl = dict(wall_label=et, wall_thickness_m=0.15, rigid_body="CUERPO_RIGIDO", wall_vertical_bar="SIN_REFUERZO")
+    decl.update(kw)
+    return LineSide(
+        label=et, strip=StripDeclaration(**decl), layout=_corrida(et, B, P_col, P_muro, signo), h_m=h,
+        edge="X_MIN" if signo < 0 else "X_MAX",
+    )
+
+
+def _vigas():
+    return [
+        BeamTie(
+            label=str(i + 1), column_a=f"A{i + 1}", column_b=f"E{i + 1}", axis_distance_m=6.90,
+            beam=ConnectingBeamSpec(
+                b_m=0.35, h_m=0.70, d_m=0.62, support_mode=BeamSupportMode.SIN_APOYO,
+                self_weight_mode=BeamSelfWeightMode.DESPRECIADO,
+                stiffness_declaration=StiffnessDeclaration.DECLARADA_POR_PROYECTISTA,
+            ),
+        )
+        for i in range(2)
+    ]
+
+
+def _sistema(a, b, **kw):
+    return solve_double_edge(
+        a, b, _vigas(), soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(),
+        contact_model=KernCheckModel(), top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"), **kw,
+    )
+
+
+# --- Viga hasta una zapata concéntrica (ejes 1 y 2) -----------------------------------------------
+
+def _vigas_con_lejana():
+    from engine.foundation.double_edge import FarFooting
+
+    viga = _vigas()[0].beam
+    lejana = FarFooting(
+        label="Z7", column=Column(shape="rectangular", bx_m=0.30, by_m=0.25, vertical_bar='5/8"', vertical_bar_hooked=True),
+        loads=_cargas(200.0), B_m=1.5, L_m=1.5, h_m=0.60,
+    )
+    return [
+        BeamTie(label="1", column_a="A1", far_footing=lejana, axis_distance_m=2.65, beam=viga),
+        BeamTie(label="2", column_a="A2", column_b="E2", axis_distance_m=6.90, beam=viga),
+        BeamTie(label="3", column_b="E1", far_footing=lejana.model_copy(update={"label": "Z8"}), axis_distance_m=2.65, beam=viga),
+    ]
+
+
+def test_una_viga_nombra_sus_dos_extremos():
+    viga = _vigas()[0].beam
+    with pytest.raises(ValueError, match="una columna de cada corrida"):
+        BeamTie(label="1", column_a="A1", axis_distance_m=6.9, beam=viga)
+    with pytest.raises(ValueError, match="una sola columna"):
+        BeamTie(label="1", column_a="A1", column_b="E1", far_footing=_vigas_con_lejana()[0].far_footing,
+                axis_distance_m=6.9, beam=viga)
+
+
+def test_la_viga_hasta_una_zapata_concentrica_reparte_con_la_recta_escrita_a_mano():
+    r = solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_con_lejana(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert set(r.far_footings) == {"Z7", "Z8"}
+    z = r.far_footings["Z7"]
+    # A a mano: tramo de 6 m × 1,0 m con la columna a 0,20 m y 2 nudos a 0,075 m; zapata de 1,5 × 1,5 m.
+    A1, A2 = 6.0, 2.25
+    x1, x2 = 0.5, A_COL + 2.65
+    W1, W2 = A1 * DF * GAMMA, A2 * DF * GAMMA
+    xc = (A1 * x1 + A2 * x2) / (A1 + A2)
+    I = 6.0 / 12.0 + 1.5 * 1.5**3 / 12.0 + A1 * (x1 - xc) ** 2 + A2 * (x2 - xc) ** 2
+    P1, P2 = 260.0, 200.0
+    Pt = P1 + P2 + W1 + W2
+    momento = 200.0 * A_COL + 60.0 * A_MURO + P2 * x2 + W1 * x1 + W2 * x2
+    p = lambda s: Pt / (A1 + A2) + (momento - Pt * xc) / I * (s - xc)
+    R2 = 1.5 * 1.5 * (p(x2 - 0.75) + p(x2 + 0.75)) / 2.0
+    # La zapata lleva la carga corregida de servicio más su peso: su presión media es R2 / área.
+    assert z.contact_pressure.qavg_kPa == pytest.approx(R2 / A2, rel=1e-9)
+    assert any(e.scope == "zapata_Z7" for e in r.trace.entries)
+
+
+def test_una_corrida_sin_vigas_se_rechaza():
+    viga = _vigas()[0].beam
+    lejana = _vigas_con_lejana()[0].far_footing
+    with pytest.raises(ValueError, match="Ninguna viga llega a la corrida E"):
+        solve_double_edge(
+            _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0),
+            [BeamTie(label="1", column_a="A1", far_footing=lejana, axis_distance_m=2.65, beam=viga)],
+            soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+            top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+        )
+
+
+# --- Tramos tributarios --------------------------------------------------------------------------
+
+def test_los_tramos_parten_la_corrida_por_los_puntos_medios():
+    tramos = tributary_tramos(_corrida("A", 1.2, 200.0, 30.0, -1.0), ["A1", "A2"])
+    assert [(t.start_m, t.end_m) for t in tramos] == [(0.0, 6.0), (6.0, 12.0)]
+    assert [sorted(c.label for c in t.members) for t in tramos] == [
+        ["A1", "NA1", "NA2"], ["A2", "NA3", "NA4"],
+    ]
+
+
+def test_una_viga_que_nombra_otra_columna_se_rechaza():
+    with pytest.raises(ValueError, match="no están en la corrida"):
+        tributary_tramos(_corrida("A", 1.2, 200.0, 30.0, -1.0), ["A1", "A9"])
+
+
+def test_la_carga_del_tramo_se_reduce_al_eje_de_su_columna():
+    B = 1.2
+    lay = _corrida("A", B, 200.0, 30.0, -1.0)
+    t = tributary_tramos(lay, ["A1", "A2"])[0]
+    k = tramo_loads(lay, t, "X").service[0]
+    assert k.P_kN == pytest.approx(200.0 + 2 * 30.0, rel=1e-12)
+    # Hacia el lindero: el muro está a 0,075 m y la columna a 0,20 m.
+    assert k.Mx_kNm == pytest.approx(2 * 30.0 * (A_COL - A_MURO) * -1.0 * -1.0 * -1.0, rel=1e-12)
+
+
+def _corrida_con_vuelco(et, B, signo, S_ext):
+    """Las cargas de sus elementos, con ±S en los dos extremos: el vuelco del muro en su plano."""
+    lay = _corrida(et, B, 200.0, 30.0, signo)
+    columnas = []
+    for c in lay.columns:
+        ds = {f"{et}1": -S_ext, f"{et}2": +S_ext}.get(c.label, 0.0)
+        columnas.append(c.model_copy(update={"loads": _cargas(c.loads.service[0].P_kN + ds)}))
+    return lay.model_copy(update={"columns": columnas})
+
+
+def test_la_carga_del_eje_es_la_reaccion_de_la_corrida_con_contacto_total():
+    """A mano: P + W = 2·260 + W, e = S·6/(P + W) desde el centro, q(s) lineal a lo largo."""
+    B, S_ext = 1.0, 30.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    W = B * LARGO * DF * GAMMA
+    P = 2 * 260.0
+    Pt = P + W
+    M = S_ext * (EJES[1] - EJES[0])  # par de ±S, separado 6 m
+    q = lambda s: Pt / (B * LARGO) + M * s / (B * LARGO**3 / 12.0)
+    R1 = B * 6.0 * (q(-6.0) + q(0.0)) / 2.0
+    k1, k2 = tramo_loads(lay, t1, "X", W).service[0], tramo_loads(lay, t2, "X", W).service[0]
+    assert k1.P_kN == pytest.approx(R1 - W / 2.0, rel=1e-9)
+    assert k1.P_kN + k2.P_kN == pytest.approx(P, rel=1e-9)
+    assert k1.P_kN == pytest.approx(260.0 - M / 6.0 * 0.75, rel=1e-9)
+
+
+def test_el_momento_sobre_el_eje_de_la_corrida_sigue_siendo_el_de_sus_cargas():
+    B, S_ext = 1.0, 30.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1 = tributary_tramos(lay, ["A1", "A2"])[0]
+    W = B * LARGO * DF * GAMMA
+    k = tramo_loads(lay, t1, "X", W).service[0]
+    t_col, t_muro = -(B / 2.0 - A_COL), -(B / 2.0 - A_MURO)
+    propio = (200.0 - S_ext) * t_col + 2 * 30.0 * t_muro
+    assert k.Mx_kNm + k.P_kN * t_col == pytest.approx(propio, rel=1e-9)
+
+
+def test_con_despegue_a_lo_largo_la_reaccion_es_la_del_bloque_triangular():
+    """e > L/6: q(s) triangular de longitud 3·(L/2 − e), y el tramo levantado solo devuelve su parte."""
+    B, S_ext = 1.0, 350.0
+    lay = _corrida_con_vuelco("A", B, -1.0, S_ext)
+    t1, t2 = tributary_tramos(lay, ["A1", "A2"])
+    W = B * LARGO * DF * GAMMA
+    Pt = 2 * 260.0 + W
+    M = S_ext * 6.0
+    e = M / Pt
+    assert e > LARGO / 6.0, "El caso existe para que despegue"
+    a = 3.0 * (LARGO / 2.0 - e)
+    q_max = 2.0 * Pt / (a * B)
+    # Tramo 2, de s = 0 al extremo cargado: la cuña va de s = 6 − a a s = 6.
+    q_en_0 = q_max * (a - 6.0) / a if a > 6.0 else 0.0
+    R2 = B * (q_max + q_en_0) / 2.0 * min(a, 6.0)
+    k2 = tramo_loads(lay, t2, "X", W).service[0]
+    assert k2.P_kN == pytest.approx(R2 - W / 2.0, rel=1e-9)
+    k1 = tramo_loads(lay, t1, "X", W).service[0]
+    assert k1.P_kN + k2.P_kN == pytest.approx(2 * 260.0, rel=1e-9)
+
+
+def test_la_diferencia_va_en_su_propia_componente():
+    """Con composición: no es de ningún caso, y por eso ni estabiliza ni se reduce con el sismo."""
+    from engine.domain.loads import ComponentAction, LoadComposition
+
+    B = 1.0
+    lay = _corrida_con_vuelco("A", B, -1.0, 30.0)
+    columnas = []
+    for c in lay.columns:
+        def con(k):
+            return k.model_copy(update={"composition": LoadComposition(components=[ComponentAction(
+                case_name="CM", kind="CM", factor=1.0, P_kN=k.P_kN, Mx_kNm=k.Mx_kNm, My_kNm=k.My_kNm, Hx_kN=0.0, Hy_kN=0.0,
+            )], dead_load_factor=1.0)})
+        columnas.append(c.model_copy(update={"loads": LoadCaseSet(
+            service=[con(k) for k in c.loads.service], factored=[con(k) for k in c.loads.factored],
+        )}))
+    lay = lay.model_copy(update={"columns": columnas})
+    t1 = tributary_tramos(lay, ["A1", "A2"])[0]
+    k = tramo_loads(lay, t1, "X", B * LARGO * DF * GAMMA).service[0]
+    assert sum(c.P_kN for c in k.composition.components) == pytest.approx(k.P_kN, rel=1e-12)
+    assert k.composition.total("P_kN", {"CM"}) == pytest.approx(200.0 - 30.0 + 60.0, rel=1e-12)
+    reparto = [c for c in k.composition.components if c.kind == "REPARTO"]
+    assert len(reparto) == 1 and reparto[0].P_kN == pytest.approx(30.0 * 0.25, rel=1e-9)
+
+
+# --- Lo que la viga entrega a la corrida ----------------------------------------------------------
+
+def test_con_todo_simetrico_la_viga_restituye_el_momento_y_no_reparte_carga():
+    """ΔP = 0. La excentricidad de la resultante de la corrida en X queda en cero."""
+    B = 1.2
+    a, b = _lado("A", B, 200.0, 30.0, -1.0), _lado("E", B, 200.0, 30.0, +1.0)
+    tie = _vigas()[0]
+    ta, tb = tributary_tramos(a.layout, ["A1", "A2"])[0], tributary_tramos(b.layout, ["E1", "E2"])[0]
+    r = solve_beam_tie(tie, a, b, ta, tb, soil=SUELO, concrete=CONCRETO, steel=ACERO)
+    nodo = _nodo_de_viga(a, tie, ta, r.corrected.exterior, r.input_a, "X")
+    k = nodo.loads.service[0]
+    assert k.P_kN == pytest.approx(0.0, abs=1e-9)
+    # Momento de las cargas propias del tramo sobre el centro de la corrida:
+    t_col, t_muro = -(B / 2 - A_COL), -(B / 2 - A_MURO)
+    propio = 200.0 * t_col + 2 * 30.0 * t_muro
+    assert k.Mx_kNm + k.P_kN * t_col == pytest.approx(-propio, rel=1e-9)
+
+
+def test_el_reparto_con_tramos_coincide_con_la_recta_escrita_a_mano():
+    B1, B2, h1, h2 = 1.2, 0.8, 0.8, 0.8
+    a, b = _lado("A", B1, 200.0, 30.0, -1.0, h=h1), _lado("E", B2, 120.0, 30.0, +1.0, h=h2)
+    tie = _vigas()[0]
+    ta, tb = tributary_tramos(a.layout, ["A1", "A2"])[0], tributary_tramos(b.layout, ["E1", "E2"])[0]
+    r = solve_beam_tie(tie, a, b, ta, tb, soil=SUELO, concrete=CONCRETO, steel=ACERO)
+    d = r.corrected.distributions[0]
+    # Dos huellas de 6 m de largo; columna a 0,20 m de cada lindero; el muro a 0,075 m.
+    St = A_COL + 6.90 + A_COL
+    A1, A2 = B1 * 6.0, B2 * 6.0
+    x1, x2 = B1 / 2.0, St - B2 / 2.0
+    W1, W2 = A1 * DF * GAMMA, A2 * DF * GAMMA
+    xc = (A1 * x1 + A2 * x2) / (A1 + A2)
+    I = 6.0 * (B1**3 + B2**3) / 12.0 + A1 * (x1 - xc) ** 2 + A2 * (x2 - xc) ** 2
+    P1, P2 = 260.0, 180.0
+    Pt = P1 + P2 + W1 + W2
+    momento = 200.0 * A_COL + 60.0 * A_MURO + 120.0 * (St - A_COL) + 60.0 * (St - A_MURO) + W1 * x1 + W2 * x2
+    p = lambda s: Pt / (A1 + A2) + (momento - Pt * xc) / I * (s - xc)
+    R1 = 6.0 * B1 * (p(0.0) + p(B1)) / 2.0
+    assert d.R_ext_kN == pytest.approx(R1, rel=1e-9)
+    assert d.P_ext_corrected_kN == pytest.approx(R1 - W1, rel=1e-9)
+    assert d.P_ext_corrected_kN + d.P_int_corrected_kN == pytest.approx(P1 + P2, rel=1e-12)
+
+
+def test_lo_que_entrega_la_viga_no_resta_carga_estabilizante_por_haber_negado_un_caso():
+    """Defecto del 2026-11-08: el nodo guardaba cada caso del tramo negado aparte, y E.020 art. 20.1 lee
+    un aporte no muerto negativo como carga que resta. Con todo simétrico, el neto por caso es cero."""
+    from engine.domain.loads import ComponentAction, LoadComposition
+    from engine.soil.stability import stabilizing_axial_kN
+
+    def con_casos(lado):
+        columnas = []
+        for c in lado.layout.columns:
+            def k(x):
+                P_cm = 0.7 * x.P_kN
+                comp = [
+                    ComponentAction(case_name="CM", kind="CM", factor=1.0, P_kN=P_cm, Mx_kNm=0.7 * x.Mx_kNm, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0),
+                    ComponentAction(case_name="CV", kind="CV", factor=1.0, P_kN=x.P_kN - P_cm, Mx_kNm=0.3 * x.Mx_kNm, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0),
+                ]
+                return x.model_copy(update={"composition": LoadComposition(components=comp, dead_load_factor=1.0)})
+            columnas.append(c.model_copy(update={"loads": LoadCaseSet(
+                service=[k(x) for x in c.loads.service], factored=[k(x) for x in c.loads.factored],
+            )}))
+        return lado.model_copy(update={"layout": lado.layout.model_copy(update={"columns": columnas})})
+
+    B = 1.0
+    a, b = con_casos(_lado("A", B, 200.0, 30.0, -1.0)), con_casos(_lado("E", B, 200.0, 30.0, +1.0))
+    tie = _vigas()[0]
+    ta, tb = tributary_tramos(a.layout, ["A1", "A2"])[0], tributary_tramos(b.layout, ["E1", "E2"])[0]
+    r = solve_beam_tie(tie, a, b, ta, tb, soil=SUELO, concrete=CONCRETO, steel=ACERO)
+    nodo = _nodo_de_viga(a, tie, ta, r.corrected.exterior, r.input_a, "X")
+    n, exacta = stabilizing_axial_kN(nodo.loads.service[0], 0.0)
+    assert exacta and n == pytest.approx(0.0, abs=1e-6)
+
+
+def test_la_carga_de_la_viga_no_punzona_ni_cuenta_como_nudo_del_muro():
+    r = _sistema(_lado("A", 1.2, 200.0, 30.0, -1.0), _lado("E", 1.2, 200.0, 30.0, +1.0))
+    ids = {e.id for e in r.line_a.trace.entries}
+    assert "punching_A1" in ids and not any(i.startswith("punching_viga") for i in ids)
+    assert not any("viga" in i for i in ids)
+
+
+def test_el_resultado_trae_el_sistema_de_cada_eje_y_la_viga():
+    r = _sistema(_lado("A", 1.2, 200.0, 30.0, -1.0), _lado("E", 1.2, 200.0, 30.0, +1.0))
+    alcances = {e.scope for e in r.trace.entries}
+    assert {"eje_1", "eje_2", "viga_1", "viga_2"} <= alcances
+    assert r.beam_labels == ["1", "2"]
+    assert r.beam_clear_spans_m[0] == pytest.approx(A_COL + 6.90 + A_COL - 2 * 1.2, rel=1e-12)
+    assert all(e.hypotheses for e in r.trace.entries)
+
+
+def test_lindero_igual_o_sin_vigas_se_rechaza():
+    a = _lado("A", 1.2, 200.0, 30.0, -1.0)
+    with pytest.raises(ValueError, match="linderos opuestos"):
+        _sistema(a, a)
+    with pytest.raises(ValueError, match="sin vigas"):
+        solve_double_edge(
+            a, _lado("E", 1.2, 200.0, 30.0, +1.0), [], soil=SUELO, concrete=CONCRETO, steel=ACERO,
+            code=E060ConcreteCode(), contact_model=KernCheckModel(),
+            top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+        )
+
+
+# --- Torsión (L3 A) -------------------------------------------------------------------------------
+
+def test_el_umbral_es_la_ecuacion_11_19():
+    # 0,85·0,083·√21·(0,96²/4,0)·1000
+    assert torsion_threshold_kNm(1.2, 0.8, 21.0, 0.85) == pytest.approx(
+        0.85 * 0.083 * math.sqrt(21.0) * 0.96**2 / 4.0 * 1000.0, rel=1e-12
+    )
+
+
+def test_la_raiz_de_fc_se_limita_a_8_3_mpa():
+    assert torsion_threshold_kNm(1.0, 1.0, 100.0, 1.0) == pytest.approx(0.083 * 8.3 * 1.0 / 4.0 * 1000.0, rel=1e-12)
+
+
+def _entrada_torsion(r, et):
+    return next(e for e in r.trace.entries if e.id == f"strip_torsion_{et}")
+
+
+def test_tu_es_el_par_del_muro_de_medio_tramo():
+    """Simétrico, R·e = 0 en el tramo: Tu = 1,4·P_nudo·|t_muro| del único nudo de cada lado."""
+    B = 1.2
+    r = _sistema(_lado("A", B, 200.0, 30.0, -1.0), _lado("E", B, 200.0, 30.0, +1.0))
+    e = _entrada_torsion(r, "A")
+    esperado = 1.4 * 30.0 * (B / 2.0 - A_MURO)
+    assert e.result_value == pytest.approx(esperado, rel=1e-9)
+    assert e.status is CheckStatus.PASS and e.open_tbd is None
+
+
+def test_por_encima_del_umbral_queda_no_verificado_con_tbd_y_nunca_fail():
+    B = 1.2
+    r = _sistema(_lado("A", B, 200.0, 400.0, -1.0, h=0.5), _lado("E", B, 200.0, 400.0, +1.0, h=0.5))
+    e = _entrada_torsion(r, "A")
+    assert e.result_value >= torsion_threshold_kNm(B, 0.5, 21.0, 0.85)
+    assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd == "TBD-C17"
+
+
+# --- L4 A y L5 A ----------------------------------------------------------------------------------
+
+def _barra(**kw):
+    return select_face_rebar(
+        "superior", 8e-4, width_m=1.0, h_m=0.60, cover_m=0.05, fy_MPa=420.0, fc_MPa=21.0,
+        available_length_m=0.075, **kw,
+    )
+
+
+def test_el_minimo_sin_momento_no_exige_desarrollo():
+    sin = _barra(calculated_tension=False)
+    assert sin.development_ok and sin.status is not CheckStatus.FAIL
+    assert "Sin tracción calculada" in sin.development_note
+
+
+def test_con_tension_calculada_sigue_exigiendolo():
+    con = _barra()
+    assert not con.development_ok and con.status is CheckStatus.FAIL
+
+
+def _muro(declarado=False):
+    return StripDeclaration(
+        wall_label="A", wall_thickness_m=0.15, rigid_body="CUERPO_RIGIDO", wall_side_anchorage_declared=declarado,
+    )
+
+
+def test_hacia_el_lindero_el_desarrollo_se_calcula_a_traves_del_muro():
+    # Muro al ras del lindero en −X, con B = 1,2 m: el voladizo que gobierna va hacia +X.
+    offset = -(0.60 - 0.075)
+    e = wall_side_development_entry(_muro(), 0.40, offset, 0.60, 0.075, "lado +")
+    assert e.result_value == pytest.approx(0.15 - 0.075, abs=1e-12)
+    assert e.status is CheckStatus.NOT_VERIFIED and e.open_tbd is None
+
+
+def test_declarar_el_detalle_lo_deja_en_info():
+    offset = -(0.60 - 0.075)
+    e = wall_side_development_entry(_muro(True), 0.40, offset, 0.60, 0.075, "lado +")
+    assert e.status is CheckStatus.INFO
+    assert any("detalle de obra" in h for h in e.hypotheses)
+
+
+def test_con_voladizo_al_otro_lado_alcanza():
+    e = wall_side_development_entry(_muro(), 0.40, 0.0, 0.60, 0.075, "lado +")
+    # Muro centrado: t + (0,60 − 0,075) − 0,075.
+    assert e.result_value == pytest.approx(0.15 + 0.525 - 0.075, abs=1e-12)
+    assert e.status is CheckStatus.PASS
+
+
+def test_el_lado_que_gobierna_decide_cual_se_cruza():
+    offset = 0.60 - 0.075  # lindero en +X: gobierna el voladizo hacia −X
+    e = wall_side_development_entry(_muro(), 0.40, offset, 0.60, 0.075, "lado −")
+    assert e.result_value == pytest.approx(0.075, abs=1e-12)
+
+
+# --- La API --------------------------------------------------------------------------------------
+
+def _peticion(hook="90", declarado=True):
+    from copy import deepcopy
+
+    casos = [
+        {"name": "S1", "type": "SERVICIO", "P_kN": 0.0, "Mx_kNm": 0.0},
+        {"name": "U1", "type": "FACTORIZADA", "P_kN": 0.0, "Mx_kNm": 0.0},
+    ]
+
+    def cargas(P):
+        c = deepcopy(casos)
+        c[0]["P_kN"], c[1]["P_kN"] = P, 1.4 * P
+        return c
+
+    def linea(et, signo, borde):
+        columnas = [
+            {"label": f"{et}{i + 1}", "shape": "rectangular", "bx_m": 0.40, "by_m": 0.25,
+             "distance_from_first_m": y - NUDOS[0], "transverse_offset_m": -signo * A_COL,
+             "vertical_bar": '5/8"', "vertical_bar_hooked": True, "combinations": cargas(150.0)}
+            for i, y in enumerate(EJES)
+        ] + [
+            {"label": f"N{et}{i + 1}", "shape": "cuadrada", "bx_m": 0.0, "by_m": 0.0,
+             "element_type": "APOYO_SIN_SECCION",
+             "distance_from_first_m": y - NUDOS[0], "transverse_offset_m": -signo * A_MURO,
+             "combinations": cargas(30.0)}
+            for i, y in enumerate(NUDOS)
+        ]
+        return {
+            "label": et, "edge": borde, "columns": columnas,
+            "strip": {"wall_label": et, "wall_thickness_m": 0.15, "rigid_body_declaration": "CUERPO_RIGIDO",
+                      "wall_vertical_bar": "SIN_REFUERZO", "top_hook_type_transverse": hook,
+                      "wall_side_anchorage_declared": declarado},
+        }
+
+    return {
+        "project_name": "Prueba",
+        "line_a": linea("A", -1.0, "X_MIN"), "line_b": linea("E", +1.0, "X_MAX"),
+        "beams": [
+            {"label": str(i + 1), "column_a": f"A{i + 1}", "column_b": f"E{i + 1}", "axis_distance_m": 6.90,
+             "beam": {"b_m": 0.35, "h_m": 0.70, "d_m": 0.62, "support_mode": "SIN_APOYO",
+                      "self_weight_mode": "DESPRECIADO", "stiffness_declaration": "DECLARADA_POR_PROYECTISTA"}}
+            for i in range(2)
+        ],
+        "materials": {"fc_MPa": 21.0, "fy_MPa": 420.0},
+        "soil": {"qadm_kPa": 245.0, "gamma_kNm3": 18.0, "Df_m": DF},
+        "top_cover": {"case": "contacto_suelo_barras_pequenas"},
+        "search": {"width_step_m": 0.40, "h_min_m": 0.60, "h_max_m": 0.70, "h_step_m": 0.10, "max_systems": 100},
+    }
+
+
+def test_la_api_devuelve_alternativas_ordenadas_y_con_su_estado():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    r = TestClient(app).post("/api/design-double-edge", json=_peticion())
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["evaluated_count"] >= 1 and j["accepted_count"] >= 1, j["discard_summary"]
+    volumenes = [a["concrete_volume_m3"] for a in j["alternatives"]]
+    assert volumenes == sorted(volumenes)
+    primera = j["alternatives"][0]
+    assert primera["status_label"] in ("CONFORME", "ACEPTADA CON OBSERVACIONES", "NO VERIFICADA")
+    assert [v["label"] for v in primera["beams"]] == ["1", "2"]
+
+
+def test_la_memoria_rotula_el_sistema_y_rechaza_un_id_inexistente():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    cliente = TestClient(app)
+    r = cliente.post("/api/report-double-edge", json=_peticion())
+    assert r.status_code == 200, r.text
+    assert "doble lindero" in r.text and "Corrida A" in r.text and "Corrida E" in r.text
+    assert "strip_torsion_A" in r.text
+    r = cliente.post("/api/report-double-edge", json={**_peticion(), "alternative_id": "DL-999"})
+    assert r.status_code == 422 and "DL-999" in r.text
+
+
+def test_dos_lineas_del_mismo_lado_se_rechazan_en_la_peticion():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    p = _peticion()
+    p["line_b"]["edge"] = "X_MIN"
+    r = TestClient(app).post("/api/design-double-edge", json=p)
+    assert r.status_code == 422 and "linderos opuestos" in r.text
+
+
+def test_cambiar_de_unidades_no_cambia_el_resultado():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    cliente = TestClient(app)
+    base = cliente.post("/api/design-double-edge", json=_peticion()).json()
+    r = cliente.post("/api/units/rewrite", json={
+        "typology": "doble_lindero", "request": _peticion(),
+        "units": {"length": "cm", "force": "tonf", "moment": "tonf·m"},
+    })
+    assert r.status_code == 200, r.text
+    otra = cliente.post("/api/design-double-edge", json=r.json()["request"]).json()
+    assert otra["accepted_count"] == base["accepted_count"]
+    assert otra["alternatives"][0]["concrete_volume_m3"] == pytest.approx(
+        base["alternatives"][0]["concrete_volume_m3"], rel=1e-3
+    )

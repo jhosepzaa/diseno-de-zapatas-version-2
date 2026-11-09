@@ -51,6 +51,7 @@ from engine.foundation.strip_footing import (
     per_meter_transverse_demand,
     rigid_body_trace_entry,
     wall_punching_trace_entry,
+    wall_side_development_entry,
 )
 from engine.beam.beam_shear import BeamShearResult
 from engine.foundation.depth_solver import (
@@ -877,6 +878,8 @@ def solve_combined_footing(
     if entrada_sc is not None:
         trace.add(entrada_sc)
     for col in layout.columns:
+        if col.beam_connection:
+            continue  # lo que entrega una viga: ni es un elemento ni tiene sección que situar
         pl = col.placement
         cx0, cxB = pl.cantilevers_x(B)
         cy0, cyL = pl.cantilevers_y(L)
@@ -1205,6 +1208,7 @@ def solve_combined_footing(
         cara.rebar = select_face_rebar(
             cara.face, cara.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover,
             fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
+            calculated_tension=cara.face != "superior" or hay_negativo,
         )
 
     for etiqueta, cara in (("flexure_bottom", bottom), ("flexure_top", top)):
@@ -1335,7 +1339,10 @@ def solve_combined_footing(
     muro_offset = 0.0
     demanda_metro = None
     if strip is not None:
-        nudos = [c for c in layout.columns if c.placement.column.element_type == "APOYO_SIN_SECCION"]
+        nudos = [
+            c for c in layout.columns
+            if c.placement.column.element_type == "APOYO_SIN_SECCION" and not c.beam_connection
+        ]
         if not nudos:
             raise ValueError("Una zapata corrida necesita los nudos del muro (APOYO_SIN_SECCION).")
         desplazamientos = {
@@ -1401,6 +1408,11 @@ def solve_combined_footing(
                 status=estado_tira,
             )
         )
+        if armado is not None and demanda_metro.combo is not None:
+            trace.add(wall_side_development_entry(
+                strip, armado.ld_required_m, muro_offset, layout.transverse_width_m / 2.0, cover_bottom_m,
+                demanda_metro.side,
+            ))
         if estado_tira is CheckStatus.FAIL:
             motivo, aspecto = "sección insuficiente", "seccion"
             if armado is not None and not armado.development_ok:
@@ -1688,6 +1700,11 @@ def solve_combined_footing(
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
             assumed_db_mm=assumed_bar_diameter_mm, side_cover_m=cover_bottom_m,
             top_cover=top_cover, seismic_uplift_combos=levantamiento,
+            top_hooks=(
+                ("ninguno", "ninguno") if strip is None else
+                (strip.top_hook_type_transverse, "ninguno") if dir_transversal == "X" else
+                ("ninguno", strip.top_hook_type_transverse)
+            ),
         )
         res = r_col.y if dir_transversal == "Y" else r_col.x
         clave = (res.status.severity, res.Mu_kNm)

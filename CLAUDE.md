@@ -179,6 +179,8 @@ TBD de las tres tipologías:
 |---|---|---|
 | C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **cerrado en las tres** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05): el motor diseña el acero superior (`engine/foundation/top_reinforcement.py`) y `uplift_top_steel` toma su estado, sin TBD. En la combinada, desde que su diagrama longitudinal usa el contacto unilateral con despegue (decisión del proyectista del mismo día, `docs/fase12_implementacion_placas.md` §7 ter) |
 
+| C17 | Torsión de la corrida entre vigas de conexión por encima de φ·Tth (E.060 §11.6.4.1), doble lindero | **abierto.** Por debajo del umbral, PASS. Por encima, NO VERIFICADO con este TBD y nunca FAIL (L3 A, 2026-11-08): el motor no tiene diseño a torsión en zapatas |
+
 C2 quedó resuelto (k_s se cancela en cuerpo rígido); C3, C6–C10 son históricos; ver
 `docs/fase4_auditoria.html` antes de reutilizar su número. Los TBD nuevos toman el
 siguiente número libre.
@@ -359,6 +361,9 @@ Leer `docs/convenciones_ejes.md` y `docs/fase5a_estatica_viga.md` antes de tocar
 - **Cuerpo libre:** momentos antihorarios positivos, `Σ(s_i − s_c)·F_up + ΣM_app = 0`.
 - **Momento de columna:** `ex = Mx/Q` (E.050 28.1). En el cuerpo libre entra como
   `applied_moment_in_free_body(M) = −M`.
+- **De `s` a la planta:** `EdgeAnchor.s_direction()`, una sola regla. El momento de columna y la
+  excentricidad de cada zapata están en la planta, y `s` crece hacia −X o −Y con el lindero en X_MAX o
+  Y_MAX. Faltarla produjo dos defectos (`docs/fase13_defectos_signo_conectada.md`).
 - **Esfuerzos en la viga:** porción izquierda, `M(s) = ΣF_up·(s − s_i) + M_E050` para s > a;
   positivo = tracción abajo.
 - **Ruido numérico:** un extremo de diseño por debajo de la tolerancia de cierre de su
@@ -549,6 +554,22 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
   `docs/fase13_pasos2y3_decisiones.md`.
   - El f'c declarado del ciclópeo es el de DISEÑO, ≤ 10 MPa (§22.10.2.3).
   - El de la matriz se declara aparte, ≥ 14 MPa (§22.10.1 a).
+- **Doble lindero** (paso 5, L1 a L5, 2026-11-08, `docs/fase13_paso5_doble_lindero.md`):
+  - L1 A: solo `CUERPO_RIGIDO` con `EQUILIBRIO_EN_CIMENTACION`, la recta de presión del motor sobre
+    las dos huellas; la segunda zapata lleva su `anchor` en el borde opuesto.
+  - L2 A: `engine/foundation/double_edge.py`, un ancho por línea. Cada viga une dos tramos
+    tributarios; lo que entrega a la corrida entra como carga sin sección (`beam_connection`), que no
+    punzona. La búsqueda, en `engine/optimization/double_edge_generator.py`.
+  - L3 A: torsión de la corrida frente a φ·Tth; por encima, TBD-C17.
+  - L4 A, las tres tipologías: el mínimo de §21.12.2.4 sin momento negativo no tiene tracción
+    calculada (§15.6.2 y §12.1.1): se informa su desarrollo y no se exige. Es lectura adoptada.
+  - L5 A, corrida: el desarrollo inferior transversal se calcula también a través del muro. Si no
+    alcanza, NO VERIFICADO sin `open_tbd`; `wall_side_anchorage_declared` lo deja en INFO.
+  - L6 A: la carga vertical de cada eje es la reacción de la corrida sobre su tramo, por el contacto a
+    lo largo (D13-3 A), menos su peso; el momento sobre el eje de la corrida sigue siendo el de sus
+    cargas. Una sola pasada. La diferencia va en una componente `REPARTO`, que no estabiliza ni se reduce.
+  - La viga también puede ir a una zapata concéntrica de dimensiones declaradas (ejes 1 y 2, D13-4 A).
+  - P12-21 B en la corrida: `top_hook_type_transverse`.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;
   - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en

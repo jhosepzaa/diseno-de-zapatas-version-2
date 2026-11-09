@@ -210,7 +210,14 @@ def estimate_connected_search(
     # Que la interior no invada la exterior de partida: su mitad sobre la viga cabe entre
     # los ejes menos la zapata exterior más corta.
     a = holgura_lindero + el_col / 2.0
-    il_hi = min(il_hi, max(il_lo, 2.0 * (layout.axis_distance_m + a - el_lo)))
+    anclada = layout.interior.anchor
+    if anclada is None:
+        il_hi = min(il_hi, max(il_lo, 2.0 * (layout.axis_distance_m + a - el_lo)))
+    else:
+        # Doble lindero: arranca junto a su lindero y crece hacia la otra, como la exterior.
+        a2 = anclada.face_clearance_m + il_col / 2.0
+        il_lo = il_col + anclada.face_clearance_m + 0.30
+        il_hi = min(max(il_lo + 1.0, 1.6 * lado_i), max(il_lo, layout.axis_distance_m + a + a2 - el_lo))
 
     notas_linderos = []
     if limits is not None:
@@ -225,7 +232,7 @@ def estimate_connected_search(
                 "veces la holgura menor, porque el modelo de la conectada las supone centradas "
                 "sobre su columna en la dirección transversal"
             )
-        if limits.end_clearance_m is not None:
+        if limits.end_clearance_m is not None and anclada is None:
             il_hi = min(il_hi, il_col + 2.0 * limits.end_clearance_m)
             il_lo = min(il_lo, il_hi)
             notas_linderos.append("el lindero del fondo limita el largo de la zapata interior")

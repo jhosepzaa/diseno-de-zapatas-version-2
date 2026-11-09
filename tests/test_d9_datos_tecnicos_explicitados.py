@@ -75,9 +75,9 @@ def test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2():
         # estados del anclaje sin barra (docs/p12_20_revision_congelamiento.md). Hash anterior
         # a4269e94….
         "baseline.json": "14ce61f58d3f29040eaf033cc691b85937d8f4799adff3df2d2f05a4bf57a5df",
-        # Regenerado con aprobación el 2026-11-07: P12-20, opción A (mismo documento). Hash
-        # anterior 15cc406a….
-        "baseline_connected.json": "a0523d432ae6bc1d00fc6a62e46b1b7d35831d1d7395b49c0eda00fa8cb5e6bd",
+        # Regenerado con aprobación el 2026-11-08: signos de la conectada, Z3, Z12 y Z14
+        # (docs/fase13_defectos_signo_conectada.md). Hash anterior a0523d43….
+        "baseline_connected.json": "6c105b100280a4b29da42d9bb2de93ba308e881631206fdebafc349f37646422",
         "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
     }
     for nombre, esperado in hashes.items():
