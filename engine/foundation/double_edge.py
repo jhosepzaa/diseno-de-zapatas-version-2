@@ -736,6 +736,9 @@ class DoubleEdgeResult(BaseModel):
     far_footings: dict[str, FootingCandidate] = Field(
         default_factory=dict, description="Las zapatas concéntricas de los extremos que no son corrida.",
     )
+    far_footings_searched: list[str] = Field(
+        default_factory=list, description="Las que el programa buscó; las demás se declararon.",
+    )
     trace: CalculationTrace
     overall_status: CheckStatus
     discard_reasons: list[str] = Field(default_factory=list)
@@ -831,6 +834,7 @@ def solve_double_edge(
             far_cache[clave] = r
         return r
 
+    buscadas = [v.far_footing.label for v in ties if v.far_footing is not None and v.far_footing.B_m is None]
     ties = [con_dimensiones(v) for v in ties]
     resueltas = [resuelta(v) for v in ties]
 
@@ -898,5 +902,6 @@ def solve_double_edge(
         beam_labels=[r.tie.label for r in resueltas],
         beam_clear_spans_m=[r.footprints.interior.start_m - r.footprints.exterior.end_m for r in resueltas],
         far_footings=lejanas,
+        far_footings_searched=buscadas,
         trace=traza, overall_status=estado, discard_reasons=motivos,
     )

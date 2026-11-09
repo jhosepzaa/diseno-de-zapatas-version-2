@@ -214,8 +214,8 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
             <button className="cima-btn acento" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
               Diseñar planta
             </button>
-            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0 || aprobados.some(g=>g.tipologia==='doble_lindero')}
-              title={aprobados.some(g=>g.tipologia==='doble_lindero')?'La memoria conjunta del doble lindero espera su ampliación; use su informe específico.':'Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto'}
+            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0}
+              title="Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"
               onClick={() => {
                 if (!proyecto) return;
                 setError(null);

@@ -1611,6 +1611,7 @@ class DoubleEdgeFarFootingOut(BaseModel):
     h_m: float
     status: str
     status_label: str
+    searched: bool = Field(default=False, description="True si el programa buscó sus dimensiones")
 
 
 class DoubleEdgeAlternativeOut(BaseModel):

@@ -144,6 +144,7 @@ def _alternativa(a) -> schemas.DoubleEdgeAlternativeOut:
             schemas.DoubleEdgeFarFootingOut(
                 label=nombre, B_m=z.B_m, L_m=z.L_m, h_m=z.h_m, status=z.overall_status.value,
                 status_label=status_label(z.overall_status, ()),
+                searched=nombre in r.far_footings_searched,
             )
             for nombre, z in r.far_footings.items()
         ],

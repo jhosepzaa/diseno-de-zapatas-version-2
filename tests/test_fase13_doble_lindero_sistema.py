@@ -762,3 +762,31 @@ def test_cambiar_de_unidades_no_cambia_el_resultado():
     assert otra["alternatives"][0]["concrete_volume_m3"] == pytest.approx(
         base["alternatives"][0]["concrete_volume_m3"], rel=1e-3
     )
+
+
+
+# --- Origen de las zapatas lejanas (pedido de planta, 2026-11-09) ---------------------------------
+
+def test_el_resultado_dice_que_zapatas_se_buscaron():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    buscado = _sistema_buscado(far_search=FarFootingSearch())
+    assert set(buscado.far_footings_searched) == {"Z7", "Z8"}
+    declarado = solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_con_lejana(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert declarado.far_footings_searched == []
+
+
+def test_la_memoria_rotula_cada_zapata_segun_su_origen():
+    from engine.foundation.double_edge import FarFootingSearch
+    from engine.optimization.double_edge_generator import DoubleEdgeAlternative
+    from engine.reports.double_edge_report import render_double_edge_report_html
+
+    r = _sistema_buscado(far_search=FarFootingSearch())
+    a = DoubleEdgeAlternative(id="DL-1", width_a_m=1.0, width_b_m=1.0, h_a_m=0.8, h_b_m=0.8, result=r,
+                              concrete_volume_m3=1.0, steel_mass_kg=1.0)
+    t = render_double_edge_report_html(a, "Prueba")
+    assert "buscada por el programa" in t and "Dimensiones declaradas: se verifican" not in t

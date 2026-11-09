@@ -41,16 +41,24 @@ def _cuerpo(documento: str) -> tuple[str, str]:
 def _tabla_lejanas(result: DoubleEdgeResult, u: ReportUnits) -> str:
     if not result.far_footings:
         return ""
+    buscadas = set(result.far_footings_searched)
     filas = "".join(
         f"<tr><td>{_e(nombre)}</td><td>{_e(u.resultado(z.B_m, 'm')[0])} × {_e(u.resultado(z.L_m, 'm')[0])}</td>"
-        f"<td>{_e(u.resultado(z.h_m, 'm')[0])}</td><td>{_e(status_label(z.overall_status, ()))}</td></tr>"
+        f"<td>{_e(u.resultado(z.h_m, 'm')[0])}</td>"
+        f"<td>{'buscada por el programa' if nombre in buscadas else 'declarada'}</td>"
+        f"<td>{_e(status_label(z.overall_status, ()))}</td></tr>"
         for nombre, z in result.far_footings.items()
+    )
+    nota = (
+        "Las declaradas se verifican con las cargas corregidas, en la traza. Las buscadas son las de menor "
+        "volumen, cuadradas, cuyo eje no despega y que no fallan: heurística de búsqueda, no un criterio de "
+        "diseño, y se verifican igual."
     )
     return (
         "<h2>Zapatas concéntricas de las vigas que no llegan a la otra corrida</h2>"
-        "<p class='nota'>Dimensiones declaradas: se verifican con las cargas corregidas, en la traza, y "
-        "no se buscan.</p>"
-        f"<table><thead><tr><th>Zapata</th><th>B × L</th><th>h</th><th>Estado</th></tr></thead><tbody>{filas}</tbody></table>"
+        f"<p class='nota'>{nota}</p>"
+        "<table><thead><tr><th>Zapata</th><th>B × L</th><th>h</th><th>Dimensiones</th><th>Estado</th></tr></thead>"
+        f"<tbody>{filas}</tbody></table>"
     )
 
 
