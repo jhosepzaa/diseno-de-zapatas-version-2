@@ -221,6 +221,32 @@ Con B = 1,00 m y h = 0,80 m en las dos líneas el deslizamiento da FS = 1,247, j
 proyecto: se los declara la petición. Este barrido no los declara. Con ellos, las vigas de los ejes 3 a 6 quedarían
 NO VERIFICADAS por los cruces indicados en §4 ter.
 
+**L7, revisada por el proyectista:** §11.6 queda aplazado. TBD-C17 sigue vigente por encima del umbral.
+
+**L9 (declarable):** punzonamiento con la columna en tracción, `tension_punching_declared` por elemento, en las tres
+tipologías. Sin declarar, NO VERIFICADO; declarado, INFO, sin cálculo ni cambio de números. Diff vacío en los
+congelamientos. No levanta un FAIL.
+
+**Zapatas concéntricas buscadas.** Sin dimensiones, para cada corrida se toma la cuadrada de menor volumen cuyo eje no
+despegue y que no falle. Es heurística de búsqueda, declarada en la nota. El barrido filtra antes el despegue, sin las
+composiciones, guarda cada zapata por (viga, ancho y peralte de su corrida) y deja de resolver la segunda corrida si la
+primera ya falla: mismas 13 aceptadas, 737 descartadas y 240 sin plantear con y sin esa optimización.
+
+Ensayo real con todo esto (FS 1,25, L9 declarado en las columnas, y los demás supuestos de §4 ter): 13 aceptadas.
+
+| Alternativa | B (A / E) | h (A / E) | Volumen | Estado |
+|---|---|---|---|---|
+| DL-001 | 1,00 / 1,00 m | 0,80 / 0,80 m | 41,6 m³ | CONFORME |
+| DL-002 | 1,20 / 1,00 m | 0,80 / 0,80 m | 44,3 m³ | CONFORME |
+| DL-006 | 1,40 / 1,00 m | 0,80 / 0,80 m | 47,0 m³ | CONFORME |
+
+**Ese CONFORME tiene condiciones:** descansa en las declaraciones de §15.2.6, L5 A y L9, y en supuestos del ensayo
+(sección de viga, ganchos), y este barrido no declara los cruces de L8. Declarándolos, las vigas de los ejes 3 a 6
+quedan NO VERIFICADAS. **No es un diseño aprobado.**
+
+**Pantalla:** `ui/src/components/DobleLindero.tsx`, en Proyecto en planta → Doble lindero. Abre la petición de un archivo
+JSON y presenta la respuesta: no edita datos ni calcula. Falta que la planta derive esa petición.
+
 ## 5. Implementación prevista (tras las decisiones)
 
 1. `ConnectedElement.anchor` también en la interior y el modelo que resulte de §2 bis, con la interior
@@ -230,7 +256,6 @@ NO VERIFICADAS por los cruces indicados en §4 ter.
 4. Verificación de torsión según L3.
 5. API, memoria, pantalla y contrato a la planta.
 
-**Estado:** hechos del 1 al 4, la API (`/api/design-double-edge`, `/api/report-double-edge`) y la memoria. Los ejes
-1 y 2, de una corrida a una columna interior, los resuelve `BeamTie.far_footing` en el mismo sistema, porque su
-tramo también restituye el momento de la corrida. **Sin hacer:** la pantalla, la búsqueda de las zapatas
-concéntricas y la interferencia de las vigas.
+**Estado:** hechos del 1 al 5, con la pantalla de solo lectura de datos. Los ejes 1 y 2, de una corrida a una columna
+interior, los resuelve `BeamTie.far_footing` en el mismo sistema, porque su tramo también restituye el momento de la
+corrida. **Sin hacer:** que la planta derive la petición, con sus cruces.

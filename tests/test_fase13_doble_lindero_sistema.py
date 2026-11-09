@@ -399,6 +399,60 @@ def test_lindero_igual_o_sin_vigas_se_rechaza():
         )
 
 
+# --- Búsqueda de la zapata concéntrica -------------------------------------------------------------
+
+def test_los_candidatos_van_de_menor_a_mayor_volumen():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    c = FarFootingSearch(side_min_m=1.0, side_max_m=1.4, side_step_m=0.2, h_min_m=0.5, h_max_m=0.6, h_step_m=0.1).candidates()
+    volumenes = [s * s * h for s, h in c]
+    assert volumenes == sorted(volumenes) and len(c) == 6
+
+
+def _vigas_sin_dimensiones():
+    return [
+        v if v.far_footing is None else v.model_copy(update={"far_footing": v.far_footing.model_copy(
+            update={"B_m": None, "L_m": None, "h_m": None})})
+        for v in _vigas_con_lejana()
+    ]
+
+
+def _sistema_buscado(**kw):
+    return solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_sin_dimensiones(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"), **kw,
+    )
+
+
+def test_sin_dimensiones_toma_la_menor_viable_y_la_guarda():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    busqueda = FarFootingSearch()
+    cache: dict = {}
+    r = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    z = r.far_footings["Z7"]
+    assert z.B_m == z.L_m and not z.overall_status.discards
+    # Ninguna de menor volumen era viable: la primera del orden que pasa es esta.
+    assert (z.B_m, z.h_m) == cache[("1", 1.0, 0.80)]
+    assert (z.B_m, z.h_m) in busqueda.candidates()
+    # La guardada se reutiliza: con la caché rellena no se vuelve a buscar y da lo mismo.
+    otra = _sistema_buscado(far_search=busqueda, far_cache=cache)
+    assert otra.far_footings["Z7"].B_m == z.B_m
+
+
+def test_sin_dimensiones_ni_rango_se_rechaza():
+    with pytest.raises(ValueError, match="no hay rango de búsqueda"):
+        _sistema_buscado()
+
+
+def test_declarar_solo_una_parte_de_las_dimensiones_se_rechaza():
+    v = _vigas_con_lejana()[0]
+    with pytest.raises(ValueError, match="las tres dimensiones"):
+        BeamTie(label="1", column_a="A1", axis_distance_m=2.65, beam=v.beam,
+                far_footing=v.far_footing.model_copy(update={"h_m": None}))
+
+
 # --- Cruces de la viga (L8) -----------------------------------------------------------------------
 
 def _viga_con(*cruces):

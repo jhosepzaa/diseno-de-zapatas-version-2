@@ -91,7 +91,7 @@ function Distintivo({ estado, rotulo }: { estado: string | null | undefined; rot
 
 const NOMBRE_APROBACION = { pendiente: "Pendiente", aprobado: "Aprobado", rechazado: "Rechazado" } as const;
 
-export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual, diseno, onDiseno }: {
+export default function ProyectoCimentaciones({ borrador, onCambio, reference, onIndividual, onDisenoIndividual, onDobleLindero, diseno, onDiseno }: {
   borrador: BorradorPlanta;
   /** Cada llamada es un paso del historial de deshacer. */
   onCambio: (b: BorradorPlanta) => void;
@@ -100,6 +100,8 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   onIndividual: (tipologia: TipologiaPlanta, peticion: Record<string, unknown>) => Promise<void>;
   /** Pasa al diseño individual sin abrir ningún grupo. */
   onDisenoIndividual: () => void;
+  /** Fase 13: dos corridas en linderos opuestos unidas por vigas. */
+  onDobleLindero?: () => void;
   /** El último diseño de la planta y la firma del proyecto con que se pidió. Vive en `App`
    * para que no se pierda al ir y volver del diseño individual. */
   diseno: { firma: string; r: DisenoPlanta } | null;
@@ -233,6 +235,11 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
             <button className="cima-btn" onClick={onDisenoIndividual} title="El diseño de una cimentación suelta, con sus propios datos">
               Diseño individual
             </button>
+            {onDobleLindero && (
+              <button className="cima-btn" onClick={onDobleLindero} title="Dos corridas en linderos opuestos unidas por vigas">
+                Doble lindero
+              </button>
+            )}
           </div>
           <span className="cinta-rotulo">Vista</span>
         </div>

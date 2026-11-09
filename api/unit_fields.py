@@ -203,6 +203,12 @@ UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
     "search.h_min_m": "length",
     "search.h_max_m": "length",
     "search.h_step_m": "length",
+    "search.far_side_min_m": "length",
+    "search.far_side_max_m": "length",
+    "search.far_side_step_m": "length",
+    "search.far_h_min_m": "length",
+    "search.far_h_max_m": "length",
+    "search.far_h_step_m": "length",
 }
 
 

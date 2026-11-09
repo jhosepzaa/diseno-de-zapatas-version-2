@@ -30,7 +30,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from engine.analysis.connected_statics import correct_loads
+from engine.analysis.connected_statics import correct_loads, distribute_couple
 from engine.analysis.connecting_beam_statics import ConnectingBeamStatics, solve_connecting_beam
 from engine.beam.connecting_beam import ConnectingBeamResult, SeismicContext, design_connecting_beam
 from engine.codes.base import IConcreteCode
@@ -107,18 +107,48 @@ class LineSide(BaseModel):
     edge: str = Field(..., description="Borde de la corrida junto al lindero: X_MIN | X_MAX | Y_MIN | Y_MAX")
 
 
+class FarFootingSearch(BaseModel):
+    """Rango de una zapata concéntrica sin dimensiones declaradas. Cuadrada en planta."""
+
+    side_min_m: float = Field(default=1.0, gt=0)
+    side_max_m: float = Field(default=3.0, gt=0)
+    side_step_m: float = Field(default=0.2, gt=0)
+    h_min_m: float = Field(default=0.5, gt=0)
+    h_max_m: float = Field(default=0.8, gt=0)
+    h_step_m: float = Field(default=0.1, gt=0)
+
+    def candidates(self) -> list[tuple[float, float]]:
+        """(lado, peralte), de menor a mayor volumen."""
+        def rango(lo: float, hi: float, paso: float) -> list[float]:
+            n = int((hi - lo) / paso + 1e-9)
+            return [round(lo + i * paso, 9) for i in range(n + 1)]
+
+        return sorted(
+            ((s, h) for s in rango(self.side_min_m, self.side_max_m, self.side_step_m)
+             for h in rango(self.h_min_m, self.h_max_m, self.h_step_m)),
+            key=lambda c: (c[0] ** 2 * c[1], c[0]),
+        )
+
+
+FAR_SEARCH_NOTE = (
+    "Las zapatas concéntricas sin dimensiones declaradas se buscan cuadradas: para cada geometría de "
+    "corrida, la de menor volumen cuyo eje no despegue y que no falle. Es heurística de búsqueda, no un "
+    "criterio de diseño: cada una se verifica igual."
+)
+
+
 class FarFooting(BaseModel):
     """La zapata concéntrica del otro extremo, cuando la viga no llega a la otra corrida.
 
-    D13-4 A: en los ejes 1 y 2 la viga va de la corrida a la columna interior. Sus dimensiones se
-    declaran: el motor las verifica con las cargas corregidas y no las busca."""
+    D13-4 A: en los ejes 1 y 2 la viga va de la corrida a la columna interior. Si sus dimensiones se
+    declaran, el motor las verifica con las cargas corregidas. Si no, las busca (`FarFootingSearch`)."""
 
     label: str = Field(..., min_length=1)
     column: Column
     loads: LoadCaseSet
-    B_m: float = Field(..., gt=0)
-    L_m: float = Field(..., gt=0)
-    h_m: float = Field(..., gt=0)
+    B_m: float | None = Field(default=None, gt=0)
+    L_m: float | None = Field(default=None, gt=0)
+    h_m: float | None = Field(default=None, gt=0)
     hook_type_x: str = "ninguno"
     hook_type_y: str = "ninguno"
     top_hook_type_x: str = "ninguno"
@@ -160,6 +190,10 @@ class BeamTie(BaseModel):
             raise ValueError(f"Viga {self.label}: sin zapata concéntrica, debe nombrar una columna de cada corrida.")
         if self.far_footing is not None and n != 1:
             raise ValueError(f"Viga {self.label}: con zapata concéntrica, nombra una sola columna de corrida.")
+        if self.far_footing is not None:
+            dims = (self.far_footing.B_m, self.far_footing.L_m, self.far_footing.h_m)
+            if any(d is None for d in dims) and any(d is not None for d in dims):
+                raise ValueError(f"Viga {self.label}: declare las tres dimensiones de la zapata, o ninguna.")
         return self
 
 
@@ -370,13 +404,21 @@ class BeamStatics:
     design: ConnectingBeamResult
 
 
-def solve_beam_tie(
+class LineDiscarded(ValueError):
+    """Una corrida ya falla: en un barrido no hace falta resolver la otra para descartar el sistema."""
+
+    def __init__(self, reasons: list[str]):
+        super().__init__("; ".join(reasons))
+        self.reasons = reasons
+
+
+def _beam_system(
     tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo | None, tramo_b: Tramo | None,
-    *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
-    seismic: SeismicContext | None = None,
-    longitudinal_db_mm: float = 25.4, stirrup_diameter_mm: float = 9.525, n_legs: int = 2,
-) -> BeamStatics:
-    """El sistema plano de una viga y su diseño, con los motores existentes."""
+    *, soil: SoilProfile, concrete: MaterialConcrete, entradas: dict | None = None,
+) -> tuple[ConnectedFootingLayout, object, dict]:
+    """El sistema plano de una viga: (layout, huellas, lo que recibe de cada corrida).
+
+    `entradas` no depende de la zapata concéntrica: la búsqueda las reutiliza en cada tamaño."""
     eje_viga = a.edge[0]
 
     def peso(side: LineSide) -> float:
@@ -385,10 +427,11 @@ def solve_beam_tie(
             concrete_unit_weight_kNm3=concrete.unit_weight_kNm3, soil_unit_weight_kNm3=soil.gamma_kNm3,
         ).W_total_kN
 
-    entradas = {
-        "a": None if tramo_a is None else tramo_loads(a.layout, tramo_a, eje_viga, peso(a)),
-        "b": None if tramo_b is None else tramo_loads(b.layout, tramo_b, eje_viga, peso(b)),
-    }
+    if entradas is None:
+        entradas = {
+            "a": None if tramo_a is None else tramo_loads(a.layout, tramo_a, eje_viga, peso(a)),
+            "b": None if tramo_b is None else tramo_loads(b.layout, tramo_b, eje_viga, peso(b)),
+        }
 
     def extremo(side: LineSide, nombre: str, tramo: Tramo) -> ConnectedElement:
         return ConnectedElement(
@@ -425,7 +468,29 @@ def solve_beam_tie(
         ancho_i = b.layout.transverse_width_m
         int_B, int_L = (ancho_i, tramo_b.length_m) if eje_viga == "X" else (tramo_b.length_m, ancho_i)
         int_h = b.h_m
-    huellas = layout.footprints(ext_B, ext_L, lado_ext.h_m, int_B, int_L, int_h)
+    return layout, layout.footprints(ext_B, ext_L, lado_ext.h_m, int_B, int_L, int_h), entradas
+
+
+def _despega(layout: ConnectedFootingLayout, huellas, soil: SoilProfile, concrete: MaterialConcrete) -> str | None:
+    """La primera combinación cuya recta despega, sin calcular las composiciones. None si ninguna."""
+    interior = {k.name: k for k in layout.interior.loads.service + layout.interior.loads.factored}
+    for k in layout.exterior.loads.service + layout.exterior.loads.factored:
+        d = distribute_couple(layout, huellas, k, interior[k.name], soil, concrete.unit_weight_kNm3)
+        if d.uplift:
+            return f"«{d.combo_name}»: σ_min = {d.sigma_min_kPa:.2f} kPa"
+    return None
+
+
+def solve_beam_tie(
+    tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo | None, tramo_b: Tramo | None,
+    *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
+    seismic: SeismicContext | None = None,
+    longitudinal_db_mm: float = 25.4, stirrup_diameter_mm: float = 9.525, n_legs: int = 2,
+    entradas: dict | None = None,
+) -> BeamStatics:
+    """El sistema plano de una viga y su diseño, con los motores existentes."""
+    layout, huellas, entradas = _beam_system(tie, a, b, tramo_a, tramo_b, soil=soil, concrete=concrete, entradas=entradas)
+    eje_viga = a.edge[0]
     corregidas = correct_loads(layout, huellas, soil, concrete.unit_weight_kNm3)
     estatica = [
         solve_connecting_beam(layout, d, huellas)
@@ -623,6 +688,22 @@ def beam_crossing_entry(tie: BeamTie) -> CalculationTraceEntry:
     )
 
 
+def evaluate_far_footing(
+    f: FarFooting, cargas: LoadCaseSet, *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
+    code: IConcreteCode, contact_model: ContactPressureModel,
+) -> FootingCandidate:
+    """La zapata concéntrica con las cargas corregidas, con el motor de la aislada."""
+    return evaluate_candidate(
+        B_m=f.B_m, L_m=f.L_m, h_m=f.h_m, column=f.column, soil=soil, concrete=concrete, steel=steel,
+        load_case_set=cargas, code=code, contact_model=contact_model,
+        depth_params=DepthSearchParameters(
+            h_min_m=f.h_m, h_max_m=f.h_m, h_step_m=0.05,
+            hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
+            top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
+        ),
+    )
+
+
 def tributary_trace_entry(side: LineSide, tramos: list[Tramo]) -> CalculationTraceEntry:
     largos = [t.length_m for t in tramos]
     return CalculationTraceEntry(
@@ -665,8 +746,14 @@ def solve_double_edge(
     *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel, code: IConcreteCode,
     contact_model: ContactPressureModel, top_cover: TopCoverDeclaration,
     self_weight_dead_load_factor: float | None = None,
+    far_search: FarFootingSearch | None = None,
+    far_cache: dict | None = None,
+    stop_on_line_fail: bool = False,
 ) -> DoubleEdgeResult:
-    """Resuelve un candidato. Lanza ValueError si la geometría no permite plantear el sistema."""
+    """Resuelve un candidato. Lanza ValueError si la geometría no permite plantear el sistema.
+
+    `far_cache`: las zapatas buscadas solo dependen de la corrida de su viga (ancho y peralte), de modo
+    que el barrido las guarda en vez de repetirlas para cada geometría de la otra línea."""
     if a.edge[0] != b.edge[0] or a.edge == b.edge:
         raise ValueError("Las dos corridas deben estar en linderos opuestos, sobre el eje de las vigas.")
     eje_viga = a.edge[0]
@@ -680,6 +767,61 @@ def solve_double_edge(
     tramos_a = tramos_de(a, [v.column_a for v in ties if v.column_a is not None])
     tramos_b = tramos_de(b, [v.column_b for v in ties if v.column_b is not None])
 
+    def con_dimensiones(v: BeamTie) -> BeamTie:
+        """La viga con su zapata concéntrica dimensionada: la declarada o la menor viable."""
+        f = v.far_footing
+        if f is None or f.B_m is not None:
+            return v
+        if far_search is None:
+            raise ValueError(f"Viga {v.label}: la zapata {f.label} no tiene dimensiones y no hay rango de búsqueda.")
+        lado = a if v.column_a is not None else b
+        clave = (v.label, lado.layout.transverse_width_m, lado.h_m)
+        if far_cache is not None and clave in far_cache:
+            guardada = far_cache[clave]
+            if isinstance(guardada, str):
+                raise ValueError(guardada)
+            s, h = guardada
+            return v.model_copy(update={"far_footing": f.model_copy(update={"B_m": s, "L_m": s, "h_m": h})})
+        motivo = "ninguna del rango"
+        entradas = None
+        for s, h in far_search.candidates():
+            prueba = v.model_copy(update={"far_footing": f.model_copy(update={"B_m": s, "L_m": s, "h_m": h})})
+            try:
+                layout, huellas, entradas = _beam_system(
+                    prueba, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b),
+                    soil=soil, concrete=concrete, entradas=entradas,
+                )
+            except ValueError as exc:
+                motivo = str(exc)
+                continue
+            despegue = _despega(layout, huellas, soil, concrete)
+            if despegue is not None:
+                motivo = f"DESPEGUE con {s:.2f} m en {despegue}"
+                continue
+            try:
+                r = solve_beam_tie(
+                    prueba, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b),
+                    soil=soil, concrete=concrete, steel=steel, entradas=entradas,
+                )
+            except ValueError as exc:
+                motivo = str(exc)
+                continue
+            z = evaluate_far_footing(
+                prueba.far_footing, r.corrected.interior, soil=soil, concrete=concrete, steel=steel, code=code,
+                contact_model=contact_model,
+            )
+            if z.overall_status.discards:
+                motivo = f"la zapata {f.label} de {s:.2f} m no cumple"
+                continue
+            if far_cache is not None:
+                far_cache[clave] = (s, h)
+            return prueba
+        mensaje = f"DESPEGUE o FAIL en todas las zapatas {f.label} del rango (viga {v.label}): {motivo}"
+        if far_cache is not None:
+            far_cache[clave] = mensaje
+        raise ValueError(mensaje)
+
+    ties = [con_dimensiones(v) for v in ties]
     resueltas = [
         solve_beam_tie(
             v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
@@ -699,15 +841,9 @@ def solve_double_edge(
     nodos_a, nodos_b = nodos(a, "a"), nodos(b, "b")
 
     def zapata_lejana(r: BeamStatics) -> FootingCandidate:
-        f = r.tie.far_footing
-        return evaluate_candidate(
-            B_m=f.B_m, L_m=f.L_m, h_m=f.h_m, column=f.column, soil=soil, concrete=concrete, steel=steel,
-            load_case_set=r.corrected.interior, code=code, contact_model=contact_model,
-            depth_params=DepthSearchParameters(
-                h_min_m=f.h_m, h_max_m=f.h_m, h_step_m=0.05,
-                hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
-                top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
-            ),
+        return evaluate_far_footing(
+            r.tie.far_footing, r.corrected.interior, soil=soil, concrete=concrete, steel=steel, code=code,
+            contact_model=contact_model,
         )
 
     lejanas = {r.tie.far_footing.label: zapata_lejana(r) for r in resueltas if r.tie.far_footing is not None}
@@ -720,7 +856,10 @@ def solve_double_edge(
             self_weight_dead_load_factor=self_weight_dead_load_factor, strip=side.strip,
         )
 
-    r_a, r_b = corrida(a, nodos_a), corrida(b, nodos_b)
+    r_a = corrida(a, nodos_a)
+    if stop_on_line_fail and r_a.overall_status.discards:
+        raise LineDiscarded([f"[{a.label}] {m}" for m in r_a.discard_reasons])
+    r_b = corrida(b, nodos_b)
 
     traza = CalculationTrace()
     phi = code.phi_factors().cortante

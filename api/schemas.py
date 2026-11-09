@@ -1491,11 +1491,13 @@ class DoubleEdgeLineInput(BaseModel):
 
 
 class FarFootingInput(ConnectedColumnInput):
-    """La zapata concéntrica de una viga que no llega a la otra corrida (ejes 1 y 2, D13-4 A)."""
+    """La zapata concéntrica de una viga que no llega a la otra corrida (ejes 1 y 2, D13-4 A).
 
-    B_m: float = Field(..., gt=0)
-    L_m: float = Field(..., gt=0)
-    h_m: float = Field(..., gt=0)
+    Sin dimensiones, el programa busca la menor viable en `search`. Las tres, o ninguna."""
+
+    B_m: float | None = Field(default=None, gt=0)
+    L_m: float | None = Field(default=None, gt=0)
+    h_m: float | None = Field(default=None, gt=0)
 
 
 class BeamCrossingInput(BaseModel):
@@ -1529,6 +1531,12 @@ class DoubleEdgeSearchInput(BaseModel):
         default=1500, gt=0, description="Tope de sistemas: si se alcanza, la respuesta lo dice (`truncated`).",
     )
     self_weight_dead_load_factor: float | None = None
+    far_side_min_m: float = Field(default=1.0, gt=0)
+    far_side_max_m: float = Field(default=3.0, gt=0)
+    far_side_step_m: float = Field(default=0.2, gt=0)
+    far_h_min_m: float = Field(default=0.5, gt=0)
+    far_h_max_m: float = Field(default=0.8, gt=0)
+    far_h_step_m: float = Field(default=0.1, gt=0)
 
 
 class DoubleEdgeDesignRequest(BaseModel):

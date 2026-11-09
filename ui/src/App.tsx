@@ -10,6 +10,7 @@ import CombinedResultsView from "./components/CombinedResultsView";
 import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
+import DobleLindero from "./components/DobleLindero";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import PestanaAgente from "./components/PestanaAgente";
@@ -338,7 +339,7 @@ export default function App() {
   if (pestana === "agente" && !agenteAbierto) setAgenteAbierto(true);
   // Pestaña 03 (fase 8): las cimentaciones del proyecto en planta, o el diseño individual de
   // una cimentación. Arranca en el proyecto si ya tiene columnas.
-  const [vista03, setVista03] = useState<"proyecto" | "individual">(
+  const [vista03, setVista03] = useState<"proyecto" | "individual" | "doble">(
     () => (recuperarPlanta()?.elementos.length ? "proyecto" : "individual"));
   // Último diseño de la planta: sobrevive a ir y volver del diseño individual.
   const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
@@ -594,7 +595,7 @@ export default function App() {
   // La pestaña del navegador dice qué tipología está abierta.
   useEffect(() => {
     document.title = vista === "inicio" ? "CIMA · Inicio"
-      : pestana !== "cimentacion" || vista03 === "proyecto" ? "CIMA · Proyecto en planta"
+      : pestana !== "cimentacion" || vista03 !== "individual" ? "CIMA · Proyecto en planta"
       : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
   }, [tipologia, vista, pestana, vista03]);
 
@@ -697,7 +698,7 @@ export default function App() {
     viga: () => { setBeamResult(null); setCalculada((c) => ({ ...c, viga: undefined })); },
   };
   // Fuera del diseño individual: las pestañas 01, 02 y 04, y la 03 en el proyecto en planta.
-  const enPlanta = pestana !== "cimentacion" || vista03 === "proyecto";
+  const enPlanta = pestana !== "cimentacion" || vista03 !== "individual";
   // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
   // por el motor a sus propias unidades como cualquier proyecto que se abre.
   const abrirGrupoEnIndividual = async (t: Tipologia, peticion: Record<string, unknown>) => {
@@ -995,7 +996,7 @@ export default function App() {
         onInicio={() => setVista("inicio")}
         pestana={pestana}
         onPestana={setPestana}
-        vistaProyecto={pestana === "cimentacion" && vista03 === "proyecto"}
+        vistaProyecto={pestana === "cimentacion" && vista03 !== "individual"}
         onVistaProyecto={() => setVista03("proyecto")}
         // Fase 13: la planta y el detalle de acero aún no conocen la corrida; no se les manda.
         onConvertirEnPlanta={tipologia !== "viga" && !esCorrida ? convertirEnPlanta : undefined}
@@ -1015,9 +1016,14 @@ export default function App() {
           reference={reference}
           onIndividual={abrirGrupoEnIndividual}
           onDisenoIndividual={() => setVista03("individual")}
+          onDobleLindero={() => setVista03("doble")}
           diseno={disenoPlanta}
           onDiseno={setDisenoPlanta}
         />
+      )}
+
+      {pestana === "cimentacion" && vista03 === "doble" && (
+        <DobleLindero onVolver={() => setVista03("proyecto")} />
       )}
 
       {pestana === "columnas" && (
