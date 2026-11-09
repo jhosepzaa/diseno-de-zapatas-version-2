@@ -45,8 +45,9 @@ test("columnas y placas: insertar, cargas, editar y deshacer", async ({ page }) 
   await cinta.getByRole("button", { name: "Deshacer" }).click();
   await expect(page.getByRole("img", { name: "Planta con 3 elementos" })).toBeVisible();
 
-  // Las placas se dibujan pero quedan fuera de alcance (DI-3).
-  await cinta.getByRole("button", { name: "Placa", exact: true }).click();
+  // La placa en L se dibuja pero queda fuera de alcance (DI-3). La rectangular es una columna
+  // alargada (P12-1 A) y sí se diseña: no lleva ese aviso.
+  await cinta.getByRole("button", { name: "Placa en L", exact: true }).click();
   await page.mouse.click(caja.x + caja.width * 0.5, caja.y + caja.height * 0.3);
   await page.keyboard.press("Escape");
   await expect(page.getByText(/fuera de alcance \(DI-3\)/).first()).toBeVisible();
