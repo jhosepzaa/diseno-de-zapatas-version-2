@@ -214,10 +214,8 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
             <button className="cima-btn acento" disabled={!proyecto || aprobados.length === 0 || ocupado != null} onClick={disenar}>
               Diseñar planta
             </button>
-            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0 || aprobados.some(g => g.tipologia === 'corrida')}
-              title={aprobados.some(g => g.tipologia === 'corrida')
-                ? "Memoria conjunta de corridas pendiente de contrato; abra el grupo en diseño individual para su memoria de corrida."
-                : "Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"}
+            <button className="cima-btn" disabled={!proyecto || aprobados.length === 0}
+              title="Memoria de cálculo de todas las cimentaciones aprobadas, en las unidades del proyecto"
               onClick={() => {
                 if (!proyecto) return;
                 setError(null);
