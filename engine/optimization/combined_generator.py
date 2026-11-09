@@ -391,8 +391,11 @@ def generate_combined_alternatives(
     code: IConcreteCode,
     contact_model: ContactPressureModel,
     top_cover: TopCoverDeclaration,
+    strip=None,
 ) -> CombinedAlternativeSet:
     """Barre longitud, ancho y peralte, y devuelve las alternativas ACEPTADAS.
+
+    `strip` (`StripDeclaration`, Fase 13): verifica cada geometría como zapata corrida.
 
     Aceptada = ninguna verificación implementada la descarta (criterio NO_FAIL, decisión
     6). No significa que cumpla: el estado de cada una hay que leerlo, y las particiones
@@ -462,6 +465,7 @@ def generate_combined_alternatives(
                         layout, h, soil=soil, concrete=concrete, steel=steel,
                         code=code, contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
+                        strip=strip,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1

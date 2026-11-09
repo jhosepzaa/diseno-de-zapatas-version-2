@@ -135,6 +135,45 @@ def _fila_cara(titulo: str, cara, u: ReportUnits) -> str:
     )
 
 
+_NOTAS_FRANJAS = """<p class="nota"><b>Criterio de modelación del programa, no norma.</b> El ancho de franja, columna + d/2 a cada
+lado, es un criterio adoptado por el proyectista: E.060 §15.10.1 no fija ancho de franja para
+zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con una sola
+columna. El momento de cada franja no depende de ese ancho: es el de la carga de su columna, en
+equilibrio con su excentricidad transversal —momento transversal y desplazamiento—, envolvente
+de todas las combinaciones factorizadas y de los dos voladizos.</p>
+<p class="nota"><b>Acero transversal fuera de las franjas.</b> E.060 §15.10.4 exige en las zapatas
+combinadas el refuerzo mínimo de §10.5.4, que remite a la cuantía de §9.7. En la longitud que no
+cubren las franjas se dispone ese mínimo, ρ·L·h, en la cara inferior; en su ancho se anota esa
+longitud. Interpretación declarada: la «dirección de la luz» de §10.5.4 incluye la transversal,
+porque ahí la zapata trabaja a flexión.</p>"""
+
+
+def _nota_proporcion(result, es_corrida: bool) -> str:
+    if es_corrida:
+        return (
+            f"<p>E.050 <b>5.17</b> define la cimentación continua con L &gt; 10·B: la proporción de "
+            f"esta zapata es <b>{result.shape_ratio:.2f}</b> "
+            f"({'es continua' if result.shape_ok else 'NO es continua: es una zapata'}).</p>"
+        )
+    return (
+        f"<p>E.050 <b>art. 23.3</b> limita la zapata combinada a L ≤ 10·B: la proporción de esta "
+        f"zapata es <b>{result.shape_ratio:.2f}</b> "
+        f"({'admisible' if result.shape_ok else 'FUERA DE RANGO'}).</p>"
+    )
+
+
+def _nota_corrida_transversal(result) -> str:
+    """Fase 13: la fila de abajo es la de toda la longitud; aquí se explica su lectura."""
+    from engine.foundation.strip_footing import STRIP_PER_METER_NOTE
+
+    f = result.transverse_strips[0]
+    return (
+        f"<p class='nota'>{_e(STRIP_PER_METER_NOTE)} La tabla da el total en la longitud armada: "
+        f"Mu por metro = {f.Mu_kNm / f.strip_width_m:.2f} kN·m/m y As por metro = "
+        f"{f.As_design_m2 * 1e4 / f.strip_width_m:.2f} cm²/m.</p>"
+    )
+
+
 def _fila_superior_transversal(result) -> str:
     """Fase 12 (TBD-C16 en la combinada): acero superior TRANSVERSAL, tal como lo dio el motor."""
     t = getattr(result, "top_reinforcement_transverse", None)
@@ -167,8 +206,9 @@ def _combo_de(result: CombinedFootingResult, check_id: str) -> str:
 def render_combined_report_html(
     result: CombinedFootingResult, titulo: str, units: ReportUnits | None = None,
     *, loads: "list[tuple[str, object]] | None" = None, combinations_note: str | None = None,
+    es_corrida: bool = False,
 ) -> str:
-    """Memoria de cálculo autocontenida de una zapata combinada.
+    """Memoria de cálculo autocontenida de una zapata combinada, o corrida con `es_corrida`.
 
     `CLAUDE.md` §14: indica el estado —con el rótulo del vocabulario único—, qué
     verificaciones no son conformes, los TBD abiertos y los criterios del programa que
@@ -312,7 +352,7 @@ def render_combined_report_html(
 {PRINT_CSS}</style></head><body>
 
 <h1>{_e(titulo)}</h1>
-<p><b>Zapata combinada</b> — {u.fmt(result.B_m, 'length')} × {u.fmt(result.L_m, 'length')} ×
+<p><b>{'Zapata corrida' if es_corrida else 'Zapata combinada'}</b> — {u.fmt(result.B_m, 'length')} × {u.fmt(result.L_m, 'length')} ×
 {u.con(result.h_m, 'length')} ·
 dirección longitudinal <b>{_e(result.longitudinal_direction)}</b> ·
 estado <span class="{_ESTADO_CLASE.get(result.overall_status, 'info')}">{_e(result.overall_status.value)}</span>
@@ -337,8 +377,7 @@ combinada no figura en esa lista, de modo que aplicarlo aquí es una <b>lectura 
 analogía</b> bajo §15.10.1, no una prescripción literal. §15.4.2, que fija la sección crítica en
 la cara de la columna, está escrito «para una zapata aislada».
 <b>§15.10.2</b> prohíbe el Método Directo del Capítulo 13; no se emplea.</p>
-<p>E.050 <b>art. 23.3</b> limita la zapata combinada a L ≤ 10·B: la proporción de esta zapata es
-<b>{result.shape_ratio:.2f}</b> ({'admisible' if result.shape_ok else 'FUERA DE RANGO'}).</p>
+{_nota_proporcion(result, es_corrida)}
 
 {envolvente}
 <h2>2. Diagramas de cortante y momento</h2>
@@ -365,23 +404,14 @@ cortante longitudinal: <b>{_e(_combo_de(result, "shear_longitudinal"))}</b>.
 tracción por flexión no puede bajar de ρ = 0,0012. El recubrimiento de la cara superior se
 declara según <b>§7.7.1</b> — no se supone, porque la tabla no da un valor único para esa cara.</p>
 
-<h2>4. Franjas transversales</h2>
+<h2>4. {'Flexión transversal, por metro' if es_corrida else 'Franjas transversales'}</h2>
+{_nota_corrida_transversal(result) if es_corrida else ''}
 <table>
-<thead><tr><th>Columna</th><th>Ancho franja ({_e(u.label('length'))})</th>
+<thead><tr><th>{'Muro' if es_corrida else 'Columna'}</th><th>{'Longitud armada' if es_corrida else 'Ancho franja'} ({_e(u.label('length'))})</th>
 <th>Voladizo ({_e(u.label('length'))})</th>
 <th>Mu ({_e(u.label('moment'))})</th><th>As (cm²)</th><th>Armado</th></tr></thead>
 <tbody>{filas_franja}</tbody></table>
-<p class="nota"><b>Criterio de modelación del programa, no norma.</b> El ancho de franja, columna + d/2 a cada
-lado, es un criterio adoptado por el proyectista: E.060 §15.10.1 no fija ancho de franja para
-zapatas de varias columnas, y §15.4.4.2 reparte la dirección corta de una zapata con una sola
-columna. El momento de cada franja no depende de ese ancho: es el de la carga de su columna, en
-equilibrio con su excentricidad transversal —momento transversal y desplazamiento—, envolvente
-de todas las combinaciones factorizadas y de los dos voladizos.</p>
-<p class="nota"><b>Acero transversal fuera de las franjas.</b> E.060 §15.10.4 exige en las zapatas
-combinadas el refuerzo mínimo de §10.5.4, que remite a la cuantía de §9.7. En la longitud que no
-cubren las franjas se dispone ese mínimo, ρ·L·h, en la cara inferior; en su ancho se anota esa
-longitud. Interpretación declarada: la «dirección de la luz» de §10.5.4 incluye la transversal,
-porque ahí la zapata trabaja a flexión.</p>
+{'' if es_corrida else _NOTAS_FRANJAS}
 
 <h2>5. Punzonamiento por columna</h2>
 <table>
@@ -445,8 +475,7 @@ diagrama. El concreto solo sigue siendo el mecanismo resistente.</li>
 <li><b>Momento de diseño longitudinal: máximo del diagrama, incluidos los ejes de columna.</b>
 E.060 no fija la sección crítica de flexión de la zapata combinada (§15.4.2 es para la aislada);
 tomar el máximo en toda la longitud es la lectura más conservadora.</li>
-<li><b>Ancho de las franjas transversales</b>, columna + d/2 a cada lado: criterio del programa
-adoptado por el proyectista (apartado 4).</li>
+{'<li><b>Flexión transversal por metro</b>, con la presión pico: criterio decidido por el proyectista (apartado 4).</li>' if es_corrida else '<li><b>Ancho de las franjas transversales</b>, columna + d/2 a cada lado: criterio del programa adoptado por el proyectista (apartado 4).</li>'}
 </ul>
 
 <h2>11. Traza de cálculo</h2>

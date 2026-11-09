@@ -25,6 +25,7 @@ from engine.units.unit_registry import KIND_TABLES
 PETICIONES = {
     "DesignRequest": schemas.DesignRequest,
     "CombinedDesignRequest": schemas.CombinedDesignRequest,
+    "StripDesignRequest": schemas.StripDesignRequest,
     "ConnectedDesignRequest": schemas.ConnectedDesignRequest,
     "BeamDesignRequest": schemas.BeamDesignRequest,
 }

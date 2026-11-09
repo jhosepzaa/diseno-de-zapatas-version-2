@@ -109,13 +109,14 @@ def build_combined_visual_bars(
     for franja in r.transverse_strips:
         rb = franja.rebar
         col = por_etiqueta.get(franja.column_label)
-        if rb is None or col is None:
+        # En la corrida la franja es la del muro y ocupa toda la longitud: no hay columna.
+        if rb is None or (col is None and franja.strip_width_m < largo - 1e-9):
             continue
         db = rb.diameter_mm / 1000.0
         z = rec + db_inf + db / 2.0
         tramo = ancho - 2.0 * rec
         ancho_franja = min(franja.strip_width_m, disponible)
-        centro = col.offset_x_m if eje == "X" else col.offset_y_m
+        centro = 0.0 if col is None else (col.offset_x_m if eje == "X" else col.offset_y_m)
         limite = (disponible - ancho_franja) / 2.0
         centro = min(max(centro, -limite), limite)
         dibujadas.append((centro - ancho_franja / 2.0, centro + ancho_franja / 2.0))
