@@ -47,7 +47,7 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
             ".".join(str(p) for p in e["loc"]) + f": {e['msg']}"
             for e in exc.errors(include_context=False, include_input=False, include_url=False)
         ]
-    if tipologia in ("combinada", "corrida"):
+    if tipologia in ("combinada", "corrida", "doble_lindero"):
         # F11-3: el DTO permite omitirlo por compatibilidad; el dominio exige la declaración.
         # Se reutiliza su validador, sin reproducir opciones ni valores normativos.
         from engine.reinforcement.face_reinforcement import TopCoverDeclaration
@@ -55,10 +55,21 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
             TopCoverDeclaration(**dto.top_cover.model_dump()).resolve_mm()
         except ValueError as exc:
             return None, [f"top_cover: recubrimiento de la cara superior no declarado o inválido: {exc}"]
+    if tipologia=='doble_lindero':
+        from api.mapping import build_beam_spec
+        for v in dto.beams:
+            try:build_beam_spec(v.beam,dto.units)
+            except ValueError as exc:return None,[f'beams.{v.label}.beam: {exc}']
     return dto, []
 
 
 def disenar(tipologia: str, dto: BaseModel) -> Resultado:
+    if tipologia=='doble_lindero':
+        from planta.doble_lindero import disenar as doble
+        try:
+            return doble(dto)
+        except ValueError as exc:
+            return Resultado(tipologia,error=str(exc))
     from api import server
 
     funcion = {"aislada": server.design, "combinada": server.design_combined,

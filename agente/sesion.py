@@ -110,6 +110,8 @@ class Sesion:
         salida['revision_lindero_vigente'] = vigente(p.revision_lindero, p.terreno.lote.vertices if p.terreno.lote else [])
         salida["tarjetas_pendientes"] = [t.a_json() for t in self.tarjetas.values() if t.estado == "pendiente"]
         salida["conocimiento_contextual"] = consultar()
+        from agente.memoria import contexto
+        salida['memoria_revisada']=contexto(p)
         from planta.barras import efectivos
         salida['barras_verticales_efectivas'] = [efectivos(e) for e in p.elementos if not e.fuera_de_alcance]
         if d.revisar_lindero is not None or d.estimar_alineacion:
@@ -313,6 +315,10 @@ class Sesion:
         base = base_de(proyecto, tipologia, miembros)
         miembros = ordenar_miembros(proyecto, tipologia, miembros, base)
         peticion = derivacion.peticion_efectiva(proyecto, tipologia, miembros, base)
+        if tipologia=='doble_lindero':
+            from planta.doble_lindero import precontencion
+            if any(t.status is CheckStatus.FAIL for t in precontencion(proyecto,peticion)):
+                raise ValueError('El doble lindero propuesto invade el lote con las zapatas concéntricas mínimas. No se presenta como solución: revisar el lindero frontal con el proyectista y el motor.')
         _, faltan = motor.validar_peticion(tipologia, peticion)
         if faltan:
             raise ValueError(f"Faltan datos del grupo {tipologia}. Declárelos en 03 Cimentaciones › Datos de grupo: "
@@ -438,7 +444,7 @@ def _traza_motor(ev: Evaluacion, alternativa: str | None = None) -> list[dict]:
         return []
     objetivo = alternativa or (ev.elegida.id if ev.elegida else None)
     r = ev.resultado.respuesta
-    if ev.tipologia in ("aislada", "combinada", "corrida"):
+    if ev.tipologia in ("aislada", "combinada", "corrida", "doble_lindero"):
         for a in r.get("top", []):
             if a.get("id") == objetivo:
                 return a.get("trace", [])

@@ -9,11 +9,13 @@ from api import mapping, schemas
 from api.mapping import length_to_m
 from engine.codes.peru.e060_concrete import E060ConcreteCode
 from engine.domain.column import Column
+from engine.beam.beam_depth_search import BeamDepthSearch
 from engine.foundation.double_edge import BeamCrossing, BeamTie, FarFooting, FarFootingSearch
 from engine.optimization.combined_generator import ColumnSpec
 from engine.optimization.double_edge_generator import (
     DoubleEdgeSearch,
     DoubleEdgeSet,
+    FarLineSpec,
     StripLine,
     generate_double_edge,
 )
@@ -82,8 +84,17 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
             BeamTie(
                 label=v.label, column_a=v.column_a, column_b=v.column_b,
                 far_footing=None if v.far_footing is None else _zapata_lejana(request, v.far_footing),
+                far_line=v.far_line, far_column=v.far_column,
                 axis_distance_m=length_to_m(v.axis_distance_m, units.length),
                 beam=mapping.build_beam_spec(v.beam, units),
+                depth_search=None if v.depth_search is None else BeamDepthSearch(
+                    cover_mm=TopCoverDeclaration(
+                        case=v.depth_search.cover.case, explicit_mm=v.depth_search.cover.explicit_mm,
+                    ).resolve_mm()[0],
+                    stirrup_designation=v.depth_search.stirrup_designation,
+                    step_m=length_to_m(v.depth_search.step_m, units.length),
+                    max_factor=v.depth_search.max_factor,
+                ),
                 crossings=[
                     BeamCrossing(
                         label=c.label, s_m=length_to_m(c.s_m, units.length), t_m=length_to_m(c.t_m, units.length),
@@ -113,6 +124,16 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
         ),
         soil=soil, concrete=concrete, steel=steel, code=E060ConcreteCode(),
         contact_model=mapping.contact_model_for(request.soil), top_cover=top_cover,
+        far_lines=[
+            FarLineSpec(
+                label=f.label, specs=_specs(request, f), longitudinal_direction=f.longitudinal_direction,
+                start_clearance_m=length_to_m(f.start_clearance_m, units.length),
+                hook_type_longitudinal=f.hook_type_longitudinal, hook_type_transverse=f.hook_type_transverse,
+                **{k: length_to_m(getattr(f, k), units.length) for k in (
+                    "width_min_m", "width_max_m", "width_step_m", "h_min_m", "h_max_m", "h_step_m")},
+            )
+            for f in request.far_lines
+        ],
     )
 
 
@@ -124,6 +145,11 @@ def _no_conformes(trace) -> list[schemas.DoubleEdgeCheckOut]:
         for e in trace.entries
         if e.status not in (CheckStatus.PASS, CheckStatus.INFO)
     ]
+
+
+def _inicio_a_primera(layout) -> float:
+    """El lindero de la combinada interior está en el extremo de menor coordenada (`build_layout`)."""
+    return min(layout.longitudinal_position_m(c) for c in layout.columns)
 
 
 def _alternativa(a) -> schemas.DoubleEdgeAlternativeOut:
@@ -144,13 +170,28 @@ def _alternativa(a) -> schemas.DoubleEdgeAlternativeOut:
             schemas.DoubleEdgeFarFootingOut(
                 label=nombre, B_m=z.B_m, L_m=z.L_m, h_m=z.h_m, status=z.overall_status.value,
                 status_label=status_label(z.overall_status, ()),
+                searched=nombre in r.far_footings_searched,
             )
             for nombre, z in r.far_footings.items()
+        ],
+        far_lines=[
+            schemas.DoubleEdgeFarLineOut(
+                label=nombre,
+                length_m=res.B_m if res.longitudinal_direction == "X" else res.L_m,
+                width_m=res.L_m if res.longitudinal_direction == "X" else res.B_m,
+                h_m=res.h_m,
+                start_to_first_column_m=_inicio_a_primera(r.far_line_sides[nombre].layout),
+                status=res.overall_status.value, status_label=status_label(res.overall_status, ()),
+            )
+            for nombre, res in r.far_lines.items()
         ],
         not_conforming=_no_conformes(r.trace) + [
             c.model_copy(update={"scope": "corrida_a"}) for c in _no_conformes(r.line_a.trace)
         ] + [
             c.model_copy(update={"scope": "corrida_b"}) for c in _no_conformes(r.line_b.trace)
+        ] + [
+            c.model_copy(update={"scope": f"combinada_{nombre}"})
+            for nombre, res in r.far_lines.items() for c in _no_conformes(res.trace)
         ],
         discard_reasons=r.discard_reasons,
     )

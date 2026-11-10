@@ -276,7 +276,7 @@ def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
 
 def _transverse_outside_strips(
     layout, tiras, transversal: str, dim_transversal: float, h_m: float, cover_m: float,
-    concrete, steel, code,
+    concrete, steel, code, hook_type: str = "ninguno",
 ) -> "TransverseOutsideStrips | None":
     """D-1c: el mínimo de §15.10.4 → §10.5.4 → §9.7 en la longitud fuera de las franjas."""
     from engine.reinforcement.rebar_geometry import development_length_available
@@ -309,6 +309,7 @@ def _transverse_outside_strips(
     rb = select_face_rebar(
         "inferior", As_min, width_m=L_fuera, h_m=h_m, cover_m=cover_m,
         fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
+        hook_type=hook_type,
     )
     return TransverseOutsideStrips(
         length_m=L_fuera, rho_min=rho, As_min_m2=As_min, rebar=rb, status=rb.status,
@@ -641,8 +642,13 @@ def solve_combined_footing(
     assumed_bar_diameter_mm: float = 16.0,
     self_weight_dead_load_factor: float | None = None,
     strip: StripDeclaration | None = None,
+    bottom_hooks: tuple[str, str] = ("ninguno", "ninguno"),
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
+
+    `bottom_hooks` = ganchos DECLARADOS de la parrilla inferior, (longitudinal, transversal). Nunca se
+    suponen; sin declarar, barra recta, como siempre. Es la regla de la aislada y la conectada
+    (`hook_type_x/_y`), que la combinada no tenía (2026-11-10, al aparecer la combinada contra la calle).
 
     `strip` (Fase 13, D13-1 A): la verifica como ZAPATA CORRIDA, otra tipología que comparte el
     modelo longitudinal. Exige L > 10B y diseña el sentido transversal por metro
@@ -1210,6 +1216,7 @@ def solve_combined_footing(
             cara.face, cara.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover,
             fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
             calculated_tension=cara.face != "superior" or hay_negativo,
+            hook_type=bottom_hooks[0] if cara.face == "inferior" else "ninguno",
         )
 
     for etiqueta, cara in (("flexure_bottom", bottom), ("flexure_top", top)):
@@ -1459,6 +1466,7 @@ def solve_combined_footing(
                 "inferior", res.As_design_m2, width_m=ancho_franja, h_m=h_m,
                 cover_m=cover_bottom_m, fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
                 available_length_m=max(voladizo - (b_col - b_sec) / 2.0 - cover_bottom_m, 0.0),
+                hook_type=bottom_hooks[1],
             )
             if res.As_design_m2 == res.As_design_m2
             else None
@@ -1517,6 +1525,7 @@ def solve_combined_footing(
     # En la corrida el armado transversal corre en toda la longitud: no hay nada fuera.
     fuera = None if strip is not None else _transverse_outside_strips(
         layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
+        hook_type=bottom_hooks[1],
     )
     if fuera is not None:
         rb = fuera.rebar

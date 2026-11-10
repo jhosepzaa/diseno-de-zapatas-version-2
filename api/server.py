@@ -25,6 +25,7 @@ from api.productivity import router as productivity_router
 from api.column_transfer import router as column_transfer_router
 from api.planta_proyecto import router as planta_proyecto_router
 from api.planta_corridas import router as planta_corridas_router
+from api.planta_doble_lindero import router as planta_doble_router
 from api.planta_etabs import router as planta_etabs_router
 from api.planta_agente import router as planta_agente_router
 from api.pendientes import router as pendientes_router
@@ -66,6 +67,7 @@ app.include_router(productivity_router)
 app.include_router(column_transfer_router)
 app.include_router(planta_proyecto_router)
 app.include_router(planta_corridas_router)
+app.include_router(planta_doble_router)
 app.include_router(planta_etabs_router)
 app.include_router(planta_agente_router)
 app.include_router(sitio_e030_router)
@@ -198,6 +200,7 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
 
 _CAMPOS_ADITIVOS = {
     "interior_anchor", "wall_side_anchorage_declared", "top_hook_type_transverse", "tension_punching_declared",
+    "depth_search", "crossings", "far_line", "far_column", "far_lines",
 }
 
 

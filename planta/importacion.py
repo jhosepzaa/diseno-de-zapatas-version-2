@@ -226,6 +226,7 @@ def vista_previa(proyecto: dict, lectura: dict, cfg: ConfiguracionImportacion) -
         if vinculado is not None: c['id']=vinculado.id
         previo=existentes.get(c['id'])
         if previo is not None:
+            c['tension_punching_declared']=previo.tension_punching_declared
             if c['tipo']=='muro' and c.get('confinado') is None:
                 c['confinado']=previo.confinado
             for k in ('vertical_bar','vertical_bar_hooked'):

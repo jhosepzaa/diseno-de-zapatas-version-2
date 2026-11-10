@@ -10,7 +10,7 @@ import CombinedResultsView from "./components/CombinedResultsView";
 import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
-import DobleLindero from "./components/DobleLindero";
+import DobleProyecto from "./agente/DobleProyecto";
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import PestanaAgente from "./components/PestanaAgente";
@@ -344,6 +344,7 @@ export default function App() {
   // una cimentación. Arranca en el proyecto si ya tiene columnas.
   const [vista03, setVista03] = useState<"proyecto" | "individual" | "doble">(
     () => (recuperarPlanta()?.elementos.length ? "proyecto" : "individual"));
+  const [peticionDoble,setPeticionDoble]=useState<Record<string,unknown>|null>(null);
   // Último diseño de la planta: sobrevive a ir y volver del diseño individual.
   const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
@@ -696,6 +697,7 @@ export default function App() {
   // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
   // por el motor a sus propias unidades como cualquier proyecto que se abre.
   const abrirGrupoEnIndividual = async (tipoGrupo: TipologiaPlanta, peticion: Record<string, unknown>) => {
+    if(tipoGrupo==="doble_lindero"){setPeticionDoble(peticion);setVista03("doble");return;}
     const t = tipoGrupo === "corrida" ? "combinada" : tipoGrupo;
     const unidades = peticion.units as UnitsInput;
     const validada = await rewriteUnits(t, peticion as { units: UnitsInput }, unidades);
@@ -1010,14 +1012,14 @@ export default function App() {
           reference={reference}
           onIndividual={abrirGrupoEnIndividual}
           onDisenoIndividual={() => setVista03("individual")}
-          onDobleLindero={() => setVista03("doble")}
+          onDobleLindero={() => {setPeticionDoble(null);setVista03("doble");}}
           diseno={disenoPlanta}
           onDiseno={setDisenoPlanta}
         />
       )}
 
       {pestana === "cimentacion" && vista03 === "doble" && (
-        <DobleLindero onVolver={() => setVista03("proyecto")} />
+        <DobleProyecto borrador={planta.presente} onCambio={(b)=>setPlanta(h=>registrar(h,b))} peticionInicial={peticionDoble} onVolver={() => setVista03("proyecto")} />
       )}
 
       {pestana === "columnas" && (

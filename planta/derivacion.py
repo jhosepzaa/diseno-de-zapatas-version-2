@@ -59,6 +59,7 @@ class ColumnaEnEjes:
     element_type: str = "COLUMNA"
     vertical_bar: str | None = None
     vertical_bar_hooked: bool | None = None
+    tension_punching_declared: bool = False
 
 
 @dataclass
@@ -118,7 +119,7 @@ def columnas_en_ejes(proyecto, miembros: list[str]) -> list[ColumnaEnEjes]:
         forma = "cuadrada" if e.tipo != 'apoyo_sin_seccion' and math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
         salida.append(ColumnaEnEjes(id_, forma, bx, by, e.x_m, e.y_m, _casos_api(e),
                                    e.tipo_motor,
-                                   e.vertical_bar, e.vertical_bar_hooked))
+                                   e.vertical_bar, e.vertical_bar_hooked, e.tension_punching_declared))
     con = [c for c in salida if c.casos is not None]
     if con and len(con) != len(salida):
         sin = [c.id for c in salida if c.casos is None]
@@ -135,6 +136,7 @@ def _seccion(prefijo: tuple, c: ColumnaEnEjes, partes: Partes) -> None:
     partes.valores[prefijo + ("element_type",)] = c.element_type
     partes.valores[prefijo + ("vertical_bar",)] = c.vertical_bar
     partes.valores[prefijo + ("vertical_bar_hooked",)] = c.vertical_bar_hooked
+    partes.valores[prefijo + ("tension_punching_declared",)] = c.tension_punching_declared
     partes.valores[prefijo + ("shape",)] = c.forma
     partes.valores[prefijo + ("bx_m",)] = c.bx
     partes.valores[prefijo + ("by_m",)] = c.by
@@ -201,6 +203,9 @@ def _eje_combinada(peticion: dict) -> str:
 
 def partes_derivadas(proyecto, tipologia: str, miembros: list[str], peticion: dict) -> Partes:
     """Lo que la petición del grupo tiene que decir de sus elementos y del lote."""
+    if tipologia == 'doble_lindero':
+        from planta.doble_lindero import derivar
+        return Partes(valores={():derivar(proyecto,miembros,peticion)})
     strip = {}
     if tipologia == 'corrida':
         from planta.corrida import columnas
@@ -313,6 +318,13 @@ def _casos_comparables(valor) -> list[dict] | None:
 
 def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, validada: BaseModel) -> list[str]:
     """En qué no casa la petición guardada con lo que dicen sus elementos y el lote."""
+    if tipologia == 'doble_lindero':
+        from planta.doble_lindero import derivar
+        try:
+            esperado = derivar(proyecto,miembros,peticion)
+        except (DerivacionImposible,KeyError) as exc:
+            return [str(exc)]
+        return [] if _iguales(esperado,peticion) else ['La petición doble no coincide con las líneas, conexiones, cargas, suelo o cruces del proyecto.']
     try:
         partes = partes_derivadas(proyecto, tipologia, miembros, peticion)
     except DerivacionImposible as exc:
@@ -359,6 +371,9 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     `base` aporta lo que es del grupo (búsqueda, ganchos, viga, declaraciones). Suelo,
     materiales y unidades salen del proyecto. Si falta una declaración obligatoria, la
     validación del DTO lo dirá. La excepción aprobada de barra supuesta se aplica al final."""
+    if tipologia == 'doble_lindero':
+        from planta.doble_lindero import derivar
+        return derivar(proyecto,miembros,base)
     import copy
 
     partes = partes_derivadas(proyecto, tipologia, miembros, base)
@@ -392,6 +407,12 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
                 destino = destino[k]
             else:
                 destino = destino.setdefault(k, {})
+        if ruta[-1]=='tension_punching_declared' and valor is False:
+            # L9 ausente significa «no declarado», igual que el DTO. No añadir un
+            # campo a archivos históricos ni conservar un True que ya fue retirado.
+            if destino.get(ruta[-1]) is True:
+                destino.pop(ruta[-1])
+            continue
         destino[ruta[-1]] = valor
     if partes.valores.get(("combination_set",)) == "E060_E030":
         salida.pop("combinations", None)

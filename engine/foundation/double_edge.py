@@ -54,6 +54,13 @@ from engine.domain.loads import (
 )
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import SoilProfile
+from engine.beam.beam_depth_search import (
+    BeamDepthSearch,
+    effective_depth_m,
+    initial_depth_m,
+    one_layer,
+    stirrup_m,
+)
 from engine.beam.beam_trace import build_beam_trace
 from engine.foundation.combined_solver import CombinedFootingResult, solve_combined_footing
 from engine.domain.search_parameters import DepthSearchParameters
@@ -96,15 +103,26 @@ TORSION_NOTE = (
 
 
 class LineSide(BaseModel):
-    """Una corrida en su lindero, en la geometría del candidato."""
+    """Una línea del sistema, en la geometría del candidato.
+
+    Una corrida en su lindero (`edge` X_MIN, X_MAX, Y_MIN o Y_MAX, con `strip`), o una combinada interior
+    en el extremo de las vigas (V3 A, 2026-11-10): `edge` es solo el eje de las vigas, «X» o «Y», sin
+    lindero en esa dirección, y no lleva `strip`."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     label: str = Field(..., min_length=1)
-    strip: StripDeclaration
+    strip: StripDeclaration | None = None
     layout: CombinedFootingLayout
     h_m: float = Field(..., gt=0)
-    edge: str = Field(..., description="Borde de la corrida junto al lindero: X_MIN | X_MAX | Y_MIN | Y_MAX")
+    edge: str = Field(..., description="Borde junto al lindero, o solo el eje de las vigas en una combinada interior")
+
+    # Ganchos declarados de la parrilla inferior de una combinada interior: (longitudinal, transversal).
+    bottom_hooks: tuple[str, str] = ("ninguno", "ninguno")
+
+    @property
+    def anchored(self) -> bool:
+        return self.edge.endswith(("MIN", "MAX"))
 
 
 class FarFootingSearch(BaseModel):
@@ -179,16 +197,26 @@ class BeamTie(BaseModel):
     column_a: str | None = None
     column_b: str | None = None
     far_footing: FarFooting | None = None
+    # V3 A: el otro extremo es la columna `far_column` de la combinada interior `far_line`.
+    far_line: str | None = None
+    far_column: str | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamSpec
     crossings: list[BeamCrossing] = Field(default_factory=list)
+    # V2 (2026-11-09): con búsqueda, h y d de `beam` se sustituyen por los del primer peralte que verifica.
+    depth_search: BeamDepthSearch | None = None
 
     @model_validator(mode="after")
     def _extremos(self) -> "BeamTie":
         n = sum(x is not None for x in (self.column_a, self.column_b))
-        if self.far_footing is None and n != 2:
+        if (self.far_line is None) != (self.far_column is None):
+            raise ValueError(f"Viga {self.label}: la combinada interior se nombra con su línea y su columna.")
+        if self.far_line is not None and self.far_footing is not None:
+            raise ValueError(f"Viga {self.label}: el otro extremo es una combinada o una zapata, no las dos.")
+        lejano = self.far_footing is not None or self.far_line is not None
+        if not lejano and n != 2:
             raise ValueError(f"Viga {self.label}: sin zapata concéntrica, debe nombrar una columna de cada corrida.")
-        if self.far_footing is not None and n != 1:
+        if lejano and n != 1:
             raise ValueError(f"Viga {self.label}: con zapata concéntrica, nombra una sola columna de corrida.")
         if self.far_footing is not None:
             dims = (self.far_footing.B_m, self.far_footing.L_m, self.far_footing.h_m)
@@ -402,6 +430,8 @@ class BeamStatics:
     corrected: object
     beam_statics: list[ConnectingBeamStatics]
     design: ConnectingBeamResult
+    depth_entry: CalculationTraceEntry | None = None
+    ends: tuple[str | None, str | None] = (None, None)
 
 
 class LineDiscarded(ValueError):
@@ -439,7 +469,7 @@ def _beam_system(
             loads=entradas["a"] if side is a else entradas["b"],
             anchor=EdgeAnchor(
                 edge=side.edge, face_clearance_m=max(_holgura(side.layout, tramo.column, side.edge), 0.0),
-            ),
+            ) if side.anchored else None,
         )
 
     lejana = tie.far_footing
@@ -530,6 +560,74 @@ def solve_beam_tie(
     )
     return BeamStatics(
         tie, layout, tramo_a, tramo_b, entradas["a"], entradas["b"], huellas, corregidas, estatica, diseno,
+        ends=(a.label if tramo_a is not None else None, b.label if tramo_b is not None else None),
+    )
+
+
+def _search_beam_depth(
+    tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo | None, tramo_b: Tramo | None,
+    *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
+) -> BeamStatics:
+    """V2: el primer peralte desde h₀ = L/7 cuya viga no falla, con d del armado en una capa."""
+    busqueda = tie.depth_search
+    rec = busqueda.cover_mm / 1000.0
+    est = stirrup_m(busqueda)
+    probados: list[str] = []
+    ultimo: BeamStatics | None = None
+    capa = None
+    for h in busqueda.depths(tie.axis_distance_m):
+        db_mm = 15.9  # punto de partida de la iteración: la barra se corrige con el armado
+        capa = None
+        r = None
+        for _ in range(4):
+            d = effective_depth_m(h, rec, est, db_mm)
+            prueba = tie.model_copy(update={"beam": tie.beam.model_copy(update={"h_m": h, "d_m": d})})
+            r = solve_beam_tie(prueba, a, b, tramo_a, tramo_b, soil=soil, concrete=concrete, steel=steel,
+                               longitudinal_db_mm=db_mm, stirrup_diameter_mm=est * 1000.0)
+            As = max(r.design.As_negative_m2, r.design.As_positive_m2)
+            capa = one_layer(As, tie.beam.b_m, rec, est)
+            if capa is None or abs(capa.bar.diameter_mm - db_mm) < 1e-9:
+                break
+            db_mm = capa.bar.diameter_mm
+        ultimo = r
+        estado = r.design.status.value
+        probados.append(f"h = {h:.2f} m: {estado}" + ("" if capa else ", sin capa"))
+        if not r.design.status.discards and capa is not None:
+            break
+    h0 = initial_depth_m(tie.axis_distance_m)
+    encontrado = ultimo is not None and not ultimo.design.status.discards and capa is not None
+    entrada = CalculationTraceEntry(
+        id="beam_depth",
+        description=f"Peralte de la viga {tie.label}: el primero desde h₀ = L/7 que verifica",
+        equation_symbolic="h₀ = L/7; d = h − rec − estribo − db/2; capa con libre ≥ máx(db, 25 mm)",
+        equation_substituted=(
+            f"L = {tie.axis_distance_m:.3f} m → h₀ = {h0:.3f} m | rec = {busqueda.cover_mm:.0f} mm, estribo "
+            f"{busqueda.stirrup_designation} | " + "; ".join(probados)
+            + (f" | elegido h = {ultimo.design.h_m:.2f} m, d = {ultimo.design.d_m:.3f} m, {capa.label}"
+               if encontrado else "")
+        ),
+        result_value=ultimo.design.h_m if ultimo is not None else 0.0,
+        result_unit="m",
+        hypotheses=[
+            "Regla del proyectista (2026-11-09): h₀ = L/7 con L entre ejes, y crecer si la viga no verifica. "
+            "No es norma: la viga se verifica igual.",
+            f"Pasos de {busqueda.step_m:.2f} m hasta {busqueda.max_factor:.2f}·h₀: SUPUESTOS de búsqueda, editables.",
+            "La barra para d sale del armado en una capa con la distancia libre de E.060 §7.6.1. Es solo para "
+            "estimar d: no es el detallado de la viga.",
+        ] + ([] if capa is not None else [
+            "Ninguna barra del catálogo cabe en una capa: d no queda demostrado.",
+        ]),
+        code_name="E.060",
+        code_reference="§7.6.1; §7.7.1 (recubrimiento declarado)",
+        status=(
+            CheckStatus.INFO if encontrado
+            else CheckStatus.NOT_VERIFIED if capa is None
+            else CheckStatus.FAIL
+        ),
+    )
+    return BeamStatics(
+        ultimo.tie, ultimo.layout, ultimo.tramo_a, ultimo.tramo_b, ultimo.input_a, ultimo.input_b,
+        ultimo.footprints, ultimo.corrected, ultimo.beam_statics, ultimo.design, entrada, ultimo.ends,
     )
 
 
@@ -591,30 +689,30 @@ def torsion_threshold_kNm(B_m: float, h_m: float, fc_MPa: float, phi: float) -> 
     return phi * 0.083 * raiz * acp**2 / pcp * 1000.0
 
 
-def _tramo_y_cargas(bs: BeamStatics, which: str) -> tuple[Tramo, LoadCaseSet] | None:
-    """El tramo de la corrida `which` en esta viga, y lo que recibe. None si la viga no llega a ella.
+def _tramo_y_cargas(bs: BeamStatics, line: str) -> tuple[Tramo, LoadCaseSet, LoadCaseSet] | None:
+    """(tramo, lo que recibe, lo que el eje tomó de la línea) en la línea `line`. None si la viga no llega.
 
-    La corrida es siempre el extremo que tiene ancla: el exterior, salvo la segunda de un par."""
-    tramo = bs.tramo_a if which == "a" else bs.tramo_b
-    if tramo is None:
-        return None
-    if bs.tie.far_footing is not None or which == "a":
-        return tramo, bs.corrected.exterior
-    return tramo, bs.corrected.interior
-
+    El extremo con ancla es el exterior de la conectada; con una zapata concéntrica, la línea es el exterior
+    aunque vaya en la segunda posición."""
+    if bs.ends[0] == line and bs.tramo_a is not None:
+        return bs.tramo_a, bs.corrected.exterior, bs.input_a
+    if bs.ends[1] == line and bs.tramo_b is not None:
+        grupo = bs.corrected.exterior if bs.tie.far_footing is not None else bs.corrected.interior
+        return bs.tramo_b, grupo, bs.input_b
+    return None
 
 def strip_torsion_entry(
-    side: LineSide, ties: list[BeamStatics], which: str, concrete: MaterialConcrete, phi_shear: float,
+    side: LineSide, ties: list[BeamStatics], concrete: MaterialConcrete, phi_shear: float,
 ) -> CalculationTraceEntry:
     """Tu de la corrida frente a φ·Tth, L3 A. Solo las factorizadas."""
     layout = side.layout
     eje_viga = side.edge[0]
     peor = (0.0, None, None)
     for bs in ties:
-        par = _tramo_y_cargas(bs, which)
+        par = _tramo_y_cargas(bs, side.label)
         if par is None:
             continue
-        tramo, grupo = par
+        tramo, grupo, _ = par
         pos_col = layout.longitudinal_position_m(tramo.column)
         for k in grupo.factored:
             total = _momento_t(k, eje_viga) + k.P_kN * _offset_t(layout, tramo.column)
@@ -704,6 +802,79 @@ def evaluate_far_footing(
     )
 
 
+# V3 (decisión del proyectista, 2026-11-10): la combinada interior se alarga por su extremo LEJANO solo lo que
+# falte para que la cara inferior desarrolle la barra más allá de la última columna. Nunca hacia el lindero.
+# El paso es constructivo (SUPUESTO editable en código), como el redondeo del ancho de la viga (V1).
+FAR_LINE_LENGTH_STEP_M = 0.05
+
+
+def extended_far_end(layout: CombinedFootingLayout, extension_m: float) -> CombinedFootingLayout:
+    """La misma combinada con el extremo +L/2 corrido `extension_m`; las columnas no se mueven en planta.
+
+    `far_line_options` construye la combinada con el lindero en −L/2 (`build_layout`): el extremo +L/2 es el
+    lejano. Al crecer el largo, el centro avanza extension/2 y los desplazamientos de las columnas retroceden
+    lo mismo."""
+    d = layout.longitudinal_direction
+    columnas = []
+    for c in layout.columns:
+        p = c.placement
+        mov = {"offset_x_m": p.offset_x_m - extension_m / 2.0} if d == "X" else {
+            "offset_y_m": p.offset_y_m - extension_m / 2.0}
+        columnas.append(c.model_copy(update={"placement": p.model_copy(update=mov)}))
+    return CombinedFootingLayout(
+        B_m=layout.B_m + (extension_m if d == "X" else 0.0),
+        L_m=layout.L_m + (extension_m if d == "Y" else 0.0),
+        columns=columnas,
+    )
+
+
+def far_end_extension_m(layout: CombinedFootingLayout, result: CombinedFootingResult) -> float | None:
+    """Cuánto alargar la combinada interior, o None si alargar no la resuelve.
+
+    Solo cuando el ÚNICO descarte es el desarrollo de la cara inferior longitudinal y el lado corto de la barra
+    es el extremo lejano (+L/2). Si el lado corto es el del lindero, alargar no sirve y no se alarga."""
+    registros = result.discard_records
+    if not registros or any(
+        not (r.check_id == "flexure_bottom" and r.aspect == "longitud_desarrollo") for r in registros
+    ):
+        return None
+    cara = result.bottom_face
+    rb = cara.rebar
+    if rb is None or cara.x_m <= layout.longitudinal_length_m / 2.0:
+        return None
+    falta = rb.ld_required_m - rb.ld_available_m
+    if falta <= 0.0:
+        return None
+    return math.ceil(falta / FAR_LINE_LENGTH_STEP_M - 1e-9) * FAR_LINE_LENGTH_STEP_M
+
+
+def far_line_length_entry(nombre: str, inicial_m: float, final_m: float) -> CalculationTraceEntry:
+    return CalculationTraceEntry(
+        id="far_line_length",
+        description=f"Largo de la combinada interior {nombre}",
+        equation_symbolic="L = L_centrado + Δ,  Δ = ⌈(ld − ld_disp)/paso⌉·paso hasta que la cara inferior desarrolle",
+        equation_substituted=(
+            f"L_centrado = {inicial_m:.4f} m, Δ = {final_m - inicial_m:.4f} m (paso {FAR_LINE_LENGTH_STEP_M:g} m)"
+            f" -> L = {final_m:.4f} m"
+        ),
+        result_value=final_m,
+        result_unit="m",
+        status=CheckStatus.INFO,
+        code_name="E.060",
+        code_reference="§15.6.2 y §15.6.3 (desarrollo a cada lado de la sección crítica); el alargamiento es criterio del programa",
+        hypotheses=[
+            "El largo de partida centra la resultante de la combinación permanente contra el lindero (ayuda de "
+            "predimensionamiento de la combinada).",
+            "Decisión del proyectista (V3, 2026-11-10): se alarga por el extremo lejano, nunca hacia el lindero, "
+            "solo lo que falte para desarrollar la barra inferior longitudinal con el gancho declarado. La "
+            "resultante deja de estar centrada y la presión se verifica como siempre.",
+            "El paso de alargamiento es constructivo y es un supuesto del programa, no de la norma.",
+            "Las opciones se recorren en el orden de volumen del largo centrado; con el alargamiento, la elegida "
+            "puede no ser la de menor volumen final.",
+        ],
+    )
+
+
 def tributary_trace_entry(side: LineSide, tramos: list[Tramo]) -> CalculationTraceEntry:
     largos = [t.length_m for t in tramos]
     return CalculationTraceEntry(
@@ -736,6 +907,18 @@ class DoubleEdgeResult(BaseModel):
     far_footings: dict[str, FootingCandidate] = Field(
         default_factory=dict, description="Las zapatas concéntricas de los extremos que no son corrida.",
     )
+    far_footings_searched: list[str] = Field(
+        default_factory=list, description="Las que el programa buscó; las demás se declararon.",
+    )
+    far_lines: dict[str, CombinedFootingResult] = Field(
+        default_factory=dict, description="V3 A: las combinadas interiores del extremo de las vigas.",
+    )
+    far_line_sides: dict[str, LineSide] = Field(
+        default_factory=dict, description="Su geometría elegida, para la planta y la memoria.",
+    )
+    beam_ends: list[tuple[str | None, str | None]] = Field(
+        default_factory=list, description="Las dos líneas que une cada viga, en el orden de `beams`.",
+    )
     trace: CalculationTrace
     overall_status: CheckStatus
     discard_reasons: list[str] = Field(default_factory=list)
@@ -749,8 +932,12 @@ def solve_double_edge(
     far_search: FarFootingSearch | None = None,
     far_cache: dict | None = None,
     stop_on_line_fail: bool = False,
+    far_lines: dict[str, list[LineSide]] | None = None,
 ) -> DoubleEdgeResult:
     """Resuelve un candidato. Lanza ValueError si la geometría no permite plantear el sistema.
+
+    `far_lines` (V3 A): para cada combinada interior, sus geometrías posibles de menor a mayor volumen; se
+    toma la primera cuyas vigas no despegan y que no falla. Con una sola, es la declarada.
 
     `far_cache`: las zapatas buscadas solo dependen de la corrida de su viga (ancho y peralte), de modo
     que el barrido las guarda en vez de repetirlas para cada geometría de la otra línea."""
@@ -766,6 +953,13 @@ def solve_double_edge(
 
     tramos_a = tramos_de(a, [v.column_a for v in ties if v.column_a is not None])
     tramos_b = tramos_de(b, [v.column_b for v in ties if v.column_b is not None])
+    far_lines = far_lines or {}
+    for v in ties:
+        if v.far_line is not None and v.far_line not in far_lines:
+            raise ValueError(f"Viga {v.label}: la combinada «{v.far_line}» no está en el sistema.")
+    etiquetas = [a.label, b.label] + list(far_lines)
+    if len(set(etiquetas)) != len(etiquetas):
+        raise ValueError("Las líneas del sistema deben tener etiquetas distintas.")
 
     def con_dimensiones(v: BeamTie) -> BeamTie:
         """La viga con su zapata concéntrica dimensionada: la declarada o la menor viable."""
@@ -815,6 +1009,21 @@ def solve_double_edge(
             far_cache[clave] = mensaje
         raise ValueError(mensaje)
 
+    def una_viga(v: BeamTie, lejana: LineSide | None = None, tramos_l: dict[str, Tramo] | None = None) -> BeamStatics:
+        if lejana is not None:
+            # La corrida es el exterior y la combinada, el interior concéntrico.
+            corrida_v = a if v.column_a is not None else b
+            tramo_c = (tramos_a if v.column_a is not None else tramos_b)[v.column_a or v.column_b]
+            plano = v.model_copy(update={
+                "column_a": v.column_a or v.column_b, "column_b": v.far_column, "far_line": None, "far_column": None,
+            })
+            args = (plano, corrida_v, lejana, tramo_c, tramos_l[v.far_column])
+        else:
+            args = (v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b))
+        if v.depth_search is None:
+            return solve_beam_tie(*args, soil=soil, concrete=concrete, steel=steel)
+        return _search_beam_depth(*args, soil=soil, concrete=concrete, steel=steel)
+
     def resuelta(v: BeamTie) -> BeamStatics:
         """Una viga hasta una zapata concéntrica solo depende de su corrida: en el barrido se guarda."""
         lado = a if v.column_a is not None else b
@@ -824,23 +1033,79 @@ def solve_double_edge(
         )
         if clave is not None and clave in far_cache:
             return far_cache[clave]
-        r = solve_beam_tie(
-            v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
-        )
+        r = una_viga(v)
         if clave is not None:
             far_cache[clave] = r
         return r
 
+    buscadas = [v.far_footing.label for v in ties if v.far_footing is not None and v.far_footing.B_m is None]
     ties = [con_dimensiones(v) for v in ties]
-    resueltas = [resuelta(v) for v in ties]
+    resueltas = [resuelta(v) for v in ties if v.far_line is None]
+
+    def combinada(side: LineSide, nodos: list[ColumnOnFooting]) -> CombinedFootingResult:
+        return solve_combined_footing(
+            side.layout.model_copy(update={"columns": list(side.layout.columns) + nodos}),
+            side.h_m, soil=soil, concrete=concrete, steel=steel, code=code,
+            contact_model=contact_model, top_cover=top_cover,
+            self_weight_dead_load_factor=self_weight_dead_load_factor, bottom_hooks=side.bottom_hooks,
+        )
+
+    lineas_lejanas: dict[str, LineSide] = {}
+    resultados_lejanos: dict[str, CombinedFootingResult] = {}
+    for nombre, opciones in far_lines.items():
+        suyas = [v for v in ties if v.far_line == nombre]
+        if not suyas:
+            raise ValueError(f"Ninguna viga llega a la combinada «{nombre}».")
+        motivo = "ninguna geometría del rango"
+        corridas = sorted({(v.column_a is not None) for v in suyas})
+        clave = ("linea", nombre) + tuple(
+            (s.layout.transverse_width_m, s.h_m) for s, usa in ((a, True), (b, False)) if usa in corridas
+        )
+        if far_cache is not None and clave in far_cache:
+            guardada = far_cache[clave]
+            if isinstance(guardada, str):
+                raise ValueError(guardada)
+            opciones = [opciones[guardada]]
+        for indice, opcion in enumerate(opciones):
+            largo_inicial = opcion.layout.longitudinal_length_m
+            for _ in range(4):
+                tramos_l = {t.column.label: t for t in tributary_tramos(opcion.layout, [v.far_column for v in suyas])}
+                try:
+                    rs = [una_viga(v, opcion, tramos_l) for v in suyas]
+                except ValueError as exc:
+                    motivo, rs = str(exc), None
+                    break
+                nodos_l = [
+                    _nodo_de_viga(opcion, r.tie, *_tramo_y_cargas(r, opcion.label), eje_viga) for r in rs
+                ]
+                res = combinada(opcion, nodos_l)
+                alargue = far_end_extension_m(opcion.layout, res) if res.overall_status.discards else None
+                if alargue is None:
+                    break
+                opcion = opcion.model_copy(update={"layout": extended_far_end(opcion.layout, alargue)})
+            if rs is None:
+                continue
+            res.trace.add(far_line_length_entry(nombre, largo_inicial, opcion.layout.longitudinal_length_m))
+            if res.overall_status.discards and len(opciones) > 1:
+                motivo = f"la combinada {nombre} de {opcion.layout.transverse_width_m:.2f} m no cumple"
+                continue
+            lineas_lejanas[nombre], resultados_lejanos[nombre] = opcion, res
+            resueltas += rs
+            if far_cache is not None and clave not in far_cache:
+                far_cache[clave] = indice
+            break
+        else:
+            mensaje = f"DESPEGUE o FAIL en todas las combinadas {nombre} del rango: {motivo}"
+            if far_cache is not None:
+                far_cache[clave] = mensaje
+            raise ValueError(mensaje)
 
     def nodos(side: LineSide, which: str) -> list[ColumnOnFooting]:
         salida = []
         for r in resueltas:
-            par = _tramo_y_cargas(r, which)
+            par = _tramo_y_cargas(r, side.label)
             if par is not None:
-                propias = r.input_a if which == "a" else r.input_b
-                salida.append(_nodo_de_viga(side, r.tie, par[0], par[1], propias, eje_viga))
+                salida.append(_nodo_de_viga(side, r.tie, *par, eje_viga))
         return salida
 
     nodos_a, nodos_b = nodos(a, "a"), nodos(b, "b")
@@ -868,11 +1133,16 @@ def solve_double_edge(
 
     traza = CalculationTrace()
     phi = code.phi_factors().cortante
-    traza.add(tributary_trace_entry(a, [r.tramo_a for r in resueltas if r.tramo_a is not None]))
-    traza.add(tributary_trace_entry(b, [r.tramo_b for r in resueltas if r.tramo_b is not None]))
-    traza.add(strip_torsion_entry(a, resueltas, "a", concrete, phi))
-    traza.add(strip_torsion_entry(b, resueltas, "b", concrete, phi))
+    lineas = [a, b] + list(lineas_lejanas.values())
+    for side in lineas:
+        tramos = [p[0] for p in (_tramo_y_cargas(r, side.label) for r in resueltas) if p is not None]
+        traza.add(tributary_trace_entry(side, tramos))
+        traza.add(strip_torsion_entry(side, resueltas, concrete, phi))
     motivos = [f"[{a.label}] {m}" for m in r_a.discard_reasons] + [f"[{b.label}] {m}" for m in r_b.discard_reasons]
+    for nombre, res in resultados_lejanos.items():
+        for e in res.trace.entries:
+            traza.add(e.model_copy(update={"scope": f"combinada_{nombre}"}))
+        motivos += [f"[{nombre}] {m}" for m in res.discard_reasons]
     for r in resueltas:
         # La traza de sistema de cada eje es la de la conectada: rigidez declarada (TBD-C1), peso de
         # la viga y la recta de presión. En un sistema de varios componentes la clave es (scope, id).
@@ -881,6 +1151,8 @@ def solve_double_edge(
             traza.add(e.model_copy(update={"scope": f"eje_{r.tie.label}"}))
         for e in build_beam_trace(r.design).entries:
             traza.add(e.model_copy(update={"scope": f"viga_{r.tie.label}"}))
+        if r.depth_entry is not None:
+            traza.add(r.depth_entry.model_copy(update={"scope": f"viga_{r.tie.label}"}))
         traza.add(beam_crossing_entry(r.tie).model_copy(update={"scope": f"viga_{r.tie.label}"}))
         motivos += [f"[eje {r.tie.label}] {m}" for m in m_sistema]
         if r.design.status is CheckStatus.FAIL:
@@ -892,11 +1164,16 @@ def solve_double_edge(
     estado = CheckStatus.worst(
         [e.status for e in traza.entries] + [r_a.overall_status, r_b.overall_status]
         + [r.design.status for r in resueltas] + [z.overall_status for z in lejanas.values()]
+        + [res.overall_status for res in resultados_lejanos.values()]
     )
     return DoubleEdgeResult(
         line_a=r_a, line_b=r_b, beams=[r.design for r in resueltas],
         beam_labels=[r.tie.label for r in resueltas],
         beam_clear_spans_m=[r.footprints.interior.start_m - r.footprints.exterior.end_m for r in resueltas],
         far_footings=lejanas,
+        far_footings_searched=buscadas,
+        far_lines=resultados_lejanos,
+        far_line_sides=lineas_lejanas,
+        beam_ends=[r.ends for r in resueltas],
         trace=traza, overall_status=estado, discard_reasons=motivos,
     )

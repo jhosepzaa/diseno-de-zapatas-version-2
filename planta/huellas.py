@@ -50,6 +50,9 @@ def _rect(cx: float, cy: float, dx: float, dy: float) -> list[geometria.Punto]:
 
 def huellas_alternativa(proyecto, tipologia: str, miembros: list[str], peticion, fila: dict) -> list[Huella]:
     """`peticion` es la petición EFECTIVA validada (DTO); `fila`, la alternativa del motor (SI)."""
+    if tipologia=='doble_lindero':
+        from planta.doble_lindero import huellas
+        return huellas(proyecto,peticion,fila)
     u = proyecto.unidades
     pos = {m: (_m(proyecto.elemento(m).x_m, u), _m(proyecto.elemento(m).y_m, u)) for m in miembros}
 

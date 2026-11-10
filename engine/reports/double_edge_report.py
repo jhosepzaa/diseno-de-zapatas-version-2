@@ -41,16 +41,52 @@ def _cuerpo(documento: str) -> tuple[str, str]:
 def _tabla_lejanas(result: DoubleEdgeResult, u: ReportUnits) -> str:
     if not result.far_footings:
         return ""
+    buscadas = set(result.far_footings_searched)
     filas = "".join(
         f"<tr><td>{_e(nombre)}</td><td>{_e(u.resultado(z.B_m, 'm')[0])} × {_e(u.resultado(z.L_m, 'm')[0])}</td>"
-        f"<td>{_e(u.resultado(z.h_m, 'm')[0])}</td><td>{_e(status_label(z.overall_status, ()))}</td></tr>"
+        f"<td>{_e(u.resultado(z.h_m, 'm')[0])}</td>"
+        f"<td>{'buscada por el programa' if nombre in buscadas else 'declarada'}</td>"
+        f"<td>{_e(status_label(z.overall_status, ()))}</td></tr>"
         for nombre, z in result.far_footings.items()
+    )
+    nota = (
+        "Las declaradas se verifican con las cargas corregidas, en la traza. Las buscadas son las de menor "
+        "volumen, cuadradas, cuyo eje no despega y que no fallan: heurística de búsqueda, no un criterio de "
+        "diseño, y se verifican igual."
     )
     return (
         "<h2>Zapatas concéntricas de las vigas que no llegan a la otra corrida</h2>"
-        "<p class='nota'>Dimensiones declaradas: se verifican con las cargas corregidas, en la traza, y "
-        "no se buscan.</p>"
-        f"<table><thead><tr><th>Zapata</th><th>B × L</th><th>h</th><th>Estado</th></tr></thead><tbody>{filas}</tbody></table>"
+        f"<p class='nota'>{nota}</p>"
+        "<table><thead><tr><th>Zapata</th><th>B × L</th><th>h</th><th>Dimensiones</th><th>Estado</th></tr></thead>"
+        f"<tbody>{filas}</tbody></table>"
+    )
+
+
+def _tabla_combinadas_lejanas(result: DoubleEdgeResult, u: ReportUnits) -> str:
+    if not result.far_lines:
+        return ""
+    filas = []
+    for nombre, z in result.far_lines.items():
+        lay = result.far_line_sides[nombre].layout
+        largo, ancho = lay.longitudinal_length_m, lay.transverse_width_m
+        inicio = min(lay.longitudinal_position_m(c) for c in lay.columns)
+        filas.append(
+            f"<tr><td>{_e(nombre)}</td><td>{_e(u.resultado(largo, 'm')[0])} × {_e(u.resultado(ancho, 'm')[0])}</td>"
+            f"<td>{_e(u.resultado(z.h_m, 'm')[0])}</td><td>{_e(u.resultado(inicio, 'm')[0])}</td>"
+            f"<td>{_e(status_label(z.overall_status, ()))}</td></tr>"
+        )
+    nota = (
+        "Combinadas interiores en el extremo de las vigas (V3). Su largo parte del que centra la resultante "
+        "de la combinación permanente contra su lindero y se alarga por el extremo lejano, nunca hacia el "
+        "lindero, solo lo que falte para desarrollar la barra inferior longitudinal (entrada far_line_length "
+        "de su traza). El ancho y el peralte son los de menor volumen que no fallan: heurística de búsqueda."
+    )
+    return (
+        "<h2>Combinadas interiores en el extremo de las vigas</h2>"
+        f"<p class='nota'>{nota}</p>"
+        "<table><thead><tr><th>Combinada</th><th>Largo × ancho</th><th>h</th>"
+        "<th>Lindero a la primera columna</th><th>Estado</th></tr></thead>"
+        f"<tbody>{''.join(filas)}</tbody></table>"
     )
 
 
@@ -92,6 +128,10 @@ def render_double_edge_report_html(
     )
     estilos, cuerpo_a = _cuerpo(doc_a)
     _, cuerpo_b = _cuerpo(doc_b)
+    cuerpos_lejanos = "".join(
+        f"<hr><section>{_cuerpo(render_combined_report_html(z, f'Combinada {nombre}', units=u, combinations_note=combinations_note))[1]}</section>"
+        for nombre, z in r.far_lines.items()
+    )
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
 <title>{_e(titulo)}</title>{estilos}</head><body>
 <h1>{_e(titulo)}</h1>
@@ -119,6 +159,7 @@ y la respuesta la da el proyectista.</li>
 <table><thead><tr><th>Viga</th><th>Vano libre</th><th>Mu⁻</th><th>Vu</th><th>As⁻ / As⁺ (cm²)</th><th>Estado</th></tr></thead>
 <tbody>{filas_vigas}</tbody></table>
 {_tabla_lejanas(r, u)}
+{_tabla_combinadas_lejanas(r, u)}
 <h2>Verificaciones del sistema que no son conformes</h2>
 <ul>{lista_nc}</ul>
 <h2>Traza del sistema, de las vigas y de la torsión</h2>
@@ -128,4 +169,5 @@ y la respuesta la da el proyectista.</li>
 <tbody>{filas_traza}</tbody></table>
 <hr><section>{cuerpo_a}</section>
 <hr><section>{cuerpo_b}</section>
+{cuerpos_lejanos}
 </body></html>"""

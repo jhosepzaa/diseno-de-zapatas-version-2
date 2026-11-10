@@ -29,6 +29,7 @@ from engine.units.unit_registry import convert_for_display
 
 _DTO_POR_TIPOLOGIA = {"aislada": "DesignRequest", "combinada": "CombinedDesignRequest",
                       "corrida": "StripDesignRequest",
+                      "doble_lindero": "DoubleEdgeDesignRequest",
                       "conectada": "ConnectedDesignRequest"}
 
 

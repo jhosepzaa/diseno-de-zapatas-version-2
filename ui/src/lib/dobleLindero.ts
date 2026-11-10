@@ -42,6 +42,16 @@ export interface VerificacionDoble {
   open_tbd: string | null;
 }
 
+export interface CombinadaLejana {
+  label: string;
+  length_m: number;
+  width_m: number;
+  h_m: number;
+  start_to_first_column_m: number | null;
+  status: string;
+  status_label: string;
+}
+
 export interface AlternativaDoble {
   id: string;
   width_a_m: number;
@@ -54,6 +64,8 @@ export interface AlternativaDoble {
   status_label: string;
   beams: VigaDoble[];
   far_footings: ZapataDoble[];
+  /** V3: combinadas interiores en el extremo de las vigas (ausente en respuestas anteriores). */
+  far_lines?: CombinadaLejana[];
   not_conforming: VerificacionDoble[];
   discard_reasons: string[];
 }

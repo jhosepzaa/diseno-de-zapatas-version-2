@@ -15,6 +15,7 @@ export const NOMBRE_TIPOLOGIA_PLANTA: Record<TipologiaPlanta, string> = {
   combinada: "Combinada",
   conectada: "Conectada",
   corrida: "Corrida armada",
+  doble_lindero: "Conectada de doble lindero",
 };
 
 export function gruposDe(b: BorradorPlanta): GrupoPlanta[] {
@@ -108,5 +109,6 @@ export function faltantesPlantilla(plantillas: Plantillas): Record<TipologiaPlan
     conectada: f,
     corrida: (plantillas.corrida?.top_cover as { case?: string; explicit_mm?: number } | undefined)?.case ||
       (plantillas.corrida?.top_cover as { explicit_mm?: number } | undefined)?.explicit_mm ? [] : ["recubrimiento de la cara superior"],
+    doble_lindero: [], // el enlace revisa sus declaraciones con el DTO del motor
   };
 }

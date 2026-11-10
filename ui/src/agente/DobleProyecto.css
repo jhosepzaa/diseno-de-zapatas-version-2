@@ -1,0 +1,6 @@
+.doble-proyecto h2, .doble-proyecto h3, .doble-proyecto p { margin: 0; }
+.doble-proyecto fieldset { display: grid; gap: 12px; }
+.doble-proyecto label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.doble-proyecto details label { margin-top: 8px; }
+.doble-proyecto .doble-tabla input { width: 110px; }
+.doble-proyecto select, .doble-proyecto input { max-width: 100%; }

@@ -20,6 +20,9 @@ from engine.domain.loads import LoadCaseSet, LoadCombination, LoadCombinationTyp
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import PressureBasis, SoilProfile
 from engine.foundation.double_edge import (
+    FAR_LINE_LENGTH_STEP_M,
+    extended_far_end,
+    far_end_extension_m,
     BeamTie,
     LineSide,
     _nodo_de_viga,
@@ -762,3 +765,213 @@ def test_cambiar_de_unidades_no_cambia_el_resultado():
     assert otra["alternatives"][0]["concrete_volume_m3"] == pytest.approx(
         base["alternatives"][0]["concrete_volume_m3"], rel=1e-3
     )
+
+
+
+# --- Origen de las zapatas lejanas (pedido de planta, 2026-11-09) ---------------------------------
+
+def test_el_resultado_dice_que_zapatas_se_buscaron():
+    from engine.foundation.double_edge import FarFootingSearch
+
+    buscado = _sistema_buscado(far_search=FarFootingSearch())
+    assert set(buscado.far_footings_searched) == {"Z7", "Z8"}
+    declarado = solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_con_lejana(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+    )
+    assert declarado.far_footings_searched == []
+
+
+def test_la_memoria_rotula_cada_zapata_segun_su_origen():
+    from engine.foundation.double_edge import FarFootingSearch
+    from engine.optimization.double_edge_generator import DoubleEdgeAlternative
+    from engine.reports.double_edge_report import render_double_edge_report_html
+
+    r = _sistema_buscado(far_search=FarFootingSearch())
+    a = DoubleEdgeAlternative(id="DL-1", width_a_m=1.0, width_b_m=1.0, h_a_m=0.8, h_b_m=0.8, result=r,
+                              concrete_volume_m3=1.0, steel_mass_kg=1.0)
+    t = render_double_edge_report_html(a, "Prueba")
+    assert "buscada por el programa" in t and "Dimensiones declaradas: se verifican" not in t
+
+
+# --- V3 A: combinada interior en el extremo de las vigas (2026-11-10) -------------------------------
+
+def _combinada_lejana():
+    """Dos columnas a 2,65 m de la línea A, a lo largo de Y, con la primera contra un lindero en y."""
+    from engine.optimization.combined_generator import ColumnSpec
+
+    col = Column(shape="rectangular", bx_m=0.30, by_m=0.25, vertical_bar='5/8"', vertical_bar_hooked=True)
+    return [
+        ColumnSpec(label="Z1", column=col, distance_from_first_m=0.0, loads=_cargas(190.0)),
+        ColumnSpec(label="Z2", column=col, distance_from_first_m=4.40, loads=_cargas(200.0)),
+    ]
+
+
+def _vigas_con_combinada():
+    viga = _vigas()[0].beam
+    return [
+        BeamTie(label="1", column_a="A1", far_line="Z", far_column="Z1", axis_distance_m=2.65, beam=viga),
+        BeamTie(label="2", column_a="A2", column_b="E2", axis_distance_m=6.90, beam=viga),
+        BeamTie(label="3", column_b="E1", far_footing=_vigas_con_lejana()[0].far_footing, axis_distance_m=2.65, beam=viga),
+    ]
+
+
+GANCHOS = dict(hook_type_longitudinal="90", hook_type_transverse="90")
+
+
+def _opciones(**kw):
+    from engine.optimization.double_edge_generator import FarLineSpec, far_line_options
+
+    return far_line_options(FarLineSpec(label="Z", specs=_combinada_lejana(), longitudinal_direction="Y", **kw), "X")
+
+
+def test_la_combinada_se_centra_contra_su_lindero():
+    o = _opciones()[0]
+    # Resultante de servicio: (190·0 + 200·4,40)/390 = 2,2564 m desde Z1; Z1 con la cara al ras: 0,125 m.
+    x_r = 200.0 * 4.40 / 390.0
+    assert o.layout.L_m == pytest.approx(2.0 * (x_r + 0.125), rel=1e-9)
+    assert o.layout.longitudinal_position_m(o.layout.columns[0]) == pytest.approx(0.125, abs=1e-9)
+
+
+def test_las_opciones_van_de_menor_a_mayor_volumen():
+    vols = [o.layout.B_m * o.layout.L_m * o.h_m for o in _opciones()]
+    assert vols == sorted(vols)
+
+
+def test_el_sistema_resuelve_la_combinada_y_su_viga_entrega_a_las_dos_lineas():
+    r = solve_double_edge(
+        _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0), _vigas_con_combinada(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+        far_lines={"Z": _opciones(**GANCHOS)}, far_cache={},
+    )
+    assert set(r.far_lines) == {"Z"}
+    assert ("A", "Z") in r.beam_ends
+    assert any(e.scope == "combinada_Z" for e in r.trace.entries)
+    assert any(e.id == "strip_torsion_Z" for e in r.trace.entries)
+    # V3 (2026-11-10): la elegida se alarga por el extremo lejano lo que falte para desarrollar, en pasos.
+    elegida = r.far_line_sides["Z"]
+    centrado = _opciones()[0].layout.longitudinal_length_m
+    alargue = elegida.layout.longitudinal_length_m - centrado
+    assert 0.0 <= alargue <= 0.5 + 1e-9
+    assert alargue / FAR_LINE_LENGTH_STEP_M == pytest.approx(round(alargue / FAR_LINE_LENGTH_STEP_M))
+    assert not r.far_lines["Z"].overall_status.discards
+    largo = next(e for e in r.far_lines["Z"].trace.entries if e.id == "far_line_length")
+    assert largo.result_value == pytest.approx(elegida.layout.longitudinal_length_m)
+    assert f"L_centrado = {centrado:.4f} m" in largo.equation_substituted
+
+
+def test_una_combinada_sin_vigas_o_inexistente_se_rechaza():
+    viga = _vigas()[0].beam
+    with pytest.raises(ValueError, match="no está en el sistema"):
+        solve_double_edge(
+            _lado("A", 1.0, 200.0, 30.0, -1.0), _lado("E", 1.0, 200.0, 30.0, +1.0),
+            [BeamTie(label="1", column_a="A1", far_line="W", far_column="Z1", axis_distance_m=2.65, beam=viga),
+             BeamTie(label="2", column_a="A2", column_b="E2", axis_distance_m=6.90, beam=viga)],
+            soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+            top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"), far_lines={"Z": _opciones()},
+        )
+
+
+def test_una_viga_a_combinada_nombra_linea_y_columna():
+    viga = _vigas()[0].beam
+    with pytest.raises(ValueError, match="su línea y su columna"):
+        BeamTie(label="1", column_a="A1", far_line="Z", axis_distance_m=2.65, beam=viga)
+
+
+
+def _sola(o):
+    from engine.foundation.combined_solver import solve_combined_footing
+
+    return solve_combined_footing(o.layout, o.h_m, soil=SUELO, concrete=CONCRETO, steel=ACERO,
+                                  code=E060ConcreteCode(), contact_model=KernCheckModel(),
+                                  top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"),
+                                  bottom_hooks=o.bottom_hooks)
+
+
+def test_sin_gancho_declarado_ninguna_combinada_contra_el_lindero_desarrolla():
+    """Gancho declarado, nunca supuesto: sin él la barra recta no desarrolla en ninguna."""
+    assert all(any("desarrollo" in m for m in _sola(o).discard_reasons) for o in _opciones()[:: 7])
+
+
+def test_centrada_no_desarrolla_mas_alla_de_la_ultima_columna_y_alargada_si():
+    """V3 (2026-11-10): se alarga por el extremo lejano solo lo que falta, y las columnas no se mueven."""
+    o = next(o for o in _opciones(**GANCHOS) if o.layout.transverse_width_m == pytest.approx(1.2) and o.h_m == pytest.approx(0.7))
+    r = _sola(o)
+    assert [m.aspect for m in r.discard_records] == ["longitud_desarrollo"]
+    rb = r.bottom_face.rebar
+    falta = rb.ld_required_m - rb.ld_available_m
+    alargue = far_end_extension_m(o.layout, r)
+    # Reconstrucción a mano: el múltiplo del paso inmediatamente superior a lo que falta.
+    assert alargue == pytest.approx(math.ceil(falta / 0.05) * 0.05)
+    nueva = extended_far_end(o.layout, alargue)
+    assert nueva.longitudinal_length_m == pytest.approx(o.layout.longitudinal_length_m + alargue)
+    desde_el_lindero = lambda lay: sorted(lay.longitudinal_position_m(c) for c in lay.columns)
+    assert desde_el_lindero(nueva) == pytest.approx(desde_el_lindero(o.layout))
+    assert not _sola(o.model_copy(update={"layout": nueva})).overall_status.discards
+
+
+def test_no_se_alarga_si_el_descarte_no_es_solo_el_desarrollo_inferior():
+    o = _opciones(**GANCHOS)[0]
+    r = _sola(o)
+    assert any(m.aspect != "longitud_desarrollo" or m.check_id != "flexure_bottom" for m in r.discard_records)
+    assert far_end_extension_m(o.layout, r) is None
+
+
+def _peticion_con_combinada():
+    """La petición de las pruebas con la viga 1 terminando en la combinada Z (Z1 al ras de su lindero)."""
+
+    def cargas(P):
+        return [{"name": "S1", "type": "SERVICIO", "P_kN": P, "Mx_kNm": 0.0},
+                {"name": "U1", "type": "FACTORIZADA", "P_kN": 1.4 * P, "Mx_kNm": 0.0}]
+
+    columna = {"shape": "rectangular", "bx_m": 0.30, "by_m": 0.25, "vertical_bar": '5/8"', "vertical_bar_hooked": True}
+    p = _peticion()
+    p["far_lines"] = [{
+        "label": "Z", "longitudinal_direction": "Y", "hook_type_longitudinal": "90", "hook_type_transverse": "90",
+        "columns": [{**columna, "label": "Z1", "distance_from_first_m": 0.0, "combinations": cargas(190.0)},
+                    {**columna, "label": "Z2", "distance_from_first_m": 4.40, "combinations": cargas(200.0)}],
+    }]
+    p["beams"][0].pop("column_b")
+    p["beams"][0].update(far_line="Z", far_column="Z1", axis_distance_m=2.65)
+    return p
+
+
+def test_la_api_resuelve_la_combinada_lejana_y_entrega_su_posicion():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    p = _peticion_con_combinada()
+    cliente = TestClient(app)
+    m = cliente.post("/api/report-double-edge", json=p)
+    assert m.status_code == 200 and "Combinada Z" in m.text and "far_line_length" in m.text
+    r = cliente.post("/api/design-double-edge", json=p)
+    assert r.status_code == 200, r.text[:300]
+    z = r.json()["alternatives"][0]["far_lines"][0]
+    centrado = _opciones()[0].layout.longitudinal_length_m
+    # Z1 con la cara al ras del lindero; el largo, el centrado más un múltiplo del paso.
+    assert z["label"] == "Z" and z["start_to_first_column_m"] == pytest.approx(0.125)
+    assert (z["length_m"] - centrado) / FAR_LINE_LENGTH_STEP_M == pytest.approx(
+        round((z["length_m"] - centrado) / FAR_LINE_LENGTH_STEP_M))
+    assert z["length_m"] >= centrado - 1e-9
+
+
+def test_cambiar_de_unidades_no_cambia_la_combinada_lejana():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    cliente = TestClient(app)
+    base = cliente.post("/api/design-double-edge", json=_peticion_con_combinada()).json()
+    r = cliente.post("/api/units/rewrite", json={
+        "typology": "doble_lindero", "request": _peticion_con_combinada(),
+        "units": {"length": "cm", "force": "tonf", "moment": "tonf·m"},
+    })
+    assert r.status_code == 200, r.text
+    assert r.json()["request"]["far_lines"][0]["columns"][1]["distance_from_first_m"] == pytest.approx(440.0)
+    otra = cliente.post("/api/design-double-edge", json=r.json()["request"]).json()
+    z0, z1 = base["alternatives"][0]["far_lines"][0], otra["alternatives"][0]["far_lines"][0]
+    for k in ("length_m", "width_m", "h_m", "start_to_first_column_m"):
+        assert z1[k] == pytest.approx(z0[k], rel=1e-4), k

@@ -44,6 +44,7 @@ from api.schemas import (
     MaterialsInput,
     SoilInput,
     StripDesignRequest,
+    DoubleEdgeDesignRequest,
     SupportedElementInput,
     UnitsInput,
 )
@@ -54,13 +55,14 @@ from planta.lindero_modelo import RevisionLindero
 FORMATO = "zapata-proyecto"
 VERSION = 2
 
-Tipologia = Literal["aislada", "combinada", "conectada", "corrida"]
+Tipologia = Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero"]
 
 PETICION_POR_TIPOLOGIA: dict[str, type[BaseModel]] = {
     "aislada": DesignRequest,
     "combinada": CombinedDesignRequest,
     "conectada": ConnectedDesignRequest,
     "corrida": StripDesignRequest,
+    "doble_lindero": DoubleEdgeDesignRequest,
 }
 
 # Miembros que admite cada tipología, tal como las modela el motor.
@@ -69,6 +71,7 @@ MIEMBROS_POR_TIPOLOGIA: dict[str, tuple[int, int | None]] = {
     "combinada": (2, None),
     "conectada": (2, 2),
     "corrida": (2, None),
+    "doble_lindero": (4, None),  # configuración de conectada: dos líneas y sus vigas
 }
 
 # DI-10, decidido: criterio del PROGRAMA, no de la norma. En metros; quien lo use lo lleva a
@@ -248,6 +251,7 @@ class Elemento(_Estricto):
     confinado: bool | None = None
     linea_fuente: str | None = None
     clave_importacion: str | None = None
+    tension_punching_declared: bool = False
 
     @model_validator(mode="after")
     def _coherente(self) -> "Elemento":
@@ -349,6 +353,7 @@ class Grupo(_Estricto):
             "combinada": len(getattr(peticion, "columns", [])),
             "conectada": 2,
             "corrida": len(self.miembros),  # los paños se expanden en nudos fuente
+            "doble_lindero": len(self.miembros),
         }[self.tipologia]
         if columnas != len(self.miembros):
             raise ValueError(
@@ -545,6 +550,8 @@ def migrar_v1(datos: dict) -> Proyecto:
             "Un proyecto de viga de conexión no es una cimentación en planta: se abre en el "
             "diseño individual (DI-2)."
         )
+    if tipologia=='doble_lindero':
+        raise ValueError('El doble lindero se conserva como proyecto v2; la petición independiente no es un archivo v1.')
     if tipologia not in PETICION_POR_TIPOLOGIA:
         raise ValueError(f"El archivo dice ser de la tipología «{tipologia}», que no existe.")
     peticion = datos.get("peticion")
@@ -628,7 +635,8 @@ def _seccion(col) -> Seccion:
 
 def _soportado(col) -> dict:
     """Conserva en la migración v1 el tipo y los datos de anclaje declarados."""
-    return {"tipo": {'PLACA':'placa','MURO_ALBANILERIA':'muro','APOYO_SIN_SECCION':'apoyo_sin_seccion'}.get(col.element_type,'columna'),
+    return {"tension_punching_declared":col.tension_punching_declared,
+            "tipo": {'PLACA':'placa','MURO_ALBANILERIA':'muro','APOYO_SIN_SECCION':'apoyo_sin_seccion'}.get(col.element_type,'columna'),
             "vertical_bar": col.vertical_bar, "vertical_bar_hooked": col.vertical_bar_hooked}
 
 

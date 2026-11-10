@@ -41,7 +41,8 @@ from planta.evaluacion import Evaluacion
 router = APIRouter(prefix="/api/proyecto-planta", tags=["Proyecto en planta · memoria"])
 
 NOMBRE_TIPOLOGIA = {"aislada": "Zapata aislada", "combinada": "Zapata combinada", "conectada": "Zapatas conectadas con viga",
-                    "corrida": "Zapata corrida"}
+                    "corrida": "Zapata corrida",
+                    "doble_lindero": "Doble lindero: corridas unidas por vigas"}
 NOMBRE_PIEZA = {"zapata": "Zapata", "zapata_exterior": "Zapata exterior", "zapata_interior": "Zapata interior", "viga": "Viga de conexión"}
 NOMBRE_TIPO_CARGA = {"CM": "Carga muerta", "CV": "Carga viva", "SX": "Sismo X", "SY": "Sismo Y"}
 _CLASE = {"PASS": "PASS", "INFO": "INFO", "WARNING": "WARNING", "NO VERIFICADO": "NOVER", "FAIL": "FAIL"}
@@ -127,6 +128,10 @@ def _respuesta_elegida(ev: Evaluacion) -> tuple[dict | None, list[dict]]:
     if ev.tipologia in ("aislada", "combinada", "corrida"):
         top = next((a for a in r.get("top", []) if a.get("id") == ev.elegida.id), None)
         return top, (top or {}).get("trace", [])
+    if ev.tipologia == "doble_lindero":
+        fila = next((a for a in r.get("alternatives", []) if a.get("id") == ev.elegida.id), None)
+        top = next((a for a in r.get("top", []) if a.get("id") == ev.elegida.id), None)
+        return fila, (top or {}).get("trace", [])
     fila = next((a for a in r.get("accepted", []) if a.get("id") == ev.elegida.id), None)
     # La conectada entrega la traza de la recomendada: si la elegida es otra, no hay traza aquí.
     mejor = (r.get("accepted") or [{}])[0].get("id")
@@ -163,6 +168,8 @@ def piezas_del_cuadro(ev: Evaluacion, u: ReportUnits) -> list[list[str]]:
     if ev.tipologia == "aislada":
         return [["Zapata", L(fila["B_m"]), L(fila["L_m"]), L(fila["h_m"]),
                  _e(fila.get("rebar_x_label") or "—"), _e(fila.get("rebar_y_label") or "—"), "—"]]
+    if ev.tipologia == "doble_lindero":
+        return _piezas_doble(ev, fila, u)
     if ev.tipologia == "corrida":
         largo, ancho = fila["length_m"], fila["width_m"]
         eje = fila.get("longitudinal_direction") or "X"
@@ -348,6 +355,40 @@ def _verificaciones_grupo(traza: list[dict], u: ReportUnits, con_ambito: bool) -
     return _tabla(cab, filas) if filas else "<p class='ref'>Sin verificaciones en la respuesta del motor.</p>"
 
 
+def _largo_de_huella(ev: Evaluacion, pieza: str, u: ReportUnits) -> str:
+    """El lado largo de la huella que la planta ya situó. Es la geometría, no un cálculo."""
+    h = next((h for h in ev.huellas if h.pieza == pieza), None)
+    if h is None:
+        return "—"
+    xs, ys = [x for x, _ in h.vertices], [y for _, y in h.vertices]
+    return u.fmt(max(max(xs) - min(xs), max(ys) - min(ys)), "length", 2)
+
+
+def _piezas_doble(ev: Evaluacion, fila: dict, u: ReportUnits) -> list[list[str]]:
+    """Cada pieza del doble lindero con su ancho, largo y peralte; el armado está en el anexo."""
+    L = lambda v: u.fmt(v, "length", 2)
+    pet = ev.peticion or {}
+    filas = []
+    for nombre, ancho, h in (("line_a", fila["width_a_m"], fila["h_a_m"]), ("line_b", fila["width_b_m"], fila["h_b_m"])):
+        rotulo = (pet.get(nombre) or {}).get("label", nombre)
+        filas.append([f"Corrida {_e(rotulo)}", L(ancho), _largo_de_huella(ev, nombre, u), L(h),
+                      "ver anexo", "ver anexo", "ver anexo"])
+    for z in fila.get("far_footings", []):
+        origen = "buscada" if z.get("searched") else "declarada"
+        filas.append([f"Zapata {_e(z['label'])} ({origen})", L(z["B_m"]), L(z["L_m"]), L(z["h_m"]),
+                      "ver anexo", "ver anexo", "—"])
+    for z in fila.get("far_lines", []):
+        filas.append([f"Combinada {_e(z['label'])}", L(z["width_m"]), L(z["length_m"]), L(z["h_m"]),
+                      "ver anexo", "ver anexo", "ver anexo"])
+    vigas = {v.get("label"): v.get("beam") or {} for v in pet.get("beams", [])}
+    for v in fila.get("beams", []):
+        b = vigas.get(v["label"], {})
+        filas.append([f"Viga {_e(v['label'])}", f"b = {_num(b.get('b_m'))}", f"vano {L(v['clear_span_m'])}",
+                      f"h = {_num(b.get('h_m'))}", f"As⁻ = {v['As_negative_m2'] * 1e4:.2f} cm²",
+                      f"As⁺ = {v['As_positive_m2'] * 1e4:.2f} cm²", "—"])
+    return filas
+
+
 def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt.date | None = None) -> str:
     u = ReportUnits.from_input(p.unidades)
     hoy = hoy or _dt.date.today()
@@ -377,7 +418,8 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
 
     contar = {"aislada": ("zapata aislada", "zapatas aisladas"), "combinada": ("zapata combinada", "zapatas combinadas"),
               "conectada": ("par de zapatas conectadas", "pares de zapatas conectadas"),
-              "corrida": ("zapata corrida", "zapatas corridas")}
+              "corrida": ("zapata corrida", "zapatas corridas"),
+              "doble_lindero": ("sistema de doble lindero", "sistemas de doble lindero")}
     resumen_tipos = ", ".join(f"{n} {contar[t][0] if n == 1 else contar[t][1]}" for t, n in cuenta.items() if n)
     alcance = [
         "Diseño de las cimentaciones superficiales de concreto armado de las columnas del proyecto: zapatas "
@@ -463,7 +505,8 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
             datos.append(["Pendientes del motor", _e(", ".join(ev.elegida.open_tbds))])
         diseno_html += (sub + _tabla(["Dato", "Valor"], datos)
                         + "".join(f"<div class='note warn'>{_e(x)}</div>" for x in ev.motivos)
-                        + "<h4>Verificaciones</h4>" + _verificaciones_grupo(traza, u, ev.tipologia == "conectada")
+                        + "<h4>Verificaciones</h4>"
+                        + _verificaciones_grupo(traza, u, ev.tipologia in ("conectada", "doble_lindero"))
                         + ("<h4>Verificaciones de planta</h4>" + _verificaciones_grupo([t.model_dump(mode="json") for t in ev.traza], u, False)
                            if ev.traza else ""))
 
