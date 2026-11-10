@@ -263,6 +263,45 @@ def _transverse_strip_moment(
     return (*peor, imposibles)
 
 
+# Decisión del proyectista (2026-11-10, ensayo real de V3): la franja transversal de una columna lleva
+# también lo que una viga de conexión entrega en su misma posición. El nudo de la viga es la diferencia
+# entre la carga corregida del eje y la de la columna, no una carga física: solo, su P cambia de signo
+# y su momento no tiene campo que lo equilibre. Sumado, la franja ve la carga corregida del eje, como la
+# zapata interior de una conectada.
+BEAM_NODE_STRIP_NOTE = (
+    "La franja lleva la carga de la columna MÁS lo que entregan las vigas de conexión en su misma posición "
+    "({nudos}): la carga corregida del eje. Decisión del proyectista (2026-11-10); criterio del programa, no "
+    "exigencia de la norma."
+)
+
+
+def _nudos_de_viga_por_columna(layout) -> dict[str, list]:
+    """{columna: nudos de viga en su misma posición}. Un nudo sin columna debajo conserva su franja."""
+    salida: dict[str, list] = {}
+    for n in layout.columns:
+        if not n.beam_connection:
+            continue
+        debajo = next(
+            (c for c in layout.columns if not c.beam_connection
+             and abs(c.offset_x_m - n.offset_x_m) < 1e-9 and abs(c.offset_y_m - n.offset_y_m) < 1e-9),
+            None,
+        )
+        if debajo is not None:
+            salida.setdefault(debajo.label, []).append(n)
+    return salida
+
+
+def _con_nudos(col, nudos):
+    """La columna con las cargas factorizadas de sus nudos sumadas, combinación por combinación."""
+    def suma(k):
+        otras = [next(q for q in n.loads.factored if q.name == k.name) for n in nudos]
+        return k.model_copy(update={
+            campo: getattr(k, campo) + sum(getattr(q, campo) for q in otras)
+            for campo in ("P_kN", "Mx_kNm", "My_kNm", "Hx_kN", "Hy_kN")
+        } | {"composition": None})
+    return col.model_copy(update={"loads": col.loads.model_copy(update={"factored": [suma(k) for k in col.loads.factored]})})
+
+
 def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
     """Longitud de la unión de intervalos [a, b], sin contar dos veces los solapes."""
     total, fin = 0.0, None
@@ -1433,9 +1472,25 @@ def solve_combined_footing(
                 motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
             descartar(f"transverse_strip_{strip.wall_label}", aspecto, strip.wall_label,
                       f"Franja transversal de {strip.wall_label}: {motivo}.")
+    nudos_de = {} if strip is not None else _nudos_de_viga_por_columna(layout)
+    absorbidos = {n.label: c for c, ns in nudos_de.items() for n in ns}
     for col in ([] if strip is not None else layout.columns):
         if not col.loads.factored:
             continue
+        if col.label in absorbidos:
+            trace.add(CalculationTraceEntry(
+                id=f"transverse_strip_{col.label}",
+                description=f"Franja transversal en {col.label}",
+                equation_symbolic="sin franja propia: su carga entra en la franja de la columna de su posición",
+                equation_substituted=f"{col.label} -> franja de {absorbidos[col.label]}",
+                result_value=0.0, result_unit="cm²",
+                hypotheses=[BEAM_NODE_STRIP_NOTE.format(nudos=col.label)],
+                code_name="E.060", code_reference="§10.2 (diseño de la sección); ancho de franja: CRITERIO",
+                status=CheckStatus.INFO,
+            ))
+            continue
+        nudos = nudos_de.get(col.label, [])
+        carga_franja = _con_nudos(col, nudos) if nudos else col
         # El voladizo se mide con el lado de la columna EN la dirección transversal; el ancho
         # de la franja, con el lado PARALELO al eje longitudinal, que es la dirección en que
         # la franja tiene ancho (OV-1, aprobada el 2026-10-29: antes se usaba el lado
@@ -1452,7 +1507,7 @@ def solve_combined_footing(
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
         cants = (dim_transversal / 2.0 + off - b_sec / 2.0, dim_transversal / 2.0 - off - b_sec / 2.0)
         combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(
-            col, transversal, dim_transversal, b_col, ancho_franja, off, cants,
+            carga_franja, transversal, dim_transversal, b_col, ancho_franja, off, cants,
         )
         res = design_flexure(
             Mu, b_m=ancho_franja, h_m=h_m, d_m=d_bottom, cantilever_m=voladizo,
@@ -1499,6 +1554,7 @@ def solve_combined_footing(
                 ),
                 result_value=res.As_design_m2 * 1e4, result_unit="cm²",
                 hypotheses=[TRANSVERSE_STRIP_NOTE, TRANSVERSE_STRIP_ECCENTRICITY_NOTE]
+                + ([BEAM_NODE_STRIP_NOTE.format(nudos=", ".join(n.label for n in nudos))] if nudos else [])
                 + ([TRANSVERSE_STRIP_IMPOSSIBLE_NOTE + " Combinaciones: " + ", ".join(imposibles) + "."]
                    if imposibles else [])
                 + ([armado_franja.note, armado_franja.development_note] if armado_franja else []),

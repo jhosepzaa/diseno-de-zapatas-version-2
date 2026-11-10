@@ -189,9 +189,6 @@ def _alternativa(a) -> schemas.DoubleEdgeAlternativeOut:
             c.model_copy(update={"scope": "corrida_a"}) for c in _no_conformes(r.line_a.trace)
         ] + [
             c.model_copy(update={"scope": "corrida_b"}) for c in _no_conformes(r.line_b.trace)
-        ] + [
-            c.model_copy(update={"scope": f"combinada_{nombre}"})
-            for nombre, res in r.far_lines.items() for c in _no_conformes(res.trace)
         ],
         discard_reasons=r.discard_reasons,
     )

@@ -74,6 +74,7 @@ dirección. Las vigas de los ejes 1 y 2 de un mismo lado terminan en ella:
 | V3-a · Modelo | **A**: línea interior del sistema | 2026-11-10 |
 | V3-b · Qué se busca | **A**: ancho y peralte; largo y posición del centrado | 2026-11-10 |
 | V3-c · Desarrollo en el extremo lejano | **A**: alargar lo necesario, por el extremo lejano | 2026-11-10 |
+| V3-d · Franja transversal donde llega una viga | **A**: sumar a la columna | 2026-11-10 |
 
 ### V3-c, el problema que apareció al implementar
 
@@ -92,6 +93,37 @@ Opciones presentadas:
 - **A, elegida:** alargar lo necesario;
 - **B:** buscar el largo en un rango;
 - **C:** mantener el centrado y dejar el desarrollo NO VERIFICADO o declarable, como L5.
+
+### V3-d, el problema del ensayo con los datos reales
+
+Con las líneas A y E del proyecto importado, y 79+89 y 84+94 como combinadas, el sistema encontró 4 alternativas.
+Las dos combinadas salían NO VERIFICADAS por la franja transversal del nudo de cada viga. Para la combinación
+U2 −SY de una geometría de C79_89:
+
+| | P (kN) | Mx (kN·m) | e = Mx/P |
+|---|---|---|---|
+| Nudo «viga 1a» solo | 8,91 | −48,87 | −5,5 m, fuera de cualquier franja |
+| Columna 79 sola | 254,44 | 2,79 | +0,01 m |
+| Columna 79 + nudo (carga corregida del eje) | 263,35 | −46,08 | −0,175 m, dentro de una franja de 1,20 m |
+
+El nudo no es una carga física: es la diferencia entre la carga corregida del eje y la de la columna. Su P cambia de
+signo entre combinaciones (−6 a +9 kN).
+
+Opciones presentadas:
+- **A, elegida:** sumar a la columna;
+- **B:** nudo sin franja; la flexión transversal no vería el momento de la viga, del lado inseguro;
+- **C:** dejar NO VERIFICADO.
+
+Implementación (`combined_solver`):
+- `_nudos_de_viga_por_columna` busca los nudos `beam_connection` situados exactamente sobre una columna;
+- `_con_nudos` suma sus factorizadas, combinación por combinación;
+- la franja de la columna usa esa suma, con la hipótesis `BEAM_NODE_STRIP_NOTE`;
+- el nudo deja una entrada INFO con su mismo id, que remite a la franja de la columna;
+- un nudo sin columna debajo conserva su franja.
+
+Solo afecta a combinadas con vigas de conexión (doble lindero): nada congelado cambia. Prueba de equivalencia: la
+franja con el nudo es idéntica a la de una combinada sin nudo con la suma escrita a mano. Una mutación que
+anula la suma la detecta.
 
 ## 7. Implementación
 

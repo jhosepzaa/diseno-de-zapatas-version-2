@@ -589,7 +589,10 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
     - V3-b A: se buscan ancho y peralte; posición y largo de partida, por el centrado contra el lindero;
     - V3-c A: el largo crece por el extremo LEJANO, nunca hacia el lindero, solo lo que falte para desarrollar
       la barra inferior longitudinal, en pasos de `FAR_LINE_LENGTH_STEP_M` (entrada `far_line_length`);
-    - la combinada declara los ganchos de su parrilla inferior (`bottom_hooks`, paridad con `hook_type_x/_y`).
+    - la combinada declara los ganchos de su parrilla inferior (`bottom_hooks`, paridad con `hook_type_x/_y`);
+    - V3-d A: la franja transversal de una columna lleva lo que una viga entrega en su misma posición (la carga
+      corregida del eje); el nudo no tiene franja propia (`BEAM_NODE_STRIP_NOTE`). Solo, su P cambia de signo
+      y su momento no tiene campo.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;
   - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en

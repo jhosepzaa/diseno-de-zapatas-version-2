@@ -950,6 +950,9 @@ def test_la_api_resuelve_la_combinada_lejana_y_entrega_su_posicion():
     r = cliente.post("/api/design-double-edge", json=p)
     assert r.status_code == 200, r.text[:300]
     z = r.json()["alternatives"][0]["far_lines"][0]
+    # Las no conformes de la combinada llegan una sola vez: la traza del sistema ya las copia con su ámbito.
+    nc = [(c["scope"], c["id"]) for c in r.json()["alternatives"][0]["not_conforming"]]
+    assert len(nc) == len(set(nc))
     centrado = _opciones()[0].layout.longitudinal_length_m
     # Z1 con la cara al ras del lindero; el largo, el centrado más un múltiplo del paso.
     assert z["label"] == "Z" and z["start_to_first_column_m"] == pytest.approx(0.125)
@@ -975,3 +978,41 @@ def test_cambiar_de_unidades_no_cambia_la_combinada_lejana():
     z0, z1 = base["alternatives"][0]["far_lines"][0], otra["alternatives"][0]["far_lines"][0]
     for k in ("length_m", "width_m", "h_m", "start_to_first_column_m"):
         assert z1[k] == pytest.approx(z0[k], rel=1e-4), k
+
+
+# --- Franja transversal donde llega una viga (decisión del proyectista, 2026-11-10) ----------------
+
+def test_la_franja_de_la_columna_lleva_lo_que_entrega_la_viga_en_su_posicion():
+    """Con el nudo de la viga sobre Z1, la franja de Z1 es la de una combinada sin nudo en la que Z1 lleva
+    la suma escrita a mano. Los números son los del ensayo real (U2 −SY): solo, el nudo no tendría campo."""
+    from engine.foundation.double_edge import BEAM_NODE
+    from engine.optimization.combined_generator import build_layout
+
+    base = build_layout(_combinada_lejana(), 4.9, 1.2, 0.125, "Y")
+    z1 = base.columns[0]
+    nudo = ColumnOnFooting(
+        label="viga 1", placement=ColumnPlacement(column=BEAM_NODE, offset_x_m=z1.offset_x_m, offset_y_m=z1.offset_y_m),
+        loads=LoadCaseSet(
+            service=[LoadCombination(name="S1", type=LoadCombinationType.SERVICIO, P_kN=6.0, Mx_kNm=-30.0)],
+            factored=[LoadCombination(name="U1", type=LoadCombinationType.FACTORIZADA, P_kN=8.91, Mx_kNm=-48.87)],
+        ),
+        beam_connection=True,
+    )
+    con_nudo = base.model_copy(update={"columns": list(base.columns) + [nudo]})
+    # Z1 = 190 kN de servicio → 266 kN factorizados, sin momento; más el nudo: 274,91 kN y −48,87 kN·m.
+    sumada = z1.model_copy(update={"loads": LoadCaseSet(
+        service=z1.loads.service,
+        factored=[LoadCombination(name="U1", type=LoadCombinationType.FACTORIZADA, P_kN=266.0 + 8.91, Mx_kNm=-48.87)],
+    )})
+    sin_nudo = base.model_copy(update={"columns": [sumada, base.columns[1]]})
+
+    def franja(lay, etiqueta):
+        r = _sola(LineSide(label="Z", layout=lay, h_m=0.6, edge="X", bottom_hooks=("90", "90")))
+        return next(e for e in r.trace.entries if e.id == f"transverse_strip_{etiqueta}")
+
+    a, b = franja(con_nudo, "Z1"), franja(sin_nudo, "Z1")
+    assert a.equation_substituted == b.equation_substituted and a.result_value == b.result_value
+    assert a.status is not CheckStatus.NOT_VERIFIED
+    assert any("vigas de conexión" in h and "viga 1" in h for h in a.hypotheses)
+    propia = franja(con_nudo, "viga 1")
+    assert propia.status is CheckStatus.INFO and propia.result_value == 0.0
