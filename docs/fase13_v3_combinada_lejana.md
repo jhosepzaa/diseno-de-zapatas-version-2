@@ -167,3 +167,28 @@ ancho de 10 cm.
 - `ui/e2e/doble_lindero.e2e.ts`: la tabla de la combinada en pantalla (fixture `doble_lindero_combinada.json`).
 - Mutación: con `floor` en lugar de `ceil` en el alargamiento fallan dos pruebas. Revertida.
 
+
+## 9. Combinada de cuatro columnas (V3-e a V3-g, 2026-11-10)
+
+### Problema (ensayo con los datos reales, tras V3-d)
+
+Las 4 alternativas salieron CONFORME. Las dos combinadas, C79_89 de 1,60 m y C84_94 de 1,40 m de ancho, tienen sus
+ejes en x = 2,80 y 4,10 (a 1,30 m), de modo que **se solapan 0,20 m**. El motor no compara combinadas lejanas entre
+sí. Con anchos de 0,40 a 0,80 m, la recta del eje de la viga 1a despega con sismo +SY (σ_min de −3 a −9 kPa), y
+con la holgura mínima de 0,10 m a cada una le tocarían unos 0,60 m: separadas, no hay solución.
+
+### Decisiones
+
+| Decisión | Elegida |
+|---|---|
+| V3-e · Cómo resolver el solape | **A**: una combinada de cuatro columnas (79, 84, 89, 94), a lo largo de Y, con las dos filas a ±0,65 m de su eje, que recibe las cuatro vigas |
+| V3-f · Estática de los ejes 1 y 2 (corrida A → viga → combinada → viga → corrida E) | **A**: un cuerpo rígido por eje, con una recta de presión a lo largo de X sobre las tres huellas (tramo de A, tramo de la combinada con 79 y 84 en su posición real, tramo de E) y dos vanos de viga. Es L1 A extendido; sigue siendo isostático |
+| V3-g · Diseño de la combinada en X (la dirección de las vigas) | **A**: en cada fila, la flexión positiva y negativa y el cortante en X salen del diagrama del cuerpo rígido de su eje, con el ancho del tramo de la combinada, secciones críticas en las caras (§15.4.2) y a d (§15.5.2). Sustituye las franjas en voladizo de esas columnas. La dirección Y, el punzonamiento y la presión siguen como en la combinada |
+
+Motivos de V3-g: con dos columnas en la misma y, la franja en voladizo de la 79 trataría como voladizo los 1,95 m
+hasta el borde opuesto, pasando por encima de la 84, y no vería el momento negativo entre las dos.
+
+Limitaciones que se aceptan con estas decisiones (hipótesis de modelación, como L6 A):
+- la presión propia de la combinada es un plano, y las rectas de los dos ejes tienen pendientes distintas en X;
+- el peso propio EXPLÍCITO de la viga no se admite en un eje de tres huellas (se rechaza): solo DESPRECIADO o EN
+  CARGAS DE COLUMNA, hasta que se implemente.
