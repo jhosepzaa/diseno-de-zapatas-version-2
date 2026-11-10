@@ -200,7 +200,7 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
 
 _CAMPOS_ADITIVOS = {
     "interior_anchor", "wall_side_anchorage_declared", "top_hook_type_transverse", "tension_punching_declared",
-    "depth_search", "crossings",
+    "depth_search", "crossings", "far_line", "far_column", "far_lines",
 }
 
 

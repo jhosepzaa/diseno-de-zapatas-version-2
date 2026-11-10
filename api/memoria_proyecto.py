@@ -377,6 +377,9 @@ def _piezas_doble(ev: Evaluacion, fila: dict, u: ReportUnits) -> list[list[str]]
         origen = "buscada" if z.get("searched") else "declarada"
         filas.append([f"Zapata {_e(z['label'])} ({origen})", L(z["B_m"]), L(z["L_m"]), L(z["h_m"]),
                       "ver anexo", "ver anexo", "—"])
+    for z in fila.get("far_lines", []):
+        filas.append([f"Combinada {_e(z['label'])}", L(z["width_m"]), L(z["length_m"]), L(z["h_m"]),
+                      "ver anexo", "ver anexo", "ver anexo"])
     vigas = {v.get("label"): v.get("beam") or {} for v in pet.get("beams", [])}
     for v in fila.get("beams", []):
         b = vigas.get(v["label"], {})

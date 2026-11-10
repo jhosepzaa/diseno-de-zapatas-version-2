@@ -583,8 +583,13 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
       (SUPUESTOS editables) hasta que la viga no falle; d = h − recubrimiento − estribo − db/2, con el
       recubrimiento y el estribo declarados y db de una capa con la distancia libre de §7.6.1. La capa solo
       estima d: no es el detallado.
-  - V3: 79+89 y 84+94, combinadas a lo largo de Y con la calle como lindero, como extremo de las vigas de los
-    ejes 1 y 2. Análisis pendiente de aprobación; sin implementar.
+  - V3 (2026-11-10, `docs/fase13_v3_combinada_lejana.md`): 79+89 y 84+94, combinadas a lo largo de Y con la calle
+    como lindero, como extremo de las vigas de los ejes 1 y 2:
+    - V3-a A: «línea interior» del sistema (`far_lines`), con tramos, L6 A, cargas sin sección y torsión L3 A;
+    - V3-b A: se buscan ancho y peralte; posición y largo de partida, por el centrado contra el lindero;
+    - V3-c A: el largo crece por el extremo LEJANO, nunca hacia el lindero, solo lo que falte para desarrollar
+      la barra inferior longitudinal, en pasos de `FAR_LINE_LENGTH_STEP_M` (entrada `far_line_length`);
+    - la combinada declara los ganchos de su parrilla inferior (`bottom_hooks`, paridad con `hook_type_x/_y`).
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;
   - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en

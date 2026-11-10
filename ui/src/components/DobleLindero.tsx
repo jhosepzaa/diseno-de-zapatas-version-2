@@ -51,6 +51,25 @@ function Alternativa({ a }: { a: AlternativaDoble }) {
           </div>
         </>
       )}
+      {(a.far_lines ?? []).length > 0 && (
+        <>
+          <h3 className="doble-titulo">Combinadas en el extremo de las vigas</h3>
+          <div className="doble-tabla">
+            <table>
+              <thead><tr><th>Combinada</th><th>Largo × ancho (m)</th><th>h (m)</th><th>Lindero a 1.ª columna (m)</th><th>Estado</th></tr></thead>
+              <tbody>
+                {(a.far_lines ?? []).map((z) => (
+                  <tr key={z.label}>
+                    <td>{z.label}</td><td>{n2(z.length_m)} × {n2(z.width_m)}</td><td>{n2(z.h_m)}</td>
+                    <td>{z.start_to_first_column_m == null ? "—" : n2(z.start_to_first_column_m)}</td>
+                    <td><span className={`distintivo ${claseEstado(z.status)}`}>{z.status_label}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       <h3 className="doble-titulo">Verificaciones no conformes</h3>
       {a.not_conforming.length === 0 ? (
         <p>Ninguna. Parte de los estados puede descansar en lo que declaró el proyectista: la memoria lo detalla.</p>

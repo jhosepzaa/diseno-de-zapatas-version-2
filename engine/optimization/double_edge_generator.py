@@ -42,6 +42,82 @@ class StripLine(BaseModel):
     edge_clearance_m: float = Field(default=0.0, ge=0.0, description="Del elemento más cercano al lindero")
 
 
+class FarLineSpec(BaseModel):
+    """Una combinada interior en el extremo de las vigas (V3 A, 2026-11-10), sin geometría.
+
+    El largo y la posición los fija el centrado de la resultante de la combinación permanente, con el
+    extremo inicial contra su lindero: la misma ayuda de predimensionamiento de la combinada
+    (`length_to_center_resultant`). El ancho y el peralte se buscan (V3-b A)."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    label: str = Field(..., min_length=1)
+    specs: list[ColumnSpec] = Field(..., min_length=2)
+    longitudinal_direction: str = Field(..., description="Dirección de la combinada: la de las corridas")
+    start_clearance_m: float = Field(default=0.0, ge=0.0, description="Cara de la primera columna al lindero")
+    width_min_m: float = Field(default=0.4, gt=0)
+    width_max_m: float = Field(default=1.6, gt=0)
+    width_step_m: float = Field(default=0.1, gt=0)
+    h_min_m: float = Field(default=0.5, gt=0)
+    h_max_m: float = Field(default=0.9, gt=0)
+    h_step_m: float = Field(default=0.1, gt=0)
+    hook_type_longitudinal: str = "ninguno"
+    hook_type_transverse: str = "ninguno"
+
+
+FAR_LINE_NOTE = (
+    "Combinadas interiores (V3 A): posición y largo de partida por el centrado de la resultante de la "
+    "combinación permanente contra su lindero, que es ayuda de predimensionamiento; el largo crece por el "
+    "extremo lejano, nunca hacia el lindero, solo lo que falte para desarrollar la barra inferior longitudinal "
+    "(decisión del proyectista, 2026-11-10). Ancho y peralte, la de menor volumen de partida cuyas vigas no "
+    "despegan y que no falla. Es heurística de búsqueda: cada una se verifica igual."
+)
+
+
+def _rango(lo: float, hi: float, paso: float) -> list[float]:
+    salida, x = [], lo
+    while x <= hi + 1e-9:
+        salida.append(round(x, 9))
+        x += paso
+    return salida
+
+
+def far_line_options(spec: FarLineSpec, eje_viga: str) -> list[LineSide]:
+    """Las geometrías de la combinada interior, de menor a mayor volumen."""
+    from engine.analysis.beam_diagram import length_to_center_resultant
+    from engine.optimization.combined_generator import _combinacion_permanente, auto_first_column_edge_distance
+
+    d = spec.longitudinal_direction
+    lado = lambda sp: sp.column.by_m if d == "Y" else sp.column.bx_m
+    primero = min(spec.specs, key=lambda sp: sp.distance_from_first_m)
+    inicio = spec.start_clearance_m + lado(primero) / 2.0
+    i = _combinacion_permanente(spec.specs)
+    centrado = length_to_center_resultant(
+        [sp.distance_from_first_m for sp in spec.specs],
+        [sp.loads.service[i].P_kN for sp in spec.specs],
+        [(sp.loads.service[i].My_kNm if d == "Y" else sp.loads.service[i].Mx_kNm) for sp in spec.specs],
+        start_offset_m=inicio,
+    )
+    ultimo = max(spec.specs, key=lambda sp: sp.distance_from_first_m)
+    largo = max(centrado.length_m, inicio + ultimo.distance_from_first_m + lado(ultimo) / 2.0)
+    limites = SiteLimits(start_clearance_m=spec.start_clearance_m)
+    borde = auto_first_column_edge_distance(spec.specs, largo, d, limites)
+    if borde is None:
+        raise ValueError(f"La combinada {spec.label} no cabe contra su lindero.")
+    opciones = []
+    for ancho in _rango(spec.width_min_m, spec.width_max_m, spec.width_step_m):
+        for h in _rango(spec.h_min_m, spec.h_max_m, spec.h_step_m):
+            try:
+                layout = build_layout(spec.specs, largo, ancho, borde, d)
+            except ValueError:
+                continue  # una columna no cabe con ese ancho
+            opciones.append(LineSide(
+                label=spec.label, layout=layout, h_m=h, edge=eje_viga,
+                bottom_hooks=(spec.hook_type_longitudinal, spec.hook_type_transverse),
+            ))
+    return sorted(opciones, key=lambda o: (o.layout.B_m * o.layout.L_m * o.h_m, o.h_m))
+
+
 class DoubleEdgeSearch(BaseModel):
     width_step_m: float = Field(default=0.10, gt=0)
     h_min_m: float = Field(default=0.50, gt=0)
@@ -116,9 +192,15 @@ def _volumen_y_acero(result: DoubleEdgeResult, a: LineSide, b: LineSide, ties: l
     m_b = compute_combined_metrics(result.line_b, df_m)
     vol = m_a.concrete_volume_m3 + m_b.concrete_volume_m3
     acero = m_a.steel_mass_kg + m_b.steel_mass_kg
-    for tie, viga, luz in zip(ties, result.beams, result.beam_clear_spans_m):
-        vol += tie.beam.b_m * tie.beam.h_m * luz
-        acero += (viga.As_negative_m2 + viga.As_positive_m2) * tie.axis_distance_m * STEEL_DENSITY_KGM3
+    ejes = {t.label: t.axis_distance_m for t in ties}
+    for etiqueta, viga, luz in zip(result.beam_labels, result.beams, result.beam_clear_spans_m):
+        # b y h de la viga resuelta: con búsqueda de peralte (V2) no son los de la petición.
+        vol += viga.b_m * viga.h_m * luz
+        acero += (viga.As_negative_m2 + viga.As_positive_m2) * ejes[etiqueta] * STEEL_DENSITY_KGM3
+    for res in result.far_lines.values():
+        m = compute_combined_metrics(res, df_m)
+        vol += m.concrete_volume_m3
+        acero += m.steel_mass_kg
     for z in result.far_footings.values():
         m = compute_metrics(z, df_m, COVER_CONTACT_SOIL_M)
         vol += m.concrete_volume_m3
@@ -130,6 +212,7 @@ def generate_double_edge(
     line_a: StripLine, line_b: StripLine, ties: list[BeamTie], params: DoubleEdgeSearch,
     *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel, code: IConcreteCode,
     contact_model: ContactPressureModel, top_cover: TopCoverDeclaration,
+    far_lines: list[FarLineSpec] | None = None,
 ) -> DoubleEdgeSet:
     """Barre un ancho por línea y un peralte por línea, con las vigas declaradas.
 
@@ -147,6 +230,8 @@ def generate_double_edge(
     salida = DoubleEdgeSet()
     aceptadas: list[DoubleEdgeAlternative] = []
     guardadas: dict = {}
+    eje_viga = line_a.edge[0]
+    opciones_lejanas = {f.label: far_line_options(f, eje_viga) for f in (far_lines or [])}
     total = len(anchos_a) * len(anchos_b) * len(parejas)
     for ba in anchos_a:
         for bb in anchos_b:
@@ -163,6 +248,7 @@ def generate_double_edge(
                         contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
                         far_search=params.far_footing, far_cache=guardadas, stop_on_line_fail=True,
+                        far_lines=opciones_lejanas,
                     )
                 except LineDiscarded as exc:
                     salida.discarded_count += 1
@@ -196,6 +282,8 @@ def generate_double_edge(
     ]
     if any(t.far_footing is not None and t.far_footing.B_m is None for t in ties):
         notas.append(FAR_SEARCH_NOTE)
+    if far_lines:
+        notas.append(FAR_LINE_NOTE)
     if salida.truncated:
         notas.insert(0, f"Búsqueda truncada en {params.max_systems} sistemas: el resultado NO es exhaustivo.")
     salida.search_note = " ".join(notas)

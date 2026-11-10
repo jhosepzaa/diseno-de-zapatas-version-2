@@ -56,3 +56,19 @@ test("doble lindero: un archivo que no es una petición lo dice y no calcula", a
   await expect(page.getByRole("alert")).toContainText("no es una petición de doble lindero");
   await expect(page.getByRole("button", { name: "Calcular" })).toBeDisabled();
 });
+
+test("doble lindero: la combinada del extremo de una viga aparece con su largo y su estado", async ({ page }) => {
+  const problemas = vigilar(page);
+  await abrirPantalla(page);
+  await page.getByLabel("Abrir petición de doble lindero").setInputFiles(
+    path.resolve("e2e/fixtures/doble_lindero_combinada.json"),
+  );
+  const respuesta = page.waitForResponse((r) => r.url().endsWith("/api/design-double-edge"));
+  await page.getByRole("button", { name: "Calcular" }).click();
+  const j = await (await respuesta).json();
+  const z = j.alternatives[0].far_lines[0];
+  await expect(page.getByText("Combinadas en el extremo de las vigas")).toBeVisible();
+  await expect(page.getByRole("cell", { name: `${z.length_m.toFixed(2)} × ${z.width_m.toFixed(2)}` })).toBeVisible();
+  await page.screenshot({ path: "e2e/salida/doble_lindero_combinada.png", fullPage: true });
+  expect(problemas).toEqual([]);
+});

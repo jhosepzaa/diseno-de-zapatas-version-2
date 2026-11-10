@@ -8,7 +8,7 @@ from api.schemas import DoubleEdgeDesignRequest
 from engine.reports.report_units import ReportUnits
 from planta.evaluacion import Evaluacion
 from planta.motor import disenar
-from tests.test_fase13_doble_lindero_sistema import _peticion
+from tests.test_fase13_doble_lindero_sistema import _peticion, _peticion_con_combinada
 
 
 def _miembros(datos):
@@ -29,8 +29,8 @@ def _elementos(datos):
     return salida
 
 
-def _evaluacion():
-    datos = _peticion()
+def _evaluacion(datos=None):
+    datos = datos or _peticion()
     r = disenar("doble_lindero", DoubleEdgeDesignRequest.model_validate(datos))
     assert r.aceptadas, r.error
     return Evaluacion(clave="G1", tipologia="doble_lindero", miembros=_miembros(datos), peticion=datos,
@@ -45,6 +45,15 @@ def test_el_cuadro_tiene_las_dos_corridas_y_cada_viga():
     assert [n for n in nombres if n.startswith("Viga")] == ["Viga 1", "Viga 2"]
     viga = ev.elegida.fila["beams"][0]
     assert f"As⁻ = {viga['As_negative_m2'] * 1e4:.2f} cm²" in filas[2][4]
+
+
+def test_el_cuadro_lista_la_combinada_del_extremo_de_la_viga():
+    ev, _ = _evaluacion(_peticion_con_combinada())
+    filas = piezas_del_cuadro(ev, ReportUnits())
+    z = ev.elegida.fila["far_lines"][0]
+    fila = next(f for f in filas if f[0] == "Combinada Z")
+    u = ReportUnits()
+    assert fila[1:4] == [u.fmt(z["width_m"], "length", 2), u.fmt(z["length_m"], "length", 2), u.fmt(z["h_m"], "length", 2)]
 
 
 def test_la_memoria_conjunta_acepta_un_grupo_de_doble_lindero_del_proyecto_real():

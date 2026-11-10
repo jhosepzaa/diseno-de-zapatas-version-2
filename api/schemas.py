@@ -1528,6 +1528,24 @@ class BeamDepthSearchInput(BaseModel):
         return self
 
 
+class FarLineInput(BaseModel):
+    """V3 A: combinada interior en el extremo de las vigas, con su lindero al inicio."""
+
+    label: str = Field(..., min_length=1)
+    columns: list[CombinedColumnInput] = Field(..., min_length=2)
+    longitudinal_direction: Literal["X", "Y"]
+    start_clearance_m: float = Field(default=0.0, ge=0.0)
+    width_min_m: float = Field(default=0.4, gt=0)
+    width_max_m: float = Field(default=1.6, gt=0)
+    width_step_m: float = Field(default=0.1, gt=0)
+    h_min_m: float = Field(default=0.5, gt=0)
+    h_max_m: float = Field(default=0.9, gt=0)
+    h_step_m: float = Field(default=0.1, gt=0)
+    # Gancho declarado de la parrilla inferior; nunca se supone. Contra la calle suele hacer falta.
+    hook_type_longitudinal: Literal["ninguno", "90", "180"] = "ninguno"
+    hook_type_transverse: Literal["ninguno", "90", "180"] = "ninguno"
+
+
 class BeamTieInput(BaseModel):
     """Una viga: entre una columna de cada corrida, o de una corrida a una zapata concéntrica."""
 
@@ -1535,6 +1553,8 @@ class BeamTieInput(BaseModel):
     column_a: str | None = None
     column_b: str | None = None
     far_footing: FarFootingInput | None = None
+    far_line: str | None = None
+    far_column: str | None = None
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamInput
     crossings: list[BeamCrossingInput] = Field(default_factory=list)
@@ -1568,6 +1588,8 @@ class DoubleEdgeDesignRequest(BaseModel):
     line_a: DoubleEdgeLineInput
     line_b: DoubleEdgeLineInput
     beams: list[BeamTieInput] = Field(..., min_length=1)
+    # V3 A: combinadas interiores en el extremo de las vigas.
+    far_lines: list[FarLineInput] = Field(default_factory=list)
     materials: MaterialsInput
     soil: SoilInput
     top_cover: TopCoverInput = Field(default_factory=TopCoverInput)
@@ -1585,7 +1607,8 @@ class DoubleEdgeDesignRequest(BaseModel):
         _expandir_conjunto_estandar(
             self,
             [c.load_cases for c in self.line_a.columns + self.line_b.columns]
-            + [v.far_footing.load_cases for v in self.beams if v.far_footing is not None],
+            + [v.far_footing.load_cases for v in self.beams if v.far_footing is not None]
+            + [c.load_cases for f in self.far_lines for c in f.columns],
             self.soil,
         )
         return self
@@ -1634,6 +1657,18 @@ class DoubleEdgeFarFootingOut(BaseModel):
     searched: bool = Field(default=False, description="True si el programa buscó sus dimensiones")
 
 
+class DoubleEdgeFarLineOut(BaseModel):
+    label: str
+    length_m: float
+    width_m: float
+    h_m: float
+    # Desde el extremo del lindero hasta el eje de la primera columna (V3): la posición de la combinada. El
+    # largo puede superar al del centrado, alargado por el extremo lejano para desarrollar (2026-11-10).
+    start_to_first_column_m: float | None = None
+    status: str
+    status_label: str
+
+
 class DoubleEdgeAlternativeOut(BaseModel):
     id: str
     width_a_m: float
@@ -1646,6 +1681,7 @@ class DoubleEdgeAlternativeOut(BaseModel):
     status_label: str
     beams: list[DoubleEdgeBeamOut]
     far_footings: list[DoubleEdgeFarFootingOut] = Field(default_factory=list)
+    far_lines: list[DoubleEdgeFarLineOut] = Field(default_factory=list)
     not_conforming: list[DoubleEdgeCheckOut]
     discard_reasons: list[str]
 
