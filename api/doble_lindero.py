@@ -9,6 +9,7 @@ from api import mapping, schemas
 from api.mapping import length_to_m
 from engine.codes.peru.e060_concrete import E060ConcreteCode
 from engine.domain.column import Column
+from engine.beam.beam_depth_search import BeamDepthSearch
 from engine.foundation.double_edge import BeamCrossing, BeamTie, FarFooting, FarFootingSearch
 from engine.optimization.combined_generator import ColumnSpec
 from engine.optimization.double_edge_generator import (
@@ -84,6 +85,14 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
                 far_footing=None if v.far_footing is None else _zapata_lejana(request, v.far_footing),
                 axis_distance_m=length_to_m(v.axis_distance_m, units.length),
                 beam=mapping.build_beam_spec(v.beam, units),
+                depth_search=None if v.depth_search is None else BeamDepthSearch(
+                    cover_mm=TopCoverDeclaration(
+                        case=v.depth_search.cover.case, explicit_mm=v.depth_search.cover.explicit_mm,
+                    ).resolve_mm()[0],
+                    stirrup_designation=v.depth_search.stirrup_designation,
+                    step_m=length_to_m(v.depth_search.step_m, units.length),
+                    max_factor=v.depth_search.max_factor,
+                ),
                 crossings=[
                     BeamCrossing(
                         label=c.label, s_m=length_to_m(c.s_m, units.length), t_m=length_to_m(c.t_m, units.length),

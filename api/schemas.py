@@ -1510,6 +1510,24 @@ class BeamCrossingInput(BaseModel):
     size_across_m: float = Field(..., gt=0)
 
 
+class BeamDepthSearchInput(BaseModel):
+    """V2 (2026-11-09): buscar h desde L/7, con d = h − recubrimiento − estribo − db/2.
+
+    El recubrimiento es un caso de E.060 §7.7.1 o un valor en mm, declarado: nunca se supone."""
+
+    cover: TopCoverInput
+    stirrup_designation: str = Field(..., description='Estribo, p. ej. 3/8"')
+    step_m: float = Field(default=0.05, gt=0, description="SUPUESTO de búsqueda, editable")
+    max_factor: float = Field(default=1.5, ge=1.0, description="h ≤ factor·h₀; SUPUESTO, editable")
+
+    @model_validator(mode="after")
+    def _barra_del_catalogo(self) -> "BeamDepthSearchInput":
+        from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+        rebar_by_designation(self.stirrup_designation)  # ValueError → 422
+        return self
+
+
 class BeamTieInput(BaseModel):
     """Una viga: entre una columna de cada corrida, o de una corrida a una zapata concéntrica."""
 
@@ -1520,6 +1538,8 @@ class BeamTieInput(BaseModel):
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamInput
     crossings: list[BeamCrossingInput] = Field(default_factory=list)
+    # V2: con búsqueda, `beam.h_m` y `beam.d_m` se sustituyen por los del peralte elegido.
+    depth_search: BeamDepthSearchInput | None = None
 
 
 class DoubleEdgeSearchInput(BaseModel):

@@ -576,6 +576,15 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
   - L9, las tres tipologías: `Column.tension_punching_declared`. Con la columna en tracción, el punzonamiento
     queda NO VERIFICADO; declarado, INFO, sin cálculo.
   - P12-21 B en la corrida: `top_hook_type_transverse`.
+  - Viga (2026-11-09, `engine/beam/beam_depth_search.py`, una sola implementación):
+    - V1: b = máx(ancho de columna, ln/20, sin pasar de 450 mm), por E.060 §21.12.3.2, redondeado
+      hacia arriba a 5 cm (constructivo);
+    - V2: h₀ = L/7 con L entre ejes (regla del proyectista, no norma) y crecer en pasos hasta 1,5·h₀
+      (SUPUESTOS editables) hasta que la viga no falle; d = h − recubrimiento − estribo − db/2, con el
+      recubrimiento y el estribo declarados y db de una capa con la distancia libre de §7.6.1. La capa solo
+      estima d: no es el detallado.
+  - V3: 79+89 y 84+94, combinadas a lo largo de Y con la calle como lindero, como extremo de las vigas de los
+    ejes 1 y 2. Análisis pendiente de aprobación; sin implementar.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;
   - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en

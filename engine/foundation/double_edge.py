@@ -54,6 +54,13 @@ from engine.domain.loads import (
 )
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import SoilProfile
+from engine.beam.beam_depth_search import (
+    BeamDepthSearch,
+    effective_depth_m,
+    initial_depth_m,
+    one_layer,
+    stirrup_m,
+)
 from engine.beam.beam_trace import build_beam_trace
 from engine.foundation.combined_solver import CombinedFootingResult, solve_combined_footing
 from engine.domain.search_parameters import DepthSearchParameters
@@ -182,6 +189,8 @@ class BeamTie(BaseModel):
     axis_distance_m: float = Field(..., gt=0)
     beam: ConnectingBeamSpec
     crossings: list[BeamCrossing] = Field(default_factory=list)
+    # V2 (2026-11-09): con búsqueda, h y d de `beam` se sustituyen por los del primer peralte que verifica.
+    depth_search: BeamDepthSearch | None = None
 
     @model_validator(mode="after")
     def _extremos(self) -> "BeamTie":
@@ -402,6 +411,7 @@ class BeamStatics:
     corrected: object
     beam_statics: list[ConnectingBeamStatics]
     design: ConnectingBeamResult
+    depth_entry: CalculationTraceEntry | None = None
 
 
 class LineDiscarded(ValueError):
@@ -530,6 +540,73 @@ def solve_beam_tie(
     )
     return BeamStatics(
         tie, layout, tramo_a, tramo_b, entradas["a"], entradas["b"], huellas, corregidas, estatica, diseno,
+    )
+
+
+def _search_beam_depth(
+    tie: BeamTie, a: LineSide, b: LineSide, tramo_a: Tramo | None, tramo_b: Tramo | None,
+    *, soil: SoilProfile, concrete: MaterialConcrete, steel: MaterialSteel,
+) -> BeamStatics:
+    """V2: el primer peralte desde h₀ = L/7 cuya viga no falla, con d del armado en una capa."""
+    busqueda = tie.depth_search
+    rec = busqueda.cover_mm / 1000.0
+    est = stirrup_m(busqueda)
+    probados: list[str] = []
+    ultimo: BeamStatics | None = None
+    capa = None
+    for h in busqueda.depths(tie.axis_distance_m):
+        db_mm = 15.9  # punto de partida de la iteración: la barra se corrige con el armado
+        capa = None
+        r = None
+        for _ in range(4):
+            d = effective_depth_m(h, rec, est, db_mm)
+            prueba = tie.model_copy(update={"beam": tie.beam.model_copy(update={"h_m": h, "d_m": d})})
+            r = solve_beam_tie(prueba, a, b, tramo_a, tramo_b, soil=soil, concrete=concrete, steel=steel,
+                               longitudinal_db_mm=db_mm, stirrup_diameter_mm=est * 1000.0)
+            As = max(r.design.As_negative_m2, r.design.As_positive_m2)
+            capa = one_layer(As, tie.beam.b_m, rec, est)
+            if capa is None or abs(capa.bar.diameter_mm - db_mm) < 1e-9:
+                break
+            db_mm = capa.bar.diameter_mm
+        ultimo = r
+        estado = r.design.status.value
+        probados.append(f"h = {h:.2f} m: {estado}" + ("" if capa else ", sin capa"))
+        if not r.design.status.discards and capa is not None:
+            break
+    h0 = initial_depth_m(tie.axis_distance_m)
+    encontrado = ultimo is not None and not ultimo.design.status.discards and capa is not None
+    entrada = CalculationTraceEntry(
+        id="beam_depth",
+        description=f"Peralte de la viga {tie.label}: el primero desde h₀ = L/7 que verifica",
+        equation_symbolic="h₀ = L/7; d = h − rec − estribo − db/2; capa con libre ≥ máx(db, 25 mm)",
+        equation_substituted=(
+            f"L = {tie.axis_distance_m:.3f} m → h₀ = {h0:.3f} m | rec = {busqueda.cover_mm:.0f} mm, estribo "
+            f"{busqueda.stirrup_designation} | " + "; ".join(probados)
+            + (f" | elegido h = {ultimo.design.h_m:.2f} m, d = {ultimo.design.d_m:.3f} m, {capa.label}"
+               if encontrado else "")
+        ),
+        result_value=ultimo.design.h_m if ultimo is not None else 0.0,
+        result_unit="m",
+        hypotheses=[
+            "Regla del proyectista (2026-11-09): h₀ = L/7 con L entre ejes, y crecer si la viga no verifica. "
+            "No es norma: la viga se verifica igual.",
+            f"Pasos de {busqueda.step_m:.2f} m hasta {busqueda.max_factor:.2f}·h₀: SUPUESTOS de búsqueda, editables.",
+            "La barra para d sale del armado en una capa con la distancia libre de E.060 §7.6.1. Es solo para "
+            "estimar d: no es el detallado de la viga.",
+        ] + ([] if capa is not None else [
+            "Ninguna barra del catálogo cabe en una capa: d no queda demostrado.",
+        ]),
+        code_name="E.060",
+        code_reference="§7.6.1; §7.7.1 (recubrimiento declarado)",
+        status=(
+            CheckStatus.INFO if encontrado
+            else CheckStatus.NOT_VERIFIED if capa is None
+            else CheckStatus.FAIL
+        ),
+    )
+    return BeamStatics(
+        ultimo.tie, ultimo.layout, ultimo.tramo_a, ultimo.tramo_b, ultimo.input_a, ultimo.input_b,
+        ultimo.footprints, ultimo.corrected, ultimo.beam_statics, ultimo.design, entrada,
     )
 
 
@@ -818,6 +895,14 @@ def solve_double_edge(
             far_cache[clave] = mensaje
         raise ValueError(mensaje)
 
+    def una_viga(v: BeamTie) -> BeamStatics:
+        if v.depth_search is None:
+            return solve_beam_tie(
+                v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
+            )
+        return _search_beam_depth(v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b),
+                                  soil=soil, concrete=concrete, steel=steel)
+
     def resuelta(v: BeamTie) -> BeamStatics:
         """Una viga hasta una zapata concéntrica solo depende de su corrida: en el barrido se guarda."""
         lado = a if v.column_a is not None else b
@@ -827,9 +912,7 @@ def solve_double_edge(
         )
         if clave is not None and clave in far_cache:
             return far_cache[clave]
-        r = solve_beam_tie(
-            v, a, b, tramos_a.get(v.column_a), tramos_b.get(v.column_b), soil=soil, concrete=concrete, steel=steel,
-        )
+        r = una_viga(v)
         if clave is not None:
             far_cache[clave] = r
         return r
@@ -885,6 +968,8 @@ def solve_double_edge(
             traza.add(e.model_copy(update={"scope": f"eje_{r.tie.label}"}))
         for e in build_beam_trace(r.design).entries:
             traza.add(e.model_copy(update={"scope": f"viga_{r.tie.label}"}))
+        if r.depth_entry is not None:
+            traza.add(r.depth_entry.model_copy(update={"scope": f"viga_{r.tie.label}"}))
         traza.add(beam_crossing_entry(r.tie).model_copy(update={"scope": f"viga_{r.tie.label}"}))
         motivos += [f"[eje {r.tie.label}] {m}" for m in m_sistema]
         if r.design.status is CheckStatus.FAIL:
