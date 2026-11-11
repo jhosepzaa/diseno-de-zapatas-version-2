@@ -1121,10 +1121,8 @@ def test_las_cargas_en_su_sitio_no_cambian_la_recta_pero_si_el_diagrama():
     assert abs(otra.M(2.95) - sol.M(2.95)) > 100.0
 
 
-def test_la_api_resuelve_los_ejes_que_pasan_por_la_combinada_de_cuatro():
-    from fastapi.testclient import TestClient
-
-    from api.server import app
+def _peticion_por_la_combinada():
+    """La petición de las pruebas con los dos ejes pasando por una combinada de cuatro columnas (V3-e)."""
 
     def cargas(P):
         return [{"name": "S1", "type": "SERVICIO", "P_kN": P, "Mx_kNm": 0.0},
@@ -1142,8 +1140,33 @@ def test_la_api_resuelve_los_ejes_que_pasan_por_la_combinada_de_cuatro():
     }]
     for i, v in enumerate(p["beams"]):
         v.update(via_line="Z", via_columns=[f"Z{2 * i + 1}", f"Z{2 * i + 2}"], via_distance_m=2.80)
+    return p
+
+
+def test_la_api_resuelve_los_ejes_que_pasan_por_la_combinada_de_cuatro():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    p = _peticion_por_la_combinada()
     r = TestClient(app).post("/api/design-double-edge", json=p)
     assert r.status_code == 200, r.text[:400]
     alt = r.json()["alternatives"][0]
     assert [v["label"] for v in alt["beams"]] == ["1/A", "1/E", "2/A", "2/E"]
     assert alt["far_lines"][0]["label"] == "Z"
+
+
+@pytest.mark.parametrize("campo", ["depth_search", "explicito"])
+def test_lo_no_implementado_en_un_eje_de_tres_huellas_se_rechaza_con_422(campo):
+    """No se deja «sin plantear» en silencio: la petición se rechaza diciendo por qué."""
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    p = _peticion_por_la_combinada()
+    if campo == "depth_search":
+        p["beams"][0]["depth_search"] = {"cover": {"case": "contacto_suelo_barras_pequenas"}, "stirrup_designation": '3/8"'}
+    else:
+        p["beams"][0]["beam"].update(self_weight_mode="EXPLICITO", soffit_above_base_m=0.0)
+    r = TestClient(app).post("/api/design-double-edge", json=p)
+    assert r.status_code == 422 and "tres huellas" in r.text

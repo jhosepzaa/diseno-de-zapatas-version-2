@@ -1529,7 +1529,7 @@ class BeamDepthSearchInput(BaseModel):
 
 
 class FarLineInput(BaseModel):
-    """V3 A: combinada interior en el extremo de las vigas, con su lindero al inicio."""
+    """V3: combinada interior, al final de una viga o en medio de un eje (V3-e), con su lindero al inicio."""
 
     label: str = Field(..., min_length=1)
     columns: list[CombinedColumnInput] = Field(..., min_length=2)
@@ -1593,7 +1593,7 @@ class DoubleEdgeDesignRequest(BaseModel):
     line_a: DoubleEdgeLineInput
     line_b: DoubleEdgeLineInput
     beams: list[BeamTieInput] = Field(..., min_length=1)
-    # V3 A: combinadas interiores en el extremo de las vigas.
+    # V3: combinadas interiores del sistema.
     far_lines: list[FarLineInput] = Field(default_factory=list)
     materials: MaterialsInput
     soil: SoilInput

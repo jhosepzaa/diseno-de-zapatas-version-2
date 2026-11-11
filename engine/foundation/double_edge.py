@@ -39,6 +39,7 @@ from engine.domain.column_placement import ColumnPlacement
 from engine.domain.combined_layout import ColumnOnFooting, CombinedFootingLayout
 from engine.domain.connected_layout import (
     AnalysisModel,
+    BeamSelfWeightMode,
     ConnectedElement,
     ConnectedFootingLayout,
     ConnectingBeamSpec,
@@ -227,6 +228,11 @@ class BeamTie(BaseModel):
             if self.depth_search is not None:
                 raise ValueError(
                     f"Viga {self.label}: la búsqueda del peralte no está implementada en un eje de tres huellas."
+                )
+            if self.beam.self_weight_mode is BeamSelfWeightMode.EXPLICITO:
+                raise ValueError(
+                    f"Viga {self.label}: el peso propio EXPLÍCITO de la viga no está implementado en un eje de tres "
+                    "huellas. Declárelo en las cargas de columna o despréciselo."
                 )
         n = sum(x is not None for x in (self.column_a, self.column_b))
         if (self.far_line is None) != (self.far_column is None):
