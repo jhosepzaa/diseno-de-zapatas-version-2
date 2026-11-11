@@ -34,7 +34,8 @@ documentales: este registro y `docs/estado_proyecto.md`. Se conservan las edicio
 de la sesión principal en este archivo y datos_compartidos.json.
 
 Informe: `docs/mejoras_experiencia_2026_11_11.md`; evidencia:
-`docs/datos/validacion_experiencia_2026_11_11.json`. Commit de cierre: se registra al confirmar.
+`docs/datos/validacion_experiencia_2026_11_11.json`. Commit de cierre: **4491a2f**, local,
+en `claude/agente`, junto al trabajo previo **28268d2**. Sin push ni escritura en main.
 
 **Siguiente integración:** leídos 0fc4e2e, decisiones V3-e/f/g y ajuste efc8f4c de la entrega
 definitiva 7eb5c6b (registro 037f143). Se entrega el plan

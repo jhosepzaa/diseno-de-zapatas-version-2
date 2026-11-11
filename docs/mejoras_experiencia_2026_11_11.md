@@ -1,5 +1,8 @@
 # Experiencia de uso CIMA · cierre de la ronda sin API · 2026-11-11
 
+Entrega local: **4491a2f**, sobre el trabajo guardado **28268d2**, en `claude/agente`.
+Sin publicación ni cambios en main.
+
 La interfaz incorpora orientación de proyecto, una paleta coherente para ambos temas,
 mejor navegación por teclado y una preparación explícita del agente sin clave. Se conserva
 el arranque directo en Terreno. Tener datos o aprobar un grupo no se presenta como conformidad.
