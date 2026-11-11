@@ -205,9 +205,29 @@ class BeamTie(BaseModel):
     crossings: list[BeamCrossing] = Field(default_factory=list)
     # V2 (2026-11-09): con búsqueda, h y d de `beam` se sustituyen por los del primer peralte que verifica.
     depth_search: BeamDepthSearch | None = None
+    # V3-e y V3-f (2026-11-10): el eje une las dos corridas pasando por la combinada `via_line`. `via_columns`
+    # son su columna del lado de a y la del lado de b; `via_distance_m`, de column_a a la primera, por el eje.
+    via_line: str | None = None
+    via_columns: tuple[str, str] | None = None
+    via_distance_m: float | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
     def _extremos(self) -> "BeamTie":
+        via = (self.via_line, self.via_columns, self.via_distance_m)
+        if any(x is not None for x in via):
+            if any(x is None for x in via):
+                raise ValueError(
+                    f"Viga {self.label}: el paso por una combinada nombra su línea, sus dos columnas y la distancia."
+                )
+            if (self.column_a is None or self.column_b is None or self.far_footing is not None
+                    or self.far_line is not None):
+                raise ValueError(f"Viga {self.label}: un eje que pasa por una combinada une una columna de cada corrida.")
+            if not self.via_distance_m < self.axis_distance_m:
+                raise ValueError(f"Viga {self.label}: la combinada debe quedar entre las dos corridas.")
+            if self.depth_search is not None:
+                raise ValueError(
+                    f"Viga {self.label}: la búsqueda del peralte no está implementada en un eje de tres huellas."
+                )
         n = sum(x is not None for x in (self.column_a, self.column_b))
         if (self.far_line is None) != (self.far_column is None):
             raise ValueError(f"Viga {self.label}: la combinada interior se nombra con su línea y su columna.")
@@ -694,6 +714,10 @@ def _tramo_y_cargas(bs: BeamStatics, line: str) -> tuple[Tramo, LoadCaseSet, Loa
 
     El extremo con ancla es el exterior de la conectada; con una zapata concéntrica, la línea es el exterior
     aunque vaya en la segunda posición."""
+    if hasattr(bs, "lines"):  # eje de tres huellas (V3-f)
+        if line not in bs.lines:
+            return None
+        return bs.tramos[line], bs.corrected[line], bs.inputs[line]
     if bs.ends[0] == line and bs.tramo_a is not None:
         return bs.tramo_a, bs.corrected.exterior, bs.input_a
     if bs.ends[1] == line and bs.tramo_b is not None:
@@ -1040,26 +1064,62 @@ def solve_double_edge(
 
     buscadas = [v.far_footing.label for v in ties if v.far_footing is not None and v.far_footing.B_m is None]
     ties = [con_dimensiones(v) for v in ties]
-    resueltas = [resuelta(v) for v in ties if v.far_line is None]
+    resueltas = [resuelta(v) for v in ties if v.far_line is None and v.via_line is None]
 
-    def combinada(side: LineSide, nodos: list[ColumnOnFooting]) -> CombinedFootingResult:
+    def combinada(side: LineSide, nodos: list[ColumnOnFooting], filas=None) -> CombinedFootingResult:
         return solve_combined_footing(
             side.layout.model_copy(update={"columns": list(side.layout.columns) + nodos}),
             side.h_m, soil=soil, concrete=concrete, steel=steel, code=code,
             contact_model=contact_model, top_cover=top_cover,
             self_weight_dead_load_factor=self_weight_dead_load_factor, bottom_hooks=side.bottom_hooks,
+            axis_rows=filas,
         )
+
+    # Lo que una línea entrega a su tramo solo depende de su geometría: en el barrido se guarda.
+    cache_tramos: dict = far_cache if far_cache is not None else {}
+
+    def un_eje_via(v: BeamTie, via: LineSide, tramos_l: dict[str, Tramo]):
+        from engine.foundation.via_axis import solve_via_tie
+
+        t = tramos_l[v.via_columns[0]]
+        segunda = next((c for c in via.layout.columns if c.label == v.via_columns[1]), None)
+        if segunda is None or not any(m.label == segunda.label for m in t.members):
+            raise ValueError(f"Viga {v.label}: {v.via_columns[1]} no está en el tramo de {v.via_columns[0]} en {via.label}.")
+        if abs(via.layout.longitudinal_position_m(segunda) - via.layout.longitudinal_position_m(t.column)) > 1e-6:
+            raise ValueError(f"Viga {v.label}: {v.via_columns[0]} y {v.via_columns[1]} no están sobre el mismo eje.")
+        return solve_via_tie(
+            v, a, b, via, tramos_a[v.column_a], tramos_b[v.column_b], t, soil=soil, concrete=concrete, steel=steel,
+            tramo_cache=cache_tramos,
+        )
+
+    def filas_de(rs, via: LineSide):
+        from engine.foundation.via_axis import AxisRow, row_demand
+
+        filas = []
+        por = {c.label: c for c in via.layout.columns}
+        for r in rs:
+            if not hasattr(r, "lines"):
+                continue
+            cols = (por[r.tie.via_columns[0]], por[r.tie.via_columns[1]])
+            filas.append(AxisRow(
+                label=f"eje {r.tie.label}", columns=tuple(c.label for c in cols),
+                tramo=(r.tramos[via.label].start_m, r.tramos[via.label].end_m),
+                s_center_m=r.footprints[via.label].centroid_m,
+                demand=row_demand(r, via.label, cols, eje_viga),
+            ))
+        return filas or None
 
     lineas_lejanas: dict[str, LineSide] = {}
     resultados_lejanos: dict[str, CombinedFootingResult] = {}
     for nombre, opciones in far_lines.items():
-        suyas = [v for v in ties if v.far_line == nombre]
+        suyas = [v for v in ties if v.far_line == nombre or v.via_line == nombre]
         if not suyas:
             raise ValueError(f"Ninguna viga llega a la combinada «{nombre}».")
         motivo = "ninguna geometría del rango"
-        corridas = sorted({(v.column_a is not None) for v in suyas})
+        usa_a = any(v.column_a is not None for v in suyas)
+        usa_b = any(v.column_b is not None for v in suyas)
         clave = ("linea", nombre) + tuple(
-            (s.layout.transverse_width_m, s.h_m) for s, usa in ((a, True), (b, False)) if usa in corridas
+            (s.layout.transverse_width_m, s.h_m) for s, usa in ((a, usa_a), (b, usa_b)) if usa
         )
         if far_cache is not None and clave in far_cache:
             guardada = far_cache[clave]
@@ -1069,16 +1129,18 @@ def solve_double_edge(
         for indice, opcion in enumerate(opciones):
             largo_inicial = opcion.layout.longitudinal_length_m
             for _ in range(4):
-                tramos_l = {t.column.label: t for t in tributary_tramos(opcion.layout, [v.far_column for v in suyas])}
+                tramos_l = {t.column.label: t for t in tributary_tramos(
+                    opcion.layout, [v.far_column if v.via_line is None else v.via_columns[0] for v in suyas])}
                 try:
-                    rs = [una_viga(v, opcion, tramos_l) for v in suyas]
+                    rs = [una_viga(v, opcion, tramos_l) if v.via_line is None else un_eje_via(v, opcion, tramos_l)
+                          for v in suyas]
                 except ValueError as exc:
                     motivo, rs = str(exc), None
                     break
                 nodos_l = [
                     _nodo_de_viga(opcion, r.tie, *_tramo_y_cargas(r, opcion.label), eje_viga) for r in rs
                 ]
-                res = combinada(opcion, nodos_l)
+                res = combinada(opcion, nodos_l, filas_de(rs, opcion))
                 alargue = far_end_extension_m(opcion.layout, res) if res.overall_status.discards else None
                 if alargue is None:
                     break
@@ -1144,6 +1206,18 @@ def solve_double_edge(
             traza.add(e.model_copy(update={"scope": f"combinada_{nombre}"}))
         motivos += [f"[{nombre}] {m}" for m in res.discard_reasons]
     for r in resueltas:
+        if hasattr(r, "lines"):
+            from engine.foundation.via_axis import via_system_entries
+
+            for e in via_system_entries(r):
+                traza.add(e.model_copy(update={"scope": f"eje_{r.tie.label}"}))
+            for vano in r.spans:
+                for e in build_beam_trace(vano.design).entries:
+                    traza.add(e.model_copy(update={"scope": f"viga_{vano.label}"}))
+                if vano.design.status is CheckStatus.FAIL:
+                    motivos += [f"[viga {vano.label}] {m}" for m in vano.design.messages if m]
+            traza.add(beam_crossing_entry(r.tie).model_copy(update={"scope": f"viga_{r.tie.label}"}))
+            continue
         # La traza de sistema de cada eje es la de la conectada: rigidez declarada (TBD-C1), peso de
         # la viga y la recta de presión. En un sistema de varios componentes la clave es (scope, id).
         sistema, m_sistema = _system_trace(r.layout, r.corrected, r.beam_statics, soil)
@@ -1161,19 +1235,27 @@ def solve_double_edge(
         for e in z.trace.entries:
             traza.add(e.model_copy(update={"scope": f"zapata_{nombre}"}))
         motivos += [f"[{nombre}] {m}" for m in z.discard_reasons]
+    # Un eje de tres huellas aporta sus dos vanos como dos vigas del resultado.
+    vigas = []
+    for r in resueltas:
+        if hasattr(r, "lines"):
+            vigas += [(v.label, v.design, v.end_m - v.start_m, ext) for v, ext in
+                      zip(r.spans, ((r.lines[0], r.lines[1]), (r.lines[1], r.lines[2])))]
+        else:
+            vigas.append((r.tie.label, r.design, r.footprints.interior.start_m - r.footprints.exterior.end_m, r.ends))
     estado = CheckStatus.worst(
         [e.status for e in traza.entries] + [r_a.overall_status, r_b.overall_status]
-        + [r.design.status for r in resueltas] + [z.overall_status for z in lejanas.values()]
+        + [v[1].status for v in vigas] + [z.overall_status for z in lejanas.values()]
         + [res.overall_status for res in resultados_lejanos.values()]
     )
     return DoubleEdgeResult(
-        line_a=r_a, line_b=r_b, beams=[r.design for r in resueltas],
-        beam_labels=[r.tie.label for r in resueltas],
-        beam_clear_spans_m=[r.footprints.interior.start_m - r.footprints.exterior.end_m for r in resueltas],
+        line_a=r_a, line_b=r_b, beams=[v[1] for v in vigas],
+        beam_labels=[v[0] for v in vigas],
+        beam_clear_spans_m=[v[2] for v in vigas],
         far_footings=lejanas,
         far_footings_searched=buscadas,
         far_lines=resultados_lejanos,
         far_line_sides=lineas_lejanas,
-        beam_ends=[r.ends for r in resueltas],
+        beam_ends=[v[3] for v in vigas],
         trace=traza, overall_status=estado, discard_reasons=motivos,
     )

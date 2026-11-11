@@ -592,7 +592,18 @@ albañilería) implementado el 2026-11-07**; lo demás, sin implementar. Reglas 
     - la combinada declara los ganchos de su parrilla inferior (`bottom_hooks`, paridad con `hook_type_x/_y`);
     - V3-d A: la franja transversal de una columna lleva lo que una viga entrega en su misma posición (la carga
       corregida del eje); el nudo no tiene franja propia (`BEAM_NODE_STRIP_NOTE`). Solo, su P cambia de signo
-      y su momento no tiene campo.
+      y su momento no tiene campo;
+    - V3-e A: dos combinadas vecinas que se solapan se resuelven como UNA de cuatro columnas (79, 84, 89, 94),
+      por la que pasan los ejes 1 y 2 (`BeamTie.via_line`, `via_columns`, `via_distance_m`);
+    - V3-f A: cada uno de esos ejes es un cuerpo rígido con una recta sobre TRES huellas (corrida, combinada,
+      corrida): `engine/analysis/rigid_axis.py` y `engine/foundation/via_axis.py`. La `s` es la de la planta.
+      Cada carga va en su posición real: reducir la combinada a una columna no cambia la recta, pero falsea
+      el diagrama dentro de la huella. Con despegue, el eje se rechaza;
+    - V3-g A: en la dirección de las vigas, cada fila de la combinada se diseña con el diagrama de su eje
+      (`axis_row_*`): flexión inferior y superior en las caras y entre columnas, cortante a d de las caras.
+      Sustituye las franjas en voladizo de esas columnas;
+    - en un eje de tres huellas no están implementados el peso propio EXPLÍCITO de la viga ni la búsqueda
+      del peralte (V2): se rechazan.
 - **Signos de ETABS:**
   - reacciones con `etabs/conversion.py::reaccion_a_carga`;
   - F2K de SAFE: `P = FZ`, `Mx = +MY`, `My = −MX`, `Hx = FX`, `Hy = FY` (confirmado en

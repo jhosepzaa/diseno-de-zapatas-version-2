@@ -85,6 +85,8 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
                 label=v.label, column_a=v.column_a, column_b=v.column_b,
                 far_footing=None if v.far_footing is None else _zapata_lejana(request, v.far_footing),
                 far_line=v.far_line, far_column=v.far_column,
+                via_line=v.via_line, via_columns=v.via_columns,
+                via_distance_m=None if v.via_distance_m is None else length_to_m(v.via_distance_m, units.length),
                 axis_distance_m=length_to_m(v.axis_distance_m, units.length),
                 beam=mapping.build_beam_spec(v.beam, units),
                 depth_search=None if v.depth_search is None else BeamDepthSearch(

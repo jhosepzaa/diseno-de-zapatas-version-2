@@ -192,3 +192,45 @@ Limitaciones que se aceptan con estas decisiones (hipótesis de modelación, com
 - la presión propia de la combinada es un plano, y las rectas de los dos ejes tienen pendientes distintas en X;
 - el peso propio EXPLÍCITO de la viga no se admite en un eje de tres huellas (se rechaza): solo DESPRECIADO o EN
   CARGAS DE COLUMNA, hasta que se implemente.
+
+### Implementación (2026-11-10)
+
+- **Cuerpo rígido de N huellas** (`engine/analysis/rigid_axis.py`): la recta `p(s) = P/A + (M_o − P·x_c)/I·(s − x_c)`
+  sobre todas las huellas del eje, las cargas corregidas de cada huella y el diagrama `V(s)`, `M(s)` con integrales
+  exactas. La `s` es la coordenada de la planta: no hay cambio de signo por lindero.
+- **Eje de tres huellas** (`engine/foundation/via_axis.py`, `solve_via_tie`):
+  - cada línea aporta su tramo tributario, con la reacción de L6 A;
+  - cada elemento del tramo va en su posición real a lo largo del eje, y la diferencia de L6 A, en el eje de su línea;
+  - el peso de cada huella lleva f_CM en las factorizadas por casos (D10C-1) y 1,0 en lo demás;
+  - la composición por casos se conserva por superposición, con la respuesta a cargas unitarias (la recta es lineal);
+  - con despegue en cualquier combinación, el eje se rechaza, como la conectada;
+  - los dos vanos de la viga se diseñan con `design_connecting_beam` y aparecen en el resultado como «eje/línea».
+- **Fila de la combinada** (`combined_solver`, `axis_rows`): flexión inferior y superior y cortante con el diagrama
+  del eje y el ancho del tramo. Las columnas de la fila y los nudos de sus vigas dejan una entrada INFO en su franja.
+  El acero mínimo fuera de las franjas no cuenta el tramo de las filas. Sin `axis_rows`, la combinada no cambia.
+- **API**: `beams[].via_line`, `via_columns` y `via_distance_m`, aditivos y clasificados en las unidades.
+
+Defecto propio encontrado y corregido durante la implementación: la carga de la segunda columna de la fila entraba
+como un par en la primera. La recta y las cargas corregidas eran las mismas, pero el diagrama dentro de la combinada
+salía falso (247 kN·m justo después de la primera columna, frente a −74 kN·m reales en el caso de prueba). Hay una
+prueba que distingue los dos diagramas y otra que demuestra que la recta no cambia.
+
+### Pruebas
+
+- `tests/test_rigid_axis.py`: la recta a mano con dos y con tres huellas; con dos huellas, las mismas cargas y
+  momentos corregidos que `distribute_couple` de la conectada rígida, con momentos de los dos signos; el diagrama
+  cierra en cero y la carga se conserva; huellas solapadas y cargas huérfanas se rechazan.
+- `tests/test_fase13_doble_lindero_sistema.py`: las huellas del eje donde las pone la planta; conservación de la
+  carga; el sistema con la combinada de cuatro y sus filas; momento negativo entre las dos columnas de la fila;
+  las cargas en su sitio; la API con los ejes que pasan por la combinada.
+
+### Ensayo con los datos reales (líneas A y E, supuestos del ensayo)
+
+1015 sistemas evaluados, 12 aceptados. El de menor volumen, DL-001, CONFORME: corridas de 1,40 y 1,20 m de ancho y
+0,90 y 0,80 m de peralte; combinada C4 de 4,85 × 1,80 × 0,60 m, al ras de la calle; 51,9 m³; las ocho vigas,
+CONFORME. Condicionado a los supuestos: viga 0,35 × 0,70 m, rigidez y anclajes declarados, FS al deslizamiento
+de 1,25, ganchos de 90° y L9 declarado.
+
+Tiempo: 2 h 41 min en la primera corrida. Por cada sistema se prueban las 35 geometrías de la combinada con sus dos
+ejes. Tras guardar lo que no depende de la combinada y usar la respuesta unitaria en la composición, 35 min, con
+resultados idénticos. Sigue siendo lento: queda como pendiente de rendimiento, no de ingeniería.

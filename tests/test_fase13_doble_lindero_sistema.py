@@ -1016,3 +1016,134 @@ def test_la_franja_de_la_columna_lleva_lo_que_entrega_la_viga_en_su_posicion():
     assert any("vigas de conexión" in h and "viga 1" in h for h in a.hypotheses)
     propia = franja(con_nudo, "viga 1")
     assert propia.status is CheckStatus.INFO and propia.result_value == 0.0
+
+
+# --- Combinada de cuatro columnas en el eje (V3-e, V3-f y V3-g, 2026-11-10) ------------------------------
+
+def _cuatro(ancho=2.6, h=0.6):
+    """Z1 y Z2 en el eje 1 (y = 3), Z3 y Z4 en el eje 2 (y = 9), a ±0,65 m del eje de la combinada."""
+    from engine.optimization.combined_generator import ColumnSpec, build_layout
+
+    col = Column(shape="rectangular", bx_m=0.30, by_m=0.25, vertical_bar='5/8"', vertical_bar_hooked=True)
+    specs = [
+        ColumnSpec(label=et, column=col, distance_from_first_m=dist, transverse_offset_m=t, loads=_cargas(P))
+        for et, dist, t, P in (("Z1", 0.0, -0.65, 190.0), ("Z2", 0.0, 0.65, 200.0),
+                               ("Z3", 6.0, -0.65, 195.0), ("Z4", 6.0, 0.65, 205.0))
+    ]
+    lay = build_layout(specs, 7.0, ancho, 0.5, "Y")
+    return LineSide(label="Z", layout=lay, h_m=h, edge="X", bottom_hooks=("90", "90"))
+
+
+def _vigas_por_la_combinada():
+    return [v.model_copy(update={"via_line": "Z", "via_columns": (f"Z{2 * i + 1}", f"Z{2 * i + 2}"),
+                                 "via_distance_m": 2.80}) for i, v in enumerate(_vigas())]
+
+
+def _eje_1():
+    from engine.foundation.via_axis import solve_via_tie
+
+    a, b, z = _lado("A", 1.2, 200.0, 30.0, -1.0), _lado("E", 1.2, 200.0, 30.0, +1.0), _cuatro()
+    ta = {t.column.label: t for t in tributary_tramos(a.layout, ["A1", "A2"])}
+    tb = {t.column.label: t for t in tributary_tramos(b.layout, ["E1", "E2"])}
+    tz = {t.column.label: t for t in tributary_tramos(z.layout, ["Z1", "Z3"])}
+    v = _vigas_por_la_combinada()[0]
+    return solve_via_tie(v, a, b, z, ta["A1"], tb["E1"], tz["Z1"], soil=SUELO, concrete=CONCRETO, steel=ACERO), z
+
+
+def test_las_huellas_del_eje_estan_donde_las_pone_la_planta():
+    r, z = _eje_1()
+    # A1 a 0,20 m de su lindero en una corrida de 1,20 m; Z1 a 2,80 m y 0,65 m antes del centro de la combinada;
+    # E1 a 6,90 m y 0,20 m de su lindero.
+    assert (r.footprints["A"].start_m, r.footprints["A"].end_m) == pytest.approx((-0.20, 1.00))
+    assert (r.footprints["Z"].start_m, r.footprints["Z"].end_m) == pytest.approx((3.45 - 1.30, 3.45 + 1.30))
+    assert (r.footprints["E"].start_m, r.footprints["E"].end_m) == pytest.approx((5.90, 7.10))
+    assert r.via_columns_s == pytest.approx((2.80, 4.10))
+    assert [v.label for v in r.spans] == ["1/A", "1/E"]
+
+
+def test_el_eje_conserva_la_carga_y_lo_que_entrega_suma_cero():
+    r, _ = _eje_1()
+    for grupo in ("service", "factored"):
+        for nombre in [k.name for k in getattr(r.inputs["A"], grupo)]:
+            entra = sum(next(k for k in getattr(r.inputs[x], grupo) if k.name == nombre).P_kN for x in r.lines)
+            sale = sum(next(k for k in getattr(r.corrected[x], grupo) if k.name == nombre).P_kN for x in r.lines)
+            assert sale == pytest.approx(entra, rel=1e-12)
+
+
+def test_el_sistema_resuelve_la_combinada_de_cuatro_y_disena_sus_filas_con_el_eje():
+    r = solve_double_edge(
+        _lado("A", 1.2, 200.0, 30.0, -1.0), _lado("E", 1.2, 200.0, 30.0, +1.0), _vigas_por_la_combinada(),
+        soil=SUELO, concrete=CONCRETO, steel=ACERO, code=E060ConcreteCode(), contact_model=KernCheckModel(),
+        top_cover=TopCoverDeclaration(case="contacto_suelo_barras_pequenas"), far_lines={"Z": [_cuatro()]},
+    )
+    assert r.beam_labels == ["1/A", "1/E", "2/A", "2/E"]
+    assert r.beam_ends == [("A", "Z"), ("Z", "E"), ("A", "Z"), ("Z", "E")]
+    traza = {(e.scope, e.id): e for e in r.trace.entries}
+    for fila in ("eje 1", "eje 2"):
+        assert ("combinada_Z", f"axis_row_flexure_bottom_{fila}") in traza
+        assert ("combinada_Z", f"axis_row_shear_{fila}") in traza
+    for col in ("Z1", "Z2", "Z3", "Z4", "viga 1", "viga 2"):
+        assert traza[("combinada_Z", f"transverse_strip_{col}")].status is CheckStatus.INFO
+    assert traza[("eje_1", "rigid_axis_pressure")].status is CheckStatus.INFO
+    assert traza[("eje_1", "rigid_body_premise")].status is CheckStatus.INFO
+
+
+def test_entre_las_dos_columnas_de_la_fila_hay_momento_negativo():
+    """La razón de V3-g: el diagrama del eje ve la otra columna. Con el suelo empujando entre dos cargas, la
+    fila trabaja como una viga invertida: tracción arriba entre Z1 y Z2, que una franja en voladizo no ve."""
+    from engine.foundation.via_axis import row_demand
+
+    r, z = _eje_1()
+    por = {c.label: c for c in z.layout.columns}
+    dem = row_demand(r, "Z", (por["Z1"], por["Z2"]), "X")(0.5)
+    medio = 0.5 * (2.80 + 4.10)
+    M_medio = min(sol.M(medio) for _, sol in r.factored_solutions)
+    assert M_medio < 0.0
+    assert dem["Mu_neg"][0] >= -M_medio - 1e-9
+
+
+def test_las_cargas_en_su_sitio_no_cambian_la_recta_pero_si_el_diagrama():
+    """Reducir la combinada a Z1 da la misma recta; el diagrama entre Z1 y Z2 es otro (defecto corregido en la
+    implementación: la carga de Z2 entraba como un par en Z1)."""
+    from engine.analysis.rigid_axis import AxisLoad, solve_rigid_axis
+
+    r, _ = _eje_1()
+    nombre, sol = r.factored_solutions[0]
+    reducidas = [
+        AxisLoad(k, r.refs[k], c.P_kN, c.Mx_kNm)
+        for k in r.lines for c in r.inputs[k].factored if c.name == nombre
+    ]
+    otra = solve_rigid_axis(list(r.footprints.values()), reducidas, sol.weights)
+    assert (otra.p0, otra.p1) == pytest.approx((sol.p0, sol.p1), rel=1e-12)
+    for k in r.lines:
+        assert otra.corrected(k, r.refs[k]) == pytest.approx(sol.corrected(k, r.refs[k]), rel=1e-12)
+    # Justo después de Z1 la reducida salta con el par de Z2 (≈ P_Z2·1,30); la real no.
+    assert abs(otra.M(2.95) - sol.M(2.95)) > 100.0
+
+
+def test_la_api_resuelve_los_ejes_que_pasan_por_la_combinada_de_cuatro():
+    from fastapi.testclient import TestClient
+
+    from api.server import app
+
+    def cargas(P):
+        return [{"name": "S1", "type": "SERVICIO", "P_kN": P, "Mx_kNm": 0.0},
+                {"name": "U1", "type": "FACTORIZADA", "P_kN": 1.4 * P, "Mx_kNm": 0.0}]
+
+    columna = {"shape": "rectangular", "bx_m": 0.30, "by_m": 0.25, "vertical_bar": '5/8"', "vertical_bar_hooked": True}
+    p = _peticion()
+    p["far_lines"] = [{
+        "label": "Z", "longitudinal_direction": "Y", "hook_type_longitudinal": "90", "hook_type_transverse": "90",
+        "width_min_m": 2.4, "width_max_m": 2.8, "width_step_m": 0.2,
+        "columns": [{**columna, "label": et, "distance_from_first_m": dist, "transverse_offset_m": t,
+                     "combinations": cargas(P)}
+                    for et, dist, t, P in (("Z1", 0.0, -0.65, 190.0), ("Z2", 0.0, 0.65, 200.0),
+                                           ("Z3", 6.0, -0.65, 195.0), ("Z4", 6.0, 0.65, 205.0))],
+    }]
+    for i, v in enumerate(p["beams"]):
+        v.update(via_line="Z", via_columns=[f"Z{2 * i + 1}", f"Z{2 * i + 2}"], via_distance_m=2.80)
+    r = TestClient(app).post("/api/design-double-edge", json=p)
+    assert r.status_code == 200, r.text[:400]
+    alt = r.json()["alternatives"][0]
+    assert [v["label"] for v in alt["beams"]] == ["1/A", "1/E", "2/A", "2/E"]
+    assert alt["far_lines"][0]["label"] == "Z"

@@ -1560,6 +1560,11 @@ class BeamTieInput(BaseModel):
     crossings: list[BeamCrossingInput] = Field(default_factory=list)
     # V2: con búsqueda, `beam.h_m` y `beam.d_m` se sustituyen por los del peralte elegido.
     depth_search: BeamDepthSearchInput | None = None
+    # V3-e y V3-f (2026-11-10): el eje pasa por la combinada `via_line`; `via_columns`, su columna del lado de
+    # la corrida a y la del lado de la b; `via_distance_m`, de column_a a la primera por el eje.
+    via_line: str | None = None
+    via_columns: tuple[str, str] | None = None
+    via_distance_m: float | None = Field(default=None, gt=0)
 
 
 class DoubleEdgeSearchInput(BaseModel):
