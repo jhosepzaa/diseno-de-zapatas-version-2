@@ -102,6 +102,7 @@ export function CimaHeader({
   planta,
   subtitulo,
   archivos,
+  guia,
 }: {
   proyecto: string;
   tipologia: Tipologia;
@@ -135,6 +136,7 @@ export function CimaHeader({
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
   archivos?: ReactNode;
+  guia?: ReactNode;
 }) {
   return (
     <>
@@ -156,12 +158,15 @@ export function CimaHeader({
               Datos de ejemplo
             </span>
           )}
+          {guia}
         </div>
 
         <div className="acciones">
           {archivos}
           {salud && (
-            <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
+            <span className={`salud mini ${salud.estado}`} role="status"
+              aria-label={salud.estado==='ok'?'Motor conectado':salud.estado==='error'?`Motor sin conexión${salud.detalle?`: ${salud.detalle}`:''}`:'Comprobando conexión con el motor'}
+              title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
               <span className="led" aria-hidden="true" />
               <span className="salud-txt">
                 {salud.estado === "ok" ? "Motor" : salud.estado === "error" ? "Sin motor" : "…"}
@@ -171,7 +176,7 @@ export function CimaHeader({
           {planta ? (
             <>
               {planta.sinGuardar && <span className="sin-guardar" title="Hay cambios que no están en ningún archivo">● Sin guardar</span>}
-              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
+              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} aria-label="Guardar proyecto" title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
               <label className="cima-btn ghost hdr" title="Abrir un proyecto en planta guardado">
                 <span className="bt-largo">Abrir proyecto</span><span className="bt-corto-txt" aria-hidden="true">Abrir</span>
                 <input type="file" accept=".json,application/json" hidden aria-label="Abrir un proyecto en planta"
@@ -189,12 +194,20 @@ export function CimaHeader({
         </div>
       </header>
 
-      <nav className="cima-pestanas" role="tablist" aria-label="Pestañas del proyecto">
+      <nav className="cima-pestanas" role="tablist" aria-label="Pestañas del proyecto" onKeyDown={e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+        const botones=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]:not(:disabled)'));
+        const i=botones.indexOf(e.target as HTMLButtonElement);if(i<0)return;
+        e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?botones.length-1:(i+(e.key==='ArrowRight'?1:-1)+botones.length)%botones.length;
+        botones[j]?.click();botones[j]?.focus();
+      }}>
         {PESTANAS.map((p) => (
           <button
             key={p.num}
             role="tab"
             aria-selected={pestana === p.id}
+            tabIndex={pestana === p.id ? 0 : -1}
             disabled={!p.lista || !onPestana && p.id !== pestana}
             title={p.lista ? undefined : "Llega con la fase 5 del plan"}
             onClick={() => onPestana?.(p.id)}

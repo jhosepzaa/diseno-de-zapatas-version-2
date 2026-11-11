@@ -67,8 +67,8 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
     {error&&<p role="status">{error}</p>}
     {peticion&&<fieldset disabled={ocupado} style={{border:0,padding:0,minWidth:0}}>
       <p>{((borrador.resto.registro??[]) as {accion?:string;respuesta?:string}[]).some(r=>r.accion==='declarar_predimensionamiento_vigas'&&r.respuesta==='aceptada')
-        ? 'Predimensionamiento declarado para este edificio: h inicial = distancia entre ejes / 7. El ancho está limitado por la columna.'
-        : 'Las secciones proceden de la plantilla declarada; no se adopta automáticamente la regla L/7 de otro proyecto.'} Aumentar h no determina d; la búsqueda automática de peralte espera la entrega del motor.</p>
+        ? 'Plantilla guardada con h inicial = distancia entre ejes / 7 y el ancho anterior de columna. La decisión posterior V1 modificó ese límite: esta plantilla necesita actualizarse con la entrega del motor.'
+        : 'Las secciones proceden de la plantilla declarada; no se adopta automáticamente la regla L/7 de otro proyecto.'} El motor dispone de búsqueda de peralte cuando se declara depth_search. Este panel conserva la sección fija hasta adaptar su contrato; no completa d ni adopta los datos del ensayo.</p>
       <div className="doble-tabla"><table aria-label="Vigas propuestas del doble lindero"><thead><tr><th>Viga</th><th>Extremos</th><th>Entre ejes ({borrador.unidades.length})</th><th>b</th><th>h preliminar</th><th>d declarado</th></tr></thead><tbody>
         {peticion.beams.map((v,i)=><tr key={v.label}><td>{v.label}</td><td>{v.column_a??v.column_b} → {v.far_footing?.label??v.column_b}</td><td>{v.axis_distance_m?.toFixed(3)}</td><td>{Number(v.beam.b_m).toFixed(3)}</td><td>{Number(v.beam.h_m).toFixed(3)}</td><td>
           <input type="number" min="0" step="any" aria-label={`Peralte efectivo d de ${v.label}`} value={v.beam.d_m==null?"":String(v.beam.d_m)} onChange={e=>{const n=e.target.value?Number(e.target.value):undefined;setPeticion({...peticion,beams:peticion.beams.map((a,j)=>j===i?{...a,beam:{...a.beam,d_m:n}}:a)});setResultado(null);}}/></td></tr>)}

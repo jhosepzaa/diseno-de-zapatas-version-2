@@ -37,7 +37,7 @@ export default function RevisionArchivos({ onCerrar, proyecto, onProyecto, bloqu
     const a = document.createElement('a'); a.href = url; a.download = 'lectura-f2k-excel.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <section className="agente" aria-label="Revisión de F2K y Excel">
+  return <section className="agente revision-archivos" aria-label="Revisión de F2K y Excel">
     <h2>Revisar F2K y Excel</h2>
     <p>Lee geometría y cargas sin abrir ETABS. Conserva los sismos de la tabla final, ya corregidos y escalados.
       Revise los datos y la geometría antes de aceptar su importación al proyecto.</p>
@@ -49,12 +49,12 @@ export default function RevisionArchivos({ onCerrar, proyecto, onProyecto, bloqu
       <label>Archivo F2K<input aria-label="Ruta F2K" value={config.ruta_f2k} onChange={e => cambiar({ ...config, ruta_f2k: e.target.value })} /></label>
       <label>Excel de signos y servicio<input aria-label="Ruta Excel de signos" value={config.ruta_excel} onChange={e => cambiar({ ...config, ruta_excel: e.target.value })} /></label>
       <details><summary>Correspondencia de casos y hojas</summary>
-        {Object.entries(config.correspondencia).filter(([k]) => k !== 'sismo_final_confirmado').map(([k,v]) => <label key={k}>
+        <div className="revision-correspondencias">{Object.entries(config.correspondencia).filter(([k]) => k !== 'sismo_final_confirmado').map(([k,v]) => <label key={k}>
           {k}<input aria-label={`Correspondencia ${k}`} value={String(v)} onChange={e => cambiar({ ...config,
             correspondencia: { ...config.correspondencia, [k]: e.target.value } })} />
-        </label>)}
+        </label>)}</div>
       </details>
-      <label><input type="checkbox" checked={config.correspondencia.sismo_final_confirmado === true}
+      <label className="revision-confirmacion"><input type="checkbox" checked={config.correspondencia.sismo_final_confirmado === true}
         onChange={e => cambiar({ ...config, correspondencia: { ...config.correspondencia, sismo_final_confirmado: e.target.checked } })} />
         La tabla final es el sismo de diseño con signos y escalamiento declarados</label>
       <button className="primary" disabled={!config.ruta_f2k || !config.ruta_excel || config.correspondencia.sismo_final_confirmado !== true}

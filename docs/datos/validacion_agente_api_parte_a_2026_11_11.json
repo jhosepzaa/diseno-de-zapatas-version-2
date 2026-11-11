@@ -1,0 +1,73 @@
+{
+  "fecha": "2026-11-11",
+  "parte": "A",
+  "rama": "claude/agente",
+  "main_recibido": "e28006c",
+  "merge": "b0f959e",
+  "pytest": {
+    "aprobadas": 3321,
+    "omitidas": 4,
+    "completa": true,
+    "entorno": {
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHON_CPU_COUNT": "3"
+    },
+    "nota": "Paralelismo automático acotado por memoria; tests explícitos de 3/4 trabajadores sin cambios."
+  },
+  "vitest": {
+    "aprobadas": 201,
+    "archivos": 35,
+    "trabajadores": 1
+  },
+  "navegador": {
+    "aprobadas": 1,
+    "api_local_real": true,
+    "cliente_anthropic": "simulado",
+    "anchos_px": [
+      1440,
+      390
+    ],
+    "conservacion_proyecto": true,
+    "instancia_temporal_detenida": true
+  },
+  "reconstruccion": "Pares tool_use/tool_result, historial anterior, uso y tarjetas conservados y siguiente mensaje aceptado; comparación del proyecto guardado con su normalización original.",
+  "lint": true,
+  "tipos": true,
+  "build": true,
+  "mutaciones_detectadas": [
+    "estado_api",
+    "herramienta_inesperada",
+    "resultado_error",
+    "turno_parcial",
+    "retiro_inicial",
+    "reintentos_probe",
+    "esfuerzo",
+    "redaccion"
+  ],
+  "llamadas_reales_anthropic": 0,
+  "clave_solicitada_leida_o_escrita": false,
+  "motor_api_existente_freeze_modificados_por_codex": false,
+  "consulta_oficial_A5": "docs/c3_agente_de_proyecto.md §7 (2026-11-11)",
+  "pendientes": [
+    "Integración de esta entrega por la sesión principal y recompilación de su ui/dist.",
+    "Prueba real mínima y C4 solo con autorización; acceso/saldo/parámetros reales NO VERIFICADOS.",
+    "Parte B: derivación del edificio, geometría final, contención e interferencias."
+  ],
+  "fuentes_sha256": {
+    "agente/bucle.py": "4792640160e3708e83bf376bd50394078d74b46650d24cf9d89aff4905684bd0",
+    "agente/sesion.py": "23034fab642ac8b757b26b291f777de98ed7223b6ac6c340bd30dd517d6c5d5d",
+    "agente/transporte.py": "b5300b928dd41e5943589bdc0463f2eb3c6c75a5c06514f7af7eb824dbdbfe6a",
+    "agente/prueba_conexion.py": "38fd62b1b72b30e88802276b0184efe959673574549151dc7fba232d5bf3d740",
+    "agente/conocimiento.py": "a87471ff3daaf1f14defce9f51505e5a37044d7c7a454f67da3f26fe9f08a3d3",
+    "agente/instrucciones.py": "023cd445648775053d3e7111fb1ff444f49af71df7f78833602145c0dd140dcb",
+    "agente/evaluacion.py": "a510341532f5edb46379742d4154648b1666ca33273fa9421f169b37b5c6fb14",
+    "api/planta_agente.py": "832de3c0da71cfa94ab2ae634f9edcfd3028fbd54988ca461ba87cd811fe0607",
+    "ui/src/agente/PanelAgente.tsx": "0be7eabde3ba8ca677df783fcf21f770f10da030283d2a3428182c824c4ff14a",
+    "ui/src/agente/api.ts": "d7b349da3b6ff7d96b4230c555b9b97ec41ad71953c381eab52ca9e458bd0711",
+    "ui/src/agente/PanelAgente.test.tsx": "6d6833e36daae1885c796f7042e47adb6a83a475beffd5a91b0ee61b170f7618",
+    "tests/agente/test_preparacion_api.py": "a5c7d6658c0d526e898b3a676f5fb068ac8d68c7ccaddea43cf6f96dc792859a",
+    "tests/agente/servidor_preparacion_api.py": "9e9ee473d8c0d642b1b5bd1588d2324e811ad709eca70f824d6404bfd8a8f8fd",
+    "tests/agente/mutar_preparacion_api.py": "f6ac90ad82ef83db94805963e5558460fb1fe6f6d867ef0bebf120bf41254931",
+    "ui/e2e/agente_preparacion_api.e2e.ts": "722f5fb8b4b560bf96146903aabc082f53db4d0609994639e5930623b7bfb815"
+  }
+}

@@ -1,4 +1,5 @@
 import PanelAgente from "../agente/PanelAgente";
+import InicioAgente from '../agente/InicioAgente';
 import { desdeProyectoV2, faltantesProyecto, proyectoV2, type BorradorPlanta } from "../lib/proyectoPlanta";
 
 /**
@@ -47,14 +48,14 @@ export default function PestanaAgente({ borrador, onCambio }: {
         <div className="agente-cuerpo">
           {proyecto
             ? <PanelAgente proyecto={proyecto} onProyecto={(p) => onCambio(desdeProyectoV2(borrador, p as Record<string, unknown>))} />
-            : <p className="hint">Complete los datos del proyecto para conversar con el agente.</p>}
+            : <section className="agente" aria-label="Preparar el agente"><InicioAgente/><div className="agente-preparacion"><h4>Primero, prepara los datos del proyecto</h4><p>Falta: {faltan.join(', ')}. Puedes completarlos en 01 Terreno o abrir un proyecto guardado.</p><p>La clave se configura después en el servidor local. No se introduce en esta pantalla.</p></div></section>}
         </div>
       </section>
 
       <footer className="cima-estado" aria-label="Barra de estado">
         <span className="acento">AGENTE</span>
         <span>{borrador.elementos.length} elementos</span>
-        <span className={faltan.length ? "aviso" : "bien"}>{faltan.length ? `Faltan: ${faltan.join(", ")}` : "Proyecto completo"}</span>
+        <span className={faltan.length ? "aviso" : "acento"}>{faltan.length ? `Faltan: ${faltan.join(", ")}` : "Datos mínimos disponibles · diseño por verificar"}</span>
         <span className="derecha">El agente propone; el proyectista decide</span>
       </footer>
     </>

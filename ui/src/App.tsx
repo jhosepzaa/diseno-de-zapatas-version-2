@@ -11,6 +11,8 @@ import ConnectedInputPanel from "./components/ConnectedInputPanel";
 import ConnectedResultsView from "./components/ConnectedResultsView";
 import ResultsView from "./components/ResultsView";
 import DobleProyecto from "./agente/DobleProyecto";
+import GuiaProyecto from './agente/GuiaProyecto';
+import './agente/experiencia.css';
 import { CajonDatos, CimaEstado, CimaHeader, DockResultados, PanelPropiedades, type EstadoDock, type Pestana } from "./components/Cima";
 import ColumnasPlacas from "./components/ColumnasPlacas";
 import PestanaAgente from "./components/PestanaAgente";
@@ -694,6 +696,8 @@ export default function App() {
   };
   // Fuera del diseño individual: las pestañas 01, 02 y 04, y la 03 en el proyecto en planta.
   const enPlanta = pestana !== "cimentacion" || vista03 !== "individual";
+  const [visorIniciado,setVisorIniciado]=useState(false);
+  useEffect(()=>{if(!enPlanta)setVisorIniciado(true);},[enPlanta]);
   // Un grupo del proyecto en el diseño individual: su petición efectiva, validada y reescrita
   // por el motor a sus propias unidades como cualquier proyecto que se abre.
   const abrirGrupoEnIndividual = async (tipoGrupo: TipologiaPlanta, peticion: Record<string, unknown>) => {
@@ -988,6 +992,7 @@ export default function App() {
         }}
         salud={salud}
         archivos={menuArchivos}
+        guia={enPlanta?<GuiaProyecto borrador={planta.presente} actual={pestana} onIr={p=>{if(p==='cimentacion')setVista03('proyecto');setPestana(p);}}/>:undefined}
         ejemplo={!enPlanta && esEjemplo(tipologia, peticionDe[tipologia])}
         onInicio={() => setPestana("terreno")}
         pestana={pestana}
@@ -1125,7 +1130,7 @@ export default function App() {
       </CajonDatos>
 
       <main className="cima-centro">
-        <Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} onSteelDetails={() => { setPanelDock("acero"); setDock("completo"); }}
+        {(!enPlanta||visorIniciado)&&<Suspense fallback={<div className="visor-cargando" role="status">Cargando visor 3D…</div>}><FoundationViewer modelo={modelo} nombreArchivo={nombreArchivo} onSteelDetails={() => { setPanelDock("acero"); setDock("completo"); }}
           {...(tipologia === "combinada" && combResult && combResult.top.length > 0 ? {
             alternativas: alternativasCombinada(combResult, fmtCombinada),
             seleccion: selCombinada,
@@ -1134,7 +1139,7 @@ export default function App() {
             alternativas: alternativasConectada(connResult, fmtConectada),
             seleccion: selConectada,
             onSeleccion: setSelConectada,
-          } : {})} /></Suspense>
+          } : {})} /></Suspense>}
 
         <DockResultados estado={dock} onEstado={setDock} resumen={resumenDock} pestanas={pestanasDock}>
           {panelDock === "alternativas" && (
