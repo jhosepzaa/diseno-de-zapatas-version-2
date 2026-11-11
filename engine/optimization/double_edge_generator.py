@@ -193,6 +193,18 @@ def _volumen_y_acero(result: DoubleEdgeResult, a: LineSide, b: LineSide, ties: l
     vol = m_a.concrete_volume_m3 + m_b.concrete_volume_m3
     acero = m_a.steel_mass_kg + m_b.steel_mass_kg
     ejes = {t.label: t.axis_distance_m for t in ties}
+    # Un eje que pasa por una combinada (V3-f) tiene dos vanos, «eje/línea»: el acero va de eje a eje de sus
+    # columnas, como en las demás vigas (c_i − c_e).
+    from engine.foundation.double_edge import _offset_t
+
+    for t in ties:
+        if t.via_line is None:
+            continue
+        lay = result.far_line_sides[t.via_line].layout
+        por = {c.label: c for c in lay.columns}
+        entre = abs(_offset_t(lay, por[t.via_columns[1]]) - _offset_t(lay, por[t.via_columns[0]]))
+        ejes[f"{t.label}/{a.label}"] = t.via_distance_m
+        ejes[f"{t.label}/{b.label}"] = t.axis_distance_m - t.via_distance_m - entre
     for etiqueta, viga, luz in zip(result.beam_labels, result.beams, result.beam_clear_spans_m):
         # b y h de la viga resuelta: con búsqueda de peralte (V2) no son los de la petición.
         vol += viga.b_m * viga.h_m * luz

@@ -1,0 +1,481 @@
+{
+ "project_name": "Doble lindero con combinada de cuatro",
+ "line_a": {
+  "label": "A",
+  "edge": "X_MIN",
+  "columns": [
+   {
+    "label": "A1",
+    "shape": "rectangular",
+    "bx_m": 0.4,
+    "by_m": 0.25,
+    "distance_from_first_m": 2.0,
+    "transverse_offset_m": 0.2,
+    "vertical_bar": "5/8\"",
+    "vertical_bar_hooked": true,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 150.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 210.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "A2",
+    "shape": "rectangular",
+    "bx_m": 0.4,
+    "by_m": 0.25,
+    "distance_from_first_m": 8.0,
+    "transverse_offset_m": 0.2,
+    "vertical_bar": "5/8\"",
+    "vertical_bar_hooked": true,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 150.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 210.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NA1",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 0.0,
+    "transverse_offset_m": 0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NA2",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 4.0,
+    "transverse_offset_m": 0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NA3",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 6.0,
+    "transverse_offset_m": 0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NA4",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 10.0,
+    "transverse_offset_m": 0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   }
+  ],
+  "strip": {
+   "wall_label": "A",
+   "wall_thickness_m": 0.15,
+   "rigid_body_declaration": "CUERPO_RIGIDO",
+   "wall_vertical_bar": "SIN_REFUERZO",
+   "top_hook_type_transverse": "90",
+   "wall_side_anchorage_declared": true
+  }
+ },
+ "line_b": {
+  "label": "E",
+  "edge": "X_MAX",
+  "columns": [
+   {
+    "label": "E1",
+    "shape": "rectangular",
+    "bx_m": 0.4,
+    "by_m": 0.25,
+    "distance_from_first_m": 2.0,
+    "transverse_offset_m": -0.2,
+    "vertical_bar": "5/8\"",
+    "vertical_bar_hooked": true,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 150.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 210.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "E2",
+    "shape": "rectangular",
+    "bx_m": 0.4,
+    "by_m": 0.25,
+    "distance_from_first_m": 8.0,
+    "transverse_offset_m": -0.2,
+    "vertical_bar": "5/8\"",
+    "vertical_bar_hooked": true,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 150.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 210.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NE1",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 0.0,
+    "transverse_offset_m": -0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NE2",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 4.0,
+    "transverse_offset_m": -0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NE3",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 6.0,
+    "transverse_offset_m": -0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   },
+   {
+    "label": "NE4",
+    "shape": "cuadrada",
+    "bx_m": 0.0,
+    "by_m": 0.0,
+    "element_type": "APOYO_SIN_SECCION",
+    "distance_from_first_m": 10.0,
+    "transverse_offset_m": -0.075,
+    "combinations": [
+     {
+      "name": "S1",
+      "type": "SERVICIO",
+      "P_kN": 30.0,
+      "Mx_kNm": 0.0
+     },
+     {
+      "name": "U1",
+      "type": "FACTORIZADA",
+      "P_kN": 42.0,
+      "Mx_kNm": 0.0
+     }
+    ]
+   }
+  ],
+  "strip": {
+   "wall_label": "E",
+   "wall_thickness_m": 0.15,
+   "rigid_body_declaration": "CUERPO_RIGIDO",
+   "wall_vertical_bar": "SIN_REFUERZO",
+   "top_hook_type_transverse": "90",
+   "wall_side_anchorage_declared": true
+  }
+ },
+ "beams": [
+  {
+   "label": "1",
+   "column_a": "A1",
+   "column_b": "E1",
+   "axis_distance_m": 6.9,
+   "beam": {
+    "b_m": 0.35,
+    "h_m": 0.7,
+    "d_m": 0.62,
+    "support_mode": "SIN_APOYO",
+    "self_weight_mode": "DESPRECIADO",
+    "stiffness_declaration": "DECLARADA_POR_PROYECTISTA"
+   },
+   "via_line": "Z",
+   "via_columns": [
+    "Z1",
+    "Z2"
+   ],
+   "via_distance_m": 2.8
+  },
+  {
+   "label": "2",
+   "column_a": "A2",
+   "column_b": "E2",
+   "axis_distance_m": 6.9,
+   "beam": {
+    "b_m": 0.35,
+    "h_m": 0.7,
+    "d_m": 0.62,
+    "support_mode": "SIN_APOYO",
+    "self_weight_mode": "DESPRECIADO",
+    "stiffness_declaration": "DECLARADA_POR_PROYECTISTA"
+   },
+   "via_line": "Z",
+   "via_columns": [
+    "Z3",
+    "Z4"
+   ],
+   "via_distance_m": 2.8
+  }
+ ],
+ "materials": {
+  "fc_MPa": 21.0,
+  "fy_MPa": 420.0
+ },
+ "soil": {
+  "qadm_kPa": 245.0,
+  "gamma_kNm3": 18.0,
+  "Df_m": 1.7
+ },
+ "top_cover": {
+  "case": "contacto_suelo_barras_pequenas"
+ },
+ "search": {
+  "width_step_m": 0.4,
+  "h_min_m": 0.6,
+  "h_max_m": 0.7,
+  "h_step_m": 0.1,
+  "max_systems": 100
+ },
+ "far_lines": [
+  {
+   "label": "Z",
+   "longitudinal_direction": "Y",
+   "hook_type_longitudinal": "90",
+   "hook_type_transverse": "90",
+   "width_min_m": 2.4,
+   "width_max_m": 2.8,
+   "width_step_m": 0.2,
+   "columns": [
+    {
+     "shape": "rectangular",
+     "bx_m": 0.3,
+     "by_m": 0.25,
+     "vertical_bar": "5/8\"",
+     "vertical_bar_hooked": true,
+     "label": "Z1",
+     "distance_from_first_m": 0.0,
+     "transverse_offset_m": -0.65,
+     "combinations": [
+      {
+       "name": "S1",
+       "type": "SERVICIO",
+       "P_kN": 190.0,
+       "Mx_kNm": 0.0
+      },
+      {
+       "name": "U1",
+       "type": "FACTORIZADA",
+       "P_kN": 266.0,
+       "Mx_kNm": 0.0
+      }
+     ]
+    },
+    {
+     "shape": "rectangular",
+     "bx_m": 0.3,
+     "by_m": 0.25,
+     "vertical_bar": "5/8\"",
+     "vertical_bar_hooked": true,
+     "label": "Z2",
+     "distance_from_first_m": 0.0,
+     "transverse_offset_m": 0.65,
+     "combinations": [
+      {
+       "name": "S1",
+       "type": "SERVICIO",
+       "P_kN": 200.0,
+       "Mx_kNm": 0.0
+      },
+      {
+       "name": "U1",
+       "type": "FACTORIZADA",
+       "P_kN": 280.0,
+       "Mx_kNm": 0.0
+      }
+     ]
+    },
+    {
+     "shape": "rectangular",
+     "bx_m": 0.3,
+     "by_m": 0.25,
+     "vertical_bar": "5/8\"",
+     "vertical_bar_hooked": true,
+     "label": "Z3",
+     "distance_from_first_m": 6.0,
+     "transverse_offset_m": -0.65,
+     "combinations": [
+      {
+       "name": "S1",
+       "type": "SERVICIO",
+       "P_kN": 195.0,
+       "Mx_kNm": 0.0
+      },
+      {
+       "name": "U1",
+       "type": "FACTORIZADA",
+       "P_kN": 273.0,
+       "Mx_kNm": 0.0
+      }
+     ]
+    },
+    {
+     "shape": "rectangular",
+     "bx_m": 0.3,
+     "by_m": 0.25,
+     "vertical_bar": "5/8\"",
+     "vertical_bar_hooked": true,
+     "label": "Z4",
+     "distance_from_first_m": 6.0,
+     "transverse_offset_m": 0.65,
+     "combinations": [
+      {
+       "name": "S1",
+       "type": "SERVICIO",
+       "P_kN": 205.0,
+       "Mx_kNm": 0.0
+      },
+      {
+       "name": "U1",
+       "type": "FACTORIZADA",
+       "P_kN": 287.0,
+       "Mx_kNm": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

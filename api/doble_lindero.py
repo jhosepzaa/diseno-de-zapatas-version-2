@@ -85,6 +85,8 @@ def _barrer(request: schemas.DoubleEdgeDesignRequest) -> DoubleEdgeSet:
                 label=v.label, column_a=v.column_a, column_b=v.column_b,
                 far_footing=None if v.far_footing is None else _zapata_lejana(request, v.far_footing),
                 far_line=v.far_line, far_column=v.far_column,
+                via_line=v.via_line, via_columns=v.via_columns,
+                via_distance_m=None if v.via_distance_m is None else length_to_m(v.via_distance_m, units.length),
                 axis_distance_m=length_to_m(v.axis_distance_m, units.length),
                 beam=mapping.build_beam_spec(v.beam, units),
                 depth_search=None if v.depth_search is None else BeamDepthSearch(
@@ -189,9 +191,6 @@ def _alternativa(a) -> schemas.DoubleEdgeAlternativeOut:
             c.model_copy(update={"scope": "corrida_a"}) for c in _no_conformes(r.line_a.trace)
         ] + [
             c.model_copy(update={"scope": "corrida_b"}) for c in _no_conformes(r.line_b.trace)
-        ] + [
-            c.model_copy(update={"scope": f"combinada_{nombre}"})
-            for nombre, res in r.far_lines.items() for c in _no_conformes(res.trace)
         ],
         discard_reasons=r.discard_reasons,
     )

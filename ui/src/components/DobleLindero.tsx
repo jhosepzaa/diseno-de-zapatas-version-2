@@ -53,7 +53,7 @@ function Alternativa({ a }: { a: AlternativaDoble }) {
       )}
       {(a.far_lines ?? []).length > 0 && (
         <>
-          <h3 className="doble-titulo">Combinadas en el extremo de las vigas</h3>
+          <h3 className="doble-titulo">Combinadas interiores del sistema</h3>
           <div className="doble-tabla">
             <table>
               <thead><tr><th>Combinada</th><th>Largo × ancho (m)</th><th>h (m)</th><th>Lindero a 1.ª columna (m)</th><th>Estado</th></tr></thead>

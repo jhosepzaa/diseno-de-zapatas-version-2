@@ -382,7 +382,7 @@ def _piezas_doble(ev: Evaluacion, fila: dict, u: ReportUnits) -> list[list[str]]
                       "ver anexo", "ver anexo", "ver anexo"])
     vigas = {v.get("label"): v.get("beam") or {} for v in pet.get("beams", [])}
     for v in fila.get("beams", []):
-        b = vigas.get(v["label"], {})
+        b = vigas.get(v["label"]) or vigas.get(v["label"].split("/")[0], {})  # un eje de tres huellas: «1/A»
         filas.append([f"Viga {_e(v['label'])}", f"b = {_num(b.get('b_m'))}", f"vano {L(v['clear_span_m'])}",
                       f"h = {_num(b.get('h_m'))}", f"As⁻ = {v['As_negative_m2'] * 1e4:.2f} cm²",
                       f"As⁺ = {v['As_positive_m2'] * 1e4:.2f} cm²", "—"])
