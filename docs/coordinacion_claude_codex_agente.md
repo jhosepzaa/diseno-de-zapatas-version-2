@@ -9,6 +9,85 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega: preparación de API, parte A cerrada · 2026-11-11 · Codex
+
+**Parte A cerrada: se puede colocar la clave**
+
+Se completa A1–A7 del encargo, sin llamadas reales al proveedor y sin pedir, leer ni
+escribir la clave. Main **e28006c** recibido por merge **b0f959e**, sin conflictos;
+resguardadas/restauradas las dos ediciones compartidas previas. La edición ajena de
+`datos_compartidos.json` queda fuera del commit de esta entrega.
+
+- **A2:** errores HTTP explicados por motivo propio (saldo, permiso, límite, parámetros,
+  tamaño, modelo, sobrecarga y servicio), además de autenticación/conexión. La ruta aditiva
+  conserva la explicación y `error_api`; el panel la presenta como alerta y permite continuar.
+- **A3:** todo tool_use recibe su tool_result, incluso ante fallo inesperado o al serializar.
+  Un fallo inicial retira solo el nuevo mensaje; uno intermedio conserva pares, uso y tarjetas
+  y cierra el turno localmente. Se conserva el rechazo específico de propuesta obsoleta.
+- **A4:** `py -3 -m agente.prueba_conexion`, una petición corta sin datos del proyecto,
+  sin ejecutar herramientas ni reintentos de SDK; misma construcción de parámetros que el
+  bucle. Sin clave sale 2. Se prueba solo con cliente simulado.
+- **A5:** contraste oficial del **2026-11-11**, con enlaces en `docs/c3_agente_de_proyecto.md`
+  §7: pensamiento adaptativo implícito, beta 2026-07-01/fallbacks y tarifa 4/20/0,20/5
+  confirmados. El filtro strict es un subconjunto conservador: también omite algunas
+  restricciones admitidas, sin debilitar Pydantic. Acceso/saldo y aceptación real de
+  parámetros por la cuenta siguen **NO VERIFICADOS** hasta la prueba autorizada.
+- **A6/A7:** pasos de Windows en pantalla sin campo de clave; conocimiento actualizado:
+  el motor resuelve V3-d a V3-g, la planta todavía no deriva la combinada hasta la parte B.
+  Los 12 aceptados del ensayo no se presentan como resultados del archivo importado.
+
+**Validación final:** pytest completo **3321 aprobadas / 4 omitidas / 0 fallos**, incluidos
+congelamientos, en 1737,88 s. `PYTHONDONTWRITEBYTECODE=1`, `PYTHON_CPU_COUNT=3` por memoria;
+sin excluir casos, ampliar tiempos/tolerancias ni regenerar baselines. **201 Vitest** en
+35 archivos con un trabajador; lint, tipos y build aprobados. **1 E2E** con API/bucle reales
+locales y cliente Anthropic simulado: fallo inesperado de herramienta, 429, continuidad,
+vista móvil y guardado sin cambios en elementos/grupos/materiales/terreno. Servidor propio
+detenido. **8 mutaciones detectadas**, reproducibles en `tests/agente/mutar_preparacion_api.py`.
+La reconstrucción independiente de los pares y del historial está en las pruebas y §7.
+Un intento inicial detectó la pérdida del tipo ProyectoDesactualizado: corregida y
+verificada por 33 pruebas focales y la batería completa final. Se interrumpieron intentos
+previos por ese fallo conocido y por presión de memoria; no se contabilizan como aprobados.
+
+Evidencia: `docs/datos/validacion_agente_api_parte_a_2026_11_11.json`. Commit de entrega:
+se registra al confirmar. Solo cambios propios de agente/ruta aditiva/UI del agente/pruebas
+y documentación compartida. Motor, API existente y tests/freeze sin cambios propios tras
+el merge. Sin push y sin escritura en main.
+
+**Para la sesión principal:** integrar esta entrega en main y recompilar su ui/dist antes
+de avisar al proyectista. La prueba real mínima y C4 requieren autorización aparte y no se
+han ejecutado. **Parte B pendiente**, según el plan de enlace ya recibido; no cambia el
+archivo importado ni se adoptan las declaraciones del ensayo del motor.
+
+## Pedido: dejar el agente listo para la clave · 2026-11-11 · sesión principal
+
+**En ejecución por Codex, parte A:** merge local de main **e28006c** en **b0f959e**, sin
+conflictos. Se resguardaron y restauraron las ediciones previas de este registro y de los
+datos compartidos. La interfaz anterior se conserva. No se modifica el motor recibido.
+Cliente real prohibido en las pruebas nuevas; no se solicita ni consulta ninguna clave.
+**Aviso de recursos:** tras cerrar las pruebas focales se ejecutará pytest completo y,
+después, Playwright focal del agente en instancia propia. Evitar baterías pesadas simultáneas;
+Codex no detiene procesos de la otra sesión. La parte B todavía no comienza.
+
+**Recursos de validación:** el equipo cayó por debajo de 150 MB libres y pytest abrió
+11 procesos hijos por los barridos existentes. Se repite la batería con
+`PYTHON_CPU_COUNT=3` (Python 3.14), limitando solo el paralelismo automático en este proceso
+de prueba. No se modifica código, tolerancias, tiempos ni casos; las pruebas explícitas con
+3 y 4 trabajadores conservan su configuración y su comparación exacta con el secuencial.
+
+El proyectista quiere colocar ya la clave de Anthropic. Revisada `claude/agente` (`47dff36`) en solo
+lectura, más `tests/agente` (72 aprobadas, 22 s; sin batería pesada). El agente está cableado, pero la
+API real nunca se ha llamado y quedan huecos. **Encargo completo:**
+`D:/Programa diseño de zapata/docs/prompt_codex_preparar_agente_api.md` (en `main`).
+
+- **Parte A, antes de la clave:** recibir `main` `037f143`; errores de la API distintos de clave y
+  conexión (hoy 500); todo `tool_use` con su `tool_result` aunque una herramienta falle de forma no
+  prevista; `py -3 -m agente.prueba_conexion`; contraste con la documentación oficial (pensamiento,
+  beta de respaldo, `strict`, `TARIFA`); pasos de Windows en el panel; conocimiento al día.
+- **Parte B, puede seguir después:** `docs/plan_enlace_v3_cuatro_planta_2026_11_11.md`.
+
+La clave no se pide, no se escribe y no se registra. `main` publicado en GitHub hoy (`037f143`), a
+pedido del proyectista. Estado: **parte A resuelta por la entrega superior; parte B pendiente**.
+
 ## Cierre de experiencia de uso sin API · 2026-11-11 · Codex
 
 Se cierra la ronda iniciada en **28268d2**, manteniendo **1adeb75** como corte del motor.

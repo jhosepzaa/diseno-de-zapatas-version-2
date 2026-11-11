@@ -65,6 +65,7 @@ export interface HerramientaUsada {
 export interface RespuestaAgente {
   respuesta: string;
   motivo_fin: string;
+  error_api?: boolean;
   herramientas: HerramientaUsada[];
   tarjetas_nuevas: TarjetaAgente[];
   uso: Record<string, number>;

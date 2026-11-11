@@ -89,7 +89,15 @@ class Sesion:
             datos = h.entrada.model_validate(entrada)
         except ValidationError as exc:
             raise ErrorHerramienta(f"Entrada no válida para {nombre}: {exc.errors(include_url=False, include_context=False)}")
-        return getattr(self, "_" + nombre)(datos)
+        try:
+            return getattr(self, "_" + nombre)(datos)
+        except (ErrorHerramienta, ProyectoDesactualizado):
+            raise
+        except Exception as exc:
+            raise ErrorHerramienta(
+                f"Fallo interno de {nombre}. No se pudo completar la herramienta; revise los datos "
+                "o informe el fallo. No suponga un resultado de ingeniería."
+            ) from exc
 
     def _leer_proyecto(self, d: herramientas.LeerProyectoEntrada) -> dict:
         from agente.conocimiento import consultar

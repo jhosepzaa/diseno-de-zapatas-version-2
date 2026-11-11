@@ -79,6 +79,30 @@ describe("PanelAgente", () => {
     render(<PanelAgente proyecto={{}} onProyecto={() => undefined} />);
     expect(await screen.findByText(/no está disponible/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Activar el agente" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Editar las variables de entorno de esta cuenta/)).toBeInTheDocument();
+    expect(screen.getByText('Abrir programa.bat')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/clave/i)).not.toBeInTheDocument();
+  });
+
+  it('muestra el fallo de API como alerta y permite continuar sin aplicar datos', async () => {
+    servidor(); const anterior = globalThis.fetch; let numero = 0;
+    vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => url.endsWith('/mensaje')
+      ? Promise.resolve(new Response(JSON.stringify({
+        respuesta: ++numero === 1 ? 'Se alcanzó el límite de uso. Espere y reintente.' : 'Consulta recuperada.',
+        motivo_fin: numero === 1 ? 'limite_de_uso' : 'end_turn', error_api: numero === 1,
+        herramientas: [], tarjetas_nuevas: [], uso: {}, revision: 'r1', proyecto: {},
+      }), { status: 200 })) : anterior(url, init)));
+    const cambio = vi.fn(); const u = userEvent.setup();
+    render(<PanelAgente proyecto={{}} onProyecto={cambio}/>);
+    await u.click(await screen.findByRole('button', { name:'Activar el agente' }));
+    await u.type(screen.getByLabelText('Mensaje para el agente'), 'Revisar');
+    await u.click(screen.getByRole('button', {name:'Enviar'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('límite de uso');
+    expect(screen.getByLabelText('Mensaje para el agente')).toBeEnabled();
+    await u.type(screen.getByLabelText('Mensaje para el agente'), 'Continuar');
+    await u.click(screen.getByRole('button', {name:'Enviar'}));
+    expect(await screen.findByText('Consulta recuperada.')).toBeInTheDocument();
+    expect(cambio).not.toHaveBeenCalled();
   });
 
   it('reconsulta la disponibilidad sin abrir sesión ni enviar mensajes', async()=>{

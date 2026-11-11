@@ -33,7 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-# USD por millón de tokens, claude-opus-5-5, tarifa publicada (consultada el 2026-10-30).
+# USD por millón de tokens, claude-opus-5-5, tarifa estándar verificada 2026-11-11:
+# https://platform.claude.com/docs/en/about-claude/pricing
 # Escritura de caché de 5 minutos = 1,25 × entrada.
 TARIFA = {"claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00}}
 

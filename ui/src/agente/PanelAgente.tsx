@@ -55,6 +55,7 @@ interface Turno {
   rol: "proyectista" | "agente";
   texto: string;
   herramientas?: HerramientaUsada[];
+  errorApi?: boolean;
 }
 
 function Detalle({ t }: { t: TarjetaAgente }) {
@@ -235,7 +236,7 @@ export default function PanelAgente({
       const r = await enviarMensaje(s.id, pregunta, s.revision);
       comprobarActual(f);
       guardarSesion({ ...s, revision: r.revision });
-      setTurnos((t) => [...t, { rol: "agente", texto: r.respuesta, herramientas: r.herramientas }]);
+      setTurnos((t) => [...t, { rol: "agente", texto: r.respuesta, herramientas: r.herramientas, errorApi: r.error_api }]);
       setTarjetas((ts) => [...ts, ...r.tarjetas_nuevas]);
     } catch (e) {
       if (vivo.current) { setError((e as Error).message); setTexto(pregunta); }
@@ -305,7 +306,7 @@ export default function PanelAgente({
           <div className="agente-preparacion"><h4>El diseño manual ya está disponible</h4><p className="note">
             No hay clave de API en el servidor (variable ANTHROPIC_API_KEY): el agente no está disponible.{" "}
             {estado.sin_agente}
-          </p><ol><li>Configura ANTHROPIC_API_KEY en el servidor local y reinícialo.</li><li>Comprueba la disponibilidad con el botón de abajo y revisa el aviso de privacidad.</li><li>Activa el agente cuando decidas comenzar. La clave no se pega aquí.</li></ol><button type="button" disabled={consultando} onClick={()=>void consultarEstado()}>{consultando?'Comprobando…':'Comprobar disponibilidad'}</button></div>
+          </p><ol><li>En Windows, abre Configuración y busca «Editar las variables de entorno de esta cuenta». Crea la variable de usuario <code>ANTHROPIC_API_KEY</code> con tu clave, fuera del programa.</li><li>Cierra el programa y vuelve a abrir <code>Abrir programa.bat</code> para que el servidor reciba la variable.</li><li>Pulsa «Comprobar disponibilidad» y revisa el aviso de privacidad antes de activar el agente. La clave no se pega aquí. Tampoco en el chat ni en el proyecto.</li></ol><button type="button" disabled={consultando} onClick={()=>void consultarEstado()}>{consultando?'Comprobando…':'Comprobar disponibilidad'}</button></div>
         )}
         {error && <p className="note error">{error}</p>}
       </section>
@@ -323,7 +324,7 @@ export default function PanelAgente({
         {turnos.map((t, i) => (
           <li key={i} className={`agente-turno ${t.rol}`}>
             <span className="agente-rol">{t.rol === "agente" ? "Agente" : "Tú"}</span>
-            <p>{t.texto}</p>
+            <p role={t.errorApi ? 'alert' : undefined} className={t.errorApi ? 'note error' : undefined}>{t.texto}</p>
             {t.herramientas && t.herramientas.length > 0 && (
               <ul className="agente-herramientas" aria-label="Herramientas usadas">
                 {t.herramientas.map((h, j) => (

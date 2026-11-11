@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+import path from 'node:path';
+import {readFileSync} from 'node:fs';
+import {vigilar} from './apoyo';
+
+test.skip(process.env.E2E_AGENTE_PARTE_A!=='1','Requiere servidor_preparacion_api; nunca llama al proveedor real.');
+
+test('fallo inesperado de herramienta y límite API: alerta, historial y continuación',async({page,request})=>{
+  const estado=await (await request.get('/api/planta/agente/estado')).json();
+  expect(estado.modelo).toBe('simulado-local-parte-A');
+  const errores=vigilar(page);
+  const fixture=path.resolve('e2e/fixtures/planta_manual.zapata.json');
+  const original=await (await request.post('/api/planta/proyecto/abrir',{data:JSON.parse(readFileSync(fixture,'utf8'))})).json();
+  await page.goto('/',{waitUntil:'domcontentloaded'});
+  await page.getByLabel('Abrir un proyecto en planta').setInputFiles(fixture);
+  await expect(page.locator('.aviso-flotante')).toContainText('abierto');
+  await page.getByRole('tab',{name:'04 Agente'}).click();
+  const panel=page.getByRole('region',{name:'Agente de proyecto'});
+  await panel.getByRole('button',{name:'Activar el agente'}).click();
+  await panel.getByLabel('Mensaje para el agente').fill('Revisar');
+  const fallo=page.waitForResponse(r=>r.url().endsWith('/mensaje')&&r.request().method()==='POST');
+  await panel.getByRole('button',{name:'Enviar',exact:true}).click();
+  const respuesta=await fallo;
+  expect(respuesta.status()).toBe(200);
+  expect((await respuesta.json()).motivo_fin).toBe('limite_de_uso');
+  await expect(panel.getByRole('alert')).toContainText('límite de uso');
+  await expect(panel).toContainText('Fallo interno');
+  await expect(panel).not.toContainText('Detalle interno simulado');
+  await expect(panel.getByLabel('Mensaje para el agente')).toBeEnabled();
+  await page.setViewportSize({width:390,height:844});
+  await expect(panel.getByRole('alert')).toBeVisible();
+  await panel.getByLabel('Mensaje para el agente').fill('Continúa desde lo obtenido');
+  await panel.getByRole('button',{name:'Enviar',exact:true}).click();
+  await expect(panel).toContainText('Conversación recuperada sin aplicar cambios.');
+  const descargar=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Guardar proyecto',exact:true}).click();
+  const salida=path.resolve('e2e/salida/parte_a_sin_cambios.zapata.json');
+  await (await descargar).saveAs(salida);
+  const guardado=JSON.parse(readFileSync(salida,'utf8'));
+  for(const campo of ['elementos','grupos','materiales','terreno'])expect(guardado[campo]).toEqual(original[campo]);
+  await page.screenshot({path:'e2e/salida/agente_parte_a_recuperacion.png',fullPage:true});
+  expect(errores).toEqual([]);
+});

@@ -4,6 +4,29 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-11.
 
+## Preparación del agente para API · parte A · 2026-11-11
+
+Main **e28006c** recibido mediante merge local **b0f959e**, conservando ambas entregas.
+Se incorporan errores HTTP explicados, recuperación del historial incluso ante fallos
+inesperados de herramientas y la prueba mínima `py -3 -m agente.prueba_conexion`.
+El panel explica los pasos de Windows y permite continuar después de un fallo del proveedor.
+El conocimiento distingue el motor V3-d a V3-g disponible de su derivación pendiente en planta.
+
+Contraste oficial del 2026-11-11 documentado en `docs/c3_agente_de_proyecto.md` §7:
+pensamiento, beta/fallbacks, restricciones strict y tarifa confirmados. La aceptación real
+por la cuenta y el criterio del modelo siguen NO VERIFICADOS hasta una prueba autorizada.
+Sin llamadas reales a Anthropic ni tratamiento de la clave por esta sesión.
+
+Validación: 201 Vitest, lint/tipos/build, 33 casos focales de recuperación y lindero,
+8 mutaciones detectadas y un recorrido de navegador con API/bucle locales y cliente
+Anthropic simulado, guardando sin cambios de ingeniería. Batería Python completa:
+**3321 aprobadas / 4 omitidas / 0 fallos**, incluidos congelamientos; paralelismo automático
+acotado mediante `PYTHON_CPU_COUNT=3` por memoria, sin alterar casos ni tolerancias.
+**Parte A cerrada: se puede colocar la clave**. Evidencia:
+`docs/datos/validacion_agente_api_parte_a_2026_11_11.json`. La sesión principal debe recibir
+la entrega y recompilar su interfaz antes de avisar; prueba real y C4 no ejecutadas.
+**Parte B pendiente:** derivador, huellas finales, contención e interferencias del edificio.
+
 ## Experiencia de uso y validación sin API · 2026-11-11
 
 Se retoma **28268d2** sobre el corte estable recibido **1adeb75**. Guía contextual de

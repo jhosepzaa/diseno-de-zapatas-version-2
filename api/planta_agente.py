@@ -79,6 +79,7 @@ class Mensaje(EntradaRevision):
 
 @router.post("/{sid}/mensaje")
 def mensaje(sid: str, req: Mensaje) -> dict:
+    """Los fallos del proveedor vuelven como respuesta explicada, con motivo_fin/error_api."""
     from agente.bucle import conversar
 
     _sesion(sid)

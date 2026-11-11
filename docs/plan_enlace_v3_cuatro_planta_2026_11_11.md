@@ -1,5 +1,10 @@
 # Preparación del enlace V3-e/f/g a planta · 2026-11-11
 
+**Actualización parte A del agente:** main **e28006c** ya fue incorporado por merge
+**b0f959e**. El paso 1 de recepción está hecho; la derivación, las huellas y el recorrido
+del edificio que siguen abajo pertenecen a la parte B y continúan pendientes. La descripción
+del corte 1adeb75 siguiente conserva el contexto en que se preparó este plan.
+
 Estado: **plan de adaptación**, sin cambiar el proyecto ni ejecutar su diseño. Se ha leído
 el commit del motor **0fc4e2e** y su documento `fase13_v3_combinada_lejana.md` §9. Al cerrar
 esta ronda, la sesión principal publicó la entrega definitiva en **7eb5c6b**, con ajuste
