@@ -2,7 +2,10 @@ import {test,expect,type Page} from '@playwright/test';
 import path from 'node:path';
 import {vigilar} from './apoyo';
 
-async function abrir(page:Page){await page.goto('/');await expect(page.locator('.cima-header .salud.ok')).toBeVisible();}
+async function abrir(page:Page){
+  await test.step('Abrir el documento',()=>page.goto('/',{waitUntil:'domcontentloaded'}));
+  await test.step('Comprobar conexión real del motor',()=>expect(page.locator('.cima-header .salud')).toHaveAttribute('aria-label','Motor conectado'));
+}
 async function importar(page:Page){await page.getByLabel('Abrir un proyecto en planta').setInputFiles(path.resolve('../proyectos/Edificio-4-niveles/proyecto-importado.zapata.json'));await expect(page.locator('.aviso-flotante')).toContainText('abierto');}
 
 test('guía y teclado: orientan sin crear datos, grupos ni solicitudes al agente',async({page})=>{
@@ -11,10 +14,16 @@ test('guía y teclado: orientan sin crear datos, grupos ni solicitudes al agente
   await abrir(page);
   expect(recursos.some(r=>r.includes('/assets/FoundationViewer-'))).toBe(false);
   await expect(page.getByRole('tab',{name:'01 Terreno'})).toHaveAttribute('aria-selected','true');
-  await page.locator('.guia-proyecto > summary').click();
+  await test.step('Abrir la guía',()=>page.locator('.guia-proyecto > summary').click());
   const guia=page.getByRole('region',{name:'Guía del proyecto'});
   await expect(guia).toContainText('Por completar:');
-  await guia.getByRole('button',{name:/Continuar en Terreno/}).click();
+  if(process.env.E2E_MUTAR_GUIA==='1')await page.addStyleTag({content:'.guia-contenido li button {height:30px!important;min-height:0!important;}'});
+  expect(await guia.locator('li button').evaluateAll(botones=>botones.every(b=>{
+    const r=b.getBoundingClientRect();return Array.from(b.querySelectorAll('strong,small')).every(t=>{const s=t.getBoundingClientRect();return s.top>=r.top&&s.bottom<=r.bottom&&s.left>=r.left&&s.right<=r.right;});
+  }))).toBe(true);
+  const continuar=guia.getByRole('button',{name:/Continuar en Terreno/});
+  expect(await continuar.evaluate(el=>{const r=el.getBoundingClientRect();const encima=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return encima===el||el.contains(encima);})).toBe(true);
+  await test.step('Continuar sin escribir datos',()=>guia.getByRole('button',{name:/Continuar en Terreno/}).click());
   await expect(guia).not.toBeVisible();
   const terreno=page.getByRole('tab',{name:'01 Terreno'});
   await terreno.focus();await page.keyboard.press('ArrowRight');
@@ -42,6 +51,7 @@ test('proyecto importado: guía, privacidad, tema y pantalla estrecha sin oculta
   if(!estado.disponible){
     await expect(page.getByRole('button',{name:'Comprobar disponibilidad'})).toBeVisible();
     await page.getByRole('button',{name:'Comprobar disponibilidad'}).click();
+    await expect(page.getByRole('button',{name:'Comprobar disponibilidad'})).toBeEnabled();
     await expect(page.getByText('La clave no se pega aquí.',{exact:false})).toBeVisible();
   }
   await expect(page.getByRole('note')).toContainText('Anthropic');
@@ -76,7 +86,7 @@ test('visor individual: se carga al solicitarlo y las acciones conservan contras
     expect(Math.min(...razones)).toBeGreaterThanOrEqual(4.5);
   }
   await page.getByRole('tab',{name:/03.*Cimentaciones/}).click();
-  await expect(page.getByRole('button',{name:'Generar alternativas',exact:true})).toBeVisible();
+  await expect(page.getByRole('toolbar',{name:'Herramientas de Cimentaciones'}).getByRole('button',{name:'Generar alternativas',exact:true})).toBeVisible();
   await expect(page.locator('.cima-centro canvas').first()).toBeVisible();
   expect(recursos.some(r=>r.includes('/assets/FoundationViewer-'))).toBe(true);
 });

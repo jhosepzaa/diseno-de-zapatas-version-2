@@ -2,6 +2,10 @@
 
 El proyectista apagará la laptop. Trabajo **pausado**, no terminado. Rama `claude/agente`.
 
+**Historial:** reanudado por el proyectista el 2026-11-11. Cierre y resultados posteriores
+en `docs/mejoras_experiencia_2026_11_11.md`; los apartados siguientes conservan el punto
+de pausa original, no describen el estado posterior de validación.
+
 ## Corte y cambios guardados
 
 - Recibido main **1adeb75** por avance local; sin escribir main ni hacer push.

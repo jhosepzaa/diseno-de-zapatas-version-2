@@ -2,7 +2,29 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-09.
+Última actualización: 2026-11-11.
+
+## Experiencia de uso y validación sin API · 2026-11-11
+
+Se retoma **28268d2** sobre el corte estable recibido **1adeb75**. Guía contextual de
+proyecto, navegación por teclado, paleta claro/oscuro, nombres accesibles, preparación del
+agente sin clave y carga diferida del visor individual. El modo manual conserva sus datos,
+estados y cálculos. Se corrigen textos que podían tapar Continuar, el nombre de Guardar
+en móvil, el formulario F2K/Excel cubierto por el pie y la fila vacía del visor oculto.
+
+Validación: **200 Vitest**, **6 Python focales** y **8 recorridos con API real**; además,
+**2 recorridos con conversación simulada**, Aceptar/Rechazar a 1440/390 px, registro y
+tarjetas obsoletas. Dos mutaciones de CSS detectadas; sin forzar clics ni ampliar tiempos.
+Tipos, lint y build verificados; sin llamadas reales a Anthropic. Evidencia y cierre exacto:
+`docs/datos/validacion_experiencia_2026_11_11.json` y `docs/mejoras_experiencia_2026_11_11.md`.
+
+No se modifica motor/API/baselines ni el archivo importado del edificio. **El edificio
+no queda diseñado por esta fase.** Se leyó **0fc4e2e** (V3-e/f/g, cuatro columnas) y el
+ajuste **efc8f4c** de la entrega definitiva **7eb5c6b**, registrada en **037f143** por
+Claude. Todavía no se incorpora a esta rama. Su plan de enlace está en
+`docs/plan_enlace_v3_cuatro_planta_2026_11_11.md`: derivación sin duplicar reacciones,
+huellas finales y dos vanos por eje, contención y declaraciones pendientes. No se adoptan
+los supuestos de su ensayo. La evaluación real del agente espera la clave y la autorización.
 
 ## Doble lindero: revisión y enlace al edificio · 2026-11-09
 

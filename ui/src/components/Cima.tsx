@@ -164,7 +164,9 @@ export function CimaHeader({
         <div className="acciones">
           {archivos}
           {salud && (
-            <span className={`salud mini ${salud.estado}`} role="status" title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
+            <span className={`salud mini ${salud.estado}`} role="status"
+              aria-label={salud.estado==='ok'?'Motor conectado':salud.estado==='error'?`Motor sin conexión${salud.detalle?`: ${salud.detalle}`:''}`:'Comprobando conexión con el motor'}
+              title={salud.detalle ?? (salud.version ? `API v${salud.version}` : undefined)}>
               <span className="led" aria-hidden="true" />
               <span className="salud-txt">
                 {salud.estado === "ok" ? "Motor" : salud.estado === "error" ? "Sin motor" : "…"}
@@ -174,7 +176,7 @@ export function CimaHeader({
           {planta ? (
             <>
               {planta.sinGuardar && <span className="sin-guardar" title="Hay cambios que no están en ningún archivo">● Sin guardar</span>}
-              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
+              <button className="cima-btn ghost hdr" onClick={planta.onGuardar} aria-label="Guardar proyecto" title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
               <label className="cima-btn ghost hdr" title="Abrir un proyecto en planta guardado">
                 <span className="bt-largo">Abrir proyecto</span><span className="bt-corto-txt" aria-hidden="true">Abrir</span>
                 <input type="file" accept=".json,application/json" hidden aria-label="Abrir un proyecto en planta"

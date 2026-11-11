@@ -9,6 +9,165 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Cierre de experiencia de uso sin API · 2026-11-11 · Codex
+
+Se cierra la ronda iniciada en **28268d2**, manteniendo **1adeb75** como corte del motor.
+Guía de proyecto, teclado/foco, paleta coherente y preparación del agente sin clave. Se
+corrigen alturas heredadas que tapaban Continuar y los botones del agente, nombre accesible
+de Guardar en móvil y área/desplazamiento del formulario F2K/Excel. La rejilla móvil ya no
+reserva 78vh para el visor individual oculto. Los estados y los datos de ingeniería no cambian.
+
+**Pruebas:** 200 Vitest en 35 archivos, con un trabajador; 6 Python focales de conocimiento
+y memoria; **8 E2E con API real** y **2 con conversación simulada**. Repetición final de
+experiencia 3/3 y de tarjetas 2/2. Capturas claro/oscuro y 390 px revisadas. Contraste ≥4,5:1
+para texto principal/secundario y acción primaria en ambos temas. Dos mutaciones CSS en
+memoria detectadas (altura de guía y desbordamiento de Aceptar), sin tocar el motor.
+Sin forzar clics, ampliar tiempos/tolerancias o ejecutar proveedor real. Los simulados
+se verificaron por `modelo=simulado-local` antes de conversar. Las instancias propias se
+detienen al terminar; los procesos de la otra sesión se conservan.
+
+Compartidos UI: `App.tsx` (guía y arranque del visor), `components/Cima.tsx` (prop opcional,
+teclado y accesibilidad), `components/Terreno.tsx` y `components/PestanaAgente.tsx` (rótulos
+y preparación). Autorizados por el pedido del proyectista de mejorar la interfaz. Estilos,
+componentes y formulario nuevos/adaptados en `ui/src/agente/`, de esta sesión. Compartidos
+documentales: este registro y `docs/estado_proyecto.md`. Se conservan las ediciones previas
+de la sesión principal en este archivo y datos_compartidos.json.
+
+Informe: `docs/mejoras_experiencia_2026_11_11.md`; evidencia:
+`docs/datos/validacion_experiencia_2026_11_11.json`. Commit de cierre: se registra al confirmar.
+
+**Siguiente integración:** leídos 0fc4e2e, decisiones V3-e/f/g y ajuste efc8f4c de la entrega
+definitiva 7eb5c6b (registro 037f143). Se entrega el plan
+`docs/plan_enlace_v3_cuatro_planta_2026_11_11.md` para recibir esa versión,
+adaptar miembros/cargas/huellas/trazas y ambos vanos por eje. No se presentan las 12
+aceptadas de su ensayo ni sus secciones/declaraciones como resultados del archivo importado.
+Motor, contratos existentes de API y congelamientos intactos respecto de 1adeb75.
+
+## Reanudación de experiencia de uso · 2026-11-11 · Codex
+
+Se reanuda **28268d2** a pedido del proyectista. Cierre pendiente de lint/build/Vitest y
+E2E visual con API real, sin Anthropic ni cambios de ingeniería. Se observó **0fc4e2e**
+de fase13-v3-cuatro: commit terminado con Python 3289/4 según su entrega, pero todavía
+pendiente de Playwright/pantalla/rendimiento y sin integrar aquí. Se mantiene el corte
+estable 1adeb75 para cerrar la interfaz; no se mezclan datos de su ensayo real.
+
+**Coordinación de recursos:** al reanudar hay una batería Playwright activa en la copia
+del motor y procesos hijos de cálculo. Se solicita evitar otra batería pesada simultánea
+cuando esta fase ejecute navegador; Codex no detiene procesos de la otra sesión. No se
+amplían tiempos o tolerancias para ocultar la falta de recursos del equipo.
+
+## V3-e/f/g · combinada de cuatro columnas: entrega definitiva · 2026-11-11 · sesión principal
+
+**Rama `fase13-v3-cuatro` integrada en `main` = `7eb5c6b`** (etiqueta `respaldo-main-antes-v3-cuatro-20261111`, sin push).
+Documento: `docs/fase13_v3_combinada_lejana.md` §9. Validación de esta sesión: pytest completo **3289 / 4 omitidas / 0 fallos**, congelamiento sin cambios; Vitest, tipos y lint limpios; Playwright **44 / 2 omitidas / 2 fallos por tiempo**. La combinada de `tipologias.e2e.ts` pasa de 300 s también en `main` (el diagrama longitudinal con despegue se lleva dos tercios del tiempo; queda como tarea aparte) y `flujo_completo` pasa sola. **Ojo:** según la entrada de Codex de hoy, su batería Playwright corría en la misma máquina a la vez que la mía; eso explica los dos fallos por tiempo mejor que cualquier cambio de código. Recibido el pedido: no lanzaré otra batería pesada sin avisarlo aquí antes.
+
+**Decisiones del proyectista (chat del motor, 2026-11-10):**
+- **V3-d A:** la franja transversal de una columna lleva lo que una viga entrega en su misma posición; el nudo de
+  la viga no tiene franja propia.
+- **V3-e A:** las combinadas 79+89 y 84+94 se solapaban 0,20 m (anchos de 1,60 y 1,40 m con ejes a 1,30 m); separadas
+  no hay solución, porque con unos 0,60 m cada una el eje despega con sismo +SY. Se resuelven como **una combinada de
+  cuatro columnas (79, 84, 89, 94)** por la que pasan los ejes 1 y 2.
+- **V3-f A:** cada uno de esos ejes es un cuerpo rígido con una recta de presión sobre tres huellas: corrida A,
+  combinada y corrida E. Con despegue, el eje se rechaza.
+- **V3-g A:** en la dirección de las vigas, cada fila de la combinada (79-84 y 89-94) se diseña con el diagrama del
+  eje (flexión inferior y superior, cortante a d de las caras), en lugar de franjas en voladizo.
+
+**Contrato para la planta (aditivo), `/api/design-double-edge`:**
+- `far_lines[]`: una sola, con las cuatro columnas. `distance_from_first_m` a lo largo de Y desde 79, y
+  `transverse_offset_m` = x de la columna − x del eje de la combinada (−0,65 y +0,65 en el caso).
+  `start_clearance_m = 0` contra la calle y ganchos declarados (`hook_type_longitudinal`, `hook_type_transverse`).
+- Los ejes 1 y 2 ya no son cuatro vigas («1a», «1e», «2a», «2e»): son **dos**, cada una de corrida a corrida, con
+  `column_a`, `column_b`, `axis_distance_m` (6,60 m) y además `via_line`, `via_columns` = [columna del lado de A,
+  columna del lado de E] y `via_distance_m` = de `column_a` a la primera, por el eje (2,65 m).
+- Salida: cada eje que pasa por la combinada aporta **dos vigas** en `alternatives[].beams`, rotuladas «eje/línea»
+  («1/A», «1/E»), con `beam_ends` [A, combinada] y [combinada, E]. `far_lines[]` trae largo, ancho, peralte y
+  `start_to_first_column_m` para situar la huella; el largo puede superar al del centrado (V3-c).
+- **No implementado en un eje que pasa por una combinada** (la petición se rechaza con 422): peso propio EXPLÍCITO
+  de la viga y `depth_search` (V2). Usar `EN_CARGAS_DE_COLUMNA` o `DESPRECIADO` y `b`, `h` y `d` declarados.
+
+**Ensayo con los datos reales** (supuestos del ensayo: viga 0,35 × 0,70, rigidez y anclajes declarados, FS al
+deslizamiento 1,25, ganchos de 90°, L9 declarado): 1015 sistemas, 12 aceptados. DL-001 CONFORME: corridas de 1,40 y
+1,20 m de ancho, peraltes 0,90 y 0,80 m; combinada de 4,85 × 1,80 × 0,60 m al ras de la calle; 51,9 m³; las ocho
+vigas CONFORME. **No es un dato del proyecto**: depende de esos supuestos.
+
+**Rendimiento:** 35 min el barrido real completo (eran 2 h 41 min, con resultados idénticos). Sigue lento; queda
+como pendiente del motor.
+
+**Pedido a la planta:** agrupar 79, 84, 89 y 94 como una sola `far_lines` y transformar las vigas de los ejes 1 y 2
+como arriba; revisar la contención de la huella real (largo y ancho de la salida, posición con
+`start_to_first_column_m`).
+
+## Experiencia de uso sin API y recepción estable · 2026-11-10 · Codex · en curso
+
+El proyectista autoriza en este chat avanzar sin clave y mejorar interfaz, navegación,
+colores y facilidad de uso. Se recibe por avance local **1adeb75**, con entrega de motor
+54b9c06/9c824b8, sin escribir main y conservando las dos ediciones previas de este registro
+y datos_compartidos.json. No se incorpora la rama **fase13-v3-cuatro** aún en desarrollo.
+Se leyó su decisión V3-e/f/g y el contrato parcial 56680c0: no se da por terminada la
+combinada de cuatro columnas ni se convierte el ensayo de dos combinadas en solución del lote.
+
+Cambios UI autorizados: `App.tsx` monta la guía propia y aplaza cargar el visor individual
+hasta abrirlo (luego lo conserva); `components/Cima.tsx` acepta la guía y navegación de
+pestañas por flechas/Home/End; `components/PestanaAgente.tsx` presenta la preparación sin
+clave; `components/Terreno.tsx` aclara que tener datos no equivale a diseño verificado.
+Estilos, guía y bienvenida viven en **ui/src/agente/**. La paleta conserva los colores
+semánticos existentes y distingue la navegación azul del estado resistente. No cambia
+contratos, datos de ingeniería, motores, baselines ni la política de aprobación.
+
+El agente permite reconsultar disponibilidad tras configurar la clave, sin abrir sesión ni
+enviar mensajes; las preguntas sugeridas solo rellenan el cuadro y requieren Enviar.
+Prueba focal del panel: **10/10**. Tipos/lint/build aprobados. Revisión de navegador en curso;
+se ejecuta en instancia temporal propia 8024, sin Anthropic. No se inicia otra batería
+Python completa mientras la sesión del motor está ensayando/probando el sistema real.
+
+Pendiente de la siguiente integración de ingeniería: adaptar el derivador a la entrega
+definitiva V3-e/f/g y sus huellas. V1/V2 ya están recibidas en motor, pero la plantilla del
+edificio y el derivador de planta de 6488031 no se consideran actualizados por solo leer
+los nuevos datos. Esta fase de apariencia no calcula una luz libre aproximada para V1,
+no supone recubrimiento/estribo para V2 ni adopta datos del ensayo de Claude.
+
+## V3 · combinada contra la calle en el sistema doble · 2026-11-10 · sesión principal
+
+**Rama `fase13-paso6`, commit `9c824b8`, integrada en `main` = `54b9c06`** el mismo día (etiqueta `respaldo-main-antes-paso6-20261110`, sin push). Validación de la rama, sin ejecuciones simultáneas: pytest 3273 / 4 omitidas / 0 fallos; Playwright **45 / 2 omitidas / 0 fallos**; Vitest 198/198; tsc y lint limpios. `main` ya incluye 6488031 y 1db6f68. Documento: `docs/fase13_v3_combinada_lejana.md`.
+
+**Decisiones del proyectista (chat del motor, 2026-11-10):**
+- **V3-a A:** la combinada es una «línea interior» del sistema (`far_lines`). Las vigas de los ejes 1 y 2 terminan en ella con tramos tributarios, la reacción de L6 A, cargas sin sección y la torsión L3 A.
+- **V3-b A:** se buscan el ancho y el peralte. La posición y el largo de partida los fija el centrado de la resultante de la combinación permanente contra la calle.
+- **V3-c A** («Alargar lo necesario»): con el centrado, ninguna combinada desarrollaba la barra inferior longitudinal más allá de la última columna (16,3 cm disponibles frente a 20,9 o 27,9 cm con gancho de 90°). El largo crece por el extremo LEJANO, nunca hacia la calle, solo lo que falte, en pasos de 0,05 m (supuesto constructivo). Queda en la traza (`far_line_length`).
+- Los ganchos de la parrilla inferior de la combinada se declaran (`hook_type_longitudinal` y `hook_type_transverse`); sin declarar, barra recta. Contra la calle hacen falta.
+
+**Contrato para la planta (aditivo):**
+- Petición `/api/design-double-edge`:
+  - `far_lines[]`: `label`, `columns[]` (las de la combinada, como en la combinada), `longitudinal_direction`, `start_clearance_m`, los rangos de ancho y peralte, y los ganchos;
+  - en cada viga que termina en ella, `beams[].far_line` + `beams[].far_column` en lugar de `column_b`.
+- Salida: `alternatives[].far_lines[]` con `length_m`, `width_m`, `h_m`, `status`, `status_label` y **`start_to_first_column_m`**, la distancia del lindero al eje de la primera columna. Con eso se sitúa la huella, alargada hacia el lado lejano. Las no conformes llevan el ámbito `combinada_<nombre>`.
+- **Pedido a la planta:** agrupar 79+89 y 84+94 como `far_lines` del sistema doble (en lugar de las zapatas lejanas concéntricas que invadían la calle). Revisar la contención con la huella real: el largo puede superar al del centrado.
+- **V1 para la planta:** `engine.beam.beam_depth_search.minimum_beam_width_m(ln_m, ancho_columna_m, round_up_m=0.05)` sustituye la regla de ancho de `planta/doble_lindero.predimensionar` (b = máx(columna, mín(ln/20; 0,45 m)), redondeado hacia arriba a 5 cm).
+- **V2:** `beams[].depth_search` (`cover`, `stirrup_designation`, `step_m`, `max_factor`) busca h desde L/7 y calcula d. Sin él, b, h y d siguen siendo fijos.
+
+**Validación:**
+- pytest **3273 aprobadas / 4 omitidas / 0 fallos**, incluido el freeze, sin cambios en baselines;
+- Playwright del doble lindero **3/3**, con la combinada en pantalla;
+- tsc limpio y Vitest del doble lindero 3/3;
+- una mutación del alargamiento la detectan dos pruebas, y se revirtió.
+
+**Pendiente:** la torsión de §11.6 (aplazada, L7); el ensayo del edificio con las dos combinadas, cuando la planta las agrupe.
+
+## Integración en main y pedidos resueltos · 2026-11-09 · sesión principal
+
+**`main` = 715832a** (etiqueta `respaldo-main-antes-doble-lindero-2-20261109`, sin push): `fase13-doble-lindero-2` completa, con bbe0d36. Validación sin ejecuciones simultáneas (con las dos a la vez, pytest se quedó sin memoria): pytest **3231 / 4 omitidas / 0 fallos**; Vitest 198/198; tsc y lint limpios; Playwright **42 / 2 omitidas / 1 fallo**. Ese fallo era `columnas.e2e.ts`: seguía insertando una placa rectangular y esperando el aviso DI-3, que desde 22d071a es solo de la placa en L (P12-1 A). Prueba corregida (c2e8377).
+
+**Recibido 6488031 + 1db6f68** en la rama `fase13-paso6` (20516b5), sin conflictos; todavía no está en `main`.
+
+**Pedidos resueltos (rama `fase13-paso6`):**
+- `api/memoria_proyecto.py` admite `doble_lindero`. El cuadro lleva las dos corridas, las zapatas lejanas con su origen y cada viga con As⁻ y As⁺; las verificaciones van con su ámbito. Se rehabilita el botón de `ProyectoCimentaciones.tsx`. Pruebas en `tests/test_memoria_doble_lindero.py`, por el flujo real de planta.
+- El rótulo de `_tabla_lejanas` sigue el origen. Campo nuevo `DoubleEdgeResult.far_footings_searched`, y en la API `far_footings[].searched`.
+
+**Decisiones del proyectista (chat del motor, 2026-11-09), en `datos_compartidos.json` → `decisiones_2026_11_09.viga_respuestas_motor`:**
+- **V1:** b = máx(ancho de columna, ln/20). E.060 §21.12.3.2 pide que la menor dimensión transversal sea ≥ ln/20, y con b ≤ 0,25 m las vigas de los ejes 3 a 6 (ln/20 = 0,31 m) salían siempre FAIL. **Esto modifica la regla de ancho de `planta/doble_lindero.predimensionar`.** El motor publicará la función para que la planta no la escriba por su cuenta.
+- **V2:** d = h − recubrimiento − estribo − barra/2, con el recubrimiento y el estribo declarados; pasos de 5 cm hasta 1,5·h₀ (SUPUESTO editable).
+- **V3:** 79+89 y 84+94 pasan a ser combinadas a lo largo de Y, con la calle como lindero, y son el extremo de las vigas de los ejes 1 y 2. Primero el análisis; no está implementado.
+
 ## Revisión rigurosa y enlace al edificio · 2026-11-09 · Codex
 
 Se recibe por avance local **6185a83** de fase13-doble-lindero-2, conservando este registro

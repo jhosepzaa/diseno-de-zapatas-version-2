@@ -1,0 +1,100 @@
+{
+  "fecha": "2026-11-11",
+  "rama": "claude/agente",
+  "corte_motor": "1adeb75",
+  "trabajo_reanudado": "28268d2",
+  "entrega_motor_leida_no_integrada": "0fc4e2e",
+  "validacion": {
+    "vitest": {
+      "aprobadas": 200,
+      "archivos": 35,
+      "trabajadores": 1
+    },
+    "python_focal_agente": {
+      "aprobadas": 6,
+      "proveedor_real": false
+    },
+    "python_completa_ejecutada_en_esta_fase": false,
+    "navegador": {
+      "navegador": "Chrome instalado",
+      "api_real": 8,
+      "experiencia_repeticion_final": 3,
+      "agente_simulado": 2,
+      "simulado_repeticion_final": true,
+      "modelo_simulado_verificado": "simulado-local",
+      "anchos_px": [
+        1440,
+        390
+      ],
+      "contraste_minimo_comprobado": 4.5,
+      "teclado_comprobado": [
+        "ArrowRight",
+        "Home",
+        "End",
+        "Escape"
+      ],
+      "visor_individual_solo_al_abrir": true,
+      "conservacion_importacion": true
+    },
+    "lint": true,
+    "tipos": true,
+    "build": true,
+    "tiempos_o_tolerancias_ampliados": false,
+    "mutaciones": [
+      {
+        "nombre": "guia_altura_fija_insuficiente",
+        "detectada": true,
+        "solo_css_en_memoria": true,
+        "positiva_sin_mutacion": true
+      },
+      {
+        "nombre": "tarjeta_aceptar_desbordada",
+        "detectada": true,
+        "solo_css_en_memoria": true
+      }
+    ]
+  },
+  "defectos_corregidos": [
+    "texto_de_guia_fuera_del_area_de_boton",
+    "nombre_accesible_guardar_en_movil",
+    "confirmacion_f2k_cubierta_por_pie",
+    "fila_vacia_del_visor_individual_oculto_en_movil",
+    "herencia_de_boton_de_calculo_en_agente"
+  ],
+  "decisiones_de_ingenieria_nuevas": [],
+  "llamadas_reales_anthropic": 0,
+  "archivos_protegidos_modificados": [],
+  "proyecto_importado_sin_cambios": true,
+  "proyecto_sha256": "4f60cf8fbeaaaac1d2d86c030e10021ec8f001667e68540f5694755d60581780",
+  "baselines_sha256": {
+    "baseline.json": "14ce61f58d3f29040eaf033cc691b85937d8f4799adff3df2d2f05a4bf57a5df",
+    "baseline_connected.json": "6c105b100280a4b29da42d9bb2de93ba308e881631206fdebafc349f37646422",
+    "baseline_proyecto.json": "5e2a8d78c0759a5b0311329354e79c515c6ed7b4d88ba3be398221d04dcd35a7"
+  },
+  "fuentes_sha256": {
+    "ui/src/App.tsx": "26e0379bd285fb6bdf30d3cf6bf143b5fb67af562f8c397955e59fcd9746c45a",
+    "ui/src/components/Cima.tsx": "759f8750bdfd0d1a4fdb33168f1f8371f437b851096dbd1630dd39d7c5f18970",
+    "ui/src/components/Terreno.tsx": "92a5d8d71026d4cf2b0416a0f6361396f401d1eca2a5dc59d8bbe34821e80822",
+    "ui/src/components/PestanaAgente.tsx": "a707cbca53fcad5702447eb0b4a5194bf5e791cbb94cecef2a8d8088858cbe78",
+    "ui/src/agente/GuiaProyecto.tsx": "3f4c149cc4a152e03120d5891e4e105b427b67407c6c4a0b9f08358131a72a6e",
+    "ui/src/agente/InicioAgente.tsx": "056e842bfaa1601d46b09c748839ee1f857fa9606d2b13d4aa51de51eb1dcf39",
+    "ui/src/agente/PanelAgente.tsx": "035444d005aff1c89c0ba6d032a53b51b089afe89b8223cb03bbac3485642f96",
+    "ui/src/agente/RevisionArchivos.tsx": "19ee45fe7abe0465daf5b8098af7a5f4ec378d9dfba7c8f2fda0a40b87afb347",
+    "ui/src/agente/DobleProyecto.tsx": "03cdf7aae06f4ad4238500da625d07c43c36416344f69dd12a2c2d2181a32978",
+    "ui/src/agente/experiencia.css": "ef8024fb30b0bb41fd70116279defede07bade07140c99c981ab2b4bf066c31a",
+    "ui/e2e/experiencia_proyecto.e2e.ts": "e6549b5333ce32a42e4dcab6285849b1bcd8193f8a8f2bff6abb3d527075eb26",
+    "agente/conocimiento.py": "791988fe0f8e6bf273bd4f1328506e39cd08a8c54c01879f0b92604bcd5ad43b",
+    "agente/instrucciones.py": "689cc0a3f336952e15d6d733745204fdbd0e903f7c8b852e79db4481ed2bee59"
+  },
+  "capturas": [
+    "ui/e2e/salida/experiencia-agente-claro.png",
+    "ui/e2e/salida/experiencia-agente-oscuro.png",
+    "ui/e2e/salida/experiencia-guia-movil.png",
+    "ui/e2e/salida/agente_tarjeta_f11_10_1440.png",
+    "ui/e2e/salida/agente_tarjeta_f11_10_390.png"
+  ],
+  "pendientes": [
+    "Recepción/adaptación de V3-e/f/g en planta; no heredar supuestos del ensayo.",
+    "Evaluación real de Claude y costo cuando el proyectista configure la clave."
+  ]
+}

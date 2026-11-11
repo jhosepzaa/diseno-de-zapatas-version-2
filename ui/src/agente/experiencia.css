@@ -14,6 +14,10 @@
 .cima .cima-header .brand { flex:1; }
 .cima .cima-header .brand-proyecto { flex:0 1 auto; }
 .cima .cima-header .acciones { flex:none; }
+.cima .cima-header .salud { color:var(--hdr-ink); }
+.cima .cima-header .boton-tema { color:var(--hdr-ink); background:var(--hdr-btn); border-color:var(--hdr-line); }
+.cima .cima-header .boton-tema:hover { color:var(--hdr-ink); background:var(--hdr-line); border-color:var(--hdr-mute); }
+@media(min-width:1100px) { .cima .salud.mini .salud-txt { display:inline; } }
 .cima .archivos-menu > summary { background:var(--hdr-btn); border-color:var(--hdr-line); color:var(--hdr-ink); min-height:30px; display:flex; align-items:center; gap:6px; }
 .cima .archivos-menu > summary::before { content:'▾'; }
 .cima .archivos-contenido { top:calc(var(--header-h) + 8px); border-radius:10px; box-shadow:var(--shadow-lg); padding:16px; }
@@ -26,7 +30,7 @@
 .guia-contenido p { font-size:13px; line-height:1.55; color:var(--mute); margin:0; }
 .ux-eyebrow { font:500 10px var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--acc-strong); }
 .guia-contenido ol { padding:0; margin:18px 0; list-style:none; display:grid; gap:5px; }
-.guia-contenido li button { display:flex; align-items:flex-start; gap:12px; padding:12px 8px; width:100%; background:transparent; border:1px solid transparent; border-radius:8px; color:var(--ink); text-align:left; cursor:pointer; }
+.guia-contenido li button { display:flex; align-items:flex-start; gap:12px; height:auto; min-height:78px; padding:12px 8px; width:100%; background:transparent; border:1px solid transparent; border-radius:8px; color:var(--ink); text-align:left; cursor:pointer; }
 .guia-contenido li button[aria-current] { background:var(--acc-soft); border-color:var(--acc-ring); }
 .guia-contenido li button:hover { border-color:var(--acc-ring); }
 .guia-contenido li button > span:nth-child(2) { flex:1; }
@@ -34,25 +38,47 @@
 .guia-contenido li strong { display:block; font-size:13px; margin-bottom:4px; }
 .guia-contenido li small { font-size:12px; line-height:1.5; color:var(--mute); }
 .guia-numero { display:grid; place-items:center; width:26px; height:26px; flex:none; font:500 12px var(--mono); color:var(--acc-strong); border:1px solid var(--acc-ring); border-radius:7px; }
-.guia-continuar { display:flex; justify-content:space-between; gap:12px; width:100%; background:var(--acc); color:var(--on-acc); padding:10px 14px; border:0; border-radius:7px; cursor:pointer; font-weight:600; }
+.guia-continuar { display:flex; justify-content:space-between; gap:12px; height:auto; min-height:40px; width:100%; background:var(--acc); color:var(--on-acc); padding:10px 14px; border:0; border-radius:7px; cursor:pointer; font-weight:600; }
 .guia-contenido .guia-nota { font-size:11px; border-top:1px solid var(--line); margin-top:16px; padding-top:12px; }
 .cima .pestana-agente .agente-cuerpo { padding:24px; }
 .cima .agente { max-width:1000px; margin:0 auto; padding:24px; border:1px solid var(--line); border-radius:12px; gap:18px; }
-.agente-bienvenida h3 { font-size:25px; line-height:1.25; max-width:600px; margin:8px 0 12px; text-wrap:balance; }
+.cima .agente .agente-bienvenida h3 { font:600 25px/1.25 var(--sans); max-width:600px; margin:8px 0 12px; text-wrap:balance; }
 .agente-bienvenida > p { max-width:650px; color:var(--mute); }
 .agente-capacidades { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
 .agente-capacidades article { border:1px solid var(--line); border-radius:9px; padding:16px; background:var(--panel-sunk); }
 .agente-capacidades article > span { color:var(--acc-strong); font:500 11px var(--mono); }
-.agente-capacidades h4 { margin:12px 0 6px; font-size:13px; }
+.agente-capacidades h4 { margin:12px 0 6px; font:600 14px var(--sans); text-transform:none; letter-spacing:0; color:var(--ink); }
 .agente-capacidades p { color:var(--mute); font-size:12px; line-height:1.6; }
 .agente .agente-privacidad { padding:14px 16px; background:var(--info-bg); border:1px solid var(--info-line); border-radius:8px; color:var(--info-ink); }
 .agente-preparacion { padding:16px; background:var(--panel-sunk); border:1px solid var(--line); border-radius:9px; }
-.agente-preparacion h4 { margin:0 0 8px; font-size:14px; }
+.agente-preparacion h4 { margin:0 0 8px; font:600 14px var(--sans); text-transform:none; letter-spacing:0; color:var(--ink); }
 .agente-preparacion ol { margin:12px 0 0; padding-left:20px; display:grid; gap:6px; font-size:12px; }
 .agente-sugerencias { display:flex; gap:8px; flex-wrap:wrap; }
 .agente-sugerencias button { padding:8px 12px; border:1px solid var(--acc-ring); background:var(--acc-soft); color:var(--acc-strong); border-radius:7px; text-align:left; cursor:pointer; font-size:12px; }
 .agente .agente-entrada textarea { padding:12px; border:1px solid var(--line-strong); border-radius:8px; min-height:100px; }
 .agente .agente-entrada > button { align-self:flex-end; min-width:110px; }
+.cima .agente button.primary { position:static; bottom:auto; width:auto; align-self:flex-start; height:auto; min-height:38px; margin:0; padding:9px 16px; border:1px solid var(--acc); border-radius:7px; background:var(--acc); box-shadow:none; }
+.cima .agente button.primary::before { content:none; }
+.cima .agente button.primary:hover:not(:disabled) { background:var(--acc-strong); border-color:var(--acc-strong); }
+.cima .agente button.primary:disabled { opacity:.6; }
+.cima .agente .agente-entrada > button.primary { align-self:flex-end; }
+.agente-preparacion > button { height:auto; min-height:36px; padding:8px 12px; margin-top:12px; }
+/* La revisión de archivos es una pantalla, no un elemento de colocación automática
+   en la rejilla: su área desplazable debe terminar ANTES de la barra de estado. */
+.cima > .revision-archivos { grid-row:4; grid-column:1 / -1; min-height:0; min-width:0; width:100%; max-width:none; margin:0; padding:24px 32px 40px; overflow-y:auto; border:0; border-radius:0; }
+.revision-archivos > fieldset { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; min-width:0; margin:0; padding:18px; border:1px solid var(--line); border-radius:10px; }
+.revision-archivos > fieldset > button { height:auto; min-height:36px; white-space:normal; }
+.revision-archivos > fieldset > button:first-child { grid-column:1 / -1; justify-self:start; }
+.revision-archivos > fieldset > label:not(.revision-confirmacion), .revision-correspondencias label { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.revision-archivos input:not([type="checkbox"]) { width:100%; min-width:0; }
+.revision-archivos fieldset > details, .revision-confirmacion { grid-column:1 / -1; }
+.revision-confirmacion { display:flex; align-items:flex-start; gap:8px; line-height:1.6; }
+.revision-confirmacion input { flex:none; margin-top:4px; }
+.revision-correspondencias { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding-top:12px; }
+@media(max-width:900px) { .cima > .revision-archivos { grid-area:d; padding:16px; } }
+/* Las pestañas de proyecto no reservan la fila de 78vh del visor individual oculto. */
+@media(max-width:900px) { .cima.en-terreno.con-riel, .cima.en-terreno.con-riel.sin-props { grid-template-rows:auto auto auto minmax(0,1fr) auto; grid-template-areas:"h" "t" "k" "d" "s"; } }
+@media(max-width:600px) { .revision-archivos > fieldset, .revision-correspondencias { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:1100px) { .agente-capacidades { grid-template-columns:1fr; } .agente-capacidades article { padding:12px; } .agente-capacidades h4 { margin-top:5px; } }
 @media(max-width:700px) {
  .cima { --header-h:88px; }
@@ -65,7 +91,7 @@
  .cima .terreno-lateral { padding:12px; }
  .cima .pestana-agente .agente-cuerpo { padding:12px; overflow:visible; }
  .cima .agente { padding:16px; }
- .agente-bienvenida h3 { font-size:22px; }
+ .cima .agente .agente-bienvenida h3 { font-size:22px; }
  .guia-contenido { right:12px; padding:16px; }
  .cima .cima-estado { gap:10px; overflow:auto; white-space:nowrap; }
  .cima .doble-lindero { grid-area:d; padding:12px; }
