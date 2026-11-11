@@ -1529,7 +1529,7 @@ class BeamDepthSearchInput(BaseModel):
 
 
 class FarLineInput(BaseModel):
-    """V3 A: combinada interior en el extremo de las vigas, con su lindero al inicio."""
+    """V3: combinada interior, al final de una viga o en medio de un eje (V3-e), con su lindero al inicio."""
 
     label: str = Field(..., min_length=1)
     columns: list[CombinedColumnInput] = Field(..., min_length=2)
@@ -1560,6 +1560,11 @@ class BeamTieInput(BaseModel):
     crossings: list[BeamCrossingInput] = Field(default_factory=list)
     # V2: con búsqueda, `beam.h_m` y `beam.d_m` se sustituyen por los del peralte elegido.
     depth_search: BeamDepthSearchInput | None = None
+    # V3-e y V3-f (2026-11-10): el eje pasa por la combinada `via_line`; `via_columns`, su columna del lado de
+    # la corrida a y la del lado de la b; `via_distance_m`, de column_a a la primera por el eje.
+    via_line: str | None = None
+    via_columns: tuple[str, str] | None = None
+    via_distance_m: float | None = Field(default=None, gt=0)
 
 
 class DoubleEdgeSearchInput(BaseModel):
@@ -1588,7 +1593,7 @@ class DoubleEdgeDesignRequest(BaseModel):
     line_a: DoubleEdgeLineInput
     line_b: DoubleEdgeLineInput
     beams: list[BeamTieInput] = Field(..., min_length=1)
-    # V3 A: combinadas interiores en el extremo de las vigas.
+    # V3: combinadas interiores del sistema.
     far_lines: list[FarLineInput] = Field(default_factory=list)
     materials: MaterialsInput
     soil: SoilInput

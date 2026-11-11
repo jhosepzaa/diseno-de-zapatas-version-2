@@ -64,7 +64,7 @@ export interface AlternativaDoble {
   status_label: string;
   beams: VigaDoble[];
   far_footings: ZapataDoble[];
-  /** V3: combinadas interiores en el extremo de las vigas (ausente en respuestas anteriores). */
+  /** V3: combinadas interiores, al final de una viga o en medio de un eje (ausente en respuestas anteriores). */
   far_lines?: CombinadaLejana[];
   not_conforming: VerificacionDoble[];
   discard_reasons: string[];

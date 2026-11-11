@@ -74,6 +74,7 @@ dirección. Las vigas de los ejes 1 y 2 de un mismo lado terminan en ella:
 | V3-a · Modelo | **A**: línea interior del sistema | 2026-11-10 |
 | V3-b · Qué se busca | **A**: ancho y peralte; largo y posición del centrado | 2026-11-10 |
 | V3-c · Desarrollo en el extremo lejano | **A**: alargar lo necesario, por el extremo lejano | 2026-11-10 |
+| V3-d · Franja transversal donde llega una viga | **A**: sumar a la columna | 2026-11-10 |
 
 ### V3-c, el problema que apareció al implementar
 
@@ -92,6 +93,37 @@ Opciones presentadas:
 - **A, elegida:** alargar lo necesario;
 - **B:** buscar el largo en un rango;
 - **C:** mantener el centrado y dejar el desarrollo NO VERIFICADO o declarable, como L5.
+
+### V3-d, el problema del ensayo con los datos reales
+
+Con las líneas A y E del proyecto importado, y 79+89 y 84+94 como combinadas, el sistema encontró 4 alternativas.
+Las dos combinadas salían NO VERIFICADAS por la franja transversal del nudo de cada viga. Para la combinación
+U2 −SY de una geometría de C79_89:
+
+| | P (kN) | Mx (kN·m) | e = Mx/P |
+|---|---|---|---|
+| Nudo «viga 1a» solo | 8,91 | −48,87 | −5,5 m, fuera de cualquier franja |
+| Columna 79 sola | 254,44 | 2,79 | +0,01 m |
+| Columna 79 + nudo (carga corregida del eje) | 263,35 | −46,08 | −0,175 m, dentro de una franja de 1,20 m |
+
+El nudo no es una carga física: es la diferencia entre la carga corregida del eje y la de la columna. Su P cambia de
+signo entre combinaciones (−6 a +9 kN).
+
+Opciones presentadas:
+- **A, elegida:** sumar a la columna;
+- **B:** nudo sin franja; la flexión transversal no vería el momento de la viga, del lado inseguro;
+- **C:** dejar NO VERIFICADO.
+
+Implementación (`combined_solver`):
+- `_nudos_de_viga_por_columna` busca los nudos `beam_connection` situados exactamente sobre una columna;
+- `_con_nudos` suma sus factorizadas, combinación por combinación;
+- la franja de la columna usa esa suma, con la hipótesis `BEAM_NODE_STRIP_NOTE`;
+- el nudo deja una entrada INFO con su mismo id, que remite a la franja de la columna;
+- un nudo sin columna debajo conserva su franja.
+
+Solo afecta a combinadas con vigas de conexión (doble lindero): nada congelado cambia. Prueba de equivalencia: la
+franja con el nudo es idéntica a la de una combinada sin nudo con la suma escrita a mano. Una mutación que
+anula la suma la detecta.
 
 ## 7. Implementación
 
@@ -135,3 +167,70 @@ ancho de 10 cm.
 - `ui/e2e/doble_lindero.e2e.ts`: la tabla de la combinada en pantalla (fixture `doble_lindero_combinada.json`).
 - Mutación: con `floor` en lugar de `ceil` en el alargamiento fallan dos pruebas. Revertida.
 
+
+## 9. Combinada de cuatro columnas (V3-e a V3-g, 2026-11-10)
+
+### Problema (ensayo con los datos reales, tras V3-d)
+
+Las 4 alternativas salieron CONFORME. Las dos combinadas, C79_89 de 1,60 m y C84_94 de 1,40 m de ancho, tienen sus
+ejes en x = 2,80 y 4,10 (a 1,30 m), de modo que **se solapan 0,20 m**. El motor no compara combinadas lejanas entre
+sí. Con anchos de 0,40 a 0,80 m, la recta del eje de la viga 1a despega con sismo +SY (σ_min de −3 a −9 kPa), y
+con la holgura mínima de 0,10 m a cada una le tocarían unos 0,60 m: separadas, no hay solución.
+
+### Decisiones
+
+| Decisión | Elegida |
+|---|---|
+| V3-e · Cómo resolver el solape | **A**: una combinada de cuatro columnas (79, 84, 89, 94), a lo largo de Y, con las dos filas a ±0,65 m de su eje, que recibe las cuatro vigas |
+| V3-f · Estática de los ejes 1 y 2 (corrida A → viga → combinada → viga → corrida E) | **A**: un cuerpo rígido por eje, con una recta de presión a lo largo de X sobre las tres huellas (tramo de A, tramo de la combinada con 79 y 84 en su posición real, tramo de E) y dos vanos de viga. Es L1 A extendido; sigue siendo isostático |
+| V3-g · Diseño de la combinada en X (la dirección de las vigas) | **A**: en cada fila, la flexión positiva y negativa y el cortante en X salen del diagrama del cuerpo rígido de su eje, con el ancho del tramo de la combinada, secciones críticas en las caras (§15.4.2) y a d (§15.5.2). Sustituye las franjas en voladizo de esas columnas. La dirección Y, el punzonamiento y la presión siguen como en la combinada |
+
+Motivos de V3-g: con dos columnas en la misma y, la franja en voladizo de la 79 trataría como voladizo los 1,95 m
+hasta el borde opuesto, pasando por encima de la 84, y no vería el momento negativo entre las dos.
+
+Limitaciones que se aceptan con estas decisiones (hipótesis de modelación, como L6 A):
+- la presión propia de la combinada es un plano, y las rectas de los dos ejes tienen pendientes distintas en X;
+- el peso propio EXPLÍCITO de la viga no se admite en un eje de tres huellas (se rechaza): solo DESPRECIADO o EN
+  CARGAS DE COLUMNA, hasta que se implemente.
+
+### Implementación (2026-11-10)
+
+- **Cuerpo rígido de N huellas** (`engine/analysis/rigid_axis.py`): la recta `p(s) = P/A + (M_o − P·x_c)/I·(s − x_c)`
+  sobre todas las huellas del eje, las cargas corregidas de cada huella y el diagrama `V(s)`, `M(s)` con integrales
+  exactas. La `s` es la coordenada de la planta: no hay cambio de signo por lindero.
+- **Eje de tres huellas** (`engine/foundation/via_axis.py`, `solve_via_tie`):
+  - cada línea aporta su tramo tributario, con la reacción de L6 A;
+  - cada elemento del tramo va en su posición real a lo largo del eje, y la diferencia de L6 A, en el eje de su línea;
+  - el peso de cada huella lleva f_CM en las factorizadas por casos (D10C-1) y 1,0 en lo demás;
+  - la composición por casos se conserva por superposición, con la respuesta a cargas unitarias (la recta es lineal);
+  - con despegue en cualquier combinación, el eje se rechaza, como la conectada;
+  - los dos vanos de la viga se diseñan con `design_connecting_beam` y aparecen en el resultado como «eje/línea».
+- **Fila de la combinada** (`combined_solver`, `axis_rows`): flexión inferior y superior y cortante con el diagrama
+  del eje y el ancho del tramo. Las columnas de la fila y los nudos de sus vigas dejan una entrada INFO en su franja.
+  El acero mínimo fuera de las franjas no cuenta el tramo de las filas. Sin `axis_rows`, la combinada no cambia.
+- **API**: `beams[].via_line`, `via_columns` y `via_distance_m`, aditivos y clasificados en las unidades.
+
+Defecto propio encontrado y corregido durante la implementación: la carga de la segunda columna de la fila entraba
+como un par en la primera. La recta y las cargas corregidas eran las mismas, pero el diagrama dentro de la combinada
+salía falso (247 kN·m justo después de la primera columna, frente a −74 kN·m reales en el caso de prueba). Hay una
+prueba que distingue los dos diagramas y otra que demuestra que la recta no cambia.
+
+### Pruebas
+
+- `tests/test_rigid_axis.py`: la recta a mano con dos y con tres huellas; con dos huellas, las mismas cargas y
+  momentos corregidos que `distribute_couple` de la conectada rígida, con momentos de los dos signos; el diagrama
+  cierra en cero y la carga se conserva; huellas solapadas y cargas huérfanas se rechazan.
+- `tests/test_fase13_doble_lindero_sistema.py`: las huellas del eje donde las pone la planta; conservación de la
+  carga; el sistema con la combinada de cuatro y sus filas; momento negativo entre las dos columnas de la fila;
+  las cargas en su sitio; la API con los ejes que pasan por la combinada.
+
+### Ensayo con los datos reales (líneas A y E, supuestos del ensayo)
+
+1015 sistemas evaluados, 12 aceptados. El de menor volumen, DL-001, CONFORME: corridas de 1,40 y 1,20 m de ancho y
+0,90 y 0,80 m de peralte; combinada C4 de 4,85 × 1,80 × 0,60 m, al ras de la calle; 51,9 m³; las ocho vigas,
+CONFORME. Condicionado a los supuestos: viga 0,35 × 0,70 m, rigidez y anclajes declarados, FS al deslizamiento
+de 1,25, ganchos de 90° y L9 declarado.
+
+Tiempo: 2 h 41 min en la primera corrida. Por cada sistema se prueban las 35 geometrías de la combinada con sus dos
+ejes. Tras guardar lo que no depende de la combinada y usar la respuesta unitaria en la composición, 35 min, con
+resultados idénticos. Sigue siendo lento: queda como pendiente de rendimiento, no de ingeniería.

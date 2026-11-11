@@ -76,13 +76,13 @@ def _tabla_combinadas_lejanas(result: DoubleEdgeResult, u: ReportUnits) -> str:
             f"<td>{_e(status_label(z.overall_status, ()))}</td></tr>"
         )
     nota = (
-        "Combinadas interiores en el extremo de las vigas (V3). Su largo parte del que centra la resultante "
+        "Combinadas interiores del sistema (V3): al final de una viga o en medio de un eje que pasa por ellas. Su largo parte del que centra la resultante "
         "de la combinación permanente contra su lindero y se alarga por el extremo lejano, nunca hacia el "
         "lindero, solo lo que falte para desarrollar la barra inferior longitudinal (entrada far_line_length "
         "de su traza). El ancho y el peralte son los de menor volumen que no fallan: heurística de búsqueda."
     )
     return (
-        "<h2>Combinadas interiores en el extremo de las vigas</h2>"
+        "<h2>Combinadas interiores del sistema</h2>"
         f"<p class='nota'>{nota}</p>"
         "<table><thead><tr><th>Combinada</th><th>Largo × ancho</th><th>h</th>"
         "<th>Lindero a la primera columna</th><th>Estado</th></tr></thead>"

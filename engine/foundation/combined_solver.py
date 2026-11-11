@@ -263,6 +263,134 @@ def _transverse_strip_moment(
     return (*peor, imposibles)
 
 
+# Decisión del proyectista (2026-11-10, ensayo real de V3): la franja transversal de una columna lleva
+# también lo que una viga de conexión entrega en su misma posición. El nudo de la viga es la diferencia
+# entre la carga corregida del eje y la de la columna, no una carga física: solo, su P cambia de signo
+# y su momento no tiene campo que lo equilibre. Sumado, la franja ve la carga corregida del eje, como la
+# zapata interior de una conectada.
+BEAM_NODE_STRIP_NOTE = (
+    "La franja lleva la carga de la columna MÁS lo que entregan las vigas de conexión en su misma posición "
+    "({nudos}): la carga corregida del eje. Decisión del proyectista (2026-11-10); criterio del programa, no "
+    "exigencia de la norma."
+)
+
+
+AXIS_ROW_STRIP_NOTE = (
+    "V3-g A (decisión del proyectista, 2026-11-10): la columna está en una fila con una viga de conexión a cada "
+    "lado. En la dirección de las vigas la fila se diseña con el diagrama del cuerpo rígido de su eje (entradas "
+    "axis_row_*), que ve la otra columna de la fila y el momento negativo entre ellas; una franja en voladizo con "
+    "la carga de una sola columna no los ve."
+)
+AXIS_ROW_SHEAR_NOTE = (
+    "Todas las columnas están en filas diseñadas con el diagrama de su eje (V3-g A): el cortante en esa dirección "
+    "es el de las entradas axis_row_shear_*, a d de las caras. Esta entrada no verifica nada."
+)
+
+
+def _disenar_fila(fila, trace, descartar, *, h_m, d_bottom, d_top, cover_bottom_m, cover_top_m, concrete, steel,
+                  code, hook, dim_transversal) -> None:
+    """Flexión (cara inferior y superior) y cortante de una fila con el diagrama de su eje (V3-g A)."""
+    from engine.foundation.shear_oneway import check_shear_oneway
+
+    dem = fila.demand(d_bottom)
+    ancho = dem["width_m"]
+    e0, e1 = dem["edges"]
+
+    def disponible(s, cover):
+        return max(min(s - e0, e1 - s) - cover, 0.0)
+
+    for cara, clave, d_m, cover in (("inferior", "Mu_pos", d_bottom, cover_bottom_m),
+                                     ("superior", "Mu_neg", d_top, cover_top_m)):
+        Mu, combo, s = dem[clave]
+        if cara == "superior" and Mu <= 0.0:
+            continue
+        s = s if s is not None else 0.5 * (e0 + e1)
+        res = design_flexure(
+            Mu, b_m=ancho, h_m=h_m, d_m=d_m, cantilever_m=min(s - e0, e1 - s),
+            fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+        )
+        rb = select_face_rebar(
+            cara, res.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover, fy_MPa=steel.fy_MPa,
+            fc_MPa=concrete.fc_MPa, available_length_m=disponible(s, cover),
+            hook_type=hook if cara == "inferior" else "ninguno",
+        ) if res.As_design_m2 == res.As_design_m2 else None
+        estado = rb.status if rb is not None else res.status
+        ident = f"axis_row_flexure_{'bottom' if cara == 'inferior' else 'top'}_{fila.label}"
+        trace.add(CalculationTraceEntry(
+            id=ident,
+            description=f"Flexión de la {fila.label} de la combinada, cara {cara}, con el diagrama del eje",
+            equation_symbolic="Mu = extremo de M(s) del eje en las caras de las columnas y entre ellas; b = ancho del tramo",
+            equation_substituted=(
+                f"Mu = {Mu:.2f} kN·m en s = {s:.3f} m ({combo or '—'}), b = {ancho:.3f} m, d = {d_m:.4f} m "
+                f"-> As = {res.As_design_m2 * 1e4:.2f} cm²"
+                + (f" -> {rb.bar_designation} @ {rb.spacing_m * 100:.1f} cm" if rb else "")
+            ),
+            result_value=res.As_design_m2 * 1e4, result_unit="cm²",
+            hypotheses=[AXIS_ROW_STRIP_NOTE] + ([rb.note, rb.development_note] if rb else []),
+            governing_combo=combo,
+            code_name="E.060", code_reference="§15.4.2 (sección crítica en la cara); §10.2; §10.5.4",
+            status=estado,
+        ))
+        if estado is CheckStatus.FAIL:
+            motivo = "sección insuficiente"
+            aspecto = "seccion"
+            if rb is not None and not rb.development_ok:
+                aspecto = "longitud_desarrollo"
+                motivo = (f"longitud de desarrollo insuficiente ({rb.ld_required_m * 100:.1f} cm exigidos frente a "
+                          f"{rb.ld_available_m * 100:.1f} cm disponibles)")
+            elif rb is not None and not rb.spacing_ok:
+                motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
+            descartar(ident, aspecto, fila.label, f"Fila {fila.label} de la combinada, cara {cara}: {motivo}.")
+
+    Vu, combo, s = dem["Vu"]
+    corte = check_shear_oneway(Vu, concrete.fc_MPa, bw_m=ancho, d_m=d_bottom, code=code)
+    ident = f"axis_row_shear_{fila.label}"
+    trace.add(CalculationTraceEntry(
+        id=ident,
+        description=f"Cortante de la {fila.label} de la combinada con el diagrama del eje",
+        equation_symbolic="Vu = máx |V(s)| del eje a d de las caras de las columnas; b_w = ancho del tramo",
+        equation_substituted=(
+            f"Vu = {Vu:.2f} kN en s = {s if s is not None else float('nan'):.3f} m ({combo or '—'}), "
+            f"b_w = {ancho:.3f} m | {corte.equation_substituted}"
+        ),
+        result_value=corte.Vu_kN, result_unit="kN",
+        hypotheses=[AXIS_ROW_STRIP_NOTE, "E.060 §11.5.6.1(a) exime a losas y zapatas del refuerzo mínimo de cortante."],
+        governing_combo=combo,
+        code_name="E.060", code_reference=f"§15.5.2 -> §11.12.1.1; Vc por {corte.code_reference}",
+        status=corte.status,
+    ))
+    if corte.status is CheckStatus.FAIL:
+        descartar(ident, "concreto_solo", fila.label,
+                  f"Cortante de la fila {fila.label}: Vu = {corte.Vu_kN:.1f} kN > φVc = {corte.phi_Vc_kN:.1f} kN.")
+
+
+def _nudos_de_viga_por_columna(layout) -> dict[str, list]:
+    """{columna: nudos de viga en su misma posición}. Un nudo sin columna debajo conserva su franja."""
+    salida: dict[str, list] = {}
+    for n in layout.columns:
+        if not n.beam_connection:
+            continue
+        debajo = next(
+            (c for c in layout.columns if not c.beam_connection
+             and abs(c.offset_x_m - n.offset_x_m) < 1e-9 and abs(c.offset_y_m - n.offset_y_m) < 1e-9),
+            None,
+        )
+        if debajo is not None:
+            salida.setdefault(debajo.label, []).append(n)
+    return salida
+
+
+def _con_nudos(col, nudos):
+    """La columna con las cargas factorizadas de sus nudos sumadas, combinación por combinación."""
+    def suma(k):
+        otras = [next(q for q in n.loads.factored if q.name == k.name) for n in nudos]
+        return k.model_copy(update={
+            campo: getattr(k, campo) + sum(getattr(q, campo) for q in otras)
+            for campo in ("P_kN", "Mx_kNm", "My_kNm", "Hx_kN", "Hy_kN")
+        } | {"composition": None})
+    return col.model_copy(update={"loads": col.loads.model_copy(update={"factored": [suma(k) for k in col.loads.factored]})})
+
+
 def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
     """Longitud de la unión de intervalos [a, b], sin contar dos veces los solapes."""
     total, fin = 0.0, None
@@ -276,7 +404,7 @@ def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
 
 def _transverse_outside_strips(
     layout, tiras, transversal: str, dim_transversal: float, h_m: float, cover_m: float,
-    concrete, steel, code, hook_type: str = "ninguno",
+    concrete, steel, code, hook_type: str = "ninguno", extra_intervals: list | None = None,
 ) -> "TransverseOutsideStrips | None":
     """D-1c: el mínimo de §15.10.4 → §10.5.4 → §9.7 en la longitud fuera de las franjas."""
     from engine.reinforcement.rebar_geometry import development_length_available
@@ -288,6 +416,7 @@ def _transverse_outside_strips(
         col = por_etiqueta[t.column_label]
         s = col.offset_x_m if layout.longitudinal_direction == "X" else col.offset_y_m
         intervalos.append((max(s - t.strip_width_m / 2.0, -largo / 2.0), min(s + t.strip_width_m / 2.0, largo / 2.0)))
+    intervalos += list(extra_intervals or [])
     L_fuera = largo - _longitud_union(intervalos)
     if L_fuera <= 1e-9:
         return None
@@ -643,6 +772,7 @@ def solve_combined_footing(
     self_weight_dead_load_factor: float | None = None,
     strip: StripDeclaration | None = None,
     bottom_hooks: tuple[str, str] = ("ninguno", "ninguno"),
+    axis_rows: list | None = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
 
@@ -1433,9 +1563,41 @@ def solve_combined_footing(
                 motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
             descartar(f"transverse_strip_{strip.wall_label}", aspecto, strip.wall_label,
                       f"Franja transversal de {strip.wall_label}: {motivo}.")
+    nudos_de = {} if strip is not None else _nudos_de_viga_por_columna(layout)
+    absorbidos = {n.label: c for c, ns in nudos_de.items() for n in ns}
+    # V3-g A (2026-11-10): las columnas de una fila con viga a cada lado se diseñan en la dirección de las
+    # vigas con el diagrama de su eje; no tienen franja en voladizo.
+    en_fila = {c: f for f in (axis_rows or []) for c in f.columns}
+    en_fila.update({n: en_fila[c] for n, c in absorbidos.items() if c in en_fila})
     for col in ([] if strip is not None else layout.columns):
         if not col.loads.factored:
             continue
+        if col.label in en_fila:
+            trace.add(CalculationTraceEntry(
+                id=f"transverse_strip_{col.label}",
+                description=f"Franja transversal en {col.label}",
+                equation_symbolic="sin franja en voladizo: la fila se diseña con el diagrama de su eje",
+                equation_substituted=f"{col.label} -> {en_fila[col.label].label}",
+                result_value=0.0, result_unit="cm²",
+                hypotheses=[AXIS_ROW_STRIP_NOTE],
+                code_name="E.060", code_reference="§15.4.2 y §15.5.2 (en la entrada de la fila)",
+                status=CheckStatus.INFO,
+            ))
+            continue
+        if col.label in absorbidos:
+            trace.add(CalculationTraceEntry(
+                id=f"transverse_strip_{col.label}",
+                description=f"Franja transversal en {col.label}",
+                equation_symbolic="sin franja propia: su carga entra en la franja de la columna de su posición",
+                equation_substituted=f"{col.label} -> franja de {absorbidos[col.label]}",
+                result_value=0.0, result_unit="cm²",
+                hypotheses=[BEAM_NODE_STRIP_NOTE.format(nudos=col.label)],
+                code_name="E.060", code_reference="§10.2 (diseño de la sección); ancho de franja: CRITERIO",
+                status=CheckStatus.INFO,
+            ))
+            continue
+        nudos = nudos_de.get(col.label, [])
+        carga_franja = _con_nudos(col, nudos) if nudos else col
         # El voladizo se mide con el lado de la columna EN la dirección transversal; el ancho
         # de la franja, con el lado PARALELO al eje longitudinal, que es la dirección en que
         # la franja tiene ancho (OV-1, aprobada el 2026-10-29: antes se usaba el lado
@@ -1452,7 +1614,7 @@ def solve_combined_footing(
         off = col.offset_y_m if transversal == "Y" else col.offset_x_m
         cants = (dim_transversal / 2.0 + off - b_sec / 2.0, dim_transversal / 2.0 - off - b_sec / 2.0)
         combo, voladizo, Mu, e_franja, lado, imposibles = _transverse_strip_moment(
-            col, transversal, dim_transversal, b_col, ancho_franja, off, cants,
+            carga_franja, transversal, dim_transversal, b_col, ancho_franja, off, cants,
         )
         res = design_flexure(
             Mu, b_m=ancho_franja, h_m=h_m, d_m=d_bottom, cantilever_m=voladizo,
@@ -1499,6 +1661,7 @@ def solve_combined_footing(
                 ),
                 result_value=res.As_design_m2 * 1e4, result_unit="cm²",
                 hypotheses=[TRANSVERSE_STRIP_NOTE, TRANSVERSE_STRIP_ECCENTRICITY_NOTE]
+                + ([BEAM_NODE_STRIP_NOTE.format(nudos=", ".join(n.label for n in nudos))] if nudos else [])
                 + ([TRANSVERSE_STRIP_IMPOSSIBLE_NOTE + " Combinaciones: " + ", ".join(imposibles) + "."]
                    if imposibles else [])
                 + ([armado_franja.note, armado_franja.development_note] if armado_franja else []),
@@ -1521,11 +1684,21 @@ def solve_combined_footing(
             descartar(f"transverse_strip_{col.label}", aspecto, col.label,
                       f"Franja transversal de {col.label}: {motivo}.")
 
+    # --- Filas diseñadas con el diagrama de su eje (V3-g A, 2026-11-10) ---
+    for fila in axis_rows or []:
+        _disenar_fila(
+            fila, trace, descartar, h_m=h_m, d_bottom=d_bottom, d_top=d_top, cover_bottom_m=cover_bottom_m,
+            cover_top_m=cover_top_m, concrete=concrete, steel=steel, code=code, hook=bottom_hooks[1],
+            dim_transversal=dim_transversal,
+        )
+
     # --- Acero transversal mínimo fuera de las franjas (D-1c, E.060 §15.10.4) ---
     # En la corrida el armado transversal corre en toda la longitud: no hay nada fuera.
     fuera = None if strip is not None else _transverse_outside_strips(
         layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
         hook_type=bottom_hooks[1],
+        extra_intervals=[(f.tramo[0] - layout.longitudinal_length_m / 2.0,
+                          f.tramo[1] - layout.longitudinal_length_m / 2.0) for f in axis_rows or []],
     )
     if fuera is not None:
         rb = fuera.rebar
@@ -1577,7 +1750,8 @@ def solve_combined_footing(
         peor_vu_col = strip.wall_label
         peor_vu_c = demanda_metro.cantilever_section_m
     # Solo las FACTORIZADAS: el cortante es diseño por resistencia (E.060 §15.2.1).
-    for nombre in ([] if strip is not None else [c.name for c in layout.columns[0].loads.factored]):
+    sin_fila = [c for c in layout.columns if c.label not in en_fila]
+    for nombre in ([] if strip is not None or not sin_fila else [c.name for c in layout.columns[0].loads.factored]):
         P_u = 0.0
         M_transv = 0.0
         for col in layout.columns:
@@ -1591,7 +1765,7 @@ def solve_combined_footing(
         if P_u <= 0.0:
             continue
         e_transv = M_transv / P_u
-        for col in layout.columns:
+        for col in sin_fila:
             # Fase 13 (D13-2 A): desde la sección del elemento (§15.5.2).
             b_col = _ancho_seccion(col, transversal)
             off = col.offset_y_m if transversal == "Y" else col.offset_x_m
@@ -1638,9 +1812,11 @@ def solve_combined_footing(
             governing_combo=peor_vu_combo or None,
             code_name="E.060",
             code_reference=f"§15.5.1 y §15.5.2 -> §11.12.1.1; Vc por {shear_t.code_reference}",
-            status=shear_t.status,
+            status=shear_t.status if (strip is not None or sin_fila) else CheckStatus.INFO,
         )
     )
+    if strip is None and not sin_fila:
+        trace.entries[-1].hypotheses.append(AXIS_ROW_SHEAR_NOTE)
     if shear_t.status is CheckStatus.FAIL:
         descartar(
             "shear_transversal", "concreto_solo", peor_vu_col or None,

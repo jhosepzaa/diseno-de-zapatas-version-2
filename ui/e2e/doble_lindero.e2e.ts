@@ -67,8 +67,26 @@ test("doble lindero: la combinada del extremo de una viga aparece con su largo y
   await page.getByRole("button", { name: "Calcular" }).click();
   const j = await (await respuesta).json();
   const z = j.alternatives[0].far_lines[0];
-  await expect(page.getByText("Combinadas en el extremo de las vigas")).toBeVisible();
+  await expect(page.getByText("Combinadas interiores del sistema")).toBeVisible();
   await expect(page.getByRole("cell", { name: `${z.length_m.toFixed(2)} × ${z.width_m.toFixed(2)}` })).toBeVisible();
   await page.screenshot({ path: "e2e/salida/doble_lindero_combinada.png", fullPage: true });
+  expect(problemas).toEqual([]);
+});
+
+test("doble lindero: los ejes que pasan por una combinada muestran sus dos vanos", async ({ page }) => {
+  const problemas = vigilar(page);
+  await abrirPantalla(page);
+  await page.getByLabel("Abrir petición de doble lindero").setInputFiles(
+    path.resolve("e2e/fixtures/doble_lindero_cuatro.json"),
+  );
+  const respuesta = page.waitForResponse((r) => r.url().endsWith("/api/design-double-edge"));
+  await page.getByRole("button", { name: "Calcular" }).click();
+  const j = await (await respuesta).json();
+  expect(j.alternatives[0].beams.map((v: { label: string }) => v.label)).toEqual(["1/A", "1/E", "2/A", "2/E"]);
+  for (const vano of ["1/A", "1/E", "2/A", "2/E"]) {
+    await expect(page.getByRole("cell", { name: vano, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("Combinadas interiores del sistema")).toBeVisible();
+  await page.screenshot({ path: "e2e/salida/doble_lindero_cuatro.png", fullPage: true });
   expect(problemas).toEqual([]);
 });

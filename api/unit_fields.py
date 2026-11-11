@@ -182,6 +182,7 @@ UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
     **_linea_doble("line_a"),
     **_linea_doble("line_b"),
     "beams[].axis_distance_m": "length",
+    "beams[].via_distance_m": "length",
     "beams[].depth_search.step_m": "length",
     "far_lines[].columns[].bx_m": "length",
     "far_lines[].columns[].by_m": "length",
