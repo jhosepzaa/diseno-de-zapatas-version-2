@@ -49,7 +49,7 @@ verificada por 33 pruebas focales y la batería completa final. Se interrumpiero
 previos por ese fallo conocido y por presión de memoria; no se contabilizan como aprobados.
 
 Evidencia: `docs/datos/validacion_agente_api_parte_a_2026_11_11.json`. Commit de entrega:
-se registra al confirmar. Solo cambios propios de agente/ruta aditiva/UI del agente/pruebas
+**030d223**, local en `claude/agente`, sobre el merge **b0f959e**. Solo cambios propios de agente/ruta aditiva/UI del agente/pruebas
 y documentación compartida. Motor, API existente y tests/freeze sin cambios propios tras
 el merge. Sin push y sin escritura en main.
 

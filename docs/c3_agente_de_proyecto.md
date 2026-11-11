@@ -1,6 +1,7 @@
 # C3 · El agente de proyecto (modelo de Claude) · 2026-10-30
 
 Actualización parte A: **2026-11-11**. Merge **b0f959e**, main recibido **e28006c**.
+Entrega local de la parte A: **030d223**, sin push.
 Los resultados de la primera entrega que figuran más abajo son históricos; el cierre
 actual se registra en §7 y en el documento de coordinación común.
 
