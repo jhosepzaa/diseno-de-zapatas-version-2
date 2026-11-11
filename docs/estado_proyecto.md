@@ -6,6 +6,8 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 ## Preparación del agente para API · parte A · 2026-11-11
 
+**Integrada en `main` el 2026-11-11 (merge `2d7f46d`, respaldo `respaldo-main-antes-agente-parte-a-20261111`).** `main` ya estaba contenido en la rama: el árbol es el de `bb252a3`. Comprobado sobre `main` por la sesión principal: `tests/agente` y `tests/freeze` 328 aprobadas / 3 omitidas, congelamiento sin cambios; tipos y lint limpios; 201 Vitest; `ui/dist` recompilada; sin clave, `/api/planta/agente/estado` dice no disponible y `agente.prueba_conexion` sale con código 2. La batería completa de Python no se repitió: es la de la sesión de planta sobre el mismo árbol.
+
 Main **e28006c** recibido mediante merge local **b0f959e**, conservando ambas entregas.
 Se incorporan errores HTTP explicados, recuperación del historial incluso ante fallos
 inesperados de herramientas y la prueba mínima `py -3 -m agente.prueba_conexion`.
