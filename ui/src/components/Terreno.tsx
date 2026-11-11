@@ -273,7 +273,7 @@ export default function Terreno({
         <span>SNAP {paso.toFixed(paso < 0.1 ? 2 : 0)} {u.length}</span>
         <span>{t.lote.length >= 3 ? `${t.lote.length} vértices · ${area(t.lote).toFixed(2)} ${u.length}²` : "Sin lote"}</span>
         <span className={pendientes.length ? "aviso" : "bien"}>
-          {pendientes.length ? `Faltan: ${pendientes.join(", ")}` : "Terreno completo"}
+          {pendientes.length ? `Faltan: ${pendientes.join(", ")}` : "Datos del terreno declarados"}
         </span>
         <span className="derecha">Arrastre vértices · «+» añade · doble clic quita · rueda: zoom · F: ajustar</span>
       </footer>

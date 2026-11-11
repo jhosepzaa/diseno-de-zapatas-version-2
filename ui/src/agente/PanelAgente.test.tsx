@@ -81,6 +81,22 @@ describe("PanelAgente", () => {
     expect(screen.queryByRole("button", { name: "Activar el agente" })).not.toBeInTheDocument();
   });
 
+  it('reconsulta la disponibilidad sin abrir sesión ni enviar mensajes', async()=>{
+    const llamadas=servidor({...ESTADO,disponible:false});
+    render(<PanelAgente proyecto={{}} onProyecto={()=>undefined}/>);
+    await userEvent.click(await screen.findByRole('button',{name:'Comprobar disponibilidad'}));
+    await waitFor(()=>expect(llamadas.filter(l=>l.url.endsWith('/estado'))).toHaveLength(2));
+    expect(llamadas.some(l=>l.url.endsWith('/sesion')||l.url.endsWith('/mensaje'))).toBe(false);
+  });
+
+  it('las ideas preparan el texto y no lo envían sin la acción del usuario',async()=>{
+    const llamadas=servidor();render(<PanelAgente proyecto={{}} onProyecto={()=>undefined}/>);
+    await userEvent.click(await screen.findByRole('button',{name:'Activar el agente'}));
+    await userEvent.click(screen.getByRole('button',{name:'Resume mi proyecto y los datos pendientes.'}));
+    expect(screen.getByLabelText('Mensaje para el agente')).toHaveValue('Resume mi proyecto y los datos pendientes.');
+    expect(llamadas.some(l=>l.url.endsWith('/mensaje'))).toBe(false);
+  });
+
   it("conversa, muestra la herramienta usada y la tarjeta; aceptar devuelve el proyecto", async () => {
     const llamadas = servidor();
     const onProyecto = vi.fn();

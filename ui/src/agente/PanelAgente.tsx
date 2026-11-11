@@ -12,6 +12,7 @@ import {
 } from "./api";
 import "./agente.css";
 import BarrasVerticales from './BarrasVerticales';
+import InicioAgente from './InicioAgente';
 
 /**
  * Panel del agente de proyecto (C3, DI-12).
@@ -145,6 +146,7 @@ export default function PanelAgente({
 }) {
   const [estado, setEstado] = useState<EstadoAgente | null>(null);
   const [errorEstado, setErrorEstado] = useState<string | null>(null);
+  const [consultando,setConsultando]=useState(false);
   const [sesion, setSesion] = useState<{ id: string; revision: string; firma: string } | null>(null);
   const [turnos, setTurnos] = useState<Turno[]>([]);
   const [tarjetas, setTarjetas] = useState<TarjetaAgente[]>([]);
@@ -153,6 +155,7 @@ export default function PanelAgente({
   const [enCurso, setEnCurso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sondeo = useRef<number | null>(null);
+  const entrada=useRef<HTMLTextAreaElement>(null);
   const operando = useRef(false);
   const vivo = useRef(true);
   const proyectoActual = useRef(proyecto); proyectoActual.current = proyecto;
@@ -162,6 +165,12 @@ export default function PanelAgente({
   const prepararActual = useRef(prepararProyecto); prepararActual.current = prepararProyecto;
 
   function guardarSesion(s: typeof sesion) { sesionActual.current = s; setSesion(s); }
+  async function consultarEstado(){
+    setConsultando(true);
+    try {const r=await estadoAgente();if(vivo.current){setEstado(r);setErrorEstado(null);}}
+    catch(e){if(vivo.current)setErrorEstado(e instanceof Error?e.message:String(e));}
+    finally{if(vivo.current)setConsultando(false);}
+  }
   function comprobarActual(f: string) {
     if (!vivo.current || firmaActual.current !== f) throw new Error('El proyecto cambió durante la operación. No se aplicó la respuesta; sincronice con los datos actuales.');
   }
@@ -265,21 +274,22 @@ export default function PanelAgente({
     return (
       <section className="agente" aria-label="Agente de proyecto">
         <p className="note">El agente no responde: {errorEstado}. El programa sigue completo en modo manual.</p>
+        <button type="button" disabled={consultando} onClick={()=>void consultarEstado()}>{consultando?'Comprobando…':'Reintentar conexión'}</button>
       </section>
     );
   }
-  if (!estado) return <section className="agente" aria-label="Agente de proyecto" aria-busy="true" />;
+  if (!estado) return <section className="agente" aria-label="Agente de proyecto" aria-busy="true"><p role="status">Comprobando la disponibilidad del agente…</p></section>;
 
   if (!sesion) {
     return (
       <section className="agente" aria-label="Agente de proyecto">
-        <h3>Agente de proyecto</h3>
+        <InicioAgente/>
         <BarrasVerticales proyecto={proyecto} onProyecto={onProyecto} bloqueado={bloqueado || enviando} />
         <p>
           Lee el proyecto y ETABS, prueba alternativas con el motor y te propone cambios en tarjetas.
           No calcula ni decide: cada número sale del motor y cada cambio lo aceptas tú.
         </p>
-        <p className="note" role="note">
+        <p className="agente-privacidad" role="note">
           {estado.privacidad}
         </p>
         {estado.disponible ? (
@@ -292,10 +302,10 @@ export default function PanelAgente({
             </button>
           </>
         ) : (
-          <p className="note">
+          <div className="agente-preparacion"><h4>El diseño manual ya está disponible</h4><p className="note">
             No hay clave de API en el servidor (variable ANTHROPIC_API_KEY): el agente no está disponible.{" "}
             {estado.sin_agente}
-          </p>
+          </p><ol><li>Configura ANTHROPIC_API_KEY en el servidor local y reinícialo.</li><li>Comprueba la disponibilidad con el botón de abajo y revisa el aviso de privacidad.</li><li>Activa el agente cuando decidas comenzar. La clave no se pega aquí.</li></ol><button type="button" disabled={consultando} onClick={()=>void consultarEstado()}>{consultando?'Comprobando…':'Comprobar disponibilidad'}</button></div>
         )}
         {error && <p className="note error">{error}</p>}
       </section>
@@ -327,6 +337,7 @@ export default function PanelAgente({
           </li>
         ))}
       </ol>
+      {turnos.length===0&&<div className="agente-sugerencias" aria-label="Ideas para iniciar la conversación">{['Resume mi proyecto y los datos pendientes.','Explica las limitaciones antes de diseñar.','¿Qué debo revisar antes de aprobar un grupo?'].map(p=><button type="button" key={p} disabled={enviando||bloqueado} onClick={()=>{setTexto(p);entrada.current?.focus();}}>{p}</button>)}</div>}
       {enviando && (
         <p className="agente-en-curso" role="status">
           {enCurso ? NOMBRE_HERRAMIENTA[enCurso] ?? enCurso : "El agente está pensando"}…
@@ -350,6 +361,7 @@ export default function PanelAgente({
         }}
       >
         <textarea
+          ref={entrada}
           aria-label="Mensaje para el agente"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}

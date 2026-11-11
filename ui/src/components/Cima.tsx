@@ -102,6 +102,7 @@ export function CimaHeader({
   planta,
   subtitulo,
   archivos,
+  guia,
 }: {
   proyecto: string;
   tipologia: Tipologia;
@@ -135,6 +136,7 @@ export function CimaHeader({
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
   archivos?: ReactNode;
+  guia?: ReactNode;
 }) {
   return (
     <>
@@ -156,6 +158,7 @@ export function CimaHeader({
               Datos de ejemplo
             </span>
           )}
+          {guia}
         </div>
 
         <div className="acciones">
@@ -189,12 +192,20 @@ export function CimaHeader({
         </div>
       </header>
 
-      <nav className="cima-pestanas" role="tablist" aria-label="Pestañas del proyecto">
+      <nav className="cima-pestanas" role="tablist" aria-label="Pestañas del proyecto" onKeyDown={e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+        const botones=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]:not(:disabled)'));
+        const i=botones.indexOf(e.target as HTMLButtonElement);if(i<0)return;
+        e.preventDefault();const j=e.key==='Home'?0:e.key==='End'?botones.length-1:(i+(e.key==='ArrowRight'?1:-1)+botones.length)%botones.length;
+        botones[j]?.click();botones[j]?.focus();
+      }}>
         {PESTANAS.map((p) => (
           <button
             key={p.num}
             role="tab"
             aria-selected={pestana === p.id}
+            tabIndex={pestana === p.id ? 0 : -1}
             disabled={!p.lista || !onPestana && p.id !== pestana}
             title={p.lista ? undefined : "Llega con la fase 5 del plan"}
             onClick={() => onPestana?.(p.id)}
