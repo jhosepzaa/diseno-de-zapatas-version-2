@@ -9,6 +9,33 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Manual PDF de uso y agente · 2026-11-12 · Codex
+
+Entrega documental **914a08d**, rama `claude/agente`. Manual solicitado por el proyectista en
+`output/pdf/CIMA-Manual-de-uso-paso-a-paso.pdf`, 26 páginas A4. Fuente editable, capturas
+recortadas y reproducción en `docs/manual_cima/`. Incluye arranque, unidades, lindero y
+grilla, F2K/Excel, extracción EDB de ETABS 22, elementos, grupos, corridas, doble lindero,
+catálogo preliminar, estados, memoria, configuración privada de la API, preguntas,
+tarjetas, datos que pide el agente, guardado, ayuda y recorrido del edificio dual.
+
+Se contrastaron los controles con el código y con capturas de la instalación local.
+La edición distingue planta/agente 06c3cf7 y la actualización de Terreno 4310269 de main.
+El anexo de exportación se contrastó con ayuda oficial de CSI, enlazada en el PDF.
+Quedan visibles las limitaciones de DWG directo, ETABS 16, placas irregulares, peso
+EXPLICITO de ejes vía y declaraciones de rigidez. La guía conserva la diferencia entre
+aprobar cambios y obtener un resultado CONFORME.
+
+Validación documental. Las 26 páginas se renderizaron e inspeccionaron visualmente.
+Se comprobaron 26 marcadores, 38 enlaces, extracción de texto, caracteres y límites de
+página. El generador se reprodujo usando las capturas archivadas. No se modifica el
+motor, los contratos, los datos del proyecto ni las pruebas de cálculo.
+
+Capturas con servidor temporal y credenciales retiradas del entorno. Cero llamadas a
+Anthropic, sin leer ni imprimir la clave. La tarjeta ilustrativa se identifica como
+prueba simulada. Se añade una regla acotada en `.gitattributes` para tratar
+`output/pdf/*.pdf` como binario y preservar los bytes y la tabla xref al clonar en Windows.
+Entrega local, sin push para esta tarea documental.
+
 ## Defaults de vigas y recubrimiento autorizados · 2026-11-12 · Codex
 
 Commit de implementación y validación **a516ca4**, rama claude/agente. El proyectista autorizó publicar esta entrega en GitHub.
