@@ -32,6 +32,15 @@ test('doble importado: cuatro columnas, dos vanos por eje, aprobación, memoria 
   await expect(tabla).toContainText('46 → 89 → 94 → 51');
   const crear = page.getByRole('button',{name:'Crear grupo doble pendiente'});
   await expect(crear).toBeDisabled();
+  await expect(page.getByRole('status').filter({hasText:'El perfil recomienda peso EXPLICITO'})).toBeVisible();
+  expect(Number(await page.getByLabel('Peralte efectivo d de Eje1',{exact:true}).inputValue())).toBeCloseTo(2.65/7-.075-.0095-.0159/2,8);
+  await expect(page.getByLabel('Recubrimiento superior explícito (mm)')).toHaveValue('50');
+  await page.getByText(/^SUPUESTOS del programa \(/).click();
+  await page.getByRole('button',{name:'Confirmar dato revisado · SUPUESTO · Recubrimiento superior',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Dato confirmado'})).toBeVisible();
+  await revisar.click();
+  await page.getByText(/^SUPUESTOS del programa \(/).click();
+  await expect(page.getByRole('button',{name:'Confirmar dato revisado · SUPUESTO · Recubrimiento superior',exact:true})).toHaveCount(0);
   // Declaraciones para esta copia efímera. No se escriben en el edificio importado.
   const central = page.getByRole('group',{name:/Combinada C4/});
   await central.getByLabel('Gancho longitudinal').selectOption('90');

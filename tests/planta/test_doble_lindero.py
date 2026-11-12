@@ -16,7 +16,11 @@ C=TestClient(app)
 
 
 def proyecto_actual():
-    return json.loads((ROOT/'proyectos/Edificio-4-niveles/proyecto-importado.zapata.json').read_text(encoding='utf8'))
+    """Geometría importada con la política explícita previa a los defaults del 12-11."""
+    d = json.loads((ROOT/'proyectos/Edificio-4-niveles/proyecto-importado.zapata.json').read_text(encoding='utf8'))
+    d['plantillas']['doble_lindero'].pop('preliminares_habilitados',None)
+    d['registro'] = [r for r in d['registro'] if r['accion']!='autorizar_criterios_preliminares']
+    return d
 
 
 def proyecto():

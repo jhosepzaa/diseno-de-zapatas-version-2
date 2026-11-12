@@ -7,7 +7,7 @@ def contexto(proyecto):
     for r in proyecto.registro:
         dato=dict(id=r.id,fecha=r.fecha.isoformat(),autor=r.autor,accion=r.accion,
                   resumen=r.resumen,respuesta=r.respuesta)
-        if r.accion in ('declarar_predimensionamiento_vigas','sincronizar_dato_declarado','declarar_preferencia','declarar_plantilla_doble','declarar_punzonamiento_traccion'):
+        if r.accion in ('declarar_predimensionamiento_vigas','sincronizar_dato_declarado','declarar_preferencia','declarar_plantilla_doble','declarar_punzonamiento_traccion','autorizar_criterios_preliminares','confirmar_criterio_preliminar'):
             if r.autor=='proyectista' and r.respuesta=='aceptada':
                 dato['fuente']=r.justificacion
                 decisiones.append(dato)

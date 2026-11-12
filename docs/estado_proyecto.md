@@ -4,6 +4,23 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-12.
 
+## Criterios preliminares de vigas y recubrimiento · 2026-11-12
+
+El proyectista autoriza defaults informados para el agente. Se activa en el edificio
+actual un catálogo determinista de doble lindero, con procedencia y confirmación
+individual. Cara superior enterrada 50 mm, viga con recubrimiento preliminar de 75 mm,
+estribo 3/8 y barra inicial 5/8 para d. Se conservan V1/L7 y las entradas explícitas.
+El agente propone activar el catálogo mediante una tarjeta, sin escribir los números.
+
+El apoyo y el d fijo supuestos conservan NO VERIFICADO hasta confirmar sus condiciones.
+La rigidez conserva su declaración, y queda pendiente si falta. El peso EXPLICITO de
+los ejes vía espera una ampliación del motor. Se registró el pedido a la sesión principal.
+Detalle en docs/criterios_preliminares_vigas_2026_11_12.md.
+
+Validación local de esta entrega. Python completo 3345 aprobadas/4 omitidas con
+congelamientos, 201 Vitest, lint, build, recorrido de navegador y tres mutaciones
+detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
+
 ## Agente real y enlace de cuatro columnas · 2026-11-12
 
 **Integrado en `main` el 2026-11-12 (merge `a979f1b`, respaldo `respaldo-main-antes-agente-parte-b-20261112`)**, con los dos pedidos de la planta resueltos en el commit siguiente: `api/pendientes.py` da a `rigid_body_premise` la misma acción que a `uniform_pressure_premise` (la levanta la misma declaración de §15.2.6), y el cuadro de la memoria conjunta toma b y h de la viga del resultado cuando la planta los entrega. Sobre `main`: agente, planta y congelamiento 556 aprobadas / 3 omitidas antes de los arreglos y 445 / 3 (planta y congelamiento) más 122 (agente, pendientes y memoria) después; 201 Vitest, tipos y lint limpios; `ui/dist` recompilada. La batería completa de Python es la de la sesión de planta (3338 / 4 / 0), sobre el mismo árbol salvo esos dos arreglos.

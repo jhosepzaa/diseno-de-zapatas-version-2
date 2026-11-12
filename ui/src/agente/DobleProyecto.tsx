@@ -11,7 +11,7 @@ type Linea = PeticionDobleLindero['line_a'] & {strip: Record<string, unknown>};
 type Peticion = { beams: Eje[]; line_a: Linea; line_b: Linea; far_lines?: Interior[]; search?: Record<string,number|undefined>; top_cover?: Record<string, unknown> } & Record<string,unknown>;
 type Piezas = Omit<AlternativaDoble,'beams'> & {beams:(AlternativaDoble['beams'][number] & {b_m:number;h_m:number;d_m:number})[]};
 type Resultado = {evaluacion:FilaGrupoPlanta; piezas:Piezas|null; traza_rechazadas:Record<string,TraceEntry[]>; traza_motor:TraceEntry[]};
-type Vista = { peticion: Peticion; datos_faltantes: string[]; puede_crear: boolean; revision_proyecto: string; revision_peticion: string; contencion_previa: TraceEntry[] };
+type Vista = { peticion: Peticion; datos_faltantes: string[]; puede_crear: boolean; revision_proyecto: string; revision_peticion: string; contencion_previa: TraceEntry[]; supuestos?: TraceEntry[]; aviso_peso_via?: string|null };
 const CAMPOS:Record<string,string>={d_m:'peralte efectivo d',support_mode:'apoyo de viga',self_weight_mode:'peso propio'};
 async function post<T>(ruta: string, datos: unknown): Promise<T> {
   const r=await fetch(`/api/planta/doble-lindero/${ruta}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(datos)});
@@ -54,6 +54,15 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
       onCambio(desdeProyectoV2(borrador,r.proyecto));setVista(null);setError("Declaraciones guardadas en el proyecto. Los pendientes siguen abiertos; revise de nuevo antes de crear.");
     }catch(e){setError(String(e));}finally{setOcupado(false);}
   }
+  async function preliminares(ruta?:string) {
+    setOcupado(true);setError(null);setResultado(null);
+    try {
+      const r=await post<{proyecto:Record<string,unknown>}>(ruta?'confirmar-preliminar':'activar-preliminares',{proyecto,peticion,...(ruta?{ruta}:{})});
+      if(actual.current!==firma)throw new Error("El proyecto cambió; repita la revisión.");
+      onCambio(desdeProyectoV2(borrador,r.proyecto));setPeticion(null);setVista(null);
+      setError(ruta?"Dato confirmado por el proyectista. Revise las conexiones.":"Criterios preliminares activados. Revise los supuestos y los pendientes del proyecto.");
+    }catch(e){setError(String(e));}finally{setOcupado(false);}
+  }
   function vigas(campo:string,valor:unknown) {if(!peticion)return;setPeticion({...peticion,beams:peticion.beams.map(v=>({...v,beam:{...v.beam,[campo]:valor,...(campo==='self_weight_mode'&&valor!=='EXPLICITO'?{soffit_above_base_m:undefined}:{})}}))});setResultado(null);}
   function seccion(i:number,campo:string,valor:string) {
     if(peticion)setPeticion({...peticion,beams:peticion.beams.map((v,j)=>j===i?{...v,beam:{...v.beam,[campo]:valor?Number(valor):undefined}}:v)});
@@ -71,6 +80,7 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
     <h2>Conectar doble lindero con el proyecto importado</h2>
     <p>Las líneas, reacciones originales y cruces salen del proyecto. La plantilla propone las conexiones; revisarlas no crea ni aprueba grupos.</p>
     <button disabled={!proyecto||ocupado} onClick={()=>void revisar()}>Revisar conexiones del proyecto</button>
+    <button disabled={!proyecto||ocupado} onClick={()=>void preliminares()}>Usar criterios preliminares de vigas y recubrimiento</button>
     {error&&<p role="status">{error}</p>}
     {peticion&&<fieldset disabled={ocupado} style={{border:0,padding:0,minWidth:0}}>
       {peticion.far_lines?.map((l,i)=><DatosInterior key={l.label} linea={l} unidad={borrador.unidades.length} cambiar={c=>setPeticion({...peticion,far_lines:peticion.far_lines?.map((a,j)=>j===i?c:a)})}/>)}
@@ -100,6 +110,12 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
     </fieldset>}
     {vista&&<>
       <h3>Revisión de datos y lindero</h3>
+      {!!vista.supuestos?.length&&<details><summary>SUPUESTOS del programa ({vista.supuestos.length})</summary>
+        <p>Se adoptaron valores preliminares. La rigidez conserva la declaración del proyectista. Confirme cada dato cuando haya revisado su condición constructiva y el armado.</p>
+        {vista.supuestos.map(t=><div key={t.id}><p>{t.description}</p><p>{t.equation_substituted}</p><p>{t.hypotheses.join(' ')}</p>
+          <button disabled={ocupado||!vigente} onClick={()=>void preliminares(t.id.split('.preliminar.')[1])}>Confirmar dato revisado · {t.description}</button></div>)}
+      </details>}
+      {vista.aviso_peso_via&&<p role="status">{vista.aviso_peso_via}</p>}
       {!vigente&&<p role="status">Los datos cambiaron: revise de nuevo antes de crear.</p>}
       {vista.datos_faltantes.length>0&&<details><summary>Datos por declarar ({vista.datos_faltantes.length})</summary><ul>{vista.datos_faltantes.map((f,i)=><li key={i}>{f.replace(/^beams\.(\d+)\.beam\.([^:]+):\s*(.*)$/,(_m,n,c,m)=>`${peticion?.beams[Number(n)]?.label??n}: ${CAMPOS[c]??c}${m==='Field required'?' sin declarar':`: ${m}`}`)}</li>)}</ul></details>}
       {vista.contencion_previa.filter(t=>t.status==="FAIL").map(t=><p className="note fail" key={`${t.scope}/${t.id}`}>RECHAZADA por contención. {t.equation_substituted}</p>)}

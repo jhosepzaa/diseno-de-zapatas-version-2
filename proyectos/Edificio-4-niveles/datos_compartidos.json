@@ -187,6 +187,31 @@
         "peso propio y su declaración",
         "rango e incremento para búsqueda de peralte"
       ]
+    },
+    "viga_respuestas_motor": {
+      "origen": "proyectista, chat del motor 2026-11-09",
+      "V1": "b = máx(ancho de columna, luz libre/20) por E.060 §21.12.3.2; en los ejes 3 a 6 la regla b ≤ columna daba FAIL siempre (ln/20 = 0,31 m > 0,25 m)",
+      "V2": "d = h − recubrimiento − estribo − barra/2; el proyectista declara el caso de recubrimiento (§7.7.1) y el estribo; la barra sale del diseño; pasos de 5 cm hasta 1,5·h0 como SUPUESTO editable",
+      "V3": "79+89 y 84+94: zapata combinada a lo largo de Y con la calle como lindero, extremo de las vigas de los ejes 1 y 2; análisis antes de implementar",
+      "V3_modelo": "2026-11-10: A, línea interior centrada en X (tramos, L6 A, cargas sin sección); ancho y peralte buscados, largo y posición por centrado contra la calle (docs/fase13_v3_combinada_lejana.md)",
+      "V3_desarrollo": "2026-11-10: A, alargar lo necesario; el largo crece por el extremo lejano, nunca hacia la calle, solo lo que falte para desarrollar la barra inferior longitudinal (pasos de 0,05 m, supuesto constructivo); ganchos de la parrilla inferior de la combinada declarados, sin declarar barra recta; implementado en fase13-paso6, 9c824b8",
+      "V3_franja_nudo": "2026-11-10: A, la franja transversal de una columna lleva lo que la viga entrega en su posición",
+      "V3_cuatro_columnas": "2026-11-10: A, 79+84+89+94 en una sola combinada por la que pasan los ejes 1 y 2 (separadas se solapaban 0,20 m y angostas despegaba el eje)",
+      "V3_eje_tres_huellas": "2026-11-10: A, cada eje 1 y 2 es un cuerpo rígido con una recta sobre corrida A, combinada y corrida E",
+      "V3_filas_en_X": "2026-11-10: A, cada fila de la combinada se diseña en X con el diagrama de su eje; integrado en main 7eb5c6b el 2026-11-11"
     }
+  },
+  "criterios_preliminares_2026_11_12": {
+    "origen": "proyectista, chat de planta, autorización de defaults informados",
+    "perfil": "doble_lindero.preliminares_habilitados",
+    "documento": "docs/criterios_preliminares_vigas_2026_11_12.md",
+    "estado": "SUPUESTOS, conservando las declaraciones explícitas y sus pendientes",
+    "recubrimiento_superior_mm": 50,
+    "recubrimiento_viga_mm": 75,
+    "estribo": "3/8",
+    "barra_inicial_para_d": "5/8",
+    "peso_recomendado": "EXPLICITO; pendiente de implementación en ejes vía",
+    "rigidez": "sin evaluación declarada",
+    "alcance": "Edificio actual activado; otros proyectos pueden adoptar el catálogo con tarjeta o acción manual"
   }
 }

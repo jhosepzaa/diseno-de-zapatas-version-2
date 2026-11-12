@@ -122,6 +122,10 @@ class Sesion:
         salida['memoria_revisada']=contexto(p)
         from planta.barras import efectivos
         salida['barras_verticales_efectivas'] = [efectivos(e) for e in p.elementos if not e.fuera_de_alcance]
+        from planta.preliminares import catalogo, HABILITADOS
+        salida['criterios_preliminares_vigas'] = {
+            **catalogo(), 'habilitados':bool(p.plantillas.get('doble_lindero',{}).get(HABILITADOS)),
+            'activacion':'proponer/cambiar_dato con plantillas.doble_lindero.preliminares_habilitados = true'}
         if d.revisar_lindero is not None or d.estimar_alineacion:
             from planta.alineacion import estimar
             from planta.linderos import vista_previa
@@ -421,6 +425,10 @@ class Sesion:
             datos = asignacion.aplicar(datos, vista, d.elementos)
         elif d.accion == "cambiar_dato":
             for cambio in d.cambios:
+                from planta.preliminares import RUTA_AGENTE, activar
+                if cambio.ruta == RUTA_AGENTE:
+                    datos = activar(datos)
+                    continue
                 if herramientas.ruta_prohibida_al_agente(cambio.ruta):
                     raise ValueError(f"Ruta prohibida al agente: {cambio.ruta}")
                 _asignar_ruta(datos, cambio.ruta, cambio.valor)
