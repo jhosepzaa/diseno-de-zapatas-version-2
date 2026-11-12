@@ -1,0 +1,125 @@
+diff --git a/agente/bucle.py b/agente/bucle.py
+index c4cdd80..599698e 100644
+--- a/agente/bucle.py
++++ b/agente/bucle.py
+@@ -5,8 +5,8 @@ valida con su modelo Pydantic antes de correr, y las tarjetas y el registro son
+ 
+ - Herramientas con `strict: true`: el esquema que se envía es el de `planta/herramientas.py`
+   sin las restricciones que la API no admite en modo estricto (longitudes, mínimos…), que se
+-  validan igualmente en la sesión con Pydantic. Todas las propiedades van en `required`;
+-  se conserva `null` solo donde el tipo Pydantic lo admite.
++  validan igualmente en la sesión con Pydantic. Proponer se expresa por acción:
++  cada variante conserva los campos pertinentes y omite los demás (default=None).
+ - Pensamiento adaptativo (siempre activo en Claude Opus 5.5) y esfuerzo explícito.
+ - Respaldo del lado del servidor ante un rechazo del modelo (`fallbacks: "default"`), apagable
+   con `AGENTE_RESPALDO=0`.
+@@ -32,29 +32,74 @@ _OMITIDAS_EN_ESTRICTO = {"minLength", "maxLength", "minItems", "maxItems", "mini
+                              "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "pattern", "default", "title"}
+ 
+ 
++def _uniones(esquema: Any) -> int:
++    if isinstance(esquema, dict):
++        return int('anyOf' in esquema or isinstance(esquema.get('type'), list)) + sum(_uniones(v) for v in esquema.values())
++    if isinstance(esquema, list):
++        return sum(_uniones(v) for v in esquema)
++    return 0
++
++
+ def _estricto(esquema: Any) -> Any:
+     if isinstance(esquema, dict):
+         limpio = {k: _estricto(v) for k, v in esquema.items()
+                   if k not in _OMITIDAS_EN_ESTRICTO and k != "properties"}
+         if "properties" in esquema:
+             # Los nombres de las propiedades son campos, no palabras clave: no se filtran.
+-            limpio["properties"] = {k: _estricto(v) for k, v in esquema["properties"].items()}
++            limpio['properties'] = {k:_estricto(v) for k,v in esquema['properties'].items()}
+         if limpio.get("type") == "object" and "properties" in limpio:
+             limpio["additionalProperties"] = False
+-            limpio["required"] = list(limpio["properties"])
++            limpio['required'] = list(limpio['properties'])
+         return limpio
+     if isinstance(esquema, list):
+         return [_estricto(v) for v in esquema]
+     return esquema
+ 
+ 
++def _propuesta_por_accion(original: dict) -> dict:
++    """Mismo argumento plano, sin productos cartesianos de campos de acciones ajenas.
++
++    La validación completa y los permisos siguen en ProponerEntrada/Sesion. Ningún
++    campo omitido recibe un número; conserva el default del contrato (normalmente None).
++    """
++    campos = original['properties']
++    acciones = {
++        'importar_archivos': (['lectura_etabs'], []),
++        'aplicar_lindero': (['revision_lindero'], []),
++        'aplicar_cargas_etabs': (['lectura_etabs'], ['elementos']),
++        'confirmar_correspondencia': (['lectura_etabs','correspondencia'], []),
++        'crear_grupo': (['tipologia','miembros'], []),
++        'deshacer_grupo': (['grupo'], []),
++        'elegir_alternativa': (['grupo','alternativa'], []),
++        'cambiar_dato': (['cambios'], ['declaracion_usuario']),
++        'declarar_barras': (['declaracion_usuario'], ['barra_vertical','gancho_vertical','elementos','todos_elementos']),
++    }
++    variantes=[]
++    for accion,(obligatorios,opcionales) in acciones.items():
++        props={k:_estricto(campos[k]) for k in ('resumen','justificacion')}
++        props['accion']={'type':'string','const':accion}
++        for k in obligatorios+opcionales:
++            v=copy.deepcopy(campos[k])
++            ramas=v.get('anyOf',[])
++            no_nulos=[r for r in ramas if r.get('type')!='null']
++            if len(ramas)==2 and len(no_nulos)==1:
++                v={**{a:b for a,b in v.items() if a!='anyOf'},**no_nulos[0]}
++            props[k]=_estricto(v)
++        variantes.append({'type':'object','properties':props,'required':['accion','resumen','justificacion',*obligatorios],
++                          'additionalProperties':False})
++    return {'type':'object','anyOf':variantes,'$defs':_estricto(original.get('$defs',{}))}
++
++
+ def definiciones() -> list[dict]:
++    originales = herramientas.definiciones_para_anthropic()
+     salida = []
+-    for d in herramientas.definiciones_para_anthropic():
++    for d in originales:
+         d = copy.deepcopy(d)
+-        d["input_schema"] = _estricto(d["input_schema"])
++        d['input_schema'] = _propuesta_por_accion(d['input_schema']) if d['name']=='proponer' else _estricto(d['input_schema'])
+         d["strict"] = True
+         salida.append(d)
++    if sum(_uniones(d['input_schema']) for d in salida)>16:
++        raise ValueError('Los esquemas superan el límite de uniones strict.')
+     return salida
+ 
+ 
+diff --git a/tests/agente/test_agente.py b/tests/agente/test_agente.py
+index f1fe928..5adbaf0 100644
+--- a/tests/agente/test_agente.py
++++ b/tests/agente/test_agente.py
+@@ -77,7 +77,25 @@ def test_herramientas_estrictas():
+         assert clave not in texto
+     for d in defs:
+         for o in _objetos(d["input_schema"]):
+-            assert o["additionalProperties"] is False and sorted(o["required"]) == sorted(o["properties"])
++            assert o["additionalProperties"] is False and set(o["required"]) <= set(o["properties"])
++    # Recuento independiente del contador del adaptador (estos DTO expresan unión por anyOf).
++    assert texto.count('"anyOf":') <= 16
++    assert sum(len(set(o['properties'])-set(o['required'])) for d in defs for o in _objetos(d['input_schema'])) <= 24
++
++
++def test_omision_equivale_a_none_sin_inventar_ingenieria():
++    from planta.herramientas import ProponerEntrada
++    schema = next(d['input_schema'] for d in bucle.definiciones() if d['name']=='proponer')
++    assert {r['properties']['accion']['const'] for r in schema['anyOf']}==set(ProponerEntrada.model_json_schema()['properties']['accion']['enum'])
++    rama=next(r for r in schema['anyOf'] if r['properties']['accion']['const']=='crear_grupo')
++    assert set(rama['properties'])=={'accion','resumen','justificacion','tipologia','miembros'}
++    datos=dict(accion='crear_grupo',resumen='r',justificacion='j',tipologia='aislada',miembros=['C1'])
++    propuesta=ProponerEntrada.model_validate(datos)
++    assert propuesta.grupo is None and propuesta.cambios is None and propuesta.barra_vertical is None
++    # Un nullable obligatorio no se convierte en opcional, ni se eliminan tipos de valor.
++    original = {'type':'object','properties':{'dato':{'anyOf':[{'type':'number'},{'type':'null'}]}},'required':['dato']}
++    transformado = bucle._estricto(original)
++    assert transformado['required']==['dato'] and transformado['properties']['dato']['anyOf']==original['properties']['dato']['anyOf']
+ 
+ 
+ # --------------------------------------------------------------------- bucle

@@ -4,7 +4,18 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-12.
 
-## Primera conexión del agente · 2026-11-12 · espera reinicio de Codex
+## Conexión real del agente · 2026-11-12 · tope de tres intentos agotado
+
+El proceso ya detecta la variable, sin consultar su valor. La API rechazó los tres
+intentos autorizados: exceso de uniones, gramática demasiado grande y variantes anyOf
+no admitidas en la raíz de una herramienta. No hubo respuesta de modelo. El encargo
+ordena detenerse después del tercer rechazo: **C4 y parte B no ejecutadas**.
+Los adaptadores experimentales se retiraron; el parche no aceptado y las respuestas
+sanitizadas quedan en `docs/datos/`. No se afirma que la conexión esté validada ni que
+el agente haya superado C4. Nueva corrección y ampliación explícita del tope pendientes.
+Detalle: `docs/coordinacion_claude_codex_agente.md`, entrada superior de conexión real.
+
+## Primera conexión del agente · 2026-11-12 · herencia resuelta posteriormente
 
 Main **cf85e59** recibido mediante merge **cdfc9d4**, sin conflictos. La ejecución
 autorizada de `agente.prueba_conexion` respondió **«Clave detectada: no»**, código 2.

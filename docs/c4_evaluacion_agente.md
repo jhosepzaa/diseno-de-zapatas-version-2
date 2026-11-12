@@ -1,5 +1,14 @@
 # C4 · Evaluación del agente · preparada, sin correr · 2026-10-30
 
+**Actualización 2026-11-12:** el proyectista autorizó C4 con tope de 5 USD calculados,
+primero T1 (parada si supera 1 USD). No se ejecutó ningún caso: las tres peticiones de
+conexión previas fueron rechazadas por el esquema y el encargo exige detenerse al tercer
+fallo. No hay resultados, conversaciones ni tokens de C4 que presentar como evaluación.
+El diagnóstico y los experimentos retirados están en la coordinación y
+`docs/datos/conexion_real_2026_11_12_tres_intentos.json`. La clave ya es detectada por el
+proceso; no se requiere volver a introducirla ni compartirla para corregir el esquema.
+La descripción histórica siguiente conserva el contexto de la preparación original.
+
 Encargo: `docs/encargo_codex_agente.md` §4, C4.
 
 **Estado:** preparada y probada con un cliente simulado. No se ha corrido con la API real: el

@@ -118,7 +118,20 @@ Fecha de consulta de todas las páginas: **2026-11-11**. La documentación confi
 | Esquemas | [Structured outputs, JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations) | No admite restricciones numéricas, longitudes de texto ni límites de arrays salvo minItems 0/1; additionalProperties debe ser false. Admite default y un subconjunto de regex. El filtro anterior era conservador, no una lista exacta de prohibiciones: se renombra `_OMITIDAS_EN_ESTRICTO`. También omite default, pattern y todo minItems; Pydantic conserva todas las restricciones al ejecutar. No se debilita la validación de ingeniería. |
 | Tarifa | [Pricing, fila Claude Opus 5.5](https://platform.claude.com/docs/en/about-claude/pricing) | USD por millón: entrada 4; salida 20; lectura de caché 0,20; escritura 5 min 5 (1 h 8, no utilizada por nuestra caché). TARIFA era correcta y conserva sus valores. Es tarifa estándar, no fast/batch, ni facturación medida. |
 
-**NO VERIFICADO hasta la prueba autorizada:** acceso de la cuenta, saldo, aceptación real
+**Observación real del 2026-11-12:** se enviaron tres peticiones autorizadas. La API
+rechazó el esquema por exceso de uniones (22 frente al límite de 16), luego por tamaño
+de gramática, y finalmente por anyOf en la raíz de proponer. La conexión **no queda
+superada**: no hubo respuesta de modelo que confirme la combinación de parámetros.
+El dato observado se distingue del contraste documental anterior. Los adaptadores de
+ensayo se retiraron y C4 no se inició, cumpliendo la parada del tercer rechazo.
+Véase `docs/datos/conexion_real_2026_11_12_tres_intentos.json`.
+
+Consulta adicional oficial del 2026-11-12:
+[Schema complexity limits](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#schema-complexity-limits)
+confirma 16 parámetros con uniones, 24 opcionales y límites internos de gramática.
+Las pruebas simuladas anteriores no comprobaban esos límites del compilador real.
+
+**NO VERIFICADO aún:** acceso de la cuenta, saldo, aceptación real
 del modelo/esquemas/beta por el endpoint y criterio del modelo. La SDK instalada y un cliente
 simulado no demuestran esas condiciones. Un modelo de respaldo puede tener otra tarifa;
 el costo calculado de C4 debe contrastarse con las iteraciones/modelos y la consola.

@@ -1,0 +1,49 @@
+{
+  "fecha": "2026-11-12",
+  "rama": "claude/agente",
+  "main_recibido": "cf85e59",
+  "merge": "cdfc9d4",
+  "clave_detectada": true,
+  "clave_leida_o_impresa": false,
+  "registro_windows_consultado": false,
+  "llamadas_conexion": 3,
+  "tope_conexion": 3,
+  "intentos": [
+    {
+      "llamada": 1,
+      "codigo_salida": 1,
+      "motivo_fin": "peticion_rechazada",
+      "salida_completa": "Clave detectada: s�\nResultado: peticion_rechazada. Anthropic rechaz� un par�metro o el formato de la petici�n. Ejecute la prueba de conexi�n autorizada y revise la configuraci�n del agente. El programa sigue disponible en modo manual.\nModelo respondido: NO VERIFICADO (no hubo respuesta v�lida)\nmodelo: NO VERIFICADO (petici�n sin respuesta v�lida)\noutput_config.effort: NO VERIFICADO (petici�n sin respuesta v�lida)\nherramientas strict: NO VERIFICADO (petici�n sin respuesta v�lida)\nbeta server-side-fallback-2026-07-01: NO VERIFICADO (petici�n sin respuesta v�lida)\nfallbacks=\"default\": NO VERIFICADO (petici�n sin respuesta v�lida)\nMensaje API (redactado): Schemas contains too many parameters with union types (22 parameters with type arrays or anyOf). This causes exponential compilation cost. Reduce the number of nullable or union-typed parameters (limit: 16 parameters with unions).\n"
+    },
+    {
+      "llamada": 2,
+      "codigo_salida": 1,
+      "motivo_fin": "peticion_rechazada",
+      "salida_completa": "Clave detectada: sí\nResultado: peticion_rechazada. Anthropic rechazó un parámetro o el formato de la petición. Ejecute la prueba de conexión autorizada y revise la configuración del agente. El programa sigue disponible en modo manual.\nModelo respondido: NO VERIFICADO (no hubo respuesta válida)\nmodelo: NO VERIFICADO (petición sin respuesta válida)\noutput_config.effort: NO VERIFICADO (petición sin respuesta válida)\nherramientas strict: rechazado según el mensaje API\nbeta server-side-fallback-2026-07-01: NO VERIFICADO (petición sin respuesta válida)\nfallbacks=\"default\": NO VERIFICADO (petición sin respuesta válida)\nMensaje API (redactado): The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\n"
+    },
+    {
+      "llamada": 3,
+      "codigo_salida": 1,
+      "motivo_fin": "peticion_rechazada",
+      "salida_completa": "Clave detectada: sí\nResultado: peticion_rechazada. Anthropic rechazó un parámetro o el formato de la petición. Ejecute la prueba de conexión autorizada y revise la configuración del agente. El programa sigue disponible en modo manual.\nModelo respondido: NO VERIFICADO (no hubo respuesta válida)\nmodelo: NO VERIFICADO (petición sin respuesta válida)\noutput_config.effort: NO VERIFICADO (petición sin respuesta válida)\nherramientas strict: rechazado según el mensaje API\nbeta server-side-fallback-2026-07-01: NO VERIFICADO (petición sin respuesta válida)\nfallbacks=\"default\": NO VERIFICADO (petición sin respuesta válida)\nMensaje API (redactado): tools.7.custom.input_schema: input_schema does not support oneOf, allOf, or anyOf at the top level\n"
+    }
+  ],
+  "conexion_superada": false,
+  "tokens_reportados": null,
+  "costo_conexion_real_medido": false,
+  "nota_costo": "Solicitudes rechazadas sin métricas de tokens devueltas. No se afirma costo de conexión cero; contrastar con consola.",
+  "c4": {
+    "ejecutada": false,
+    "casos": [],
+    "costo_calculado_usd": 0,
+    "tope_autorizado_usd": 5
+  },
+  "parte_b_iniciada": false,
+  "pruebas_simuladas": [
+    "3 esquema/cliente estable aprobadas antes de llamada 2",
+    "30 preparación API aprobadas antes de llamada 2",
+    "3 esquema por acciones/cliente estable aprobadas antes de llamada 3"
+  ],
+  "adaptadores_experimentales_retirados": true,
+  "parche_no_aceptado": "docs/datos/strict_intento3_no_aceptado_2026_11_12.patch"
+}

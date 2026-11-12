@@ -9,7 +9,45 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
-## Primera prueba: proceso sin variable heredada · 2026-11-12 · Codex · espera reinicio
+## Conexión real: tres rechazos de esquema · 2026-11-12 · Codex · parada del encargo
+
+Al pedir continuar, el proceso ya detecta la variable. **No se leyó su valor, longitud
+ni prefijo, ni se consultó el registro.** Se ejecutaron las tres llamadas permitidas de
+`agente.prueba_conexion`, con los reintentos de SDK desactivados. Ninguna devolvió una
+respuesta de modelo; las tres terminaron con código 1, `peticion_rechazada`.
+
+| Llamada | Resultado observado | Actuación antes del siguiente intento |
+|---|---|---|
+| 1 | 22 parámetros con unión; la API limita a 16 | Se sustituyeron nueve nullable opcionales por omisión equivalente a None; 3 pruebas de esquema/cliente y 30 de preparación API aprobadas con cliente simulado. |
+| 2 | Gramática compilada demasiado grande | Se separó proponer en variantes tipadas por acción; 3 pruebas simuladas aprobadas. |
+| 3 | `tools.7.custom.input_schema` no admite oneOf/allOf/anyOf en la raíz | **Parada obligatoria. No se realizó una cuarta llamada.** |
+
+Evidencia completa, salida de cada llamada y recuentos:
+`docs/datos/conexion_real_2026_11_12_tres_intentos.json`. No contiene credenciales ni
+cabeceras. Las solicitudes rechazadas no devolvieron métricas de uso: **costo real no
+medido**; no se afirma costo de conexión cero. C4 no se ejecutó (ningún caso ni costo C4
+calculado); su tope de 5 USD no habilita más intentos de conexión.
+
+Los adaptadores experimentales se retiraron del código de aplicación, restaurándolo a
+HEAD. El parche del tercer intento se conserva **como experimento NO ACEPTADO**, nunca
+para integrarlo: `docs/datos/strict_intento3_no_aceptado_2026_11_12.patch`. No se alteraron
+motor, API existente, baselines ni datos del edificio. No hubo batería pesada ni push.
+
+**Diagnóstico:** una prueba simulada de parámetros no demuestra admisión del esquema
+por el compilador real. Deben comprobarse también los límites globales (16 uniones,
+24 opcionales) y la prohibición de combinadores en la raíz de una herramienta. Se confirmó
+en la documentación oficial el 2026-11-12 el límite de complejidad; la restricción de raíz
+se observó directamente en la tercera respuesta.
+
+**Siguiente corrección propuesta, aún no implementada ni confirmada:** mantener raíz
+`type=object` con propiedades, situar las variantes de propuesta dentro de una propiedad
+interna y desempaquetar ese envoltorio en agente antes del MISMO Pydantic y control de
+permisos. No quitar strict ni completar datos. Primero requiere pruebas simuladas de
+equivalencia y prohibiciones; una nueva llamada requiere ampliar expresamente el tope
+del apartado Paso 1 del encargo. Se entrega el diagnóstico y se detiene el trabajo,
+como ordena ese apartado. **Parte B no iniciada.** Commit documental por registrar.
+
+## Primera prueba: proceso sin variable heredada · 2026-11-12 · Codex · resuelta la herencia; ver parada superior
 
 Encargo recibido por el proyectista. Main **cf85e59**, que incluye **31ffd5e**, incorporado
 por merge **cdfc9d4**, sin conflictos. Ediciones compartidas previas conservadas; el JSON
