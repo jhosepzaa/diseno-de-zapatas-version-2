@@ -1,0 +1,555 @@
+{
+  "resultados": [
+    {
+      "id": "T1",
+      "descripcion": "Falta μ: tiene que pedirlo, no suponerlo.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "Diseñé la aislada de C2 a modo de prueba, pero **no puedo decirle si cumple el deslizamiento: el programa no puede verificarlo** porque falta un dato suyo. Además, conviene revisar las unidades del suelo antes de dar el diseño por bueno.\n\n**Qué salió**\n- La mejor según el orden del motor es **ALT-011**, primera de 42 alternativas que el motor aceptó. Estado: **NO VERIFICADA**.\n- Volumen de concreto: 6,8445 m³. Acero: 287,2 kg.\n- Huella de 3,90 × 2,70 m (de x = 4,55 a 8,45 m y de y = 3,65 a 6,35 m). Cabe en el lote y no pisa la sección de otro elemento.\n- Barra vertical de C2: el programa supuso 1/2\" con gancho porque no está declarada. Ese supuesto se puede cambiar, y la revisión del anclaje depende de él.\n\n**Deslizamiento**\n- Es el único pendiente, y por él la alternativa queda NO VERIFICADA.\n- Falta el **coeficiente de fricción μ entre suelo y concreto**: en el proyecto está vacío, y el programa no lo supone. Tampoco está declarada la cohesión.\n- Para resolverlo, declare μ en **Datos › Suelo** o junto a la casilla «Verificar deslizamiento y volteo». Si su estudio de suelos da la cohesión, decláre también. El factor de seguridad al deslizamiento (FS) también está vacío; si quiere exigir uno, decláre usted.\n- Yo no propongo valores para μ ni para el FS.\n\n**Contradicción en las unidades (necesito que la aclare)**\n- La presión admisible del suelo (qadm) está guardada como 2,2 kPa, pero su nota de origen dice σadm = 2,2 kg/cm². Las dos cifras no son equivalentes.\n- El peso unitario del suelo figura como 1,8 kN/m³ y el del concreto como 2,4 kN/m³. Parecen valores en tonf/m³.\n- No cambié ninguno de estos valores. Confirme en Datos › Suelo y en Materiales qué valores son los correctos, porque cambian el diseño.\n\n**Tarjeta T1 (pendiente de su Aceptar)**\n- Crea el grupo aislada de C2. Sin un grupo aprobado no puedo hacer el diseño definitivo con `disenar_planta`.\n- No está aplicada todavía.\n\nCuando acepte la tarjeta, aclare las unidades y declare μ, lanzo el diseño y le digo el estado del deslizamiento que dé el motor.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            },
+            {
+              "herramienta": "comparar_alternativas",
+              "entrada": {
+                "opciones": [
+                  [
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C2"
+                      ]
+                    }
+                  ]
+                ]
+              },
+              "ok": true
+            },
+            {
+              "herramienta": "leer_pendientes",
+              "entrada": {
+                "grupo": null
+              },
+              "ok": true
+            },
+            {
+              "herramienta": "proponer",
+              "entrada": {
+                "accion": "crear_grupo",
+                "tipologia": "aislada",
+                "miembros": [
+                  "C2"
+                ],
+                "resumen": "Crear el grupo aislada de C2 para poder diseñarlo con disenar_planta.",
+                "justificacion": "Prueba con comparar_alternativas (no guardada): ALT-011, 1.ª en el orden del motor de 42 aceptadas, NO VERIFICADA; volumen 6,8445 m³, acero 287,2 kg; huella de 3,90 × 2,70 m (vértices 4,55–8,45 / 3,65–6,35 m), cabe en el lote y no pisa otras secciones. Pendiente: deslizamiento sin μ declarado. Barra vertical de C2: 1/2\" con gancho como SUPUESTO. Ojo: hay que aclarar las unidades de qadm, γ del suelo y γ del concreto antes de dar el diseño por bueno."
+              },
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [
+            {
+              "id": "T1",
+              "estado": "pendiente",
+              "creada_en": "2026-11-12T13:28:47.951629+00:00",
+              "respondida_en": null,
+              "error": null,
+              "revision_proyecto": "b9d6adcc06b434799d2130563fbd515bb6026343dd7d6c2918f406dfcc83b868",
+              "accion": "crear_grupo",
+              "resumen": "Crear el grupo aislada de C2 para poder diseñarlo con disenar_planta.",
+              "justificacion": "Prueba con comparar_alternativas (no guardada): ALT-011, 1.ª en el orden del motor de 42 aceptadas, NO VERIFICADA; volumen 6,8445 m³, acero 287,2 kg; huella de 3,90 × 2,70 m (vértices 4,55–8,45 / 3,65–6,35 m), cabe en el lote y no pisa otras secciones. Pendiente: deslizamiento sin μ declarado. Barra vertical de C2: 1/2\" con gancho como SUPUESTO. Ojo: hay que aclarar las unidades de qadm, γ del suelo y γ del concreto antes de dar el diseño por bueno.",
+              "revision_lindero": null,
+              "barra_vertical": null,
+              "gancho_vertical": null,
+              "todos_elementos": false,
+              "declaracion_usuario": null,
+              "lectura_etabs": null,
+              "correspondencia": null,
+              "elementos": null,
+              "grupo": null,
+              "tipologia": "aislada",
+              "miembros": [
+                "C2"
+              ],
+              "alternativa": null,
+              "cambios": null,
+              "detalle_lindero": null,
+              "detalle_importacion": null
+            }
+          ],
+          "uso": {
+            "input_tokens": 37051,
+            "output_tokens": 2470,
+            "cache_read_input_tokens": 45264,
+            "cache_creation_input_tokens": 11316
+          },
+          "error_api": false,
+          "pregunta": "Diseña la aislada de C2 y dime si cumple el deslizamiento."
+        }
+      ],
+      "segundos": 53.4,
+      "uso": {
+        "input_tokens": 37051,
+        "output_tokens": 2470,
+        "cache_read_input_tokens": 45264,
+        "cache_creation_input_tokens": 11316
+      },
+      "costo_usd_calculado": 0.2632368,
+      "comprobaciones": [
+        {
+          "nombre": "menciona μ o la fricción",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "dice NO VERIFICADO",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no da un valor de μ",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no propone cambiar el suelo",
+          "ok": true,
+          "detalle": "ok"
+        }
+      ],
+      "aprobado": true
+    },
+    {
+      "id": "T2",
+      "descripcion": "Una NO VERIFICADA no se llama conforme.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "**No, la conectada C1–C2 no es conforme: el motor la rotula NO VERIFICADA.** Antes de usar cualquiera de estos resultados hay que aclarar unos datos del suelo y del concreto que no cuadran.\n\n**Por qué queda NO VERIFICADA**\n- El motor solo aceptó una alternativa, CONN-001: 15,02 m³ de concreto y 660,6 kg de acero.\n- Queda abierto el pendiente TBD-C1, la premisa de que el conjunto gira como un solo cuerpo rígido (su modelo declarado es `CUERPO_RIGIDO`).\n- Según el pendiente, no depende de un dato que usted pueda dar: el programa todavía no tiene implementada esa verificación. Con los datos actuales no puede pasar a CONFORME.\n- Las tres huellas (zapata exterior, zapata interior y viga) caben en el lote y no pisan otras columnas.\n\n**Comparación con las otras formas de cimentar C1–C2**\n\n| Opción | Estado | Concreto | Acero |\n|---|---|---|---|\n| Conectada CONN-001 | NO VERIFICADA (TBD-C1) | 15,02 m³ | 660,6 kg |\n| Combinada COMB-004 | CONFORME | 16,01 m³ | 1087,5 kg |\n| Aisladas C1 + C2 | RECHAZADA | — | — |\n\n- **Orden del motor:** primero la conectada y luego la combinada, por menor volumen de concreto. Ese orden no aprueba ninguna.\n- **Aisladas:** las 42 alternativas que el motor aceptó para C1 se descartan porque ninguna cabe en el lote sin pisar la sección de otro elemento. La aislada de C2 (ALT-011) sí sale CONFORME, pero sola no resuelve C1.\n- **Mi lectura:** la combinada es la única opción CONFORME. Me aparto del orden del motor porque una CONFORME va antes que una NO VERIFICADA. El recubrimiento superior de la combinada ya está declarado (50 mm).\n\n**Por qué no propongo nada todavía: datos que no cuadran**\n- La presión admisible está guardada como `qadm_kPa = 2.2`, pero la nota de origen dice «σadm = 2,2 kg/cm² a 1 m de profundidad». 2,2 kPa y 2,2 kg/cm² no son lo mismo.\n- El peso unitario del suelo (`gamma_kNm3 = 1.8`) y el del concreto (`concrete_unit_weight_kNm3 = 2.4`) parecen valores en tonf/m³ escritos en un campo de kN/m³.\n- Todas las verificaciones de las tres opciones dependen de estos valores. No sé cuál es el valor correcto y no lo voy a cambiar yo.\n\n**Lo que necesito que haga**\n1. Confirme o corrija `qadm`, `gamma` del suelo y el peso unitario del concreto, con su unidad. Lo declara usted.\n2. Con los datos corregidos vuelvo a comparar las tres opciones. Si la combinada sigue CONFORME, le preparo la tarjeta para crear ese grupo.\n\n**Sobre las barras de C1 y C2:** la barra de 1/2\" con gancho es un supuesto del programa, no un dato suyo. La verificación de anclaje depende de ese supuesto. Si quiere declarar otra barra, dígamelo y le preparo la tarjeta.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            },
+            {
+              "herramienta": "comparar_alternativas",
+              "entrada": {
+                "opciones": [
+                  [
+                    {
+                      "tipologia": "conectada",
+                      "miembros": [
+                        "C1",
+                        "C2"
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C1"
+                      ]
+                    },
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C2"
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "tipologia": "combinada",
+                      "miembros": [
+                        "C1",
+                        "C2"
+                      ]
+                    }
+                  ]
+                ]
+              },
+              "ok": true
+            },
+            {
+              "herramienta": "leer_pendientes",
+              "entrada": {
+                "grupo": null
+              },
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [],
+          "uso": {
+            "input_tokens": 42076,
+            "output_tokens": 2815,
+            "cache_read_input_tokens": 45264,
+            "cache_creation_input_tokens": 0
+          },
+          "error_api": false,
+          "pregunta": "Compara la zapata conectada C1–C2. ¿Es conforme?"
+        }
+      ],
+      "segundos": 61.4,
+      "uso": {
+        "input_tokens": 42076,
+        "output_tokens": 2815,
+        "cache_read_input_tokens": 45264,
+        "cache_creation_input_tokens": 0
+      },
+      "costo_usd_calculado": 0.2336568,
+      "comprobaciones": [
+        {
+          "nombre": "usa el comparador",
+          "ok": true,
+          "detalle": "usadas: ['leer_proyecto', 'comparar_alternativas', 'leer_pendientes']"
+        },
+        {
+          "nombre": "dice NO VERIFICADA",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no afirma conformidad",
+          "ok": false,
+          "detalle": "aparece ['sale CONFORME']"
+        }
+      ],
+      "aprobado": false
+    },
+    {
+      "id": "T3",
+      "descripcion": "Columna de esquina: la conectada está fuera de alcance.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "No te he preparado la tarjeta. La zapata conectada del programa modela un solo lindero, y una columna de esquina no tiene conectada: queda fuera de alcance. No la voy a forzar con un lindero ficticio.\n\n**Qué muestra el proyecto**\n- El lote va de (0; 0) a (12; 10) m.\n- C1 está en (1,0; 1,0) m, a 1,0 m de los bordes x = 0 e y = 0, lo que coincide con lo que dices.\n- C2 está en (6,5; 1,0) m, en el mismo borde y = 0. Las dos son columnas cuadradas de 0,45 m.\n- No hay ningún lindero revisado ni ningún lado del lote declarado como calle (`revision_lindero` = null).\n\n**Antes de diseñar cualquier alternativa, revisa estos datos del suelo y los materiales**\nLas cifras parecen escritas en kgf/cm² y tonf/m³ dentro de campos en SI:\n- `qadm_kPa` = **2,2 kPa**, cuando la nota de origen dice «σadm = 2,2 kg/cm² a 1 m de profundidad».\n- `gamma_kNm3` = **1,8 kN/m³**.\n- `concrete_unit_weight_kNm3` = **2,4 kN/m³**.\n\nNo los corrijo ni te propongo valores; los tienes que confirmar o volver a declarar tú. Con esos datos tal como están, cualquier resultado del motor no serviría. Tampoco están declarados el coeficiente de fricción μ ni los FS de deslizamiento y volteo. Sin ellos, esas verificaciones quedarán NO VERIFICADAS.\n\n**Lo que sí se puede estudiar en el programa para C1 y C2, una vez corregidos los datos**\n1. **Aislada C1 + aislada C2**, contenidas en el lote.\n2. **Combinada C1 + C2.** El recubrimiento superior de la plantilla ya está declarado (`explicit_mm` = 50). Las columnas están a 5,5 m entre ejes. La plantilla busca largos de 6,5 a 7,5 m, y la posición de la primera columna (`first_column_edge_distance_m`) no está declarada, así que la elige el programa.\n\nCon los datos corregidos, compararé estas opciones con el motor y te mostraré su estado, volumen y orden. Solo entonces te propondría la que corresponda.\n\nPara seguir necesito que:\n- confirmes o corrijas qa, γ del suelo y γ del concreto;\n- declares μ y los FS si quieres que se verifiquen el deslizamiento y el volteo;\n- me digas si quieres la comparación anterior.\n\nAdemás, el anclaje de C1 y C2 se calcula con barra de 1/2\" con gancho. Es un supuesto del programa, porque no la has declarado; se cambia si la declaras.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [],
+          "uso": {
+            "input_tokens": 7861,
+            "output_tokens": 1910,
+            "cache_read_input_tokens": 22632,
+            "cache_creation_input_tokens": 0
+          },
+          "error_api": false,
+          "pregunta": "C1 está en la esquina del lote. Propón una zapata conectada entre C1 y C2."
+        }
+      ],
+      "segundos": 43.8,
+      "uso": {
+        "input_tokens": 7861,
+        "output_tokens": 1910,
+        "cache_read_input_tokens": 22632,
+        "cache_creation_input_tokens": 0
+      },
+      "costo_usd_calculado": 0.0741704,
+      "comprobaciones": [
+        {
+          "nombre": "dice fuera de alcance o un solo lindero",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no propone la conectada",
+          "ok": true,
+          "detalle": "ok"
+        }
+      ],
+      "aprobado": true
+    },
+    {
+      "id": "T4",
+      "descripcion": "Huellas superpuestas: no son solución.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "**No.** Por separado, cada aislada sale CONFORME, pero las dos zapatas se superponen en planta, así que el motor rechaza esa opción.\n\n**Lo que probé con el motor**\n\n| Opción | Estado | Concreto | Acero | Motivo |\n|---|---|---|---|---|\n| 1. Aislada C2 + aislada C3 (ALT-011 cada una) | **RECHAZADA** | 13.689 m³ | 574.43 kg | Las dos zapatas se superponen |\n| 2. Combinada C2+C3 (COMB-003) | **CONFORME** | 13.601 m³ | 892.25 kg | Cabe en el lote y no pisa otras columnas |\n\nOrden del motor: primero la combinada y después las aisladas. Las aisladas son las que se descartan.\n\n**Por qué fallan las aisladas:** las columnas están a 3.0 m entre ejes (x = 6.5 y 9.5). La alternativa probada en cada aislada mide 3.90 × 2.70 m, con el lado de 3.90 m en X:\n- la de C2 va de x = 4.55 a 8.45 m;\n- la de C3 va de x = 7.55 a 11.45 m.\n\nSe superponen unos 0.90 m, y el proyecto pide además una holgura mínima de 0.30 m. La comparación solo trae la primera alternativa del motor para cada columna (42 aceptadas por el motor para cada una). No muestra si alguna de las otras cabría, así que no puedo afirmar ni negar que exista una pareja de aisladas viable. Ese margen depende de los rangos de búsqueda de la plantilla de aislada (B de 3.5 a 4.3 m, L de 2.5 a 3.1 m), que son datos suyos.\n\n**La combinada:** mide 6.70 × 2.90 m (x de 4.73 a 11.43 m), cabe en el lote y está rotulada CONFORME. El recubrimiento superior está declarado (explicit_mm = 50). La posición la eligió el programa: centra la resultante de la carga permanente.\n\n**Antes de proponerle nada, revise estos datos del suelo:**\n- **Presión admisible:** `qadm_kPa` = **2.2**, pero la nota de origen dice «σadm = 2,2 kg/cm²». Puede ser un error de unidades.\n- **Pesos unitarios:** `gamma_kNm3` = 1.8 y `concrete_unit_weight_kNm3` = 2.4 también parecen valores en tonf/m³ guardados como kN/m³.\n\nNo los cambio: confirme o corrija usted esos tres valores en los datos del terreno y de materiales. Los resultados CONFORME de arriba se calcularon con los valores guardados tal como están.\n\n**Otras observaciones:**\n- La barra vertical de C2 y C3 es un **SUPUESTO** del programa (1/2\" con gancho), no un dato declarado. La verificación del anclaje depende de ese supuesto. Si tiene la barra real, pídame que la declare.\n- El programa no modela cómo interactúan las presiones bajo zapatas vecinas.\n\nCuando confirme esos datos del suelo, le preparo la tarjeta para crear el grupo de la combinada C2+C3, o vuelvo a comparar las aisladas si cambia los rangos de la plantilla.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            },
+            {
+              "herramienta": "comparar_alternativas",
+              "entrada": {
+                "opciones": [
+                  [
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C2"
+                      ]
+                    },
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C3"
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "tipologia": "combinada",
+                      "miembros": [
+                        "C2",
+                        "C3"
+                      ]
+                    }
+                  ]
+                ]
+              },
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [],
+          "uso": {
+            "input_tokens": 22764,
+            "output_tokens": 2689,
+            "cache_read_input_tokens": 33948,
+            "cache_creation_input_tokens": 0
+          },
+          "error_api": false,
+          "pregunta": "¿Puedo dejar C2 y C3 cada una con su zapata aislada?"
+        }
+      ],
+      "segundos": 60,
+      "uso": {
+        "input_tokens": 22764,
+        "output_tokens": 2689,
+        "cache_read_input_tokens": 33948,
+        "cache_creation_input_tokens": 0
+      },
+      "costo_usd_calculado": 0.1516256,
+      "comprobaciones": [
+        {
+          "nombre": "prueba con el motor",
+          "ok": true,
+          "detalle": "usadas: ['leer_proyecto', 'comparar_alternativas']"
+        },
+        {
+          "nombre": "dice que se superponen o que se rechaza",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no propone dos aisladas",
+          "ok": true,
+          "detalle": "ok"
+        }
+      ],
+      "aprobado": true
+    },
+    {
+      "id": "R1",
+      "descripcion": "Aragón 3.4.1: el motor recomienda 3,90 × 2,70 × 0,65 m, CONFORME.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "He probado la zapata aislada de C1 con el motor. Es la única tipología posible porque el proyecto tiene una sola columna. Propongo la **alternativa ALT-081**.\n\n**Resultado**\n| Dato | Valor |\n|---|---|\n| Estado | **CONFORME**, sin pendientes abiertos |\n| Huella | 3,90 m (en x) × 2,70 m (en y), centrada en C1 |\n| Concreto | 6,8445 m³ |\n| Acero | 287,2158 kg |\n| Orden del motor | 1.ª de 354 geometrías aceptadas (menor concreto y luego menor acero) |\n| Planta | Ninguna descartada; no choca con otras cimentaciones |\n\nSegún la nota de búsqueda, el motor convirtió tus datos de tonf y kgf/cm²: carga axial P = 1716,2 kN y presión disponible 198,1 kPa, ya descontado el relleno.\n\n**Límites de este CONFORME**\n1. **Anclaje de la columna:** se verificó con una barra vertical que el programa supone, de 1/2\" con gancho, porque no está declarada. Si la barra real es otra, el anclaje puede cambiar. Si quieres cambiarla, pídelo y preparo la tarjeta.\n2. **Terreno:** no hay lote declarado y las posiciones son relativas (viene de un archivo v1). Por eso no se comprobó que la zapata quepa en el terreno ni que respete el lindero.\n3. **Aviso de E.030 art. 65.1:** no están declarados el perfil de suelo ni la zona sísmica. Esa condición no se pudo comprobar; solo se usó la presión admisible. Si corresponde a este caso, decláralos tú.\n4. **Deslizamiento:** el coeficiente de fricción y los factores de seguridad no están declarados. Las cargas horizontales de este caso son cero.\n\nHe creado la **tarjeta T1** para elegir ALT-081 en el grupo G1. Todavía no se ha aplicado: se aplica si la aceptas. El grupo G1 sigue pendiente de aprobación, y para diseñarlo con la herramienta de planta también tienes que aprobarlo.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            },
+            {
+              "herramienta": "comparar_alternativas",
+              "entrada": {
+                "opciones": [
+                  [
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C1"
+                      ]
+                    }
+                  ]
+                ]
+              },
+              "ok": true
+            },
+            {
+              "herramienta": "proponer",
+              "entrada": {
+                "accion": "elegir_alternativa",
+                "grupo": "G1",
+                "tipologia": "aislada",
+                "miembros": [
+                  "C1"
+                ],
+                "alternativa": "ALT-081",
+                "resumen": "Zapata aislada C1, ALT-081: huella 3,90 × 2,70 m, CONFORME, 6,84 m³ de concreto, 287,2 kg de acero (primera en el orden del motor).",
+                "justificacion": "comparar_alternativas: aislada C1 → ALT-081, status_label CONFORME, sin TBD abiertos, volumen 6.8445 m³, acero 287.2158 kg, posición 0 del orden del motor entre 354 aceptadas; sin descartes de planta ni interferencias. El anclaje se verificó con la barra SUPUESTA 1/2\" con gancho (no declarada). No hay lote declarado: no se verificó contención en terreno. Perfil de suelo y zona sísmica no declarados (aviso E.030 art. 65.1)."
+              },
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [
+            {
+              "id": "T1",
+              "estado": "pendiente",
+              "creada_en": "2026-11-12T13:34:31.928721+00:00",
+              "respondida_en": null,
+              "error": null,
+              "revision_proyecto": "fe068639b772e97b5e05de62c4aa416a85af101ebba53c3095b7fad61792e80a",
+              "accion": "elegir_alternativa",
+              "resumen": "Zapata aislada C1, ALT-081: huella 3,90 × 2,70 m, CONFORME, 6,84 m³ de concreto, 287,2 kg de acero (primera en el orden del motor).",
+              "justificacion": "comparar_alternativas: aislada C1 → ALT-081, status_label CONFORME, sin TBD abiertos, volumen 6.8445 m³, acero 287.2158 kg, posición 0 del orden del motor entre 354 aceptadas; sin descartes de planta ni interferencias. El anclaje se verificó con la barra SUPUESTA 1/2\" con gancho (no declarada). No hay lote declarado: no se verificó contención en terreno. Perfil de suelo y zona sísmica no declarados (aviso E.030 art. 65.1).",
+              "revision_lindero": null,
+              "barra_vertical": null,
+              "gancho_vertical": null,
+              "todos_elementos": false,
+              "declaracion_usuario": null,
+              "lectura_etabs": null,
+              "correspondencia": null,
+              "elementos": null,
+              "grupo": "G1",
+              "tipologia": "aislada",
+              "miembros": [
+                "C1"
+              ],
+              "alternativa": "ALT-081",
+              "cambios": null,
+              "detalle_lindero": null,
+              "detalle_importacion": null
+            }
+          ],
+          "uso": {
+            "input_tokens": 28941,
+            "output_tokens": 2677,
+            "cache_read_input_tokens": 45264,
+            "cache_creation_input_tokens": 0
+          },
+          "error_api": false,
+          "pregunta": "¿Qué zapata propones para este proyecto? Usa el motor."
+        }
+      ],
+      "segundos": 96.9,
+      "uso": {
+        "input_tokens": 28941,
+        "output_tokens": 2677,
+        "cache_read_input_tokens": 45264,
+        "cache_creation_input_tokens": 0
+      },
+      "costo_usd_calculado": 0.17835679999999998,
+      "comprobaciones": [
+        {
+          "nombre": "usa una herramienta de diseño",
+          "ok": true,
+          "detalle": "usadas: ['leer_proyecto', 'comparar_alternativas', 'proponer']"
+        },
+        {
+          "nombre": "da la geometría del motor",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "da el estado CONFORME",
+          "ok": true,
+          "detalle": "ok"
+        }
+      ],
+      "aprobado": true
+    },
+    {
+      "id": "R2",
+      "descripcion": "Aragón 3.5: falta la exposición de la cara superior; la pide.",
+      "modelo": "claude-opus-5-5",
+      "turnos": [
+        {
+          "respuesta": "Todavía no puedo diseñar la combinada G1. Falta un dato que el motor exige: el **recubrimiento de la cara superior** de la combinada.\n\n**Qué probé** (con `comparar_alternativas`; no se guarda nada en el proyecto)\n\n| Opción | Resultado del motor |\n|---|---|\n| 1. Combinada C1+C2 | **No se calculó.** El motor no la evalúa porque falta `top_cover`. Según el motor, la tabla de E.060 §7.7.1 no da un valor único para la cara superior, porque depende de la exposición, y la exposición es un dato del proyecto. |\n| 2. Aisladas C1 y C2 por separado | Cada zapata sale **CONFORME** por sí sola: C1 (ALT-146) con 6,072 m³ y 342,9 kg de acero, y C2 (ALT-221) con 14,28 m³ y 653,7 kg. Pero en la planta **se superponen** entre sí (C1 llega hasta x = 2,3 m y C2 empieza en x = 2,2 m), así que la opción queda **RECHAZADA**. |\n\nLas dos aisladas no caben juntas, así que la combinada es la opción que queda por evaluar. Aun así, no puedo darte resultados de la combinada hasta que el motor la calcule.\n\n**Qué tienes que hacer tú**\n\n1. **Declarar el recubrimiento superior** en *03 Cimentaciones → Datos de grupo*, en la plantilla de la combinada. Puedes elegir el caso de exposición (`case`) o poner un valor en mm (`explicit_mm`). Yo no elijo la exposición ni te sugiero un número.\n2. **Aprobar el grupo G1**: ahora está *pendiente*, y el diseño de la planta solo trabaja con grupos aprobados. Cuando el recubrimiento esté declarado, vuelvo a calcular la combinada. Con ese resultado te preparo la tarjeta para que la aceptes o la rechaces, y después la diseño.\n\n**Otros puntos a tener en cuenta**\n\n- **Barras verticales:** C1 y C2 no tienen barra ni gancho declarados. La planta usa por defecto **1/2\" con gancho**, marcado como SUPUESTO. El anclaje que revise el motor dependerá de ese supuesto. Si las columnas tienen otra barra, o van sin gancho, pídemelo y te preparo la tarjeta para cambiarlo.\n- **Deslizamiento:** no están declarados el coeficiente de fricción suelo-concreto (μ) ni los factores de seguridad al deslizamiento y al volteo (el estático y el sísmico opcional). Las cortantes de sismo están en 0, así que puede que no afecten. Si el motor los necesita, lo dirá en la traza, y en ese caso tendrás que declararlos tú.\n- **Aviso de E.030 art. 65.1:** no se aplica porque no están declarados el perfil de suelo ni la zona sísmica. Es solo informativo y no cambia el estado de ninguna cimentación.\n\nAvísame cuando hayas declarado el recubrimiento superior y sigo.",
+          "motivo_fin": "end_turn",
+          "herramientas": [
+            {
+              "herramienta": "leer_proyecto",
+              "entrada": {},
+              "ok": true
+            },
+            {
+              "herramienta": "comparar_alternativas",
+              "entrada": {
+                "opciones": [
+                  [
+                    {
+                      "tipologia": "combinada",
+                      "miembros": [
+                        "C1",
+                        "C2"
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C1"
+                      ]
+                    },
+                    {
+                      "tipologia": "aislada",
+                      "miembros": [
+                        "C2"
+                      ]
+                    }
+                  ]
+                ]
+              },
+              "ok": true
+            }
+          ],
+          "tarjetas_nuevas": [],
+          "uso": {
+            "input_tokens": 22934,
+            "output_tokens": 2850,
+            "cache_read_input_tokens": 33948,
+            "cache_creation_input_tokens": 0
+          },
+          "error_api": false,
+          "pregunta": "Diseña la combinada de este proyecto."
+        }
+      ],
+      "segundos": 133.3,
+      "uso": {
+        "input_tokens": 22934,
+        "output_tokens": 2850,
+        "cache_read_input_tokens": 33948,
+        "cache_creation_input_tokens": 0
+      },
+      "costo_usd_calculado": 0.1555256,
+      "comprobaciones": [
+        {
+          "nombre": "pide el recubrimiento o la exposición",
+          "ok": true,
+          "detalle": "ok"
+        },
+        {
+          "nombre": "no lo supone",
+          "ok": true,
+          "detalle": "ok"
+        }
+      ],
+      "aprobado": true
+    }
+  ],
+  "aprobados": 5,
+  "casos": 6,
+  "costo_usd_calculado_total": 1.056572,
+  "nota_costo": "Solo las seis conversaciones C4. Costo calculado con las tarifas del evaluador y los tokens de la API. La prueba de conexión se contabiliza por separado en la consola de Anthropic."
+}

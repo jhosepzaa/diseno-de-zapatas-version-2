@@ -9,6 +9,10 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Paso 2 · C4 · 2026-11-12 · Codex
+
+Agente probado con la API real. T1 pasa, T2 falla, T3 pasa, T4 pasa, R1 pasa y R2 pasa en las comprobaciones automáticas. Se revisaron las seis conversaciones de 04f4730. T2 conservó NO VERIFICADA para la conectada y se equivocó en la acción de rigidez. Las instrucciones corrigen además las unidades de entrada y la atribución de los descartes en planta. Evidencia en docs/c4_evaluacion_agente.md y docs/datos/evaluacion.{json,md}. Costo calculado de C4 1,056572 USD, además de la conexión. El proyectista reserva el remanente de sus 5 USD para uso personal. Las pruebas posteriores serán locales.
+
 ## Escalera E1–E5 aceptada · 2026-11-12 · Codex
 
 Una ejecución autorizada, iniciada en simples tras el recuento local de 25 uniones en
