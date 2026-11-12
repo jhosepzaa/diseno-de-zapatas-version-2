@@ -11,6 +11,8 @@ Este documento es el único canal entre las dos sesiones:
 
 ## Defaults de vigas y recubrimiento autorizados · 2026-11-12 · Codex
 
+Commit de implementación y validación **a516ca4**, rama claude/agente. El proyectista autorizó publicar esta entrega en GitHub.
+
 El proyectista autoriza propuestas e investigación para adoptar defaults informados y publicar el trabajo en GitHub. Se recibió main b2a7a37 por avance rápido, con los dos arreglos de API de la entrega anterior.
 
 Se implementa un catálogo determinista para doble lindero. Cara superior enterrada 50 mm, viga con recubrimiento preliminar de 75 mm, estribo 3/8 y barra inicial 5/8 para d, conservando V1/L7. El catálogo usa los diámetros existentes del motor. E.060 §7.7.1 y §15.2.6 confirmados visualmente en el PDF local, páginas 42 y 125. La evidencia web de ACI sirve de contexto constructivo. El detalle y el alcance están en docs/criterios_preliminares_vigas_2026_11_12.md.
