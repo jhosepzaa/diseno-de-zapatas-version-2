@@ -6228,6 +6228,15 @@
       "justificacion": "Dato ya declarado por el proyectista al chat del motor, registrado en datos_compartidos.json el 2026-11-08. No se cambia el valor general del programa.",
       "respuesta": "aceptada",
       "respondida_en": "2026-11-08T00:00:00-05:00"
+    },
+    {
+      "id": "motor-v1-v3-edificio-2026-11-12",
+      "fecha": "2026-11-12T15:03:41.492Z",
+      "autor": "regla",
+      "accion": "sincronizar_v1_v3",
+      "resumen": "Decisiones del proyectista recibidas del chat del motor: V1 y V3-e/f/g.",
+      "justificacion": "Datos compartidos del Edificio-4-niveles y entrega 7eb5c6b. El motor determina el ancho preliminar con V1. Las columnas 79, 84, 89 y 94 comparten una sola combinada y los ejes 1 y 2 tienen dos vanos cada uno. La fecha indica la transcripción. La aprobación del grupo sigue pendiente.",
+      "respuesta": "aceptada"
     }
   ],
   "plantillas": {
@@ -6244,88 +6253,66 @@
       },
       "beams": [
         {
-          "label": "A1",
+          "label": "Eje1",
           "column_a": "56",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.37857142857142856
-          },
-          "far_footing": {
-            "label": "79"
-          }
-        },
-        {
-          "label": "E1",
           "column_b": "61",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.3785714285714286
-          },
-          "far_footing": {
-            "label": "84"
-          }
+          "via_line": "C4",
+          "beam": {}
         },
         {
-          "label": "A2",
+          "label": "Eje2",
           "column_a": "46",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.37857142857142856
-          },
-          "far_footing": {
-            "label": "89"
-          }
-        },
-        {
-          "label": "E2",
           "column_b": "51",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.3785714285714286
-          },
-          "far_footing": {
-            "label": "94"
-          }
+          "via_line": "C4",
+          "beam": {}
         },
         {
           "label": "Eje3",
           "column_a": "36",
           "column_b": "41",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.9428571428571428
-          }
+          "beam": {}
         },
         {
           "label": "Eje4",
           "column_a": "26",
           "column_b": "31",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.9428571428571428
-          }
+          "beam": {}
         },
         {
           "label": "Eje5",
           "column_a": "16",
           "column_b": "21",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.9428571428571428
-          }
+          "beam": {}
         },
         {
           "label": "Eje6",
           "column_a": "6",
           "column_b": "11",
-          "beam": {
-            "b_m": 0.25,
-            "h_m": 0.9428571428571428
-          }
+          "beam": {}
         }
       ],
       "top_cover": {},
-      "search": {}
+      "search": {},
+      "far_lines": [
+        {
+          "label": "C4",
+          "longitudinal_direction": "Y",
+          "columns": [
+            {
+              "label": "79"
+            },
+            {
+              "label": "84"
+            },
+            {
+              "label": "89"
+            },
+            {
+              "label": "94"
+            }
+          ]
+        }
+      ]
     }
   },
   "origen_v1": null

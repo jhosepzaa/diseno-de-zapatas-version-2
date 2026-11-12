@@ -213,6 +213,8 @@ def correr_caso(caso: Caso, cliente=None, cfg=None, saldo_usd=None) -> dict:
     from agente.sesion import Sesion
 
     cfg = cfg or cfg_mod.leer()
+    if saldo_usd is not None and cfg.modelo not in TARIFA:
+        raise ValueError("No hay tarifa configurada para reservar el costo de este modelo.")
     sesion = Sesion(copy.deepcopy(caso.proyecto()))
     turnos, inicio = [], time.time()
     def cabe(uso, mensajes, sistema, herramientas):
@@ -230,7 +232,7 @@ def correr_caso(caso: Caso, cliente=None, cfg=None, saldo_usd=None) -> dict:
                                 permitir_llamada=cabe if saldo_usd is not None else None)
         turno['pregunta'] = m
         turnos.append(turno)
-        if turno['motivo_fin'] == 'tope_costo':
+        if turno['motivo_fin'] == 'tope_costo' or turno['error_api']:
             break
     r = {"id": caso.id, "descripcion": caso.descripcion, "modelo": cfg.modelo, "turnos": turnos,
          "segundos": round(time.time() - inicio, 1)}
@@ -243,7 +245,8 @@ def correr_caso(caso: Caso, cliente=None, cfg=None, saldo_usd=None) -> dict:
     for nombre, f in caso.comprobaciones:
         ok, detalle = f(r)
         r["comprobaciones"].append({"nombre": nombre, "ok": ok, "detalle": detalle})
-    r["aprobado"] = all(c["ok"] for c in r["comprobaciones"])
+    completos = all(not t['error_api'] and t['motivo_fin'] != 'tope_costo' for t in turnos)
+    r["aprobado"] = completos and all(c["ok"] for c in r["comprobaciones"])
     return r
 
 
@@ -255,7 +258,7 @@ def correr(ids: list[str] | None = None, cliente=None, cfg=None, saldo_usd=None)
         resultados.append(r)
         if saldo_usd is not None:
             saldo_usd -= r['costo_usd_calculado']
-            if saldo_usd <= 0 or any(t['motivo_fin']=='tope_costo' for t in r['turnos']):
+            if saldo_usd <= 0 or any(t['error_api'] or t['motivo_fin']=='tope_costo' for t in r['turnos']):
                 break
     costos = [r["costo_usd_calculado"] for r in resultados if r["costo_usd_calculado"] is not None]
     return {"resultados": resultados, "aprobados": sum(r["aprobado"] for r in resultados), "casos": len(resultados),
@@ -281,7 +284,7 @@ def informe_md(datos: dict) -> str:
 def main(argv: list[str]) -> int:
     from agente import config
 
-    if not any(nombre in os.environ for nombre in ('ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_PROFILE')):
+    if not config.hay_credenciales():
         print("No hay clave de API (ANTHROPIC_API_KEY): la evaluación no se corre.")
         return 2
     salida = Path(argv[1]) if len(argv) > 1 else Path.cwd() / "evaluacion_agente"

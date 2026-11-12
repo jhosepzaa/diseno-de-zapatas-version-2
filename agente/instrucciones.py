@@ -144,12 +144,13 @@ proyectista lo declaró; no determina d ni verifica la viga. El ajuste automáti
 peralte ya existe en el motor mediante depth_search, con recubrimiento y estribo declarados.
 Sin depth_search, la sección sigue fija: no afirmes que el programa aumentó h o calculó d.
 V1 modificó la regla anterior de ancho máximo igual a columna; no presentes esa regla
-histórica como la vigente del edificio. La adaptación de la plantilla y el derivador de
-planta a V1/V2 y a la combinada de cuatro columnas sigue pendiente. V3 con dos combinadas
+histórica como la vigente del edificio. V3 con dos combinadas
 no resolvió la planta: se solapaban. El motor ya resuelve una combinada de cuatro columnas
 79+84+89+94 y ejes vía con dos vanos físicos por eje (V3-d a V3-g,
 docs/fase13_v3_combinada_lejana.md §9).
-La planta todavía no la deriva hasta cerrar la parte B. En ejes de tres huellas, peso
+La planta deriva la combinada de cuatro columnas desde los centros reales. Revisa los
+dos vanos físicos por eje y sus huellas finales, las declaraciones y el estado del grupo.
+Los predimensionamientos son propuestas. En ejes de tres huellas, peso
 EXPLÍCITO y depth_search se rechazan con 422: no cambies declaraciones para eludirlo.
 Las 12 aceptadas del ensayo del motor no son resultados del archivo importado.
 Nunca llames conforme a una huella que invade la calle.

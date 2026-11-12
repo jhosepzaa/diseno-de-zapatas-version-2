@@ -4,7 +4,23 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-12.
 
-## Conexión real del agente · 2026-11-12 · tope de tres intentos agotado
+## Agente real y enlace de cuatro columnas · 2026-11-12
+
+La nueva escalera aceptó herramientas en nivel simples con una llamada real. C4 terminó
+con cinco de seis comprobaciones automáticas aprobadas y 1,056572 USD calculados. T2
+conservó NO VERIFICADA y reveló la acción de rigidez incorrecta en la tabla compartida.
+Las conversaciones, hallazgos manuales y correcciones están en docs/c4_evaluacion_agente.md.
+El crédito restante se reserva al proyectista.
+
+La parte B deriva C4 (79+84+89+94) desde el archivo importado, reconstruye la huella final
+y ambos vanos de cada eje vía, y permite revisar y guardar las declaraciones. Regresión
+completa de 3338 aprobadas/4 omitidas, regresión final de las carpetas afectadas de
+384/1, 201 Vitest, lint, build y recorrido local de navegador aprobados. El edificio
+conserva datos de vigas, recubrimiento y ganchos por declarar. Dos ajustes de la interfaz
+compartida esperan a la sesión principal. Detalle y alcance en
+docs/plan_enlace_v3_cuatro_planta_2026_11_11.md.
+
+## Conexión real anterior · 2026-11-12 · resuelta por la escalera posterior
 
 El proceso ya detecta la variable, sin consultar su valor. La API rechazó los tres
 intentos autorizados: exceso de uniones, gramática demasiado grande y variantes anyOf

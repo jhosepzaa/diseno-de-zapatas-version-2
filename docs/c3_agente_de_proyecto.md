@@ -94,16 +94,15 @@ Qué hace cada tarjeta aceptada:
   - la conversación muestra la herramienta usada y la tarjeta, y Aceptar devuelve el proyecto;
   - Rechazar solo cambia la tarjeta.
 
-**Lo que NO está probado:** el criterio del modelo real. Que pregunte por μ, que no llame
-conforme a una NO VERIFICADA y que diga «fuera de alcance» son las pruebas trampa de C4, y
-necesitan la clave.
+El 2026-11-12 se ejecutaron las seis conversaciones reales. El informe de C4 conserva
+las respuestas y las observaciones manuales, incluido el fallo de T2.
 
 ## 6. Pendiente
 
 - **Montaje y tabla de pendientes:** resueltos en entregas posteriores; el panel está en
   la pestaña 04 y la sesión importa `api.pendientes`, sin duplicar su tabla.
-- **C4:** evaluación con la API real (pruebas trampa, plantas de Aragón y costo medido). Hace
-  falta la clave en el servidor.
+- **C4:** cinco de seis casos pasaron sus comprobaciones automáticas. Conciliación del
+  costo calculado pendiente de la facturación del proyectista. Ver [informe C4](c4_evaluacion_agente.md).
 
 ## 7. Preparación de API, parte A · 2026-11-11
 

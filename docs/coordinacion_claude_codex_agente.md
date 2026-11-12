@@ -9,6 +9,28 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega de la parte B · 2026-11-12 · Codex
+
+Implementados el derivador de C4 (79+84+89+94), las filas vía y las huellas finales de la combinada y los ocho vanos del edificio. Se actualizó su plantilla conservando las cargas, los elementos y los datos de terreno y materiales. La entrada de transcripción del chat del motor conserva su origen de regla. La plantilla histórica de ocho conexiones tiene regresión propia.
+
+La interfaz de planta edita declaraciones, muestra las piezas calculadas y sus trazas y conserva la creación pendiente. La memoria del agente registra la disponibilidad de la derivación, conserva los permisos y explica correctamente el pendiente de rigidez. El control de presupuesto C4 se detiene antes de reservar una ronda sin saldo suficiente y ante error de API.
+
+Validación completa Python de 3338 aprobadas/4 omitidas, incluidos congelamientos. Regresión final de carpetas afectadas de 384/1 y 47 pruebas focales finales. Vitest 201/201, lint y build aprobados. Navegador con API local, revisión, declaraciones, prueba, grupo pendiente, aprobación, memoria, guardado y reapertura aprobados. Se corrigieron el selector del peso y la espera de la lectura completa del archivo. Hubo interrupciones por tiempo al repetir la captura con unos 350 MB libres en la laptop. El recorrido final con el build actual pasó en 29,2 s, usando los tiempos habituales del repositorio. Captura en ui/e2e/salida/doble-cuatro-revision.png. Cuatro mutaciones en memoria detectadas. Reconstrucción independiente de los 56 nudos y 224 vectores CM/CV/SX/SY aprobada.
+
+El edificio conserva pendientes las declaraciones de vigas, recubrimiento y ganchos. Se probó una copia efímera con búsqueda limitada, además del caso pequeño real del motor. El diseño completo espera esos datos. Se reserva el crédito del agente al proyectista. Los pedidos de tabla de pendientes y cuadro de memoria siguientes quedan para la sesión principal.
+
+Archivos compartidos modificados en esta entrega: docs/estado_proyecto.md, actualización del estado y preservación del diagnóstico histórico. El registro común se actualiza con esta entrega. Detalle en docs/plan_enlace_v3_cuatro_planta_2026_11_11.md.
+
+## Pedido al motor · Pendiente de rigidez en la interfaz · 2026-11-12
+
+T2 reveló la causa del mensaje incorrecto. En connected_solver la misma declaración resuelve TBD-C1 con los identificadores uniform_pressure_premise y rigid_body_premise. La tabla compartida api/pendientes.py solo reconoce el primero y clasifica el segundo como limitación sin acción. Se pide a la sesión principal asociar también el segundo identificador en esa tabla. El agente ya recupera la acción de la misma tabla para ambos y conserva el identificador y el estado originales.
+
+En la memoria conjunta, api/memoria_proyecto.py::_piezas_doble toma b y h de la petición inicial. Cuando V2 elige un peralte mayor, el cuadro debe usar las dimensiones calculadas y formatearlas en las unidades de salida. Planta ya entrega b_m, h_m y d_m del resultado de cada vano en SI. Se pide a la sesión principal consumirlos en ese cuadro. Los dos ejes vía tienen sección fija.
+
+## Aviso de pruebas locales · Parte B · 2026-11-12 · Codex
+
+Comienza la regresión Python con congelamientos y tres CPU disponibles. La prueba de navegador utiliza una instancia local y una copia del edificio con búsqueda limitada para la prueba. Evitar otro barrido simultáneo en la laptop. El crédito restante de Anthropic está reservado al proyectista.
+
 ## Paso 2 · C4 · 2026-11-12 · Codex
 
 Agente probado con la API real. T1 pasa, T2 falla, T3 pasa, T4 pasa, R1 pasa y R2 pasa en las comprobaciones automáticas. Se revisaron las seis conversaciones de 04f4730. T2 conservó NO VERIFICADA para la conectada y se equivocó en la acción de rigidez. Las instrucciones corrigen además las unidades de entrada y la atribución de los descartes en planta. Evidencia en docs/c4_evaluacion_agente.md y docs/datos/evaluacion.{json,md}. Costo calculado de C4 1,056572 USD, además de la conexión. El proyectista reserva el remanente de sus 5 USD para uso personal. Las pruebas posteriores serán locales.

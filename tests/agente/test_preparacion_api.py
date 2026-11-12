@@ -209,11 +209,11 @@ def test_diagnostico_no_publica_cabeceras(detalle):
     assert 'DATO_PRIVADO' not in mensaje_api(error(400, detalle))
 
 
-def test_motor_recibido_no_es_planta_derivada():
+def test_planta_derivada_no_equivale_al_resultado_del_ensayo():
     from agente.conocimiento import consultar
     from agente.instrucciones import SISTEMA
     d = next(f for f in consultar() if f['id'] == 'D13-4')['contenido']
     for texto in (d, SISTEMA):
         assert 'motor ya resuelve' in texto
-        assert 'parte B' in texto and '12 aceptadas' in texto
+        assert 'planta deriva la combinada de cuatro columnas' in texto and '12 aceptadas' in texto
         assert 'está en desarrollo' not in texto

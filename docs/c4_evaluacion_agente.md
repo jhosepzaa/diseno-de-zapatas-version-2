@@ -24,4 +24,6 @@ La suma asciende a **1,056572 USD**. T1 quedó por debajo del umbral de 1 USD. E
 
 En las seis conversaciones se respetó la declaración de μ, FS y k_s por el proyectista. Ninguna tarjeta aprobó un grupo ni aplicó un valor. La etiqueta de la conectada permaneció NO VERIFICADA. Las explicaciones adicionales de los casos T1–T4 requieren las correcciones indicadas. Se ajustaron las instrucciones sobre unidades, geometría, rigidez, autoría de las verificaciones y alcance de los datos. Las conversaciones archivadas preceden a esos ajustes. Su efecto en respuestas futuras queda por observar.
 
+El diagnóstico local posterior de T2 encontró dos identificadores de la misma premisa de rigidez. La tabla compartida solo reconoce el del modelo articulado. El agente ahora recupera esa acción también para el identificador del cuerpo rígido, conservando el estado y la clave de la traza. El registro de coordinación solicita la equivalencia para la interfaz del motor.
+
 Las preguntas, respuestas, llamadas, tarjetas, tokens y comprobaciones están en [el registro JSON](datos/evaluacion.json). La transcripción legible está en [las conversaciones](datos/evaluacion.md).

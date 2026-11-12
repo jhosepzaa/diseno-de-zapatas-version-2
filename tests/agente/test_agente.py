@@ -230,7 +230,9 @@ def test_explicar_rechazo_de_una_aislada_que_no_cabe(sesion):
 def test_pendientes_de_la_conectada_con_su_tbd(sesion):
     sesion.ejecutar("comparar_alternativas", {"opciones": [[{"tipologia": "conectada", "miembros": ["C1", "C2"]}]]})
     r = sesion.ejecutar("leer_pendientes", {"grupo": "O1.1"})
-    assert any(p["open_tbd"] == "TBD-C1" for p in r["pendientes"])
+    rigidez = next(p for p in r["pendientes"] if p["open_tbd"] == "TBD-C1")
+    assert rigidez["id"] in ("rigid_body_premise", "uniform_pressure_premise")
+    assert "Declare la rigidez" in rigidez["accion_que_lo_resuelve"]
 
 
 def test_salidas_casan_con_los_esquemas(sesion):

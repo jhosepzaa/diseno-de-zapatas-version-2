@@ -73,7 +73,10 @@ def probar(req:Entrada):
     try:
         p,ms,peticion,dto,faltan=_preparar(req)
         ev=evaluar(p,'prueba-doble','doble_lindero',ms,peticion)
+        alternativas = (ev.resultado.respuesta or {}).get('top', []) if ev.resultado else []
         return dict(evaluacion=fila(ev),peticion=peticion,
+                    piezas=ev.elegida.fila if ev.elegida else None,
+                    traza_motor=next((a['trace'] for a in alternativas if ev.elegida and a['id']==ev.elegida.id),[]),
                     traza_rechazadas={id_:[t.model_dump(mode='json') for t in ts] for id_,ts in ev.traza_descartadas.items()})
     except (ValueError,KeyError) as exc:
         raise HTTPException(422,detail=str(exc)) from exc
@@ -90,8 +93,11 @@ def guardar_plantilla(req:Entrada):
             base[l]=dict(label=v['label'],edge=v['edge'],strip={k:x for k,x in v['strip'].items()
                 if k in ('rigid_body_declaration','wall_side_anchorage_declared','top_hook_type_transverse')})
         base['beams']=[]
+        if peticion.get('far_lines'):
+            base['far_lines'] = [{**{k:x for k,x in l.items() if k not in ('columns','start_clearance_m')},
+                                  'columns':[{'label':c['label']} for c in l['columns']]} for l in peticion['far_lines']]
         for v in peticion['beams']:
-            b={k:copy.deepcopy(v[k]) for k in ('label','column_a','column_b','beam') if k in v}
+            b={k:copy.deepcopy(v[k]) for k in ('label','column_a','column_b','beam','depth_search','via_line') if k in v}
             b['beam'].pop('concrete_unit_weight_kNm3',None)  # es el material único del proyecto
             if v.get('far_footing'):
                 b['far_footing']={k:x for k,x in v['far_footing'].items() if k in ('label','B_m','L_m','h_m','hook_type_x','hook_type_y','top_hook_type_x','top_hook_type_y')}

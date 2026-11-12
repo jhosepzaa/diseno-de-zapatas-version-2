@@ -115,6 +115,7 @@ RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
     "grupos.*.peticion.beams*",
     "grupos.*.peticion.line_a*",
     "grupos.*.peticion.line_b*",
+    "grupos.*.peticion.far_lines*",
     "elementos.*.tension_punching_declared",
     "revision_lindero*",
     "terreno.suelo*",

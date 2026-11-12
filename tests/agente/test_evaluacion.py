@@ -110,3 +110,11 @@ def test_sin_clave_no_se_corre(monkeypatch, tmp_path):
     for v in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
         monkeypatch.delenv(v, raising=False)
     assert ev.main(["x", str(tmp_path)]) == 2
+
+
+def test_saldo_insuficiente_conserva_el_credito_y_detiene_los_casos():
+    cli = Simulado([])
+    datos = ev.correr(["T1","T2"], cliente=cli, cfg=CFG, saldo_usd=.01)
+    assert datos['casos']==1 and datos['aprobados']==0
+    assert datos['costo_usd_calculado_total']==0
+    assert datos['resultados'][0]['turnos'][0]['motivo_fin']=='tope_costo'

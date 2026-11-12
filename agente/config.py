@@ -58,6 +58,4 @@ def leer() -> Config:
 
 def hay_credenciales() -> bool:
     """¿Puede el servidor llamar a la API? Clave en el entorno o perfil de `ant`."""
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return bool(os.environ.get("ANTHROPIC_PROFILE"))
+    return not {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"}.isdisjoint(os.environ)

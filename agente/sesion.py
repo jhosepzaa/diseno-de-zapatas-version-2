@@ -223,13 +223,19 @@ class Sesion:
                 muDeclarado=(peticion.get('soil') or {}).get('mu_friction_soil_concrete') is not None,
                 factorPesoVigaDeclarado=(peticion.get('beam') or {}).get('self_weight_dead_load_factor') is not None,
             )
-            acciones = {(p.ambito, p.clave.split(':', 1)[1]): p.comoResolver
+            acciones = {(p.ambito, p.clave.removeprefix(f'{p.ambito or ""}:')): p
                         for p in pendientes_no_verificado(traza_motor, contexto)}
             for t in traza_motor:
                 if t.get("status") == "NO VERIFICADO":
+                    accion = acciones[(t.get('scope'), t['id'])]
+                    # Ambos modelos del connected_solver levantan TBD-C1 con la misma
+                    # declaración. Conservar la clave real incluso con la tabla antigua.
+                    if accion.tipo == 'limitacion' and t['id']=='rigid_body_premise' and t.get('open_tbd')=='TBD-C1':
+                        alias = dict(t, id='uniform_pressure_premise')
+                        accion, = pendientes_no_verificado([alias], contexto)
                     pendientes.append({"grupo": ev.clave, "scope": t.get("scope") or "", "id": t["id"],
                                        "descripcion": t["description"], "open_tbd": t.get("open_tbd"),
-                                       "accion_que_lo_resuelve": acciones[(t.get('scope'), t['id'])]})
+                                       "accion_que_lo_resuelve": accion.comoResolver})
         return {"pendientes": pendientes}
 
     def _explicar_rechazo(self, d: herramientas.ExplicarRechazoEntrada) -> dict:

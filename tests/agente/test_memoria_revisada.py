@@ -35,7 +35,8 @@ def test_aceptar_una_tarjeta_no_infiere_una_preferencia_ni_aprueba_pendientes():
 
 def test_agente_no_puede_responder_L5_L9_ni_peso_o_rigidez_por_memoria():
     for ruta in ('elementos.56.tension_punching_declared','grupos.G1.peticion.line_a.strip.wall_side_anchorage_declared',
-                 'grupos.G1.peticion.beams.0.beam.self_weight_mode','plantillas.doble_lindero.beams.0.beam.d_m'):
+                 'grupos.G1.peticion.beams.0.beam.self_weight_mode','plantillas.doble_lindero.beams.0.beam.d_m',
+                 'grupos.G1.peticion.far_lines.0.width_max_m','grupos.G1.peticion.far_lines.0.start_clearance_m'):
         assert ruta_prohibida_al_agente(ruta)
         with pytest.raises(ValidationError):
             ProponerEntrada(accion='cambiar_dato',resumen='Cambiar',justificacion='Prueba',cambios=[dict(ruta=ruta,valor=True)])
