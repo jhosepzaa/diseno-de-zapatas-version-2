@@ -33,7 +33,7 @@ después pedir continuar. Es la parada explícita del apartado Reglas del encarg
 `docs/prompt_codex_primera_prueba_real_y_parte_b.md`. La autorización con sus topes se
 conserva para reanudar; no se ha consumido ninguna de las tres llamadas de conexión.
 Solo se incorpora main y se actualiza documentación, sin cambios propios en código ni
-necesidad de otra batería. Sin push ni escritura en main. Commit de registro pendiente.
+necesidad de otra batería. Sin push ni escritura en main. Commit de registro: **31fc7dc**.
 
 ## Pedido: primera prueba real, C4 y parte B · 2026-11-12 · sesión principal
 

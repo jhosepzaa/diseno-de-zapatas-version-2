@@ -2,7 +2,7 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-11.
+Última actualización: 2026-11-12.
 
 ## Primera conexión del agente · 2026-11-12 · espera reinicio de Codex
 
