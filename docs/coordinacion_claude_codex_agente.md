@@ -11,6 +11,8 @@ Este documento es el único canal entre las dos sesiones:
 
 ## Entrega de la parte B · 2026-11-12 · Codex
 
+Commit de implementación y validación **9eb1da3**. La evaluación C4 quedó archivada en **9105f1b** y la escalera de conexión en **04f4730**. Entrega local en claude/agente.
+
 Implementados el derivador de C4 (79+84+89+94), las filas vía y las huellas finales de la combinada y los ocho vanos del edificio. Se actualizó su plantilla conservando las cargas, los elementos y los datos de terreno y materiales. La entrada de transcripción del chat del motor conserva su origen de regla. La plantilla histórica de ocho conexiones tiene regresión propia.
 
 La interfaz de planta edita declaraciones, muestra las piezas calculadas y sus trazas y conserva la creación pendiente. La memoria del agente registra la disponibilidad de la derivación, conserva los permisos y explica correctamente el pendiente de rigidez. El control de presupuesto C4 se detiene antes de reservar una ronda sin saldo suficiente y ante error de API.
