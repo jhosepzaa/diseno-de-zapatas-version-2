@@ -47,6 +47,30 @@ def test_el_cuadro_tiene_las_dos_corridas_y_cada_viga():
     assert f"As⁻ = {viga['As_negative_m2'] * 1e4:.2f} cm²" in filas[2][4]
 
 
+def test_la_viga_del_cuadro_lleva_la_seccion_del_resultado_y_no_la_de_la_peticion():
+    """Pedido de planta (2026-11-12): con V2 el motor puede elegir un peralte mayor que el de la petición.
+    El cuadro usa el b y el h del resultado, en las unidades de salida."""
+    import copy
+
+    ev, _ = _evaluacion()
+    u = ReportUnits()
+    viga = ev.elegida.fila["beams"][0]
+    assert viga.get("h_m") is not None and viga.get("b_m") is not None
+    fila = next(f for f in piezas_del_cuadro(ev, u) if f[0] == "Viga 1")
+    assert fila[1] == f"b = {u.fmt(viga['b_m'], 'length', 2)}" and fila[3] == f"h = {u.fmt(viga['h_m'], 'length', 2)}"
+    # Un resultado con otro peralte que la petición: manda el resultado.
+    otra = copy.deepcopy(ev)
+    otra.elegida.fila["beams"][0]["h_m"] = viga["h_m"] + 0.25
+    fila = next(f for f in piezas_del_cuadro(otra, u) if f[0] == "Viga 1")
+    assert fila[3] == f"h = {u.fmt(viga['h_m'] + 0.25, 'length', 2)}"
+    # Sin la sección en el resultado, la declarada en la petición.
+    for campo in ("b_m", "h_m", "d_m"):
+        otra.elegida.fila["beams"][0].pop(campo, None)
+    fila = next(f for f in piezas_del_cuadro(otra, u) if f[0] == "Viga 1")
+    declarada = otra.peticion["beams"][0]["beam"]
+    assert fila[3] == f"h = {declarada['h_m']:.2f}"
+
+
 def test_el_cuadro_lista_la_combinada_del_extremo_de_la_viga():
     ev, _ = _evaluacion(_peticion_con_combinada())
     filas = piezas_del_cuadro(ev, ReportUnits())

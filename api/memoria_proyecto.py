@@ -383,8 +383,12 @@ def _piezas_doble(ev: Evaluacion, fila: dict, u: ReportUnits) -> list[list[str]]
     vigas = {v.get("label"): v.get("beam") or {} for v in pet.get("beams", [])}
     for v in fila.get("beams", []):
         b = vigas.get(v["label"]) or vigas.get(v["label"].split("/")[0], {})  # un eje de tres huellas: «1/A»
-        filas.append([f"Viga {_e(v['label'])}", f"b = {_num(b.get('b_m'))}", f"vano {L(v['clear_span_m'])}",
-                      f"h = {_num(b.get('h_m'))}", f"As⁻ = {v['As_negative_m2'] * 1e4:.2f} cm²",
+        # La sección es la del RESULTADO cuando la planta la entrega (en SI): con V2 el peralte elegido puede
+        # ser mayor que el de la petición. Sin ella, la declarada en la petición, en sus unidades.
+        ancho = L(v["b_m"]) if v.get("b_m") is not None else _num(b.get("b_m"))
+        canto = L(v["h_m"]) if v.get("h_m") is not None else _num(b.get("h_m"))
+        filas.append([f"Viga {_e(v['label'])}", f"b = {ancho}", f"vano {L(v['clear_span_m'])}",
+                      f"h = {canto}", f"As⁻ = {v['As_negative_m2'] * 1e4:.2f} cm²",
                       f"As⁺ = {v['As_positive_m2'] * 1e4:.2f} cm²", "—"])
     return filas
 

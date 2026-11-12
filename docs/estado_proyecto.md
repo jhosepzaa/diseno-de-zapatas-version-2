@@ -6,6 +6,8 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 ## Agente real y enlace de cuatro columnas · 2026-11-12
 
+**Integrado en `main` el 2026-11-12 (merge `a979f1b`, respaldo `respaldo-main-antes-agente-parte-b-20261112`)**, con los dos pedidos de la planta resueltos en el commit siguiente: `api/pendientes.py` da a `rigid_body_premise` la misma acción que a `uniform_pressure_premise` (la levanta la misma declaración de §15.2.6), y el cuadro de la memoria conjunta toma b y h de la viga del resultado cuando la planta los entrega. Sobre `main`: agente, planta y congelamiento 556 aprobadas / 3 omitidas antes de los arreglos y 445 / 3 (planta y congelamiento) más 122 (agente, pendientes y memoria) después; 201 Vitest, tipos y lint limpios; `ui/dist` recompilada. La batería completa de Python es la de la sesión de planta (3338 / 4 / 0), sobre el mismo árbol salvo esos dos arreglos.
+
 La nueva escalera aceptó herramientas en nivel simples con una llamada real. C4 terminó
 con cinco de seis comprobaciones automáticas aprobadas y 1,056572 USD calculados. T2
 conservó NO VERIFICADA y reveló la acción de rigidez incorrecta en la tabla compartida.

@@ -53,6 +53,16 @@ def test_conectada_rigidez_par_puro_y_peso_propio_de_la_viga():
     assert "z_b" in zb.comoResolver
 
 
+def test_la_premisa_de_rigidez_tiene_la_misma_accion_en_los_dos_modelos_de_analisis():
+    """Pedido de planta (2026-11-12, caso T2 de C4): con CUERPO_RIGIDO la premisa se llama
+    `rigid_body_premise` y salía como limitación sin acción, cuando la levanta la misma declaración."""
+    articulado = pendientes_no_verificado([entrada("uniform_pressure_premise", scope="sistema")], ctx())[0]
+    rigido = pendientes_no_verificado([entrada("rigid_body_premise", scope="sistema")], ctx())[0]
+    assert rigido.tipo == "dato" and "§15.2.6" in rigido.comoResolver
+    assert rigido.comoResolver == articulado.comoResolver
+    assert rigido.clave == "sistema:rigid_body_premise"
+
+
 def test_lo_que_no_depende_de_un_dato_se_dice_como_limitacion():
     for id_ in ("punching", "transverse_strip_C1", "beam_confinement"):
         p = pendientes_no_verificado([entrada(id_)], ctx())[0]

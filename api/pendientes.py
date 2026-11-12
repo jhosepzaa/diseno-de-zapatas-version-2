@@ -77,7 +77,10 @@ def _como_resolver(id_: str, ctx: ContextoPendientes) -> tuple[TipoPendiente, st
             "declarado corresponde a B×L. Si su estudio de suelos da el qadm válido para el área "
             "efectiva, marque «qadm declarado para el área efectiva» en Datos › Suelo."
         )
-    if id_ == "uniform_pressure_premise":
+    # La premisa de §15.2.6 se llama `uniform_pressure_premise` en el modelo ARTICULADO y
+    # `rigid_body_premise` en CUERPO_RIGIDO y en el eje de tres huellas del doble lindero. Las dos las
+    # levanta la misma declaración, `beam.stiffness_declaration` (connected_solver, via_axis).
+    if id_ in ("uniform_pressure_premise", "rigid_body_premise"):
         return "dato", (
             "Declare la rigidez de la viga en Datos › Viga de conexión › «Rigidez de la viga "
             "(§15.2.6)» si su modelo satisface E.060 §15.2.6. Es una declaración suya: el programa "
