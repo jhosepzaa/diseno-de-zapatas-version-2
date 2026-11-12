@@ -25,7 +25,7 @@ import {
 } from "./lib/archivoPlanta";
 import Terreno from "./components/Terreno";
 import { deshacer, historial, registrar, rehacer } from "./lib/lote";
-import { borradorVacio, recordarPlanta, recuperarPlanta } from "./lib/proyectoPlanta";
+import { borradorVacio, recordarPlanta, recuperarPlanta, type BorradorPlanta } from "./lib/proyectoPlanta";
 // Carga diferida: three y @react-three se descargan solo al dibujar.
 const FoundationViewer = lazy(() => import("./components/FoundationViewer"));
 import { type SaludUI } from "./components/Inicio";
@@ -350,6 +350,10 @@ export default function App() {
   // Último diseño de la planta: sobrevive a ir y volver del diseño individual.
   const [disenoPlanta, setDisenoPlanta] = useState<{ firma: string; r: DisenoPlanta } | null>(null);
   const [planta, setPlanta] = useState(() => historial(recuperarPlanta() ?? borradorVacio()));
+  // La grilla de dibujo del terreno no va en el archivo del proyecto: lo que devuelve la API o una
+  // tarjeta del agente no la trae. Se conserva la vigente, salvo que el cambio la nombre (Terreno).
+  const cambiarPlanta = useCallback((b: BorradorPlanta) => setPlanta((h) => registrar(
+    h, "grilla" in b ? b : { ...b, grilla: h.presente.grilla })), []);
   useEffect(() => { recordarPlanta(planta.presente); }, [planta.presente]);
   // Un proyecto que empezó sin columnas y recibe la primera (a mano, de ETABS o del agente) pasa
   // a abrir la pestaña 03 en el proyecto, como si se hubiera abierto ya con columnas. Antes se
@@ -1013,7 +1017,7 @@ export default function App() {
       {pestana === "cimentacion" && vista03 === "proyecto" && (
         <ProyectoCimentaciones
           borrador={planta.presente}
-          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          onCambio={cambiarPlanta}
           reference={reference}
           onIndividual={abrirGrupoEnIndividual}
           onDisenoIndividual={() => setVista03("individual")}
@@ -1024,13 +1028,13 @@ export default function App() {
       )}
 
       {pestana === "cimentacion" && vista03 === "doble" && (
-        <DobleProyecto borrador={planta.presente} onCambio={(b)=>setPlanta(h=>registrar(h,b))} peticionInicial={peticionDoble} onVolver={() => setVista03("proyecto")} />
+        <DobleProyecto borrador={planta.presente} onCambio={cambiarPlanta} peticionInicial={peticionDoble} onVolver={() => setVista03("proyecto")} />
       )}
 
       {pestana === "columnas" && (
         <ColumnasPlacas
           borrador={planta.presente}
-          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          onCambio={cambiarPlanta}
           onDeshacer={() => setPlanta(deshacer)}
           onRehacer={() => setPlanta(rehacer)}
           puedeDeshacer={planta.pasado.length > 0}
@@ -1045,7 +1049,7 @@ export default function App() {
         <div style={{ display: pestana === "agente" ? "contents" : "none" }}>
           <PestanaAgente
             borrador={planta.presente}
-            onCambio={(b) => setPlanta((h) => registrar(h, b))}
+            onCambio={cambiarPlanta}
           />
         </div>
       )}
@@ -1053,7 +1057,7 @@ export default function App() {
       {pestana === "terreno" && (
         <Terreno
           borrador={planta.presente}
-          onCambio={(b) => setPlanta((h) => registrar(h, b))}
+          onCambio={cambiarPlanta}
           onDeshacer={() => setPlanta(deshacer)}
           onRehacer={() => setPlanta(rehacer)}
           puedeDeshacer={planta.pasado.length > 0}

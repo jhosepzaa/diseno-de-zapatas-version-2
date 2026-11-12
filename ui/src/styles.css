@@ -1857,6 +1857,28 @@ code.tbd, .tbd {
 .terreno-plano .vertice text { fill: var(--mute); font-family: var(--mono); pointer-events: none; }
 .terreno-plano .mas circle { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: copy; }
 .terreno-plano .mas text { fill: var(--acc); font-family: var(--mono); pointer-events: none; }
+/* Grilla de ejes del terreno: ayuda de dibujo. No recibe el puntero. */
+.terreno-plano .grilla .eje line { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 12 5 2 5; vector-effect: non-scaling-stroke; }
+.terreno-plano .grilla .eje circle { fill: var(--panel); stroke: var(--mute); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.terreno-plano .grilla .eje text { fill: var(--ink); font-family: var(--mono); font-weight: 600; }
+.terreno-plano .grilla .tramo { fill: var(--mute); font-family: var(--mono); }
+.terreno-plano .grilla .eje.on line { stroke: var(--acc); stroke-width: 2; stroke-dasharray: none; }
+.terreno-plano .grilla .eje.on circle { stroke: var(--acc); fill: var(--acc-soft); }
+.terreno-plano .grilla .eje.on text { fill: var(--acc); }
+.grilla-panel { display: flex; flex-direction: column; gap: 8px; }
+.grilla-panel h3 { font: 600 12px var(--sans); color: var(--ink); margin: 6px 0 0; }
+.grilla-panel .check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--ink); line-height: 1.35; }
+.grilla-panel .check input { margin-top: 2px; flex: none; }
+.grilla-regular { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grilla-regular label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--mute); }
+.grilla-regular input { width: 100%; min-width: 0; font-variant-numeric: tabular-nums; }
+.tabla-grilla { margin-bottom: 0; }
+.tabla-grilla td:first-child { white-space: nowrap; }
+.grilla-acciones { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.grilla-acciones span { margin-left: auto; font: 500 11.5px var(--mono); color: var(--mute); font-variant-numeric: tabular-nums; }
+.grilla-botones { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.grilla-botones .cima-btn { justify-content: center; }
+.sitio-sismico { display: flex; flex-direction: column; gap: 8px; }
 .terreno-plano .norte path { fill: var(--ink); }
 .terreno-plano .norte text { fill: var(--ink); font-family: var(--mono); }
 .terreno-plano .norte line { stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; }
@@ -2031,3 +2053,6 @@ code.tbd, .tbd {
 .doble-tabla th, .doble-tabla td { padding: 4px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .doble-tabla tr.sel { background: var(--acc-ring); }
 .doble-lista { margin: 4px 0 0; padding-left: 18px; }
+
+/* Botón de la cinta que conmuta (grilla visible, imán). */
+.cima-btn[aria-pressed="true"] { background: var(--acc-soft); border-color: var(--acc-ring); color: var(--acc); }

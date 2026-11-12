@@ -1,5 +1,6 @@
 import type { MaterialsInput, SoilInput, UnitsInput } from "./api";
 import type { ElementoPlanta } from "./elementos";
+import { grillaValida, type Grilla } from "./grilla";
 import type { Vertice } from "./lote";
 import { UNIDADES_APUNTES } from "./unidadesPredeterminadas";
 
@@ -44,6 +45,9 @@ export interface BorradorPlanta {
   /** Lo del archivo v2 que estas pestañas no editan (grupos, criterios, registro, plantillas).
    * Llega al aceptar una tarjeta del agente y se devuelve tal cual: la pantalla no lo pierde. */
   resto: Record<string, unknown>;
+  /** Grilla de ejes de la pestaña Terreno: ayuda de dibujo, en metros. Vive en el navegador; no va
+   * al archivo del proyecto ni la lee ningún cálculo (`lib/grilla.ts`). */
+  grilla?: Grilla;
 }
 
 export interface MaterialesBorrador extends Partial<Omit<MaterialsInput, 'fc_MPa' | 'fy_MPa'>> {
@@ -77,13 +81,14 @@ export function borradorVacio(): BorradorPlanta {
   };
 }
 
-/** Datos del EMS que todavía faltan, en el orden en que se piden en pantalla. */
+/** Datos del terreno que todavía faltan, en el orden en que se piden en pantalla.
+ *
+ * El tipo de suelo y la zona sísmica de E.030 NO están aquí: son opcionales, porque solo alimentan
+ * el aviso del art. 65.1 (DI-6) y ningún cálculo de la cimentación los lee. */
 export function faltantes(b: BorradorPlanta): string[] {
   const t = b.terreno;
   const f: string[] = [];
   if (t.lote.length < 3) f.push("límite del lote");
-  if (t.perfil_suelo == null) f.push("tipo de suelo");
-  if (t.zona_sismica == null) f.push("zona sísmica");
   if (t.suelo.qadm_kPa == null || t.suelo.qadm_kPa <= 0) f.push("qa");
   if (t.suelo.gamma_kNm3 == null || t.suelo.gamma_kNm3 <= 0) f.push("γ");
   if (t.suelo.Df_m == null || t.suelo.Df_m <= 0) f.push("Df");
@@ -97,7 +102,7 @@ export function faltantes(b: BorradorPlanta): string[] {
 
 /** Lo que falta para armar el archivo v2, en el orden en que se piden en pantalla. */
 export function faltantesProyecto(b: BorradorPlanta): string[] {
-  const f = faltantes(b).filter((x) => x !== "tipo de suelo" && x !== "zona sísmica");
+  const f = faltantes(b);
   if (b.materiales.fc_MPa == null || b.materiales.fc_MPa <= 0) f.push("f'c");
   if (b.materiales.fy_MPa == null || b.materiales.fy_MPa <= 0) f.push("fy");
   return f;
@@ -186,6 +191,7 @@ export function recuperarPlanta(): BorradorPlanta | null {
       elementos: Array.isArray(b.elementos) ? b.elementos : [],
       materiales: { ...borradorVacio().materiales, ...(b.materiales ?? {}) },
       resto: b.resto && typeof b.resto === "object" ? b.resto : {},
+      grilla: grillaValida(b.grilla) ? b.grilla : undefined,
     };
   } catch {
     return null;

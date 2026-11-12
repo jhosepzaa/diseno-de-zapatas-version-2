@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  PASOS_HISTORIAL, ajustar, area, deshacer, formaInicial, historial, insertarEnLado, lado,
+  PASOS_HISTORIAL, ajustar, area, centroide, deshacer, formaInicial, historial, insertarEnLado, lado,
   perimetro, quitar, registrar, rehacer,
 } from "./lote";
 
@@ -13,6 +13,17 @@ describe("geometría de dibujo del lote", () => {
     expect(area(formaInicial("L", 14, 12))).toBeCloseTo(168 - 7 * 6, 9);
     // Trapecio: bases 14 y 7, altura 12.
     expect(area(formaInicial("trapecio", 14, 12))).toBeCloseTo(((14 + 7) / 2) * 12, 9);
+  });
+
+  it("el rótulo va en el centroide del área, que en una L queda dentro del lote", () => {
+    expect(centroide(formaInicial("rect", 14, 12))).toEqual({ x: 7, y: 6 });
+    // L de 14 × 12 sin el cuarto posterior derecho: tres cuadrantes de 7 × 6.
+    const c = centroide(formaInicial("L", 14, 12));
+    expect(c.x).toBeCloseTo((3.5 + 10.5 + 3.5) / 3, 9);
+    expect(c.y).toBeCloseTo((3 + 3 + 9) / 3, 9);
+    // No depende del sentido de recorrido, y sin área no falla.
+    expect(centroide([...formaInicial("L", 14, 12)].reverse()).x).toBeCloseTo(c.x, 9);
+    expect(centroide([{ x_m: 0, y_m: 0 }, { x_m: 2, y_m: 0 }])).toEqual({ x: 1, y: 0 });
   });
 
   it("el área no depende del sentido de recorrido", () => {

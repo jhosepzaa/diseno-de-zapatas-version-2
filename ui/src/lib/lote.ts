@@ -51,6 +51,23 @@ export function area(v: Vertice[]): number {
   return Math.abs(s) / 2;
 }
 
+/** Centroide del área (fórmula del cordón): dónde rotular el lote. En un lote en L el centro del
+ * rectángulo envolvente cae sobre la esquina entrante; el centroide queda dentro. Con área nula,
+ * el promedio de los vértices. */
+export function centroide(v: Vertice[]): { x: number; y: number } {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < v.length; i++) {
+    const p = v[i], q = v[(i + 1) % v.length];
+    const k = p.x_m * q.y_m - q.x_m * p.y_m;
+    a += k; cx += (p.x_m + q.x_m) * k; cy += (p.y_m + q.y_m) * k;
+  }
+  if (Math.abs(a) < 1e-12) {
+    const n = Math.max(v.length, 1);
+    return { x: v.reduce((s, p) => s + p.x_m, 0) / n, y: v.reduce((s, p) => s + p.y_m, 0) / n };
+  }
+  return { x: cx / (3 * a), y: cy / (3 * a) };
+}
+
 export function lado(v: Vertice[], i: number): number {
   const a = v[i], b = v[(i + 1) % v.length];
   return Math.hypot(b.x_m - a.x_m, b.y_m - a.y_m);
