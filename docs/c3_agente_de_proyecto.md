@@ -14,7 +14,7 @@ Encargo: `docs/encargo_codex_agente.md` §4, C3. Decisión: DI-12 (el agente **s
 | Configuración | `agente/config.py` | Clave en `ANTHROPIC_API_KEY` del servidor local (o un perfil de `ant auth login`). Modelo `AGENTE_MODELO`, por defecto `claude-opus-5-5`; esfuerzo `AGENTE_ESFUERZO`, por defecto `high`; respaldo ante rechazo `AGENTE_RESPALDO` (activado); tope de rondas `AGENTE_MAX_RONDAS` (25). Nada de esto va al proyecto, al navegador ni a git |
 | Instrucciones | `agente/instrucciones.py` | Las reglas del encargo §3, escritas para el modelo. Texto estable, sin datos del proyecto, para que se cachee |
 | Sesión | `agente/sesion.py` | El proyecto, las lecturas de ETABS, las evaluaciones y las tarjetas. Ejecuta las **ocho** herramientas, validando cada entrada con su modelo de `planta/herramientas.py` |
-| Bucle | `agente/bucle.py` | Llama a la API de Anthropic (`anthropic` 2.3.0) en un bucle propio. Herramientas con `strict: true`, pensamiento adaptativo y esfuerzo explícito |
+| Bucle | `agente/bucle.py` | Selecciona las herramientas estrictas con AGENTE_ESTRICTO y envía el esquema original de las demás. La sesión valida cada entrada con Pydantic. |
 | Rutas | `api/planta_agente.py` | `GET /estado`, `POST /sesion`, `POST /{sesion}/mensaje`, `GET /{sesion}/en-curso`, `GET/POST /{sesion}/tarjetas[/{id}]` y `PUT /{sesion}/proyecto`, bajo `/api/planta/agente` |
 | Interfaz | `ui/src/agente/` | `PanelAgente` (conversación, indicador de herramienta y tarjetas Aceptar / Rechazar) y su cliente `api.ts`. Se integra por contrato: recibe el proyecto y avisa con `onProyecto` |
 
@@ -44,7 +44,7 @@ Qué hace cada tarjeta aceptada:
 
 - **Bucle propio, no el «tool runner» de la SDK:** las herramientas viven en la sesión, se
   validan antes de correr, y las tarjetas y el registro son del programa.
-- **Herramientas estrictas.** Se quitan del esquema las restricciones que el modo estricto no
+- **En el subconjunto estricto** se quitan del esquema las restricciones que el modo estricto no
   admite (longitudes, mínimos…), y Pydantic las valida igual. Todas las propiedades van en
   `required`; se conserva `null` donde el tipo Pydantic lo admite, sin alterar tipos.
 - **Pensamiento y esfuerzo.** El pensamiento adaptativo siempre está activo en Claude Opus 5.5.
@@ -107,6 +107,20 @@ necesitan la clave.
 
 ## 7. Preparación de API, parte A · 2026-11-11
 
+**OBSERVADO el 2026-11-12.** Una ejecución de la escalera comenzó en `simples` y la
+primera llamada terminó en `end_turn` con `claude-opus-5-5`, esfuerzo high y beta de
+respaldo. Este nivel queda como predeterminado. Cinco herramientas usan strict
+(listar_candidatas, comparar_alternativas, disenar_planta, leer_pendientes y
+explicar_rechazo). Las otras tres envían el esquema original. La validación Pydantic
+precede al despacho y las rutas prohibidas se comprueban al proponer y aplicar. Solo
+la respuesta del proyectista a la tarjeta aplica cambios.
+
+Los niveles configurables son todas, simples y ninguna. La prueba comienza en el
+configurado y baja un nivel exclusivamente ante un rechazo de esquema. Comprobación
+local sobre el conjunto estricto: 25/3/0 uniones respectivamente, 0 opcionales y
+0 combinadores en la raíz. Todas supera el máximo 16 y ya tenía rechazo observado.
+Límites publicados consultados el 2026-11-12 en [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#schema-complexity-limits).
+
 ### Contraste oficial A5
 
 Fecha de consulta de todas las páginas: **2026-11-11**. La documentación confirma:
@@ -138,7 +152,7 @@ el costo calculado de C4 debe contrastarse con las iteraciones/modelos y la cons
 
 ### Prueba mínima A4
 
-`py -3 -m agente.prueba_conexion` realiza una sola petición corta, con reintentos de SDK
+`py -3 -m agente.prueba_conexion` realiza una petición corta por nivel, con reintentos de SDK
 desactivados. Comparte `agente.transporte.solicitar` con el bucle: mismo modelo, esfuerzo,
 esquemas strict y beta/fallbacks cuando están activados. Usa un saludo técnico, sin
 instrucciones ni datos del proyecto; no ejecuta ninguna herramienta aunque el modelo la

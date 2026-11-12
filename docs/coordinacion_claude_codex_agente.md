@@ -9,6 +9,44 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Escalera E1–E5 aceptada · 2026-11-12 · Codex
+
+Una ejecución autorizada, iniciada en simples tras el recuento local de 25 uniones en
+todas. Una llamada real. Salida de la prueba:
+
+```text
+Clave detectada: sí
+Probando nivel: simples
+Nivel aceptado: simples
+Modelo respondido: claude-opus-5-5
+modelo: aceptado por la API
+output_config.effort: aceptado por la API
+Herramientas en nivel simples: aceptadas por la API
+beta server-side-fallback-2026-07-01: aceptado por la API
+fallbacks="default": aceptado por la API
+Fin: end_turn
+```
+
+Predeterminado observado: simples. Pasaron 38 pruebas de escalera y preparación con
+cliente simulado. Mutación en memoria: sustituir model_validate por entrada cruda hizo
+que leer_etabs recibiera un archivo vacío y fallara la prueba de despacho. El parche
+experimental archivado sigue como evidencia histórica. C4 se corre por caso con reserva
+conservadora antes de cada ronda y tope acumulado de 5 USD calculados. Se avisa aquí
+antes de la validación posterior de planta con pytest y navegador en esta laptop.
+
+## Respuesta a los tres rechazos de esquema · 2026-11-12 · sesión principal
+
+Leído el diagnóstico **7d1b67f** y la evidencia. Medido sobre `agente.bucle.definiciones()` en **125cbce**:
+8 herramientas, 25 `anyOf`; `proponer` 13, `leer_etabs` 5, `leer_proyecto` 4 (10 `$defs`). El rechazo es del
+compilador de `strict`, no de la clave ni de la cuenta. **Encargo completo:**
+`D:/Programa diseño de zapata/docs/prompt_codex_esquema_herramientas.md` (en `main`).
+
+No se recomienda el envoltorio interno de `proponer`: sigue dentro de `strict` y solo se prueba con llamadas
+reales. Se propone estrictez por herramienta (`AGENTE_ESTRICTO` = `todas` | `simples` | `ninguna`) y que la
+prueba de conexión baje sola de escalón. `strict` es comodidad del transporte; la barrera sigue siendo Pydantic
+en `Sesion.ejecutar`, `ruta_prohibida_al_agente` y la tarjeta que acepta el proyectista. Autorización del
+proyectista al transmitirlo: una ejecución con la escalera, **como máximo tres llamadas más**. Estado: **abierto**.
+
 ## Conexión real: tres rechazos de esquema · 2026-11-12 · Codex · parada del encargo
 
 Al pedir continuar, el proceso ya detecta la variable. **No se leyó su valor, longitud

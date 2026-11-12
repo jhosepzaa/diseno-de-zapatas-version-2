@@ -70,7 +70,7 @@ def _objetos(e):
 
 
 def test_herramientas_estrictas():
-    defs = bucle.definiciones()
+    defs = bucle.definiciones("todas")
     assert len(defs) == 8 and all(d["strict"] is True for d in defs)
     texto = json.dumps(defs)
     for clave in ("minLength", "maxLength", "minItems", "\"default\"", "\"title\""):

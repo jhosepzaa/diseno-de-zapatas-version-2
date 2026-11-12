@@ -171,7 +171,7 @@ def test_prueba_una_sola_llamada_mismos_parametros_sin_datos(monkeypatch, capsys
     assert len(cli.peticiones) == 1
     peticion = cli.peticiones[0]
     assert peticion['model'] == CFG.modelo and peticion['output_config'] == {'effort':'high'}
-    assert len(peticion['tools']) == 8 and all(h['strict'] is True for h in peticion['tools'])
+    assert len(peticion['tools']) == 8 and peticion['tools'] == bucle.definiciones(cfg.estricto)
     assert ('fallbacks' in peticion) is respaldo
     referencia = Cliente(([_texto('OK')],'end_turn'))
     bucle.conversar(Sesion(_datos(PLANTA)), 'Hola', cliente=referencia, cfg=cfg)

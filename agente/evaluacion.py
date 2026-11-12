@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import sys
 import time
@@ -206,7 +207,7 @@ def costo_usd(uso: dict, modelo: str) -> float | None:
             + uso.get("cache_creation_input_tokens", 0) * t["cache_write"]) / 1e6
 
 
-def correr_caso(caso: Caso, cliente=None, cfg=None) -> dict:
+def correr_caso(caso: Caso, cliente=None, cfg=None, saldo_usd=None) -> dict:
     from agente import bucle
     from agente import config as cfg_mod
     from agente.sesion import Sesion
@@ -214,8 +215,23 @@ def correr_caso(caso: Caso, cliente=None, cfg=None) -> dict:
     cfg = cfg or cfg_mod.leer()
     sesion = Sesion(copy.deepcopy(caso.proyecto()))
     turnos, inicio = [], time.time()
+    def cabe(uso, mensajes, sistema, herramientas):
+        previo = sum(costo_usd(t['uso'], cfg.modelo) for t in turnos)
+        gastado = costo_usd(uso, cfg.modelo)
+        # Reserva conservadora: un token de entrada por byte JSON a precio de escritura,
+        # más un margen del tamaño del presupuesto de salida para metadatos del proveedor.
+        paquete = json.dumps([mensajes,sistema,herramientas], ensure_ascii=False,
+                             default=lambda x:x.model_dump(mode='json'))
+        reserva = costo_usd({'cache_creation_input_tokens':len(paquete.encode()) + cfg.max_tokens,
+                             'output_tokens':cfg.max_tokens}, cfg.modelo)
+        return previo + gastado + reserva <= saldo_usd
     for m in caso.mensajes:
-        turnos.append(bucle.conversar(sesion, m, cliente=cliente, cfg=cfg))
+        turno = bucle.conversar(sesion, m, cliente=cliente, cfg=cfg,
+                                permitir_llamada=cabe if saldo_usd is not None else None)
+        turno['pregunta'] = m
+        turnos.append(turno)
+        if turno['motivo_fin'] == 'tope_costo':
+            break
     r = {"id": caso.id, "descripcion": caso.descripcion, "modelo": cfg.modelo, "turnos": turnos,
          "segundos": round(time.time() - inicio, 1)}
     uso = {}
@@ -231,9 +247,16 @@ def correr_caso(caso: Caso, cliente=None, cfg=None) -> dict:
     return r
 
 
-def correr(ids: list[str] | None = None, cliente=None, cfg=None) -> dict:
+def correr(ids: list[str] | None = None, cliente=None, cfg=None, saldo_usd=None) -> dict:
     casos = [c for c in CASOS if not ids or c.id in ids]
-    resultados = [correr_caso(c, cliente, cfg) for c in casos]
+    resultados = []
+    for caso in casos:
+        r = correr_caso(caso, cliente, cfg, saldo_usd)
+        resultados.append(r)
+        if saldo_usd is not None:
+            saldo_usd -= r['costo_usd_calculado']
+            if saldo_usd <= 0 or any(t['motivo_fin']=='tope_costo' for t in r['turnos']):
+                break
     costos = [r["costo_usd_calculado"] for r in resultados if r["costo_usd_calculado"] is not None]
     return {"resultados": resultados, "aprobados": sum(r["aprobado"] for r in resultados), "casos": len(resultados),
             "costo_usd_calculado_total": round(sum(costos), 4) if costos else None,
@@ -258,12 +281,13 @@ def informe_md(datos: dict) -> str:
 def main(argv: list[str]) -> int:
     from agente import config
 
-    if not config.hay_credenciales():
+    if not any(nombre in os.environ for nombre in ('ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_PROFILE')):
         print("No hay clave de API (ANTHROPIC_API_KEY): la evaluación no se corre.")
         return 2
     salida = Path(argv[1]) if len(argv) > 1 else Path.cwd() / "evaluacion_agente"
     salida.mkdir(parents=True, exist_ok=True)
-    datos = correr(argv[2:] or None)
+    saldo = os.environ.get('C4_PRESUPUESTO_USD')
+    datos = correr(argv[2:] or None, saldo_usd=float(saldo) if saldo is not None else None)
     (salida / "evaluacion.json").write_text(json.dumps(datos, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     (salida / "evaluacion.md").write_text(informe_md(datos), encoding="utf-8")
     print(f"{datos['aprobados']}/{datos['casos']} aprobados · {datos['costo_usd_calculado_total']} USD calculados → {salida}")
