@@ -45,7 +45,8 @@ interna y desempaquetar ese envoltorio en agente antes del MISMO Pydantic y cont
 permisos. No quitar strict ni completar datos. Primero requiere pruebas simuladas de
 equivalencia y prohibiciones; una nueva llamada requiere ampliar expresamente el tope
 del apartado Paso 1 del encargo. Se entrega el diagnóstico y se detiene el trabajo,
-como ordena ese apartado. **Parte B no iniciada.** Commit documental por registrar.
+como ordena ese apartado. **Parte B no iniciada.** Commit documental: **7d1b67f**, local,
+sin push ni escritura en main.
 
 ## Primera prueba: proceso sin variable heredada · 2026-11-12 · Codex · resuelta la herencia; ver parada superior
 
