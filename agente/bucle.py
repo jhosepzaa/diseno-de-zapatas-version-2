@@ -48,12 +48,19 @@ def _estricto(esquema: Any) -> Any:
     return esquema
 
 
-def definiciones() -> list[dict]:
+SIMPLES = frozenset(("listar_candidatas", "comparar_alternativas", "disenar_planta",
+                     "leer_pendientes", "explicar_rechazo"))
+
+
+def definiciones(nivel: str = cfg_mod.ESTRICTO_PREDETERMINADO) -> list[dict]:
+    if nivel not in cfg_mod.NIVELES_ESTRICTOS:
+        raise ValueError("Nivel de estrictez desconocido")
     salida = []
     for d in herramientas.definiciones_para_anthropic():
         d = copy.deepcopy(d)
-        d["input_schema"] = _estricto(d["input_schema"])
-        d["strict"] = True
+        if nivel == "todas" or (nivel == "simples" and d["name"] in SIMPLES):
+            d["input_schema"] = _estricto(d["input_schema"])
+            d["strict"] = True
         salida.append(d)
     return salida
 
@@ -62,13 +69,14 @@ def _texto(contenido) -> str:
     return "\n".join(b.text for b in contenido if getattr(b, "type", None) == "text").strip()
 
 
-def conversar(sesion: Sesion, texto: str, cliente=None, cfg: cfg_mod.Config | None = None) -> dict:
+def conversar(sesion: Sesion, texto: str, cliente=None, cfg: cfg_mod.Config | None = None,
+              permitir_llamada=None) -> dict:
     """Un mensaje del proyectista y la respuesta del agente, con lo que hizo por el camino."""
     import anthropic
 
     cfg = cfg or cfg_mod.leer()
     cliente = cliente or anthropic.Anthropic()
-    herramientas_api = definiciones()
+    herramientas_api = definiciones(cfg.estricto)
     sistema = [{"type": "text", "text": SISTEMA, "cache_control": {"type": "ephemeral"}}]
     tarjetas_antes = set(sesion.tarjetas)
     usadas: list[dict] = []
@@ -78,6 +86,11 @@ def conversar(sesion: Sesion, texto: str, cliente=None, cfg: cfg_mod.Config | No
     respuesta, motivo_fin = "", "end_turn"
 
     for _ in range(cfg.max_rondas):
+        if permitir_llamada and not permitir_llamada(uso, sesion.mensajes, sistema, herramientas_api):
+            respuesta = "Presupuesto C4 insuficiente para reservar otra ronda."
+            motivo_fin = "tope_costo"
+            sesion.mensajes.append({"role": "assistant", "content": respuesta})
+            break
         try:
             r = solicitar(cliente, cfg, mensajes=sesion.mensajes, sistema=sistema, herramientas=herramientas_api)
         except (anthropic.APIConnectionError, anthropic.APIStatusError) as exc:

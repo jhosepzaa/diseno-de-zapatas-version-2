@@ -68,9 +68,17 @@ def test_pendientes_reutiliza_la_guia_unica_de_la_api():
     s = Sesion(_datos(PLANTA))
     s.ejecutar('comparar_alternativas', {'opciones': [[{'tipologia': 'conectada', 'miembros': ['C1', 'C2']}]]})
     ev = s.evaluaciones['O1.1']
-    esperados = pendientes_no_verificado(_traza_motor(ev), ContextoPendientes(modoDirecto=False, muDeclarado=False))
+    traza = _traza_motor(ev)
+    # La misma declaración de rigidez tiene dos ids en el motor. La guía compartida
+    # antigua reconoce el del modelo articulado. La respuesta conserva el id real.
+    guia = [dict(t, id='uniform_pressure_premise') if t['id']=='rigid_body_premise'
+            and t.get('open_tbd')=='TBD-C1' else t for t in traza]
+    esperados = pendientes_no_verificado(guia, ContextoPendientes(modoDirecto=False, muDeclarado=False))
     salida = s.ejecutar('leer_pendientes', {'grupo': 'O1.1'})['pendientes']
     assert esperados
     por_id = {p['id']: p for p in salida}
     for p in esperados:
-        assert por_id[p.clave.split(':', 1)[1]]['accion_que_lo_resuelve'] == p.comoResolver
+        id_real = p.clave.removeprefix(f'{p.ambito or ""}:')
+        if id_real=='uniform_pressure_premise' and 'rigid_body_premise' in por_id:
+            id_real = 'rigid_body_premise'
+        assert por_id[id_real]['accion_que_lo_resuelve'] == p.comoResolver

@@ -40,13 +40,21 @@ class Resultado:
 
 def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, list[str]]:
     """El DTO de la petición, o la lista de lo que falta (rutas del contrato)."""
+    pendientes = []
+    if tipologia == 'doble_lindero':
+        for linea in peticion.get('far_lines', []):
+            for campo in ('hook_type_longitudinal','hook_type_transverse'):
+                if linea.get(campo) is None:
+                    pendientes.append(f"far_lines.{linea['label']}.{campo}: declarar para la combinada interior")
     try:
         dto = PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion)
     except ValidationError as exc:
-        return None, [
+        return None, pendientes + [
             ".".join(str(p) for p in e["loc"]) + f": {e['msg']}"
             for e in exc.errors(include_context=False, include_input=False, include_url=False)
         ]
+    if pendientes:
+        return None, pendientes
     if tipologia in ("combinada", "corrida", "doble_lindero"):
         # F11-3: el DTO permite omitirlo por compatibilidad; el dominio exige la declaración.
         # Se reutiliza su validador, sin reproducir opciones ni valores normativos.

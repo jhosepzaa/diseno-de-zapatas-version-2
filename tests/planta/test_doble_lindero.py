@@ -15,8 +15,16 @@ ROOT=Path(__file__).resolve().parents[2]
 C=TestClient(app)
 
 
-def proyecto():
+def proyecto_actual():
     return json.loads((ROOT/'proyectos/Edificio-4-niveles/proyecto-importado.zapata.json').read_text(encoding='utf8'))
+
+
+def proyecto():
+    """Archivo histórico de ocho conexiones anterior a la decisión V3-e."""
+    d = proyecto_actual()
+    d['plantillas']['doble_lindero'] = json.loads(Path(__file__).with_name('plantilla_doble_pre_v3.json').read_text())
+    d['registro'] = [r for r in d['registro'] if r['accion']!='sincronizar_v1_v3']
+    return d
 
 
 def preview(d=None):
@@ -53,10 +61,12 @@ def test_conexion_56_nudos_26_miembros_y_faltantes_sin_inventarlos():
     assert all(t['scope']=='proyecto' and t['hypotheses'] and t['result_unit']=='m' for t in v['predimensionamiento'])
 
 
-def test_resultante_original_independiente_para_224_vectores_sin_sumar_panos():
-    d=proyecto();p=preview(d)['peticion']
+@pytest.mark.parametrize('archivo_proyecto', [proyecto, proyecto_actual])
+def test_resultante_original_independiente_para_224_vectores_sin_sumar_panos(archivo_proyecto):
+    d=archivo_proyecto();p=preview(d)['peticion']
     archivo=json.loads(next(r['justificacion'] for r in reversed(d['registro']) if r['accion']=='importar_f2k_excel'))['lectura']
     columnas=p['line_a']['columns']+p['line_b']['columns']+[v['far_footing'] for v in p['beams'] if v.get('far_footing')]
+    columnas += [c for linea in p.get('far_lines', []) for c in linea['columns']]
     assert len(columnas)==56 and len({c['label'] for c in columnas})==56
     assert not any('_P' in c['label'] for c in columnas)
     por={e['id']:e for e in d['elementos']}

@@ -2,7 +2,44 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-11.
+Última actualización: 2026-11-12.
+
+## Agente real y enlace de cuatro columnas · 2026-11-12
+
+La nueva escalera aceptó herramientas en nivel simples con una llamada real. C4 terminó
+con cinco de seis comprobaciones automáticas aprobadas y 1,056572 USD calculados. T2
+conservó NO VERIFICADA y reveló la acción de rigidez incorrecta en la tabla compartida.
+Las conversaciones, hallazgos manuales y correcciones están en docs/c4_evaluacion_agente.md.
+El crédito restante se reserva al proyectista.
+
+La parte B deriva C4 (79+84+89+94) desde el archivo importado, reconstruye la huella final
+y ambos vanos de cada eje vía, y permite revisar y guardar las declaraciones. Regresión
+completa de 3338 aprobadas/4 omitidas, regresión final de las carpetas afectadas de
+384/1, 201 Vitest, lint, build y recorrido local de navegador aprobados. El edificio
+conserva datos de vigas, recubrimiento y ganchos por declarar. Dos ajustes de la interfaz
+compartida esperan a la sesión principal. Detalle y alcance en
+docs/plan_enlace_v3_cuatro_planta_2026_11_11.md.
+
+## Conexión real anterior · 2026-11-12 · resuelta por la escalera posterior
+
+El proceso ya detecta la variable, sin consultar su valor. La API rechazó los tres
+intentos autorizados: exceso de uniones, gramática demasiado grande y variantes anyOf
+no admitidas en la raíz de una herramienta. No hubo respuesta de modelo. El encargo
+ordena detenerse después del tercer rechazo: **C4 y parte B no ejecutadas**.
+Los adaptadores experimentales se retiraron; el parche no aceptado y las respuestas
+sanitizadas quedan en `docs/datos/`. No se afirma que la conexión esté validada ni que
+el agente haya superado C4. Nueva corrección y ampliación explícita del tope pendientes.
+Detalle: `docs/coordinacion_claude_codex_agente.md`, entrada superior de conexión real.
+
+## Primera conexión del agente · 2026-11-12 · herencia resuelta posteriormente
+
+Main **cf85e59** recibido mediante merge **cdfc9d4**, sin conflictos. La ejecución
+autorizada de `agente.prueba_conexion` respondió **«Clave detectada: no»**, código 2.
+No hubo llamada al proveedor ni consumo de API. Conforme al encargo del 2026-11-12,
+se detiene el trabajo: el proyectista debe cerrar y volver a abrir Codex para que el
+proceso herede la variable. No se busca su valor ni se consulta el registro de Windows.
+C4 y la parte B no se ejecutaron; los topes autorizados siguen disponibles. La presencia
+declarada en Windows no demuestra que este proceso la haya heredado ni verifica acceso/saldo.
 
 ## Preparación del agente para API · parte A · 2026-11-11
 

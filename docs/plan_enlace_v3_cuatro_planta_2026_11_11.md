@@ -1,5 +1,33 @@
 # Preparación del enlace V3-e/f/g a planta · 2026-11-11
 
+## Entrega de la parte B · 2026-11-12
+
+La planta deriva una sola combinada C4 con 79, 84, 89 y 94 y seis ejes de conexión. Los ejes 1 y 2 atraviesan C4 con las filas 79–84 y 89–94 y distancia inicial de 2,65 m. Aportan cuatro vanos físicos. Los otros cuatro ejes aportan un vano cada uno. Las dos corridas, la combinada y los ocho vanos conforman once huellas.
+
+El archivo importado conserva sus elementos, reacciones originales, suelo, materiales y lote. Su plantilla incorpora las conexiones aprobadas y una entrada identifica la transcripción de las decisiones del chat del motor. Las secciones preliminares proceden de las funciones V1 y L/7 del motor. Las declaraciones del proyectista se guardan separadas de las posiciones y cargas que se regeneran.
+
+La reconstrucción de huellas usa el largo final y la posición entregados por el motor. Los vanos usan las caras y el ancho calculado de sus piezas. Las verificaciones C2 y el diseño por lotes reciben esas huellas. Los cruces L8 de los ejes 3–6 conservan sus pendientes. En ejes vía se rechazan peso EXPLÍCITO y depth_search.
+
+La interfaz permite declarar los ganchos y rangos de C4, editar secciones y d, elegir el peso por eje y consultar las piezas, estados y trazas del resultado. Guardar y crear conservan las conexiones y las declaraciones. Crear deja el grupo pendiente. El agente conoce la derivación y conserva los permisos sobre datos del proyectista.
+
+Se ejecutaron las siguientes validaciones locales.
+
+- Regresión completa Python con congelamientos. 3338 aprobadas y 4 omitidas, en 807,38 s.
+- Regresión final de planta, ETABS y agente después de los ajustes de compatibilidad. 384 aprobadas y 1 omitida.
+- Vitest. 201 pruebas aprobadas en 35 archivos.
+- Build con comprobación TypeScript y lint aprobados. Vite conserva su aviso sobre el tamaño de algunos chunks.
+- Navegador contra API local con una copia del edificio y búsqueda limitada. Revisión, declaraciones, prueba, creación pendiente, aprobación manual, memoria, guardado y reapertura. Cero peticiones POST al agente.
+- El recorrido final sobre el build de entrega pasó en 29,2 s. La captura de revisión quedó en ui/e2e/salida/doble-cuatro-revision.png. Se corrigieron la espera de lectura del archivo y un selector. Las interrupciones intermedias y la memoria disponible se registraron en coordinación.
+- Suma independiente de las acciones originales de 56 nudos para CM/CV/SX/SY, con P, momentos globales y cortantes. La plantilla histórica de ocho conexiones sigue en la regresión.
+- Caso pequeño del motor con geometría global trasladada. Se contrastaron a mano la combinada final, sus cuatro vanos y la invasión del borde lejano. Se comprobó interferencia de cada pieza con una huella ajena.
+- Cuatro mutaciones en memoria detectadas por las pruebas. Omisión y duplicación de columna, desplazamiento de huella y supresión de vano.
+
+El archivo del edificio conserva pendientes d, apoyo y peso propio de las vigas, recubrimiento superior y ganchos de C4. Las declaraciones de rigidez y anclajes siguen a cargo del proyectista. Los datos exclusivos de las pruebas están en sus fixtures. El barrido completo del edificio requiere completar las declaraciones.
+
+Quedan dos pedidos a la sesión principal. La tabla compartida de pendientes debe reconocer rigid_body_premise como la premisa de rigidez declarable. La memoria conjunta debe usar b/h calculados cuando V2 modifica el peralte. El panel de planta ya muestra las dimensiones calculadas por vano. Ambos pedidos tienen evidencia en el registro de coordinación.
+
+La descripción del plan original que sigue conserva el contexto anterior a esta entrega.
+
 **Actualización parte A del agente:** main **e28006c** ya fue incorporado por merge
 **b0f959e**. El paso 1 de recepción está hecho; la derivación, las huellas y el recorrido
 del edificio que siguen abajo pertenecen a la parte B y continúan pendientes. La descripción

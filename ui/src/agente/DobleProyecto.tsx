@@ -3,10 +3,14 @@ import DobleLindero from "../components/DobleLindero";
 import { TOP_COVER_CASES } from "../lib/opcionesDeclaraciones";
 import { desdeProyectoV2, proyectoV2, type BorradorPlanta } from "../lib/proyectoPlanta";
 import type { FilaGrupoPlanta, GrupoPlanta, TraceEntry } from "../lib/api";
+import { abrirMemoriaDoble, type AlternativaDoble, type PeticionDobleLindero } from "../lib/dobleLindero";
+import { DatosEje, DatosInterior, type Eje, type Interior } from "./CombinadaInterior";
 import './DobleProyecto.css';
 
-type Viga = { label: string; column_a?: string; column_b?: string; far_footing?: { label: string }; axis_distance_m?: number; beam: Record<string, unknown> };
-type Peticion = { beams: Viga[]; line_a: { strip: Record<string, unknown> }; line_b: { strip: Record<string, unknown> }; top_cover?: Record<string, unknown> } & Record<string, unknown>;
+type Linea = PeticionDobleLindero['line_a'] & {strip: Record<string, unknown>};
+type Peticion = { beams: Eje[]; line_a: Linea; line_b: Linea; far_lines?: Interior[]; search?: Record<string,number|undefined>; top_cover?: Record<string, unknown> } & Record<string,unknown>;
+type Piezas = Omit<AlternativaDoble,'beams'> & {beams:(AlternativaDoble['beams'][number] & {b_m:number;h_m:number;d_m:number})[]};
+type Resultado = {evaluacion:FilaGrupoPlanta; piezas:Piezas|null; traza_rechazadas:Record<string,TraceEntry[]>; traza_motor:TraceEntry[]};
 type Vista = { peticion: Peticion; datos_faltantes: string[]; puede_crear: boolean; revision_proyecto: string; revision_peticion: string; contencion_previa: TraceEntry[] };
 const CAMPOS:Record<string,string>={d_m:'peralte efectivo d',support_mode:'apoyo de viga',self_weight_mode:'peso propio'};
 async function post<T>(ruta: string, datos: unknown): Promise<T> {
@@ -20,7 +24,7 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
   const [independiente,setIndependiente]=useState(false);
   const [peticion,setPeticion]=useState<Peticion|null>((peticionInicial as Peticion|null)??null);
   const [vista,setVista]=useState<Vista|null>(null);
-  const [resultado,setResultado]=useState<{evaluacion:FilaGrupoPlanta;traza_rechazadas:Record<string,TraceEntry[]>}|null>(null);
+  const [resultado,setResultado]=useState<Resultado|null>(null);
   const [error,setError]=useState<string|null>(null); const [ocupado,setOcupado]=useState(false);
   const proyecto=proyectoV2(borrador); const firma=JSON.stringify(proyecto); const actual=useRef(firma); actual.current=firma;
   const [firmaVista,setFirmaVista]=useState("");
@@ -39,7 +43,7 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
   }
   async function probar() {
     setOcupado(true);setError(null);
-    try {const r=await post<{evaluacion:FilaGrupoPlanta;traza_rechazadas:Record<string,TraceEntry[]>}>("probar",{proyecto,peticion});
+    try {const r=await post<Resultado>("probar",{proyecto,peticion});
       if(actual.current!==firma)throw new Error("El resultado corresponde a datos anteriores.");setResultado(r);
     }catch(e){setError(String(e));}finally{setOcupado(false);}
   }
@@ -51,6 +55,9 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
     }catch(e){setError(String(e));}finally{setOcupado(false);}
   }
   function vigas(campo:string,valor:unknown) {if(!peticion)return;setPeticion({...peticion,beams:peticion.beams.map(v=>({...v,beam:{...v.beam,[campo]:valor,...(campo==='self_weight_mode'&&valor!=='EXPLICITO'?{soffit_above_base_m:undefined}:{})}}))});setResultado(null);}
+  function seccion(i:number,campo:string,valor:string) {
+    if(peticion)setPeticion({...peticion,beams:peticion.beams.map((v,j)=>j===i?{...v,beam:{...v.beam,[campo]:valor?Number(valor):undefined}}:v)});
+  }
   function declarar(id:string,valor:boolean) {
     const fecha=new Date().toISOString();const grupos=(borrador.resto.grupos??[]) as GrupoPlanta[];
     onCambio({...borrador,elementos:borrador.elementos.map(e=>e.id===id?{...e,tension_punching_declared:valor}:e),resto:{...borrador.resto,
@@ -66,19 +73,24 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
     <button disabled={!proyecto||ocupado} onClick={()=>void revisar()}>Revisar conexiones del proyecto</button>
     {error&&<p role="status">{error}</p>}
     {peticion&&<fieldset disabled={ocupado} style={{border:0,padding:0,minWidth:0}}>
-      <p>{((borrador.resto.registro??[]) as {accion?:string;respuesta?:string}[]).some(r=>r.accion==='declarar_predimensionamiento_vigas'&&r.respuesta==='aceptada')
-        ? 'Plantilla guardada con h inicial = distancia entre ejes / 7 y el ancho anterior de columna. La decisión posterior V1 modificó ese límite: esta plantilla necesita actualizarse con la entrega del motor.'
-        : 'Las secciones proceden de la plantilla declarada; no se adopta automáticamente la regla L/7 de otro proyecto.'} El motor dispone de búsqueda de peralte cuando se declara depth_search. Este panel conserva la sección fija hasta adaptar su contrato; no completa d ni adopta los datos del ensayo.</p>
+      {peticion.far_lines?.map((l,i)=><DatosInterior key={l.label} linea={l} unidad={borrador.unidades.length} cambiar={c=>setPeticion({...peticion,far_lines:peticion.far_lines?.map((a,j)=>j===i?c:a)})}/>)}
+      <p>Secciones en {borrador.unidades.length}. Las dimensiones preliminares proceden de las reglas declaradas del proyecto y se pueden editar antes de revisar.</p>
       <div className="doble-tabla"><table aria-label="Vigas propuestas del doble lindero"><thead><tr><th>Viga</th><th>Extremos</th><th>Entre ejes ({borrador.unidades.length})</th><th>b</th><th>h preliminar</th><th>d declarado</th></tr></thead><tbody>
-        {peticion.beams.map((v,i)=><tr key={v.label}><td>{v.label}</td><td>{v.column_a??v.column_b} → {v.far_footing?.label??v.column_b}</td><td>{v.axis_distance_m?.toFixed(3)}</td><td>{Number(v.beam.b_m).toFixed(3)}</td><td>{Number(v.beam.h_m).toFixed(3)}</td><td>
+        {peticion.beams.map((v,i)=><tr key={v.label}><td>{v.label}</td><td>{[v.column_a??v.column_b,...(v.via_columns??[]),v.far_footing?.label??v.column_b].join(' → ')}</td><td>{v.axis_distance_m?.toFixed(3)}</td>
+          {['b_m','h_m'].map((campo,k)=><td key={campo}><input type="number" step="any" min="0" aria-label={`${k===0?'Ancho':'Peralte inicial'} de ${v.label}`}
+            value={String(v.beam[campo]??'')} onChange={e=>seccion(i,campo,e.target.value)}/></td>)}<td>
           <input type="number" min="0" step="any" aria-label={`Peralte efectivo d de ${v.label}`} value={v.beam.d_m==null?"":String(v.beam.d_m)} onChange={e=>{const n=e.target.value?Number(e.target.value):undefined;setPeticion({...peticion,beams:peticion.beams.map((a,j)=>j===i?{...a,beam:{...a.beam,d_m:n}}:a)});setResultado(null);}}/></td></tr>)}
       </tbody></table></div>
-      <label>Peso propio de las vigas<select aria-label="Peso propio de las vigas" value={String(peticion.beams[0]?.beam.self_weight_mode??"")} onChange={e=>vigas("self_weight_mode",e.target.value||undefined)}>
-        <option value="">Sin declarar</option><option value="EXPLICITO">Explícito</option><option value="EN_CARGAS_DE_COLUMNA">Incluido en las cargas</option><option value="DESPRECIADO">Despreciado por declaración</option></select></label>
+      {peticion.far_lines?.length ? peticion.beams.map((v,i)=><DatosEje key={v.label} eje={v} unidad={borrador.unidades.length}
+        cambiar={c=>setPeticion({...peticion,beams:peticion.beams.map((a,j)=>j===i?c:a)})}/>) : <label>Peso propio de las vigas<select aria-label="Peso propio de las vigas" value={String(peticion.beams[0]?.beam.self_weight_mode??"")} onChange={e=>vigas("self_weight_mode",e.target.value||undefined)}>
+        <option value="">Sin declarar</option><option value="EXPLICITO">Explícito</option><option value="EN_CARGAS_DE_COLUMNA">Incluido en las cargas</option><option value="DESPRECIADO">Despreciado por declaración</option></select></label>}
       <label>Apoyo de las vigas<select aria-label="Apoyo de las vigas" value={String(peticion.beams[0]?.beam.support_mode??"")} onChange={e=>vigas("support_mode",e.target.value||undefined)}><option value="">Sin declarar</option><option value="SIN_APOYO">Sin apoyo en el terreno</option></select></label>
       {peticion.beams[0]?.beam.self_weight_mode==="EXPLICITO"&&<label>Cota del fondo sobre la base ({borrador.unidades.length})<input type="number" step="any" aria-label="Cota del fondo de las vigas" value={peticion.beams[0].beam.soffit_above_base_m==null?"":String(peticion.beams[0].beam.soffit_above_base_m)} onChange={e=>vigas("soffit_above_base_m",e.target.value?Number(e.target.value):undefined)}/></label>}
       <label>Recubrimiento superior<select aria-label="Recubrimiento superior del doble lindero" value={String(peticion.top_cover?.case??"")} onChange={e=>setPeticion({...peticion,top_cover:{case:e.target.value||null}})}>{TOP_COVER_CASES.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+      <label>Recubrimiento superior explícito (mm)<input type="number" min="0" step="any" value={String(peticion.top_cover?.explicit_mm??'')}
+        onChange={e=>setPeticion({...peticion,top_cover:{explicit_mm:e.target.value?Number(e.target.value):null}})}/></label>
       <details><summary>Declaraciones del proyectista (no se responden automáticamente)</summary>
+        <label>Máximo de sistemas a evaluar<input type="number" min="1" step="1" value={peticion.search?.max_systems??''} onChange={e=>setPeticion({...peticion,search:{...peticion.search,max_systems:e.target.value?Number(e.target.value):undefined}})}/></label>
         <label>Rigidez de las vigas<select aria-label="Rigidez de las vigas" value={String(peticion.beams[0]?.beam.stiffness_declaration??"")} onChange={e=>vigas("stiffness_declaration",e.target.value||undefined)}><option value="">Sin evaluar</option><option value="DECLARADA_POR_PROYECTISTA">Declaro evaluación de rigidez</option></select></label>
         <label>Rigidez longitudinal de las corridas<select aria-label="Rigidez de las corridas dobles" value={String(peticion.line_a.strip.rigid_body_declaration??"NO_EVALUADA")} onChange={e=>setPeticion({...peticion,line_a:{...peticion.line_a,strip:{...peticion.line_a.strip,rigid_body_declaration:e.target.value}},line_b:{...peticion.line_b,strip:{...peticion.line_b.strip,rigid_body_declaration:e.target.value}}})}><option value="NO_EVALUADA">Sin evaluar · NO VERIFICADA</option><option value="CUERPO_RIGIDO">Declaro cuerpo rígido</option></select></label>
         <p>L9: declaración de punzonamiento con columna en tracción. No es cálculo ni levanta un FAIL. Cambiarla devuelve sus grupos a pendiente.</p>
@@ -94,9 +106,17 @@ export default function DobleProyecto({ borrador, onCambio, onVolver, peticionIn
       <button disabled={ocupado||!vigente||!vista.puede_crear} onClick={()=>void crear()}>Crear grupo doble pendiente</button>
       <button disabled={ocupado||!vigente} onClick={()=>void probar()}>Verificar geometría y probar</button>
     </>}
-    {resultado&&<div role="region" aria-label="Resultado del enlace doble"><h3>{resultado.evaluacion.status_label??"Sin diseño"}</h3>
+    {resultado&&vigente&&<div role="region" aria-label="Resultado del enlace doble"><h3>{resultado.evaluacion.status_label??"Sin diseño"}</h3>
       {resultado.evaluacion.motivos.map(m=><p key={m}>{m}</p>)}{resultado.evaluacion.datos_faltantes.map(m=><p key={m}>{m}</p>)}
       <p>Geometrías aceptadas por el motor: {resultado.evaluacion.aceptadas_por_el_motor}. Una aceptación resistente no aprueba la contención.</p>
+      {resultado.evaluacion.truncado&&<p>{resultado.evaluacion.nota_busqueda}</p>}
+      {resultado.evaluacion.error_motor&&<p>{resultado.evaluacion.error_motor}</p>}
+      {resultado.piezas&&<><p>{resultado.piezas.concrete_volume_m3} m³ de concreto · {resultado.piezas.steel_mass_kg} kg de acero</p>
+        {resultado.piezas.far_lines?.map(z=><p key={z.label}>Combinada {z.label} · {z.status_label} · {z.length_m} × {z.width_m} × {z.h_m} m · del inicio al primer centro {z.start_to_first_column_m} m</p>)}
+        {resultado.piezas.beams.map(v=><p key={v.label}>Vano {v.label} · {v.status_label} · luz libre {v.clear_span_m} m · sección {v.b_m} × {v.h_m} m · d {v.d_m} m</p>)}
+        <button onClick={()=>{if(peticion&&resultado.piezas)void abrirMemoriaDoble(peticion,resultado.piezas.id).catch(e=>setError(String(e)));}}>Memoria del motor</button></>}
+      <details><summary>Trazas del motor y de planta</summary><pre>{JSON.stringify([...resultado.traza_motor,...resultado.evaluacion.traza],null,2)}</pre></details>
+      {Object.entries(resultado.traza_rechazadas).map(([id,ts])=><details key={id}><summary>{id} · Descartada en planta</summary><pre>{JSON.stringify(ts,null,2)}</pre></details>)}
     </div>}
   </section></>;
 }

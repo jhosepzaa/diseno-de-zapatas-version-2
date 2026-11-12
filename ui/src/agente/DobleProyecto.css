@@ -4,3 +4,14 @@
 .doble-proyecto details label { margin-top: 8px; }
 .doble-proyecto .doble-tabla input { width: 110px; }
 .doble-proyecto select, .doble-proyecto input { max-width: 100%; }
+.doble-proyecto fieldset fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.doble-proyecto fieldset fieldset legend { font-weight: 600; }
+.doble-proyecto fieldset fieldset p { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .doble-proyecto fieldset fieldset { grid-template-columns: 1fr; }
+}

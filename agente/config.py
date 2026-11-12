@@ -19,6 +19,8 @@ from dataclasses import dataclass
 
 MODELO_PREDETERMINADO = "claude-opus-5-5"
 BETA_RESPALDO = "server-side-fallback-2026-07-01"
+NIVELES_ESTRICTOS = ("todas", "simples", "ninguna")
+ESTRICTO_PREDETERMINADO = "simples"
 
 PRIVACIDAD = (
     "Al activar el agente, salen de esta máquina hacia la API de Anthropic: la geometría del "
@@ -35,9 +37,13 @@ class Config:
     respaldo: bool
     max_rondas: int
     max_tokens: int = 16000
+    estricto: str = ESTRICTO_PREDETERMINADO
 
 
 def leer() -> Config:
+    estricto = os.environ.get("AGENTE_ESTRICTO", ESTRICTO_PREDETERMINADO)
+    if estricto not in NIVELES_ESTRICTOS:
+        raise ValueError("AGENTE_ESTRICTO admite todas, simples o ninguna.")
     esfuerzo = os.environ.get("AGENTE_ESFUERZO", "high")
     if esfuerzo not in ("low", "medium", "high", "xhigh", "max"):
         raise ValueError(f"AGENTE_ESFUERZO no válido: {esfuerzo!r}")
@@ -46,11 +52,10 @@ def leer() -> Config:
         esfuerzo=esfuerzo,
         respaldo=os.environ.get("AGENTE_RESPALDO", "1") != "0",
         max_rondas=int(os.environ.get("AGENTE_MAX_RONDAS", "25")),
+        estricto=estricto,
     )
 
 
 def hay_credenciales() -> bool:
     """¿Puede el servidor llamar a la API? Clave en el entorno o perfil de `ant`."""
-    if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
-        return True
-    return bool(os.environ.get("ANTHROPIC_PROFILE"))
+    return not {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"}.isdisjoint(os.environ)

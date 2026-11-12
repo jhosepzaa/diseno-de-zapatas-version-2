@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import math
+from planta import doble_cuatro
 
 from engine.units.unit_registry import to_si
 from planta.derivacion import DerivacionImposible, _casos_api, columnas_en_ejes, _holgura_lateral, Partes
@@ -20,6 +21,8 @@ def miembros(proyecto, base):
         if not es:
             raise DerivacionImposible(f'{nombre}: seleccione una línea importada completa.')
         ids.extend(es)
+    for linea in base.get('far_lines') or []:
+        ids.extend(c['label'] for c in linea['columns'])
     for v in base.get('beams') or []:
         f = v.get('far_footing')
         if f:
@@ -68,6 +71,10 @@ def derivar(proyecto, seleccion, base):
     if len(set(ejes)) != 1 or salida['line_a']['edge'][0] != salida['line_b']['edge'][0] or salida['line_a']['edge'] == salida['line_b']['edge']:
         raise DerivacionImposible('Se requieren dos líneas paralelas en bordes opuestos.')
     eje_viga = salida['line_a']['edge'][0]
+    interiores = doble_cuatro.interiores(proyecto, salida, eje_viga, _columna)
+    regla = any(r.accion=='declarar_predimensionamiento_vigas' and r.autor=='proyectista' and r.respuesta=='aceptada' for r in proyecto.registro)
+    v1 = any(r.accion=='sincronizar_v1_v3' and r.respuesta=='aceptada' for r in proyecto.registro)
+    por_via = {nombre:[] for nombre in interiores}
     usados, etiquetas = set(), set()
     for v in salida.get('beams') or []:
         if v.get('label') in etiquetas:
@@ -107,15 +114,27 @@ def derivar(proyecto, seleccion, base):
         if signo*ds <= 0:
             raise DerivacionImposible('La viga debe ir desde su lindero hacia el interior.')
         v['axis_distance_m'] = abs(ds)
+        fila = doble_cuatro.fila_via(v, interiores, a, b, eje_viga, signo)
+        if fila:
+            por_via[v['via_line']].extend(c.id for c in fila)
         v.setdefault('beam',{})['concrete_unit_weight_kNm3']=proyecto.materiales.concrete_unit_weight_kNm3
-        regla=any(r.accion=='declarar_predimensionamiento_vigas' and r.autor=='proyectista' and r.respuesta=='aceptada' for r in proyecto.registro)
-        if regla and v['beam'].get('b_m') is not None:
+        if (v1 or (regla and interiores)) and ('b_m' not in v['beam'] or 'h_m' not in v['beam']):
+            valores=list(doble_cuatro.secciones_iniciales(proyecto,v,eje_viga))
+            for campo,indice,aplica in [('b_m',4,v1),('h_m',5,regla)]:
+                if campo not in v['beam'] and aplica and all(x[indice] is not None for x in valores):
+                    if all(math.isclose(x[indice], valores[0][indice]) for x in valores):
+                        v['beam'][campo]=valores[0][indice]
+        if regla and not v1 and not interiores and v['beam'].get('b_m') is not None:
             limite=min(inicio.by,fin.by) if eje_viga=='X' else min(inicio.bx,fin.bx)
             if v['beam']['b_m']>limite+1e-9:
                 raise DerivacionImposible(f"Viga {v['label']}: el ancho supera el límite de columna declarado por el proyectista.")
         omitidos = {e.id for e in proyecto.elementos if e.linea_fuente in (salida['line_a']['label'],salida['line_b']['label'])}
         omitidos.add(fin.id)
+        omitidos.update(c.id for c in fila)
         v['crossings'] = cruces(proyecto, inicio, eje_viga, signo, omitidos)
+    for nombre,cols in interiores.items():
+        if sorted(por_via[nombre])!=sorted(c.id for c in cols):
+            raise DerivacionImposible('Cada columna de la combinada debe pertenecer exactamente a una fila vía.')
     necesarias = set(lineas['line_a']) | set(lineas['line_b'])
     if usados != necesarias:
         raise DerivacionImposible(f'Faltan conexiones eje por eje para {sorted(necesarias-usados)}.')
@@ -151,6 +170,11 @@ def predimensionar(proyecto, base):
     if not any(r.accion=='declarar_predimensionamiento_vigas' and r.autor=='proyectista' and r.respuesta=='aceptada' for r in proyecto.registro):
         raise DerivacionImposible('La regla L/7 necesita declaración del proyectista en este proyecto.')
     salida=derivar(proyecto,miembros(proyecto,base),base)
+    if any(r.accion=='sincronizar_v1_v3' and r.respuesta=='aceptada' for r in proyecto.registro):
+        for v in salida['beams']:
+            v['beam'].pop('b_m',None)
+            v['beam'].pop('h_m',None)
+        return derivar(proyecto,miembros(proyecto,salida),salida)
     por_id={e.id:e for e in proyecto.elementos}
     for v in salida['beams']:
         a=por_id[v.get('column_a') or v['column_b']]
@@ -176,7 +200,16 @@ def disenar(dto):
                      unresolved_count=conjunto.unresolved_count,discarded_count=conjunto.discarded_count)
     for a, fila in zip(conjunto.alternatives,alternativas):
         traza=[]
-        for prefijo, entradas in [('sistema',a.result.trace.entries),('corrida_a',a.result.line_a.trace.entries),('corrida_b',a.result.line_b.trace.entries)]:
+        fila['extremos_vigas'] = dict(zip(a.result.beam_labels, a.result.beam_ends, strict=True))
+        for vano, calculo in zip(fila['beams'], a.result.beams, strict=True):
+            vano.update(b_m=calculo.b_m, h_m=calculo.h_m, d_m=calculo.d_m)
+        fila['referencias_interiores'] = {}
+        for nombre,lado in a.result.far_line_sides.items():
+            col=lado.layout.columns[0]
+            trans=col.offset_x_m if lado.layout.longitudinal_direction=='Y' else col.offset_y_m
+            fila['referencias_interiores'][nombre] = (col.label,trans)
+        componentes = [('sistema',a.result.trace.entries),('corrida_a',a.result.line_a.trace.entries),('corrida_b',a.result.line_b.trace.entries)]
+        for prefijo, entradas in componentes:
             for e in entradas:
                 traza.append(e.model_copy(update={'scope':f'{prefijo}/{e.scope or "base"}'}).model_dump(mode='json'))
         r.respuesta['top'].append(dict(id=a.id,trace=traza))
@@ -216,20 +249,49 @@ def huellas(proyecto, peticion, fila):
         e=proyecto.elemento(z['label']);x=to_si(e.x_m,'length',u.length);y=to_si(e.y_m,'length',u.length)
         rects[z['label']]=(x-z['B_m']/2,x+z['B_m']/2,y-z['L_m']/2,y+z['L_m']/2)
         salida.append(Huella('zapata_'+z['label'],geometria.rectangulo(x,y,z['B_m'],z['L_m'])))
+    lineas = {peticion.line_a.label:'line_a',peticion.line_b.label:'line_b'}
+    for z in fila.get('far_lines', []):
+        nombre=z['label']
+        especificacion=next(l for l in peticion.far_lines if l.label==nombre)
+        eje=especificacion.longitudinal_direction
+        primera=proyecto.elemento(min(especificacion.columns,key=lambda c:c.distance_from_first_m).label)
+        referencia,offset=fila['referencias_interiores'][nombre]
+        e=proyecto.elemento(referencia)
+        s0=to_si(primera.y_m if eje=='Y' else primera.x_m,'length',u.length)
+        t=to_si(e.x_m if eje=='Y' else e.y_m,'length',u.length)-offset
+        largo,ancho=z['length_m'],z['width_m']
+        s=s0-z['start_to_first_column_m']+largo/2
+        cx,cy=(t,s) if eje=='Y' else (s,t)
+        dx,dy=(ancho,largo) if eje=='Y' else (largo,ancho)
+        rects[nombre]=(cx-dx/2,cx+dx/2,cy-dy/2,cy+dy/2)
+        salida.append(Huella('combinada_'+nombre,geometria.rectangulo(cx,cy,dx,dy)))
+    vanos = {b['label']:b for b in fila['beams']}
     for v in peticion.beams:
         na='line_a' if v.column_a else 'line_b'
         id_=v.column_a or v.column_b
         e=proyecto.elemento(id_);r0=rects[na]
-        r1=rects[v.far_footing.label] if v.far_footing else rects['line_b']
         eje=peticion.line_a.edge[0]
         signo=1 if getattr(peticion,na).edge.endswith('MIN') else -1
-        a,b=(r0[1] if signo>0 else r0[0],r1[0] if signo>0 else r1[1]) if eje=='X' else (r0[3] if signo>0 else r0[2],r1[2] if signo>0 else r1[3])
-        if signo*(b-a)<=0:continue
+        piezas=[(v.label,na,v.far_footing.label if v.far_footing else 'line_b')]
+        if v.via_line:
+            piezas=[]
+            for linea in (peticion.line_a,peticion.line_b):
+                etiqueta=f'{v.label}/{linea.label}'
+                inicio,fin=fila['extremos_vigas'][etiqueta]
+                piezas.append((etiqueta,lineas.get(inicio,inicio),lineas.get(fin,fin)))
         t=to_si(e.y_m if eje=='X' else e.x_m,'length',u.length)
-        ancho=to_si(v.beam.b_m,'length',u.length)
-        x,y=((a+b)/2,t) if eje=='X' else (t,(a+b)/2)
-        dx,dy=(abs(b-a),ancho) if eje=='X' else (ancho,abs(b-a))
-        salida.append(Huella('viga_'+v.label,geometria.rectangulo(x,y,dx,dy)))
+        for etiqueta,inicio,fin in piezas:
+            ancho=vanos[etiqueta].get('b_m',to_si(v.beam.b_m,'length',u.length))
+            r0,r1=rects[inicio],rects[fin]
+            i=0 if eje=='X' else 2
+            a,b=(r0[i+1],r1[i]) if signo>0 else (r0[i],r1[i+1])
+            if signo*(b-a)<=0:
+                raise DerivacionImposible(f'{etiqueta}: no queda vano físico entre las huellas del motor.')
+            if v.via_line and not math.isclose(abs(b-a),vanos[etiqueta]['clear_span_m'],abs_tol=1e-8):
+                raise DerivacionImposible(f'{etiqueta}: las caras en planta no reproducen la luz del motor.')
+            x,y=((a+b)/2,t) if eje=='X' else (t,(a+b)/2)
+            dx,dy=(abs(b-a),ancho) if eje=='X' else (ancho,abs(b-a))
+            salida.append(Huella('viga_'+etiqueta,geometria.rectangulo(x,y,dx,dy)))
     return salida
 
 
@@ -269,6 +331,19 @@ def trazas_predimensionamiento(proyecto,peticion):
     if not any(r.accion=='declarar_predimensionamiento_vigas' and r.autor=='proyectista' and r.respuesta=='aceptada' for r in proyecto.registro):return []
     salida=[]
     for v in peticion.get('beams') or []:
+        if any(r.accion=='sincronizar_v1_v3' and r.respuesta=='aceptada' for r in proyecto.registro):
+            for inicio,fin,l,luz,b,h in doble_cuatro.secciones_iniciales(proyecto,v,peticion['line_a']['edge'][0]):
+                for id_,expr,sub,valor in [
+                    ('h0','h0=L/7',f'L={l} m; h0={h} {proyecto.unidades.length}',h),
+                    ('b0','b0=minimum_beam_width_m(ln,b_columna)',f'ln={luz} m; b0={b} {proyecto.unidades.length}',b)]:
+                    if valor is None or (id_=='b0' and not any(r.accion=='sincronizar_v1_v3' and r.respuesta=='aceptada' for r in proyecto.registro)):
+                        continue
+                    salida.append(CalculationTraceEntry(id=f'predimensionar.{v["label"]}.{inicio}.{fin}.{id_}',scope='proyecto',
+                        description='Predimensionamiento del vano físico',equation_symbolic=expr,equation_substituted=sub,
+                        result_value=to_si(valor,'length',proyecto.unidades.length),result_unit='m',status=CheckStatus.INFO,
+                        hypotheses=['L entre centros y ln entre caras reales de columnas.', 'Reglas V1 y L/7 declaradas. La sección requiere verificación del motor.'],
+                        code_name='V1',code_reference='Decisiones del proyectista y engine.beam.beam_depth_search'))
+            continue
         l=to_si(v['axis_distance_m'],'length',proyecto.unidades.length)
         salida.append(CalculationTraceEntry(id=f"predimensionar.{v['label']}",scope='proyecto',
             description='Peralte inicial de viga propuesto para revisión',equation_symbolic='h0=L_entre_ejes/7',

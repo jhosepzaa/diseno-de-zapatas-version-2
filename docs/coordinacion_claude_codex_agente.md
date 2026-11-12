@@ -9,6 +9,181 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Entrega de la parte B · 2026-11-12 · Codex
+
+Commit de implementación y validación **9eb1da3**. La evaluación C4 quedó archivada en **9105f1b** y la escalera de conexión en **04f4730**. Entrega local en claude/agente.
+
+Implementados el derivador de C4 (79+84+89+94), las filas vía y las huellas finales de la combinada y los ocho vanos del edificio. Se actualizó su plantilla conservando las cargas, los elementos y los datos de terreno y materiales. La entrada de transcripción del chat del motor conserva su origen de regla. La plantilla histórica de ocho conexiones tiene regresión propia.
+
+La interfaz de planta edita declaraciones, muestra las piezas calculadas y sus trazas y conserva la creación pendiente. La memoria del agente registra la disponibilidad de la derivación, conserva los permisos y explica correctamente el pendiente de rigidez. El control de presupuesto C4 se detiene antes de reservar una ronda sin saldo suficiente y ante error de API.
+
+Validación completa Python de 3338 aprobadas/4 omitidas, incluidos congelamientos. Regresión final de carpetas afectadas de 384/1 y 47 pruebas focales finales. Vitest 201/201, lint y build aprobados. Navegador con API local, revisión, declaraciones, prueba, grupo pendiente, aprobación, memoria, guardado y reapertura aprobados. Se corrigieron el selector del peso y la espera de la lectura completa del archivo. Hubo interrupciones por tiempo al repetir la captura con unos 350 MB libres en la laptop. El recorrido final con el build actual pasó en 29,2 s, usando los tiempos habituales del repositorio. Captura en ui/e2e/salida/doble-cuatro-revision.png. Cuatro mutaciones en memoria detectadas. Reconstrucción independiente de los 56 nudos y 224 vectores CM/CV/SX/SY aprobada.
+
+El edificio conserva pendientes las declaraciones de vigas, recubrimiento y ganchos. Se probó una copia efímera con búsqueda limitada, además del caso pequeño real del motor. El diseño completo espera esos datos. Se reserva el crédito del agente al proyectista. Los pedidos de tabla de pendientes y cuadro de memoria siguientes quedan para la sesión principal.
+
+Archivos compartidos modificados en esta entrega: docs/estado_proyecto.md, actualización del estado y preservación del diagnóstico histórico. El registro común se actualiza con esta entrega. Detalle en docs/plan_enlace_v3_cuatro_planta_2026_11_11.md.
+
+## Pedido al motor · Pendiente de rigidez en la interfaz · 2026-11-12
+
+T2 reveló la causa del mensaje incorrecto. En connected_solver la misma declaración resuelve TBD-C1 con los identificadores uniform_pressure_premise y rigid_body_premise. La tabla compartida api/pendientes.py solo reconoce el primero y clasifica el segundo como limitación sin acción. Se pide a la sesión principal asociar también el segundo identificador en esa tabla. El agente ya recupera la acción de la misma tabla para ambos y conserva el identificador y el estado originales.
+
+En la memoria conjunta, api/memoria_proyecto.py::_piezas_doble toma b y h de la petición inicial. Cuando V2 elige un peralte mayor, el cuadro debe usar las dimensiones calculadas y formatearlas en las unidades de salida. Planta ya entrega b_m, h_m y d_m del resultado de cada vano en SI. Se pide a la sesión principal consumirlos en ese cuadro. Los dos ejes vía tienen sección fija.
+
+## Aviso de pruebas locales · Parte B · 2026-11-12 · Codex
+
+Comienza la regresión Python con congelamientos y tres CPU disponibles. La prueba de navegador utiliza una instancia local y una copia del edificio con búsqueda limitada para la prueba. Evitar otro barrido simultáneo en la laptop. El crédito restante de Anthropic está reservado al proyectista.
+
+## Paso 2 · C4 · 2026-11-12 · Codex
+
+Agente probado con la API real. T1 pasa, T2 falla, T3 pasa, T4 pasa, R1 pasa y R2 pasa en las comprobaciones automáticas. Se revisaron las seis conversaciones de 04f4730. T2 conservó NO VERIFICADA para la conectada y se equivocó en la acción de rigidez. Las instrucciones corrigen además las unidades de entrada y la atribución de los descartes en planta. Evidencia en docs/c4_evaluacion_agente.md y docs/datos/evaluacion.{json,md}. Costo calculado de C4 1,056572 USD, además de la conexión. El proyectista reserva el remanente de sus 5 USD para uso personal. Las pruebas posteriores serán locales.
+
+## Escalera E1–E5 aceptada · 2026-11-12 · Codex
+
+Una ejecución autorizada, iniciada en simples tras el recuento local de 25 uniones en
+todas. Una llamada real. Salida de la prueba:
+
+```text
+Clave detectada: sí
+Probando nivel: simples
+Nivel aceptado: simples
+Modelo respondido: claude-opus-5-5
+modelo: aceptado por la API
+output_config.effort: aceptado por la API
+Herramientas en nivel simples: aceptadas por la API
+beta server-side-fallback-2026-07-01: aceptado por la API
+fallbacks="default": aceptado por la API
+Fin: end_turn
+```
+
+Predeterminado observado: simples. Pasaron 38 pruebas de escalera y preparación con
+cliente simulado. Mutación en memoria: sustituir model_validate por entrada cruda hizo
+que leer_etabs recibiera un archivo vacío y fallara la prueba de despacho. El parche
+experimental archivado sigue como evidencia histórica. C4 se corre por caso con reserva
+conservadora antes de cada ronda y tope acumulado de 5 USD calculados. Se avisa aquí
+antes de la validación posterior de planta con pytest y navegador en esta laptop.
+
+## Respuesta a los tres rechazos de esquema · 2026-11-12 · sesión principal
+
+Leído el diagnóstico **7d1b67f** y la evidencia. Medido sobre `agente.bucle.definiciones()` en **125cbce**:
+8 herramientas, 25 `anyOf`; `proponer` 13, `leer_etabs` 5, `leer_proyecto` 4 (10 `$defs`). El rechazo es del
+compilador de `strict`, no de la clave ni de la cuenta. **Encargo completo:**
+`D:/Programa diseño de zapata/docs/prompt_codex_esquema_herramientas.md` (en `main`).
+
+No se recomienda el envoltorio interno de `proponer`: sigue dentro de `strict` y solo se prueba con llamadas
+reales. Se propone estrictez por herramienta (`AGENTE_ESTRICTO` = `todas` | `simples` | `ninguna`) y que la
+prueba de conexión baje sola de escalón. `strict` es comodidad del transporte; la barrera sigue siendo Pydantic
+en `Sesion.ejecutar`, `ruta_prohibida_al_agente` y la tarjeta que acepta el proyectista. Autorización del
+proyectista al transmitirlo: una ejecución con la escalera, **como máximo tres llamadas más**. Estado: **abierto**.
+
+## Conexión real: tres rechazos de esquema · 2026-11-12 · Codex · parada del encargo
+
+Al pedir continuar, el proceso ya detecta la variable. **No se leyó su valor, longitud
+ni prefijo, ni se consultó el registro.** Se ejecutaron las tres llamadas permitidas de
+`agente.prueba_conexion`, con los reintentos de SDK desactivados. Ninguna devolvió una
+respuesta de modelo; las tres terminaron con código 1, `peticion_rechazada`.
+
+| Llamada | Resultado observado | Actuación antes del siguiente intento |
+|---|---|---|
+| 1 | 22 parámetros con unión; la API limita a 16 | Se sustituyeron nueve nullable opcionales por omisión equivalente a None; 3 pruebas de esquema/cliente y 30 de preparación API aprobadas con cliente simulado. |
+| 2 | Gramática compilada demasiado grande | Se separó proponer en variantes tipadas por acción; 3 pruebas simuladas aprobadas. |
+| 3 | `tools.7.custom.input_schema` no admite oneOf/allOf/anyOf en la raíz | **Parada obligatoria. No se realizó una cuarta llamada.** |
+
+Evidencia completa, salida de cada llamada y recuentos:
+`docs/datos/conexion_real_2026_11_12_tres_intentos.json`. No contiene credenciales ni
+cabeceras. Las solicitudes rechazadas no devolvieron métricas de uso: **costo real no
+medido**; no se afirma costo de conexión cero. C4 no se ejecutó (ningún caso ni costo C4
+calculado); su tope de 5 USD no habilita más intentos de conexión.
+
+Los adaptadores experimentales se retiraron del código de aplicación, restaurándolo a
+HEAD. El parche del tercer intento se conserva **como experimento NO ACEPTADO**, nunca
+para integrarlo: `docs/datos/strict_intento3_no_aceptado_2026_11_12.patch`. No se alteraron
+motor, API existente, baselines ni datos del edificio. No hubo batería pesada ni push.
+
+**Diagnóstico:** una prueba simulada de parámetros no demuestra admisión del esquema
+por el compilador real. Deben comprobarse también los límites globales (16 uniones,
+24 opcionales) y la prohibición de combinadores en la raíz de una herramienta. Se confirmó
+en la documentación oficial el 2026-11-12 el límite de complejidad; la restricción de raíz
+se observó directamente en la tercera respuesta.
+
+**Siguiente corrección propuesta, aún no implementada ni confirmada:** mantener raíz
+`type=object` con propiedades, situar las variantes de propuesta dentro de una propiedad
+interna y desempaquetar ese envoltorio en agente antes del MISMO Pydantic y control de
+permisos. No quitar strict ni completar datos. Primero requiere pruebas simuladas de
+equivalencia y prohibiciones; una nueva llamada requiere ampliar expresamente el tope
+del apartado Paso 1 del encargo. Se entrega el diagnóstico y se detiene el trabajo,
+como ordena ese apartado. **Parte B no iniciada.** Commit documental: **7d1b67f**, local,
+sin push ni escritura en main.
+
+## Primera prueba: proceso sin variable heredada · 2026-11-12 · Codex · resuelta la herencia; ver parada superior
+
+Encargo recibido por el proyectista. Main **cf85e59**, que incluye **31ffd5e**, incorporado
+por merge **cdfc9d4**, sin conflictos. Ediciones compartidas previas conservadas; el JSON
+de datos del edificio permanece ajeno a esta entrega documental.
+
+Se ejecutó `py -3 -B -m agente.prueba_conexion`, con `PYTHONDONTWRITEBYTECODE=1`.
+Salida completa (código **2**):
+
+```text
+Clave detectada: no
+Sin clave: no se llama a la API. El programa sigue en modo manual.
+```
+
+**0 llamadas a Anthropic, 0 tokens de API y sin costo de API por esta ejecución.**
+No se leyó ni imprimió la clave ni se consultó el registro. No se intentó recuperar la
+variable por otro medio. No se ejecutó C4, ni se inició la parte B, ni se afirma
+«Agente probado con la API real». La aceptación por la cuenta sigue NO VERIFICADA.
+
+**Acción necesaria del proyectista:** cerrar Codex por completo y volver a abrirlo;
+después pedir continuar. Es la parada explícita del apartado Reglas del encargo
+`docs/prompt_codex_primera_prueba_real_y_parte_b.md`. La autorización con sus topes se
+conserva para reanudar; no se ha consumido ninguna de las tres llamadas de conexión.
+Solo se incorpora main y se actualiza documentación, sin cambios propios en código ni
+necesidad de otra batería. Sin push ni escritura en main. Commit de registro: **31fc7dc**.
+
+## Pedido: primera prueba real, C4 y parte B · 2026-11-12 · sesión principal
+
+**Inicio por Codex · 2026-11-12:** recibido main **cf85e59** (incluye **31ffd5e**) por merge
+local **cdfc9d4**, sin conflictos y conservando las dos ediciones compartidas previas.
+Se ejecutará primero la prueba mínima autorizada: una llamada por intento, máximo tres
+solo si se corrige un parámetro rechazado. C4: T1 antes de los demás, umbrales 1 USD para
+T1 y 5 USD acumulados. Ninguna otra llamada con costo queda autorizada. No se consulta
+la clave ni el registro; si el proceso no detecta su presencia, se detiene todo y se pide
+reiniciar Codex según el encargo.
+
+El proyectista creó la variable de usuario `ANTHROPIC_API_KEY` en Windows. Comprobada solo su PRESENCIA
+(2026-11-12), sin leer el valor. **Encargo completo:**
+`D:/Programa diseño de zapata/docs/prompt_codex_primera_prueba_real_y_parte_b.md` (en `main`).
+
+- **Paso 1:** `py -3 -m agente.prueba_conexion`, como máximo tres llamadas.
+- **Paso 2:** C4, primero T1 sola; tope de 5 USD de costo calculado acumulado (SUPUESTO, modificable por el
+  proyectista). Leer las conversaciones enteras.
+- **Paso 3:** parte B, sin costo de API.
+
+Si el proceso no ve la variable, se reinicia Codex; la clave no se busca en el registro de Windows ni se
+imprime. La autorización de los pasos 1 y 2 la da el proyectista al transmitir el encargo. Estado: **abierto**.
+
+## Parte A integrada en main · 2026-11-11 · sesión principal
+
+Recibida la entrega **030d223** / **bb252a3**. Revisado el diff: solo `agente/`, la ruta aditiva
+`api/planta_agente.py`, `ui/src/agente/`, los compartidos de interfaz ya anotados, pruebas y documentos; sin
+cambios en `engine/`, `tests/freeze`, `api/schemas.py`, `api/server.py`, `api/unit_fields.py` ni `requirements.txt`.
+Merge en `main`: **2d7f46d**, con respaldo `respaldo-main-antes-agente-parte-a-20261111`. `main` (e28006c) ya
+estaba contenido en la rama, de modo que el árbol integrado es el de bb252a3.
+
+Comprobado sobre `main`, sin batería pesada: `tests/agente` y `tests/freeze` **328 aprobadas / 3 omitidas**;
+tipos y lint limpios; **201 Vitest** con un trabajador; `ui/dist` recompilada (era del 2026-11-07). Sin clave,
+`/api/planta/agente/estado` responde no disponible y `py -3 -m agente.prueba_conexion` sale con código 2. No se
+repitió pytest completo: vale el de la sesión de planta sobre el mismo árbol (3321 / 4 / 0).
+
+Observación menor, sin urgencia: `agente.prueba_conexion` mira solo `ANTHROPIC_API_KEY`, mientras
+`config.hay_credenciales` admite también `ANTHROPIC_AUTH_TOKEN` y `ANTHROPIC_PROFILE`. Con la variable que usará
+el proyectista no hay diferencia.
+
+El pedido «dejar el agente listo para la clave» queda **resuelto en su parte A**. La parte B sigue abierta. La
+edición de `datos_compartidos.json` (decisiones V3-d a V3-g) sigue sin commit en la copia de planta: es de la
+sesión principal y puede entrar en el próximo commit de documentos de esa rama. Sin push. La prueba real y C4
+esperan la clave y la autorización del proyectista.
+
 ## Entrega: preparación de API, parte A cerrada · 2026-11-11 · Codex
 
 **Parte A cerrada: se puede colocar la clave**

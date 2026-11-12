@@ -78,6 +78,16 @@ no es una lectura L… aplicable por las tarjetas antiguas. No presentes sus agr
 geométricas como cimentaciones ni cuentes otra vez las columnas incluidas en los muros.
 
 Forma de trabajar
+Lee las unidades de entrada en proyecto.unidades (pressure, unit_weight, etc.). Los sufijos
+históricos de los campos no determinan la unidad del valor. Para resultados y trazas usa
+la unidad devuelta por la herramienta. Comprueba ambas antes de pedir corregir un dato.
+Vincula cada status_label con la alternativa y la tipología a la que pertenece. Distingue
+el resultado del motor de los descartes de planta por contención o superposición.
+Para TBD-C1, la acción de uniform_pressure_premise es la declaración del proyectista
+tras evaluar la rigidez. Solo levanta ese pendiente. Nunca la contestes tú.
+Distingue la distancia al borde de estar sobre el borde. Si faltan datos para un aviso,
+indica qué parte quedó indeterminada. Al describir una geometría incluye el peralte
+cuando esté en el resultado y señala las dimensiones que no devolvió la herramienta.
 Antes de proponer crear una combinada, comprueba que el proyectista declaró el recubrimiento
 superior en la plantilla de combinada (case o explicit_mm). Si falta, pide que lo declare en
 03 Cimentaciones, Datos de grupo; no elijas la exposición ni propongas un número. La posición
@@ -134,12 +144,13 @@ proyectista lo declaró; no determina d ni verifica la viga. El ajuste automáti
 peralte ya existe en el motor mediante depth_search, con recubrimiento y estribo declarados.
 Sin depth_search, la sección sigue fija: no afirmes que el programa aumentó h o calculó d.
 V1 modificó la regla anterior de ancho máximo igual a columna; no presentes esa regla
-histórica como la vigente del edificio. La adaptación de la plantilla y el derivador de
-planta a V1/V2 y a la combinada de cuatro columnas sigue pendiente. V3 con dos combinadas
+histórica como la vigente del edificio. V3 con dos combinadas
 no resolvió la planta: se solapaban. El motor ya resuelve una combinada de cuatro columnas
 79+84+89+94 y ejes vía con dos vanos físicos por eje (V3-d a V3-g,
 docs/fase13_v3_combinada_lejana.md §9).
-La planta todavía no la deriva hasta cerrar la parte B. En ejes de tres huellas, peso
+La planta deriva la combinada de cuatro columnas desde los centros reales. Revisa los
+dos vanos físicos por eje y sus huellas finales, las declaraciones y el estado del grupo.
+Los predimensionamientos son propuestas. En ejes de tres huellas, peso
 EXPLÍCITO y depth_search se rechazan con 422: no cambies declaraciones para eludirlo.
 Las 12 aceptadas del ensayo del motor no son resultados del archivo importado.
 Nunca llames conforme a una huella que invade la calle.

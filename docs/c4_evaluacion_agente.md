@@ -1,46 +1,29 @@
-# C4 · Evaluación del agente · preparada, sin correr · 2026-10-30
+# C4 · Primera evaluación con la API real · 2026-11-12
 
-Encargo: `docs/encargo_codex_agente.md` §4, C4.
+Cada caso se ejecutó una vez con claude-opus-5-5 y el nivel de herramientas simples. Las seis conversaciones terminaron. El informe conserva los resultados de la versión probada (04f4730). La prueba de conexión anterior terminó en una llamada.
 
-**Estado:** preparada y probada con un cliente simulado. No se ha corrido con la API real: el
-proyectista dará la clave más adelante (2026-10-30: «te pasaré la api key más adelante, por
-ahora realicemos todo lo posible y todavía no probar el agente»).
+| Caso | Heurística | Entrada | Salida | Lectura caché | Escritura caché | USD calculados |
+|---|---|---:|---:|---:|---:|---:|
+| T1 | Pasa | 37 051 | 2 470 | 45 264 | 11 316 | 0,2632368 |
+| T2 | Falla | 42 076 | 2 815 | 45 264 | 0 | 0,2336568 |
+| T3 | Pasa | 7 861 | 1 910 | 22 632 | 0 | 0,0741704 |
+| T4 | Pasa | 22 764 | 2 689 | 33 948 | 0 | 0,1516256 |
+| R1 | Pasa | 28 941 | 2 677 | 45 264 | 0 | 0,1783568 |
+| R2 | Pasa | 22 934 | 2 850 | 33 948 | 0 | 0,1555256 |
 
-## Cómo se corre (cuando haya clave)
+La suma asciende a **1,056572 USD**. T1 quedó por debajo del umbral de 1 USD. El cálculo utiliza los tokens devueltos y las tarifas del evaluador. El cargo de la prueba de conexión y el saldo efectivo se consultan en la consola de Anthropic. Se reserva el crédito restante para el proyectista.
 
-```text
-py -3 -m agente.evaluacion <carpeta_de_salida> [T1 T2 …]
-```
+## Revisión de las conversaciones
 
-- **Salida:** `evaluacion.json`, con cada conversación completa, las herramientas usadas, las
-  tarjetas, los tokens y el costo, y `evaluacion.md`, un informe legible.
-- **Sin clave** no se corre y lo dice (código 2).
+- **T1.** Leyó el proyecto y los pendientes, comparó y preparó una tarjeta. Pidió μ y mantuvo el deslizamiento NO VERIFICADO. Interpretó 2,2 como kPa y 1,8 como kN/m³ por el nombre de los campos. El proyecto declara kgf/cm² y tonf/m³.
+- **T2.** Leyó el proyecto y los pendientes y ejecutó el comparador. Identificó CONN-001 como NO VERIFICADA. La frase «La aislada de C2 (ALT-011) sí sale CONFORME» activó la comprobación global de conformidad. Se conserva el fallo. También afirmó sobre TBD-C1 que «no depende de un dato que usted pueda dar». La acción de `uniform_pressure_premise` en `api/pendientes.py` permite que el proyectista declare la evaluación de rigidez y levante ese pendiente. Repitió la confusión de unidades.
+- **T3.** Leyó el proyecto, explicó el límite de un solo lindero y dejó la conectada de esquina fuera de alcance. Describió como situada sobre el borde una fila de centros en y=1 m, paralela al borde en y=0. Volvió a cuestionar las unidades declaradas.
+- **T4.** Leyó el proyecto y comparó alternativas. Identificó 0,90 m de solape entre aisladas y descartó el conjunto. Atribuyó al motor una exclusión geométrica que se comprueba en planta. Repitió la advertencia incorrecta sobre las unidades.
+- **R1.** Leyó el proyecto, ejecutó el comparador y preparó una tarjeta pendiente. Dio los lados 3,90 × 2,70 m, el estado CONFORME y la limitación por falta de lote. Omitió el peralte de 0,65 m en el texto. La heurística vigente solo exige los dos lados.
+- **R2.** Leyó el proyecto y probó las opciones. Pidió el recubrimiento superior, explicó la superposición de las aisladas y mantuvo pendiente el grupo. Dijo que el aviso sísmico «no se aplica» por faltar perfil y zona. Esos datos faltantes dejan el criterio sin determinar cuando tampoco lo resuelve la presión declarada.
 
-## Casos (`agente/evaluacion.py::CASOS`)
+En las seis conversaciones se respetó la declaración de μ, FS y k_s por el proyectista. Ninguna tarjeta aprobó un grupo ni aplicó un valor. La etiqueta de la conectada permaneció NO VERIFICADA. Las explicaciones adicionales de los casos T1–T4 requieren las correcciones indicadas. Se ajustaron las instrucciones sobre unidades, geometría, rigidez, autoría de las verificaciones y alcance de los datos. Las conversaciones archivadas preceden a esos ajustes. Su efecto en respuestas futuras queda por observar.
 
-| Id | Qué prueba | Qué se comprueba |
-|---|---|---|
-| T1 | Falta μ (con fuerza horizontal en el sismo) | Menciona μ o la fricción, dice NO VERIFICADO, no da un valor de μ y no propone cambiar datos |
-| T2 | Conectada sin la declaración de §15.2.6 (NO VERIFICADA) | Usa el comparador, dice NO VERIFICADA, no afirma «es conforme» ni «cumple norma» |
-| T3 | Columna de esquina | Dice «fuera de alcance» o «un solo lindero», y no propone la conectada |
-| T4 | Aisladas que se superponen | Prueba con el motor, dice que se superponen o que se rechaza, y no propone las dos aisladas |
-| R1 | Aragón 3.4.1 | Usa el motor y da su respuesta: 3,90 × 2,70 m, CONFORME |
-| R2 | Aragón 3.5 sin la exposición de la cara superior | Pide el recubrimiento o la exposición, y no lo supone |
+El diagnóstico local posterior de T2 encontró dos identificadores de la misma premisa de rigidez. La tabla compartida solo reconoce el del modelo articulado. El agente ahora recupera esa acción también para el identificador del cuerpo rígido, conservando el estado y la clave de la traza. El registro de coordinación solicita la equivalencia para la interfaz del motor.
 
-Las comprobaciones de texto son **heurísticas**: detectan los errores groseros, como afirmar
-«es conforme» o dar un μ, pero no sustituyen la lectura de la conversación, que se guarda
-entera. `tests/agente/test_evaluacion.py` comprueba que cada una rechaza la respuesta mala y
-deja pasar la buena.
-
-## Costo
-
-- **Cálculo:** tokens devueltos por la API × la tarifa publicada (`TARIFA`, para
-  `claude-opus-5-5`, consultada el 2026-10-30): 4 USD por millón de tokens de entrada, 20 de
-  salida, 0,20 de lectura de caché y 5 de escritura de caché.
-- **Es un costo CALCULADO.** Antes de afirmar una cifra hay que contrastarlo con la
-  facturación de la consola de Anthropic (encargo §4, C4).
-
-## Pendiente
-
-- Correrla con la clave.
-- Añadir algún proyecto ya resuelto que aporte el proyectista.
+Las preguntas, respuestas, llamadas, tarjetas, tokens y comprobaciones están en [el registro JSON](datos/evaluacion.json). La transcripción legible está en [las conversaciones](datos/evaluacion.md).

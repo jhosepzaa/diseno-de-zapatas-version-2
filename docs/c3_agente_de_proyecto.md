@@ -14,7 +14,7 @@ Encargo: `docs/encargo_codex_agente.md` §4, C3. Decisión: DI-12 (el agente **s
 | Configuración | `agente/config.py` | Clave en `ANTHROPIC_API_KEY` del servidor local (o un perfil de `ant auth login`). Modelo `AGENTE_MODELO`, por defecto `claude-opus-5-5`; esfuerzo `AGENTE_ESFUERZO`, por defecto `high`; respaldo ante rechazo `AGENTE_RESPALDO` (activado); tope de rondas `AGENTE_MAX_RONDAS` (25). Nada de esto va al proyecto, al navegador ni a git |
 | Instrucciones | `agente/instrucciones.py` | Las reglas del encargo §3, escritas para el modelo. Texto estable, sin datos del proyecto, para que se cachee |
 | Sesión | `agente/sesion.py` | El proyecto, las lecturas de ETABS, las evaluaciones y las tarjetas. Ejecuta las **ocho** herramientas, validando cada entrada con su modelo de `planta/herramientas.py` |
-| Bucle | `agente/bucle.py` | Llama a la API de Anthropic (`anthropic` 2.3.0) en un bucle propio. Herramientas con `strict: true`, pensamiento adaptativo y esfuerzo explícito |
+| Bucle | `agente/bucle.py` | Selecciona las herramientas estrictas con AGENTE_ESTRICTO y envía el esquema original de las demás. La sesión valida cada entrada con Pydantic. |
 | Rutas | `api/planta_agente.py` | `GET /estado`, `POST /sesion`, `POST /{sesion}/mensaje`, `GET /{sesion}/en-curso`, `GET/POST /{sesion}/tarjetas[/{id}]` y `PUT /{sesion}/proyecto`, bajo `/api/planta/agente` |
 | Interfaz | `ui/src/agente/` | `PanelAgente` (conversación, indicador de herramienta y tarjetas Aceptar / Rechazar) y su cliente `api.ts`. Se integra por contrato: recibe el proyecto y avisa con `onProyecto` |
 
@@ -44,7 +44,7 @@ Qué hace cada tarjeta aceptada:
 
 - **Bucle propio, no el «tool runner» de la SDK:** las herramientas viven en la sesión, se
   validan antes de correr, y las tarjetas y el registro son del programa.
-- **Herramientas estrictas.** Se quitan del esquema las restricciones que el modo estricto no
+- **En el subconjunto estricto** se quitan del esquema las restricciones que el modo estricto no
   admite (longitudes, mínimos…), y Pydantic las valida igual. Todas las propiedades van en
   `required`; se conserva `null` donde el tipo Pydantic lo admite, sin alterar tipos.
 - **Pensamiento y esfuerzo.** El pensamiento adaptativo siempre está activo en Claude Opus 5.5.
@@ -94,18 +94,31 @@ Qué hace cada tarjeta aceptada:
   - la conversación muestra la herramienta usada y la tarjeta, y Aceptar devuelve el proyecto;
   - Rechazar solo cambia la tarjeta.
 
-**Lo que NO está probado:** el criterio del modelo real. Que pregunte por μ, que no llame
-conforme a una NO VERIFICADA y que diga «fuera de alcance» son las pruebas trampa de C4, y
-necesitan la clave.
+El 2026-11-12 se ejecutaron las seis conversaciones reales. El informe de C4 conserva
+las respuestas y las observaciones manuales, incluido el fallo de T2.
 
 ## 6. Pendiente
 
 - **Montaje y tabla de pendientes:** resueltos en entregas posteriores; el panel está en
   la pestaña 04 y la sesión importa `api.pendientes`, sin duplicar su tabla.
-- **C4:** evaluación con la API real (pruebas trampa, plantas de Aragón y costo medido). Hace
-  falta la clave en el servidor.
+- **C4:** cinco de seis casos pasaron sus comprobaciones automáticas. Conciliación del
+  costo calculado pendiente de la facturación del proyectista. Ver [informe C4](c4_evaluacion_agente.md).
 
 ## 7. Preparación de API, parte A · 2026-11-11
+
+**OBSERVADO el 2026-11-12.** Una ejecución de la escalera comenzó en `simples` y la
+primera llamada terminó en `end_turn` con `claude-opus-5-5`, esfuerzo high y beta de
+respaldo. Este nivel queda como predeterminado. Cinco herramientas usan strict
+(listar_candidatas, comparar_alternativas, disenar_planta, leer_pendientes y
+explicar_rechazo). Las otras tres envían el esquema original. La validación Pydantic
+precede al despacho y las rutas prohibidas se comprueban al proponer y aplicar. Solo
+la respuesta del proyectista a la tarjeta aplica cambios.
+
+Los niveles configurables son todas, simples y ninguna. La prueba comienza en el
+configurado y baja un nivel exclusivamente ante un rechazo de esquema. Comprobación
+local sobre el conjunto estricto: 25/3/0 uniones respectivamente, 0 opcionales y
+0 combinadores en la raíz. Todas supera el máximo 16 y ya tenía rechazo observado.
+Límites publicados consultados el 2026-11-12 en [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#schema-complexity-limits).
 
 ### Contraste oficial A5
 
@@ -118,14 +131,27 @@ Fecha de consulta de todas las páginas: **2026-11-11**. La documentación confi
 | Esquemas | [Structured outputs, JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations) | No admite restricciones numéricas, longitudes de texto ni límites de arrays salvo minItems 0/1; additionalProperties debe ser false. Admite default y un subconjunto de regex. El filtro anterior era conservador, no una lista exacta de prohibiciones: se renombra `_OMITIDAS_EN_ESTRICTO`. También omite default, pattern y todo minItems; Pydantic conserva todas las restricciones al ejecutar. No se debilita la validación de ingeniería. |
 | Tarifa | [Pricing, fila Claude Opus 5.5](https://platform.claude.com/docs/en/about-claude/pricing) | USD por millón: entrada 4; salida 20; lectura de caché 0,20; escritura 5 min 5 (1 h 8, no utilizada por nuestra caché). TARIFA era correcta y conserva sus valores. Es tarifa estándar, no fast/batch, ni facturación medida. |
 
-**NO VERIFICADO hasta la prueba autorizada:** acceso de la cuenta, saldo, aceptación real
+**Observación real del 2026-11-12:** se enviaron tres peticiones autorizadas. La API
+rechazó el esquema por exceso de uniones (22 frente al límite de 16), luego por tamaño
+de gramática, y finalmente por anyOf en la raíz de proponer. La conexión **no queda
+superada**: no hubo respuesta de modelo que confirme la combinación de parámetros.
+El dato observado se distingue del contraste documental anterior. Los adaptadores de
+ensayo se retiraron y C4 no se inició, cumpliendo la parada del tercer rechazo.
+Véase `docs/datos/conexion_real_2026_11_12_tres_intentos.json`.
+
+Consulta adicional oficial del 2026-11-12:
+[Schema complexity limits](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#schema-complexity-limits)
+confirma 16 parámetros con uniones, 24 opcionales y límites internos de gramática.
+Las pruebas simuladas anteriores no comprobaban esos límites del compilador real.
+
+**NO VERIFICADO aún:** acceso de la cuenta, saldo, aceptación real
 del modelo/esquemas/beta por el endpoint y criterio del modelo. La SDK instalada y un cliente
 simulado no demuestran esas condiciones. Un modelo de respaldo puede tener otra tarifa;
 el costo calculado de C4 debe contrastarse con las iteraciones/modelos y la consola.
 
 ### Prueba mínima A4
 
-`py -3 -m agente.prueba_conexion` realiza una sola petición corta, con reintentos de SDK
+`py -3 -m agente.prueba_conexion` realiza una petición corta por nivel, con reintentos de SDK
 desactivados. Comparte `agente.transporte.solicitar` con el bucle: mismo modelo, esfuerzo,
 esquemas strict y beta/fallbacks cuando están activados. Usa un saludo técnico, sin
 instrucciones ni datos del proyecto; no ejecuta ninguna herramienta aunque el modelo la
