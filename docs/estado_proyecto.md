@@ -4,6 +4,16 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-11.
 
+## Primera conexión del agente · 2026-11-12 · espera reinicio de Codex
+
+Main **cf85e59** recibido mediante merge **cdfc9d4**, sin conflictos. La ejecución
+autorizada de `agente.prueba_conexion` respondió **«Clave detectada: no»**, código 2.
+No hubo llamada al proveedor ni consumo de API. Conforme al encargo del 2026-11-12,
+se detiene el trabajo: el proyectista debe cerrar y volver a abrir Codex para que el
+proceso herede la variable. No se busca su valor ni se consulta el registro de Windows.
+C4 y la parte B no se ejecutaron; los topes autorizados siguen disponibles. La presencia
+declarada en Windows no demuestra que este proceso la haya heredado ni verifica acceso/saldo.
+
 ## Preparación del agente para API · parte A · 2026-11-11
 
 **Integrada en `main` el 2026-11-11 (merge `2d7f46d`, respaldo `respaldo-main-antes-agente-parte-a-20261111`).** `main` ya estaba contenido en la rama: el árbol es el de `bb252a3`. Comprobado sobre `main` por la sesión principal: `tests/agente` y `tests/freeze` 328 aprobadas / 3 omitidas, congelamiento sin cambios; tipos y lint limpios; 201 Vitest; `ui/dist` recompilada; sin clave, `/api/planta/agente/estado` dice no disponible y `agente.prueba_conexion` sale con código 2. La batería completa de Python no se repitió: es la de la sesión de planta sobre el mismo árbol.

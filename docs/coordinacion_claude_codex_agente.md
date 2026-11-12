@@ -9,6 +9,76 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Primera prueba: proceso sin variable heredada · 2026-11-12 · Codex · espera reinicio
+
+Encargo recibido por el proyectista. Main **cf85e59**, que incluye **31ffd5e**, incorporado
+por merge **cdfc9d4**, sin conflictos. Ediciones compartidas previas conservadas; el JSON
+de datos del edificio permanece ajeno a esta entrega documental.
+
+Se ejecutó `py -3 -B -m agente.prueba_conexion`, con `PYTHONDONTWRITEBYTECODE=1`.
+Salida completa (código **2**):
+
+```text
+Clave detectada: no
+Sin clave: no se llama a la API. El programa sigue en modo manual.
+```
+
+**0 llamadas a Anthropic, 0 tokens de API y sin costo de API por esta ejecución.**
+No se leyó ni imprimió la clave ni se consultó el registro. No se intentó recuperar la
+variable por otro medio. No se ejecutó C4, ni se inició la parte B, ni se afirma
+«Agente probado con la API real». La aceptación por la cuenta sigue NO VERIFICADA.
+
+**Acción necesaria del proyectista:** cerrar Codex por completo y volver a abrirlo;
+después pedir continuar. Es la parada explícita del apartado Reglas del encargo
+`docs/prompt_codex_primera_prueba_real_y_parte_b.md`. La autorización con sus topes se
+conserva para reanudar; no se ha consumido ninguna de las tres llamadas de conexión.
+Solo se incorpora main y se actualiza documentación, sin cambios propios en código ni
+necesidad de otra batería. Sin push ni escritura en main. Commit de registro pendiente.
+
+## Pedido: primera prueba real, C4 y parte B · 2026-11-12 · sesión principal
+
+**Inicio por Codex · 2026-11-12:** recibido main **cf85e59** (incluye **31ffd5e**) por merge
+local **cdfc9d4**, sin conflictos y conservando las dos ediciones compartidas previas.
+Se ejecutará primero la prueba mínima autorizada: una llamada por intento, máximo tres
+solo si se corrige un parámetro rechazado. C4: T1 antes de los demás, umbrales 1 USD para
+T1 y 5 USD acumulados. Ninguna otra llamada con costo queda autorizada. No se consulta
+la clave ni el registro; si el proceso no detecta su presencia, se detiene todo y se pide
+reiniciar Codex según el encargo.
+
+El proyectista creó la variable de usuario `ANTHROPIC_API_KEY` en Windows. Comprobada solo su PRESENCIA
+(2026-11-12), sin leer el valor. **Encargo completo:**
+`D:/Programa diseño de zapata/docs/prompt_codex_primera_prueba_real_y_parte_b.md` (en `main`).
+
+- **Paso 1:** `py -3 -m agente.prueba_conexion`, como máximo tres llamadas.
+- **Paso 2:** C4, primero T1 sola; tope de 5 USD de costo calculado acumulado (SUPUESTO, modificable por el
+  proyectista). Leer las conversaciones enteras.
+- **Paso 3:** parte B, sin costo de API.
+
+Si el proceso no ve la variable, se reinicia Codex; la clave no se busca en el registro de Windows ni se
+imprime. La autorización de los pasos 1 y 2 la da el proyectista al transmitir el encargo. Estado: **abierto**.
+
+## Parte A integrada en main · 2026-11-11 · sesión principal
+
+Recibida la entrega **030d223** / **bb252a3**. Revisado el diff: solo `agente/`, la ruta aditiva
+`api/planta_agente.py`, `ui/src/agente/`, los compartidos de interfaz ya anotados, pruebas y documentos; sin
+cambios en `engine/`, `tests/freeze`, `api/schemas.py`, `api/server.py`, `api/unit_fields.py` ni `requirements.txt`.
+Merge en `main`: **2d7f46d**, con respaldo `respaldo-main-antes-agente-parte-a-20261111`. `main` (e28006c) ya
+estaba contenido en la rama, de modo que el árbol integrado es el de bb252a3.
+
+Comprobado sobre `main`, sin batería pesada: `tests/agente` y `tests/freeze` **328 aprobadas / 3 omitidas**;
+tipos y lint limpios; **201 Vitest** con un trabajador; `ui/dist` recompilada (era del 2026-11-07). Sin clave,
+`/api/planta/agente/estado` responde no disponible y `py -3 -m agente.prueba_conexion` sale con código 2. No se
+repitió pytest completo: vale el de la sesión de planta sobre el mismo árbol (3321 / 4 / 0).
+
+Observación menor, sin urgencia: `agente.prueba_conexion` mira solo `ANTHROPIC_API_KEY`, mientras
+`config.hay_credenciales` admite también `ANTHROPIC_AUTH_TOKEN` y `ANTHROPIC_PROFILE`. Con la variable que usará
+el proyectista no hay diferencia.
+
+El pedido «dejar el agente listo para la clave» queda **resuelto en su parte A**. La parte B sigue abierta. La
+edición de `datos_compartidos.json` (decisiones V3-d a V3-g) sigue sin commit en la copia de planta: es de la
+sesión principal y puede entrar en el próximo commit de documentos de esa rama. Sin push. La prueba real y C4
+esperan la clave y la autorización del proyectista.
+
 ## Entrega: preparación de API, parte A cerrada · 2026-11-11 · Codex
 
 **Parte A cerrada: se puede colocar la clave**
