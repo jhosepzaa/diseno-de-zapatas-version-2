@@ -146,6 +146,8 @@ def derivar(proyecto, seleccion, base):
         for c in salida[linea]['columns']: c.pop('combinations',None)
     for v in salida.get('beams') or []:
         if v.get('far_footing'):v['far_footing'].pop('combinations',None)
+    from planta.preliminares import completar
+    completar(proyecto, salida)
     return salida
 
 

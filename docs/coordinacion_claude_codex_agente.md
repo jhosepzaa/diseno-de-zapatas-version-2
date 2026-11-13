@@ -9,6 +9,127 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## ETABS: identidad de MODOX y MODOY · 2026-11-13 · Codex
+
+Entrega **f3a07c3**, rama `claude/agente`. Defecto informado por el proyectista:
+la vista previa rechazaba MODOX/MODOY porque ambas contienen el caso Modal.
+Contraste con su modelo `D:/Usuarios/Documents/etabs/Modelado final/Etabs/Proyecto final.EDB`:
+MODOX selecciona el modo 1 y MODOY el modo 3, ambos con factor 1. La firma antigua
+GetCaseList descartaba ModeNumber. Se usa GetCaseList_1 y se identifica cada fuente
+por `(caso, modo)`, también al desarmar combinaciones anidadas. Alias del mismo modo
+siguen rechazándose. Las lecturas antiguas sin metadatos piden volver a leer el modelo.
+
+Procedencia aditiva: `CasoEtabs.modos_componentes` en la lectura y
+`OrigenEtabs.referencias_modales` como textos conservados al aplicar, guardar y reabrir.
+El resumen y el conocimiento del agente explican que un modo individual no acredita
+las magnitudes finales del sismo. No se tocaron engine, los contratos existentes de
+API, la interfaz compartida ni tests/freeze.
+
+Validación: 216 pruebas aprobadas/1 omitida de ETABS, agente, modelo y unidades.
+17 focales finales aprobadas, incluido el recorrido API de seis columnas reales.
+142 vectores contrastados con una lectura cruda independiente de JointReact en una copia
+analizada del modelo; 71 apoyos y 24 columnas. Tres mutaciones detectadas.
+Original intacto, comprobado por SHA-256. Cero llamadas a Anthropic.
+Informe: `docs/correccion_etabs_identidad_modal_2026_11_13.md`.
+
+**Para la sesión principal:** integrar f3a07c3 conservando sus cambios de muros entre caras.
+Después reiniciar el servidor y volver a leer el EDB; una vista previa antigua no contiene
+el modo y no se completa por su nombre. La prueba no modificó ningún proyecto real.
+
+**Pendiente de ingeniería para la siguiente sesión:** el archivo contiene modos 1/3
+con factor 1 y también los espectros SDx/SDy. La identificación queda corregida, pero
+debe revisarse si MODOX/MODOY serán referencias de signos para los espectros finales,
+como en el flujo anterior, o si se declararán otras magnitudes finales de diseño.
+No se introdujo escalamiento ni se sustituyeron fuentes automáticamente.
+El proyectista pidió guardar y solicitar el apagado al terminar o al necesitar una decisión.
+
+## Manual PDF de uso y agente · 2026-11-12 · Codex
+
+Entrega documental **914a08d**, rama `claude/agente`. Manual solicitado por el proyectista en
+`output/pdf/CIMA-Manual-de-uso-paso-a-paso.pdf`, 26 páginas A4. Fuente editable, capturas
+recortadas y reproducción en `docs/manual_cima/`. Incluye arranque, unidades, lindero y
+grilla, F2K/Excel, extracción EDB de ETABS 22, elementos, grupos, corridas, doble lindero,
+catálogo preliminar, estados, memoria, configuración privada de la API, preguntas,
+tarjetas, datos que pide el agente, guardado, ayuda y recorrido del edificio dual.
+
+Se contrastaron los controles con el código y con capturas de la instalación local.
+La edición distingue planta/agente 06c3cf7 y la actualización de Terreno 4310269 de main.
+El anexo de exportación se contrastó con ayuda oficial de CSI, enlazada en el PDF.
+Quedan visibles las limitaciones de DWG directo, ETABS 16, placas irregulares, peso
+EXPLICITO de ejes vía y declaraciones de rigidez. La guía conserva la diferencia entre
+aprobar cambios y obtener un resultado CONFORME.
+
+Validación documental. Las 26 páginas se renderizaron e inspeccionaron visualmente.
+Se comprobaron 26 marcadores, 38 enlaces, extracción de texto, caracteres y límites de
+página. El generador se reprodujo usando las capturas archivadas. No se modifica el
+motor, los contratos, los datos del proyecto ni las pruebas de cálculo.
+
+Capturas con servidor temporal y credenciales retiradas del entorno. Cero llamadas a
+Anthropic, sin leer ni imprimir la clave. La tarjeta ilustrativa se identifica como
+prueba simulada. Se añade una regla acotada en `.gitattributes` para tratar
+`output/pdf/*.pdf` como binario y preservar los bytes y la tabla xref al clonar en Windows.
+Entrega local, sin push para esta tarea documental.
+
+## Defaults de vigas y recubrimiento autorizados · 2026-11-12 · Codex
+
+Commit de implementación y validación **a516ca4**, rama claude/agente. El proyectista autorizó publicar esta entrega en GitHub.
+
+El proyectista autoriza propuestas e investigación para adoptar defaults informados y publicar el trabajo en GitHub. Se recibió main b2a7a37 por avance rápido, con los dos arreglos de API de la entrega anterior.
+
+Se implementa un catálogo determinista para doble lindero. Cara superior enterrada 50 mm, viga con recubrimiento preliminar de 75 mm, estribo 3/8 y barra inicial 5/8 para d, conservando V1/L7. El catálogo usa los diámetros existentes del motor. E.060 §7.7.1 y §15.2.6 confirmados visualmente en el PDF local, páginas 42 y 125. La evidencia web de ACI sirve de contexto constructivo. El detalle y el alcance están en docs/criterios_preliminares_vigas_2026_11_12.md.
+
+Cada valor supuesto queda en la interfaz y la traza. El apoyo SIN_APOYO y el d fijo con barra inicial conservan NO VERIFICADO hasta confirmación manual. La rigidez mantiene su evaluación pendiente. El perfil recomienda peso EXPLICITO y fondo a nivel de la base común en ejes ordinarios. En ejes vía el peso queda pendiente.
+
+Entrega validada. Python completo 3345 aprobadas/4 omitidas, incluidos congelamientos, en 1161,91 s. Focales finales de perfil, registro y conocimiento 10 aprobadas; cuatro del perfil repetidas tras verificar las unidades en la traza. Vitest 201/201, lint y build aprobados. Navegador con defaults, confirmación de un dato, prueba de copia efímera, grupo, memoria y reapertura aprobado en 56,1 s. Tres mutaciones detectadas. Cero llamadas a Anthropic en esta tarea.
+
+**Pedido al motor para completar el edificio:** implementar peso propio EXPLICITO y, después, d derivado del armado/búsqueda de peralte en ejes vía. La prohibición actual del motor se conserva. La planta muestra el impedimento y mantiene las cargas originales.
+
+El agente dispone del catálogo y puede proponer activarlo mediante el booleano plantillas.doble_lindero.preliminares_habilitados. La tarjeta conserva Aceptar/Rechazar. Se conservan las demás restricciones sobre números y declaraciones. El perfil se activa en el edificio actual por la autorización de este turno.
+
+Archivos compartidos afectados: CLAUDE.md, excepción acotada al catálogo autorizado; docs/estado_proyecto.md, estado de esta entrega; datos_compartidos.json, incorporación del perfil y conservación de las decisiones V1/V3 aportadas por la sesión principal. Aviso antes de la regresión local de esta tarea, con CPU limitada y credenciales retiradas de los procesos de prueba.
+
+## Pestaña Terreno: grilla y limpieza · 2026-11-12 · sesión principal
+
+Pedido del proyectista, en `main`. Solo interfaz: `ui/src/components/Terreno.tsx`, `Plano.tsx` (el manejador
+de movimiento recibe además el contexto de la vista; aditivo), `App.tsx`, `lib/grilla.ts` (nuevo),
+`lib/lote.ts`, `lib/proyectoPlanta.ts` y estilos. Detalle: `docs/terreno_grilla_y_limpieza.md`.
+
+**Lo que puede tocar a la planta:**
+- Los controles de tipo de suelo y zona ya no están en la cinta de Terreno: están en el panel lateral
+  «Datos › Sitio sísmico», con los mismos nombres accesibles (`radio` «S2 Suelos rígidos», «Zona 4»). Una
+  prueba que los busque dentro de la barra «Herramientas de Terreno» debe buscarlos en la página. La pestaña
+  lateral «Suelo» se llama «Datos»; «Zona» ya no existe; hay una nueva, «Grilla».
+- `faltantes()` ya no incluye «tipo de suelo» ni «zona sísmica» (son opcionales: solo el aviso del art. 65.1).
+- `BorradorPlanta.grilla` es opcional y no va al archivo v2. **Pedido sin urgencia:** si el proyectista la
+  quiere dentro del archivo, un campo `terreno.grilla` en `planta/modelo.py` (origen y separaciones en
+  longitud, tres booleanos); esta sesión lo clasificaría en `api/unit_fields.py`.
+- **Pruebas de navegador con la clave fuera del entorno** (`env -u ANTHROPIC_API_KEY npx playwright test …`):
+  `flujo_completo.e2e.ts` espera «No hay clave de API en el servidor» y falla si el servidor la hereda; además
+  evita gastar crédito por accidente. `experiencia_proyecto.e2e.ts › visor individual` solo pasa contra la
+  interfaz compilada (pide `/assets/FoundationViewer-…`), no contra el servidor de desarrollo.
+
+## Parte B, C4 y escalera integradas en main · 2026-11-12 · sesión principal
+
+Recibidas **04f4730**, **9105f1b**, **9eb1da3** y **c2ad3cf**. Revisado el diff: `agente/`, `planta/`, la ruta
+aditiva `api/planta_doble_lindero.py`, `ui/src/agente/`, el proyecto importado, pruebas y documentos; sin cambios
+en `engine/`, `tests/freeze` ni contratos existentes de la API. La evidencia archivada (`evaluacion.json`,
+`evaluacion.md`, los tres intentos y el parche no aceptado) no contiene credenciales ni cabeceras. Merge en `main`:
+**a979f1b**, respaldo `respaldo-main-antes-agente-parte-b-20261112`.
+
+**Los dos pedidos al motor, resueltos en `main`:**
+- `api/pendientes.py`: `rigid_body_premise` recibe la misma acción que `uniform_pressure_premise`. Comprobado en
+  `connected_solver` y en `via_axis`: las dos las levanta `beam.stiffness_declaration`. El alias de
+  `agente/sesion.py::_leer_pendientes` deja de hacer falta y puede retirarse cuando reciban `main`; mientras
+  tanto no estorba.
+- `api/memoria_proyecto.py::_piezas_doble`: b y h de cada viga salen del resultado (`b_m`, `h_m` del vano, en SI,
+  formateados en las unidades de salida) cuando la planta los entrega; sin ellos, los declarados en la petición.
+Cada uno con su prueba y su mutación (las dos detectadas).
+
+Comprobado sobre `main`, sin batería pesada: agente, planta y congelamiento **556 aprobadas / 3 omitidas** tras el
+merge; después de los arreglos, planta y congelamiento 445 / 3 y agente, pendientes y memoria 122; **201 Vitest**,
+tipos y lint limpios; `ui/dist` recompilada. No se repitió pytest completo: vale el de la sesión de planta.
+Sin push. No se llamó a la API de Anthropic desde esta sesión.
+
 ## Entrega de la parte B · 2026-11-12 · Codex
 
 Commit de implementación y validación **9eb1da3**. La evaluación C4 quedó archivada en **9105f1b** y la escalera de conexión en **04f4730**. Entrega local en claude/agente.

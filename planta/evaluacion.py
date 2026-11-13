@@ -95,7 +95,8 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
         return ev
     if tipologia=='doble_lindero':
         from planta.doble_lindero import precontencion
-        ev.traza=precontencion(proyecto,ev.peticion)
+        from planta.preliminares import trazas
+        ev.traza=precontencion(proyecto,ev.peticion) + trazas(ev.peticion, clave)
         if any(t.status is CheckStatus.FAIL for t in ev.traza):
             ev.resultado=motor.Resultado(tipologia,nota='Poda geométrica previa: no se llamó al motor.')
             ev.motivos.append('La zapata concéntrica mínima del rango sale del lote; aumentar su tamaño en ese mismo centro no resuelve la invasión. Revise el modelo y el lindero frontal.')

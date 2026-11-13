@@ -5,3 +5,6 @@
 # core.autocrlf=true y, sin esta regla, un clon en Windows los convertía a CRLF y fallaban.
 tests/freeze/*.json -text
 docs/analisis/h2_diff_freeze.json -text
+
+# Manuales PDF generados: preservar sus bytes y las posiciones de su tabla xref.
+output/pdf/*.pdf binary

@@ -6237,10 +6237,21 @@
       "resumen": "Decisiones del proyectista recibidas del chat del motor: V1 y V3-e/f/g.",
       "justificacion": "Datos compartidos del Edificio-4-niveles y entrega 7eb5c6b. El motor determina el ancho preliminar con V1. Las columnas 79, 84, 89 y 94 comparten una sola combinada y los ejes 1 y 2 tienen dos vanos cada uno. La fecha indica la transcripción. La aprobación del grupo sigue pendiente.",
       "respuesta": "aceptada"
+    },
+    {
+      "id": "criterios-preliminares-2026-11-12T22:21:39.820284+00:00",
+      "fecha": "2026-11-12T22:21:39.820284Z",
+      "autor": "proyectista",
+      "accion": "autorizar_criterios_preliminares",
+      "resumen": "Uso de criterios preliminares de vigas y recubrimiento, con origen SUPUESTO.",
+      "justificacion": "docs/criterios_preliminares_vigas_2026_11_12.md; la autorización del perfil conserva pendientes las evaluaciones físicas.",
+      "respuesta": "aceptada",
+      "respondida_en": "2026-11-12T22:21:39.820284Z"
     }
   ],
   "plantillas": {
     "doble_lindero": {
+      "preliminares_habilitados": true,
       "line_a": {
         "label": "linea_1",
         "edge": "X_MIN",

@@ -116,6 +116,7 @@ RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
     "grupos.*.peticion.line_a*",
     "grupos.*.peticion.line_b*",
     "grupos.*.peticion.far_lines*",
+    "grupos.*.peticion.preliminares*",
     "elementos.*.tension_punching_declared",
     "revision_lindero*",
     "terreno.suelo*",
@@ -136,12 +137,22 @@ RUTAS_PROHIBIDAS_AL_AGENTE: tuple[str, ...] = (
 
 
 def ruta_prohibida_al_agente(ruta: str) -> bool:
+    from planta.preliminares import RUTA_AGENTE
+    if ruta == RUTA_AGENTE:
+        return False
     return any(fnmatch.fnmatchcase(ruta, p) for p in RUTAS_PROHIBIDAS_AL_AGENTE)
 
 
 class CambioPropuesto(_Estricto):
     ruta: str = Field(min_length=1, description="Ruta con puntos dentro del proyecto, p. ej. grupos.G2.peticion.search.h_max_m")
     valor: str | float | int | bool | None
+
+    @model_validator(mode="after")
+    def _perfil_preliminar(self):
+        from planta.preliminares import RUTA_AGENTE
+        if self.ruta == RUTA_AGENTE and self.valor is not True:
+            raise ValueError('El agente solo puede proponer activar el catálogo preliminar autorizado.')
+        return self
 
 
 class CorrespondenciaPropuesta(_Estricto):

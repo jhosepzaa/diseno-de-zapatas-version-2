@@ -943,6 +943,13 @@ ni estribos. Detalle en `docs/fase9b_vano_libre_y_metricas_viga.md`.
   falta el dato, rotulado SUPUESTO; conserva declaraciones y permite cambiarlas por
   tarjeta a petición explícita. No cambia los valores por defecto del motor ni autoriza
   inventar otros datos o regenerar baselines.
+- **Criterios preliminares de vigas y recubrimiento (2026-11-12):** el proyectista autoriza
+  el perfil determinista de planta documentado en
+  `docs/criterios_preliminares_vigas_2026_11_12.md`. Conserva datos explícitos y rotula
+  cada supuesto con su procedencia. El agente puede proponer activar ese catálogo mediante
+  una tarjeta, sin escribir sus números. La rigidez continúa pendiente de evaluación.
+  El peso propio de un eje vía espera su soporte explícito en el motor. El d de sección
+  fija con barra inicial queda NO VERIFICADO hasta confirmar el armado.
 - Antes de sobrescribir un archivo existente, leerlo. Para comparar resultados, copiar antes
   al directorio temporal de la sesión o usar `git stash`/`git worktree` con un commit conocido.
 - Los finales de línea importan en las referencias verificadas por hash: `.gitattributes`

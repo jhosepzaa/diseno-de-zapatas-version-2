@@ -32,7 +32,7 @@ import math
 
 from engine.units.unit_registry import from_si, to_si
 from etabs.conversion import CargaZapata
-from etabs.correspondencia import TIPOS, Correspondencia, cargas_por_tipo
+from etabs.correspondencia import TIPOS, Correspondencia, cargas_por_tipo, referencias_modales
 from etabs.lectura import LecturaEtabs
 from planta import geometria
 
@@ -103,6 +103,7 @@ def trasladar(cargas: list[tuple[float, float, CargaZapata]], xe: float, ye: flo
 
 
 def vista_previa(proyecto, lectura: LecturaEtabs, corr: Correspondencia) -> dict:
+    referencias = referencias_modales(lectura, corr)
     asig = asignar(proyecto, lectura)
     apoyos = {a.nombre: a for a in lectura.apoyos}
     un = proyecto.unidades
@@ -138,6 +139,9 @@ def vista_previa(proyecto, lectura: LecturaEtabs, corr: Correspondencia) -> dict
                 "etabs": {"version": lectura.version_etabs.split(".")[0], "archivo": lectura.archivo,
                           "casos": list(getattr(corr, tipo)), "apoyos": list(nombres)},
             }
+            modales_tipo = [r for r in referencias if r.startswith(f"{tipo}:")]
+            if modales_tipo:
+                nuevas[tipo]["etabs"]["referencias_modales"] = modales_tipo
         actuales = [c.model_dump(mode="json") for c in e.cargas]
         fila["estado"] = "actualiza" if actuales else "nuevo"
         fila["cargas_actuales"] = actuales
@@ -156,10 +160,13 @@ def vista_previa(proyecto, lectura: LecturaEtabs, corr: Correspondencia) -> dict
         "criterio": asig["criterio"],
         "correspondencia": corr.model_dump(mode="json"),
         "hipotesis": [
-            "Sismo SX y SY a nivel de RESISTENCIA, con P, Mx y My del mismo caso estático: componentes "
-            "simultáneas y con su signo (DI-9).",
+            "Sismo SX y SY a nivel de RESISTENCIA declarado por el proyectista, con P, Mx y My del "
+            "mismo vector firmado leído en ETABS. El lector conserva sus valores y no introduce escalamiento (DI-9).",
             "Cargas en la convención del motor (E.050 art. 28.1), convertidas con la regla confirmada en "
             f"ETABS {lectura.version_etabs} (etabs/conversion.py).",
+            *referencias,
+            *(["Las fuentes modales seleccionadas son resultados de modos individuales. Su selección no "
+               "acredita por sí sola que sean las magnitudes finales del sismo de diseño."] if referencias else []),
         ],
     }
 

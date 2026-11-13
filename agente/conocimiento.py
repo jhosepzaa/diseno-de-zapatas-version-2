@@ -9,6 +9,22 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'etabs_modos_identidad', 'fecha': '2026-11-13', 'estado': 'decidido',
+        'alcance': 'identificación de fuentes y limitación de su interpretación',
+        'contenido': (
+            'Una combinación que selecciona un modo modal se identifica por caso y número de modo. '
+            'Modos distintos del mismo caso Modal no duplican la fuente; dos alias del mismo modo sí. '
+            'El lector conserva ModeNumber de GetCaseList_1 y usa las reacciones firmadas de la '
+            'combinación elegida, sin sumar todos los modos ni inventar factores. En lecturas antiguas '
+            'sin ModeNumber hay que volver a leer el modelo. Un modo individual no acredita por sí solo '
+            'las magnitudes del sismo final de diseño ni equivale a SXDISEÑO/SYDISEÑO corregidos. '
+            'Explicar la procedencia y pedir al proyectista la definición de las fuentes finales si falta. '
+            'No sustituir automáticamente un espectro por un modo ni convertir esta corrección en '
+            'una aprobación de ingeniería.'
+        ),
+        'fuente': 'docs/correccion_etabs_identidad_modal_2026_11_13.md',
+    },
+    {
         'id': 'cad_escala_y_lindero', 'fecha': '2026-11-05', 'estado': 'decidido',
         'alcance': 'propuesta de registro CAD corregible; sin suponer parámetros de ingeniería',
         'contenido': (
@@ -133,7 +149,14 @@ def consultar() -> list[dict]:
         'D13-8':'Los datos y supuestos aprobados se registran por proyecto con origen, unidad y fuente. Consultar datos_compartidos.json del caso; no extrapolarlos a otros edificios.',
         'P12-barra-supuesta':'Excepción aprobada 2026-11-05: la planta usa 1/2 pulgada con gancho cuando falta, como SUPUESTO. Una declaración explícita prevalece. Cambios por elemento o globales requieren petición del usuario y tarjeta; el motor directo conserva None sin dato.',
     }
-    d13['D13-4']+=' Actualización 2026-11-11, main e28006c recibido, entrega 7eb5c6b: memoria conjunta, V1 (ancho desde el motor), V2 (depth_search con recubrimiento y estribo declarados) y far_lines disponibles. El motor ya resuelve la combinada de cuatro columnas 79+84+89+94 y los ejes vía de tres huellas, con dos vanos por eje (V3-d a V3-g, docs/fase13_v3_combinada_lejana.md §9). La planta deriva la combinada de cuatro columnas desde sus centros y verifica las huellas finales de la alternativa y ambos vanos físicos por eje. En esos ejes peso EXPLÍCITO y depth_search se rechazan con 422; no sustituir declaraciones. Sin depth_search la sección es fija; no se deriva d ni se supone un dato. La regla antigua b no mayor que columna fue modificada por el proyectista en V1. Las 12 aceptadas del ensayo no son resultados del archivo importado. No afirmar que el edificio está resuelto.'
+    d13['D13-4']+=' Actualización 2026-11-11, main e28006c recibido, entrega 7eb5c6b: memoria conjunta, V1 (ancho desde el motor), V2 (depth_search con recubrimiento y estribo declarados) y far_lines disponibles. El motor ya resuelve la combinada de cuatro columnas 79+84+89+94 y los ejes vía de tres huellas, con dos vanos por eje (V3-d a V3-g, docs/fase13_v3_combinada_lejana.md §9). La planta deriva la combinada de cuatro columnas desde sus centros y verifica las huellas finales de la alternativa y ambos vanos físicos por eje. En esos ejes peso EXPLÍCITO y depth_search se rechazan con 422; no sustituir declaraciones. Sin depth_search la sección es fija y el motor no deriva d desde el armado. La regla antigua b no mayor que columna fue modificada por el proyectista en V1. Las 12 aceptadas del ensayo no son resultados del archivo importado. No afirmar que el edificio está resuelto.'
+    d13['D13-4'] += (
+        ' Autorización del 2026-11-12: catálogo preliminar de planta para vigas y recubrimiento. '
+        'El agente propone activarlo con tarjeta. Cada supuesto tiene procedencia y conserva las declaraciones explícitas. '
+        'El d fijo con barra inicial y el apoyo sin reacción de terreno conservan NO VERIFICADO hasta confirmación. '
+        'La rigidez depende de la declaración explícita y el peso EXPLICITO en ejes vía queda pendiente del motor. '
+        'Consultar docs/criterios_preliminares_vigas_2026_11_12.md y criterios_preliminares_vigas de leer_proyecto.'
+    )
     return deepcopy(list(_FICHAS)) + [
         {'id':id_, 'fecha':'2026-11-10' if id_=='D13-4' else '2026-11-05','estado':'decidido','alcance':'contrato aprobado; consultar disponibilidad real del motor',
          'contenido':contenido,'fuente':('docs/fase13_paso5_doble_lindero.md; docs/fase13_v3_combinada_lejana.md; docs/coordinacion_claude_codex_agente.md' if id_=='D13-4' else 'docs/prompt_codex_barra_vertical_por_defecto.md' if id_.startswith('P12') else 'docs/fase13_analisis_cimentacion_corrida.md §9')}

@@ -23,6 +23,10 @@ class Crear(Entrada):
     revision_peticion:str
 
 
+class ConfirmarPreliminar(Entrada):
+    ruta:str
+
+
 def _preparar(req):
     p=modelo.abrir(unidades.regenerar_peticiones(req.proyecto))
     base=copy.deepcopy(req.peticion if req.peticion is not None else p.plantillas.get('doble_lindero',{}))
@@ -36,7 +40,12 @@ def _preparar(req):
 def vista_previa(req:Entrada):
     try:
         p,ms,peticion,dto,faltan=_preparar(req)
+        from planta import preliminares
         return dict(peticion=peticion,miembros=ms,datos_faltantes=faltan,puede_crear=dto is not None,
+                    supuestos=[t.model_dump(mode='json') for t in preliminares.trazas(peticion,'vista-doble')],
+                    aviso_peso_via=('El perfil recomienda peso EXPLICITO. El motor no lo admite en los ejes vía; '
+                                   'su tratamiento queda pendiente, sin suponerlo incluido en ETABS.'
+                                   if peticion.get(preliminares.HABILITADOS) and any(v.get('via_line') and not v['beam'].get('self_weight_mode') for v in peticion['beams']) else None),
                     revision_proyecto=firma(req.proyecto),revision_peticion=firma(peticion),
                     contencion_previa=[t.model_dump(mode='json') for t in dl.precontencion(p,peticion)],
                     predimensionamiento=[t.model_dump(mode='json') for t in dl.trazas_predimensionamiento(p,peticion)],
@@ -88,6 +97,9 @@ def guardar_plantilla(req:Entrada):
     try:
         p,ms,peticion,dto,faltan=_preparar(req)
         base={k:copy.deepcopy(peticion.get(k,{})) for k in ('top_cover','search')}
+        from planta.preliminares import HABILITADOS, ORIGENES
+        for campo in (HABILITADOS, ORIGENES):
+            if campo in peticion:base[campo]=copy.deepcopy(peticion[campo])
         for l in ('line_a','line_b'):
             v=peticion[l]
             base[l]=dict(label=v['label'],edge=v['edge'],strip={k:x for k,x in v['strip'].items()
@@ -108,5 +120,33 @@ def guardar_plantilla(req:Entrada):
             resumen='Declaraciones manuales de doble lindero; no aprueba grupos ni acredita un diseño.',
             justificacion='Plantilla conservada con datos pendientes: '+'; '.join(faltan),respuesta='aceptada',respondida_en=ahora))
         return dict(proyecto=modelo.guardar(modelo.abrir(datos)),datos_faltantes=faltan)
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc
+
+
+@router.post('/activar-preliminares')
+def activar_preliminares(req:Entrada):
+    from planta.preliminares import activar
+    try:
+        datos = guardar_plantilla(req)['proyecto'] if req.peticion is not None else req.proyecto
+        return {'proyecto':activar(datos)}
+    except (ValueError,KeyError) as exc:
+        raise HTTPException(422,detail=str(exc)) from exc
+
+
+@router.post('/confirmar-preliminar')
+def confirmar_preliminar(req:ConfirmarPreliminar):
+    from planta.preliminares import ORIGENES
+    try:
+        p,ms,peticion,dto,faltan=_preparar(req)
+        if req.ruta not in peticion.get(ORIGENES,{}):
+            raise ValueError('Ese dato ya cambió o no corresponde a un supuesto vigente.')
+        del peticion[ORIGENES][req.ruta]
+        salida=guardar_plantilla(Entrada(proyecto=req.proyecto,peticion=peticion))
+        evento=salida['proyecto']['registro'][-1]
+        evento['accion']='confirmar_criterio_preliminar'
+        evento['resumen']=f'Dato de plantilla revisado por el proyectista: {req.ruta}.'
+        evento['justificacion']='Se conserva el valor de la plantilla y se retira su origen supuesto. '+evento['justificacion']
+        return salida
     except (ValueError,KeyError) as exc:
         raise HTTPException(422,detail=str(exc)) from exc

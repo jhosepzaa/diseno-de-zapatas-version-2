@@ -74,6 +74,7 @@ def regenerar_peticiones(datos: dict) -> dict:
 def reescribir(datos: dict, unidades: dict) -> dict:
     """El proyecto (JSON v2) en las `unidades` pedidas. Devuelve un proyecto validado."""
     from planta.modelo import Proyecto, UnitsInput
+    from planta.preliminares import actualizar_firmas_unidades
 
     Proyecto.model_validate(datos)                  # se reescribe solo un proyecto válido
     desde = UnitsInput.model_validate(datos.get("unidades") or {}).model_dump()
@@ -82,11 +83,15 @@ def reescribir(datos: dict, unidades: dict) -> dict:
     _convertir(salida, PROJECT_UNIT_FIELDS, desde, hasta)
     salida["unidades"] = hasta
     for g in salida.get("grupos") or []:
+        anterior = copy.deepcopy(g["peticion"])
         _convertir(g["peticion"], UNIT_FIELDS[_DTO_POR_TIPOLOGIA[g["tipologia"]]], desde, hasta)
+        actualizar_firmas_unidades(anterior, g["peticion"])
         if "units" in g["peticion"]:
             g["peticion"]["units"] = hasta
     for tipologia, plantilla in (salida.get("plantillas") or {}).items():
+        anterior = copy.deepcopy(plantilla)
         _convertir(plantilla, UNIT_FIELDS[_DTO_POR_TIPOLOGIA[tipologia]], desde, hasta)
+        actualizar_firmas_unidades(anterior, plantilla)
         if "units" in plantilla:
             plantilla["units"] = hasta
     return regenerar_peticiones(salida)

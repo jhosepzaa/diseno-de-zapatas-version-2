@@ -2,7 +2,37 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-12.
+Última actualización: 2026-11-13.
+
+## Corrección de identidad modal en ETABS · 2026-11-13
+
+Entrega de planta **f3a07c3**, pendiente de integración en main. El lector conserva
+ModeNumber y distingue fuentes por caso y modo. En Proyecto final.EDB, MODOX usa
+Modal/1 y MODOY Modal/3. Se corrige el rechazo falso de la vista previa y se conservan
+los duplicados reales. Se requiere volver a leer los EDB abiertos con el lector anterior.
+
+Regresión de 216 aprobadas/1 omitida, 17 focales finales aprobadas, tres mutaciones
+detectadas y 142 vectores reales contrastados. Cero llamadas a Anthropic.
+Queda pendiente revisar las magnitudes finales del sismo y el papel de los modos como
+referencia de signos. No se introdujo ningún escalamiento ni se modificó un proyecto real.
+Detalle en docs/correccion_etabs_identidad_modal_2026_11_13.md.
+
+## Criterios preliminares de vigas y recubrimiento · 2026-11-12
+
+El proyectista autoriza defaults informados para el agente. Se activa en el edificio
+actual un catálogo determinista de doble lindero, con procedencia y confirmación
+individual. Cara superior enterrada 50 mm, viga con recubrimiento preliminar de 75 mm,
+estribo 3/8 y barra inicial 5/8 para d. Se conservan V1/L7 y las entradas explícitas.
+El agente propone activar el catálogo mediante una tarjeta, sin escribir los números.
+
+El apoyo y el d fijo supuestos conservan NO VERIFICADO hasta confirmar sus condiciones.
+La rigidez conserva su declaración, y queda pendiente si falta. El peso EXPLICITO de
+los ejes vía espera una ampliación del motor. Se registró el pedido a la sesión principal.
+Detalle en docs/criterios_preliminares_vigas_2026_11_12.md.
+
+Validación local de esta entrega. Python completo 3345 aprobadas/4 omitidas con
+congelamientos, 201 Vitest, lint, build, recorrido de navegador y tres mutaciones
+detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
 
 ## Importación de ETABS: muros entre caras · 2026-11-12
 
