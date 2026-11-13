@@ -200,6 +200,8 @@ class OrigenEtabs(_Estricto):
     casos: list[str] = Field(min_length=1, description="Casos o patrones de ETABS que forman esta carga")
     apoyos: list[str] = Field(min_length=1, description="Apoyos de ETABS asignados al elemento")
     leido_en: datetime | None = None
+    referencias_modales: list[str] = Field(default_factory=list,
+        description="Combinación, caso y modo seleccionados, conservados como procedencia documental")
 
 
 class OrigenArchivo(_Estricto):

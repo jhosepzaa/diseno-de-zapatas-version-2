@@ -7,8 +7,8 @@ declarado contra el modelo leído:
 - que sea una carga SIN FACTORIZAR: un caso, o una combinación de suma lineal cuyos
   componentes lleven factor 1. Una combinación factorizada (1,4 CM + 1,7 CV) ya es una
   combinación de diseño, y el motor no factoriza una carga ya combinada (CLAUDE.md §9);
-- que ningún caso base se cuente dos veces: «CM» y «Carga Muerta» juntos duplicarían la
-  carga muerta;
+- que ninguna fuente base se cuente dos veces: en un caso modal la identidad incluye
+  el modo. Dos modos distintos de «Modal» son fuentes distintas;
 - que no haya envolventes, espectros ni sumas no lineales. ETABS los entrega como máximos
   SIN SIGNO de cada componente por separado, y tomarlos juntos como ±S no cubre todas las
   combinaciones de signo. Es una decisión pendiente (DI-9); en esta versión se rechazan.
@@ -48,24 +48,46 @@ def _caso(lectura: LecturaEtabs, nombre: str):
     return None
 
 
-def casos_base(lectura: LecturaEtabs, nombre: str, factor: float = 1.0, _ruta=()) -> list[tuple[str, float]]:
-    """Desarma una combinación lineal hasta sus casos, con el factor acumulado."""
+def fuentes_base(lectura: LecturaEtabs, nombre: str, factor: float = 1.0,
+                 _ruta=(), modo: int | None = None) -> list[tuple[str, int | None, float]]:
+    """Fuentes con identidad (caso, modo), sin perder selectores de combinaciones anidadas."""
     c = _caso(lectura, nombre)
     if c is None:
         raise ValueError(f"«{nombre}» no existe en el modelo de ETABS.")
     if nombre in _ruta:
         raise ValueError(f"La combinación «{nombre}» se contiene a sí misma.")
+    if modo is not None and (type(modo) is not int or modo <= 0):
+        raise ValueError(f"«{nombre}» tiene un número de modo inválido: {modo}.")
     if not c.componentes:
-        return [(nombre, factor)]
+        if c.tipo.startswith("Modal") and modo is None:
+            raise ValueError(
+                f"«{nombre}» es un caso modal sin número de modo identificado. "
+                "Vuelva a leer el modelo con el lector actualizado y seleccione una combinación "
+                "que especifique el modo; no se suman todos los modos."
+            )
+        if modo is not None and not c.tipo.startswith("Modal"):
+            raise ValueError(f"«{nombre}» no es modal, pero tiene un selector de modo.")
+        return [(nombre, modo, factor)]
+    if modo is not None:
+        raise ValueError(f"«{nombre}» es una combinación y no admite un selector de modo propio.")
+    if c.modos_componentes and len(c.modos_componentes) != len(c.componentes):
+        raise ValueError(f"«{nombre}»: los números de modo no corresponden a sus componentes; vuelva a leer el modelo.")
     if c.tipo_combinacion != SUMA_LINEAL:
         raise ValueError(
             f"«{nombre}» es una envolvente o una suma no lineal: ETABS da máximos sin signo por "
             "componente. Tomarlos como ±S es una decisión pendiente (DI-9); no se admite."
         )
     salida = []
-    for sub, f in c.componentes:
-        salida += casos_base(lectura, sub, factor * f, _ruta + (nombre,))
+    for i, (sub, f) in enumerate(c.componentes):
+        selector = c.modos_componentes[i] if c.modos_componentes else None
+        salida += fuentes_base(lectura, sub, factor * f, _ruta + (nombre,),
+                               None if selector == 0 else selector)
     return salida
+
+
+def casos_base(lectura: LecturaEtabs, nombre: str, factor: float = 1.0, _ruta=()) -> list[tuple[str, float]]:
+    """Vista por nombre para propuestas de gravedad. La validación conserva el modo."""
+    return [(caso, f) for caso, _, f in fuentes_base(lectura, nombre, factor, _ruta)]
 
 
 def validar(lectura: LecturaEtabs, corr: Correspondencia) -> list[str]:
@@ -73,20 +95,22 @@ def validar(lectura: LecturaEtabs, corr: Correspondencia) -> list[str]:
     for tipo in TIPOS:
         for nombre in getattr(corr, tipo):
             try:
-                base = casos_base(lectura, nombre)
+                base = fuentes_base(lectura, nombre)
             except ValueError as exc:
                 errores.append(f"{tipo}: {exc}")
                 continue
-            for caso, factor in base:
+            for caso, modo, factor in base:
                 c = _caso(lectura, caso)
                 if c.tipo == "Response Spectrum":
                     errores.append(f"{tipo}: «{caso}» es un espectro de respuesta: máximos sin signo (DI-9, pendiente).")
                 if abs(factor - 1.0) > 1e-12:
                     errores.append(f"{tipo}: «{nombre}» lleva «{caso}» con factor {factor:g}: es una combinación "
                                    "factorizada, no una carga sin factorizar (CLAUDE.md §9).")
-                if caso in vistos:
-                    errores.append(f"{tipo}: el caso «{caso}» ya está en {vistos[caso]}: se contaría dos veces.")
-                vistos[caso] = tipo
+                identidad = (caso, modo)
+                detalle = f" del modo {modo}" if modo is not None else ""
+                if identidad in vistos:
+                    errores.append(f"{tipo}: el caso «{caso}»{detalle} ya está en {vistos[identidad]}: se contaría dos veces.")
+                vistos[identidad] = tipo
             leidos = {c for (_, c) in lectura.reacciones}
             if nombre not in leidos:
                 errores.append(f"{tipo}: no se leyeron las reacciones de «{nombre}».")
@@ -94,6 +118,13 @@ def validar(lectura: LecturaEtabs, corr: Correspondencia) -> list[str]:
                      if c == nombre for v in vs):
                 errores.append(f"{tipo}: «{nombre}» da máximos y mínimos (envolvente): no se admite.")
     return errores
+
+
+def referencias_modales(lectura: LecturaEtabs, corr: Correspondencia) -> list[str]:
+    """Procedencia de modos individuales, sin certificar sus magnitudes como sismo final."""
+    return [f"{tipo}: «{nombre}» usa «{caso}», modo {modo}, factor {factor:g}."
+            for tipo in TIPOS for nombre in getattr(corr, tipo)
+            for caso, modo, factor in fuentes_base(lectura, nombre) if modo is not None]
 
 
 def cargas_por_tipo(lectura: LecturaEtabs, corr: Correspondencia, apoyo: str) -> dict[str, CargaZapata]:

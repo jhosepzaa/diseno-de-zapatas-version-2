@@ -9,6 +9,22 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'etabs_modos_identidad', 'fecha': '2026-11-13', 'estado': 'decidido',
+        'alcance': 'identificación de fuentes y limitación de su interpretación',
+        'contenido': (
+            'Una combinación que selecciona un modo modal se identifica por caso y número de modo. '
+            'Modos distintos del mismo caso Modal no duplican la fuente; dos alias del mismo modo sí. '
+            'El lector conserva ModeNumber de GetCaseList_1 y usa las reacciones firmadas de la '
+            'combinación elegida, sin sumar todos los modos ni inventar factores. En lecturas antiguas '
+            'sin ModeNumber hay que volver a leer el modelo. Un modo individual no acredita por sí solo '
+            'las magnitudes del sismo final de diseño ni equivale a SXDISEÑO/SYDISEÑO corregidos. '
+            'Explicar la procedencia y pedir al proyectista la definición de las fuentes finales si falta. '
+            'No sustituir automáticamente un espectro por un modo ni convertir esta corrección en '
+            'una aprobación de ingeniería.'
+        ),
+        'fuente': 'docs/correccion_etabs_identidad_modal_2026_11_13.md',
+    },
+    {
         'id': 'cad_escala_y_lindero', 'fecha': '2026-11-05', 'estado': 'decidido',
         'alcance': 'propuesta de registro CAD corregible; sin suponer parámetros de ingeniería',
         'contenido': (

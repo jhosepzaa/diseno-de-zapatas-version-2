@@ -42,6 +42,9 @@ class CasoEtabs:
     # (0 = suma lineal, 1 = envolvente, 2 = suma absoluta, 3 = SRSS…).
     componentes: tuple[tuple[str, float], ...] = ()
     tipo_combinacion: int | None = None
+    # Número de modo de cada componente, en el mismo orden que `componentes`.
+    # GetCaseList no lo entrega; GetCaseList_1 sí. Vacío en lecturas antiguas.
+    modos_componentes: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -147,7 +150,8 @@ def a_json(lectura: LecturaEtabs) -> dict:
 def desde_json(datos: dict) -> LecturaEtabs:
     lectura = LecturaEtabs(datos["version_etabs"], datos["archivo"], datos["via"],
                            apoyos=[Apoyo(**{**a, "restricciones": tuple(a["restricciones"])}) for a in datos["apoyos"]],
-                           casos=[CasoEtabs(**{**c, "componentes": tuple(tuple(x) for x in c.get("componentes", ()))})
+                           casos=[CasoEtabs(**{**c, "componentes": tuple(tuple(x) for x in c.get("componentes", ())),
+                                               "modos_componentes": tuple(c.get("modos_componentes", ()))})
                                   for c in datos["casos"]],
                            avisos=list(datos["avisos"]), base_etabs=list(datos["base_etabs"]),
                            base_comprobada=list(datos["base_comprobada"]))

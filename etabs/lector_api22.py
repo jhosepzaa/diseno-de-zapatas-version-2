@@ -26,6 +26,18 @@ from etabs.lectura import Apoyo, CasoEtabs, LecturaEtabs, ValorReaccion, contras
 COMBINACION = "Combinación"
 
 
+def _combinacion(m, nombre: str) -> CasoEtabs:
+    """GetCaseList_1 conserva el modo, que la firma antigua descarta."""
+    _, n, _, nombres, modos, factores = comprobar(
+        m.RespCombo.GetCaseList_1(nombre, 0, [], [], [], []), f"combo {nombre}")
+    if not (len(nombres) == len(modos) == len(factores) == n):
+        raise ValueError(f"«{nombre}»: metadatos de combinación incompletos; no se puede identificar cada modo.")
+    _, tipo = comprobar(m.RespCombo.GetTypeOAPI(nombre, 0), f"tipo de {nombre}")
+    return CasoEtabs(nombre, COMBINACION, None,
+                     tuple((str(nombres[i]), float(factores[i])) for i in range(n)),
+                     int(tipo), tuple(int(modos[i]) for i in range(n)))
+
+
 def _tabla(m, nombre: str) -> list[dict]:
     r = m.DatabaseTables.GetTableForDisplayArray(nombre, [], "All", 0, [], 0, [])
     if r[0] != 0:
@@ -138,11 +150,15 @@ def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal:
         for fila in _tabla(m, "Load Case Definitions - Summary"):
             lectura.casos.append(CasoEtabs(fila["Name"], fila["Type"], tipos_patron.get(fila["Name"])))
         for combo in list(m.RespCombo.GetNameList(0, [])[2]):
-            _, n, tipos, nombres_c, factores = comprobar(m.RespCombo.GetCaseList(combo, 0, [], [], []), f"combo {combo}")
-            _, tipo_combo = comprobar(m.RespCombo.GetTypeOAPI(combo, 0), f"tipo de {combo}")
-            lectura.casos.append(CasoEtabs(combo, COMBINACION, None,
-                                           tuple((str(nombres_c[i]), float(factores[i])) for i in range(n)),
-                                           int(tipo_combo)))
+            c = _combinacion(m, combo)
+            lectura.casos.append(c)
+            if any(c.modos_componentes):
+                fuentes = ", ".join(f"«{sub}», modo {modo}" for (sub, _), modo
+                                    in zip(c.componentes, c.modos_componentes) if modo)
+                lectura.avisos.append(
+                    f"«{combo}» contiene modos individuales ({fuentes}). "
+                    "Revisar magnitudes y escalamiento antes de declararlo como sismo de diseño; "
+                    "no equivale por sí solo a la respuesta espectral completa.")
         pedidos = casos or [c.nombre for c in lectura.casos if not c.tipo.startswith("Modal")]
         desconocidos = sorted(set(pedidos) - {c.nombre for c in lectura.casos})
         if desconocidos:
