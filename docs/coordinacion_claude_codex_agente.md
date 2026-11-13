@@ -9,6 +9,40 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## ETABS: identidad de MODOX y MODOY · 2026-11-13 · Codex
+
+Entrega **f3a07c3**, rama `claude/agente`. Defecto informado por el proyectista:
+la vista previa rechazaba MODOX/MODOY porque ambas contienen el caso Modal.
+Contraste con su modelo `D:/Usuarios/Documents/etabs/Modelado final/Etabs/Proyecto final.EDB`:
+MODOX selecciona el modo 1 y MODOY el modo 3, ambos con factor 1. La firma antigua
+GetCaseList descartaba ModeNumber. Se usa GetCaseList_1 y se identifica cada fuente
+por `(caso, modo)`, también al desarmar combinaciones anidadas. Alias del mismo modo
+siguen rechazándose. Las lecturas antiguas sin metadatos piden volver a leer el modelo.
+
+Procedencia aditiva: `CasoEtabs.modos_componentes` en la lectura y
+`OrigenEtabs.referencias_modales` como textos conservados al aplicar, guardar y reabrir.
+El resumen y el conocimiento del agente explican que un modo individual no acredita
+las magnitudes finales del sismo. No se tocaron engine, los contratos existentes de
+API, la interfaz compartida ni tests/freeze.
+
+Validación: 216 pruebas aprobadas/1 omitida de ETABS, agente, modelo y unidades.
+17 focales finales aprobadas, incluido el recorrido API de seis columnas reales.
+142 vectores contrastados con una lectura cruda independiente de JointReact en una copia
+analizada del modelo; 71 apoyos y 24 columnas. Tres mutaciones detectadas.
+Original intacto, comprobado por SHA-256. Cero llamadas a Anthropic.
+Informe: `docs/correccion_etabs_identidad_modal_2026_11_13.md`.
+
+**Para la sesión principal:** integrar f3a07c3 conservando sus cambios de muros entre caras.
+Después reiniciar el servidor y volver a leer el EDB; una vista previa antigua no contiene
+el modo y no se completa por su nombre. La prueba no modificó ningún proyecto real.
+
+**Pendiente de ingeniería para la siguiente sesión:** el archivo contiene modos 1/3
+con factor 1 y también los espectros SDx/SDy. La identificación queda corregida, pero
+debe revisarse si MODOX/MODOY serán referencias de signos para los espectros finales,
+como en el flujo anterior, o si se declararán otras magnitudes finales de diseño.
+No se introdujo escalamiento ni se sustituyeron fuentes automáticamente.
+El proyectista pidió guardar y solicitar el apagado al terminar o al necesitar una decisión.
+
 ## Manual PDF de uso y agente · 2026-11-12 · Codex
 
 Entrega documental **914a08d**, rama `claude/agente`. Manual solicitado por el proyectista en

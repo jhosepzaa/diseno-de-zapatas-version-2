@@ -2,7 +2,20 @@
 
 Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en `CLAUDE.md`.
 
-Última actualización: 2026-11-12.
+Última actualización: 2026-11-13.
+
+## Corrección de identidad modal en ETABS · 2026-11-13
+
+Entrega de planta **f3a07c3**, pendiente de integración en main. El lector conserva
+ModeNumber y distingue fuentes por caso y modo. En Proyecto final.EDB, MODOX usa
+Modal/1 y MODOY Modal/3. Se corrige el rechazo falso de la vista previa y se conservan
+los duplicados reales. Se requiere volver a leer los EDB abiertos con el lector anterior.
+
+Regresión de 216 aprobadas/1 omitida, 17 focales finales aprobadas, tres mutaciones
+detectadas y 142 vectores reales contrastados. Cero llamadas a Anthropic.
+Queda pendiente revisar las magnitudes finales del sismo y el papel de los modos como
+referencia de signos. No se introdujo ningún escalamiento ni se modificó un proyecto real.
+Detalle en docs/correccion_etabs_identidad_modal_2026_11_13.md.
 
 ## Criterios preliminares de vigas y recubrimiento · 2026-11-12
 
