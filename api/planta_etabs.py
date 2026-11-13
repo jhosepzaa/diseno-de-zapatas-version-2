@@ -169,8 +169,27 @@ def aplicar(req: AplicarEntrada) -> dict:
         raise _422(exc) from exc
 
 
+class PropuestaElementosEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lectura: dict
+    # Opcional y aditivo: con el lote, lo que ETABS modela sobre el eje del lindero se lleva al ras.
+    lote: list[dict] | None = Field(default=None, description="Vértices {x_m, y_m} en la unidad de longitud dada.")
+    unidad_longitud: str = "m"
+
+
+def _lote_m(vertices: list[dict] | None, unidad: str) -> list[tuple[float, float]] | None:
+    from engine.units.unit_registry import to_si
+
+    if not vertices or len(vertices) < 3:
+        return None
+    try:
+        return [(to_si(float(v["x_m"]), "length", unidad), to_si(float(v["y_m"]), "length", unidad)) for v in vertices]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(422, detail=f"Lote no válido: {exc}") from exc
+
+
 @router.post("/elementos/propuesta")
-def elementos_propuesta(req: LecturaEntrada) -> dict:
+def elementos_propuesta(req: PropuestaElementosEntrada) -> dict:
     """Columnas y placas del proyecto propuestas desde la geometría de ETABS (en m), con las que
     se superponen y las que no se importan, cada una con su motivo. No cambia nada."""
     from etabs.elementos import proponer_elementos
@@ -178,7 +197,8 @@ def elementos_propuesta(req: LecturaEntrada) -> dict:
     lectura = desde_json(req.lectura)
     if lectura.geometria is None:
         raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
-    return proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0])
+    return proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0],
+                              _lote_m(req.lote, req.unidad_longitud))
 
 
 class AplicarElementosEntrada(BaseModel):
@@ -196,12 +216,21 @@ def elementos_aplicar(req: AplicarElementosEntrada) -> dict:
     lectura = desde_json(req.lectura)
     if lectura.geometria is None:
         raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
-    propuesta = proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0])
+    terreno = req.proyecto.get("terreno") or {}
+    lote = _lote_m(((terreno.get("lote") or {}).get("vertices")), (req.proyecto.get("unidades") or {}).get("length", "m"))
+    propuesta = proponer_elementos(lectura.geometria, lectura.version_etabs.split(".")[0], lote)
     try:
         from planta.manual import registrar
 
         salida = aplicar_elementos(req.proyecto, propuesta, req.elementos)
-        return registrar(salida, "importar_elementos_etabs", f"Elementos importados: {req.elementos}.",
-                         f"Modelo de origen: {lectura.archivo}")
+        al_ras = {f["elemento"]["id"]: f["origen"]["al_ras"] for f in propuesta["elementos"]
+                  if f["elemento"]["id"] in req.elementos and "al_ras" in f["origen"]}
+        nota = f"Modelo de origen: {lectura.archivo}"
+        if al_ras:
+            import json
+
+            nota += (". Llevados al ras del lindero, con su carga trasladada desde el nudo de ETABS (M + P·Δ), en m: "
+                     + json.dumps(al_ras, ensure_ascii=False))
+        return registrar(salida, "importar_elementos_etabs", f"Elementos importados: {req.elementos}.", nota)
     except (ValidationError, ValueError) as exc:
         raise _422(exc) from exc

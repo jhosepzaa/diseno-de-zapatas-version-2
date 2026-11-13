@@ -54,12 +54,16 @@ def test_columna_girada_a_mano(lectura, propuesta):
 
 def test_placas_a_mano(propuesta):
     _, por_id = propuesta
-    p1c = por_id["P1C"]                                       # de (0; 24,1) a (2,75; 24,1), PL25
-    assert (p1c["x_m"], p1c["y_m"], p1c["theta_deg"]) == pytest.approx((1.375, 24.1, 0.0))
-    assert (p1c["seccion"]["bx_m"], p1c["seccion"]["by_m"]) == pytest.approx((2.75, 0.25))
-    p6a = por_id["P6A"]                                       # inclinada: de (11,35; 0) a (12,253; 6,45)
-    assert p6a["seccion"]["bx_m"] == pytest.approx(math.hypot(12.253 - 11.35, 6.45), abs=2e-3)
-    assert p6a["theta_deg"] == pytest.approx(math.degrees(math.atan2(6.45, 12.253 - 11.35)), abs=0.05)
+    # De (0; 24,1) a (2,75; 24,1), PL25. Entre caras (2026-11-12): de la de P1A (x = 0,15) a la de C3
+    # (x = 2,75 − 0,25/2); el detalle de esa regla está en test_elementos_caras.py.
+    p1c = por_id["P1C"]
+    assert (p1c["x_m"], p1c["y_m"], p1c["theta_deg"]) == pytest.approx((1.3875, 24.1, 0.0))
+    assert (p1c["seccion"]["bx_m"], p1c["seccion"]["by_m"]) == pytest.approx((2.475, 0.25))
+    # Inclinada: de (11,35; 0) a (12,253; 6,45). C19 en medio la parte en P6A-1 y P6A-2; el largo entre nodos
+    # se conserva en el origen.
+    origen = next(f["origen"] for f in propuesta[0]["elementos"] if f["elemento"]["id"] == "P6A-1")
+    assert origen["largo_entre_nodos_m"] == pytest.approx(math.hypot(12.253 - 11.35, 6.45), abs=2e-3)
+    assert por_id["P6A-1"]["theta_deg"] == pytest.approx(math.degrees(math.atan2(6.45, 12.253 - 11.35)), abs=0.05)
     p8 = por_id["P8"]                                         # en L: esquina (0; 0), 1,50 en X y 6,45 en Y
     assert p8["tipo"] == "placa_L" and (p8["x_m"], p8["y_m"]) == pytest.approx((0.0, 0.0))
     alas = sorted((round(a["bx_m"], 9), round(a["by_m"], 9)) for a in p8["seccion"]["alas"])
@@ -74,8 +78,9 @@ def test_lo_que_no_se_importa_lleva_su_motivo(propuesta):
 
 
 def test_superposiciones_reales_del_edificio(propuesta):
+    """Muros entre caras (2026-11-12): de los 13 pares solo queda C18 dentro del ala de P8, placa en L."""
     r, _ = propuesta
-    assert ["C3", "P1C"] in r["superposiciones"] and ["P1A", "P1C"] in r["superposiciones"]
+    assert r["superposiciones"] == [["C18", "P8"]]
 
 
 def _proyecto(unidades=None, escala=1.0):
@@ -95,7 +100,7 @@ def test_aplicar_columnas_y_negarse_a_superponer(propuesta):
     p = el.aplicar_elementos(_proyecto(), r, columnas)
     assert sorted(e["id"] for e in p["elementos"]) == sorted(columnas)
     with pytest.raises(Exception, match="se superponen"):
-        el.aplicar_elementos(_proyecto(), r, ["C3", "P1C"])
+        el.aplicar_elementos(_proyecto(), r, ["C18", "P8"])
     with pytest.raises(ValueError, match="no se reemplazan"):
         el.aplicar_elementos(p, r, ["C3"])
 
@@ -111,8 +116,8 @@ def test_rutas(lectura):
     c = TestClient(app)
     lect = a_json(lectura)
     r = c.post("/api/planta/etabs/elementos/propuesta", json={"lectura": lect})
-    assert r.status_code == 200 and len(r.json()["elementos"]) == 29
-    r = c.post("/api/planta/etabs/elementos/aplicar", json={"proyecto": _proyecto(), "lectura": lect, "elementos": ["C3", "P1C"]})
+    assert r.status_code == 200 and len(r.json()["elementos"]) == 30
+    r = c.post("/api/planta/etabs/elementos/aplicar", json={"proyecto": _proyecto(), "lectura": lect, "elementos": ["C18", "P8"]})
     assert r.status_code == 422 and "superponen" in r.text
     r = c.post("/api/planta/etabs/elementos/aplicar", json={"proyecto": _proyecto(), "lectura": lect, "elementos": ["C10", "C11"]})
     assert r.status_code == 200 and len(r.json()["elementos"]) == 2

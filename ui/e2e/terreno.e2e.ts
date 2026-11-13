@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { entrar } from "./apoyo";
 
 /**
- * Pestaña 01 · Terreno (fase 4): tipo de suelo y zona con las tablas de E.030 (2026) que sirve
- * el motor, aviso del art. 65.1, datos del EMS sin valores por defecto y el lote como polígono.
+ * Pestaña 01 · Terreno (fase 4): datos del EMS sin valores por defecto, el lote como polígono y,
+ * opcionales, tipo de suelo y zona para el aviso de E.030 art. 65.1. S, TP, TL y V̄s30 no se
+ * muestran: la cimentación no los usa. La grilla de ejes tiene su prueba en terreno_grilla.e2e.ts.
  */
 test("terreno: E.030 del motor, sin qa por defecto, lote editable y deshacer", async ({ page }) => {
   await entrar(page, "aislada");
@@ -13,20 +14,20 @@ test("terreno: E.030 del motor, sin qa por defecto, lote editable y deshacer", a
   await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Terreno/ }).click();
 
   const cinta = page.getByRole("toolbar", { name: "Herramientas de Terreno" });
-  await expect(page.getByText(/Faltan datos del proyecto: límite del lote, tipo de suelo, zona sísmica, qa/)).toBeVisible();
+  // Tipo de suelo y zona son opcionales: no figuran entre lo que falta.
+  await expect(page.getByText("Faltan datos del proyecto: límite del lote, qa, γ, Df.")).toBeVisible();
+  // Lo que la cimentación no usa ya no está en la pestaña.
+  await expect(page.getByLabel("Parámetros de sitio de E.030")).toHaveCount(0);
+  await expect(page.getByText(/V̄s30/)).toHaveCount(0);
 
   // Los nombres de los perfiles son los de la Tabla Nº 2 de 2026, que entrega el motor.
-  await cinta.getByRole("radio", { name: "S2 Suelos rígidos" }).click();
-  await cinta.getByRole("radio", { name: "Zona 4" }).click();
-  const sitio = page.getByLabel("Parámetros de sitio de E.030");
-  await expect(sitio).toContainText("1.10");   // S, Z4 · S2, sin V̄s
-  await expect(sitio).toContainText("0.60 s"); // TP
+  await page.getByRole("radio", { name: "S2 Suelos rígidos" }).click();
+  await page.getByRole("radio", { name: "Zona 4" }).click();
   // Elegir el suelo no fija qa: el campo sigue vacío.
   await expect(page.getByText(/Faltan datos del proyecto:.*qa/)).toBeVisible();
 
   // S3 en Zona 4: el aviso de E.030 art. 65.1, que solo informa.
-  await cinta.getByRole("radio", { name: "S3 Suelos intermedios" }).click();
-  await page.getByRole("tab", { name: "Zona", exact: true }).click();
+  await page.getByRole("radio", { name: "S3 Suelos intermedios" }).click();
   await expect(page.getByText(/pide elementos de conexión/)).toBeVisible();
   await expect(page.getByText(/Solo informa: no cambia el estado/)).toBeVisible();
 

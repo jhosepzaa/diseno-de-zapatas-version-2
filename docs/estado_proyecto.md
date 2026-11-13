@@ -34,6 +34,32 @@ Validación local de esta entrega. Python completo 3345 aprobadas/4 omitidas con
 congelamientos, 201 Vitest, lint, build, recorrido de navegador y tres mutaciones
 detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
 
+## Fase 14 · Cimentación de toda la edificación, como la sesión 17 · 2026-11-13
+
+Pedido del proyectista, con el PDF «Sesión 17: Diseño de cimentaciones en SAFE» como referencia de
+comparación. Decisiones E1 a E3: lindero con zapata por columna al ras, viga por eje y cimiento corrido
+ciclópeo; cuerpo rígido por eje; botón con reglas del programa. Hecho: importación de ETABS al ras del
+lindero (`a9b0e22`; con el lote sobre los ejes se importan los 37 elementos de «Proyecto final.EDB»),
+integración de la rama de planta (`5475cdd`: perfil preliminar de vigas, manual, identidad modal), análisis
+y encargo a la sesión de planta. **Sin empezar en el motor:** el eje de zapatas conectadas y la corrida
+ciclópea. Detalle en `docs/fase14_cimentacion_como_sesion17.md`.
+
+## Importación de ETABS: muros entre caras · 2026-11-12
+
+Defecto reportado por el proyectista: los muros de ETABS llegan al eje de la columna o del muro que los recibe
+y no se podían importar junto a ellos. Decisiones del mismo día: el muro empieza en la cara de la columna o del
+muro continuo (T); en una esquina en L la conserva el más largo; una columna en medio parte el muro en dos
+tramos. En el modelo «PLACA 1a» quedan 1 de 13 superposiciones (C18 en la placa en L P8, fuera de alcance) y
+ningún apoyo ambiguo. Detalle en `docs/etabs_muros_entre_caras.md`.
+
+## Pestaña Terreno: grilla de ejes y limpieza · 2026-11-12
+
+Pedido del proyectista. Solo interfaz; motor, API, planta y congelamiento sin cambios. Se quitan de la
+pestaña S, TP, TL, V̄s30 y Z, que la cimentación no usa; el tipo de suelo y la zona se conservan,
+compactos y opcionales, porque alimentan el aviso de E.030 art. 65.1. Grilla de ejes con separaciones
+editables, imán y vértices que siguen a los ejes; es ayuda de dibujo, en metros, guardada en el navegador
+(no en el archivo). Detalle, pruebas y la decisión que queda abierta en `docs/terreno_grilla_y_limpieza.md`.
+
 ## Agente real y enlace de cuatro columnas · 2026-11-12
 
 **Integrado en `main` el 2026-11-12 (merge `a979f1b`, respaldo `respaldo-main-antes-agente-parte-b-20261112`)**, con los dos pedidos de la planta resueltos en el commit siguiente: `api/pendientes.py` da a `rigid_body_premise` la misma acción que a `uniform_pressure_premise` (la levanta la misma declaración de §15.2.6), y el cuadro de la memoria conjunta toma b y h de la viga del resultado cuando la planta los entrega. Sobre `main`: agente, planta y congelamiento 556 aprobadas / 3 omitidas antes de los arreglos y 445 / 3 (planta y congelamiento) más 122 (agente, pendientes y memoria) después; 201 Vitest, tipos y lint limpios; `ui/dist` recompilada. La batería completa de Python es la de la sesión de planta (3338 / 4 / 0), sobre el mismo árbol salvo esos dos arreglos.

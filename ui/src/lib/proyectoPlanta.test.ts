@@ -17,7 +17,8 @@ describe("borrador del proyecto en planta", () => {
     expect(b.terreno.perfil_suelo).toBeNull();
     expect(b.terreno.zona_sismica).toBeNull();
     expect(b.terreno.lote).toEqual([]);
-    expect(faltantes(b)).toEqual(["límite del lote", "tipo de suelo", "zona sísmica", "qa", "γ", "Df"]);
+    // Tipo de suelo y zona sísmica son opcionales: solo alimentan el aviso de E.030 art. 65.1.
+    expect(faltantes(b)).toEqual(["límite del lote", "qa", "γ", "Df"]);
   });
 
   it("elegir el tipo de suelo no fija qa", () => {
@@ -33,6 +34,13 @@ describe("borrador del proyecto en planta", () => {
     b.terreno.lote = [{ x_m: 0, y_m: 0 }, { x_m: 5, y_m: 0 }, { x_m: 5, y_m: 5 }];
     recordarPlanta(b);
     expect(recuperarPlanta()).toEqual(b);
+    // La grilla de dibujo viaja con el borrador; una grilla rota se descarta sin perder lo demás.
+    const g = { x0_m: 0, y0_m: 0, tramosX_m: [5], tramosY_m: [5], visible: true, iman: true, arrastra: true };
+    recordarPlanta({ ...b, grilla: g });
+    expect(recuperarPlanta()?.grilla).toEqual(g);
+    recordarPlanta({ ...b, grilla: { ...g, tramosX_m: [-1] } });
+    expect(recuperarPlanta()?.grilla).toBeUndefined();
+    expect(recuperarPlanta()?.terreno.lote).toEqual(b.terreno.lote);
   });
 
   it("un borrador roto no deja la pantalla en un estado imposible", () => {

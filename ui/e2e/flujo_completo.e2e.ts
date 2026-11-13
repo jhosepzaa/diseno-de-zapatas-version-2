@@ -61,8 +61,8 @@ test("flujo completo: terreno, elementos, cargas, agrupación, diseño, 3D y mem
   await page.getByLabel("Fondo (m)").fill("10");
   await cintaTerreno.getByRole("button", { name: "Rect.", exact: true }).click();
   await expect(page.getByRole("img", { name: "Límite del terreno de 4 vértices" })).toBeVisible();
-  await cintaTerreno.getByRole("radio", { name: "S2 Suelos rígidos" }).click();
-  await cintaTerreno.getByRole("radio", { name: "Zona 4" }).click();
+  await page.getByRole("radio", { name: "S2 Suelos rígidos" }).click();
+  await page.getByRole("radio", { name: "Zona 4" }).click();
   await campo(page, "q admisible (kgf/cm²)").fill("2.0");
   await campo(page, "γ del suelo (tonf/m³)").fill("1.8");
   await campo(page, "Df (m)").fill("1.5");

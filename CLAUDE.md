@@ -505,6 +505,23 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
 - **FS al volteo con sismo** declarable aparte (`FS_overturning_seismic_required`, P12-4 B).
 - Placas en L, T e irregulares: **fuera de alcance** por decisión del proyectista (2026-11-05);
   solo columnas y muros rectangulares.
+- **Importación de ETABS, muros entre caras** (decisión del proyectista, 2026-11-12,
+  `docs/etabs_muros_entre_caras.md`): un muro que en ETABS llega al eje de una columna o de otro
+  muro (T) empieza en su cara; en una esquina en L la conserva el más largo (igual largo: el de
+  nombre anterior); una columna en medio lo parte en `P-1` y `P-2`. Es interpretación de la
+  geometría de entrada, no norma. Muros que se cruzan en X y placas en L no se recortan.
+- **Importación de ETABS, al ras del lindero** (decisión del proyectista, 2026-11-13, mismo
+  documento): lo que ETABS modela con el eje sobre el lindero se desplaza hacia adentro hasta
+  quedar al ras, antes de llevar los muros a las caras. La carga no se mueve: se traslada desde
+  el nudo con M + P·Δ (`clave_importacion = "etabs:apoyo:N"`). Con el punto de ETABS fuera del
+  lote no se toca.
+- **Cimentación como la sesión 17** (decisiones E1 a E3, 2026-11-13,
+  `docs/fase14_cimentacion_como_sesion17.md`): el lindero se resuelve con una zapata por columna
+  al ras, viga de cimentación por eje y cimiento corrido ciclópeo bajo los muros (E1; la corrida
+  armada de L2 A queda como alternativa); cada eje de varias zapatas es un cuerpo rígido con una
+  recta de presión, sin balasto (E2); el botón de toda la cimentación decide con reglas del
+  programa, sin la API de Anthropic (E3). El PDF es referencia de comparación, no fuente
+  normativa. El eje de zapatas y la corrida ciclópea están **sin implementar** en el motor.
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

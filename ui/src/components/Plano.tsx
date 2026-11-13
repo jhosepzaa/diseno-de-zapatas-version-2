@@ -29,7 +29,8 @@ export default function Plano({
   ariaLabel: string;
   /** Mensaje centrado cuando no hay nada que dibujar. */
   vacio?: string | null;
-  onMover?: (p: { x: number; y: number }, e: PE<SVGSVGElement>) => void;
+  /** `ctx` da los tamaños de la vista actual: sirve para tolerancias proporcionales al zoom. */
+  onMover?: (p: { x: number; y: number }, e: PE<SVGSVGElement>, ctx: PlanoCtx) => void;
   onSoltar?: () => void;
   onSalir?: () => void;
   /** Pulsación sobre el fondo. Si devuelve true, la usó la pestaña y no se desplaza la vista. */
@@ -88,7 +89,7 @@ export default function Plano({
       <svg ref={svgRef} viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`} preserveAspectRatio="xMidYMid meet"
         role="img" aria-label={ariaLabel}
         onPointerMove={(e) => {
-          onMover?.(mundo(e), e);
+          onMover?.(mundo(e), e, ctx);
           if (paneo) {
             const k = v.w / svgRef.current!.clientWidth;
             setVista({ ...v, x: paneo.vx - (e.clientX - paneo.cx) * k, y: paneo.vy - (e.clientY - paneo.cy) * k });
