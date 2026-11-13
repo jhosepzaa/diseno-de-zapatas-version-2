@@ -37,6 +37,19 @@ MUROS ENTRE CARAS (decisión del proyectista, 2026-11-12)
     otro siguen informándose como superpuestos. Las cargas no se tocan aquí: los apoyos de
     ETABS se asignan después por coordenadas (`etabs.asignacion`), y el nudo del eje queda
     dentro de una sola pieza.
+
+AL RAS DEL LINDERO (decisión del proyectista, 2026-11-13)
+    En ETABS la columna o el muro del borde se modela con su eje SOBRE el lindero; la pieza real
+    está hacia adentro, con su cara al ras. Con el lote declarado, una columna o una placa
+    rectangular cuyo punto de ETABS está dentro del lote (o sobre su borde) y cuya sección
+    sobresale se desplaza perpendicularmente a ese lindero, lo justo para quedar al ras; en una
+    esquina, respecto de los dos. Se hace ANTES de llevar los muros a las caras. Si el punto de
+    ETABS está fuera del lote, o la pieza no cabe ni desplazada, no se toca y el proyecto la
+    rechaza como antes.
+    La carga NO se mueve: la columna guarda su apoyo (`clave_importacion = "etabs:apoyo:N"`) y
+    `etabs.asignacion` le lleva la reacción desde el nudo de ETABS con M + P·Δ, conservando la
+    resultante. Es la misma regla que el traslado de referencia aprobado en la importación
+    F2K/Excel (`planta.importacion`).
 """
 
 from __future__ import annotations
@@ -137,9 +150,10 @@ def _rect_de_recta(bordes: list[BordeMuro]):
     return p0, p1, (ux, uy), t1 - t0
 
 
-def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
+def proponer_elementos(geo: GeometriaEtabs, version: str, lote: list[tuple[float, float]] | None = None) -> dict:
     """Elementos del proyecto (JSON v2) desde la geometría de ETABS. Solo PROPONE: los aplica la
-    aceptación del proyectista. Coordenadas en m."""
+    aceptación del proyectista. Coordenadas en m. Con `lote` (vértices en m), lo modelado sobre el eje
+    del lindero se lleva al ras (ver el encabezado)."""
     elementos, no_importados = [], []
     ok, motivo = orientacion_confirmada(version)
     for c in geo.columnas:
@@ -153,9 +167,15 @@ def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
             continue
         bx, by, theta = seccion_columna(c.T3_m, c.T2_m, c.matriz)
         forma = "cuadrada" if math.isclose(bx, by, rel_tol=1e-12) else "rectangular"
-        elementos.append(({"id": c.etiqueta, "tipo": "columna", "x_m": c.x_m, "y_m": c.y_m, "theta_deg": theta,
-                           "seccion": {"forma": forma, "bx_m": bx, "by_m": by}},
-                          {"barra": c.nombre, "seccion": c.seccion, "apoyo": c.apoyo}))
+        elemento = {"id": c.etiqueta, "tipo": "columna", "x_m": c.x_m, "y_m": c.y_m, "theta_deg": theta,
+                    "seccion": {"forma": forma, "bx_m": bx, "by_m": by}}
+        origen = {"barra": c.nombre, "seccion": c.seccion, "apoyo": c.apoyo}
+        corrimiento = _al_ras(_huella(elemento), (c.x_m, c.y_m), lote)
+        if corrimiento:
+            elemento.update(x_m=c.x_m + corrimiento[0], y_m=c.y_m + corrimiento[1],
+                            clave_importacion=f"{CLAVE_APOYO}{c.apoyo}")
+            origen["al_ras"] = {"dx_m": corrimiento[0], "dy_m": corrimiento[1], "punto_etabs_m": [c.x_m, c.y_m]}
+        elementos.append((elemento, origen))
 
     piers: dict[str, list[BordeMuro]] = {}
     for b in geo.bordes:
@@ -170,7 +190,12 @@ def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
         t = espesores.pop()
         if _colineales(bordes):
             p0, p1, u, largo = _rect_de_recta(bordes)
-            de_piers.append(Muro(pier, p0, u, largo, t, sorted(b.paño for b in bordes)))
+            muro = Muro(pier, p0, u, largo, t, sorted(b.paño for b in bordes))
+            corrimiento = _al_ras(muro.huella(), muro.punto(largo / 2), lote)
+            if corrimiento:
+                muro = Muro(pier, (p0[0] + corrimiento[0], p0[1] + corrimiento[1]), u, largo, t, muro.paños,
+                            al_ras=corrimiento)
+            de_piers.append(muro)
             continue
         elementos_l = _placa_en_l(pier, bordes, t)
         if elementos_l is None:
@@ -191,7 +216,56 @@ def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
                           "Placas entre caras (decisión del proyectista, 2026-11-12): un muro que termina dentro de "
                           "una columna o de otro muro empieza en su cara; en una esquina en L la conserva el muro "
                           "más largo; una columna en medio del muro lo parte en dos tramos.",
-                          "Columnas: eje x local = eje 2 de ETABS, bx = T3, by = T2 (confirmado con física)."]}
+                          "Columnas: eje x local = eje 2 de ETABS, bx = T3, by = T2 (confirmado con física).",
+                          *(["Al ras del lindero (decisión del proyectista, 2026-11-13): lo que ETABS modela con el eje "
+                             "sobre el lindero se desplaza hacia adentro hasta quedar al ras. La carga se traslada "
+                             "desde el nudo de ETABS con M + P·Δ, conservando la resultante."] if lote else [])]}
+
+
+# ------------------------------------------------------------- al ras del lindero
+
+CLAVE_APOYO = "etabs:apoyo:"   # `Elemento.clave_importacion` de una columna que no está sobre su nudo
+
+
+def _al_ras(huella, punto, lote) -> tuple[float, float] | None:
+    """Corrimiento (dx, dy) que deja la huella al ras del lindero, o None si no hay nada que hacer.
+
+    Solo actúa si el punto de ETABS está en el lote cerrado y la huella sobresale. Por cada lado del lote
+    frente al punto (su proyección cae sobre el lado), la huella se mueve a lo largo de la normal interior
+    lo que sobresale de la recta de ese lado. Se repite hasta tres veces: en una esquina hay dos lados.
+    Si después no cabe entera, no se toca."""
+    from planta import geometria
+
+    if not lote or len(lote) < 3:
+        return None
+    poligono = list(lote) if geometria.area_firmada(lote) > 0 else list(reversed(lote))
+    if geometria.convexo_dentro_de_poligono(huella, poligono) or not geometria.punto_en_poligono(punto, poligono):
+        return None
+    escala = max(1.0, max(math.dist(poligono[i], poligono[(i + 1) % len(poligono)]) for i in range(len(poligono))))
+    tol = TOL_GEO_M * escala
+    dx = dy = 0.0
+    for _ in range(3):
+        peor = None
+        for i, a in enumerate(poligono):
+            b = poligono[(i + 1) % len(poligono)]
+            largo = math.dist(a, b)
+            if largo <= tol:
+                continue
+            tx, ty = (b[0] - a[0]) / largo, (b[1] - a[1]) / largo
+            nx, ny = -ty, tx                                   # normal interior de un polígono antihorario
+            a_lo_largo = (punto[0] + dx - a[0]) * tx + (punto[1] + dy - a[1]) * ty
+            if a_lo_largo < -tol or a_lo_largo > largo + tol:
+                continue                                       # el punto no está frente a este lado
+            sale = max(-((x + dx - a[0]) * nx + (y + dy - a[1]) * ny) for x, y in huella)
+            if sale > tol and (peor is None or sale > peor[0]):
+                peor = (sale, nx, ny)
+        if peor is None:
+            break
+        dx, dy = dx + peor[0] * peor[1], dy + peor[0] * peor[2]
+    movida = [(x + dx, y + dy) for x, y in huella]
+    if (abs(dx) <= tol and abs(dy) <= tol) or not geometria.convexo_dentro_de_poligono(movida, poligono):
+        return None
+    return (round(dx, 9), round(dy, 9))
 
 
 # ------------------------------------------------------------- muros entre caras
@@ -207,6 +281,7 @@ class Muro:
     largo: float
     espesor: float
     paños: list[str]
+    al_ras: tuple[float, float] | None = None
 
     def punto(self, s: float) -> tuple[float, float]:
         return (self.p0[0] + s * self.u[0], self.p0[1] + s * self.u[1])
@@ -319,6 +394,8 @@ def _muros_entre_caras(muros: list[Muro], columnas: list[tuple[str, list]], no_i
             c = m.punto((s0 + s1) / 2)
             eid = m.pier if len(tramos) == 1 else f"{m.pier}-{k}"
             origen = {"pier": m.pier, "paños": m.paños, "largo_entre_nodos_m": m.largo}
+            if m.al_ras:
+                origen["al_ras"] = {"dx_m": m.al_ras[0], "dy_m": m.al_ras[1]}
             if desde or hasta:
                 origen["caras"] = {"inicio": desde, "fin": hasta}
             if len(tramos) > 1:

@@ -57,7 +57,7 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
     setLectura(r.lectura); setResumen(r.resumen); setPropCorr(r.propuesta);
     setCorr({ ...r.propuesta.propuesta });
     setVista(null);
-    const p = await etabsPropuestaElementos(r.lectura);
+    const p = await etabsPropuestaElementos(r.lectura, borrador.terreno.lote, u.length);
     setPropEls(p);
   });
 
@@ -163,6 +163,7 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
                     </label>
                     {origen.tramo && <small> · tramo {origen.tramo} de {origen.pier}</small>}
                     {caras.length > 0 && <small> · entre caras: {caras.join(' y ')}</small>}
+                    {origen.al_ras && <small> · al ras del lindero ({Math.hypot(origen.al_ras.dx_m, origen.al_ras.dy_m).toFixed(3)} m hacia adentro)</small>}
                     {ya && <small> · ya está en el proyecto</small>}
                     {choca.length > 0 && <small className="aviso"> · se superpone con {choca.join(", ")}</small>}
                   </li>
@@ -176,6 +177,8 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
               </details>
             )}
             <p className="hint">
+              Lo que ETABS modela con el eje sobre el lindero se lleva al ras, hacia adentro, y su carga se
+              traslada desde el nudo de ETABS conservando la resultante.
               En ETABS un muro llega al eje de la columna o del muro que lo recibe; aquí empieza en su cara.
               En una esquina en L la conserva el muro más largo, y una columna en medio parte el muro en dos
               tramos. Los que aún se superponen —una placa en L, o dos muros que se cruzan— vienen sin marcar:

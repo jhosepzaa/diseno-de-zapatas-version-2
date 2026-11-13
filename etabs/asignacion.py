@@ -1,7 +1,9 @@
 """Apoyos de ETABS → elementos del proyecto, por coordenadas (DI-10), y vista previa (C1).
 
 ASIGNACIÓN
-    - Columna: los apoyos a menos de la tolerancia del punto del elemento.
+    - Columna: los apoyos a menos de la tolerancia del punto del elemento. Una columna llevada al ras
+      del lindero ya no está sobre su nudo: guarda su apoyo en `clave_importacion`
+      (`etabs:apoyo:N`, `etabs.elementos`) y casa con ESE apoyo, que se le traslada con M + P·Δ.
     - Placa y placa en L (DI-3): los apoyos dentro de su sección, ampliada en la tolerancia.
     - Tolerancia: la declarada en `criterios.tolerancia_asignacion_etabs_m`, o 0,05 m, criterio
       del PROGRAMA (DI-10, decidido), no de la norma.
@@ -47,12 +49,18 @@ def _tol_m(proyecto) -> float:
 def asignar(proyecto, lectura: LecturaEtabs) -> dict:
     u = proyecto.unidades.length
     tol = _tol_m(proyecto)
+    from etabs.elementos import CLAVE_APOYO
+
     candidatos: dict[str, list[str]] = {a.nombre: [] for a in lectura.apoyos}
+    nombres = set(candidatos)
     for e in proyecto.elementos:
         xe, ye = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
         huellas = [[(to_si(x, "length", u), to_si(y, "length", u)) for x, y in h] for h in e.huellas()]
         for a in lectura.apoyos:
-            if e.tipo == "columna":
+            if e.tipo == "columna" and (e.clave_importacion or "").startswith(CLAVE_APOYO) \
+                    and e.clave_importacion[len(CLAVE_APOYO):] in nombres:
+                casa = a.nombre == e.clave_importacion[len(CLAVE_APOYO):]
+            elif e.tipo == "columna":
                 casa = math.hypot(a.x_m - xe, a.y_m - ye) <= tol
             else:
                 casa = any(_dentro_ampliado((a.x_m, a.y_m), h, tol) for h in huellas)

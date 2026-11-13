@@ -8,7 +8,7 @@ import type { PropuestaElementos } from "../lib/api";
  * muro partido. Las medidas las decide la planta (`etabs/elementos.py`); aquí solo se presentan. */
 const propuesta: PropuestaElementos = {
   elementos: [
-    { elemento: { id: "C3", tipo: "columna" }, origen: { barra: "1", seccion: "C25X40", apoyo: "279" } },
+    { elemento: { id: "C3", tipo: "columna" }, origen: { barra: "1", seccion: "C25X40", apoyo: "279", al_ras: { dx_m: 0.2, dy_m: 0 } } },
     { elemento: { id: "P1C", tipo: "placa" }, origen: { pier: "P1C", largo_entre_nodos_m: 2.75, caras: { inicio: "P1A", fin: "C3" } } },
     { elemento: { id: "P6A-1", tipo: "placa" }, origen: { pier: "P6A", tramo: "1 de 2", caras: { inicio: null, fin: "C19" } } },
     { elemento: { id: "C18", tipo: "columna" }, origen: {} },
@@ -40,6 +40,8 @@ describe("EtabsPanel · placas entre caras", () => {
     expect(fila("P6A-1").textContent).toContain("tramo 1 de 2 de P6A");
     expect(fila("P6A-1").textContent).toContain("entre caras: C19");
     expect(fila("C3").textContent).not.toContain("entre caras");
+    expect(fila("C3").textContent).toContain("al ras del lindero (0.200 m hacia adentro)");
+    expect(fila("P1C").textContent).not.toContain("al ras");
     const marcado = (id: string) => (within(fila(id)).getByRole("checkbox") as HTMLInputElement).checked;
     expect([marcado("C3"), marcado("P1C"), marcado("P6A-1")]).toEqual([true, true, true]);
     expect([marcado("C18"), marcado("P8")]).toEqual([false, false]);

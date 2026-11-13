@@ -89,3 +89,57 @@ Lo que **no** cambia:
   `EtabsPanel.test.tsx` nueva. Tipos y lint limpios; `ui/dist` recompilada.
 - No se probó con ETABS abierto: la lectura real necesita ETABS 22 en la máquina. La propuesta y la
   asignación se probaron con la lectura guardada del modelo «PLACA 1a».
+
+---
+
+# Al ras del lindero · 2026-11-13
+
+## Problema
+
+Lo reportó el proyectista con su modelo «Proyecto final.EDB»: al importar de ETABS no se podían colocar
+las columnas del lindero porque «sobresalen». En ETABS la columna o el muro del borde se modela con su
+eje SOBRE el lindero; la pieza real está hacia adentro, con la cara al ras.
+
+Con el lote dibujado sobre los ejes (6,90 × 18,25 m), las columnas de los ejes A y E (0,40 m en X)
+sobresalían 0,20 m, los muros de 0,13 m sobresalían 0,065 m, y las de las esquinas además 0,125 m en Y.
+El proyecto rechazaba la importación con «queda fuera del lote».
+
+## Decisión del proyectista (2026-11-13)
+
+Lo que ETABS modela con el eje sobre el lindero está, en realidad, justo al borde: se lleva al ras.
+
+## Regla (`etabs/elementos.py::_al_ras`)
+
+- Actúa solo con el lote declarado, sobre columnas y placas rectangulares.
+- Condición: el punto de ETABS está dentro del lote o sobre su borde, y la sección sobresale.
+- La pieza se desplaza perpendicularmente al lindero, lo justo para quedar al ras. En una esquina,
+  respecto de los dos linderos. Con un lindero inclinado, a lo largo de su normal.
+- Se hace ANTES de llevar los muros a las caras: el muro empieza en la cara de la columna ya desplazada.
+- Si el punto de ETABS está fuera del lote, o la pieza no cabe ni desplazada, no se toca y el proyecto
+  la rechaza como antes. El programa no adivina un lote mal dibujado.
+
+## La carga no se mueve
+
+- La columna desplazada guarda su apoyo en `clave_importacion = "etabs:apoyo:N"`, y
+  `etabs/asignacion.py` casa con ESE apoyo aunque ya no esté a 0,05 m de su punto.
+- La reacción se traslada desde el nudo de ETABS al punto de la columna con M + P·Δ: se conserva la
+  resultante. Ejemplo, C6 de esquina: `Mx = Mx_nudo + P·(0 − 0,20)` y `My = My_nudo + P·(18,25 − 18,125)`.
+- Es la misma regla que el traslado de referencia aprobado en la importación F2K/Excel
+  (`planta/importacion.py`), y coincide con el PDF de la sesión 17, que deja las cargas en los nudos del eje.
+- **Lectura alternativa, no adoptada:** que la carga viaje con la columna, sin momento añadido. Sería una
+  decisión nueva del proyectista.
+
+## Resultado con «Proyecto final.EDB»
+
+- Con el lote sobre los ejes se importan los 37 elementos: 24 columnas y 13 tramos de muro.
+- Ninguna superposición, ningún apoyo ambiguo y ningún elemento sin apoyo.
+- Queda un apoyo sin elemento, el 216: es el de la escalera, que no tiene sección.
+
+## Pruebas
+
+- `tests/etabs/test_elementos_al_ras.py` (12), con valores a mano: los cuatro lados, la esquina, el
+  lindero inclinado, lo que ya cabe, el punto fuera del lote, muros, el orden «al ras y después entre
+  caras», el modelo real, el traslado de la carga y las rutas (lote en cm).
+- Dos mutaciones detectadas: con medio corrimiento fallan 8; sin el enlace al apoyo fallan 2.
+- `tests/etabs`, `tests/planta` y `tests/agente`: 430 aprobadas. Vitest de la pantalla, tipos y lint limpios.
+- La ruta `/elementos/propuesta` recibe `lote` y `unidad_longitud`, opcionales: sin ellos responde como antes.

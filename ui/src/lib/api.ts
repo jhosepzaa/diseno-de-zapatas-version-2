@@ -1439,6 +1439,8 @@ export interface OrigenElementoEtabs {
   largo_entre_nodos_m?: number;
   caras?: { inicio: string | null; fin: string | null };
   tramo?: string;
+  /** Llevado al ras del lindero (2026-11-13): cuánto entró, en m, respecto de su posición en ETABS. */
+  al_ras?: { dx_m: number; dy_m: number };
   [clave: string]: unknown;
 }
 
@@ -1475,8 +1477,11 @@ export function etabsLeer(ruta_edb: string) {
     "leer", { ruta_edb });
 }
 
-export function etabsPropuestaElementos(lectura: LecturaEtabs) {
-  return postPlanta<PropuestaElementos>("elementos/propuesta", { lectura });
+/** Con el lote (en la unidad de longitud del proyecto), lo que ETABS modela sobre el eje del lindero
+ * llega ya al ras. La regla y las medidas son de la planta (`etabs/elementos.py`). */
+export function etabsPropuestaElementos(lectura: LecturaEtabs, lote?: { x_m: number; y_m: number }[], unidadLongitud = "m") {
+  return postPlanta<PropuestaElementos>("elementos/propuesta",
+    lote && lote.length >= 3 ? { lectura, lote, unidad_longitud: unidadLongitud } : { lectura });
 }
 
 export function etabsAplicarElementos(proyecto: unknown, lectura: LecturaEtabs, elementos: string[]) {
