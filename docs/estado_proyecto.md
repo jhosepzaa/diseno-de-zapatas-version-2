@@ -34,6 +34,16 @@ Validación local de esta entrega. Python completo 3345 aprobadas/4 omitidas con
 congelamientos, 201 Vitest, lint, build, recorrido de navegador y tres mutaciones
 detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
 
+## Fase 14 · Cimentación de toda la edificación, como la sesión 17 · 2026-11-13
+
+Pedido del proyectista, con el PDF «Sesión 17: Diseño de cimentaciones en SAFE» como referencia de
+comparación. Decisiones E1 a E3: lindero con zapata por columna al ras, viga por eje y cimiento corrido
+ciclópeo; cuerpo rígido por eje; botón con reglas del programa. Hecho: importación de ETABS al ras del
+lindero (`a9b0e22`; con el lote sobre los ejes se importan los 37 elementos de «Proyecto final.EDB»),
+integración de la rama de planta (`5475cdd`: perfil preliminar de vigas, manual, identidad modal), análisis
+y encargo a la sesión de planta. **Sin empezar en el motor:** el eje de zapatas conectadas y la corrida
+ciclópea. Detalle en `docs/fase14_cimentacion_como_sesion17.md`.
+
 ## Importación de ETABS: muros entre caras · 2026-11-12
 
 Defecto reportado por el proyectista: los muros de ETABS llegan al eje de la columna o del muro que los recibe
