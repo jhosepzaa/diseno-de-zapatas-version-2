@@ -4,6 +4,14 @@ Documento vivo. Se actualiza al cerrar cada fase. Las reglas estables están en 
 
 Última actualización: 2026-11-12.
 
+## Importación de ETABS: muros entre caras · 2026-11-12
+
+Defecto reportado por el proyectista: los muros de ETABS llegan al eje de la columna o del muro que los recibe
+y no se podían importar junto a ellos. Decisiones del mismo día: el muro empieza en la cara de la columna o del
+muro continuo (T); en una esquina en L la conserva el más largo; una columna en medio parte el muro en dos
+tramos. En el modelo «PLACA 1a» quedan 1 de 13 superposiciones (C18 en la placa en L P8, fuera de alcance) y
+ningún apoyo ambiguo. Detalle en `docs/etabs_muros_entre_caras.md`.
+
 ## Pestaña Terreno: grilla de ejes y limpieza · 2026-11-12
 
 Pedido del proyectista. Solo interfaz; motor, API, planta y congelamiento sin cambios. Se quitan de la

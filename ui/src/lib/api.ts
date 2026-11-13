@@ -1432,8 +1432,18 @@ export interface PropuestaCorrespondencia {
   nota: string;
 }
 
+/** De dónde sale un elemento propuesto desde ETABS. Una placa llevada a las caras (2026-11-12) dice de
+ * qué pieza arranca y en cuál termina, y si es un tramo de un muro partido por una columna. */
+export interface OrigenElementoEtabs {
+  pier?: string;
+  largo_entre_nodos_m?: number;
+  caras?: { inicio: string | null; fin: string | null };
+  tramo?: string;
+  [clave: string]: unknown;
+}
+
 export interface PropuestaElementos {
-  elementos: { elemento: Record<string, unknown> & { id: string; tipo: string }; origen: Record<string, string> }[];
+  elementos: { elemento: Record<string, unknown> & { id: string; tipo: string }; origen: OrigenElementoEtabs }[];
   superposiciones: [string, string][];
   no_importados: { etabs: string; apoyo: string; motivo: string }[];
   orientacion: string;

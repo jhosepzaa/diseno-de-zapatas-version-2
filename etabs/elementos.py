@@ -20,6 +20,23 @@ PLACAS (paños de muro con etiqueta de pier que tocan un apoyo)
     P12-1 admite la placa rectangular; las placas en L siguen fuera del diseño (P12-10 a P12-13).
     Hipótesis declarada: el largo va de nodo extremo a nodo extremo, sin prolongar medio
     espesor más allá de ellos.
+
+MUROS ENTRE CARAS (decisión del proyectista, 2026-11-12)
+    En ETABS un muro llega al EJE de la columna o del muro que lo recibe; en planta eso los
+    superpone. La placa rectangular se lleva a las caras, con la misma idea que los paños entre
+    caras de la importación F2K/Excel (`planta.importacion`):
+    - extremo dentro de una columna → el muro empieza en la cara de la columna;
+    - extremo dentro de otro muro continuo (en T) → empieza en la cara de ese muro;
+    - esquina en L (cada extremo dentro del otro) → el muro más largo conserva la esquina y el
+      otro empieza en su cara; con igual largo, la conserva el de nombre anterior;
+    - columna en medio del muro → el muro se parte en dos tramos, `P-1` y `P-2`, que empiezan
+      en sus caras.
+    La «cara» es el borde de la otra pieza dentro de la banda del espesor del muro: con piezas
+    alineadas es su cara; giradas, lo justo para que dejen de superponerse. Una placa en L no
+    se recorta (está fuera de alcance), y dos muros que se cruzan sin que ninguno termine en el
+    otro siguen informándose como superpuestos. Las cargas no se tocan aquí: los apoyos de
+    ETABS se asignan después por coordenadas (`etabs.asignacion`), y el nudo del eje queda
+    dentro de una sola pieza.
 """
 
 from __future__ import annotations
@@ -143,6 +160,8 @@ def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
     piers: dict[str, list[BordeMuro]] = {}
     for b in geo.bordes:
         piers.setdefault(b.pier, []).append(b)
+    # En el orden de los piers: una placa rectangular es un Muro que se lleva a las caras después.
+    de_piers: list[tuple[dict, dict] | Muro] = []
     for pier, bordes in sorted(piers.items()):
         espesores = {round(b.espesor_m, 9) for b in bordes}
         if len(espesores) != 1:
@@ -150,22 +169,164 @@ def proponer_elementos(geo: GeometriaEtabs, version: str) -> dict:
             continue
         t = espesores.pop()
         if _colineales(bordes):
-            p0, p1, (ux, uy), largo = _rect_de_recta(bordes)
-            theta = round(math.degrees(math.atan2(uy, ux)) % 180.0, 9)
-            elementos.append(({"id": pier, "tipo": "placa", "x_m": (p0[0] + p1[0]) / 2, "y_m": (p0[1] + p1[1]) / 2,
-                               "theta_deg": theta, "seccion": {"forma": "rectangular", "bx_m": largo, "by_m": t}},
-                              {"pier": pier, "paños": sorted(b.paño for b in bordes)}))
+            p0, p1, u, largo = _rect_de_recta(bordes)
+            de_piers.append(Muro(pier, p0, u, largo, t, sorted(b.paño for b in bordes)))
             continue
         elementos_l = _placa_en_l(pier, bordes, t)
         if elementos_l is None:
             no_importados.append({"etabs": pier, "motivo": "Forma de pier no soportada (ni recta ni en L con esquina común)."})
         else:
-            elementos.append((elementos_l, {"pier": pier, "paños": sorted(b.paño for b in bordes)}))
+            de_piers.append((elementos_l, {"pier": pier, "paños": sorted(b.paño for b in bordes)}))
+    columnas = [(e["id"], _huella(e)) for e, _ in elementos]
+    tramos = _muros_entre_caras([m for m in de_piers if isinstance(m, Muro)], columnas, no_importados)
+    for m in de_piers:
+        elementos.extend(tramos[m.pier] if isinstance(m, Muro) else [m])
+    ids = [e["id"] for e, _ in elementos]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"Identificadores repetidos en la propuesta de ETABS: {sorted({i for i in ids if ids.count(i) > 1})}.")
     return {"elementos": [{"elemento": e, "origen": o} for e, o in elementos],
             "superposiciones": _superposiciones([e for e, _ in elementos]),
             "no_importados": no_importados, "orientacion": motivo,
-            "hipotesis": ["Placas: largo de nodo extremo a nodo extremo y muro centrado en su superficie media.",
+            "hipotesis": ["Placas: muro centrado en su superficie media, de nodo extremo a nodo extremo.",
+                          "Placas entre caras (decisión del proyectista, 2026-11-12): un muro que termina dentro de "
+                          "una columna o de otro muro empieza en su cara; en una esquina en L la conserva el muro "
+                          "más largo; una columna en medio del muro lo parte en dos tramos.",
                           "Columnas: eje x local = eje 2 de ETABS, bx = T3, by = T2 (confirmado con física)."]}
+
+
+# ------------------------------------------------------------- muros entre caras
+
+
+@dataclass(frozen=True)
+class Muro:
+    """Placa rectangular de un pier antes de llevarla a las caras: eje de p0 a p0 + largo·u."""
+
+    pier: str
+    p0: tuple[float, float]
+    u: tuple[float, float]
+    largo: float
+    espesor: float
+    paños: list[str]
+
+    def punto(self, s: float) -> tuple[float, float]:
+        return (self.p0[0] + s * self.u[0], self.p0[1] + s * self.u[1])
+
+    def huella(self) -> list[tuple[float, float]]:
+        from planta import geometria
+
+        c = self.punto(self.largo / 2)
+        return geometria.rectangulo(c[0], c[1], self.largo, self.espesor, math.degrees(math.atan2(self.u[1], self.u[0])))
+
+
+def _huella(elemento: dict) -> list[tuple[float, float]]:
+    from planta.modelo import Elemento
+
+    (h,) = Elemento.model_validate(elemento).huellas()
+    return h
+
+
+def _semiplano(puntos, signo: float, medio: float):
+    """Sutherland-Hodgman contra signo·w ≤ medio, con los puntos en (s, w)."""
+    salida = []
+    for i, a in enumerate(puntos):
+        b = puntos[(i + 1) % len(puntos)]
+        fa, fb = signo * a[1] - medio, signo * b[1] - medio
+        if fa <= 0:
+            salida.append(a)
+        if (fa < 0 < fb) or (fb < 0 < fa):
+            k = fa / (fa - fb)
+            salida.append((a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])))
+    return salida
+
+
+def _tramo_ocupado(muro: Muro, poligono, medio: float) -> tuple[float, float] | None:
+    """[s_min, s_max] del polígono dentro de la banda |w| ≤ medio del muro, en su eje; None si no la toca.
+    Con medio = espesor/2 es lo que hay que quitarle al muro para que deje de superponerse; con medio ≈ 0,
+    lo que ocupa sobre la línea del eje."""
+    ux, uy = muro.u
+    pts = [((x - muro.p0[0]) * ux + (y - muro.p0[1]) * uy, -(x - muro.p0[0]) * uy + (y - muro.p0[1]) * ux)
+           for x, y in poligono]
+    for signo in (1.0, -1.0):
+        pts = _semiplano(pts, signo, medio)
+        if not pts:
+            return None
+    ss = [s for s, _ in pts]
+    return min(ss), max(ss)
+
+
+def _extremos_dentro(muro: Muro, poligono) -> list[float]:
+    """Los extremos del eje del muro (s = 0 y s = largo) que caen dentro del polígono cerrado."""
+    from planta import geometria
+
+    tol = TOL_GEO_M * max(1.0, muro.largo)
+    return [s for s in (0.0, muro.largo) if geometria.punto_en_poligono(muro.punto(s), poligono, tol)]
+
+
+def _conserva_la_esquina(a: Muro, b: Muro) -> Muro:
+    """Esquina en L: el muro más largo; con igual largo, el de nombre anterior."""
+    if not math.isclose(a.largo, b.largo, rel_tol=1e-9):
+        return a if a.largo > b.largo else b
+    return a if a.pier < b.pier else b
+
+
+def _muros_entre_caras(muros: list[Muro], columnas: list[tuple[str, list]], no_importados: list[dict]) -> dict:
+    """Cada muro, llevado a las caras de las columnas y muros que lo reciben (ver el encabezado).
+    Devuelve, por pier, la lista de (elemento, origen) de sus tramos, en el orden de su eje."""
+    quitar: dict[str, list[tuple[float, float, str]]] = {m.pier: [] for m in muros}
+    tol = {m.pier: TOL_GEO_M * max(1.0, m.largo) for m in muros}
+    # Columnas que tocan el EJE del muro: en un extremo lo recortan, en medio lo parten.
+    for m in muros:
+        for cid, h in columnas:
+            sobre_eje = _tramo_ocupado(m, h, tol[m.pier])
+            if sobre_eje is None or sobre_eje[1] <= tol[m.pier] or sobre_eje[0] >= m.largo - tol[m.pier]:
+                continue
+            a, b = _tramo_ocupado(m, h, m.espesor / 2)
+            quitar[m.pier].append((a, b, cid))
+    # Muro contra muro: en T pierde el que termina; en L, el más corto (o el de nombre posterior).
+    for i, a in enumerate(muros):
+        for b in muros[i + 1:]:
+            a_en_b, b_en_a = _extremos_dentro(a, b.huella()), _extremos_dentro(b, a.huella())
+            if not a_en_b and not b_en_a:
+                continue
+            if a_en_b and b_en_a:
+                gana = _conserva_la_esquina(a, b)
+                pierde = b if gana is a else a
+            else:
+                pierde, gana = (a, b) if a_en_b else (b, a)
+            ocupado = _tramo_ocupado(pierde, gana.huella(), pierde.espesor / 2)
+            if ocupado is not None:
+                quitar[pierde.pier].append((*ocupado, gana.pier))
+    salida = {}
+    for m in muros:
+        t = tol[m.pier]
+        cortes = sorted((max(0.0, a), min(m.largo, b), quien) for a, b, quien in quitar[m.pier] if b > 0 and a < m.largo)
+        tramos, s, desde = [], 0.0, None
+        for a, b, quien in cortes:
+            if a > s + t:
+                tramos.append((s, a, desde, quien))
+            if b >= s:
+                s, desde = b, quien
+        if m.largo > s + t:
+            tramos.append((s, m.largo, desde, None))
+        if not tramos:
+            no_importados.append({"etabs": m.pier, "motivo": "El muro queda entero dentro de "
+                                  f"{', '.join(sorted({q for _, _, q in cortes}))}: no le queda tramo propio."})
+            salida[m.pier] = []
+            continue
+        theta = round(math.degrees(math.atan2(m.u[1], m.u[0])) % 180.0, 9)
+        elementos = []
+        for k, (s0, s1, desde, hasta) in enumerate(tramos, 1):
+            c = m.punto((s0 + s1) / 2)
+            eid = m.pier if len(tramos) == 1 else f"{m.pier}-{k}"
+            origen = {"pier": m.pier, "paños": m.paños, "largo_entre_nodos_m": m.largo}
+            if desde or hasta:
+                origen["caras"] = {"inicio": desde, "fin": hasta}
+            if len(tramos) > 1:
+                origen["tramo"] = f"{k} de {len(tramos)}"
+            elementos.append(({"id": eid, "tipo": "placa", "x_m": c[0], "y_m": c[1], "theta_deg": theta,
+                               "seccion": {"forma": "rectangular", "bx_m": s1 - s0, "by_m": m.espesor}}, origen))
+        salida[m.pier] = elementos
+    return salida
 
 
 def _placa_en_l(pier: str, bordes: list[BordeMuro], t: float) -> dict | None:

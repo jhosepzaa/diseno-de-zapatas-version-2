@@ -145,9 +145,10 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
           <div className="panel-body">
             <p className="hint">{propEls.orientacion} {propEls.hipotesis.join(" ")}</p>
             <ul className="lista-etabs" aria-label="Elementos propuestos desde ETABS">
-              {propEls.elementos.map(({ elemento }) => {
+              {propEls.elementos.map(({ elemento, origen }) => {
                 const id = elemento.id;
                 const choca = conflictos(id);
+                const caras = [origen.caras?.inicio, origen.caras?.fin].filter((c): c is string => !!c);
                 const ya = existentes.has(id);
                 return (
                   <li key={id}>
@@ -160,6 +161,8 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
                         }} />
                       <b>{id}</b> {elemento.tipo === "columna" ? "columna" : "placa"}
                     </label>
+                    {origen.tramo && <small> · tramo {origen.tramo} de {origen.pier}</small>}
+                    {caras.length > 0 && <small> · entre caras: {caras.join(' y ')}</small>}
                     {ya && <small> · ya está en el proyecto</small>}
                     {choca.length > 0 && <small className="aviso"> · se superpone con {choca.join(", ")}</small>}
                   </li>
@@ -173,8 +176,10 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
               </details>
             )}
             <p className="hint">
-              Los que se superponen vienen sin marcar: el proyecto no admite elementos superpuestos, y
-              cómo cimentar una columna embebida en el extremo de un muro está por decidir.
+              En ETABS un muro llega al eje de la columna o del muro que lo recibe; aquí empieza en su cara.
+              En una esquina en L la conserva el muro más largo, y una columna en medio parte el muro en dos
+              tramos. Los que aún se superponen —una placa en L, o dos muros que se cruzan— vienen sin marcar:
+              el proyecto no admite elementos superpuestos.
             </p>
             {faltan.length > 0 && <div className="note warn">Para importar falta: {faltan.join(", ")} (pestaña Terreno).</div>}
             <button className="primary" disabled={elegidosEls.size === 0 || faltan.length > 0 || ocupado != null}
