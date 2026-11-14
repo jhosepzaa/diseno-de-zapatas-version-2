@@ -132,7 +132,7 @@ export function CimaHeader({
   /** Convierte el diseño individual activo en un proyecto en planta de un grupo. */
   onConvertirEnPlanta?: () => void;
   /** En las pestañas del proyecto en planta: guardar y abrir su archivo. */
-  planta?: { sinGuardar: boolean; onGuardar: () => void; onAbrir: (f: File) => void };
+  planta?: { sinGuardar: boolean; onGuardar: () => void; onAbrir: (f: File) => void; onNuevo?: () => void };
   /** Sustituye a «Diseño individual · …» (en las pestañas del proyecto en planta). */
   subtitulo?: string;
   archivos?: ReactNode;
@@ -176,6 +176,9 @@ export function CimaHeader({
           {planta ? (
             <>
               {planta.sinGuardar && <span className="sin-guardar" title="Hay cambios que no están en ningún archivo">● Sin guardar</span>}
+              {planta.onNuevo && (
+                <button className="cima-btn ghost hdr" onClick={planta.onNuevo} aria-label="Nuevo proyecto" title="Empezar un proyecto en planta vacío"><span className="bt-largo">Nuevo proyecto</span><span className="bt-corto-txt" aria-hidden="true">Nuevo</span></button>
+              )}
               <button className="cima-btn ghost hdr" onClick={planta.onGuardar} aria-label="Guardar proyecto" title="Guardar el proyecto en planta en un archivo"><span className="bt-largo">Guardar proyecto</span><span className="bt-corto-txt" aria-hidden="true">Guardar</span></button>
               <label className="cima-btn ghost hdr" title="Abrir un proyecto en planta guardado">
                 <span className="bt-largo">Abrir proyecto</span><span className="bt-corto-txt" aria-hidden="true">Abrir</span>

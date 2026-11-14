@@ -766,6 +766,19 @@ export default function App() {
       setAvisoPlanta({ texto: e instanceof SyntaxError ? "El archivo no es un JSON legible." : errorTexto(e), tipo: "fail" });
     }
   };
+  // Proyecto nuevo: un borrador vacío, como al abrir el programa por primera vez. Pide confirmación si el actual
+  // tiene cambios sin guardar; los recientes y el último archivo guardado no se tocan.
+  const nuevoProyectoPlanta = () => {
+    if (!confirmarReemplazo()) return;
+    const b = borradorVacio();
+    setPlanta(historial(b));
+    marcarGuardado(b);
+    setGuardadoEn(Date.now());
+    setDisenoPlanta(null);
+    setPestana("terreno");
+    setVista03("proyecto");
+    setAvisoPlanta({ texto: "Proyecto nuevo: empiece por el terreno.", tipo: "ok" });
+  };
   const abrirRecientePlanta = async (r: RecientePlanta) => {
     if (!confirmarReemplazo()) return;
     try {
@@ -1005,7 +1018,7 @@ export default function App() {
         onVistaProyecto={() => setVista03("proyecto")}
         // Fase 13: la planta y el detalle de acero aún no conocen la corrida; no se les manda.
         onConvertirEnPlanta={tipologia !== "viga" && !esCorrida ? convertirEnPlanta : undefined}
-        planta={enPlanta ? { sinGuardar: plantaSinGuardar, onGuardar: guardarPlanta, onAbrir: (f) => abrirPlantaDesdeArchivo(f) } : undefined}
+        planta={enPlanta ? { sinGuardar: plantaSinGuardar, onGuardar: guardarPlanta, onAbrir: (f) => abrirPlantaDesdeArchivo(f), onNuevo: nuevoProyectoPlanta } : undefined}
       />
       {avisoPlanta && (
         <div className={`aviso-flotante ${avisoPlanta.tipo}`} role="status">
