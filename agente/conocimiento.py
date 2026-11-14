@@ -9,6 +9,26 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'fase14_planta_total', 'fecha': '2026-11-13', 'estado': 'decidido',
+        'alcance': 'reglas del programa y disponibilidad real del motor',
+        'contenido': (
+            'En 03 Cimentaciones existe Proponer toda la cimentación. Calcula con reglas locales, '
+            'sin la API de Anthropic, y explica T1 (interior), R1 (vecindad), T3 (lindero) y T4 '
+            '(muros interiores). Aplicar crea grupos pendientes, nunca aprobados. Lee sus estados '
+            'reales y los elementos sin propuesta. E1 prefiere zapata por columna al ras con viga '
+            'por eje y corrida ciclópea bajo muros; E2 es cuerpo rígido por eje, sin balasto. '
+            'El motor aún no entrega esas tipologías nuevas: hoy se propone doble lindero con '
+            'corridas armadas donde sea representable. No lo describas como equivalente exacto a SAFE. '
+            'En la importación EDB se conservan muros entre caras y al ras del lindero, con traslado '
+            'de cargas desde sus nudos. Albañilería, confinamiento y apoyos sin sección se declaran. '
+            'Preparar la importación archiva los nudos para las corridas sin exigir el F2K. '
+            'Una columna en varias líneas requiere pertenencia declarada; no inventes un reparto '
+            'ni cuentes su reacción dos veces. El agente explica la propuesta del botón y no '
+            'sustituye sus reglas ni declara μ, FS, k_s o rigidez.'
+        ),
+        'fuente': 'docs/fase14_cimentacion_como_sesion17.md; docs/prompt_codex_boton_cimentacion_total.md',
+    },
+    {
         'id': 'etabs_modos_identidad', 'fecha': '2026-11-13', 'estado': 'decidido',
         'alcance': 'identificación de fuentes y limitación de su interpretación',
         'contenido': (

@@ -1,0 +1,201 @@
+{
+  "formato": "zapata-proyecto",
+  "version": 2,
+  "nombre": "Ensayo local botón total",
+  "guardado_en": null,
+  "unidades": {
+    "force": "tonf",
+    "moment": "tonf·m",
+    "pressure": "kgf/cm²",
+    "strength": "kgf/cm²",
+    "length": "m",
+    "unit_weight": "tonf/m³"
+  },
+  "materiales": {
+    "fc_MPa": 210.0,
+    "fy_MPa": 4200.0,
+    "bar_type": "corrugada",
+    "concrete_unit_weight_kNm3": 2.4
+  },
+  "terreno": {
+    "lote": {
+      "vertices": [
+        {
+          "x_m": 0.0,
+          "y_m": 0.0
+        },
+        {
+          "x_m": 12.0,
+          "y_m": 0.0
+        },
+        {
+          "x_m": 12.0,
+          "y_m": 10.0
+        },
+        {
+          "x_m": 0.0,
+          "y_m": 10.0
+        }
+      ]
+    },
+    "perfil_suelo": "S3",
+    "zona_sismica": 4,
+    "vs30_m_s": null,
+    "suelo": {
+      "qadm_kPa": 2.2,
+      "pressure_basis": "BRUTA",
+      "gamma_kNm3": 1.8,
+      "Df_m": 1.0,
+      "mu_friction_soil_concrete": null,
+      "cohesion_kPa": null,
+      "FS_sliding_required": null,
+      "FS_overturning_required": null,
+      "FS_overturning_seismic_required": null,
+      "allow_temporary_increase_30pct": true,
+      "allow_seismic_reduction_80pct": false,
+      "surcharge_kPa": 0.0,
+      "founded_on_rock": false,
+      "use_effective_area_e050_art28": false,
+      "qadm_declared_for_effective_area": false,
+      "source_notes": "Aragón CR2 §3.4.1: σadm = 2,2 kg/cm² a 1 m de profundidad. Sismo del enunciado en condición última."
+    }
+  },
+  "revision_lindero": null,
+  "elementos": [
+    {
+      "id": "C2",
+      "tipo": "columna",
+      "seccion": {
+        "forma": "cuadrada",
+        "bx_m": 0.45,
+        "by_m": 0.45,
+        "alas": null
+      },
+      "x_m": 6.5,
+      "y_m": 5.0,
+      "theta_deg": 0.0,
+      "cargas": [
+        {
+          "tipo": "CM",
+          "P_kN": 100.0,
+          "Mx_kNm": 8.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "origen": "manual",
+          "etabs": null,
+          "archivo": null
+        },
+        {
+          "tipo": "CV",
+          "P_kN": 60.0,
+          "Mx_kNm": 5.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "origen": "manual",
+          "etabs": null,
+          "archivo": null
+        },
+        {
+          "tipo": "SX",
+          "P_kN": 15.0,
+          "Mx_kNm": 65.0,
+          "My_kNm": 0.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "origen": "manual",
+          "etabs": null,
+          "archivo": null
+        },
+        {
+          "tipo": "SY",
+          "P_kN": 10.0,
+          "Mx_kNm": 0.0,
+          "My_kNm": 50.0,
+          "Hx_kN": 0.0,
+          "Hy_kN": 0.0,
+          "origen": "manual",
+          "etabs": null,
+          "archivo": null
+        }
+      ],
+      "vertical_bar": null,
+      "vertical_bar_hooked": null,
+      "vertical_bar_origin": null,
+      "vertical_bar_hooked_origin": null,
+      "confinado": null,
+      "linea_fuente": null,
+      "clave_importacion": null,
+      "tension_punching_declared": false
+    }
+  ],
+  "grupos": [],
+  "criterios": {
+    "holgura_minima_m": 0.3,
+    "distancia_busqueda_vecino_m": 6.0,
+    "tolerancia_asignacion_etabs_m": null
+  },
+  "registro": [],
+  "plantillas": {
+    "aislada": {
+      "search": {
+        "B_min_m": 3.7,
+        "B_max_m": 4.3,
+        "B_step_m": 0.1,
+        "L_min_m": 2.7,
+        "L_max_m": 2.9,
+        "L_step_m": 0.1,
+        "h_min_m": 0.6,
+        "h_max_m": 0.7,
+        "h_step_m": 0.05
+      }
+    },
+    "combinada": {
+      "search": {
+        "length_min_m": 6.5,
+        "length_max_m": 7.5,
+        "length_step_m": 0.2,
+        "width_min_m": 2.5,
+        "width_max_m": 3.3,
+        "width_step_m": 0.2,
+        "h_min_m": 0.6,
+        "h_max_m": 0.9,
+        "h_step_m": 0.1,
+        "first_column_edge_distance_m": null
+      },
+      "top_cover": {
+        "explicit_mm": 50
+      }
+    },
+    "conectada": {
+      "analysis_model": "CUERPO_RIGIDO",
+      "couple_transfer_mode": "EQUILIBRIO_EN_CIMENTACION",
+      "beam": {
+        "b_m": 0.35,
+        "h_m": 1.0,
+        "d_m": 0.9,
+        "support_mode": "SIN_APOYO",
+        "self_weight_mode": "DESPRECIADO"
+      },
+      "exterior": {
+        "hook_type_x": "90",
+        "hook_type_y": "90"
+      },
+      "search": {
+        "ext_long_min_m": 2.5,
+        "ext_long_max_m": 2.5,
+        "ext_transv_min_m": 4.0,
+        "ext_transv_max_m": 4.0,
+        "int_long_min_m": 4.0,
+        "int_long_max_m": 4.0,
+        "int_transv_min_m": 2.5,
+        "int_transv_max_m": 2.5,
+        "h_min_m": 0.5,
+        "h_max_m": 1.2,
+        "h_step_m": 0.1
+      }
+    }
+  },
+  "origen_v1": null
+}

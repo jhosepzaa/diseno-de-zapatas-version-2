@@ -109,7 +109,7 @@ class Sesion:
             # El archivo conserva toda la evidencia; no reenviar cientos de kB de lectura
             # documental al modelo en cada consulta del proyecto.
             salida['registro']=[{**r,'justificacion':'Lectura fuente, configuración SI y trazas completas archivadas en el proyecto; consultar leer_etabs para revisar los datos originales.',
-                                'detalle_archivado':True} if r.get('accion')=='importar_f2k_excel' else r
+                                'detalle_archivado':True} if r.get('accion') in ('importar_f2k_excel','preparar_edb_planta') else r
                                for r in salida['registro']]
         salida["aviso_e030_65_1"] = comparador.aviso_e030_65_1(p)
         salida["fuera_de_alcance"] = [e.id for e in p.elementos if e.fuera_de_alcance]

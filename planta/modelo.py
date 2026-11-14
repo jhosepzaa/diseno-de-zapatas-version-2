@@ -301,14 +301,14 @@ class Propuesta(_Estricto):
     """Quién propuso el grupo y por qué."""
 
     origen: Literal["proyectista", "regla", "agente", "migracion_v1"]
-    regla: Literal["R1", "R2", "R3"] | None = None
+    regla: Literal["R1", "R2", "R3", "T1", "T3", "T4"] | None = None
     justificacion: str = ""
     propuesto_en: datetime | None = None
 
     @model_validator(mode="after")
     def _regla(self) -> "Propuesta":
         if (self.origen == "regla") != (self.regla is not None):
-            raise ValueError("Una propuesta de regla nombra su regla (R1, R2 o R3), y solo ella.")
+            raise ValueError("Una propuesta de regla nombra su regla R1–R3 o T1/T3/T4 de planta total, y solo ella.")
         return self
 
 

@@ -1,0 +1,309 @@
+"""Propuesta determinista de toda la planta. No escribe ni aprueba el proyecto."""
+from __future__ import annotations
+
+import copy
+import json
+from collections import Counter, defaultdict
+from types import SimpleNamespace
+
+from engine.optimization.ordering import order_key, ORDER_CRITERION_NOTE
+from engine.results.status import CheckStatus
+from engine.results.calculation_trace import CalculationTraceEntry
+from engine.results.vocabulary import status_label
+from planta import candidatas, comparador, corrida, doble_lindero, modelo, motor, unidades, verificaciones
+from planta.evaluacion import evaluar, fila
+from planta.ejes_total import detectar, bordes
+from planta.importacion import firma
+
+
+def preparar(datos):
+    from api.proyecto_planta import con_defectos_en_unidades
+    return modelo.abrir(unidades.regenerar_peticiones(con_defectos_en_unidades(copy.deepcopy(datos))))
+
+
+def fuentes(proyecto):
+    """Un apoyo físico, una sola propiedad documental, aunque tenga varios tipos de carga."""
+    propietarios = defaultdict(set)
+    for e in proyecto.elementos:
+        claves=set()
+        for c in e.cargas:
+            if c.etabs:
+                claves.update(('EDB',c.etabs.archivo.replace('\\','/'),n) for n in c.etabs.apoyos)
+            if c.archivo:
+                claves.update(('F2K',str(c.archivo.fuentes),n) for n in c.archivo.apoyos)
+        for clave in claves:
+            propietarios[clave].add(e.id)
+    return [dict(via=k[0],archivo=k[1],apoyo=k[2],elementos=sorted(v))
+            for k,v in sorted(propietarios.items())]
+
+
+def _doble(proyecto, lineas):
+    """Reutiliza una plantilla declarada. Sin ella, detecta pares sin declarar sus vigas."""
+    base=copy.deepcopy(proyecto.plantillas.get('doble_lindero',{}))
+    try:
+        ms=doble_lindero.miembros(proyecto,base)
+        if set(ms)<= {e.id for e in proyecto.elementos}:
+            return [(ms,base)]
+    except (ValueError,KeyError):
+        pass
+    pares=[];usadas=set()
+    for i,a in enumerate(lineas):
+        if a['linea'] in usadas:
+            continue
+        ea={b for m in a['miembros'] for b in bordes(proyecto,proyecto.elemento(m))}
+        for b in lineas[i+1:]:
+            if b['linea'] in usadas or a['eje']!=b['eje']:
+                continue
+            eb={x for m in b['miembros'] for x in bordes(proyecto,proyecto.elemento(m))}
+            opuestos=next(((x,y) for x,y in [('X_MIN','X_MAX'),('Y_MIN','Y_MAX')]
+                           if x in ea and y in eb and x[0]!=a['eje']),None)
+            if opuestos is None:
+                opuestos=next(((y,x) for x,y in [('X_MIN','X_MAX'),('Y_MIN','Y_MAX')]
+                               if y in ea and x in eb and x[0]!=a['eje']),None)
+            if opuestos is None:
+                continue
+            ca=[proyecto.elemento(m) for m in a['miembros'] if proyecto.elemento(m).tipo=='columna']
+            cb=[proyecto.elemento(m) for m in b['miembros'] if proyecto.elemento(m).tipo=='columna']
+            import math
+            otro='y_m' if opuestos[0][0]=='X' else 'x_m'
+            beams=[]
+            for c in sorted(ca,key=lambda e:(getattr(e,otro),e.id)):
+                destinos=[d for d in cb if math.isclose(getattr(c,otro),getattr(d,otro),abs_tol=1e-9)]
+                if len(destinos)==1:
+                    beams.append(dict(label=f'Total-E{len(beams)+1}',column_a=c.id,column_b=destinos[0].id,
+                                      beam=copy.deepcopy(proyecto.plantillas.get('conectada',{}).get('beam',{}))))
+            nueva={k:copy.deepcopy(base[k]) for k in ('top_cover','search','preliminares_habilitados') if k in base}
+            nueva.update(line_a=dict(label=a['linea'],edge=opuestos[0],strip={}),
+                         line_b=dict(label=b['linea'],edge=opuestos[1],strip={}),beams=beams)
+            pares.append((a['miembros']+b['miembros'],nueva))
+            usadas.update((a['linea'],b['linea']))
+            break
+    return pares
+
+
+def proponer(datos, progreso=None):
+    p=preparar(datos)
+    progreso=progreso or (lambda **_:None)
+    salida=[];evs={};cubiertos=set();sin={};evaluaciones={};comparaciones=[]
+    origen=fuentes(p)
+    duplicados=[f for f in origen if len(f['elementos'])>1]
+    bloqueados={e for f in duplicados for e in f['elementos']}
+    def sin_propuesta(ids,motivo,regla):
+        for id_ in ids:
+            if id_ not in cubiertos:
+                sin[id_]=dict(elemento=id_,motivo=motivo,regla=regla,estado=CheckStatus.NOT_VERIFIED.value,
+                              status_label=status_label(CheckStatus.NOT_VERIFIED))
+    def evaluar_una(t,ms,base=None,clave=None,alternativa=None):
+        clave=clave or f'T{len(evaluaciones)+1:04d}'
+        progreso(etapa=f'Evaluando {t}: {", ".join(ms)}. El doble lindero puede tardar varios minutos.',
+                 evaluaciones=len(evaluaciones),elementos_cubiertos=len(cubiertos),elementos_total=len(p.elementos))
+        ev=evaluar(p,clave,t,list(ms),base=base,alternativa_elegida=alternativa)
+        evaluaciones[clave]=ev
+        return ev
+    def guardar(ev,regla,motivo,existente=None):
+        if set(ev.miembros)&cubiertos:
+            raise ValueError('La propuesta intenta asignar un elemento a dos grupos.')
+        if not existente:
+            _,faltan=motor.validar_peticion(ev.tipologia,ev.peticion or {})
+            if ev.fuera_de_alcance or faltan:
+                sin_propuesta(ev.miembros,ev.fuera_de_alcance or '; '.join(faltan),regla)
+                return
+        f=fila(ev)
+        # Un fallo de entrada no recibe un estado de ingeniería favorable.
+        f['estado']=f['estado'] or CheckStatus.NOT_VERIFIED.value
+        f['status_label']=f['status_label'] or status_label(CheckStatus.NOT_VERIFIED)
+        from planta.pendientes_total import extraer
+        from planta.barras import efectivos
+        traza_motor,pendientes_motor=extraer(ev)
+        supuestos=[]
+        for miembro in ev.miembros:
+            barra=efectivos(p.elemento(miembro))
+            campos=[('barra vertical '+str(barra[campo]) if campo=='vertical_bar' else 'con gancho' if barra[campo] else 'sin gancho')
+                    for campo in ('vertical_bar','vertical_bar_hooked')
+                    if barra[campo+'_origin']=='supuesto_agente']
+            if campos:
+                supuestos.append(f'SUPUESTO · {miembro}: '+', '.join(campos))
+        supuestos += [t.description+': '+t.equation_substituted for t in ev.traza if t.description.startswith('SUPUESTO')]
+        f.update(id=ev.clave,regla=regla,motivo=motivo,peticion=ev.peticion,
+                 traza_motor=traza_motor,pendientes_motor=pendientes_motor,supuestos=supuestos,
+                 existente=existente,pendientes=[*ev.datos_faltantes,*ev.motivos,
+                   *([ev.fuera_de_alcance] if ev.fuera_de_alcance else []),
+                   *([ev.error_motor] if ev.error_motor else []),
+                   *[t.description+' '+t.hypotheses[-1] for t in ev.traza if t.status is CheckStatus.NOT_VERIFIED],
+                   *[v['que']+' '+v['comoResolver'] for v in pendientes_motor]])
+        salida.append(f);evs[ev.clave]=ev;cubiertos.update(ev.miembros)
+        for m in ev.miembros:
+            sin.pop(m,None)
+    for e in sorted(p.elementos,key=lambda e:e.id):
+        if e.id in bloqueados:
+            sin_propuesta([e.id],'El archivo asigna el mismo apoyo a varios elementos. Revise su pertenencia.','DATOS')
+        elif e.fuera_de_alcance:
+            sin_propuesta([e.id],'Placa irregular fuera de alcance.','ALCANCE')
+        elif not e.cargas:
+            sin_propuesta([e.id],'El elemento no tiene cargas importadas o declaradas.','DATOS')
+    # Los grupos previamente decididos se conservan; este botón no los reemplaza.
+    for g in sorted(p.grupos,key=lambda g:g.id):
+        if g.aprobacion.estado=='rechazado':
+            continue
+        if set(g.miembros)&(bloqueados|set(sin)):
+            sin_propuesta(g.miembros,'El grupo activo contiene miembros con datos pendientes.','EXISTENTE')
+            continue
+        guardar(evaluar_una(g.tipologia,g.miembros,g.peticion,g.id,g.alternativa_elegida),'EXISTENTE',
+                'Se conserva la agrupación existente del proyectista.',g.id)
+    lineas=corrida.lineas(p)
+    dobles=_doble(p,[l for l in lineas if not l['error']])
+    reservados={m for ms,_ in dobles for m in ms} | {m for l in lineas for m in l['miembros']}
+    validos=[e for e in sorted(p.elementos,key=lambda e:e.id) if e.id not in cubiertos|set(sin)|reservados]
+    aisladas={e.id:evaluar_una('aislada',[e.id]) for e in validos
+              if e.tipo in ('columna','placa') and not bordes(p,e)}
+    # R1 se evalúa antes de aceptar aisladas que interfieren. Se usa el mismo comparador geométrico.
+    cs=candidatas.listar(p,aisladas)
+    r1=[c for c in cs['candidatas'] if c['regla']=='R1']
+    combinadas=[]
+    for c in r1:
+        if set(c['miembros'])&cubiertos:
+            continue
+        ev=evaluar_una('combinada',c['miembros'])
+        if ev.elegida and ev.estado is not CheckStatus.FAIL:
+            aa=[aisladas[m] for m in c['miembros']]
+            inter_local=comparador._interferencias(aa,comparador._holgura_m(p))
+            estado_aisladas,_=comparador._estado_conjunto(aa,inter_local)
+            alternativas=[('combinada',ev.elegida.volumen_m3,ev.elegida.acero_kg)]
+            if all(a.elegida for a in aa) and estado_aisladas is not CheckStatus.FAIL:
+                alternativas.append(('aisladas',sum(a.elegida.volumen_m3 for a in aa),sum(a.elegida.acero_kg for a in aa)))
+            alternativas.sort(key=lambda v:order_key(SimpleNamespace(
+                concrete_volume_m3=v[1],steel_mass_kg=v[2]),v[0]))
+            comparaciones.append(dict(regla='R1',miembros=c['miembros'],orden_del_motor=[v[0] for v in alternativas],
+                                       opciones=[dict(tipo=v[0],volumen_concreto_m3=v[1],masa_acero_kg=v[2]) for v in alternativas]))
+            if alternativas[0][0]=='combinada':
+                combinadas.append((ev,c))
+    combinadas.sort(key=lambda v:order_key(SimpleNamespace(concrete_volume_m3=v[0].elegida.volumen_m3,
+                                  steel_mass_kg=v[0].elegida.acero_kg),','.join(v[0].miembros)))
+    for ev,c in combinadas:
+        if not set(ev.miembros)&cubiertos:
+            guardar(ev,'R1',c['motivo'])
+    for id_,ev in sorted(aisladas.items()):
+        if id_ not in cubiertos:
+            if ev.elegida:
+                guardar(ev,'T1','Columna interior: primera aislada del motor que cabe. Las interferencias se comprueban en el conjunto.')
+            else:
+                sin_propuesta([id_],'; '.join(ev.datos_faltantes+ev.motivos+[v for v in [ev.fuera_de_alcance,ev.error_motor] if v]) or
+                              'No se obtuvo una aislada admisible en la búsqueda declarada.','T1')
+    for ms,base in dobles:
+        if set(ms)&(cubiertos|set(sin)):
+            sin_propuesta(ms,'El sistema de doble lindero contiene miembros ocupados o pendientes.','T3')
+            continue
+        guardar(evaluar_una('doble_lindero',ms,base),'T3',
+                'Alternativa disponible: doble lindero con corridas armadas. El eje E1 y la corrida ciclópea esperan al motor.')
+    for l in lineas:
+        ms=l['miembros']
+        if set(ms)&cubiertos:
+            continue
+        if set(ms)&set(sin):
+            continue
+        if any(bordes(p,p.elemento(m)) for m in ms):
+            sin_propuesta(ms,'Línea de lindero sin sistema de doble lindero representable con los contratos y declaraciones actuales.','T3')
+        elif l['error']:
+            sin_propuesta(ms,l['error'],'T4')
+        else:
+            guardar(evaluar_una('corrida',ms),'T4','Muro interior: corrida armada con sus nudos originales, una sola vez.')
+    for e in sorted(p.elementos,key=lambda e:e.id):
+        if e.id not in cubiertos|set(sin):
+            motivo=('Apoyo sin sección: requiere una agrupación combinada declarada; no se inventa una columna.' if e.tipo=='apoyo_sin_seccion'
+                    else 'No existe una agrupación representable con los datos y las tipologías disponibles.')
+            sin_propuesta([e.id],motivo,'ALCANCE')
+    inter=[]
+    for i,a in enumerate(salida):
+        for b in salida[i+1:]:
+            if not evs[a['id']].huellas or not evs[b['id']].huellas:
+                continue
+            holgura,declarada=comparador._holgura_m(p)
+            t=verificaciones.interferencia(a['id'],evs[a['id']].huellas,b['id'],evs[b['id']].huellas,holgura,declarada)
+            inter.append(dict(grupos=[a['id'],b['id']],**t.model_dump(mode='json')))
+            for f in (a,b):
+                f['estado']=CheckStatus.worst([CheckStatus(f['estado']),t.status]).value
+                f['status_label']=status_label(CheckStatus(f['estado']),f['open_tbds'])
+                f['traza'].append(t.model_dump(mode='json'))
+                if t.status not in (CheckStatus.PASS,CheckStatus.INFO):
+                    f['pendientes'].append(t.description+' '+t.hypotheses[-1])
+    from planta.edb_planta import archivo
+    doc=archivo(p)
+    edb_sin_archivo=any(f['via']=='EDB' for f in origen) and doc is None
+    apoyos_sin_elemento=[]
+    if doc:
+        usados={n for ns in doc['asignacion'].values() for n in ns}
+        apoyos_sin_elemento=sorted(a['nombre'] for a in doc['lectura']['apoyos'] if a['nombre'] not in usados)
+    estados=[CheckStatus(g['estado']) for g in salida]
+    tbds=sorted({t for g in salida for t in g['open_tbds']})
+    if tbds:
+        estados.append(CheckStatus.NOT_VERIFIED)
+    if sin or apoyos_sin_elemento or edb_sin_archivo or not p.elementos:
+        estados.append(CheckStatus.NOT_VERIFIED)
+    if duplicados:
+        estados.append(CheckStatus.FAIL)
+    estado=CheckStatus.worst(estados)
+    completa=bool(p.elementos) and not sin and not apoyos_sin_elemento and not edb_sin_archivo and all(g['alternativa'] for g in salida)
+    resumen=dict(completo=completa,numero_grupos=len(salida),
+        volumen_concreto_m3=sum(g['volumen_concreto_m3'] or 0 for g in salida) if completa else None,
+        masa_acero_kg=sum(g['masa_acero_kg'] or 0 for g in salida) if completa else None,
+        volumen_parcial_m3=sum(g['volumen_concreto_m3'] or 0 for g in salida),
+        acero_parcial_kg=sum(g['masa_acero_kg'] or 0 for g in salida),
+        piezas_por_tipologia=dict(sorted(Counter(g['tipologia'] for g in salida for h in g['huellas'] if not h['pieza'].startswith('viga_')).items())),
+        numero_vigas=sum(h['pieza'].startswith('viga_') for g in salida for h in g['huellas']))
+    resultado=dict(revision_proyecto=firma(datos),grupos=salida,sin_propuesta=[sin[k] for k in sorted(sin)],
+        estado=estado.value,status_label=status_label(estado,tbds),interferencias=inter,resumen=resumen,
+        cobertura=dict(elementos=sorted(cubiertos),sin_propuesta=sorted(sin),fuentes=origen,duplicados=duplicados,
+                       apoyos_sin_elemento=apoyos_sin_elemento,edb_sin_archivo_nodal=edb_sin_archivo),
+        geometria=dict(lote_m=verificaciones.lote_si(p),elementos=[dict(id=e.id,poligonos_m=verificaciones.secciones_si(p,e)) for e in p.elementos]),
+        preparacion_futura=detectar(p),criterio_orden=ORDER_CRITERION_NOTE,
+        comparaciones=comparaciones,
+        avisos=['Reglas del programa, sin API de Anthropic. La propuesta requiere revisión y aprobación.',
+                'E1/E2 aún no disponibles: el lindero usa corridas armadas como alternativa actual.',
+                'R1 compara opciones locales por parejas y elige secuencialmente en el orden del motor; la búsqueda no es exhaustiva.',
+                *(['Falta archivar la lectura EDB: prepare sus muros y apoyos para auditar los nudos sin elemento.'] if edb_sin_archivo else []),
+                *cs['umbrales_faltantes']],
+        aviso_e030_65_1=comparador.aviso_e030_65_1(p))
+    lista=[m for g in salida for m in g['miembros']]+list(sin)
+    if sorted(lista)!=sorted(e.id for e in p.elementos):
+        raise ValueError('La propuesta no conserva una cobertura única de los elementos.')
+    resultado['traza_cobertura']=[CalculationTraceEntry(
+        id='planta_total.cobertura',scope='proyecto',description='Cada elemento aparece una sola vez en grupos o sin propuesta',
+        equation_symbolic='∀e: N_grupos(e) + N_sin_propuesta(e) = 1',
+        equation_substituted=f'Elementos={len(p.elementos)}; en grupos={len(cubiertos)}; sin propuesta={len(sin)}; identificadores={sorted(lista)}',
+        result_value=len(lista),result_unit='elementos',status=CheckStatus.PASS,
+        hypotheses=['Se auditan los elementos presentes en esta revisión del proyecto.',
+                    'Estar cubierto por un grupo propuesto no acredita su conformidad ni lo aprueba.'],
+        code_name='N/A (contrato de datos)',code_reference='Fase 14, encargo 1.1').model_dump(mode='json'),
+        CalculationTraceEntry(id='planta_total.nudos',scope='proyecto',description='Fuentes de carga con propietario único',
+        equation_symbolic='N_duplicados = 0; N_sin_elemento = 0',
+        equation_substituted=f'Fuentes registradas={len(origen)}; duplicadas={len(duplicados)}; apoyos EDB sin elemento={apoyos_sin_elemento}',
+        result_value=len(duplicados)+len(apoyos_sin_elemento),result_unit='fuentes pendientes',
+        status=CheckStatus.FAIL if duplicados else CheckStatus.NOT_VERIFIED if apoyos_sin_elemento or edb_sin_archivo else CheckStatus.INFO,
+        hypotheses=['Se identifican los apoyos a partir de su archivo y su origen, sin sumar otra vez los tipos CM/CV/SX/SY.',
+                    'Las cargas manuales no acreditan correspondencia con un archivo externo ausente.',
+                    'Las corridas usan nudos originales y no suman también los paños agregados.'],
+        code_name='N/A (contrato de datos)',code_reference='Fase 14, encargo 1.1 y parte 2').model_dump(mode='json')]
+    resultado['id']='total-'+firma(resultado)
+    return resultado
+
+
+def aplicar(datos, propuesta):
+    if firma(datos)!=propuesta['revision_proyecto']:
+        raise ValueError('La propuesta está obsoleta. El proyecto cambió; calcule de nuevo.')
+    p=preparar(datos)
+    salida=modelo.guardar(p)
+    for g in propuesta['grupos']:
+        if g['existente']:
+            continue
+        ids={v['id'] for v in salida['grupos']}
+        gid=next(f'G{i}' for i in range(1,100000) if f'G{i}' not in ids)
+        salida['grupos'].append(dict(id=gid,tipologia=g['tipologia'],miembros=g['miembros'],peticion=g['peticion'],
+            alternativa_elegida=g['alternativa'],aprobacion=dict(estado='pendiente'),
+            propuesta=dict(origen='regla',regla=g['regla'],justificacion=g['motivo'])))
+    from planta.manual import registrar
+    return registrar(unidades.regenerar_peticiones(salida),'aplicar_cimentacion_total',
+        'Propuesta del programa aplicada como grupos pendientes.',
+        json.dumps(dict(propuesta=propuesta['id'],status_label=propuesta['status_label'],
+            aprobacion='Todos los grupos nuevos permanecen pendientes del proyectista.',
+            grupos=[{k:g[k] for k in ('id','miembros','tipologia','regla','motivo','status_label','estado_motor','alternativa','pendientes','supuestos')}
+                    for g in propuesta['grupos']],sin_propuesta=propuesta['sin_propuesta']),ensure_ascii=False,sort_keys=True))

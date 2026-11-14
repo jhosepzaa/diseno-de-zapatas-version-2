@@ -36,6 +36,15 @@ detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
 
 ## Fase 14 · Cimentación de toda la edificación, como la sesión 17 · 2026-11-13
 
+La planta incorpora el botón local **Proponer toda la cimentación**, con progreso,
+plano de huellas/vigas y aplicación como grupos pendientes. No usa Anthropic. Incluye
+archivo nodal EDB, declaración de albañilería/confinamiento y apoyo sin sección; la
+lectura de Proyecto final.EDB conserva 24 columnas, 13 paños y la escalera 216, con
+71 apoyos únicos. El agente conoce las reglas y conserva el resumen de la propuesta
+aplicada. E1/E2 y la corrida ciclópea todavía esperan sus contratos del motor; la planta
+solo prepara ejes y tramos, sin inventar DTO. Entrega y validación:
+`docs/fase14_entrega_planta_total.md` y registro común de coordinación.
+
 Pedido del proyectista, con el PDF «Sesión 17: Diseño de cimentaciones en SAFE» como referencia de
 comparación. Decisiones E1 a E3: lindero con zapata por columna al ras, viga por eje y cimiento corrido
 ciclópeo; cuerpo rígido por eje; botón con reglas del programa. Hecho: importación de ETABS al ras del
