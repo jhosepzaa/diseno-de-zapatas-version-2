@@ -1,0 +1,12 @@
+.total-fondo{position:fixed;inset:0;background:#102c4699;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+.total-dialogo{background:var(--bg,#f5f7fa);color:var(--ink,#183449);border:1px solid #8199aa;border-radius:12px;box-shadow:0 20px 70px #001c3b55;width:min(1500px,98vw);height:94vh;display:flex;flex-direction:column;overflow:hidden}
+.total-dialogo>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 22px;border-bottom:1px solid #b6c9d5;background:var(--panel,#fff)}
+.total-dialogo h2{margin:0 0 5px}.total-dialogo header p{margin:0;font-size:12px}.total-contenido{display:grid;grid-template-columns:minmax(320px,390px) 1fr;min-height:0;flex:1}
+.total-contenido>aside{padding:18px;overflow:auto;border-right:1px solid #b6c9d5}.total-contenido>main{min-height:0;display:flex;overflow:hidden}.total-contenido main>.terreno-plano{width:100%;height:100%}
+.total-contenido p,.total-contenido li{font-size:13px;line-height:1.6}.total-contenido li{margin-bottom:8px}.total-grupo{border:1px solid #aebfce;border-radius:7px;margin:10px 0;padding:10px}.total-grupo summary{cursor:pointer}
+.total-contenido .hint{color:var(--mute,#53687b)}
+.total-avance{border-left:3px solid #287b9a;padding:10px;background:#287b9a15}.total-vacio{margin:auto;padding:35px;max-width:520px;text-align:center;color:#5c7486}
+.total-preparar{border:1px solid #aebfce;border-radius:7px;margin:14px 0;padding:10px}.total-preparar input:not([type=checkbox]),.total-preparar select{width:100%;margin:5px 0 10px}.total-preparar label{font-size:12px;display:block}.total-preparar button{margin:5px 0}
+@media(max-width:800px){.total-fondo{padding:4px}.total-dialogo{height:98vh}.total-contenido{grid-template-columns:1fr;overflow:auto}.total-contenido>aside{overflow:visible;border:0}.total-contenido>main{min-height:420px}.total-dialogo>header{padding:12px}}
+:root[data-theme="dark"] .total-fondo{--total-pass:#6dd5da;--total-fail:#ff8f9d;--total-warning:#ffd081;--total-pendiente:#bdaeff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .total-fondo{--total-pass:#6dd5da;--total-fail:#ff8f9d;--total-warning:#ffd081;--total-pendiente:#bdaeff}}

@@ -57,10 +57,10 @@ def asignar(proyecto, lectura: LecturaEtabs) -> dict:
         xe, ye = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
         huellas = [[(to_si(x, "length", u), to_si(y, "length", u)) for x, y in h] for h in e.huellas()]
         for a in lectura.apoyos:
-            if e.tipo == "columna" and (e.clave_importacion or "").startswith(CLAVE_APOYO) \
+            if e.tipo in ("columna", "apoyo_sin_seccion") and (e.clave_importacion or "").startswith(CLAVE_APOYO) \
                     and e.clave_importacion[len(CLAVE_APOYO):] in nombres:
                 casa = a.nombre == e.clave_importacion[len(CLAVE_APOYO):]
-            elif e.tipo == "columna":
+            elif e.tipo in ("columna", "apoyo_sin_seccion"):
                 casa = math.hypot(a.x_m - xe, a.y_m - ye) <= tol
             else:
                 casa = any(_dentro_ampliado((a.x_m, a.y_m), h, tol) for h in huellas)

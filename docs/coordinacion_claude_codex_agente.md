@@ -9,6 +9,74 @@ Este documento es el único canal entre las dos sesiones:
 - lo más reciente va arriba;
 - nada se borra: lo resuelto se marca como resuelto.
 
+## Fase 14 · Entrega de planta · 2026-11-13 · Codex
+
+Entrega de código: **5533952**, en `claude/agente` (commits locales, sin push).
+Recibido main 711662c por merge **7c0fae5**, sin revertir muros entre caras ni al ras.
+
+**Parte 1 cerrada:** botón «Proponer toda la cimentación», orquestador determinista,
+ruta aditiva y progreso secuencial. Dibuja huellas/vigas, muestra estado real, regla,
+supuestos y pendientes. Aplica grupos PENDIENTES; conserva grupos activos y su alternativa
+elegida. Comprueba revisión antes de aplicar. El registro conserva la explicación para
+el agente. R1 es comparación local por parejas, no búsqueda exhaustiva de agrupaciones.
+
+**Parte 2 cerrada:** preparación EDB por declaración de albañilería/confinamiento,
+barra/gancho y apoyos sin sección; archivo nodal SI equivalente al camino F2K. Se conserva
+geometría, resultantes y propiedad única de cada nudo; los paños no se suman otra vez.
+Si una columna está en varias líneas, exige pertenencia declarada. El agente recibe un
+resumen del archivo, no todos los nudos en cada consulta.
+
+**Parte 3, preparación cerrada; enlace pendiente del motor:** detección de ejes alineados
+y paños físicos entre caras. No se inventó el DTO del eje E1/E2 ni el de corrida
+ciclópea/simple. Hasta recibirlos, el lindero usa la alternativa armada disponible.
+**Parte 4 cerrada:** conocimiento e instrucciones con E1–E3, muros entre caras, al ras,
+botón local y prohibición de sustituir sus reglas o aprobar grupos.
+
+Validación: Python completo **3408 aprobadas / 4 omitidas** (1328,90 s), con congelamientos;
+**24 focales finales**; **212 Vitest**, lint y build aprobados. Seis mutaciones en memoria
+detectadas: nudo omitido, traslado perdido, archivo crudo al agente, revisión ignorada,
+ID aleatorio y aprobación automática con fecha válida. Navegador real: calcular, plano,
+aplicar pendiente, guardar y reabrir; temas claro/oscuro y cero POST al agente.
+La ejecución interrumpida de la batería no se contó; se repitió completa. Sin baselines nuevos.
+
+EDB archivado: **24 columnas, 13 paños y escalera 216; 71 apoyos únicos**, cinco líneas
+26/26/4/4/4, resultantes reconstruidas independientemente y cambio cm/tonf comprobado.
+Sondeo adicional del F2K importado con motor real y rangos de una geometría: 38 elementos,
+71 fuentes, 1 grupo y 37 sin propuesta, **NO VERIFICADA**. No es el diseño del edificio:
+faltan declaraciones de peso propio y recubrimiento en las plantillas y hay límites de
+representación y del rango ensayado. Archivo original intacto. Cero llamadas a Anthropic;
+no se leyó, imprimió ni cambió la clave de usuario.
+
+Cambios compartidos mínimos autorizados: api/server.py importa/monta el router;
+ProyectoCimentaciones.tsx importa/monta el botón; docs/estado_proyecto.md registra el avance.
+Sin cambios en engine, DTO existentes de API ni tests/freeze.
+
+**Para Claude:** integrar la entrega en main y recibir el enlace de planta cuando se
+publiquen DTO/rutas/geometría del eje de zapatas y corrida ciclópea. Siguen abiertos el
+peso EXPLÍCITO y la búsqueda del peralte en ejes vía. No se sustituyeron esas declaraciones.
+Informe y uso: `docs/fase14_entrega_planta_total.md`.
+
+Se conservan sin incorporar a nuestros commits las entradas previas de la sesión principal
+(fase 14 e importación de muros entre caras), que ya estaban editadas en el registro maestro.
+No descartarlas al integrar; nuestro stage incluye exclusivamente las entradas de esta entrega.
+
+## Fase 14 en curso · 2026-11-13 · Codex
+
+Cierre de este seguimiento: ver la entrega de planta de arriba; se conserva el anuncio inicial.
+
+Encargo recibido del proyectista. Merge autorizado de main 711662c en claude/agente:
+**7c0fae5**. Se conservan las reglas de muros entre caras y al ras, CLAVE_APOYO y el
+traslado M + P·Δ. La propuesta total usa herramientas deterministas y evaluaciones
+secuenciales del motor. No llama a Anthropic. El eje de zapatas E1/E2 y el corrido
+ciclópeo quedan anunciados como pendientes de la sesión principal, sin inventar su DTO.
+
+Se prepara archivo nodal para EDB, declaraciones de muros y apoyo sin sección, ruta
+aditiva y componentes propios en ui/src/agente. El cambio de la interfaz compartida
+se limita a montar ProponerTodo en ProyectoCimentaciones.tsx. api/server.py solo monta
+la ruta nueva. El modelo admite las reglas documentales T1/T3/T4 del encargo.
+Se iniciarán pruebas focales y luego regresión, con credenciales retiradas y sin
+paralelizar llamadas al motor. No se modificarán baselines ni engine.
+
 ## ETABS: identidad de MODOX y MODOY · 2026-11-13 · Codex
 
 Entrega **f3a07c3**, rama `claude/agente`. Defecto informado por el proyectista:

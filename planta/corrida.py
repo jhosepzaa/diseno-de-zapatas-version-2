@@ -28,6 +28,13 @@ def columnas(proyecto, miembros):
     if len(lineas) != 1 or None in lineas:
         raise DerivacionImposible('Seleccione una sola línea de muro importada completa, con sus columnas y paños.')
     linea = next(iter(lineas))
+    from planta.edb_planta import archivo, columnas_corrida
+    documento = archivo(proyecto)
+    if documento is not None and linea in documento['lineas']:
+        try:
+            return columnas_corrida(proyecto, miembros, documento)
+        except ValueError as exc:
+            raise DerivacionImposible(str(exc)) from exc
     registros = [r for r in proyecto.registro if r.accion == 'importar_f2k_excel' and r.respuesta == 'aceptada']
     if not registros:
         raise DerivacionImposible('Falta el archivo de nudos originales de la importación; no se reconstruye un reparto supuesto.')

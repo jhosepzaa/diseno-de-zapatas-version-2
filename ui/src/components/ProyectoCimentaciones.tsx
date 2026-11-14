@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import Corridas from "../agente/Corridas";
+import ProponerTodo from "../agente/ProponerTodo";
 import {
   candidatasPlanta, compararPlanta, crearGrupoPlanta, disenarPlanta, regenerarProyectoPlanta,
   type CandidatasPlanta, type ComparacionPlanta, type DisenoPlanta, type FilaGrupoPlanta, type GrupoPlanta,
@@ -187,6 +188,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
       <div className="cima-cinta" role="toolbar" aria-label="Herramientas del proyecto en planta">
         <div className="cinta-grupo">
           <div className="cinta-fila">
+            <ProponerTodo borrador={borrador} onCambio={onCambio} bloqueado={ocupado != null} />
             <button className="cima-btn" disabled={!proyecto || ocupado != null} onClick={proponer}
               title="Diseña la aislada de cada columna y aplica las reglas R1–R3 (DI-4). Solo propone.">
               Proponer agrupaciones
