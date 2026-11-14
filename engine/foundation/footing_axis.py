@@ -20,8 +20,10 @@ MODELO
 - Cada viga entre zapatas consecutivas se diseña con el diagrama del cuerpo rígido en su vano libre, con el
   diseño de viga de siempre (`design_connecting_beam`).
 - Con despegue en alguna combinación (presión negativa en algún punto del eje), el eje se rechaza, como la
-  conectada y V3-f: la recta deja de valer. Con carga corregida factorizada ≤ 0 en una zapata, también
-  (CARGA_NETA_ASCENDENTE): la zapata colgaría de la viga.
+  conectada y V3-f: la recta deja de valer.
+- E6 (2026-11-13): una zapata cuya carga corregida factorizada es ≤ 0 —la columna la levanta— se diseña como
+  zapata de CONTRAPESO (`design_field`): con la recta sin despegue su reacción R = P + f_CM·W es ≥ 0, y la losa
+  trabaja con la cara superior en tracción. Antes del 2026-11-13 se rechazaba (CARGA_NETA_ASCENDENTE).
 
 LO QUE NO HACE (declarado)
 ==========================
@@ -156,6 +158,15 @@ class AxisFootingGeometry(BaseModel):
     h_m: float = Field(..., gt=0)
 
 
+class AxisUplift(ValueError):
+    """DESPEGUE de la recta del eje. `labels`: las zapatas con presión negativa en algún borde (todas si la carga
+    total del eje es de tracción). Lo usa la búsqueda para saber cuáles agrandar."""
+
+    def __init__(self, message: str, labels: list[str]):
+        super().__init__(message)
+        self.labels = labels
+
+
 @dataclass(frozen=True)
 class FootingAxisResult:
     layout: FootingAxisLayout
@@ -228,8 +239,7 @@ def axis_statics(layout: FootingAxisLayout, geometry: dict[str, AxisFootingGeome
                  concrete: MaterialConcrete):
     """La recta de cada combinación y las cargas corregidas de cada zapata, con su composición.
 
-    Devuelve (huellas, colocaciones, centros, soluciones, tipos, corregidas). Lanza ValueError con DESPEGUE o con
-    CARGA_NETA_ASCENDENTE."""
+    Devuelve (huellas, colocaciones, centros, soluciones, tipos, corregidas). Lanza ValueError con DESPEGUE."""
     eje = layout.axis
     z = layout.footings
     faltan = [f.label for f in z if f.label not in geometry]
@@ -259,6 +269,7 @@ def axis_statics(layout: FootingAxisLayout, geometry: dict[str, AxisFootingGeome
     tipos: dict[str, str] = {}
     datos: list[tuple] = []
     despegues: list[str] = []
+    con_traccion: set[str] = set()
     for grupo in ("service", "factored"):
         for base in getattr(z[0].loads, grupo):
             combos = {f.label: next(c for c in getattr(f.loads, grupo) if c.name == base.name) for f in z}
@@ -270,9 +281,15 @@ def axis_statics(layout: FootingAxisLayout, geometry: dict[str, AxisFootingGeome
             datos.append((grupo, base, combos, f_w, sol))
             if sol.uplift():
                 despegues.append(f"«{base.name}»: σ_min = {sol.sigma_extremes_kPa()[0]:.2f} kPa")
+                if sol.P_total_kN <= 0.0:
+                    con_traccion.update(huellas)
+                else:
+                    con_traccion.update(k for k, h in huellas.items()
+                                        if min(sol.pressure_kPa(h.start_m), sol.pressure_kPa(h.end_m)) < 0.0)
     if despegues:
-        raise ValueError(f"DESPEGUE en el eje {layout.label}: " + "; ".join(despegues)
-                         + ". La recta de presión del eje deja de valer; agrande las zapatas de los extremos.")
+        raise AxisUplift(f"DESPEGUE en el eje {layout.label}: " + "; ".join(despegues)
+                         + ". La recta de presión del eje deja de valer: hace falta más área o más peso (contrapeso, E6).",
+                         [f.label for f in z if f.label in con_traccion])
 
     # Composición por superposición: la recta es LINEAL en las cargas.
     def respuesta(cargas, w) -> dict[str, tuple[float, float]]:
@@ -284,7 +301,6 @@ def axis_statics(layout: FootingAxisLayout, geometry: dict[str, AxisFootingGeome
     uni_W = respuesta([], pesos)
 
     corregidas: dict[str, dict[str, list[LoadCombination]]] = {k: {"service": [], "factored": []} for k in refs}
-    ascendentes: list[str] = []
     escala_s = max(h.end_m for h in orden) - min(h.start_m for h in orden)
     for grupo, base, combos, f_w, sol in datos:
         comps: dict[str, list[ComponentAction]] | None = None
@@ -323,15 +339,7 @@ def axis_statics(layout: FootingAxisLayout, geometry: dict[str, AxisFootingGeome
                     raise ValueError(f"Eje {layout.label}, «{base.name}»: las componentes no suman la carga corregida.")
                 comp = LoadComposition(components=comps[k], dead_load_factor=combos[k].composition.dead_load_factor,
                                        redistributed=True)
-            if grupo == "factored" and P <= 0.0:
-                ascendentes.append(f"«{base.name}» en {k}: {P:.2f} kN")
             corregidas[k][grupo].append(_corregida(combos[k], eje, P, M, comp))
-    if ascendentes:
-        raise ValueError(
-            f"CARGA_NETA_ASCENDENTE en el eje {layout.label}: " + ", ".join(ascendentes) + ". El suelo devuelve bajo "
-            "esa zapata menos que su propio peso y la viga tendría que sostenerla; ese diseño no está implementado. "
-            "Reduzca esa zapata o agrande las otras."
-        )
     corregidas_set = {k: LoadCaseSet(service=v["service"], factored=v["factored"]) for k, v in corregidas.items()}
     return huellas, colocaciones, centros, soluciones, tipos, corregidas_set
 
@@ -547,8 +555,20 @@ def size_footing_axis(layout: FootingAxisLayout, search: FootingAxisSearch, **so
         g = geo[k]
         if g.B_m >= search.side_max_m - 1e-9 and g.L_m >= search.side_max_m - 1e-9:
             return False
-        geo[k] = g.model_copy(update={"B_m": min(round(g.B_m + search.side_step_m, 9), search.side_max_m),
-                                      "L_m": min(round(g.L_m + search.side_step_m, 9), search.side_max_m)})
+        nueva = g.model_copy(update={"B_m": min(round(g.B_m + search.side_step_m, 9), search.side_max_m),
+                                     "L_m": min(round(g.L_m + search.side_step_m, 9), search.side_max_m)})
+        # No crece contra una vecina: debe quedar vano para la viga.
+        prueba = dict(geo, **{k: nueva})
+        tramos = {}
+        for f in layout.footings:
+            p = placement_of(layout.axis, f, prueba[f.label])
+            c = center_of(layout.axis, f, p)[0 if layout.axis == "X" else 1]
+            lar = _dims(layout.axis, prueba[f.label])[0]
+            tramos[f.label] = (c - lar / 2.0, c + lar / 2.0)
+        orden = [tramos[f.label] for f in layout.footings]
+        if any(b[0] <= a[1] + 1e-9 for a, b in zip(orden, orden[1:])):
+            return False
+        geo[k] = nueva
         return True
 
     def crecer_peralte(k: str) -> bool:
@@ -565,9 +585,9 @@ def size_footing_axis(layout: FootingAxisLayout, search: FootingAxisSearch, **so
         except ValueError as exc:
             texto = str(exc)
             historia.append((foto, texto[:300]))
-            if texto.startswith("DESPEGUE"):
-                # La recta se sale de las huellas: el eje necesita más área en los extremos.
-                cambio = any([crecer_planta(layout.footings[0].label), crecer_planta(layout.footings[-1].label)])
+            if isinstance(exc, AxisUplift):
+                # La recta despega: crecen las zapatas con tracción bajo ellas (todas si el eje entero tira).
+                cambio = any([crecer_planta(k) for k in (exc.labels or [layout.footings[0].label, layout.footings[-1].label])])
             else:
                 return FootingAxisSearchResult(None, i, historia, SEARCH_NOTE, texto)
             if not cambio:

@@ -89,7 +89,7 @@ def resolve_effective_depth(
             return d  # geometría degenerada; el llamador lo detectará
 
         # Diseño preliminar con el d actual, solo para conocer el diámetro real.
-        mu_x = max(
+        mu_x = max((
             moment_at_critical_section(
                 c.P_kN,
                 abs(compute_total_eccentricity(
@@ -99,9 +99,10 @@ def resolve_effective_depth(
             )
             for c in load_case_set.factored
             for cant in cants_x
-            if cant > 0
-        )
-        mu_y = max(
+            # E6: una columna en tracción no carga la cara inferior.
+            if cant > 0 and c.P_kN > 0.0
+        ), default=0.0)
+        mu_y = max((
             moment_at_critical_section(
                 c.P_kN,
                 abs(compute_total_eccentricity(
@@ -111,8 +112,9 @@ def resolve_effective_depth(
             )
             for c in load_case_set.factored
             for cant in cants_y
-            if cant > 0
-        )
+            # E6: una columna en tracción no carga la cara inferior.
+            if cant > 0 and c.P_kN > 0.0
+        ), default=0.0)
         fx = design_flexure(mu_x, L_m, h_m, d, cant_x, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code)
         fy = design_flexure(mu_y, B_m, h_m, d, cant_y, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code)
         bar_x = select_rebar(fx.As_design_m2, width_m=L_m, h_m=h_m)

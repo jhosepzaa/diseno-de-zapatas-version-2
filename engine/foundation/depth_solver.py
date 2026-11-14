@@ -287,6 +287,10 @@ def _worst_directional_demand(
     best_Vu, best_Vu_combo, best_Vu_cant, best_Vu_side = -1.0, "", 0.0, ""
 
     for combo in load_case_set.factored:
+        # E6: con la columna en tracción no hay presión neta de la columna sobre la cara inferior; esa
+        # combinación solo carga la cara superior (acero superior).
+        if combo.P_kN <= 0.0:
+            continue
         e = ecc_selector(combo)
         # La excentricidad PERPENDICULAR. Con despegue biaxial la presión deja de ser
         # uniforme a lo ancho de la franja y el voladizo ya no se puede integrar como un
@@ -595,7 +599,11 @@ def evaluate_candidate(
         )
 
     def _ecc_xy(c) -> tuple[float, float]:
-        # Pu <= 0 no tiene excentricidad: el campo lo declara imposible por la carga.
+        # E6: con Pu < 0 se devuelve (M + Pu·offset)/Pu, de modo que Pu·e sigue siendo el momento de la carga de la
+        # columna respecto del centroide: así lo usa el acero superior. Pu = 0 no tiene excentricidad.
+        if c.P_kN < 0.0:
+            return ((c.Mx_kNm + c.P_kN * placement.offset_x_m) / c.P_kN,
+                    (c.My_kNm + c.P_kN * placement.offset_y_m) / c.P_kN)
         if c.P_kN <= 0.0:
             return 0.0, 0.0
         e = _ecc(c)
@@ -643,17 +651,18 @@ def evaluate_candidate(
     # Verificar todas las factorizadas; comparar estado y aprovechamiento gobernante.
     punzonamientos = []
     for combo in load_case_set.factored:
+        # E6: con la columna en tracción el punzonamiento es el de L9 (NO VERIFICADO o, declarado, INFO).
         ecc_punching = compute_total_eccentricity(
             combo.P_kN, 0.0, combo.Mx_kNm, combo.My_kNm,
             placement.offset_x_m, placement.offset_y_m,
-        )
+        ) if combo.P_kN > 0.0 else None
         p = check_punching_shear(
             P_u_column_kN=combo.P_kN,
             B_m=B_m, L_m=L_m, bx_m=seccion.bx_m, by_m=seccion.by_m, d_m=d_m,
             fc_MPa=concrete.fc_MPa, code=code,
             Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
             offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,
-            ex_m=ecc_punching.ex_m, ey_m=ecc_punching.ey_m,
+            ex_m=ecc_punching.ex_m if ecc_punching else 0.0, ey_m=ecc_punching.ey_m if ecc_punching else 0.0,
             tension_declared=column.tension_punching_declared,
         )
         punzonamientos.append((combo, p))
@@ -719,12 +728,23 @@ def evaluate_candidate(
             discard_reasons.append(f"Cortante unidireccional {direction_label} no cumple.")
 
     # --- Fase 12: campo de diseño (P12-9 B) y levantamiento sísmico (P12-6 B) ----------
+    def _factor_cm_previo(c: LoadCombination) -> float | None:
+        if c.composition is not None:
+            return c.composition.dead_load_factor or 0.0
+        return depth_params.self_weight_dead_load_factor
+
+    # E6: la columna en tracción se juzga como zapata de contrapeso, con su peso factorizado.
+    contrapeso = {
+        c.name: (None if _factor_cm_previo(c) is None else _factor_cm_previo(c) * self_weight.W_total_kN,
+                 c.Mx_kNm + c.P_kN * placement.offset_x_m, c.My_kNm + c.P_kN * placement.offset_y_m)
+        for c in load_case_set.factored if c.P_kN <= 0.0
+    }
     campo_diseno = assess_design_field(
         (
             (c.name, c.P_kN, *_ecc_xy(c), c.includes_seismic_loads)
             for c in load_case_set.factored
         ),
-        B_m, L_m,
+        B_m, L_m, counterweight=contrapeso,
     )
     trace.add(design_field_trace_entry(campo_diseno))
     if campo_diseno.status is CheckStatus.FAIL:

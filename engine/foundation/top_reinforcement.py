@@ -247,8 +247,21 @@ def design_top_reinforcement(
     faltan: list[str] = []
     demandas: list[_Demanda] = []
     for combo in combos:
-        if combo.P_kN <= 0.0:
-            continue  # sin compresión: lo rechaza el campo de diseño (P12-9)
+        if combo.P_kN == 0.0:
+            continue  # sin carga de columna ni momento que transmitir
+        if combo.P_kN < 0.0:
+            # E6, zapata de contrapeso: la columna tira y el peso factorizado equilibra con el suelo en contacto.
+            # La carga total Pu + f·W > 0 y su momento Pu·e (e = momento/Pu, ver la aislada) dan el campo.
+            if combo.dead_load_factor is None:
+                faltan.append(combo.name)
+                continue
+            if combo.P_kN + combo.dead_load_factor * W_total_kN <= 0.0:
+                continue  # la zapata se arranca: lo rechaza el campo de diseño
+            try:
+                demandas.extend(_demandas(B_m, L_m, element_rect, combo, W_total_kN, d_estimado))
+            except ContactFieldImpossible:
+                pass
+            continue
         if combo.dead_load_factor is None:
             if _campo_lineal_despega(combo.P_kN, B_m, L_m, combo.ex_m, combo.ey_m):
                 faltan.append(combo.name)
