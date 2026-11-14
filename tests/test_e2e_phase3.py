@@ -145,8 +145,8 @@ def test_la_traza_llega_completa_y_con_estados_validos(viga):
     ids = {e["id"] for e in trace}
     esperados = {
         "beam_dimension",
-        "beam_flexure_negativo", "beam_min_steel_negativo",
-        "beam_flexure_positivo", "beam_min_steel_positivo",
+        "beam_flexure_negativo", "beam_max_steel_negativo", "beam_min_steel_negativo",
+        "beam_flexure_positivo", "beam_max_steel_positivo", "beam_min_steel_positivo",
         "beam_shear_concrete", "beam_shear_steel", "beam_shear_av_min",
         "beam_confinement", "beam_axial_trigger", "beam_lateral_system",
     }
@@ -163,8 +163,8 @@ def test_los_grupos_de_la_interfaz_cubren_todas_las_entradas_de_la_traza(viga):
     nadie lo note. Este test mantiene las dos listas sincronizadas."""
     grupos = {
         "beam_dimension",
-        "beam_flexure_negativo", "beam_min_steel_negativo",
-        "beam_flexure_positivo", "beam_min_steel_positivo",
+        "beam_flexure_negativo", "beam_max_steel_negativo", "beam_min_steel_negativo",
+        "beam_flexure_positivo", "beam_max_steel_positivo", "beam_min_steel_positivo",
         "beam_shear_concrete", "beam_shear_steel", "beam_shear_av_min",
         "beam_stirrup_spacing", "beam_confinement",
         "beam_axial_trigger", "beam_axial_flexure_negativo", "beam_axial_flexure_positivo",

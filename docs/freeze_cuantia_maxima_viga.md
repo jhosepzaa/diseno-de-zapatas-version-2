@@ -33,6 +33,12 @@ Diff semántico (comparación de los JSON aplanados, antes y después):
 - todas las entradas nuevas están en PASS;
 - `baseline_proyecto.json`, los barridos de la conectada y los casos de la aislada y la combinada no cambian.
 
+También se actualizaron, con el mismo cambio y nada más:
+- `docs/contratos/ejemplos/conectada.respuesta.json`: sus dos entradas nuevas de la traza de la viga y los campos
+  `max_steel_*` (comparación por (scope, id): ninguna entrada cambiada ni quitada);
+- los hashes de `tests/test_d9_datos_tecnicos_explicitados.py`;
+- la interfaz: las dos entradas entran en el grupo «Flexión y acero longitudinal» de `BeamResultsView.tsx`.
+
 ## Invariantes que se mantienen
 
 Ningún número ni estado existente cambia: la verificación nueva solo puede añadir un FAIL, y en los casos congelados

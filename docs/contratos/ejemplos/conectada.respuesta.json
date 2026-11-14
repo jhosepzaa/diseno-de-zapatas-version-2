@@ -3100,6 +3100,24 @@
       "open_tbd": null
     },
     {
+      "id": "beam_max_steel_negativo",
+      "scope": "viga",
+      "description": "Cuantía máxima en tracción del acero para el momento negativo (§21.5.2.1)",
+      "equation_symbolic": "εt = 0,003·(d − c)/c ≥ 0,005 y ρ = As/(b·d) ≤ 0,025, c = As·fy/(0,85·f'c·b·β1)",
+      "equation_substituted": "Momento negativo: As = 18.41 cm², ρ = 0.0048 (máx. 0,025), c = 146 mm, εt = 0,003·(d − c)/c = 0.0197 (mín. 0,005).",
+      "result_value": 0.004782353167189118,
+      "result_unit": "ρ",
+      "hypotheses": [
+        "Decisión del proyectista (2026-11-14): las vigas de conexión cumplen el límite de §21.5.2.1 (vigas de pórticos sísmicos), más estricto que el de §10.3.5 (εt ≥ 0,004).",
+        "Sección rectangular con el acero en tracción solo: el de compresión se desprecia, lectura del lado seguro porque reduce c."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§21.5.2.1, §10.3.5, §10.2.7.3",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
       "id": "beam_min_steel_negativo",
       "scope": "viga",
       "description": "Acero mínimo de la cara con momento negativo. §10.5.1 exige Mn >= 1,2·Mcr y §10.5.2 la ec. 10-3; son SIMULTÁNEAS y gobierna la mayor. Una viga NO está entre las excepciones de §10.5.1, que solo exime a zapatas y losas macizas.",
@@ -3133,6 +3151,24 @@
       "governing_combo": null,
       "code_name": "E.060",
       "code_reference": "§10.2, §9.3.2",
+      "status": "PASS",
+      "open_tbd": null
+    },
+    {
+      "id": "beam_max_steel_positivo",
+      "scope": "viga",
+      "description": "Cuantía máxima en tracción del acero para el momento positivo (§21.5.2.1)",
+      "equation_symbolic": "εt = 0,003·(d − c)/c ≥ 0,005 y ρ = As/(b·d) ≤ 0,025, c = As·fy/(0,85·f'c·b·β1)",
+      "equation_substituted": "Momento positivo: As = 9.24 cm², ρ = 0.0024 (máx. 0,025), c = 73 mm, εt = 0,003·(d − c)/c = 0.0421 (mín. 0,005).",
+      "result_value": 0.0024003967925959164,
+      "result_unit": "ρ",
+      "hypotheses": [
+        "Decisión del proyectista (2026-11-14): las vigas de conexión cumplen el límite de §21.5.2.1 (vigas de pórticos sísmicos), más estricto que el de §10.3.5 (εt ≥ 0,004).",
+        "Sección rectangular con el acero en tracción solo: el de compresión se desprecia, lectura del lado seguro porque reduce c."
+      ],
+      "governing_combo": null,
+      "code_name": "E.060",
+      "code_reference": "§21.5.2.1, §10.3.5, §10.2.7.3",
       "status": "PASS",
       "open_tbd": null
     },

@@ -35,8 +35,10 @@ const GRUPOS_VIGA: TraceGroup[] = [
     title: "2. Flexión y acero longitudinal",
     ids: [
       "beam_flexure_negativo",
+      "beam_max_steel_negativo",
       "beam_min_steel_negativo",
       "beam_flexure_positivo",
+      "beam_max_steel_positivo",
       "beam_min_steel_positivo",
     ],
   },

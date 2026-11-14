@@ -65,19 +65,20 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
     # La conectada se regeneró con aprobación el 2026-10-23 para incorporar los campos
     # aditivos de la fase 5 (escena por terna, parrillas, viga orientativa) y la hipótesis
     # de C6; el script comprobó antes que nada más difería
-    # (docs/analisis/ronda_2026_10_22/regenerar_conectada_respuesta.py).
+    # (docs/analisis/ronda_2026_10_22/regenerar_conectada_respuesta.py). Regenerada otra vez el
+    # 2026-11-14 con las dos entradas de §21.5.2.1 de la viga, lo único distinto
+    # (docs/freeze_cuantia_maxima_viga.md).
     assert actual == anterior
 
 
 def test_d9_no_modifica_las_referencias_aprobadas_de_c1_h2():
     hashes = {
-        # Regenerado con aprobación el 2026-11-07: P12-20, opción A, entradas de la fase 12 y
-        # estados del anclaje sin barra (docs/p12_20_revision_congelamiento.md). Hash anterior
-        # a4269e94….
-        "baseline.json": "14ce61f58d3f29040eaf033cc691b85937d8f4799adff3df2d2f05a4bf57a5df",
-        # Regenerado con aprobación el 2026-11-08: signos de la conectada, Z3, Z12 y Z14
-        # (docs/fase13_defectos_signo_conectada.md). Hash anterior a0523d43….
-        "baseline_connected.json": "6c105b100280a4b29da42d9bb2de93ba308e881631206fdebafc349f37646422",
+        # Regenerado con aprobación el 2026-11-14: cuantía máxima de la viga, §21.5.2.1, V1 a V6
+        # (docs/freeze_cuantia_maxima_viga.md). Hash anterior 14ce61f5….
+        "baseline.json": "3f5560a186dbd07fe645da5d06886a9866507cbe605f817b31c0f1776ed740aa",
+        # Regenerado con aprobación el 2026-11-14: cuantía máxima de la viga, §21.5.2.1, 12 casos
+        # (docs/freeze_cuantia_maxima_viga.md). Hash anterior 6c105b10….
+        "baseline_connected.json": "4a3635ffb1635e3437a8ad38b9fc15d3d08bef79173d35c58117c18b1d6f646b",
         "reference_pre_5a_non_beam.json": "89f4f228d1c8fe6a0687e1292143b6d93a2613967c6e0c55f5c30b28d63fbbe7",
     }
     for nombre, esperado in hashes.items():
