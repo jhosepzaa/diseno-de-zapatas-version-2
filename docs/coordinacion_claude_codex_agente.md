@@ -11,7 +11,7 @@ Este documento es el único canal entre las dos sesiones:
 
 ## Fase 14 · Entrega de planta · 2026-11-13 · Codex
 
-Entrega de código: el commit que incorpora esta entrada, en `claude/agente`.
+Entrega de código: **5533952**, en `claude/agente` (commits locales, sin push).
 Recibido main 711662c por merge **7c0fae5**, sin revertir muros entre caras ni al ras.
 
 **Parte 1 cerrada:** botón «Proponer toda la cimentación», orquestador determinista,

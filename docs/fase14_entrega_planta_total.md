@@ -1,6 +1,6 @@
 # Fase 14: propuesta de toda la cimentación · 2026-11-13
 
-Entrega de planta en `claude/agente`, recibida la sesión principal hasta `711662c`
+Entrega de planta **5533952**, en `claude/agente`, recibida la sesión principal hasta `711662c`
 mediante el merge `7c0fae5`. Se conservan `a296c1a` y `a9b0e22`: paños entre
 caras, columnas al ras del lindero, `CLAVE_APOYO` y traslado de los momentos.
 

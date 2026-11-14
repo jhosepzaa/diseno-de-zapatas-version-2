@@ -36,6 +36,7 @@ detectadas. La tarea conserva el crédito de Anthropic para uso del proyectista.
 
 ## Fase 14 · Cimentación de toda la edificación, como la sesión 17 · 2026-11-13
 
+Entrega de planta **5533952**, pendiente de integración en main.
 La planta incorpora el botón local **Proponer toda la cimentación**, con progreso,
 plano de huellas/vigas y aplicación como grupos pendientes. No usa Anthropic. Incluye
 archivo nodal EDB, declaración de albañilería/confinamiento y apoyo sin sección; la
