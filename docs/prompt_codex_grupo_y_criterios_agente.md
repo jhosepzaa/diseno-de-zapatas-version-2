@@ -44,7 +44,8 @@ Rotula como SUPUESTO todo lo que el botón ponga sin dato (sección de viga, gan
 ## 3. Lo que debe aprender el agente
 
 Añade a `agente/conocimiento.py` fichas con estado `decidido` y fuente `docs/criterios_diseno_para_agente.md` para:
-- E4, E5, E6 y E7, con su situación, su solución y su ruta;
+- E4 a E9, con su situación, su solución y su ruta (E8: la viga toma la flexión de la zapata en su dirección; E9: sin
+  deslizamiento ni volteo en zapatas atadas por vigas), la cuantía máxima de §21.5.2.1 en las vigas y C3;
 - cómo reconocer las alas de un muro (§1 del documento) y cómo armar el grupo del eje 8 (§2.5);
 - lo que todavía no se resuelve (§3), para que no lo prometa.
 

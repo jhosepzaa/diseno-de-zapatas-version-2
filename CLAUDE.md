@@ -526,6 +526,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   simple o ciclópeo aunque L/B ≤ 10 (`plain_strip.py`, E5), zapata de contrapeso para la columna en
   tracción (E6, `design_field.py`) y grupo con vigas en X y en Y (E7, `footing_grid.py` y
   `footing_group.py`: zapatas rígidas, vigas rígidas a flexión y sin torsión, k_s cancelado).
+  En el eje y el grupo (`tied_footing.py`): E8, la viga toma la flexión de la zapata en su dirección y
+  se diseña con el momento de la cara; E9, sin deslizamiento ni volteo por zapata (el suelo restringe
+  el movimiento lateral; declaración del proyectista, INFO). Toda viga de conexión cumple la cuantía
+  máxima de E.060 §21.5.2.1 (εt ≥ 0,005, ρ ≤ 0,025). C3 confirmada: cortante del corrido simple a
+  h − 50 mm de la cara del muro.
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

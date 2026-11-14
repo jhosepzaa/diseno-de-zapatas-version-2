@@ -45,6 +45,7 @@ from engine.domain.soil import SoilProfile
 from engine.foundation.connected_solver import _scoped
 from engine.foundation.depth_solver import DepthSearchParameters, evaluate_candidate
 from engine.foundation.self_weight import compute_self_weight
+from engine.foundation.tied_footing import BeamDemand, beam_design_demand, demand_for_beam, tie_footing
 from engine.foundation.via_axis import _factor_peso
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
 from engine.results.footing_candidate import FootingCandidate
@@ -332,10 +333,10 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
                         n_legs: int = 2) -> FootingGroupResult:
     colocaciones, huellas, vigas, soluciones, tipos, corregidas = group_statics(layout, geometry, soil=soil,
                                                                                concrete=concrete)
-    zapatas = {}
+    zapatas, completas = {}, {}
     for f in layout.footings:
         g = geometry[f.label]
-        zapatas[f.label] = evaluate_candidate(
+        completas[f.label] = evaluate_candidate(
             B_m=g.B_m, L_m=g.L_m, h_m=g.h_m, column=f.column, soil=soil, concrete=concrete, steel=steel,
             load_case_set=corregidas[f.label], code=code, contact_model=contact_model,
             depth_params=depth_params.model_copy(update={
@@ -343,7 +344,11 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
                 "top_hook_type_x": f.top_hook_type_x, "top_hook_type_y": f.top_hook_type_y}),
             placement=colocaciones[f.label],
         )
+        # E8 y E9: lo que toma la viga en cada dirección con viga, y la estabilidad que restringe el suelo.
+        direcciones = {_eje_de(layout, v).lower() for v in layout.beams_of(f.label)}
+        zapatas[f.label] = tie_footing(completas[f.label], direcciones)
     por = {f.label: f for f in layout.footings}
+    demandas = []
     factorizadas = [s for k, s in soluciones.items() if tipos[k] == "FACTORIZADA"]
     disenos = []
     for v, gv in zip(layout.beams, vigas):
@@ -357,6 +362,10 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
             M_pos = max(M_pos, design_extreme(max(Ms), tol))
             M_neg = max(M_neg, design_extreme(-min(Ms), tol))
             V_max = max(V_max, abs(sol.beam_shear(gv)))
+        M_neg, M_pos, V_max, entrada = beam_design_demand(
+            v.label, BeamDemand(M_pos, M_neg, V_max),
+            {k: demand_for_beam(completas[k], gv.axis.lower()) for k in (v.a, v.b)})
+        demandas.append(entrada)
         d = design_connecting_beam(
             b_m=v.spec.b_m, h_m=v.spec.h_m, d_m=v.spec.d_m, clear_span_m=luz, Mu_negative_kNm=M_neg,
             Mu_positive_kNm=M_pos, Vu_kN=V_max, fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa,
@@ -379,7 +388,8 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
     ))
     for f in layout.footings:
         _scoped(traza, zapatas[f.label].trace, f.label)
-    for b in disenos:
+    for b, entrada in zip(disenos, demandas):
+        traza.add(entrada)
         _scoped(traza, build_beam_trace(b.design), f"viga {b.label}")
     motivos = [fd.message] if fd.status is CheckStatus.FAIL else []
     motivos += [f"[{k}] {m}" for k, c in zapatas.items() for m in c.discard_reasons if m != fd.message]
@@ -437,6 +447,10 @@ def group_system_entries(layout, geometry, huellas, soluciones) -> list[Calculat
     return salida
 
 
+def _eje_de(layout, v) -> str:
+    return GridBeam(v.label, v.a, v.b, *_puntos(layout, v)).axis
+
+
 def _puntos(layout, v):
     por = {f.label: f for f in layout.footings}
     return por[v.a].x_m, por[v.a].y_m, por[v.b].x_m, por[v.b].y_m
@@ -451,8 +465,8 @@ DEVELOPMENT_IDS = frozenset({"development_x", "development_y", "rebar_options_de
                              "rebar_options_development_y"})
 SEARCH_NOTE = (
     "Dimensionamiento iterativo (HEURÍSTICA DE BÚSQUEDA, declarada), como el del eje: cada zapata parte de un cuadrado "
-    "de área P_servicio/q_adm; con despegue crecen las zapatas con tracción bajo ellas (todas si el grupo entero tira); "
-    "cada zapata que falla crece en peralte si lo que falla depende del peralte y en planta en lo demás, sin chocar con "
+    "de área P_servicio/q_adm; con despegue crecen las zapatas con tracción bajo ellas (todas si el grupo entero tira), "
+    "en planta y luego en peralte, y cuando ya no pueden, las demás; cada zapata que falla crece en peralte si lo que falla depende del peralte y en planta en lo demás, sin chocar con "
     "sus vecinas ni dejar una viga sin vano; el desarrollo de la barra con la columna contra un borde no se persigue "
     "creciendo, porque no mejora. El resultado es la primera geometría que no falla en ese recorrido."
 )
@@ -516,9 +530,16 @@ def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, *
             r = solve_footing_group(layout, dict(geo), **kw)
         except GroupUplift as exc:
             historia.append((foto, str(exc)[:300]))
-            cambio = any([crecer_planta(k) for k in exc.labels])
-            if not cambio:
-                cambio = any([crecer_peralte(k) for k in exc.labels])
+            # Primero las que despegan (más área, luego más peso); si ya no pueden crecer, las demás: en un grupo
+            # rígido el despegue es un volteo del conjunto, y lo corrige también llevar el centroide de las huellas
+            # hacia la resultante o sumar peso del otro lado.
+            otras = [f.label for f in layout.footings if f.label not in exc.labels]
+            cambio = False
+            for crecer, etiquetas in ((crecer_planta, exc.labels), (crecer_peralte, exc.labels),
+                                      (crecer_planta, otras), (crecer_peralte, otras)):
+                cambio = any([crecer(k) for k in etiquetas])
+                if cambio:
+                    break
             if not cambio:
                 return FootingGroupSearchResult(None, i, historia, SEARCH_NOTE, str(exc))
             continue

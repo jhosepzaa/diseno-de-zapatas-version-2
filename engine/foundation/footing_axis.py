@@ -60,6 +60,7 @@ from engine.foundation.connected_solver import _scoped
 from engine.foundation.depth_solver import DepthSearchParameters, evaluate_candidate
 from engine.foundation.self_weight import compute_self_weight
 from engine.soil.foundation_depth import check_foundation_depth
+from engine.foundation.tied_footing import BeamDemand, beam_design_demand, demand_for_beam, tie_footing
 from engine.foundation.via_axis import SpanDesign, _factor_peso
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
 from engine.results.footing_candidate import FootingCandidate
@@ -369,9 +370,10 @@ def solve_footing_axis(
 
     # --- Las zapatas, con el motor de la aislada ----------------------------------------------------------
     zapatas: dict[str, FootingCandidate] = {}
+    completas: dict[str, FootingCandidate] = {}
     for f in layout.footings:
         g = geometry[f.label]
-        zapatas[f.label] = evaluate_candidate(
+        completas[f.label] = evaluate_candidate(
             B_m=g.B_m, L_m=g.L_m, h_m=g.h_m, column=f.column, soil=soil, concrete=concrete, steel=steel,
             load_case_set=corregidas[f.label], code=code, contact_model=contact_model,
             depth_params=depth_params.model_copy(update={
@@ -380,8 +382,11 @@ def solve_footing_axis(
             }),
             placement=colocaciones[f.label],
         )
+        # E8 (la viga toma la flexión a lo largo del eje) y E9 (el suelo restringe el movimiento lateral).
+        zapatas[f.label] = tie_footing(completas[f.label], {eje.lower()})
 
-    # --- Las vigas: una por vano, con el diagrama del eje ---------------------------------------------------
+    # --- Las vigas: una por vano, con el diagrama del eje y las caras de sus zapatas (E8) -------------------
+    demandas = []
     factorizadas = [s for k, s in soluciones.items() if tipos[k] == "FACTORIZADA"]
     vanos: list[SpanDesign] = []
     for a, b in zip(layout.footings, layout.footings[1:]):
@@ -397,6 +402,10 @@ def solve_footing_axis(
             M_pos = max(M_pos, design_extreme(max(Ms), tol))
             M_neg = max(M_neg, design_extreme(-min(Ms), tol))
             V_max = max(V_max, max(abs(sol.V(s)) for s in muestras))
+        M_neg, M_pos, V_max, entrada = beam_design_demand(
+            f"{a.label}-{b.label}", BeamDemand(M_pos, M_neg, V_max),
+            {k: demand_for_beam(completas[k], eje.lower()) for k in (a.label, b.label)})
+        demandas.append(entrada)
         diseno = design_connecting_beam(
             b_m=layout.beam.b_m, h_m=layout.beam.h_m, d_m=layout.beam.d_m, clear_span_m=luz,
             Mu_negative_kNm=M_neg, Mu_positive_kNm=M_pos, Vu_kN=V_max,
@@ -422,7 +431,8 @@ def solve_footing_axis(
     ))
     for f in layout.footings:
         _scoped(trace, zapatas[f.label].trace, f.label)
-    for v in vanos:
+    for v, entrada in zip(vanos, demandas):
+        trace.add(entrada)
         _scoped(trace, build_beam_trace(v.design), f"viga {v.label}")
 
     motivos = [fd.message] if fd.status is CheckStatus.FAIL else []

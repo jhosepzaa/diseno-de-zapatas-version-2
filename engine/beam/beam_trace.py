@@ -99,6 +99,28 @@ def build_beam_trace(r: ConnectingBeamResult) -> CalculationTrace:
             )
         )
 
+        # --- 2 bis. Cuantía máxima en tracción, §21.5.2.1 (decisión del proyectista, 2026-11-14) ---
+        chk = r.max_steel_negative if etiqueta == "negativo" else r.max_steel_positive
+        if chk is not None:
+            trace.add(
+                _entry(
+                    id=f"beam_max_steel_{etiqueta}",
+                    description=f"Cuantía máxima en tracción del acero para el momento {etiqueta} (§21.5.2.1)",
+                    equation_symbolic="εt = 0,003·(d − c)/c ≥ 0,005 y ρ = As/(b·d) ≤ 0,025, c = As·fy/(0,85·f'c·b·β1)",
+                    equation_substituted=chk.message,
+                    result_value=chk.rho,
+                    result_unit="ρ",
+                    hypotheses=[
+                        "Decisión del proyectista (2026-11-14): las vigas de conexión cumplen el límite de §21.5.2.1 "
+                        "(vigas de pórticos sísmicos), más estricto que el de §10.3.5 (εt ≥ 0,004).",
+                        "Sección rectangular con el acero en tracción solo: el de compresión se desprecia, lectura "
+                        "del lado seguro porque reduce c.",
+                    ],
+                    code_reference="§21.5.2.1, §10.3.5, §10.2.7.3",
+                    status=CheckStatus.PASS if chk.ok else CheckStatus.FAIL,
+                )
+            )
+
         # --- 3. Acero mínimo de VIGAS, §10.5 -----------------------------------
         trace.add(
             _entry(

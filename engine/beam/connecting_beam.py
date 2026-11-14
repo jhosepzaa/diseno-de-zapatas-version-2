@@ -316,6 +316,44 @@ class ConfinementCheck(BaseModel):
     code_reference: str = "E.060 §21.12.3.2"
 
 
+class MaxTensionSteelCheck(BaseModel):
+    """E.060 §21.5.2.1 (decisión del proyectista del 2026-11-14 para las vigas de conexión): la cuantía en tracción no
+    excede la de §10.3.5 con εt ≥ 0,005, ni 0,025. Sección rectangular con el acero en tracción solo (el de
+    compresión se desprecia: lectura del lado seguro, porque reduce c)."""
+
+    face: str
+    As_m2: float
+    rho: float
+    c_m: float
+    epsilon_t: float
+    ok: bool
+    message: str
+
+
+EPSILON_T_MIN_21_5_2_1 = 0.005
+RHO_MAX_21_5_2_1 = 0.025
+EPSILON_CU = 0.003   # §10.2.3
+
+
+def check_max_tension_steel(face: str, As_m2: float, b_m: float, d_m: float, fc_MPa: float,
+                            fy_MPa: float) -> MaxTensionSteelCheck:
+    from engine.beam.axial_flexure import beta1
+
+    if math.isnan(As_m2):
+        return MaxTensionSteelCheck(face=face, As_m2=As_m2, rho=math.nan, c_m=math.nan, epsilon_t=math.nan, ok=False,
+                                    message=f"Momento {face}: la sección no tiene solución a flexión (ver arriba).")
+    a = As_m2 * fy_MPa / (0.85 * fc_MPa * b_m)
+    c = a / beta1(fc_MPa)
+    eps = EPSILON_CU * (d_m - c) / c if c > 0 else math.inf
+    rho = As_m2 / (b_m * d_m)
+    ok = eps >= EPSILON_T_MIN_21_5_2_1 - 1e-12 and rho <= RHO_MAX_21_5_2_1 + 1e-12
+    mensaje = (f"Momento {face}: As = {As_m2 * 1e4:.2f} cm², ρ = {rho:.4f} (máx. 0,025), c = {c * 1000:.0f} mm, "
+               f"εt = 0,003·(d − c)/c = {eps:.4f} (mín. 0,005).")
+    if not ok:
+        mensaje += " No cumple E.060 §21.5.2.1: hace falta una sección mayor."
+    return MaxTensionSteelCheck(face=face, As_m2=As_m2, rho=rho, c_m=c, epsilon_t=eps, ok=ok, message=mensaje)
+
+
 class ConnectingBeamResult(BaseModel):
     b_m: float
     h_m: float
@@ -332,6 +370,8 @@ class ConnectingBeamResult(BaseModel):
     As_positive_m2: float
     min_steel_negative: BeamMinimumSteel
     min_steel_positive: BeamMinimumSteel
+    max_steel_negative: MaxTensionSteelCheck | None = None
+    max_steel_positive: MaxTensionSteelCheck | None = None
 
     axial_required: bool
     axial_N_kN: float = Field(default=0.0, description="Fuerza axial de E.030 art. 65.1")
@@ -457,6 +497,13 @@ def design_connecting_beam(
             "solución. Hace falta una sección mayor."
         )
     estados.append(CheckStatus.FAIL if sin_seccion else CheckStatus.PASS)
+    # §21.5.2.1, cuantía máxima en tracción (decisión del proyectista del 2026-11-14), en las dos caras.
+    max_neg = check_max_tension_steel("negativo", As_neg_dis, b_m, d_m, fc_MPa, fy_MPa)
+    max_pos = check_max_tension_steel("positivo", As_pos_dis, b_m, d_m, fc_MPa, fy_MPa)
+    for chk in (max_neg, max_pos):
+        if not chk.ok and not math.isnan(chk.As_m2):
+            mensajes.append(chk.message)
+        estados.append(CheckStatus.PASS if chk.ok else CheckStatus.FAIL)
 
     # --- Cortante y estribos ---
     shear = check_beam_shear(
@@ -568,6 +615,7 @@ def design_connecting_beam(
         Mu_negative_kNm=Mu_negative_kNm, Mu_positive_kNm=Mu_positive_kNm,
         As_negative_m2=As_neg_dis, As_positive_m2=As_pos_dis,
         min_steel_negative=min_neg, min_steel_positive=min_pos,
+        max_steel_negative=max_neg, max_steel_positive=max_pos,
         axial_required=aplica, axial_N_kN=N, axial_trigger_note=motivo, phi_axial=phi_axial,
         axial_flexure_negative=interaccion_neg, axial_flexure_positive=interaccion_pos,
         lateral_requirements=lateral, lateral_system_note=nota_sistema,

@@ -663,3 +663,26 @@ def test_seccion_que_no_resiste_el_momento_es_fail_y_no_nan_en_pass():
     assert e.status is CheckStatus.FAIL
     # El momento positivo sí tiene solución: su entrada sigue en PASS.
     assert next(e for e in build_beam_trace(r).entries if e.id == "beam_flexure_positivo").status is CheckStatus.PASS
+
+
+def test_cuantia_maxima_21_5_2_1_rechaza_la_seccion_sobrearmada():
+    """Decisión del proyectista del 2026-11-14: εt ≥ 0,005 y ρ ≤ 0,025 en las vigas de conexión. Reconstrucción a
+    mano: Mu = 230 kN·m sobre 25 × 50 (d = 43 cm), f'c 21, fy 420 → As ≈ 17,4 cm², c = As·fy/(0,85·f'c·b·β1)."""
+    from engine.beam.beam_flexure import _as_for_moment
+    from engine.beam.beam_trace import build_beam_trace
+    from engine.beam.connecting_beam import SeismicContext, design_connecting_beam
+    from engine.results.status import CheckStatus
+
+    kw = dict(b_m=0.25, h_m=0.50, d_m=0.43, clear_span_m=3.0, Mu_positive_kNm=50.0, Vu_kN=60.0, fc_MPa=21.0,
+              fy_MPa=420.0, longitudinal_db_mm=25.4, sum_Pu_kN=300.0, seismic=SeismicContext(qadm_kPa=245.0))
+    As = _as_for_moment(230.0, 0.25, 0.43, 21.0, 420.0, 0.90)
+    c = As * 420.0 / (0.85 * 21.0 * 0.25 * 0.85)
+    eps = 0.003 * (0.43 - c) / c
+    assert eps < 0.005
+    r = design_connecting_beam(Mu_negative_kNm=230.0, **kw)
+    assert r.max_steel_negative.epsilon_t == pytest.approx(eps, rel=1e-9)
+    assert not r.max_steel_negative.ok and r.status is CheckStatus.FAIL
+    assert next(e for e in build_beam_trace(r).entries if e.id == "beam_max_steel_negativo").status is CheckStatus.FAIL
+    # Con un momento moderado la misma sección cumple.
+    r2 = design_connecting_beam(Mu_negative_kNm=100.0, **kw)
+    assert r2.max_steel_negative.ok and r2.max_steel_positive.ok

@@ -68,21 +68,30 @@ Cómo armar el grupo, de lo aprendido en el ensayo:
 5. Columnas demasiado cercanas (≈ 1,5 m) no caben como zapatas separadas: hacen falta combinadas, que el grupo
    todavía no admite.
 6. Revisar la sección de las vigas: en el ensayo, con 0,25 × 0,50 el momento de las vigas del eje 8 llegó a 580 kN·m.
-   Hizo falta 0,30 × 0,90.
+   Hizo falta 0,30 × 0,90. Con E8 la viga recibe además el momento de la cara de cada zapata en su dirección.
+7. Resultado del ensayo con E8 y E9: 6 y 11 de 2,50 × 2,50 × 1,20 m, 96 de 1,90 × 1,90 × 1,20, 16 y 21 de 2,00 × 2,00
+   × 0,60, 66 de 2,20, 95 de 1,20; sin FAIL. Queda NO VERIFICADO el punzonamiento de las columnas en tracción hasta que
+   el proyectista lo declare (L9). Son dimensiones de un ensayo con supuestos, no del proyecto.
+
+### 2.6 Zapata atada por vigas (E8, E9)
+- **E8:** en la dirección en que llega una viga, la viga toma la flexión de la zapata y se diseña con el momento de la
+  cara de la columna; la zapata se diseña solo en la otra dirección. Así se resuelve el desarrollo de la barra
+  perpendicular al lindero con columnas de 0,25 m, que de otro modo no alcanza.
+- **E9:** en las zapatas atadas por vigas no se verifican deslizamiento ni volteo (cimentación enterrada; el suelo
+  restringe el movimiento lateral). Es declaración del proyectista y vale para el eje y el grupo; en la aislada, la
+  combinada y la conectada la estabilidad se sigue verificando.
+- **Vigas:** cuantía máxima de E.060 §21.5.2.1 (εt ≥ 0,005, ρ ≤ 0,025).
 
 ## 3. Lo que todavía no se resuelve (no prometerlo)
 
-Pendiente de decisión del proyectista, al 2026-11-14:
-- **Desarrollo de la barra perpendicular al lindero.** Con la columna de 0,25 m al ras, la barra solo dispone de
-  0,175 m de ese lado (E.060 §15.6.2, a cada lado) y la regla del proyecto pide la ld completa a fy. Afecta a toda
-  zapata al ras con columna de 0,25 en esa dirección.
-- **Estabilidad de las zapatas de un grupo.** Hoy cada zapata se verifica sola con su carga corregida, como en la
-  conectada; en un grupo atado por vigas lo resiste el conjunto.
-- **Cuantía máxima de las vigas de cimentación**, que no se verifica.
-- **Sección crítica del cortante del corrido simple** (lectura C3).
+- **Desarrollo perpendicular al lindero sin viga en esa dirección.** Con la columna de 0,25 m al ras y SIN viga en
+  esa dirección (E4), la barra no alcanza su ld (E.060 §15.6.2): hay que poner la viga (E8) o agrandar la columna.
+- **Punzonamiento con la columna en tracción:** NO VERIFICADO hasta que el proyectista lo declare (L9).
 
 Sin implementar: combinadas dentro de un eje o de un grupo, búsqueda de la sección de las vigas del grupo, peso
 propio EXPLÍCITO de las vigas del grupo.
+
+Decidido el 2026-11-14: la sección crítica del cortante del corrido simple va a h − 50 mm de la cara del muro (C3).
 
 ## 4. Reglas que no cambian
 

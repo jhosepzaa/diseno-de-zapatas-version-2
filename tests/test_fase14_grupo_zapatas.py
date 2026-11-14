@@ -365,3 +365,52 @@ def test_api_grupo_viga_no_alineada_es_422():
     r = TestClient(app).post("/api/design-footing-group", json=p)
     assert r.status_code == 422
     assert "alineados" in r.text
+
+
+# ------------------------------------------------------------------ E8 y E9
+
+
+def test_e8_la_viga_toma_la_flexion_de_la_zapata_en_su_direccion():
+    from engine.foundation.tied_footing import BEAM_TAKES_FLEXURE_NOTE
+
+    r = solve_footing_group(_esquina(True), GEO, **KW)
+    est = {(e.scope, e.id): e for e in r.trace.entries}
+    # Z1 tiene viga en X y en Y; Z2 solo en X; Z3 solo en Y.
+    for z, dirs in (("Z1", "xy"), ("Z2", "x"), ("Z3", "y")):
+        for d in "xy":
+            e = est[(z, f"flexure_{d}")]
+            if d in dirs:
+                assert e.status is CheckStatus.INFO and BEAM_TAKES_FLEXURE_NOTE in e.hypotheses, (z, d)
+            else:
+                assert e.status is not CheckStatus.INFO and BEAM_TAKES_FLEXURE_NOTE not in e.hypotheses, (z, d)
+    # La viga se diseña con lo mayor entre su vano y las caras de sus zapatas en su dirección.
+    for b in r.beams:
+        v = next(v for v in r.layout.beams if v.label == b.label)
+        d = b.axis.lower()
+        for k in (v.a, v.b):
+            flex = getattr(r.footings[k], f"flexure_{d}")
+            assert b.Mu_positive_kNm >= flex.Mu_kNm - 1e-9
+        assert est[(f"viga {b.label}", "beam_design_demand")].status is CheckStatus.INFO
+
+
+def test_e9_sin_deslizamiento_ni_volteo_por_zapata():
+    from engine.foundation.tied_footing import LATERAL_RESTRAINT_NOTE
+
+    r = solve_footing_group(_esquina(True), GEO, **KW)
+    for e in r.trace.entries:
+        if e.id in ("sliding", "overturning_x", "overturning_y"):
+            assert e.status is CheckStatus.INFO and LATERAL_RESTRAINT_NOTE in e.hypotheses
+
+
+def test_tie_footing_solo_quita_los_motivos_de_su_direccion():
+    from engine.foundation.tied_footing import tie_footing
+
+    r = solve_footing_group(_esquina(True), GEO, **KW)
+    base = r.footings["Z2"]
+    motivos = ["Flexión X no cumple.", "Flexión Y no cumple.", "Acero superior X no cumple.",
+               "Longitud de desarrollo insuficiente en dirección Y: faltan 12 mm.", "Deslizamiento no cumple.",
+               "Volcamiento eje X no cumple.", "Punzonamiento no cumple."]
+    atada = tie_footing(base.model_copy(update={"discard_reasons": motivos}), {"x"})
+    assert atada.discard_reasons == ["Flexión Y no cumple.",
+                                     "Longitud de desarrollo insuficiente en dirección Y: faltan 12 mm.",
+                                     "Punzonamiento no cumple."]

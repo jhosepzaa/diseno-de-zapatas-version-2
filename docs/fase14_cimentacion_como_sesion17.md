@@ -87,6 +87,10 @@ mismo orden, no idénticas. Una diferencia con el PDF se documenta; no se fuerza
 | **E4 · Dirección sin viga** (2026-11-13) | La zapata resiste sola su excentricidad perpendicular al eje, como una aislada de lindero. La viga no tiene rigidez a torsión y no la lleva a otra zapata (`TRANSVERSE_EDGE_NOTE`) |
 | **E5 · Ciclópeo entre zapatas** (2026-11-13) | El tramo de muro entre zapatas va en cimiento corrido simple o ciclópeo aunque L/B ≤ 10: E.060 §22.10.2.1 lo admite en «cimientos corridos». La corrida ARMADA sigue con E.050 art. 23.3 (`E5_NOTE`) |
 | **E6 · Columna en tracción** (2026-11-13) | «Investiga la solución que se usa e impleméntala»: **zapata de contrapeso**. Su peso y el del relleno, como carga muerta con el f_CM de la combinación, equilibran la tracción con el suelo en contacto (Pu + f_CM·W > 0, resultante dentro de la huella); la cara superior la diseña el acero superior (§21.12.2.4). Si no alcanza, la zapata se arranca y se rechaza; el anclaje (E.050 art. 31.3) no se diseña (`COUNTERWEIGHT_HYPOTHESES`) |
+| **E8 · La viga toma la flexión** (2026-11-14) | En el eje y en el grupo, cuando llega una viga a la zapata en una dirección, la viga absorbe la flexión de la zapata en esa dirección (práctica de las conectadas) y se diseña con el momento de la cara de la columna; la zapata se diseña solo en la otra. Su acero en esa dirección queda de reparto y su desarrollo no se exige, como en L4 A (`tied_footing.py`) |
+| **E9 · Estabilidad** (2026-11-14) | En las zapatas atadas por vigas no se verifican deslizamiento ni volteo: la cimentación está enterrada y el suelo restringe el movimiento lateral; se verifica la carga vertical. Declaración del proyectista que sustituye a E.020 art. 21 y 22 y E.030 art. 64.2 en ese sistema; el FS calculado queda como dato (INFO) |
+| **Cuantía máxima de las vigas** (2026-11-14) | E.060 §21.5.2.1 en todas las vigas de conexión: εt ≥ 0,005 y ρ ≤ 0,025 (`check_max_tension_steel`). Antes el límite estaba declarado en el contrato y no se comprobaba |
+| **C3 confirmada** (2026-11-14) | La sección crítica del cortante del corrido simple se ubica a h − 50 mm de la cara del muro |
 | **E7 · Vigas en X y en Y** (2026-11-14) | «Busca la solución del eje 8 e impleméntala»: grupo de zapatas unidas por vigas en las dos direcciones, la «zapata esquinera con vigas en dos direcciones» de la práctica. Modelo en el §7 |
 
 ## 5. Plan
@@ -181,9 +185,26 @@ Con vigas de 0,30 × 0,90 las vigas cumplen, y lo que queda en 6, 96 y 11 es de 
 3. **Peralte contra acero mínimo.** El contrapeso pide peralte, y el peralte sube el mínimo de la cara superior
    (52,8 cm² con h = 1,2 m), que pide barras de 3/4" con más ld.
 
-Son decisiones de ingeniería (CLAUDE.md §3) y quedan consultadas al proyectista, sin implementar. Tampoco se verifica
-la cuantía máxima de la viga: la ecuación de flexión tiene raíz hasta un As muy por encima de lo razonable; su
-artículo hay que confirmarlo en la fuente antes de proponerlo.
+Se consultaron al proyectista, con la cuantía máxima de la viga, y se resolvieron el mismo día: 1 con **E8** (la viga
+toma la flexión de la zapata en su dirección), 2 con **E9** (sin deslizamiento ni volteo por zapata en estos sistemas)
+y la cuantía con **§21.5.2.1**. La 3 queda como lección para el agente.
+
+### Con E8 y E9: solución del eje 8
+
+Búsqueda del grupo de los ejes 6 y 8 con las vigas 16-6, 21-11, 95-96 y 66-95 de 0,30 × 0,90 (SUPUESTO del ensayo).
+Para que encontrara la geometría hubo que ampliar la heurística: si las zapatas que despegan ya no pueden crecer,
+crecen las demás, porque en un grupo rígido el despegue es un volteo del conjunto.
+
+| Zapata | B × L × h (m) | Estado |
+|---|---|---|
+| 6, 11 | 2,50 × 2,50 × 1,20 | NO VERIFICADA: solo el punzonamiento con la columna en tracción (L9: falta la declaración del proyectista) |
+| 96 | 1,90 × 1,90 × 1,20 | ídem |
+| 16, 21 | 2,00 × 2,00 × 0,60 | CONFORME |
+| 66 | 2,20 × 2,20 × 0,60 | CONFORME |
+| 95 | 1,20 × 1,20 × 0,60 | CONFORME |
+
+Vigas: todas CONFORMES; la mayor demanda, en 6-96 (Mu− = 597 kN·m, As− = 21,6 cm², ρ = 0,0087). Ninguna FAIL en el
+grupo; 28,6 m³ de concreto. Con la viga de 0,25 × 0,50 del PDF no hay solución: la viga no resiste.
 
 ## 6. Estado al 2026-11-13
 
@@ -197,7 +218,10 @@ artículo hay que confirmarlo en la fuente antes de proponerlo.
 - Hecho: eje de zapatas (`b4336dd`, E1, E2, E4), cimiento corrido simple o ciclópeo (`c3cfea7`, E5, C1 a C3),
   contrapeso (`14b41e1`, E6), parrilla y grupo de zapatas con su ruta (E7), corrección de la viga con As = NaN.
 - Rutas para la planta: `/api/design-footing-axis`, `/api/design-plain-strip`, `/api/design-footing-group`.
-- Pendiente de decisión: las tres del §7, la cuantía máxima de la viga y la lectura C3 del corrido simple (sección
-  crítica del cortante).
+- Decididas y aplicadas el mismo día: E8, E9, cuantía máxima (§21.5.2.1) y C3.
+- Congelamiento: la cuantía máxima añade dos entradas PASS a la traza de la viga en 18 casos (V1 a V6 y 12 de la
+  conectada), sin cambiar ningún número ni estado existente. Regeneración pendiente de aprobación.
 - Pendiente de implementación: combinadas dentro de un eje (ejes 1 y 2), búsqueda de la sección de las vigas del
-  grupo (V2), pruebas propias del contrapeso.
+  eje y del grupo (V2), pruebas propias del contrapeso. Con la cuantía máxima y E8, la viga de 0,25 × 0,50 del PDF ya
+  no basta en el eje 4 (el par de los muros cortos MY4 y MY5 da Mu− ≈ 275 kN·m en 106-116): los ejes 5 y 6 siguen
+  CONFORMES con ella.
