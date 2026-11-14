@@ -51,8 +51,12 @@ comparación. Decisiones E1 a E3: lindero con zapata por columna al ras, viga po
 ciclópeo; cuerpo rígido por eje; botón con reglas del programa. Hecho: importación de ETABS al ras del
 lindero (`a9b0e22`; con el lote sobre los ejes se importan los 37 elementos de «Proyecto final.EDB»),
 integración de la rama de planta (`5475cdd`: perfil preliminar de vigas, manual, identidad modal), análisis
-y encargo a la sesión de planta. **Sin empezar en el motor:** el eje de zapatas conectadas y la corrida
-ciclópea. Detalle en `docs/fase14_cimentacion_como_sesion17.md`.
+y encargo a la sesión de planta. **Motor (2026-11-13/14):** eje de zapatas conectadas (E1, E2, E4), corrido simple o
+ciclópeo (E5), contrapeso (E6) y grupo de zapatas con vigas en X y en Y (E7, la solución del eje 8), con sus
+rutas. Corregido un defecto real de la viga de conexión (As = NaN quedaba CONFORME). Pendientes de decisión: desarrollo
+perpendicular al lindero con columna de 0,25, estabilidad por zapata o por grupo, peralte del contrapeso contra el
+mínimo superior, cuantía máxima de la viga y lectura C3. Detalle en `docs/fase14_cimentacion_como_sesion17.md` §7 y §8;
+criterios para el agente en `docs/criterios_diseno_para_agente.md`.
 
 ## Importación de ETABS: muros entre caras · 2026-11-12
 

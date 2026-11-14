@@ -84,6 +84,10 @@ mismo orden, no idénticas. Una diferencia con el PDF se documenta; no se fuerza
 | **E2 · Modelo del eje** | Cuerpo rígido por eje: una recta de presión sobre todas las zapatas del eje (extiende L1 A y V3-f A). Pide la declaración de rigidez de E.060 §15.2.6 |
 | **E3 · Botón** | Reglas del programa, sin llamar a la API de Anthropic: mismo resultado en cada clic y cada elección explicada |
 | **Al ras del lindero** | Lo que ETABS modela con el eje sobre el lindero se importa al ras (`docs/etabs_muros_entre_caras.md`) |
+| **E4 · Dirección sin viga** (2026-11-13) | La zapata resiste sola su excentricidad perpendicular al eje, como una aislada de lindero. La viga no tiene rigidez a torsión y no la lleva a otra zapata (`TRANSVERSE_EDGE_NOTE`) |
+| **E5 · Ciclópeo entre zapatas** (2026-11-13) | El tramo de muro entre zapatas va en cimiento corrido simple o ciclópeo aunque L/B ≤ 10: E.060 §22.10.2.1 lo admite en «cimientos corridos». La corrida ARMADA sigue con E.050 art. 23.3 (`E5_NOTE`) |
+| **E6 · Columna en tracción** (2026-11-13) | «Investiga la solución que se usa e impleméntala»: **zapata de contrapeso**. Su peso y el del relleno, como carga muerta con el f_CM de la combinación, equilibran la tracción con el suelo en contacto (Pu + f_CM·W > 0, resultante dentro de la huella); la cara superior la diseña el acero superior (§21.12.2.4). Si no alcanza, la zapata se arranca y se rechaza; el anclaje (E.050 art. 31.3) no se diseña (`COUNTERWEIGHT_HYPOTHESES`) |
+| **E7 · Vigas en X y en Y** (2026-11-14) | «Busca la solución del eje 8 e impleméntala»: grupo de zapatas unidas por vigas en las dos direcciones, la «zapata esquinera con vigas en dos direcciones» de la práctica. Modelo en el §7 |
 
 ## 5. Plan
 
@@ -116,9 +120,84 @@ Encargo completo: `docs/prompt_codex_boton_cimentacion_total.md`.
 2. Paridad de la importación desde el EDB con la F2K (muros de albañilería, apoyo de la escalera).
 3. Enlace del eje de zapatas y de la corrida ciclópea cuando el motor los entregue.
 
+## 7. El eje 8 y el grupo de zapatas (E7, 2026-11-14)
+
+### El problema
+
+El eje 8 corre contra el lindero de fondo (y máx.). Sus columnas de esquina, 6 y 11, son el extremo de los muros de
+albañilería de las líneas 1 y 2, que van de punta a punta del edificio en Y: el volteo sísmico del muro aparece como
+un par de fuerzas en sus extremos, tracción en 6 (SY = +226,8 kN contra CM = 140) y compresión en 56 (SY = −221,6),
+18,25 m más allá. Con el eje rígido de E2 y E4 la columna 6 no tiene nada que la sujete en Y: la zapata resiste sola
+una excentricidad en Y que no le cabe (columna al ras del lindero), y se rechaza en todas las dimensiones.
+
+### El modelo (`engine/analysis/footing_grid.py`)
+
+- Zapatas rígidas sobre suelo de módulo uniforme: la presión de cada una es un plano `w + a·(x − xc) + b·(y − yc)`.
+- Vigas paralelas a X o a Y, rígidas a flexión en su plano y sin rigidez a torsión (E4): una viga en X iguala la
+  pendiente `a` de sus dos zapatas y pone los dos puntos de unión sobre una recta; no transmite `b`.
+- Sistema KKT `[K Cᵀ; C 0]·[u; λ] = [F; 0]`, con K = diag(A, Iy, Ix) por zapata. k_s se cancela (la razón de
+  TBD-C2). Admite mallas cerradas.
+- Los multiplicadores son las fuerzas de unión: en el vano libre `M(s) = λ₁ − λ₂·(L − s)` y `V = λ₂`.
+- **Evidencia:** con una sola fila de zapatas reproduce exactamente `rigid_axis` en X y en Y: presiones, cargas
+  corregidas, momento y cortante del vano. Además, el equilibrio global y las restricciones de cada viga en una malla
+  cerrada, y que la carga corregida conserva la total (`tests/test_fase14_grupo_zapatas.py`).
+
+### La tipología (`engine/foundation/footing_group.py`, `/api/design-footing-group`)
+
+- Zapatas de una columna en cualquier posición, contra los linderos que se declaren (`edge_x`, `edge_y`), y vigas
+  entre pares de columnas alineadas, cada una con su sección.
+- Por combinación: la parrilla, rechazo con despegue de cualquier zapata, cargas corregidas por superposición
+  (respuestas unitarias en P, Mx y My por columna, más el peso propio), con la composición por casos, y lo horizontal
+  de cada columna en su zapata.
+- Cada zapata, con el motor de la aislada; cada viga, con el diseño de viga de conexión y el momento de su vano libre.
+- Búsqueda iterativa (heurística declarada): crecen las zapatas que despegan; las que fallan, en peralte o en planta
+  según lo que falla, sin superponerse. El desarrollo con la columna contra un borde no se persigue creciendo.
+- Con una sola fila es el eje de zapatas: cada zapata sale idéntica, verificación por verificación.
+
+### Ensayo sobre el edificio
+
+SUPUESTOS del ensayo, no del proyecto: barra vertical 1/2" con gancho, ganchos de 90°, rigidez declarada, peso de la
+viga en las cargas de columna, muros a su cimiento corrido sin sumarse al grupo.
+
+| Configuración | Resultado |
+|---|---|
+| Ejes 6 y 8 + vigas en Y 16-6, 21-11, 95-96 | Despega: el par 95-96 (muro MY3) cuelga de 96 y se levanta con +SY |
+| + viga 66-95 (línea x = 3,45) | **Sin despegue** con 6 y 11 de 2,6 × 2,6 × 1,2 m. Quedan los fallos de cada zapata (abajo) |
+| Líneas 1 y 2 completas (20 zapatas, malla cerrada) | Despegan las del extremo sur incluso con gravedad: con las vigas rígidas la malla entera es una placa y las columnas del sur que van en combinadas (79, 84, 89, 94) no están en el grupo |
+
+Con la viga de 0,25 × 0,50 del PDF el momento de las vigas 6-96 y 96-11 llega a 580 kN·m. El motor de vigas lo daba
+CONFORME con As = NaN: **defecto real, corregido** (`connecting_beam.py`, `beam_trace.py`): sin raíz real del bloque
+rectangular, la flexión es FAIL. Ningún caso congelado pasaba por ahí (`tests/freeze`: 226 pasan).
+
+Con vigas de 0,30 × 0,90 las vigas cumplen, y lo que queda en 6, 96 y 11 es de cada zapata con su carga corregida:
+
+1. **Desarrollo perpendicular al lindero.** Con la columna de 0,25 m al ras, la barra solo dispone de
+   0,25 − 0,075 = 0,175 m del lado del lindero (§15.6.2, «a cada lado»), y la regla del proyecto pide la ld completa
+   a fy: ni la de 3/8" con gancho (ldg ≈ 209 mm) alcanza. Afecta a TODA zapata al ras con la columna de 0,25 en esa
+   dirección, con o sin grupo. Lo mismo con el acero superior.
+2. **Estabilidad de cada zapata.** El volteo y el deslizamiento se verifican zapata por zapata con su carga
+   corregida, como en la conectada: N = 46 kN en la 6 (carga muerta corregida + peso) contra H de su columna. En un
+   grupo atado por vigas lo horizontal y el volteo los resiste el conjunto.
+3. **Peralte contra acero mínimo.** El contrapeso pide peralte, y el peralte sube el mínimo de la cara superior
+   (52,8 cm² con h = 1,2 m), que pide barras de 3/4" con más ld.
+
+Son decisiones de ingeniería (CLAUDE.md §3) y quedan consultadas al proyectista, sin implementar. Tampoco se verifica
+la cuantía máxima de la viga: la ecuación de flexión tiene raíz hasta un As muy por encima de lo razonable; su
+artículo hay que confirmarlo en la fuente antes de proponerlo.
+
 ## 6. Estado al 2026-11-13
 
 - Hecho: importación al ras del lindero (`a9b0e22`), integración de la rama de planta (`5475cdd`), este
   análisis y el encargo a la sesión de planta.
 - Sin empezar: el eje de zapatas conectadas y la corrida ciclópea en el motor. Hasta entonces el botón
   propondrá el lindero con la corrida armada, y el resultado no se parecerá todavía al del PDF.
+
+## 8. Estado al 2026-11-14
+
+- Hecho: eje de zapatas (`b4336dd`, E1, E2, E4), cimiento corrido simple o ciclópeo (`c3cfea7`, E5, C1 a C3),
+  contrapeso (`14b41e1`, E6), parrilla y grupo de zapatas con su ruta (E7), corrección de la viga con As = NaN.
+- Rutas para la planta: `/api/design-footing-axis`, `/api/design-plain-strip`, `/api/design-footing-group`.
+- Pendiente de decisión: las tres del §7, la cuantía máxima de la viga y la lectura C3 del corrido simple (sección
+  crítica del cortante).
+- Pendiente de implementación: combinadas dentro de un eje (ejes 1 y 2), búsqueda de la sección de las vigas del
+  grupo (V2), pruebas propias del contrapeso.

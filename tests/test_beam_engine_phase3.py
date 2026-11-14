@@ -642,3 +642,24 @@ def test_el_minimo_de_la_viga_es_el_mismo_con_o_sin_21_4():
     assert con.As_negative_m2 == pytest.approx(sin.As_negative_m2)
     assert not con.min_steel_negative.exempt_by_10_5_3
     assert not sin.min_steel_negative.exempt_by_10_5_3
+
+
+def test_seccion_que_no_resiste_el_momento_es_fail_y_no_nan_en_pass():
+    """Defecto corregido el 2026-11-14: sin raíz real del bloque rectangular, As salía NaN y la flexión en PASS."""
+    import math
+
+    from engine.beam.beam_trace import build_beam_trace
+    from engine.beam.connecting_beam import SeismicContext, design_connecting_beam
+    from engine.results.status import CheckStatus
+
+    r = design_connecting_beam(
+        b_m=0.25, h_m=0.50, d_m=0.43, clear_span_m=3.0, Mu_negative_kNm=580.0, Mu_positive_kNm=150.0, Vu_kN=60.0,
+        fc_MPa=21.0, fy_MPa=420.0, longitudinal_db_mm=25.4, sum_Pu_kN=300.0, seismic=SeismicContext(qadm_kPa=245.0),
+    )
+    assert math.isnan(r.As_negative_m2)
+    assert r.status is CheckStatus.FAIL
+    assert any("no resiste Mu = 580.0" in m for m in r.messages)
+    e = next(e for e in build_beam_trace(r).entries if e.id == "beam_flexure_negativo")
+    assert e.status is CheckStatus.FAIL
+    # El momento positivo sí tiene solución: su entrada sigue en PASS.
+    assert next(e for e in build_beam_trace(r).entries if e.id == "beam_flexure_positivo").status is CheckStatus.PASS

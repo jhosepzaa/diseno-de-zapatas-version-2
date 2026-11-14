@@ -62,6 +62,8 @@ darse por completo.
 
 from __future__ import annotations
 
+import math
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -443,7 +445,18 @@ def design_connecting_beam(
     min_pos = beam_minimum_steel(b_m, h_m, d_m, fc_MPa, fy_MPa, As_pos, phi_flexion)
     As_neg_dis = max(As_neg, min_neg.As_min_governing_m2)
     As_pos_dis = max(As_pos, min_pos.As_min_governing_m2)
-    estados.append(CheckStatus.PASS)
+    # Sin raíz real de la ecuación del bloque rectangular, ningún acero en tracción alcanza: la sección de concreto
+    # no resiste Mu con refuerzo simple. Antes quedaba As = NaN y la flexión en PASS (defecto corregido el
+    # 2026-11-14; ningún caso congelado llegaba aquí).
+    sin_seccion = [(etq, Mu) for etq, As, Mu in (("negativo", As_neg, Mu_negative_kNm),
+                                                 ("positivo", As_pos, Mu_positive_kNm)) if math.isnan(As)]
+    for etq, Mu in sin_seccion:
+        mensajes.append(
+            f"Flexión, momento {etq}: la sección {b_m * 100:.0f} × {h_m * 100:.0f} cm (d = {d_m * 100:.1f} cm) no "
+            f"resiste Mu = {Mu:.1f} kN·m con refuerzo en tracción: la ecuación del bloque rectangular (§10.2) no tiene "
+            "solución. Hace falta una sección mayor."
+        )
+    estados.append(CheckStatus.FAIL if sin_seccion else CheckStatus.PASS)
 
     # --- Cortante y estribos ---
     shear = check_beam_shear(

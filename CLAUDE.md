@@ -521,7 +521,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   armada de L2 A queda como alternativa); cada eje de varias zapatas es un cuerpo rígido con una
   recta de presión, sin balasto (E2); el botón de toda la cimentación decide con reglas del
   programa, sin la API de Anthropic (E3). El PDF es referencia de comparación, no fuente
-  normativa. El eje de zapatas y la corrida ciclópea están **sin implementar** en el motor.
+  normativa. Implementados el 2026-11-13/14 con E4 a E7 (mismo documento): eje de zapatas
+  (`footing_axis.py`; E4: sin viga en una dirección, la zapata resiste sola su excentricidad), corrido
+  simple o ciclópeo aunque L/B ≤ 10 (`plain_strip.py`, E5), zapata de contrapeso para la columna en
+  tracción (E6, `design_field.py`) y grupo con vigas en X y en Y (E7, `footing_grid.py` y
+  `footing_group.py`: zapatas rígidas, vigas rígidas a flexión y sin torsión, k_s cancelado).
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

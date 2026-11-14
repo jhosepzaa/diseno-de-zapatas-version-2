@@ -75,7 +75,7 @@ def _ids(entradas) -> set[str]:
 @pytest.fixture(scope="module")
 def ids_por_tipologia() -> dict[str, set[str]]:
     """Los ids de traza que cada tipología emite, recogidos de sus casos congelados."""
-    salida = {"aislada": set(), "combinada": set(), "conectada": set(), "eje_zapatas": set()}
+    salida = {"aislada": set(), "combinada": set(), "conectada": set(), "eje_zapatas": set(), "grupo_zapatas": set()}
     for c in CASES:
         salida["aislada"] |= _ids(_evaluate(c).trace.entries)
     for c in COMBINED_CASES:
@@ -86,7 +86,16 @@ def ids_por_tipologia() -> dict[str, set[str]]:
         salida["conectada"] |= _ids(_solve_conectada(c).trace.entries)
     # Fase 14 (2026-11-13): el eje de zapatas conectadas, cuarta forma de resolver columnas aisladas.
     salida["eje_zapatas"] |= _ids(_eje_de_muestra().trace.entries)
+    # E7 (2026-11-14): el grupo de zapatas con vigas en X y en Y.
+    salida["grupo_zapatas"] |= _ids(_grupo_de_muestra().trace.entries)
     return salida
+
+
+def _grupo_de_muestra():
+    from engine.foundation.footing_group import solve_footing_group
+    from tests.test_fase14_grupo_zapatas import GEO, KW, _esquina
+
+    return solve_footing_group(_esquina(True), GEO, **KW)
 
 
 def _eje_de_muestra():
@@ -307,6 +316,7 @@ def test_ninguna_entrada_de_traza_se_queda_sin_hipotesis():
     for c in BEAM_CASES:
         revisar(f"viga/{c.name}", _solve_beam(c)[1])
     revisar("eje_zapatas/muestra", _eje_de_muestra().trace)
+    revisar("grupo_zapatas/muestra", _grupo_de_muestra().trace)
     from engine.foundation.plain_strip import solve_plain_strip
     from tests.test_fase14_corrido_simple import CICLOPEO, KW, _tramo
 

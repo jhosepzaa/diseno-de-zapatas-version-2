@@ -113,6 +113,97 @@ def _salida(request, r, *, buscado: bool, iteraciones: int, nota: str | None, mo
     )
 
 
+def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | None, motivo: str | None):
+    from engine.foundation.footing_group import FREE_DIRECTION_NOTE, GRID_NOTE
+
+    hip = [GRID_NOTE, FREE_DIRECTION_NOTE]
+    if r is None:
+        return schemas.FootingGroupDesignResponse(
+            label=request.label, status=None, status_label="SIN SOLUCIÓN", footings=[], beams=[],
+            concrete_volume_m3=None, checks=[], discard_reasons=[motivo or ""], searched=buscado,
+            search_iterations=iteraciones, search_note=nota, stopped_because=motivo, hypotheses=hip,
+        )
+    abiertos = tuple(sorted({e.open_tbd for e in r.trace.entries if e.open_tbd}))
+    zapatas = []
+    for f in r.layout.footings:
+        g, c, p, h = r.geometry[f.label], r.footings[f.label], r.placements[f.label], r.footprints[f.label]
+        abiertos_z = tuple(sorted({e.open_tbd for e in c.trace.entries if e.open_tbd}))
+        zapatas.append(schemas.FootingAxisFootingOut(
+            label=f.label, B_m=g.B_m, L_m=g.L_m, h_m=g.h_m, center_x_m=h.xc_m, center_y_m=h.yc_m,
+            column_offset_x_m=p.offset_x_m, column_offset_y_m=p.offset_y_m,
+            rebar_x_label=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m:.2f} m" if c.rebar_x else None,
+            rebar_y_label=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m:.2f} m" if c.rebar_y else None,
+            status=c.overall_status.value, status_label=status_label(c.overall_status, abiertos_z),
+            discard_reasons=list(c.discard_reasons),
+        ))
+    por = {v.label: v for v in r.layout.beams}
+    vigas = [
+        schemas.FootingGroupBeamOut(
+            label=v.label, axis=v.axis, a=por[v.label].a, b=por[v.label].b, clear_span_m=v.clear_span_m,
+            free_span_m=v.end_m - v.start_m, Mu_negative_kNm=v.Mu_negative_kNm, Mu_positive_kNm=v.Mu_positive_kNm,
+            Vu_kN=v.Vu_kN, As_negative_m2=v.design.As_negative_m2, As_positive_m2=v.design.As_positive_m2,
+            status=v.design.status.value, status_label=status_label(v.design.status),
+        )
+        for v in r.beams
+    ]
+    return schemas.FootingGroupDesignResponse(
+        label=request.label, status=r.overall_status.value, status_label=status_label(r.overall_status, abiertos),
+        footings=zapatas, beams=vigas, concrete_volume_m3=r.concrete_volume_m3,
+        checks=[schemas.DoubleEdgeCheckOut(scope=e.scope, id=e.id, description=e.description, status=e.status.value,
+                                           open_tbd=e.open_tbd) for e in r.trace.entries],
+        discard_reasons=list(r.discard_reasons), searched=buscado, search_iterations=iteraciones, search_note=nota,
+        stopped_because=motivo or None, hypotheses=hip,
+    )
+
+
+@router.post("/api/design-footing-group", response_model=schemas.FootingGroupDesignResponse)
+def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.FootingGroupDesignResponse:
+    """Grupo de zapatas con vigas en X y en Y (E7): con dimensiones declaradas, las verifica; sin ellas, las busca."""
+    from engine.foundation.footing_group import (
+        FootingGroupLayout, FootingGroupSearch, GroupBeam, GroupFooting, GroupFootingGeometry, size_footing_group,
+        solve_footing_group,
+    )
+
+    u = request.units
+    m = lambda v: length_to_m(v, u.length)  # noqa: E731
+    try:
+        comun = mapping.build_beam_spec(request.beam, u)
+        layout = FootingGroupLayout(
+            label=request.label,
+            footings=[
+                GroupFooting(
+                    label=f.label,
+                    column=Column(shape=f.shape, bx_m=m(f.bx_m), by_m=m(f.by_m), **mapping.supported_element_fields(f)),
+                    loads=mapping.build_loads(f.combinations, u, f.load_cases, request.combination_definitions),
+                    x_m=m(f.x_m), y_m=m(f.y_m), edge_x=f.edge_x, edge_y=f.edge_y,
+                    clearance_x_m=m(f.clearance_x_m), clearance_y_m=m(f.clearance_y_m),
+                    hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
+                    top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
+                )
+                for f in request.footings
+            ],
+            beams=[GroupBeam(label=v.label, a=v.a, b=v.b,
+                             spec=comun if v.beam is None else mapping.build_beam_spec(v.beam, u))
+                   for v in request.beams],
+        )
+        kwargs = _solver_kwargs(request)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    if request.footings[0].B_m is not None:
+        geo = {f.label: GroupFootingGeometry(B_m=m(f.B_m), L_m=m(f.L_m), h_m=m(f.h_m)) for f in request.footings}
+        try:
+            r = solve_footing_group(layout, geo, **kwargs)
+        except ValueError as exc:
+            return _salida_grupo(request, None, buscado=False, iteraciones=1, nota=None, motivo=str(exc))
+        return _salida_grupo(request, r, buscado=False, iteraciones=1, nota=None, motivo=None)
+    s = request.search
+    res = size_footing_group(layout, FootingGroupSearch(
+        side_min_m=m(s.side_min_m), side_max_m=m(s.side_max_m), side_step_m=m(s.side_step_m), h_min_m=m(s.h_min_m),
+        h_max_m=m(s.h_max_m), h_step_m=m(s.h_step_m), max_iterations=s.max_iterations), **kwargs)
+    return _salida_grupo(request, res.result, buscado=True, iteraciones=res.iterations, nota=res.note,
+                         motivo=res.stopped_because or None)
+
+
 @router.post("/api/design-plain-strip", response_model=schemas.PlainStripDesignResponse)
 def design_plain_strip(request: schemas.PlainStripDesignRequest) -> schemas.PlainStripDesignResponse:
     """Cimiento corrido de concreto simple o ciclópeo: con B y h declarados, lo verifica; sin ellos, los busca."""

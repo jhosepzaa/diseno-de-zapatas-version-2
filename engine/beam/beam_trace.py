@@ -20,6 +20,8 @@ el texto de lo que falta, no se omite.
 
 from __future__ import annotations
 
+import math
+
 from engine.beam.connecting_beam import ConnectingBeamResult
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
 from engine.results.status import CheckStatus
@@ -92,7 +94,8 @@ def build_beam_trace(r: ConnectingBeamResult) -> CalculationTrace:
                 result_unit="cm²",
                 hypotheses=hipotesis,
                 code_reference="§10.2, §9.3.2",
-                status=CheckStatus.PASS,
+                # NaN: la ecuación del bloque rectangular no tiene raíz real; la sección no resiste Mu.
+                status=CheckStatus.FAIL if math.isnan(As_dis) else CheckStatus.PASS,
             )
         )
 

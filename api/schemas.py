@@ -1748,6 +1748,96 @@ class FootingAxisDesignResponse(BaseModel):
     hypotheses: list[str]
 
 
+class GroupFootingInput(ConnectedColumnInput):
+    """Una zapata del grupo (Fase 14, E7): su columna en (x, y) de la planta.
+
+    `edge_x` / `edge_y`: contra un lindero del lado de menor (MIN) o mayor (MAX) coordenada, con la cara de la columna a
+    `clearance` de ese borde (cero = al ras). Dimensiones: las tres o ninguna; sin ellas, el programa las busca."""
+
+    x_m: float
+    y_m: float
+    edge_x: Literal["MIN", "MAX"] | None = None
+    edge_y: Literal["MIN", "MAX"] | None = None
+    clearance_x_m: float = Field(default=0.0, ge=0.0)
+    clearance_y_m: float = Field(default=0.0, ge=0.0)
+    B_m: float | None = Field(default=None, gt=0, description="A lo largo de X")
+    L_m: float | None = Field(default=None, gt=0, description="A lo largo de Y")
+    h_m: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _tres_o_ninguna(self) -> "GroupFootingInput":
+        dadas = [v is not None for v in (self.B_m, self.L_m, self.h_m)]
+        if any(dadas) and not all(dadas):
+            raise ValueError(f"{self.label}: declare B, L y h, o ninguna para que las busque el programa.")
+        return self
+
+
+class GroupBeamInput(BaseModel):
+    """Una viga del grupo: une las columnas de dos zapatas alineadas en X o en Y. Sin `beam`, la sección común."""
+
+    label: str = Field(..., min_length=1)
+    a: str
+    b: str
+    beam: ConnectingBeamInput | None = None
+
+
+class FootingGroupDesignRequest(BaseModel):
+    """Grupo de zapatas con vigas en X y en Y (Fase 14, E7, `docs/fase14_cimentacion_como_sesion17.md`)."""
+
+    project_name: str = "Grupo de zapatas sin nombre"
+    combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
+    label: str = Field(default="Grupo", min_length=1)
+    footings: list[GroupFootingInput] = Field(..., min_length=2)
+    beams: list[GroupBeamInput] = Field(..., min_length=1)
+    beam: ConnectingBeamInput
+    materials: MaterialsInput
+    soil: SoilInput
+    top_cover: TopCoverInput | None = None
+    search: FootingAxisSearchInput = Field(default_factory=lambda: FootingAxisSearchInput(max_iterations=120))
+    units: UnitsInput = Field(default_factory=UnitsInput)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        return request_with_unit_defaults(cls, data)
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "FootingGroupDesignRequest":
+        _expandir_conjunto_estandar(self, [f.load_cases for f in self.footings], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _todas_o_ninguna(self) -> "FootingGroupDesignRequest":
+        if len({f.B_m is not None for f in self.footings}) > 1:
+            raise ValueError("Declare las dimensiones de TODAS las zapatas del grupo, o de ninguna.")
+        if any(f.element_type == "APOYO_SIN_SECCION" for f in self.footings):
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
+        return self
+
+
+class FootingGroupBeamOut(FootingAxisBeamOut):
+    axis: str
+    a: str
+    b: str
+
+
+class FootingGroupDesignResponse(BaseModel):
+    label: str
+    status: str | None
+    status_label: str
+    footings: list[FootingAxisFootingOut]
+    beams: list[FootingGroupBeamOut]
+    concrete_volume_m3: float | None
+    checks: list[DoubleEdgeCheckOut]
+    discard_reasons: list[str]
+    searched: bool
+    search_iterations: int
+    search_note: str | None
+    stopped_because: str | None
+    hypotheses: list[str]
+
+
 class WallNodeInput(BaseModel):
     """Un nudo del muro en el tramo (una reacción), en su posición a lo largo del tramo."""
 

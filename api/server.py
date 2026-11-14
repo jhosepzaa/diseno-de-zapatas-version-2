@@ -147,6 +147,7 @@ _PETICIONES_CON_UNIDADES: dict[str, type] = {
     "corrida": schemas.StripDesignRequest,
     "doble_lindero": schemas.DoubleEdgeDesignRequest,
     "eje_zapatas": schemas.FootingAxisDesignRequest,
+    "grupo_zapatas": schemas.FootingGroupDesignRequest,
     "corrido_simple": schemas.PlainStripDesignRequest,
     "conectada": schemas.ConnectedDesignRequest,
     "viga": schemas.BeamDesignRequest,

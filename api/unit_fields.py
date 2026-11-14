@@ -253,6 +253,38 @@ UNIT_FIELDS["FootingAxisDesignRequest"] = {
 }
 
 
+UNIT_FIELDS["FootingGroupDesignRequest"] = {
+    "footings[].bx_m": "length",
+    "footings[].by_m": "length",
+    "footings[].x_m": "length",
+    "footings[].y_m": "length",
+    "footings[].clearance_x_m": "length",
+    "footings[].clearance_y_m": "length",
+    "footings[].B_m": "length",
+    "footings[].L_m": "length",
+    "footings[].h_m": "length",
+    **_bloque_cargas("footings[]."),
+    "beam.b_m": "length",
+    "beam.h_m": "length",
+    "beam.d_m": "length",
+    "beam.soffit_above_base_m": "length",
+    "beam.concrete_unit_weight_kNm3": "unit_weight",
+    "beams[].beam.b_m": "length",
+    "beams[].beam.h_m": "length",
+    "beams[].beam.d_m": "length",
+    "beams[].beam.soffit_above_base_m": "length",
+    "beams[].beam.concrete_unit_weight_kNm3": "unit_weight",
+    **_MATERIALES,
+    **_SUELO,
+    "search.side_min_m": "length",
+    "search.side_max_m": "length",
+    "search.side_step_m": "length",
+    "search.h_min_m": "length",
+    "search.h_max_m": "length",
+    "search.h_step_m": "length",
+}
+
+
 UNIT_FIELDS["PlainStripDesignRequest"] = {
     "start_m": "length",
     "end_m": "length",
@@ -336,6 +368,16 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "search.max_iterations": "tope de iteraciones de la búsqueda, un conteo",
         "beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
+        "combination_definitions[].factors": "factores de combinación, adimensionales",
+    },
+    "FootingGroupDesignRequest": {
+        **_ADIMENSIONALES_SUELO,
+        "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.cover_override_mm": "recubrimiento SIEMPRE en mm (E.060 §7.7); no pasa por units.length",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
+        "search.max_iterations": "tope de iteraciones de la búsqueda, un conteo",
+        "beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
+        "beams[].beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },
     "PlainStripDesignRequest": {
