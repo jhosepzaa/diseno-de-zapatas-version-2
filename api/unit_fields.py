@@ -253,6 +253,28 @@ UNIT_FIELDS["FootingAxisDesignRequest"] = {
 }
 
 
+UNIT_FIELDS["PlainStripDesignRequest"] = {
+    "start_m": "length",
+    "end_m": "length",
+    "across_m": "length",
+    "wall_thickness_m": "length",
+    "nodes[].along_m": "length",
+    **_bloque_cargas("nodes[]."),
+    "plain_concrete.fc_design_MPa": "strength",
+    "plain_concrete.fc_matrix_MPa": "strength",
+    "plain_concrete.unit_weight_kNm3": "unit_weight",
+    **_SUELO,
+    "B_m": "length",
+    "h_m": "length",
+    "search.B_min_m": "length",
+    "search.B_max_m": "length",
+    "search.B_step_m": "length",
+    "search.h_min_m": "length",
+    "search.h_max_m": "length",
+    "search.h_step_m": "length",
+}
+
+
 # --- Campos numéricos que NO se convierten, y por qué ---------------------------
 # Cada motivo se comprueba contra el código: o el campo es adimensional, o su
 # unidad es FIJA y no depende de lo que el usuario elija en los desplegables.
@@ -314,6 +336,10 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "search.max_iterations": "tope de iteraciones de la búsqueda, un conteo",
         "beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
+        "combination_definitions[].factors": "factores de combinación, adimensionales",
+    },
+    "PlainStripDesignRequest": {
+        **_ADIMENSIONALES_SUELO,
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },
     "BeamDesignRequest": {

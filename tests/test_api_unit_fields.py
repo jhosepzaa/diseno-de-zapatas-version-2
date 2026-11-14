@@ -28,6 +28,7 @@ PETICIONES = {
     "StripDesignRequest": schemas.StripDesignRequest,
     "DoubleEdgeDesignRequest": schemas.DoubleEdgeDesignRequest,
     "FootingAxisDesignRequest": schemas.FootingAxisDesignRequest,
+    "PlainStripDesignRequest": schemas.PlainStripDesignRequest,
     "ConnectedDesignRequest": schemas.ConnectedDesignRequest,
     "BeamDesignRequest": schemas.BeamDesignRequest,
 }

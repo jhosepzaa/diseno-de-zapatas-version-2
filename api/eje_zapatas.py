@@ -113,6 +113,70 @@ def _salida(request, r, *, buscado: bool, iteraciones: int, nota: str | None, mo
     )
 
 
+@router.post("/api/design-plain-strip", response_model=schemas.PlainStripDesignResponse)
+def design_plain_strip(request: schemas.PlainStripDesignRequest) -> schemas.PlainStripDesignResponse:
+    """Cimiento corrido de concreto simple o ciclópeo: con B y h declarados, lo verifica; sin ellos, los busca."""
+    from engine.foundation.plain_strip import (
+        E5_NOTE, SEARCH_NOTE, PlainConcrete, PlainStripLayout, PlainStripSearch, WallNode, size_plain_strip,
+        solve_plain_strip,
+    )
+    from engine.units.unit_registry import to_si
+
+    u = request.units
+    m = lambda v: length_to_m(v, u.length)  # noqa: E731
+    try:
+        layout = PlainStripLayout(
+            label=request.label, axis=request.axis, start_m=m(request.start_m), end_m=m(request.end_m),
+            across_m=m(request.across_m), wall_thickness_m=m(request.wall_thickness_m), wall_type=request.wall_type,
+            rigid_body_declared=request.rigid_body_declaration == "CUERPO_RIGIDO",
+            nodes=[WallNode(label=n.label, along_m=m(n.along_m),
+                            loads=mapping.build_loads(n.combinations, u, n.load_cases, request.combination_definitions))
+                   for n in request.nodes],
+        )
+        pc = request.plain_concrete
+        concreto = PlainConcrete(
+            kind=pc.kind, fc_design_MPa=to_si(pc.fc_design_MPa, "strength", u.strength),
+            fc_matrix_MPa=None if pc.fc_matrix_MPa is None else to_si(pc.fc_matrix_MPa, "strength", u.strength),
+            unit_weight_kNm3=to_si(pc.unit_weight_kNm3, "unit_weight", u.unit_weight),
+        )
+        kwargs = dict(soil=mapping.build_soil(request.soil, u), concrete=concreto,
+                      contact_model=mapping.contact_model_for(request.soil))
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+    buscado, evaluadas, nota, motivo = request.B_m is None, 1, None, None
+    if not buscado:
+        try:
+            r = solve_plain_strip(layout, m(request.B_m), m(request.h_m), **kwargs)
+        except ValueError as exc:
+            r, motivo = None, str(exc)
+    else:
+        s = request.search
+        r, evaluadas, ultimo = size_plain_strip(layout, PlainStripSearch(
+            B_min_m=m(s.B_min_m), B_max_m=m(s.B_max_m), B_step_m=m(s.B_step_m),
+            h_min_m=m(s.h_min_m), h_max_m=m(s.h_max_m), h_step_m=m(s.h_step_m)), **kwargs)
+        nota = SEARCH_NOTE
+        if r is None:
+            motivo = f"Ningún ancho y espesor de los rangos cumple. Último rechazo: {ultimo}"
+    if r is None:
+        return schemas.PlainStripDesignResponse(
+            label=request.label, status=None, status_label="SIN SOLUCIÓN", B_m=None, h_m=None,
+            length_m=layout.length_m, concrete_volume_m3=None, Mu_kNm_per_m=None, phiMn_kNm_per_m=None,
+            Vu_kN_per_m=None, phiVn_kN_per_m=None, checks=[], discard_reasons=[motivo or ""], searched=buscado,
+            evaluated_count=evaluadas, search_note=nota, stopped_because=motivo, hypotheses=[E5_NOTE],
+        )
+    abiertos = tuple(sorted({e.open_tbd for e in r.trace.entries if e.open_tbd}))
+    return schemas.PlainStripDesignResponse(
+        label=request.label, status=r.overall_status.value, status_label=status_label(r.overall_status, abiertos),
+        B_m=r.B_m, h_m=r.h_m, length_m=layout.length_m, concrete_volume_m3=r.concrete_volume_m3,
+        Mu_kNm_per_m=r.Mu_kNm_per_m, phiMn_kNm_per_m=r.phiMn_kNm_per_m, Vu_kN_per_m=r.Vu_kN_per_m,
+        phiVn_kN_per_m=r.phiVn_kN_per_m,
+        checks=[schemas.DoubleEdgeCheckOut(scope=e.scope, id=e.id, description=e.description, status=e.status.value,
+                                           open_tbd=e.open_tbd) for e in r.trace.entries],
+        discard_reasons=list(r.discard_reasons), searched=buscado, evaluated_count=evaluadas, search_note=nota,
+        stopped_because=None, hypotheses=[E5_NOTE],
+    )
+
+
 @router.post("/api/design-footing-axis", response_model=schemas.FootingAxisDesignResponse)
 def design_footing_axis(request: schemas.FootingAxisDesignRequest) -> schemas.FootingAxisDesignResponse:
     """Eje de zapatas conectadas: con dimensiones declaradas, las verifica; sin ellas, las busca."""

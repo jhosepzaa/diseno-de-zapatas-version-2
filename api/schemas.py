@@ -1748,6 +1748,91 @@ class FootingAxisDesignResponse(BaseModel):
     hypotheses: list[str]
 
 
+class WallNodeInput(BaseModel):
+    """Un nudo del muro en el tramo (una reacción), en su posición a lo largo del tramo."""
+
+    label: str = Field(..., min_length=1)
+    along_m: float
+    combinations: list[LoadCombinationInput] = Field(default_factory=list)
+    load_cases: list[LoadCaseInput] | None = None
+
+
+class PlainConcreteInput(BaseModel):
+    kind: Literal["SIMPLE", "CICLOPEO"]
+    fc_design_MPa: float = Field(..., gt=0, description="El f'c de DISEÑO; en ciclópeo, ≤ 10 MPa (E.060 §22.10.2.3)")
+    fc_matrix_MPa: float | None = Field(default=None, gt=0, description="Ciclópeo: la matriz, ≥ 14 MPa (§22.10.1 a)")
+    unit_weight_kNm3: float = Field(default=23.0, gt=0)
+
+
+class PlainStripSearchInput(BaseModel):
+    B_min_m: float = Field(default=0.40, gt=0)
+    B_max_m: float = Field(default=1.50, gt=0)
+    B_step_m: float = Field(default=0.05, gt=0)
+    h_min_m: float = Field(default=0.30, gt=0)
+    h_max_m: float = Field(default=1.00, gt=0)
+    h_step_m: float = Field(default=0.10, gt=0)
+
+
+class PlainStripDesignRequest(BaseModel):
+    """Cimiento corrido de concreto simple o ciclópeo bajo un tramo de muro (Fase 14, E5; C1 a C3)."""
+
+    project_name: str = "Cimiento corrido sin nombre"
+    combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
+    label: str = Field(default="Tramo", min_length=1)
+    axis: Literal["X", "Y"]
+    start_m: float
+    end_m: float
+    across_m: float = 0.0
+    wall_thickness_m: float = Field(..., gt=0)
+    wall_type: Literal["MURO_ALBANILERIA", "MURO_CONCRETO"] = "MURO_ALBANILERIA"
+    rigid_body_declaration: Literal["CUERPO_RIGIDO"] | None = None
+    nodes: list[WallNodeInput] = Field(..., min_length=1)
+    plain_concrete: PlainConcreteInput
+    soil: SoilInput
+    B_m: float | None = Field(default=None, gt=0)
+    h_m: float | None = Field(default=None, gt=0)
+    search: PlainStripSearchInput = Field(default_factory=PlainStripSearchInput)
+    units: UnitsInput = Field(default_factory=UnitsInput)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        return request_with_unit_defaults(cls, data)
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "PlainStripDesignRequest":
+        _expandir_conjunto_estandar(self, [n.load_cases for n in self.nodes], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _dos_o_ninguna(self) -> "PlainStripDesignRequest":
+        if (self.B_m is None) != (self.h_m is None):
+            raise ValueError("Declare el ancho B y el espesor h, o ninguno para que los busque el programa.")
+        return self
+
+
+class PlainStripDesignResponse(BaseModel):
+    label: str
+    status: str | None
+    status_label: str
+    B_m: float | None
+    h_m: float | None
+    length_m: float
+    concrete_volume_m3: float | None
+    Mu_kNm_per_m: float | None
+    phiMn_kNm_per_m: float | None
+    Vu_kN_per_m: float | None
+    phiVn_kN_per_m: float | None
+    checks: list[DoubleEdgeCheckOut]
+    discard_reasons: list[str]
+    searched: bool
+    evaluated_count: int
+    search_note: str | None
+    stopped_because: str | None
+    hypotheses: list[str]
+
+
 class DoubleEdgeReportRequest(DoubleEdgeDesignRequest):
     alternative_id: str | None = None
 

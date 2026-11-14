@@ -307,6 +307,10 @@ def test_ninguna_entrada_de_traza_se_queda_sin_hipotesis():
     for c in BEAM_CASES:
         revisar(f"viga/{c.name}", _solve_beam(c)[1])
     revisar("eje_zapatas/muestra", _eje_de_muestra().trace)
+    from engine.foundation.plain_strip import solve_plain_strip
+    from tests.test_fase14_corrido_simple import CICLOPEO, KW, _tramo
+
+    revisar("corrido_simple/muestra", solve_plain_strip(_tramo(), 0.60, 0.40, concrete=CICLOPEO, **KW).trace)
 
     ids = sorted({i for _, i in huerfanas})
     assert not huerfanas, (
