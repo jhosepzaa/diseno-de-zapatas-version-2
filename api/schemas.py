@@ -1629,6 +1629,125 @@ class DoubleEdgeDesignRequest(BaseModel):
         return self
 
 
+class AxisFootingInput(ConnectedColumnInput):
+    """Una zapata del eje de zapatas conectadas (Fase 14, E1): su columna, en su posición de la planta.
+
+    `edge`: contra el lindero del INICIO (menor coordenada del eje) o del FIN, con la cara de la columna al ras.
+    `transverse_edge` (E4): contra un lindero perpendicular al eje, del lado MIN o MAX. Dimensiones: las tres o
+    ninguna; sin ellas, el programa las busca."""
+
+    along_m: float = Field(..., description="Coordenada del eje de la columna A LO LARGO del eje de la viga")
+    across_m: float = Field(..., description="Coordenada perpendicular; la misma en todas las columnas del eje")
+    edge: Literal["INICIO", "FIN"] | None = None
+    transverse_edge: Literal["MIN", "MAX"] | None = None
+    edge_clearance_m: float = Field(default=0.0, ge=0.0, description="Cara de la columna al borde de lindero; cero = al ras")
+    transverse_clearance_m: float = Field(default=0.0, ge=0.0)
+    B_m: float | None = Field(default=None, gt=0)
+    L_m: float | None = Field(default=None, gt=0)
+    h_m: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _tres_o_ninguna(self) -> "AxisFootingInput":
+        dadas = [v is not None for v in (self.B_m, self.L_m, self.h_m)]
+        if any(dadas) and not all(dadas):
+            raise ValueError(f"{self.label}: declare B, L y h, o ninguna para que las busque el programa.")
+        return self
+
+
+class FootingAxisSearchInput(BaseModel):
+    side_min_m: float = Field(default=0.80, gt=0)
+    side_max_m: float = Field(default=4.00, gt=0)
+    side_step_m: float = Field(default=0.10, gt=0)
+    h_min_m: float = Field(default=0.50, gt=0)
+    h_max_m: float = Field(default=1.20, gt=0)
+    h_step_m: float = Field(default=0.10, gt=0)
+    max_iterations: int = Field(default=60, gt=0, description="Tope de la búsqueda iterativa")
+    cover_override_mm: float | None = None
+    self_weight_dead_load_factor: float | None = None
+
+
+class FootingAxisDesignRequest(BaseModel):
+    """Eje de zapatas conectadas (Fase 14, decisiones E1, E2 y E4, `docs/fase14_cimentacion_como_sesion17.md`)."""
+
+    project_name: str = "Eje de zapatas sin nombre"
+    combination_definitions: list[CombinationDefinitionInput] | None = None
+    combination_set: Literal["E060_E030"] | None = Field(default=None, description=COMBINATION_SET_DESCRIPTION)
+    label: str = Field(default="Eje", min_length=1)
+    axis: Literal["X", "Y"]
+    footings: list[AxisFootingInput] = Field(..., min_length=2)
+    beam: ConnectingBeamInput
+    materials: MaterialsInput
+    soil: SoilInput
+    top_cover: TopCoverInput | None = None
+    search: FootingAxisSearchInput = Field(default_factory=FootingAxisSearchInput)
+    units: UnitsInput = Field(default_factory=UnitsInput)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _defectos_en_unidades(cls, data):
+        return request_with_unit_defaults(cls, data)
+
+    @model_validator(mode="after")
+    def _conjunto_estandar(self) -> "FootingAxisDesignRequest":
+        _expandir_conjunto_estandar(self, [f.load_cases for f in self.footings], self.soil)
+        return self
+
+    @model_validator(mode="after")
+    def _todas_o_ninguna(self) -> "FootingAxisDesignRequest":
+        dadas = {f.B_m is not None for f in self.footings}
+        if len(dadas) > 1:
+            raise ValueError("Declare las dimensiones de TODAS las zapatas del eje, o de ninguna.")
+        if any(f.element_type == "APOYO_SIN_SECCION" for f in self.footings):
+            raise ValueError("Un apoyo sin sección solo se admite en la zapata combinada (D13-6).")
+        return self
+
+
+class FootingAxisFootingOut(BaseModel):
+    label: str
+    B_m: float
+    L_m: float
+    h_m: float
+    center_x_m: float
+    center_y_m: float
+    column_offset_x_m: float
+    column_offset_y_m: float
+    rebar_x_label: str | None = None
+    rebar_y_label: str | None = None
+    status: str
+    status_label: str
+    discard_reasons: list[str] = []
+
+
+class FootingAxisBeamOut(BaseModel):
+    label: str
+    clear_span_m: float
+    free_span_m: float
+    Mu_negative_kNm: float
+    Mu_positive_kNm: float
+    Vu_kN: float
+    As_negative_m2: float
+    As_positive_m2: float
+    status: str
+    status_label: str
+
+
+class FootingAxisDesignResponse(BaseModel):
+    label: str
+    axis: str
+    status: str | None
+    status_label: str
+    footings: list[FootingAxisFootingOut]
+    beams: list[FootingAxisBeamOut]
+    concrete_volume_m3: float | None
+    checks: list[DoubleEdgeCheckOut]
+    discard_reasons: list[str]
+    searched: bool
+    search_iterations: int
+    search_note: str | None
+    stopped_because: str | None
+    hypotheses: list[str]
+
+
 class DoubleEdgeReportRequest(DoubleEdgeDesignRequest):
     alternative_id: str | None = None
 

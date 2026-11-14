@@ -226,6 +226,33 @@ UNIT_FIELDS["DoubleEdgeDesignRequest"] = {
 }
 
 
+UNIT_FIELDS["FootingAxisDesignRequest"] = {
+    "footings[].bx_m": "length",
+    "footings[].by_m": "length",
+    "footings[].along_m": "length",
+    "footings[].across_m": "length",
+    "footings[].edge_clearance_m": "length",
+    "footings[].transverse_clearance_m": "length",
+    "footings[].B_m": "length",
+    "footings[].L_m": "length",
+    "footings[].h_m": "length",
+    **_bloque_cargas("footings[]."),
+    "beam.b_m": "length",
+    "beam.h_m": "length",
+    "beam.d_m": "length",
+    "beam.soffit_above_base_m": "length",
+    "beam.concrete_unit_weight_kNm3": "unit_weight",
+    **_MATERIALES,
+    **_SUELO,
+    "search.side_min_m": "length",
+    "search.side_max_m": "length",
+    "search.side_step_m": "length",
+    "search.h_min_m": "length",
+    "search.h_max_m": "length",
+    "search.h_step_m": "length",
+}
+
+
 # --- Campos numéricos que NO se convierten, y por qué ---------------------------
 # Cada motivo se comprueba contra el código: o el campo es adimensional, o su
 # unidad es FIJA y no depende de lo que el usuario elija en los desplegables.
@@ -278,6 +305,15 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
         "beams[].depth_search.cover.explicit_mm": "recubrimiento SIEMPRE en mm (E.060 §7.7.1)",
         "beams[].depth_search.max_factor": "cociente del tope de búsqueda sobre h₀, adimensional",
         "top_n": "número de alternativas a devolver",
+        "combination_definitions[].factors": "factores de combinación, adimensionales",
+    },
+    "FootingAxisDesignRequest": {
+        **_ADIMENSIONALES_SUELO,
+        "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
+        "search.cover_override_mm": "recubrimiento SIEMPRE en mm (E.060 §7.7); no pasa por units.length",
+        "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
+        "search.max_iterations": "tope de iteraciones de la búsqueda, un conteo",
+        "beam.self_weight_dead_load_factor": "factor de carga muerta declarado por el proyectista, adimensional (TBD-C13)",
         "combination_definitions[].factors": "factores de combinación, adimensionales",
     },
     "BeamDesignRequest": {

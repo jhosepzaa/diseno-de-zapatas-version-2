@@ -31,6 +31,7 @@ from api.planta_agente import router as planta_agente_router
 from api.pendientes import router as pendientes_router
 from api.proyecto_planta import router as proyecto_planta_router
 from api.doble_lindero import router as doble_lindero_router
+from api.eje_zapatas import router as eje_zapatas_router
 from api.memoria_proyecto import router as memoria_proyecto_router
 from api.sitio_e030 import router as sitio_e030_router
 from engine.codes.peru.rebar_catalog_peru import REBAR_CATALOG
@@ -74,6 +75,7 @@ app.include_router(sitio_e030_router)
 app.include_router(pendientes_router)
 app.include_router(proyecto_planta_router)
 app.include_router(doble_lindero_router)
+app.include_router(eje_zapatas_router)
 app.include_router(memoria_proyecto_router)
 
 app.add_middleware(
@@ -142,6 +144,7 @@ _PETICIONES_CON_UNIDADES: dict[str, type] = {
     "combinada": schemas.CombinedDesignRequest,
     "corrida": schemas.StripDesignRequest,
     "doble_lindero": schemas.DoubleEdgeDesignRequest,
+    "eje_zapatas": schemas.FootingAxisDesignRequest,
     "conectada": schemas.ConnectedDesignRequest,
     "viga": schemas.BeamDesignRequest,
 }

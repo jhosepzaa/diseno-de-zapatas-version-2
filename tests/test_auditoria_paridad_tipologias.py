@@ -75,7 +75,7 @@ def _ids(entradas) -> set[str]:
 @pytest.fixture(scope="module")
 def ids_por_tipologia() -> dict[str, set[str]]:
     """Los ids de traza que cada tipología emite, recogidos de sus casos congelados."""
-    salida = {"aislada": set(), "combinada": set(), "conectada": set()}
+    salida = {"aislada": set(), "combinada": set(), "conectada": set(), "eje_zapatas": set()}
     for c in CASES:
         salida["aislada"] |= _ids(_evaluate(c).trace.entries)
     for c in COMBINED_CASES:
@@ -84,7 +84,16 @@ def ids_por_tipologia() -> dict[str, set[str]]:
         if c.expects_rejection:
             continue
         salida["conectada"] |= _ids(_solve_conectada(c).trace.entries)
+    # Fase 14 (2026-11-13): el eje de zapatas conectadas, cuarta forma de resolver columnas aisladas.
+    salida["eje_zapatas"] |= _ids(_eje_de_muestra().trace.entries)
     return salida
+
+
+def _eje_de_muestra():
+    from engine.foundation.footing_axis import solve_footing_axis
+    from tests.test_fase14_eje_zapatas import GEO3, _suelo_y_materiales, _tres
+
+    return solve_footing_axis(_tres(transversal="MIN"), GEO3, **_suelo_y_materiales())
 
 
 @pytest.mark.parametrize("check_id", sorted(COMUNES_A_LAS_TRES))
@@ -297,6 +306,7 @@ def test_ninguna_entrada_de_traza_se_queda_sin_hipotesis():
             revisar(f"conectada/{c.name}", _solve_conectada(c).trace)
     for c in BEAM_CASES:
         revisar(f"viga/{c.name}", _solve_beam(c)[1])
+    revisar("eje_zapatas/muestra", _eje_de_muestra().trace)
 
     ids = sorted({i for _, i in huerfanas})
     assert not huerfanas, (
