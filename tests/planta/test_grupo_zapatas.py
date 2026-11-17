@@ -35,24 +35,26 @@ def sistema(proyecto):
 
 def test_un_solo_sistema_cubre_todos_los_elementos(proyecto, sistema):
     assert sistema.miembros == sorted(e.id for e in proyecto.elementos)
-    assert len(sistema.zapatas) == 21 and len(sistema.vigas) == 28
+    # 21 zapatas antes del núcleo; las dos bajo los muros cortos 4 y 5 son ahora una (decisión A, 2026-11-17), y la viga
+    # de la escalera entre ellas queda dentro de esa zapata.
+    assert len(sistema.zapatas) == 20 and len(sistema.vigas) == 27
 
 
 def test_zapata_bajo_muro_en_las_lineas_de_un_solo_pano(sistema):
     piezas = {z["label"]: z["miembros"] for z in sistema.zapatas if z["pieza"]}
-    assert piezas == {"linea_3_P1": ["95", "linea_3_P1", "96"], "linea_4_P1": ["105", "linea_4_P1", "106"],
-                      "linea_5_P1": ["115", "linea_5_P1", "116"]}
-    # Sus columnas son cargas sobre esa zapata, en su posición real.
+    assert piezas == {"linea_3_P1": ["95", "linea_3_P1", "96"],
+                      "linea_4_P1": ["105", "106", "115", "116", "linea_4_P1", "linea_5_P1"]}
+    # Sus columnas, el otro muro del núcleo y la escalera son cargas sobre esa zapata, en su posición real.
     en_pieza = {c["label"]: c["footing"] for c in sistema.cargas if c.get("footing")}
     assert en_pieza == {"95": "linea_3_P1", "96": "linea_3_P1", "105": "linea_4_P1", "106": "linea_4_P1",
-                        "115": "linea_5_P1", "116": "linea_5_P1"}
+                        "115": "linea_4_P1", "116": "linea_4_P1", "linea_5_P1": "linea_4_P1", "125": "linea_4_P1"}
 
 
 def test_muros_de_lindero_y_escalera_descansan_en_vigas(sistema):
     sobre = {c["label"]: (c["beam"], c["kind"]) for c in sistema.cargas if c.get("beam")}
     assert sobre["linea_1_P5"] == ("V 16-6", "UNIFORME") and sobre["linea_2_P1"] == ("V 61-51", "UNIFORME")
-    assert sobre["125"] == ("V 105-115", "PUNTUAL")              # la escalera, entre las dos zapatas bajo muro
-    assert len(sobre) == 11                                      # diez paños de las líneas 1 y 2, y la escalera
+    assert "125" not in sobre                                    # la escalera cae dentro de la zapata del núcleo
+    assert len(sobre) == 10                                      # diez paños de las líneas 1 y 2
 
 
 def test_reglas_de_las_vigas(sistema):
@@ -61,9 +63,10 @@ def test_reglas_de_las_vigas(sistema):
     assert "R-T" in por["V 96-66"]["regla"] or "R-L" in por["V 96-66"]["regla"]   # la del muro corto, atada a la 66
     assert {"V 79-84", "V 89-94"} <= set(por)                    # E1: el eje se une entero entre los dos linderos
     assert all(v["rigid"] for v in sistema.vigas)                # aquí todas atan: las del muro también son de lindero
-    # Entre dos zapatas, una sola viga: las dos piezas del núcleo quedan unidas por la que carga la escalera.
-    assert sum(1 for v in sistema.vigas if {v["a"], v["b"]} == {"linea_4_P1", "linea_5_P1"}) == 1
-    assert set(sistema.reglas) >= {"D13-1", "R-A", "R-L", "R-M", "R-T"}
+    # El núcleo: una zapata, sin vigas entre sus muros; se ata al resto por las vigas de sus columnas.
+    assert not any(v["a"] == v["b"] for v in sistema.vigas)
+    assert sum(1 for v in sistema.vigas if "linea_4_P1" in (v["a"], v["b"])) >= 2
+    assert set(sistema.reglas) >= {"D13-1", "R-L", "R-M", "R-T"}
 
 
 def test_la_peticion_derivada_es_la_del_motor_y_derivar_es_idempotente(proyecto, sistema):
@@ -71,14 +74,14 @@ def test_la_peticion_derivada_es_la_del_motor_y_derivar_es_idempotente(proyecto,
     pet = grupo_zapatas.derivar(proyecto, sistema.miembros, base)
     dto, faltan = motor.validar_peticion("grupo_zapatas", pet)
     assert faltan == [] and dto is not None
-    assert len(dto.footings) == 21 and len(dto.beams) == 28 and len(dto.extra_loads) == 17
+    assert len(dto.footings) == 20 and len(dto.beams) == 27 and len(dto.extra_loads) == 18   # + el muro 5 sobre el núcleo
     assert dto.search.grow_beams and dto.search.prune
     assert dto.beam.stiffness_declaration == "NO_EVALUADA"       # nunca se supone la declaración de §15.2.6
     assert all(not f.tension_punching_declared for f in dto.footings)
     assert dto.uplift_rejection == "TODAS"                       # el criterio estricto, mientras nadie declare otro
-    pieza = next(f for f in dto.footings if f.label == "linea_4_P1")
+    pieza = next(f for f in dto.footings if f.label == "linea_3_P1")      # zapata bajo muro (el 4 es ahora el núcleo)
     assert pieza.element_type == "MURO_ALBANILERIA" and not pieza.beam_takes_flexure
-    assert pieza.by_m == pytest.approx(2.50) and pieza.bx_m == pytest.approx(0.24)
+    assert pieza.bx_m == pytest.approx(0.24)
     # Esquina del lote: al ras en X y en Y.
     esquina = next(f for f in dto.footings if f.label == "6")
     assert (esquina.edge_x, esquina.edge_y) == ("MIN", "MAX")
@@ -97,7 +100,7 @@ def test_las_declaraciones_salen_de_la_plantilla_del_proyecto(proyecto, sistema)
     assert dto.beam.stiffness_declaration == "DECLARADA_POR_PROYECTISTA"
     assert all(f.tension_punching_declared for f in dto.footings)
     assert dto.uplift_rejection == "SERVICIO"
-    supuestos = grupo_zapatas.trazas(proyecto, pet, "T")
+    supuestos = [t for t in grupo_zapatas.trazas(proyecto, pet, "T") if "nucleo" not in t.id]
     assert supuestos and all(t.status is CheckStatus.INFO for t in supuestos)
     assert all(t.hypotheses for t in supuestos)
 
@@ -160,7 +163,7 @@ def test_placas_de_etabs_se_tratan_como_muros_y_forman_lineas():
     sistemas, fuera = grupo_zapatas.sistemas(p)
     assert fuera == {} and len(sistemas) == 1
     s = sistemas[0]
-    assert {z["label"] for z in s.zapatas if z["pieza"]} == {"MY3-1", "MY4-1", "MY5-1"}
+    assert {z["label"] for z in s.zapatas if z["pieza"]} == {"MY3-1", "MY4-1"}          # MY4 y MY5: un núcleo
     sobre = {c["label"]: c["beam"] for c in s.cargas if c.get("beam")}
     assert sobre["MY1-1"] == "V 56-46" and sobre["MY2-5"] == "V 21-11"     # los tramos de una recta forman la línea
     assert not any(z["label"].startswith(("MY1", "MY2")) for z in s.zapatas)
@@ -185,3 +188,29 @@ def test_la_zapata_de_partida_nunca_es_mas_chica_que_su_elemento():
     assert g.L_m >= 4.6 + 0.1 - 1e-9 and g.B_m < g.L_m                      # alargada, y la placa cabe con su holgura
     assert minimum_sides(lay.footings[0], s)[1] == pytest.approx(4.7)
     assert maximum_sides(lay.footings[0], s)[1] == pytest.approx(4.7)       # el tope no deja la placa fuera
+
+
+def test_el_nucleo_lleva_una_sola_zapata_combinada(proyecto, sistema):
+    """Decisión A del proyectista (2026-11-17): dos zapatas bajo muro que las reglas unirían por dos pares de columnas
+    distintos (105–115 por la escalera y 106–116 por la tracción) se funden en una zapata bajo todo el núcleo. Caja
+    escrita a mano: muros de 0,24 en x = 2,30 y 4,60, columnas de 0,25 × 0,25 en x = 2,323 y 4,575, y = 5,65 y 7,90."""
+    z = next(z for z in sistema.zapatas if z["label"] == "linea_4_P1")
+    assert z["nucleo"] == ["linea_4_P1", "linea_5_P1"]
+    assert z["x"] - z["bx"] / 2 == pytest.approx(2.30 - 0.12, abs=1e-3)      # cara exterior del muro 4
+    assert z["x"] + z["bx"] / 2 == pytest.approx(4.60 + 0.12, abs=1e-3)      # cara exterior del muro 5
+    assert z["y"] - z["by"] / 2 == pytest.approx(5.65 - 0.125, abs=1e-3)
+    assert z["y"] + z["by"] / 2 == pytest.approx(7.90 + 0.125, abs=1e-3)
+    base = grupo_zapatas.base_de_sistema(proyecto, sistema)
+    pet = grupo_zapatas.derivar(proyecto, sistema.miembros, base)
+    f = next(f for f in pet["footings"] if f["label"] == "linea_4_P1")
+    assert f["element_type"] == "PLACA" and (f["x_m"], f["y_m"]) == (pytest.approx(z["x"]), pytest.approx(z["y"]))
+    # La carga del muro principal, trasladada al centro de la caja: Mx = Mx0 + P·dx (E.050 art. 28.1).
+    muro = proyecto.elemento("linea_4_P1")
+    for c in f["load_cases"]:
+        c0 = next(x for x in muro.cargas if x.tipo == c["name"])
+        assert c["P_kN"] == c0.P_kN
+        assert c["Mx_kNm"] == pytest.approx(c0.Mx_kNm + c0.P_kN * (muro.x_m - z["x"]), abs=1e-6)
+        assert c["My_kNm"] == pytest.approx(c0.My_kNm + c0.P_kN * (muro.y_m - z["y"]), abs=1e-6)
+    # La losa entre los muros todavía no se verifica: NO VERIFICADA con TBD-C18, nunca conforme.
+    t = next(t for t in grupo_zapatas.trazas(proyecto, pet, "T") if t.id.endswith("nucleo_linea_4_P1"))
+    assert t.status is CheckStatus.NOT_VERIFIED and t.open_tbd == "TBD-C18"

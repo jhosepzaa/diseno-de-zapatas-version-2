@@ -322,3 +322,29 @@ en 4,00 m, de modo que la placa no cabía en su propia zapata.
 - Búsqueda: dos zapatas unidas por una viga pueden tocarse (la viga queda embebida); el ajuste inicial achica la
   zapata con más área de sobra respecto de la que pide su carga; una zapata que falla puede hacer ceder sitio a una
   vecina que no falla; el desarrollo de la barra en una dirección sin borde sí se persigue creciendo.
+
+## 10. Proyecto «16-11» importado del EDB y núcleo con una sola zapata (2026-11-17)
+
+Pedido: «cuando pongo proponer toda la cimentación aún no me cumple». Diagnóstico sobre el archivo del proyectista:
+
+- **Faltaba el apoyo de la escalera** (nudo 125 de ETABS, sin columna ni muro): no se importó y su carga se perdió.
+  Señal: el sismo SX de todos los elementos sumaba 20,9 tonf (en el proyecto anterior, 0,1). Ese apoyo era el que hacía
+  poner la viga entre 105–115 (C20–C21 en el 16-11).
+- **Los muros entraron como placas**: el lector no miraba el material.
+- Sin esa viga, las zapatas bajo los muros MY4 y MY5 quedaban atadas solo por C19–C22: con el sismo en servicio C20 y C21
+  quedan en tracción, la pieza cabecea (las vigas no toman torsión, E7) y despega; con E10 el sistema se rechazaba.
+- Dos vigas rígidas entre las mismas dos piezas no sirven: el reparto del momento entre ellas no tiene solución única
+  (la parrilla lo informa como mecanismo o vigas redundantes).
+
+Decisión del proyectista, **A**: el núcleo lleva **una sola zapata combinada** bajo sus muros y columnas. Regla del
+programa: dos zapatas bajo muro que las reglas unirían por dos pares de columnas distintos se funden
+(`planta/grupo_zapatas.py`). La sección es la caja de muros y columnas; la carga del muro principal se traslada al
+centro de la caja (E.050 art. 28.1) y lo demás llega como carga sobre la zapata. El tramo de losa entre los muros
+(E.060 §15.4.1) aún no se verifica: **TBD-C18**, NO VERIFICADO.
+
+Además: el lector lee el material de los muros (albañilería → muro, concreto → placa); «Preparar EDB» marca solos los
+muros de albañilería y los apoyos sin elemento; la propuesta avisa si las cargas del sismo no suman casi cero.
+
+Resultado del 16-11 con la regla: un sistema de 20 zapatas, núcleo de 3,60 × 3,70 m; 64,2 m³ tal como está el archivo
+(sin escalera, 24 vigas) y 63,0 m³ con la escalera (26 vigas). Todos los elementos cubiertos. Las decisiones quedaron
+para el agente en `docs/criterios_diseno_para_agente.md` §6.

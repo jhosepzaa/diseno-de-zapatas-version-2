@@ -94,3 +94,7 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
 - `planta/total.py`: aviso de diagnóstico si las cargas verticales del sismo no suman casi cero (falta un apoyo,
   típicamente la escalera); no cambia estados. Texto más claro del aviso de lectura EDB sin preparar.
 - Pruebas: `tests/etabs/test_elementos_material.py`.
+- (mismo día, decisión A del proyectista) `planta/grupo_zapatas.py`: el núcleo —dos zapatas bajo muro que las reglas
+  unirían por dos pares de columnas— se funde en una zapata combinada; traza NO VERIFICADA con TBD-C18 para la losa
+  entre los muros. El agente debe cargar `docs/criterios_diseno_para_agente.md` §6 (decisiones de este día para todos
+  los proyectos). Pruebas: `tests/planta/test_grupo_zapatas.py::test_el_nucleo_lleva_una_sola_zapata_combinada`.

@@ -123,3 +123,26 @@ Decidido el 2026-11-14: la sección crítica del cortante del corrido simple va 
   tracción (L9), despegue en resistencia, supuestos constructivos. Sin declarar, el resultado se calcula igual y queda
   NO VERIFICADO.
 - **Resultado del edificio de 4 niveles**: 21 zapatas, 28 vigas, 56,4 m³; todos los elementos cubiertos.
+
+## 6. Lo aprendido el 2026-11-17 (proyecto «16-11», importado de un EDB)
+
+El proyectista pidió que estas decisiones las aprenda el agente: valen para TODOS los proyectos, no solo para este.
+
+- **Qué es cada muro lo dice el material de ETABS.** Albañilería («Masonry») → muro de albañilería (MURO_ALBANILERIA:
+  sección crítica entre el eje y la cara, E.060 §15.4.2); concreto → placa. El lector lo hace solo; el agente no lo
+  vuelve a preguntar. Si el modelo no tiene material legible, lo dice y propone placa.
+- **Ningún apoyo de ETABS se queda fuera.** Un nudo con restricción y sin columna ni muro (la escalera, típicamente)
+  lleva carga: se incorpora como apoyo sin sección. Señal para el agente: en un caso lateral (SX, SY) las reacciones
+  verticales de todos los apoyos suman casi cero; si la suma de los elementos del proyecto no se anula, falta un apoyo.
+  En el 16-11 el sismo SX sumaba 20,9 tonf: faltaba el nudo 125 de la escalera.
+- **Un núcleo lleva una sola zapata combinada** (decisión A del proyectista). Dos muros cortos paralelos con columnas
+  en sus extremos (caja de ascensor o escalera) no se cimientan con dos zapatas bajo muro unidas por vigas: el sismo los
+  pone en tracción alternada y, unidas por un solo extremo, cabecean y despegan; unidas por dos vigas rígidas, el
+  reparto del momento entre ellas no tiene solución única. Regla del programa: dos zapatas bajo muro que las reglas
+  unirían por dos pares de columnas distintos se funden en una zapata bajo todo el núcleo.
+- **Pendiente del núcleo (TBD-C18):** el motor diseña esa zapata con la caja del núcleo como sección maciza; la losa
+  entre los muros (E.060 §15.4.1, momento de las fuerzas a un lado de cada plano) aún no se verifica y queda NO
+  VERIFICADA. El agente lo dice; no lo presenta como conforme.
+- **No corregir error por error: revisar la entrada primero.** Antes de proponer, el agente comprueba que las cargas
+  cuadren (sismo ≈ 0, ningún apoyo sin elemento), que cada muro tenga su tipo y que las declaraciones del panel estén
+  marcadas; los problemas de datos se explican en lenguaje llano antes de calcular.
