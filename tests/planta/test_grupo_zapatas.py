@@ -139,3 +139,49 @@ def test_huellas_de_zapatas_y_vigas():
     xs = [p[0] for p in hs[1].vertices]
     ys = [p[1] for p in hs[1].vertices]
     assert (min(xs), max(xs)) == (2.0, 5.0) and (min(ys), max(ys)) == (pytest.approx(1.875), pytest.approx(2.125))
+
+
+def _como_etabs(datos):
+    """Los muros como llegan de ETABS antes de declararlos: placas sin línea de origen, partidas «MY1-1», «MY1-2»."""
+    for e in datos["elementos"]:
+        if e["tipo"] == "muro":
+            linea, pano = e["id"].split("_P")
+            e.update(tipo="placa", id=f"MY{linea.split('_')[1]}-{pano}", confinado=None, linea_fuente=None,
+                     vertical_bar=None, vertical_bar_hooked=None, vertical_bar_origin=None, vertical_bar_hooked_origin=None)
+    return datos
+
+
+def test_placas_de_etabs_se_tratan_como_muros_y_forman_lineas():
+    """Defecto del 2026-11-16: «MY1-1: la columna no cabe en la zapata 4.00 × 4.00 m». La placa larga entraba como
+    columna con zapata cuadrada propia. Ahora una placa esbelta entre dos columnas es un muro para las reglas."""
+    datos = json.loads(PROYECTO.read_text(encoding="utf-8"))
+    datos["grupos"] = []
+    p = total.preparar(_como_etabs(datos))
+    sistemas, fuera = grupo_zapatas.sistemas(p)
+    assert fuera == {} and len(sistemas) == 1
+    s = sistemas[0]
+    assert {z["label"] for z in s.zapatas if z["pieza"]} == {"MY3-1", "MY4-1", "MY5-1"}
+    sobre = {c["label"]: c["beam"] for c in s.cargas if c.get("beam")}
+    assert sobre["MY1-1"] == "V 56-46" and sobre["MY2-5"] == "V 21-11"     # los tramos de una recta forman la línea
+    assert not any(z["label"].startswith(("MY1", "MY2")) for z in s.zapatas)
+    pet = grupo_zapatas.derivar(p, s.miembros, grupo_zapatas.base_de_sistema(p, s))
+    dto, faltan = motor.validar_peticion("grupo_zapatas", pet)
+    assert faltan == []
+    assert next(f for f in dto.footings if f.label == "MY4-1").element_type == "PLACA"
+
+
+def test_la_zapata_de_partida_nunca_es_mas_chica_que_su_elemento():
+    from engine.foundation.footing_group import FootingGroupSearch, initial_group_geometry, maximum_sides, minimum_sides
+    from tests.test_fase14_grupo_zapatas import COL, SUELO, VIGA, _cargas
+    from engine.foundation.footing_group import FootingGroupLayout, GroupBeam, GroupFooting
+
+    placa = COL.model_copy(update={"bx_m": 0.15, "by_m": 4.6})
+    lay = FootingGroupLayout(label="p", footings=[
+        GroupFooting(label="P", column=placa, loads=_cargas(300.0), x_m=0.0, y_m=0.0, edge_y="MAX", clearance_y_m=0.05),
+        GroupFooting(label="C", column=COL, loads=_cargas(200.0), x_m=5.0, y_m=0.0)],
+        beams=[GroupBeam(label="V", a="P", b="C", spec=VIGA)])
+    s = FootingGroupSearch(side_max_m=4.0)
+    g = initial_group_geometry(lay, s, SUELO)["P"]
+    assert g.L_m >= 4.6 + 0.1 - 1e-9 and g.B_m < g.L_m                      # alargada, y la placa cabe con su holgura
+    assert minimum_sides(lay.footings[0], s)[1] == pytest.approx(4.7)
+    assert maximum_sides(lay.footings[0], s)[1] == pytest.approx(4.7)       # el tope no deja la placa fuera

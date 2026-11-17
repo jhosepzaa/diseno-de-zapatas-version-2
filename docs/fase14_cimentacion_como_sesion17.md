@@ -303,3 +303,22 @@ Un sistema: 21 zapatas (18 de columna y 3 bajo muro), 28 vigas, 17 cargas sobre 
 cubiertos, sin interferencias; 56,4 m³ de concreto y 1662 kg de acero de parrillas inferiores. Sin las declaraciones
 queda NO VERIFICADA (rigidez, L9, despegue en resistencia, supuestos). Proponer tarda unos 5 minutos; aplicar,
 rediseñar y la memoria, segundos.
+
+### 9.6 Defecto del 2026-11-16: «MY1-1: la columna no cabe en la zapata 4.00 × 4.00 m»
+
+**Causa.** Al leer el modelo de ETABS los muros entran como placas («MY1-1», «MY1-2»: el pier MY1 partido por las
+columnas intermedias) y sin línea de origen; pasan a muros de albañilería solo con «Preparar EDB». La regla T5 trataba
+toda placa como una columna con zapata propia: una placa de ~4 m recibía una zapata cuadrada y la búsqueda la topaba
+en 4,00 m, de modo que la placa no cabía en su propia zapata.
+
+**Corrección.**
+- Una placa esbelta (largo ≥ 4 veces el espesor) que llega a columnas por sus dos extremos se trata como muro en T5:
+  zapata bajo placa si su línea tiene un solo tramo, o apoyada en la viga entre sus columnas si tiene varios. Su tipo
+  de elemento sigue siendo PLACA (sección crítica en la cara, P12-1). Una placa suelta sigue siendo una columna
+  alargada con zapata propia.
+- Sin línea de origen, los tramos de una misma recta forman la línea (MY1-1 … MY1-5).
+- La zapata de partida y el tope de la búsqueda nunca son menores que su elemento con la holgura; un elemento alargado
+  parte con una zapata alargada.
+- Búsqueda: dos zapatas unidas por una viga pueden tocarse (la viga queda embebida); el ajuste inicial achica la
+  zapata con más área de sobra respecto de la que pide su carga; una zapata que falla puede hacer ceder sitio a una
+  vecina que no falla; el desarrollo de la barra en una dirección sin borde sí se persigue creciendo.

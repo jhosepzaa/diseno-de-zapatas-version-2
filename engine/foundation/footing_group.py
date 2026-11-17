@@ -285,7 +285,10 @@ def _huellas(layout: FootingGroupLayout, geometry: dict[str, GroupFootingGeometr
 
 
 def conflicting_pairs(layout: FootingGroupLayout, geometry: dict[str, GroupFootingGeometry]) -> list[tuple[str, str, str]]:
-    """(zapata, zapata, motivo) de las que se superponen y de las vigas sin vano libre entre sus zapatas."""
+    """(zapata, zapata, motivo) de las que se superponen o salen del lote.
+
+    Dos zapatas unidas por una viga pueden llegar a tocarse: la viga queda embebida en ellas, sin vano libre, y eso no
+    es un conflicto (hasta el 2026-11-16 lo era, y bloqueaba la búsqueda de una zapata bajo muro). Superponerse sí."""
     _, h = _huellas(layout, geometry)
     lista = list(h.values())
     malos = []
@@ -293,10 +296,6 @@ def conflicting_pairs(layout: FootingGroupLayout, geometry: dict[str, GroupFooti
         for b in lista[i + 1:]:
             if (abs(a.xc_m - b.xc_m) < (a.Bx_m + b.Bx_m) / 2 - 1e-9) and (abs(a.yc_m - b.yc_m) < (a.Ly_m + b.Ly_m) / 2 - 1e-9):
                 malos.append((a.label, b.label, f"las zapatas {a.label} y {b.label} se superponen"))
-    for v in layout.beams:
-        s0, s1 = _vano_libre(layout, h, v)
-        if s1 <= s0 + 1e-9:
-            malos.append((v.a, v.b, f"la viga {v.label} no tiene vano libre"))
     if layout.site_limits is not None:
         x0, x1, y0, y1 = layout.site_limits
         for a in lista:
@@ -658,7 +657,7 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
     estado = CheckStatus.worst([e.status for e in traza.entries] + [c.overall_status for c in zapatas.values()]
                                + [b.design.status for b in disenos])
     volumen = sum(g.B_m * g.L_m * g.h_m for g in geometry.values()) + sum(
-        v.spec.b_m * v.spec.h_m * (b.end_m - b.start_m) for v, b in zip(layout.beams, disenos))
+        v.spec.b_m * v.spec.h_m * max(b.end_m - b.start_m, 0.0) for v, b in zip(layout.beams, disenos))
     return FootingGroupResult(
         layout=layout, geometry=dict(geometry), footings=zapatas, placements=colocaciones, footprints=huellas,
         beams=tuple(disenos), solutions=soluciones, types=tipos, corrected=corregidas, trace=traza,
@@ -763,6 +762,7 @@ def _local_demand(layout, v, gv, peso, con_composicion):
 # El desarrollo de la parrilla inferior con la columna contra un borde no mejora al crecer: la barra solo dispone del
 # ancho de la columna hacia el lindero (E.060 §15.6.2, «a cada lado»), y una zapata mayor pide barras mayores. Se
 # resuelve con gancho, barra menor o columna mayor: datos del proyectista, no geometría que la búsqueda pueda elegir.
+MAX_CESIONES = 12   # veces que una zapata puede hacer ceder sitio a la misma vecina (evita la oscilación)
 DEVELOPMENT_IDS = frozenset({"development_x", "development_y", "rebar_options_development_x",
                              "rebar_options_development_y"})
 SEARCH_NOTE = (
@@ -806,27 +806,59 @@ class FootingGroupSearchResult:
     stopped_because: str
 
 
+def minimum_sides(f: GroupFooting, search) -> tuple[float, float]:
+    """(B, L) mínimos de la zapata: su elemento con la holgura declarada, y no menos que el mínimo de la búsqueda.
+
+    Redondeados hacia arriba al paso. Un elemento largo (una placa, una zapata bajo muro) puede pasar del tope de la
+    búsqueda: el tope no puede dejar al elemento fuera de su propia zapata."""
+    redondear = lambda v: round(math.ceil(v / search.side_step_m - 1e-9) * search.side_step_m, 9)  # noqa: E731
+    hx = f.clearance_x_m if f.edge_x else 0.0
+    hy = f.clearance_y_m if f.edge_y else 0.0
+    return (max(search.side_min_m, redondear(f.column.bx_m + 2 * hx)),
+            max(search.side_min_m, redondear(f.column.by_m + 2 * hy)))
+
+
+def maximum_sides(f: GroupFooting, search) -> tuple[float, float]:
+    b, l = minimum_sides(f, search)
+    return max(search.side_max_m, b), max(search.side_max_m, l)
+
+
 def initial_group_geometry(layout: FootingGroupLayout, search: FootingGroupSearch, soil: SoilProfile):
+    """Área de servicio sobre q_adm. Cuadrada si el elemento cabe; si es alargado, a lo largo del elemento y con el
+    ancho que complete el área."""
     salida = {}
     for f in layout.footings:
         P = max((c.P_kN for c in f.loads.service), default=0.0)
-        lado = math.sqrt(max(P, 0.0) / soil.qadm_kPa) if soil.qadm_kPa > 0 else search.side_min_m
-        lado = max(lado, search.side_min_m, f.column.bx_m, f.column.by_m)
-        lado = min(round(math.ceil(lado / search.side_step_m - 1e-9) * search.side_step_m, 9), search.side_max_m)
-        salida[f.label] = GroupFootingGeometry(B_m=lado, L_m=lado, h_m=search.h_min_m)
+        area = max(P, 0.0) / soil.qadm_kPa if soil.qadm_kPa > 0 else 0.0
+        b_min, l_min = minimum_sides(f, search)
+        b_max, l_max = maximum_sides(f, search)
+        redondear = lambda v: round(math.ceil(v / search.side_step_m - 1e-9) * search.side_step_m, 9)  # noqa: E731
+        lado = math.sqrt(area)
+        B, L = max(lado, b_min), max(lado, l_min)
+        if L > lado and B * L > area:        # alargado en Y: el largo lo pone el elemento
+            B = max(b_min, area / L)
+        elif B > lado and B * L > area:      # alargado en X
+            L = max(l_min, area / B)
+        salida[f.label] = GroupFootingGeometry(B_m=min(redondear(B), b_max), L_m=min(redondear(L), l_max),
+                                               h_m=search.h_min_m)
     return salida
 
 
-def _fit_initial_geometry(layout: FootingGroupLayout, search: FootingGroupSearch, geo: dict) -> None:
-    """Si los cuadrados de partida chocan (columnas cercanas), encoge el mayor de cada par, paso a paso y sin bajar del
-    mínimo ni de la columna con su holgura, hasta que quepan. La presión la corrige después la búsqueda."""
+def _fit_initial_geometry(layout: FootingGroupLayout, search: FootingGroupSearch, geo: dict,
+                          soil: SoilProfile | None = None) -> None:
+    """Si las zapatas de partida chocan (columnas cercanas), encoge, de cada par, la que tiene más área de sobra
+    respecto de la que pide su carga de servicio (P/q_adm), paso a paso y sin bajar del mínimo ni de su elemento con la
+    holgura, hasta que quepan. Así una zapata bajo muro, que pide mucha área, no cede su sitio a una columna liviana.
+    La presión la corrige después la búsqueda."""
     por = {f.label: f for f in layout.footings}
 
+    def pedida(k):
+        if soil is None or soil.qadm_kPa <= 0:
+            return 1.0
+        return max(max((c.P_kN for c in por[k].loads.service), default=0.0) / soil.qadm_kPa, 1e-6)
+
     def minimo(k, lado):
-        f = por[k]
-        c, hol = (f.column.bx_m, f.clearance_x_m if f.edge_x else 0.0) if lado == "B_m" else (
-            f.column.by_m, f.clearance_y_m if f.edge_y else 0.0)
-        return max(search.side_min_m, c + 2 * hol)
+        return minimum_sides(por[k], search)[0 if lado == "B_m" else 1]
 
     for _ in range(2000):
         pares = conflicting_pairs(layout, geo)
@@ -834,7 +866,7 @@ def _fit_initial_geometry(layout: FootingGroupLayout, search: FootingGroupSearch
             return
         cambio = False
         for a, b, _ in pares:
-            for k in sorted((a, b), key=lambda k: -geo[k].B_m * geo[k].L_m):
+            for k in sorted((a, b), key=lambda k: -geo[k].B_m * geo[k].L_m / pedida(k)):
                 g = geo[k]
                 nuevo = {lado: max(round(getattr(g, lado) - search.side_step_m, 9), minimo(k, lado)) for lado in ("B_m", "L_m")}
                 if nuevo["B_m"] < g.B_m - 1e-9 or nuevo["L_m"] < g.L_m - 1e-9:
@@ -911,7 +943,7 @@ def _prune(layout, geo: dict, r, search, kw):
 
 def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, **kw) -> FootingGroupSearchResult:
     geo = initial_group_geometry(layout, search, kw["soil"])
-    _fit_initial_geometry(layout, search, geo)
+    _fit_initial_geometry(layout, search, geo, kw["soil"])
     historia = []
     encogidas: set[str] = set()
     angostas: dict[str, str] = {}
@@ -948,23 +980,59 @@ def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, *
                                                      for x in layout.beams]})
         return True
 
-    def crecer_planta(k, solo=None):
+    cesiones: dict[tuple[str, str], int] = {}
+    protegidas: set[str] = set()
+
+    def ceder(k, cambio) -> bool:
+        """`k` quiere crecer con `cambio` y choca: las vecinas con las que choca, si no fallan, se achican un paso en la
+        misma dirección. Se acepta solo si así desaparece todo choque de `k`."""
+        g = geo[k]
+        nueva = g.model_copy(update=cambio)
+        prueba = dict(geo, **{k: nueva})
+        otras = {b if a == k else a for a, b, m in conflicting_pairs(layout, prueba) if k in (a, b) and a != b}
+        if not otras or any(j in protegidas or cesiones.get((k, j), 0) >= MAX_CESIONES for j in otras):
+            return False
+        for j in otras:
+            gj = prueba[j]
+            fj = next(x for x in layout.footings if x.label == j)
+            pisos = dict(zip(("B_m", "L_m"), minimum_sides(fj, search)))
+            menos = {lado: max(round(getattr(gj, lado) - search.side_step_m, 9), pisos[lado]) for lado in cambio}
+            if all(abs(menos[lado] - getattr(gj, lado)) < 1e-9 for lado in menos):
+                return False
+            prueba[j] = gj.model_copy(update=menos)
+        if any(k in (a, b) for a, b, _ in conflicting_pairs(layout, prueba)):
+            return False
+        for j in otras:
+            geo[j] = prueba[j]
+            cesiones[(k, j)] = cesiones.get((k, j), 0) + 1
+        geo[k] = nueva
+        return True
+
+    def crecer_planta(k, solo=None, ceder_sitio=False):
         # Primero las dos dimensiones; si choca con una vecina, solo la que quepa (zapata rectangular). Una dimensión
         # que el despegue pidió no agrandar (`angostas`) no crece. `solo`: crecer únicamente esa dimensión.
         g = geo[k]
-        mas = lambda v: min(round(v + search.side_step_m, 9), search.side_max_m)  # noqa: E731
-        opciones = ({"B_m": mas(g.B_m), "L_m": mas(g.L_m)}, {"B_m": mas(g.B_m)}, {"L_m": mas(g.L_m)})
+        tope = dict(zip(("B_m", "L_m"), maximum_sides(next(x for x in layout.footings if x.label == k), search)))
+        mas = lambda v, lado: min(round(v + search.side_step_m, 9), tope[lado])  # noqa: E731
+        opciones = ({"B_m": mas(g.B_m, "B_m"), "L_m": mas(g.L_m, "L_m")}, {"B_m": mas(g.B_m, "B_m")},
+                    {"L_m": mas(g.L_m, "L_m")})
         if solo is not None:
-            opciones = ({solo: mas(getattr(g, solo))},)
+            opciones = ({solo: mas(getattr(g, solo), solo)},)
+        posibles = []
         for cambio in opciones:
             if solo is None and angostas.get(k) in cambio:
                 continue
             nueva = g.model_copy(update=cambio)
-            if (nueva.B_m, nueva.L_m) == (g.B_m, g.L_m) or geometry_conflicts(layout, dict(geo, **{k: nueva})):
+            if (nueva.B_m, nueva.L_m) == (g.B_m, g.L_m):
+                continue
+            if geometry_conflicts(layout, dict(geo, **{k: nueva})):
+                posibles.append(cambio)
                 continue
             geo[k] = nueva
             return True
-        return False
+        # Bloqueada: que cedan sitio las vecinas que no fallan. Solo para una zapata que falla una verificación; en la
+        # corrección del despegue no, porque las vecinas se empujarían unas a otras sin fin.
+        return ceder_sitio and any(ceder(k, cambio) for cambio in posibles if len(cambio) == 1)
 
     def en_linea(k, eje) -> list[str]:
         """Las demás zapatas unidas a k por una cadena de vigas en esa dirección: giran con ella."""
@@ -1036,20 +1104,32 @@ def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, *
         historia.append((foto, "; ".join(
             [f"{k}: {', '.join(sorted({e.id for e in c.trace.entries if e.status is CheckStatus.FAIL}))}"
              for k, c in fallan.items()] + [f"viga {b.label}" for b in vigas_fallan])))
+        protegidas.clear()
+        protegidas.update(fallan)
         cambio = any([crecer_viga(b) for b in vigas_fallan])
         solo_desarrollo = []
         for k, c in fallan.items():
-            ids = {e.id for e in c.trace.entries if e.status is CheckStatus.FAIL} - DEVELOPMENT_IDS
+            todas = {e.id for e in c.trace.entries if e.status is CheckStatus.FAIL}
+            ids = todas - DEVELOPMENT_IDS
+            # El desarrollo sí mejora al crecer en una dirección SIN borde (la columna centrada en ella): el voladizo
+            # da largo a la barra. Contra un borde no mejora (E.060 §15.6.2), y entonces se informa.
+            fk = next(x for x in layout.footings if x.label == k)
+            libres = [lado for d, lado, borde in (("x", "B_m", fk.edge_x), ("y", "L_m", fk.edge_y))
+                      if borde is None and ({f"development_{d}", f"rebar_options_development_{d}"} & todas)]
+            if libres and any([crecer_planta(k, solo=lado, ceder_sitio=True) for lado in libres]):
+                cambio = True
+                if not ids:
+                    continue
             if not ids:
                 solo_desarrollo.append(k)
             elif any("no cabe en la zapata" in m for m in c.discard_reasons):
                 # La sección crítica de punzonamiento no cabe (d/2 mayor que el voladizo): hace falta planta, no peralte.
                 encogidas.discard(k)
-                cambio = crecer_planta(k) or cambio
+                cambio = crecer_planta(k, ceder_sitio=True) or cambio
             elif ids <= DEPTH_GOVERNED_IDS:
                 cambio = crecer_peralte(k) or encoger_planta(k) or cambio
             else:
-                cambio = crecer_planta(k) or crecer_peralte(k) or cambio
+                cambio = crecer_planta(k, ceder_sitio=True) or crecer_peralte(k) or cambio
         if not cambio:
             motivo = "Topes de planta y de peralte alcanzados."
             if vigas_fallan and not fallan:

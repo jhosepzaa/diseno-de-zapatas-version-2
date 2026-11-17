@@ -41,6 +41,7 @@ from planta.verificaciones import lote_si
 TIPOLOGIA = "grupo_zapatas"
 TOL_LINEA_M = 0.06            # columnas «en línea»: sus ejes no se separan más (dibujo)
 TOL_EXTREMO_M = 0.10          # un muro «llega» a una columna si su extremo queda a menos de esto de su sección
+ESBELTEZ_MURO = 4.0           # una placa con largo ≥ 4·espesor que llega a columnas en sus extremos se trata como muro
 DISTANCIA_MAXIMA_VIGA_M = 7.5  # más allá no se propone una viga entre dos columnas (heurística de propuesta)
 LARGO_MAXIMO_EJE_RIGIDO_M = 40.0  # un eje entre dos linderos opuestos se une entero hasta este largo (ídem)
 REFERENCIA = "docs/criterios_diseno_para_agente.md"
@@ -102,15 +103,18 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
     u = proyecto.unidades.length
     fuera: dict[str, str] = {}
     nodos: dict[str, Nodo] = {}
-    for e in proyecto.elementos:
-        if e.id in ocupados or not e.cargas or e.tipo not in ("columna", "placa"):
-            continue
+    def nodo(e):
         d = _dims(e, u)
         if d is None:
             fuera[e.id] = "Elemento girado respecto de los ejes: el grupo de zapatas modela columnas alineadas."
-            continue
+            return
         nodos[e.id] = Nodo(e.id, to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1],
                            bordes(proyecto, e), _en_traccion(e), zapata=e.id)
+
+    activos = [e for e in proyecto.elementos if e.id not in ocupados and e.cargas]
+    for e in activos:
+        if e.tipo == "columna":
+            nodo(e)
 
     def cerca(px, py):
         """La columna cuya sección queda a menos de TOL_EXTREMO_M del punto, o None."""
@@ -119,9 +123,12 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
         return k if d <= TOL_EXTREMO_M else None
 
     # --- Muros: sus columnas de extremo -------------------------------------------------------------------
+    # Un muro de albañilería, o una PLACA esbelta que llega a columnas por sus dos extremos (así llegan los muros desde
+    # ETABS antes de declararlos: «MY1-1», «MY1-2»…), es un muro para estas reglas. Una placa suelta es una columna
+    # alargada (P12-1) y lleva su propia zapata.
     muros = {}
-    for e in proyecto.elementos:
-        if e.tipo != "muro" or e.id in ocupados or not e.cargas:
+    for e in activos:
+        if e.tipo not in ("muro", "placa"):
             continue
         d = _dims(e, u)
         if d is None:
@@ -131,10 +138,17 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
         eje = "Y" if d[1] >= d[0] else "X"
         medio = max(d) / 2
         ext = [cerca(x + (s * medio if eje == "X" else 0.0), y + (s * medio if eje == "Y" else 0.0)) for s in (-1, 1)]
-        muros[e.id] = dict(e=e, x=x, y=y, bx=d[0], by=d[1], eje=eje, ext=ext)
+        es_muro = e.tipo == "muro" or (max(d) >= ESBELTEZ_MURO * min(d) and None not in ext and ext[0] != ext[1])
+        if es_muro:
+            muros[e.id] = dict(e=e, x=x, y=y, bx=d[0], by=d[1], eje=eje, ext=ext)
+        else:
+            nodo(e)
     por_linea: dict[str, list[str]] = {}
     for k, m in muros.items():
-        por_linea.setdefault(m["e"].linea_fuente or k, []).append(k)
+        # Sin línea de origen (lo que trae ETABS), los tramos de una misma recta forman la línea.
+        clave = m["e"].linea_fuente or (m["eje"], round(m["x"] if m["eje"] == "Y" else m["y"], 2))
+        m["linea"] = clave
+        por_linea.setdefault(clave, []).append(k)
 
     zapatas: dict[str, dict] = {k: dict(label=k, principal=k, miembros=[k], pieza=False) for k in nodos}
     cargas: list[dict] = []
@@ -157,7 +171,7 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
             fuera[k] = ("Muro sin columna en uno de sus extremos: no descansa en una viga entre columnas. "
                         "Requiere un cimiento corrido propio (/api/design-plain-strip), que este botón aún no enlaza.")
             continue
-        if len(por_linea[m["e"].linea_fuente or k]) == 1:
+        if len(por_linea[m["linea"]]) == 1:
             na, nb = nodos[a], nodos[b]
             # Sección de la pieza: centrada en el muro, hasta la cara exterior de la columna más alejada.
             if m["eje"] == "Y":
@@ -232,7 +246,8 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
     reglas_del_par: dict[frozenset, set[str]] = {}
     for a, b, regla in vigas:
         za, zb = nodos[a].zapata, nodos[b].zapata
-        if za == zb:
+        alineadas = (abs(nodos[a].x - nodos[b].x) <= TOL_LINEA_M) != (abs(nodos[a].y - nodos[b].y) <= TOL_LINEA_M)
+        if za == zb or not alineadas:
             continue
         unicas.setdefault(frozenset((za, zb)), (a, b, regla))
         reglas_del_par.setdefault(frozenset((za, zb)), set()).add(regla)
@@ -370,7 +385,7 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
             bx, by = (d[0], 2 * max(medios)) if eje == "Y" else (2 * max(medios), d[1])
             lados = sorted({l for c in cols for l in bordes(proyecto, c)})
             barra = efectivos(cols[0])
-            tipo = "MURO_ALBANILERIA"
+            tipo = e.tipo_motor          # MURO_ALBANILERIA o PLACA: cada uno con su sección crítica
         else:
             d = _dims(e, u)
             x, y, bx, by = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1]
