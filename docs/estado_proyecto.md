@@ -61,7 +61,7 @@ de aprobación. Detalle en `docs/fase14_cimentacion_como_sesion17.md` §7 y §8;
 criterios para el agente en `docs/criterios_diseno_para_agente.md`. **2026-11-15:** el botón resuelve el edificio
 entero como un sistema de zapatas y vigas (21 zapatas, 28 vigas, 56,4 m³, sin elementos sin propuesta), el lindero se
 propone desde el contorno del modelo de ETABS y el panel recoge las declaraciones del proyectista (§9 del documento
-de la fase 14; lecturas de §9.4 por confirmar).
+de la fase 14). Lecturas de §9.4 confirmadas el 2026-11-16 como E10 a E13.
 
 ## Importación de ETABS: muros entre caras · 2026-11-12
 

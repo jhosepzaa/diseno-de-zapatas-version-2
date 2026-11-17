@@ -77,5 +77,5 @@ Al recibir `main`, revisa y conserva:
 - Pruebas: `tests/planta/test_grupo_zapatas.py`, `tests/etabs/test_lote_propuesta.py`.
 
 Para el agente: fichas de `docs/criterios_diseno_para_agente.md` §5. Las lecturas de
-`docs/fase14_cimentacion_como_sesion17.md` §9.4 están pendientes de confirmar por el proyectista: preséntalas como
-tales.
+`docs/fase14_cimentacion_como_sesion17.md` §9.4 quedaron confirmadas el 2026-11-16 como E10 a E13; E10 sigue siendo
+una declaración por proyecto que el agente propone y no marca.

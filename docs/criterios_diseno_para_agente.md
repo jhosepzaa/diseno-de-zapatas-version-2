@@ -114,8 +114,10 @@ Decidido el 2026-11-14: la sección crítica del cortante del corrido simple va 
 - **Los ejes entre dos linderos opuestos se unen enteros** (E1, «viga por eje»): el par del sismo lo resiste todo el
   ancho.
 - **Si el sistema despega en resistencia**, la salida práctica es exigir contacto total en servicio y admitir el
-  despegue parcial en resistencia con acero superior. Es una DECLARACIÓN del proyectista: el agente la explica y la
-  propone, no la da por hecha.
+  despegue parcial en resistencia con acero superior (E10, confirmada el 2026-11-16). Sigue siendo una DECLARACIÓN
+  del proyectista en cada proyecto: el agente la explica y la propone, no la marca por él.
+- **E11 a E13** (2026-11-16): la zapata atada no transfiere por punzonamiento el momento que toma la viga; se juzga
+  como contrapeso cuando su peso mantiene el contacto; en la viga que carga un muro se suman las dos flexiones.
 - **La sección de las vigas la busca el motor**; la poda quita lo que la búsqueda infló.
 - **Lo que el proyectista declara** (panel del botón): rigidez de las vigas (§15.2.6), punzonamiento con columna en
   tracción (L9), despegue en resistencia, supuestos constructivos. Sin declarar, el resultado se calcula igual y queda

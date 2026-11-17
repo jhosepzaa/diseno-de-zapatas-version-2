@@ -135,7 +135,7 @@ def beam_design_demand(beam_label: str, span: BeamDemand, faces: dict[str, BeamD
 
 
 def tied_parameters(column_loads, beam_directions: set[str] = frozenset(), takes_flexure: bool = True) -> dict:
-    """Parámetros de `evaluate_candidate` propios de la zapata atada (2026-11-15).
+    """Parámetros de `evaluate_candidate` propios de la zapata atada (E11 y E12, decisiones del 2026-11-16).
 
     - Punzonamiento con transferencia de momento (§11.12.7), coherente con E8: en la dirección en que llega una viga,
       el momento de la zapata lo toma la viga, que entra en la columna, y la losa no lo transfiere alrededor de ella

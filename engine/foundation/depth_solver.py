@@ -676,7 +676,7 @@ def evaluate_candidate(
         )
         if ((combo.name in solo_peso or combo.P_kN <= 0.0) and p.status is CheckStatus.NOT_VERIFIED
                 and column.tension_punching_declared):
-            # Combinación de contrapeso (E6): la columna tira, o en la zapata atada casi no empuja, y la cara que
+            # Combinación de contrapeso (E6; E12 en la zapata atada): la columna tira, o casi no empuja, y la cara que
             # trabaja es la superior; el campo local de la columna sola no existe. Es el caso de L9: con la declaración
             # del proyectista, INFO como allí. Si el peso no alcanza, el campo de diseño ya rechaza la geometría.
             p = p.model_copy(update={"status": CheckStatus.INFO, "completeness_note": (

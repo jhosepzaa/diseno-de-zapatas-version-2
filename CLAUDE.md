@@ -534,8 +534,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
 - **Toda la edificación con un botón** (2026-11-15, `docs/fase14_cimentacion_como_sesion17.md` §9): regla T5 de
   la propuesta (`planta/grupo_zapatas.py`), un sistema de zapatas y vigas con zapata bajo muro (D13-1), muros y
   escalera sobre vigas y ejes enteros entre linderos opuestos. El lindero de partida sale del contorno del modelo de
-  ETABS (`etabs/elementos.py::proponer_lote`). Las lecturas de §9.4 de ese documento (despegue en resistencia por
-  declaración, punzonamiento de la zapata atada, contrapeso de la zapata atada) están pendientes de confirmar.
+  ETABS (`etabs/elementos.py::proponer_lote`). Decisiones del 2026-11-16 (§9.4 de ese documento): E10, contacto
+  total en servicio y despegue parcial admitido en resistencia por declaración (`factored_uplift_declared`); E11,
+  la zapata atada no transfiere por punzonamiento el momento que toma la viga; E12, contrapeso (E6) cuando el peso
+  mantiene el contacto en la zapata atada, con L9; E13, en la viga que carga un muro se suman la flexión local y la
+  de la parrilla.
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

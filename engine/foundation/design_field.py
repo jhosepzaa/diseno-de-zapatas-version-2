@@ -59,7 +59,8 @@ CONTRAPESO = "CONTRAPESO"
 CONTRAPESO_SIN_FACTOR = "CONTRAPESO_SIN_FACTOR"
 
 TIED_COUNTERWEIGHT_NOTE = (
-    "Zapata atada por vigas (2026-11-15): en una combinación la carga corregida sin el peso tiene la resultante fuera "
+    "E12 (decisión del proyectista, 2026-11-16), zapata atada por vigas: en una combinación la carga corregida sin el "
+    "peso tiene la resultante fuera "
     "de la huella, porque las vigas le entregan momento con poca carga vertical. Con el peso factorizado el suelo "
     "sigue en contacto: se juzga como contrapeso (E6) y esa combinación solo carga la cara superior."
 )

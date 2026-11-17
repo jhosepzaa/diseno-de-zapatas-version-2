@@ -485,7 +485,7 @@ def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
         sup.append(("recubrimiento", f"recubrimiento de la cara superior {RECUBRIMIENTO_SUPERIOR_MM:g} mm (E.060 §7.7.1 b)", estado))
     if base.get("despegue_en_resistencia") or plant.get("factored_uplift_declared"):
         declarado = bool(plant.get("factored_uplift_declared"))
-        sup.append(("despegue", "contacto total exigido en las combinaciones de SERVICIO; en las de RESISTENCIA se admite el "
+        sup.append(("despegue", "E10: contacto total exigido en las combinaciones de SERVICIO; en las de RESISTENCIA se admite el "
                     "despegue parcial de una zapata, resuelto con su campo de diseño unilateral y su acero superior, como "
                     "en la zapata aislada. Con el criterio estricto (ninguna zapata despega en ninguna combinación) la "
                     "búsqueda no halló geometría. " + ("Declarado por el proyectista." if declarado else

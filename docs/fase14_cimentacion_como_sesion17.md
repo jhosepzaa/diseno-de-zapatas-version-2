@@ -91,6 +91,10 @@ mismo orden, no idénticas. Una diferencia con el PDF se documenta; no se fuerza
 | **E9 · Estabilidad** (2026-11-14) | En las zapatas atadas por vigas no se verifican deslizamiento ni volteo: la cimentación está enterrada y el suelo restringe el movimiento lateral; se verifica la carga vertical. Declaración del proyectista que sustituye a E.020 art. 21 y 22 y E.030 art. 64.2 en ese sistema; el FS calculado queda como dato (INFO) |
 | **Cuantía máxima de las vigas** (2026-11-14) | E.060 §21.5.2.1 en todas las vigas de conexión: εt ≥ 0,005 y ρ ≤ 0,025 (`check_max_tension_steel`). Antes el límite estaba declarado en el contrato y no se comprobaba |
 | **C3 confirmada** (2026-11-14) | La sección crítica del cortante del corrido simple se ubica a h − 50 mm de la cara del muro |
+| **E10 · Despegue del sistema** (2026-11-16) | Contacto total exigido en servicio; en resistencia se admite el despegue parcial de una zapata, resuelto con su campo unilateral y su acero superior. Es declaración del proyectista (`factored_uplift_declared`); sin ella, NO VERIFICADO |
+| **E11 · Punzonamiento de la zapata atada** (2026-11-16) | En la dirección en que llega una viga la losa no transfiere momento alrededor de la columna (lo toma la viga, E8) |
+| **E12 · Contrapeso de la zapata atada** (2026-11-16) | Resultante sin el peso fuera de la huella y con el peso factorizado dentro: se juzga como contrapeso (E6); L9 declarado la cubre |
+| **E13 · Vigas que cargan muros** (2026-11-16) | La flexión local (simplemente apoyada) se suma a la de la parrilla, máximo con máximo |
 | **E7 · Vigas en X y en Y** (2026-11-14) | «Busca la solución del eje 8 e impleméntala»: grupo de zapatas unidas por vigas en las dos direcciones, la «zapata esquinera con vigas en dos direcciones» de la práctica. Modelo en el §7 |
 
 ## 5. Plan
@@ -280,18 +284,18 @@ declaraciones del proyectista: se marcan en el panel del botón (plantilla `grup
 - **Geometría fijada**: la propuesta guarda las dimensiones halladas en el grupo; volver a evaluarlo es verificar, no
   buscar (4 s en vez de 5 min).
 
-### 9.4 Lecturas del modelo que tomé sin consulta previa (a confirmar por el proyectista)
+### 9.4 Lecturas del modelo, confirmadas por el proyectista el 2026-11-16 como E10 a E13
 
-1. **Despegue en resistencia** (`uplift_rejection = SERVICIO`): con el criterio estricto (ninguna zapata despega en
+1. **E10 · Despegue en resistencia** (`uplift_rejection = SERVICIO`): con el criterio estricto (ninguna zapata despega en
    ninguna combinación) no hay solución para este edificio. La propuesta exige contacto total en servicio y admite
    el despegue parcial en las factorizadas, resuelto por el campo unilateral y el acero superior de cada zapata, como
    en la aislada. Sin la declaración queda NO VERIFICADA; con ella, la entrada de presiones queda en ADVERTENCIA.
-2. **Punzonamiento de la zapata atada**: en la dirección en que llega una viga, la losa no transfiere momento
+2. **E11 · Punzonamiento de la zapata atada**: en la dirección en que llega una viga, la losa no transfiere momento
    alrededor de la columna (la viga lo toma, E8). En la dirección libre transfiere el de la columna.
-3. **Contrapeso en la zapata atada**: si la resultante de la carga corregida sin el peso sale de la huella pero con
+3. **E12 · Contrapeso en la zapata atada**: si la resultante de la carga corregida sin el peso sale de la huella pero con
    el peso factorizado no, la combinación se juzga como contrapeso (E6).
-4. **L9 en esas combinaciones**: la declaración del punzonamiento con columna en tracción las cubre también.
-5. **Flexión de las vigas que cargan muros**: la local (simplemente apoyada) se suma a la de la parrilla.
+4. **L9 en esas combinaciones** (parte de E12): la declaración del punzonamiento con columna en tracción las cubre también.
+5. **E13 · Flexión de las vigas que cargan muros**: la local (simplemente apoyada) se suma a la de la parrilla.
 
 ### 9.5 Resultado sobre el edificio de 4 niveles
 

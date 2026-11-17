@@ -65,14 +65,16 @@ FREE_DIRECTION_NOTE = (
     "por el proyectista; la viga no la lleva a otra zapata porque no tiene rigidez a torsión."
 )
 FACTORED_UPLIFT_NOTE = (
-    "Declaración del proyectista: el contacto total se exige en las combinaciones de SERVICIO. En las FACTORIZADAS se "
+    "E10 (decisión del proyectista, 2026-11-16), por declaración en cada proyecto: el contacto total se exige en las "
+    "combinaciones de SERVICIO. En las FACTORIZADAS se "
     "admite el despegue parcial de una zapata: su carga corregida pasa por el campo de diseño unilateral de la aislada "
     "(que la rechaza si la resultante con el peso sale de la huella) y por el acero superior de E.060 §21.12.2.4. El "
     "reparto de la parrilla se calcula con contacto total; donde la presión lineal es negativa sobrestima lo que el "
     "suelo sujeta: aproximación declarada, y por eso la entrada queda en ADVERTENCIA."
 )
 CARRIED_LOAD_NOTE = (
-    "Un muro o un apoyo que descansa en una viga llega a sus dos zapatas por la regla de la palanca: zapata, viga y "
+    "E13 (decisión del proyectista, 2026-11-16). Un muro o un apoyo que descansa en una viga llega a sus dos zapatas "
+    "por la regla de la palanca: zapata, viga y "
     "zapata son un solo cuerpo rígido en el plano de la viga (E7). La viga recibe además la flexión de una viga "
     "simplemente apoyada entre sus uniones, sumada a la de la parrilla (lado seguro). La excentricidad del muro "
     "respecto del eje de la viga no se modela: la viga no tiene rigidez a torsión (E4)."
