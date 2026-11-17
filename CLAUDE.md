@@ -531,6 +531,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   el movimiento lateral; declaración del proyectista, INFO). Toda viga de conexión cumple la cuantía
   máxima de E.060 §21.5.2.1 (εt ≥ 0,005, ρ ≤ 0,025). C3 confirmada: cortante del corrido simple a
   h − 50 mm de la cara del muro.
+- **Toda la edificación con un botón** (2026-11-15, `docs/fase14_cimentacion_como_sesion17.md` §9): regla T5 de
+  la propuesta (`planta/grupo_zapatas.py`), un sistema de zapatas y vigas con zapata bajo muro (D13-1), muros y
+  escalera sobre vigas y ejes enteros entre linderos opuestos. El lindero de partida sale del contorno del modelo de
+  ETABS (`etabs/elementos.py::proponer_lote`). Las lecturas de §9.4 de ese documento (despegue en resistencia por
+  declaración, punzonamiento de la zapata atada, contrapeso de la zapata atada) están pendientes de confirmar.
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

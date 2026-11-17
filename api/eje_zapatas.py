@@ -113,6 +113,16 @@ def _salida(request, r, *, buscado: bool, iteraciones: int, nota: str | None, mo
     )
 
 
+def _acero_de_las_zapatas(request, r) -> float:
+    """Masa de las parrillas inferiores, con la misma métrica de la aislada (`compute_metrics`)."""
+    from engine.optimization.metrics import compute_metrics
+
+    cover_mm = (request.search.cover_override_mm if request.search.cover_override_mm is not None
+                else E060ConcreteCode().cover_footing_mm()[0])
+    df = mapping.build_soil(request.soil, request.units).Df_m
+    return sum(compute_metrics(c, df, cover_mm / 1000.0).steel_mass_kg for c in r.footings.values())
+
+
 def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | None, motivo: str | None):
     from engine.foundation.footing_group import FREE_DIRECTION_NOTE, GRID_NOTE
 
@@ -136,18 +146,30 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
             status=c.overall_status.value, status_label=status_label(c.overall_status, abiertos_z),
             discard_reasons=list(c.discard_reasons),
         ))
+    import math
+
+    from engine.foundation.footing_group import _puntos
+
     por = {v.label: v for v in r.layout.beams}
-    vigas = [
-        schemas.FootingGroupBeamOut(
+    vigas = []
+    for v in r.beams:
+        xa, ya, xb, yb = _puntos(r.layout, por[v.label])
+        ux, uy = ((1.0 if xb > xa else -1.0), 0.0) if v.axis == "X" else (0.0, (1.0 if yb > ya else -1.0))
+        vigas.append(schemas.FootingGroupBeamOut(
             label=v.label, axis=v.axis, a=por[v.label].a, b=por[v.label].b, clear_span_m=v.clear_span_m,
             free_span_m=v.end_m - v.start_m, Mu_negative_kNm=v.Mu_negative_kNm, Mu_positive_kNm=v.Mu_positive_kNm,
-            Vu_kN=v.Vu_kN, As_negative_m2=v.design.As_negative_m2, As_positive_m2=v.design.As_positive_m2,
+            Vu_kN=v.Vu_kN,
+            As_negative_m2=0.0 if math.isnan(v.design.As_negative_m2) else v.design.As_negative_m2,
+            As_positive_m2=0.0 if math.isnan(v.design.As_positive_m2) else v.design.As_positive_m2,
             status=v.design.status.value, status_label=status_label(v.design.status),
-        )
-        for v in r.beams
-    ]
+            b_m=por[v.label].spec.b_m, h_m=por[v.label].spec.h_m, rigid=por[v.label].rigid,
+            start_x_m=xa + ux * v.start_m, start_y_m=ya + uy * v.start_m,
+            end_x_m=xa + ux * v.end_m, end_y_m=ya + uy * v.end_m,
+        ))
     return schemas.FootingGroupDesignResponse(
         label=request.label, status=r.overall_status.value, status_label=status_label(r.overall_status, abiertos),
+        open_tbds=list(abiertos), trace=[mapping.trace_entry_to_dto(e) for e in r.trace.entries],
+        steel_mass_kg=_acero_de_las_zapatas(request, r),
         footings=zapatas, beams=vigas, concrete_volume_m3=r.concrete_volume_m3,
         checks=[schemas.DoubleEdgeCheckOut(scope=e.scope, id=e.id, description=e.description, status=e.status.value,
                                            open_tbd=e.open_tbd) for e in r.trace.entries],
@@ -160,8 +182,8 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
 def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.FootingGroupDesignResponse:
     """Grupo de zapatas con vigas en X y en Y (E7): con dimensiones declaradas, las verifica; sin ellas, las busca."""
     from engine.foundation.footing_group import (
-        FootingGroupLayout, FootingGroupSearch, GroupBeam, GroupFooting, GroupFootingGeometry, size_footing_group,
-        solve_footing_group,
+        FootingGroupLayout, FootingGroupSearch, GroupBeam, GroupExtraLoad, GroupFooting, GroupFootingGeometry,
+        size_footing_group, solve_footing_group,
     )
 
     u = request.units
@@ -179,12 +201,23 @@ def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.
                     clearance_x_m=m(f.clearance_x_m), clearance_y_m=m(f.clearance_y_m),
                     hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
                     top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
+                    beam_takes_flexure=f.beam_takes_flexure,
                 )
                 for f in request.footings
             ],
             beams=[GroupBeam(label=v.label, a=v.a, b=v.b,
-                             spec=comun if v.beam is None else mapping.build_beam_spec(v.beam, u))
+                             spec=comun if v.beam is None else mapping.build_beam_spec(v.beam, u),
+                             rigid=v.rigid,
+                             joint_a=None if v.a_x_m is None else (m(v.a_x_m), m(v.a_y_m)),
+                             joint_b=None if v.b_x_m is None else (m(v.b_x_m), m(v.b_y_m)))
                    for v in request.beams],
+            site_limits=(None if None in (request.lot_x_min_m, request.lot_x_max_m, request.lot_y_min_m, request.lot_y_max_m)
+                         else (m(request.lot_x_min_m), m(request.lot_x_max_m), m(request.lot_y_min_m), m(request.lot_y_max_m))),
+            uplift_rejection=request.uplift_rejection,
+            extra_loads=[GroupExtraLoad(
+                label=e.label, x_m=m(e.x_m), y_m=m(e.y_m), footing=e.footing, beam=e.beam, kind=e.kind,
+                loads=mapping.build_loads(e.combinations, u, e.load_cases, request.combination_definitions))
+                for e in request.extra_loads],
         )
         kwargs = _solver_kwargs(request)
     except ValueError as exc:
@@ -199,7 +232,10 @@ def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.
     s = request.search
     res = size_footing_group(layout, FootingGroupSearch(
         side_min_m=m(s.side_min_m), side_max_m=m(s.side_max_m), side_step_m=m(s.side_step_m), h_min_m=m(s.h_min_m),
-        h_max_m=m(s.h_max_m), h_step_m=m(s.h_step_m), max_iterations=s.max_iterations), **kwargs)
+        h_max_m=m(s.h_max_m), h_step_m=m(s.h_step_m), max_iterations=s.max_iterations,
+        grow_beams=s.grow_beams, beam_h_step_m=m(s.beam_h_step_m), beam_h_max_m=m(s.beam_h_max_m),
+        beam_b_step_m=m(s.beam_b_step_m), beam_b_max_m=m(s.beam_b_max_m), beam_h_min_m=m(s.beam_h_min_m),
+        prune=s.prune, prune_max_solves=s.prune_max_solves), **kwargs)
     return _salida_grupo(request, res.result, buscado=True, iteraciones=res.iterations, nota=res.note,
                          motivo=res.stopped_because or None)
 

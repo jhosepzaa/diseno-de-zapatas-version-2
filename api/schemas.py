@@ -1763,6 +1763,8 @@ class GroupFootingInput(ConnectedColumnInput):
     B_m: float | None = Field(default=None, gt=0, description="A lo largo de X")
     L_m: float | None = Field(default=None, gt=0, description="A lo largo de Y")
     h_m: float | None = Field(default=None, gt=0)
+    beam_takes_flexure: bool = Field(
+        default=True, description="E8. False en la zapata bajo un muro con sus columnas: su flexión es de la zapata.")
 
     @model_validator(mode="after")
     def _tres_o_ninguna(self) -> "GroupFootingInput":
@@ -1779,6 +1781,45 @@ class GroupBeamInput(BaseModel):
     a: str
     b: str
     beam: ConnectingBeamInput | None = None
+    rigid: bool = Field(default=True, description="False: viga que solo carga (muro, apoyo), simplemente apoyada; no ata las zapatas")
+    # Punto de unión con cada zapata; sin él, el eje de su columna. Los dos números o ninguno.
+    a_x_m: float | None = None
+    a_y_m: float | None = None
+    b_x_m: float | None = None
+    b_y_m: float | None = None
+
+    @model_validator(mode="after")
+    def _uniones(self) -> "GroupBeamInput":
+        for x, y in ((self.a_x_m, self.a_y_m), (self.b_x_m, self.b_y_m)):
+            if (x is None) != (y is None):
+                raise ValueError(f"Viga {self.label}: el punto de unión lleva sus dos coordenadas, o ninguna.")
+        return self
+
+
+class GroupExtraLoadInput(BaseModel):
+    """Carga que no llega por la columna de una zapata: otra columna o un muro sobre la misma zapata (`footing`), o un
+    muro (UNIFORME) o un apoyo (PUNTUAL) que descansa en una viga (`beam`)."""
+
+    label: str = Field(..., min_length=1)
+    x_m: float
+    y_m: float
+    footing: str | None = None
+    beam: str | None = None
+    kind: Literal["PUNTUAL", "UNIFORME"] = "PUNTUAL"
+    combinations: list[LoadCombinationInput] = Field(default_factory=list)
+    load_cases: list[LoadCaseInput] | None = None
+
+
+class FootingGroupSearchInput(FootingAxisSearchInput):
+    max_iterations: int = Field(default=120, gt=0, description="Tope de la búsqueda iterativa")
+    grow_beams: bool = Field(default=False, description="Una viga que falla crece hasta los topes; si no, su sección es dato")
+    beam_h_step_m: float = Field(default=0.10, gt=0)
+    beam_h_max_m: float = Field(default=1.20, gt=0)
+    beam_b_step_m: float = Field(default=0.05, gt=0)
+    beam_b_max_m: float = Field(default=0.60, gt=0)
+    beam_h_min_m: float = Field(default=0.40, gt=0)
+    prune: bool = Field(default=False, description="Reducir la geometría hallada mientras siga cumpliendo")
+    prune_max_solves: int = Field(default=400, gt=0)
 
 
 class FootingGroupDesignRequest(BaseModel):
@@ -1790,11 +1831,19 @@ class FootingGroupDesignRequest(BaseModel):
     label: str = Field(default="Grupo", min_length=1)
     footings: list[GroupFootingInput] = Field(..., min_length=2)
     beams: list[GroupBeamInput] = Field(..., min_length=1)
+    extra_loads: list[GroupExtraLoadInput] = Field(default_factory=list)
+    uplift_rejection: Literal["TODAS", "SERVICIO"] = Field(
+        default="TODAS", description="Combinaciones en que el despegue de una zapata rechaza el grupo. SERVICIO es declaración del proyectista.")
+    # Caja del lote: la búsqueda no hace crecer una zapata fuera de ella. Sin declarar, no se limita.
+    lot_x_min_m: float | None = None
+    lot_x_max_m: float | None = None
+    lot_y_min_m: float | None = None
+    lot_y_max_m: float | None = None
     beam: ConnectingBeamInput
     materials: MaterialsInput
     soil: SoilInput
     top_cover: TopCoverInput | None = None
-    search: FootingAxisSearchInput = Field(default_factory=lambda: FootingAxisSearchInput(max_iterations=120))
+    search: FootingGroupSearchInput = Field(default_factory=FootingGroupSearchInput)
     units: UnitsInput = Field(default_factory=UnitsInput)
 
     @model_validator(mode="before")
@@ -1804,7 +1853,7 @@ class FootingGroupDesignRequest(BaseModel):
 
     @model_validator(mode="after")
     def _conjunto_estandar(self) -> "FootingGroupDesignRequest":
-        _expandir_conjunto_estandar(self, [f.load_cases for f in self.footings], self.soil)
+        _expandir_conjunto_estandar(self, [x.load_cases for x in [*self.footings, *self.extra_loads]], self.soil)
         return self
 
     @model_validator(mode="after")
@@ -1820,15 +1869,26 @@ class FootingGroupBeamOut(FootingAxisBeamOut):
     axis: str
     a: str
     b: str
+    b_m: float
+    h_m: float
+    rigid: bool = True
+    # Extremos del vano libre en la planta (m), para dibujarla.
+    start_x_m: float
+    start_y_m: float
+    end_x_m: float
+    end_y_m: float
 
 
 class FootingGroupDesignResponse(BaseModel):
     label: str
     status: str | None
     status_label: str
+    open_tbds: list[str] = []
     footings: list[FootingAxisFootingOut]
     beams: list[FootingGroupBeamOut]
     concrete_volume_m3: float | None
+    steel_mass_kg: float | None = Field(default=None, description="Parrillas inferiores de las zapatas; sin las vigas")
+    trace: list[TraceEntryOut] = Field(default_factory=list, description="La traza completa, en SI, por (scope, id)")
     checks: list[DoubleEdgeCheckOut]
     discard_reasons: list[str]
     searched: bool

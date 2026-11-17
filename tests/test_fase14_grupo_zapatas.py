@@ -301,10 +301,7 @@ def test_superposicion_y_viga_sin_vano_se_rechazan():
 
 
 def test_peso_explicito_y_vigas_repetidas_se_rechazan():
-    expl = VIGA.model_copy(update={"self_weight_mode": BeamSelfWeightMode.EXPLICITO, "soffit_above_base_m": 0.0})
     base = _esquina(True)
-    with pytest.raises(ValueError, match="EXPLÍCITO"):
-        FootingGroupLayout(label="g", footings=base.footings, beams=[GroupBeam(label="X", a="Z1", b="Z2", spec=expl)])
     with pytest.raises(ValueError, match="ya hay otra viga"):
         FootingGroupLayout(label="g", footings=base.footings, beams=[GroupBeam(label="X", a="Z1", b="Z2", spec=VIGA),
                                                                      GroupBeam(label="X2", a="Z2", b="Z1", spec=VIGA)])

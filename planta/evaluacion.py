@@ -101,6 +101,9 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
             ev.resultado=motor.Resultado(tipologia,nota='Poda geométrica previa: no se llamó al motor.')
             ev.motivos.append('La zapata concéntrica mínima del rango sale del lote; aumentar su tamaño en ese mismo centro no resuelve la invasión. Revise el modelo y el lindero frontal.')
             return ev
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import trazas as trazas_grupo
+        ev.traza = trazas_grupo(proyecto, ev.peticion, clave)
     dto, faltan = motor.validar_peticion(tipologia, ev.peticion)
     if dto is None:
         ev.datos_faltantes = faltan
@@ -135,7 +138,7 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
             traza += verificaciones.contencion(f"{clave}.{a.id}", huellas, lote)
         # L8 trata el cruce de una VIGA con elementos interiores: ya queda en la traza
         # del motor como NO VERIFICADO. Las zapatas/corridas conservan el rechazo C2.
-        secciones = [h for h in huellas if not h.pieza.startswith('viga_')] if tipologia=='doble_lindero' else huellas
+        secciones = [h for h in huellas if not h.pieza.startswith('viga_')] if tipologia in ('doble_lindero', 'grupo_zapatas') else huellas
         traza.append(verificaciones.sobre_columnas_ajenas(f"{clave}.{a.id}", secciones, ajenas))
         if any(t.status is CheckStatus.FAIL for t in traza) and alternativa_elegida is None:
             ev.descartadas_por_planta += 1

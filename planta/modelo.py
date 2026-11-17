@@ -45,6 +45,7 @@ from api.schemas import (
     SoilInput,
     StripDesignRequest,
     DoubleEdgeDesignRequest,
+    FootingGroupDesignRequest,
     SupportedElementInput,
     UnitsInput,
 )
@@ -55,7 +56,7 @@ from planta.lindero_modelo import RevisionLindero
 FORMATO = "zapata-proyecto"
 VERSION = 2
 
-Tipologia = Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero"]
+Tipologia = Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero", "grupo_zapatas"]
 
 PETICION_POR_TIPOLOGIA: dict[str, type[BaseModel]] = {
     "aislada": DesignRequest,
@@ -63,6 +64,7 @@ PETICION_POR_TIPOLOGIA: dict[str, type[BaseModel]] = {
     "conectada": ConnectedDesignRequest,
     "corrida": StripDesignRequest,
     "doble_lindero": DoubleEdgeDesignRequest,
+    "grupo_zapatas": FootingGroupDesignRequest,
 }
 
 # Miembros que admite cada tipología, tal como las modela el motor.
@@ -72,6 +74,7 @@ MIEMBROS_POR_TIPOLOGIA: dict[str, tuple[int, int | None]] = {
     "conectada": (2, 2),
     "corrida": (2, None),
     "doble_lindero": (4, None),  # configuración de conectada: dos líneas y sus vigas
+    "grupo_zapatas": (2, None),  # zapatas unidas por vigas en X y en Y, con los muros y apoyos que cargan (E7)
 }
 
 # DI-10, decidido: criterio del PROGRAMA, no de la norma. En metros; quien lo use lo lleva a
@@ -301,7 +304,7 @@ class Propuesta(_Estricto):
     """Quién propuso el grupo y por qué."""
 
     origen: Literal["proyectista", "regla", "agente", "migracion_v1"]
-    regla: Literal["R1", "R2", "R3", "T1", "T3", "T4"] | None = None
+    regla: Literal["R1", "R2", "R3", "T1", "T3", "T4", "T5"] | None = None
     justificacion: str = ""
     propuesto_en: datetime | None = None
 
@@ -356,6 +359,7 @@ class Grupo(_Estricto):
             "conectada": 2,
             "corrida": len(self.miembros),  # los paños se expanden en nudos fuente
             "doble_lindero": len(self.miembros),
+            "grupo_zapatas": len(self.miembros),  # cada miembro es columna de una zapata o carga del sistema
         }[self.tipologia]
         if columnas != len(self.miembros):
             raise ValueError(
@@ -460,7 +464,8 @@ class Proyecto(_Estricto):
                     f"El grupo {g.id} incluye placas en L {placas}: están fuera de alcance (P12-10 a P12-13), "
                     "se dibujan y se leen sus cargas pero no se diseñan."
                 )
-            if g.tipologia not in ('combinada', 'corrida') and any(por_id[m].tipo == 'apoyo_sin_seccion' for m in g.miembros if m in por_id):
+            # En el grupo de zapatas el apoyo sin sección no es una columna: es una carga que descansa en una viga (R-A).
+            if g.tipologia not in ('combinada', 'corrida', 'grupo_zapatas') and any(por_id[m].tipo == 'apoyo_sin_seccion' for m in g.miembros if m in por_id):
                 errores.append(f'El grupo {g.id}: un apoyo sin sección solo se admite en combinada (S1 A).')
             if g.aprobacion.estado == "aprobado":
                 for m in g.miembros:
@@ -552,8 +557,8 @@ def migrar_v1(datos: dict) -> Proyecto:
             "Un proyecto de viga de conexión no es una cimentación en planta: se abre en el "
             "diseño individual (DI-2)."
         )
-    if tipologia=='doble_lindero':
-        raise ValueError('El doble lindero se conserva como proyecto v2; la petición independiente no es un archivo v1.')
+    if tipologia in ('doble_lindero', 'grupo_zapatas'):
+        raise ValueError('Este sistema se conserva como proyecto v2; su petición independiente no es un archivo v1.')
     if tipologia not in PETICION_POR_TIPOLOGIA:
         raise ValueError(f"El archivo dice ser de la tipología «{tipologia}», que no existe.")
     peticion = datos.get("peticion")

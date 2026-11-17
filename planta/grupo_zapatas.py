@@ -1,0 +1,517 @@
+"""Sistema de zapatas unidas por vigas en X y en Y (E7 a E9) para la propuesta de toda la cimentación.
+
+Qué hace
+--------
+Lee los elementos del proyecto y arma, con reglas fijas, los sistemas que el motor resuelve con
+`/api/design-footing-group`: qué zapata lleva cada columna, qué vigas las unen y sobre qué descansan los muros y los
+apoyos sin sección. No calcula: las cargas pasan tal como están y el motor hace la estática.
+
+Reglas (heurística de PROPUESTA, declarada; criterio en `docs/criterios_diseno_para_agente.md` §2.5)
+- **Zapata bajo muro (D13-1).** Una línea de muro de un solo paño con una columna en cada extremo es una sola pieza:
+  una zapata bajo el muro y sus dos columnas.
+- **R-A · apoyo sin sección.** Descansa en una viga entre sus dos columnas vecinas en línea.
+- **R-M · muro entre columnas.** Los demás paños con columna en cada extremo descansan en una viga entre ellas.
+- **R-L · lindero.** Cada columna al ras de un lado del lote lleva una viga perpendicular a ese lado, hacia la
+  siguiente columna de su línea; si esa línea llega a otra columna al ras del lado opuesto, se une el eje entero (E1).
+- **R-T · tracción.** Una columna que el sismo pone en tracción (0,9·CM − |S| < 0) se une a sus vecinas en línea, a
+  los dos lados y en las dos direcciones.
+- Entre dos zapatas, una sola viga: dos vigas paralelas entre las mismas dos piezas rígidas son redundantes.
+
+Supuestos que pone cuando el proyecto no los declara (autorizados, rotulados SUPUESTO en la traza de planta)
+- viga de 0,25 × 0,50 m de partida, con peralte efectivo estimado, que la búsqueda del motor hace crecer;
+- viga sin apoyo en el suelo, peso propio EXPLÍCITO con el fondo en la base común;
+- ganchos de 90° en las parrillas, recubrimiento superior de 50 mm;
+- barra vertical de la excepción aprobada (`planta.barras`).
+NO supone las declaraciones del proyectista: la rigidez de E.060 §15.2.6 y el punzonamiento con la columna en
+tracción (L9) quedan sin declarar hasta que él las marque en la plantilla `grupo_zapatas`.
+"""
+from __future__ import annotations
+
+import copy
+import math
+from dataclasses import dataclass, field
+
+from engine.results.calculation_trace import CalculationTraceEntry
+from engine.results.status import CheckStatus
+from engine.units.unit_registry import from_si, to_si
+from planta.derivacion import DerivacionImposible, _casos_api
+from planta.ejes_total import bordes
+from planta.verificaciones import lote_si
+
+TIPOLOGIA = "grupo_zapatas"
+TOL_LINEA_M = 0.06            # columnas «en línea»: sus ejes no se separan más (dibujo)
+TOL_EXTREMO_M = 0.10          # un muro «llega» a una columna si su extremo queda a menos de esto de su sección
+DISTANCIA_MAXIMA_VIGA_M = 7.5  # más allá no se propone una viga entre dos columnas (heurística de propuesta)
+LARGO_MAXIMO_EJE_RIGIDO_M = 40.0  # un eje entre dos linderos opuestos se une entero hasta este largo (ídem)
+REFERENCIA = "docs/criterios_diseno_para_agente.md"
+
+VIGA_INICIAL = dict(b_m=0.25, h_m=0.50)          # la del ejemplo de referencia; la búsqueda la hace crecer
+RECUBRIMIENTO_VIGA_M, ESTRIBO_M, BARRA_VIGA_MM = 0.075, 0.0095, 15.9   # catálogo preliminar del 2026-11-12
+RECUBRIMIENTO_SUPERIOR_MM = 50.0
+BUSQUEDA = dict(side_min_m=0.80, side_max_m=4.00, side_step_m=0.10, h_min_m=0.50, h_max_m=1.20, h_step_m=0.10,
+                max_iterations=600, grow_beams=True, beam_h_step_m=0.10, beam_h_max_m=1.20, beam_b_step_m=0.05,
+                beam_b_max_m=0.60, beam_h_min_m=0.50, prune=True, prune_max_solves=260)
+_LONGITUDES_BUSQUEDA = ("side_min_m", "side_max_m", "side_step_m", "h_min_m", "h_max_m", "h_step_m", "beam_h_step_m",
+                        "beam_h_max_m", "beam_b_step_m", "beam_b_max_m", "beam_h_min_m")
+
+
+@dataclass
+class Nodo:
+    """Una columna en SI, con la zapata a la que pertenece."""
+
+    id: str
+    x: float
+    y: float
+    bx: float
+    by: float
+    lados: list[str]
+    traccion: bool
+    zapata: str = ""
+
+
+@dataclass
+class Sistema:
+    miembros: list[str]
+    zapatas: list[dict] = field(default_factory=list)
+    vigas: list[dict] = field(default_factory=list)
+    cargas: list[dict] = field(default_factory=list)
+    reglas: list[str] = field(default_factory=list)
+
+
+def _dims(e, u):
+    giro = e.theta_deg % 180.0
+    bx, by = to_si(e.seccion.bx_m, "length", u), to_si(e.seccion.by_m, "length", u)
+    if math.isclose(giro, 90.0, abs_tol=1e-9):
+        bx, by = by, bx
+    elif not (math.isclose(giro, 0.0, abs_tol=1e-9) or math.isclose(giro, 180.0, abs_tol=1e-9)):
+        return None
+    return bx, by
+
+
+def _P(e, tipo):
+    return next((c.P_kN for c in e.cargas if c.tipo == tipo), 0.0)
+
+
+def _en_traccion(e) -> bool:
+    sismo = max((abs(c.P_kN) for c in e.cargas if c.tipo in ("SX", "SY")), default=0.0)
+    return sismo > 0.0 and 0.9 * _P(e, "CM") - sismo < 0.0
+
+
+def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema], dict[str, str]]:
+    """Los sistemas de zapatas y vigas del proyecto, y los elementos que las reglas dejan fuera con su motivo."""
+    u = proyecto.unidades.length
+    fuera: dict[str, str] = {}
+    nodos: dict[str, Nodo] = {}
+    for e in proyecto.elementos:
+        if e.id in ocupados or not e.cargas or e.tipo not in ("columna", "placa"):
+            continue
+        d = _dims(e, u)
+        if d is None:
+            fuera[e.id] = "Elemento girado respecto de los ejes: el grupo de zapatas modela columnas alineadas."
+            continue
+        nodos[e.id] = Nodo(e.id, to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1],
+                           bordes(proyecto, e), _en_traccion(e), zapata=e.id)
+
+    def cerca(px, py):
+        """La columna cuya sección queda a menos de TOL_EXTREMO_M del punto, o None."""
+        cand = [(max(abs(px - n.x) - n.bx / 2, 0.0) + max(abs(py - n.y) - n.by / 2, 0.0), n.id) for n in nodos.values()]
+        d, k = min(cand, default=(math.inf, None))
+        return k if d <= TOL_EXTREMO_M else None
+
+    # --- Muros: sus columnas de extremo -------------------------------------------------------------------
+    muros = {}
+    for e in proyecto.elementos:
+        if e.tipo != "muro" or e.id in ocupados or not e.cargas:
+            continue
+        d = _dims(e, u)
+        if d is None:
+            fuera[e.id] = "Muro girado respecto de los ejes: fuera del alcance del grupo de zapatas."
+            continue
+        x, y = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
+        eje = "Y" if d[1] >= d[0] else "X"
+        medio = max(d) / 2
+        ext = [cerca(x + (s * medio if eje == "X" else 0.0), y + (s * medio if eje == "Y" else 0.0)) for s in (-1, 1)]
+        muros[e.id] = dict(e=e, x=x, y=y, bx=d[0], by=d[1], eje=eje, ext=ext)
+    por_linea: dict[str, list[str]] = {}
+    for k, m in muros.items():
+        por_linea.setdefault(m["e"].linea_fuente or k, []).append(k)
+
+    zapatas: dict[str, dict] = {k: dict(label=k, principal=k, miembros=[k], pieza=False) for k in nodos}
+    cargas: list[dict] = []
+    vigas: list[tuple[str, str, str]] = []      # (columna a, columna b, regla), en orden de prioridad
+
+    def vecino(k, eje, sentido):
+        n = nodos[k]
+        a, b = ("x", "y") if eje == "X" else ("y", "x")
+        cand = [(abs(getattr(o, a) - getattr(n, a)), o.id) for o in nodos.values()
+                if o.zapata != n.zapata and abs(getattr(o, b) - getattr(n, b)) <= TOL_LINEA_M
+                and (getattr(o, a) - getattr(n, a)) * sentido > TOL_LINEA_M
+                and abs(getattr(o, a) - getattr(n, a)) <= DISTANCIA_MAXIMA_VIGA_M]
+        return min(cand)[1] if cand else None
+
+    # --- Zapata bajo muro: línea de un solo paño con columna en cada extremo -----------------------------
+    sobre_viga = []
+    for k, m in muros.items():
+        a, b = m["ext"]
+        if a is None or b is None or a == b:
+            fuera[k] = ("Muro sin columna en uno de sus extremos: no descansa en una viga entre columnas. "
+                        "Requiere un cimiento corrido propio (/api/design-plain-strip), que este botón aún no enlaza.")
+            continue
+        if len(por_linea[m["e"].linea_fuente or k]) == 1:
+            na, nb = nodos[a], nodos[b]
+            # Sección de la pieza: centrada en el muro, hasta la cara exterior de la columna más alejada.
+            if m["eje"] == "Y":
+                medio = max(abs(n.y - m["y"]) + n.by / 2 for n in (na, nb))
+                bx, by = m["bx"], 2 * medio
+            else:
+                medio = max(abs(n.x - m["x"]) + n.bx / 2 for n in (na, nb))
+                bx, by = 2 * medio, m["by"]
+            lados = sorted({l for n in (na, nb) for l in n.lados})
+            zapatas[k] = dict(label=k, principal=k, miembros=[a, k, b], pieza=True, x=m["x"], y=m["y"], bx=bx, by=by,
+                              lados=lados)
+            for c in (a, b):
+                zapatas.pop(c, None)
+                nodos[c].zapata = k
+                cargas.append(dict(label=c, footing=k, x=nodos[c].x, y=nodos[c].y, kind="PUNTUAL"))
+        else:
+            sobre_viga.append(k)
+
+    # --- R-A: apoyos sin sección, sobre una viga entre sus dos vecinas en línea ---------------------------
+    for e in proyecto.elementos:
+        if e.tipo != "apoyo_sin_seccion" or e.id in ocupados or not e.cargas:
+            continue
+        x, y = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
+        mejor = None
+        for eje in ("X", "Y"):
+            a, b = ("x", "y") if eje == "X" else ("y", "x")
+            p, q = (x, y) if eje == "X" else (y, x)
+            izq = [(p - getattr(n, a), n.id) for n in nodos.values() if abs(getattr(n, b) - q) <= TOL_LINEA_M and p - getattr(n, a) > 0]
+            der = [(getattr(n, a) - p, n.id) for n in nodos.values() if abs(getattr(n, b) - q) <= TOL_LINEA_M and getattr(n, a) - p > 0]
+            if izq and der and min(izq)[0] + min(der)[0] <= DISTANCIA_MAXIMA_VIGA_M:
+                if mejor is None or min(izq)[0] + min(der)[0] < mejor[0]:
+                    mejor = (min(izq)[0] + min(der)[0], min(izq)[1], min(der)[1])
+        if mejor is None or nodos[mejor[1]].zapata == nodos[mejor[2]].zapata:
+            fuera[e.id] = "Apoyo sin sección sin dos columnas en línea entre las que tender una viga."
+            continue
+        vigas.append((mejor[1], mejor[2], "R-A"))
+        cargas.append(dict(label=e.id, sobre=(mejor[1], mejor[2]), x=x, y=y, kind="PUNTUAL"))
+    # --- R-M: muros de líneas de varios paños ---------------------------------------------------------------
+    for k in sobre_viga:
+        a, b = muros[k]["ext"]
+        vigas.append((a, b, "R-M"))
+        cargas.append(dict(label=k, sobre=(a, b), x=muros[k]["x"], y=muros[k]["y"], kind="UNIFORME"))
+    # --- R-L y R-T -------------------------------------------------------------------------------------------
+    for k, n in sorted(nodos.items()):
+        for lado in n.lados:
+            eje, sentido = lado[0], (1 if lado.endswith("MIN") else -1)
+            v = vecino(k, eje, sentido)
+            if v:
+                vigas.append((k, v, "R-L"))
+            # E1, «viga por eje»: si la línea llega a otra columna al ras del lado opuesto, el eje se une entero, para
+            # que el par del sismo entre los dos linderos lo resista todo el ancho y no cada mitad por su cuenta.
+            cadena, actual = [], v
+            opuesto = eje + ("_MAX" if lado.endswith("MIN") else "_MIN")
+            while actual is not None and opuesto not in nodos[actual].lados:
+                siguiente = vecino(actual, eje, sentido)
+                if siguiente is not None:
+                    cadena.append((actual, siguiente, "R-L"))
+                actual = siguiente
+            # Tope declarado del largo de un eje que se propone como un solo cuerpo rígido.
+            if actual is not None and math.hypot(nodos[actual].x - n.x, nodos[actual].y - n.y) <= LARGO_MAXIMO_EJE_RIGIDO_M:
+                vigas += cadena
+    for k, n in sorted(nodos.items()):
+        if n.traccion:
+            for eje in ("X", "Y"):
+                for sentido in (-1, 1):
+                    v = vecino(k, eje, sentido)
+                    if v:
+                        vigas.append((k, v, "R-T"))
+
+    # --- Una viga por par de zapatas; la primera según la prioridad de las reglas ---------------------------
+    unicas: dict[frozenset, tuple[str, str, str]] = {}
+    reglas_del_par: dict[frozenset, set[str]] = {}
+    for a, b, regla in vigas:
+        za, zb = nodos[a].zapata, nodos[b].zapata
+        if za == zb:
+            continue
+        unicas.setdefault(frozenset((za, zb)), (a, b, regla))
+        reglas_del_par.setdefault(frozenset((za, zb)), set()).add(regla)
+    # Una viga que solo existe para cargar (R-M, R-A) trabaja simplemente apoyada; si además la pide el lindero o la
+    # tracción, es una viga de conexión, rígida.
+    rigida = {par: bool(rs - {"R-M", "R-A"}) for par, rs in reglas_del_par.items()}
+    # Una carga sobre una viga que no quedó (había otra entre las mismas dos zapatas) pasa a la que quedó si está
+    # en su línea; si no, a la zapata más cercana de las dos.
+    for c in cargas:
+        if "sobre" not in c:
+            continue
+        a, b = c.pop("sobre")
+        za, zb = nodos[a].zapata, nodos[b].zapata
+        va, vb, _ = unicas[frozenset((za, zb))]
+        if {va, vb} == {a, b}:
+            c["beam"] = _etiqueta_viga(va, vb)
+        else:
+            cerca_ = min((a, b), key=lambda k: math.hypot(nodos[k].x - c["x"], nodos[k].y - c["y"]))
+            c["footing"] = nodos[cerca_].zapata
+
+    # --- Componentes -----------------------------------------------------------------------------------------
+    padre = {k: k for k in zapatas}
+
+    def raiz(k):
+        while padre[k] != k:
+            k = padre[k]
+        return k
+
+    for par in unicas:
+        a, b = tuple(par)
+        padre[raiz(a)] = raiz(b)
+    grupos: dict[str, list[str]] = {}
+    for k in zapatas:
+        grupos.setdefault(raiz(k), []).append(k)
+    salida = []
+    for etiquetas in grupos.values():
+        if len(etiquetas) < 2:
+            z = zapatas[etiquetas[0]]
+            if z["pieza"]:
+                for m in z["miembros"]:
+                    fuera[m] = "Zapata bajo muro sin vigas hacia otras zapatas: no forma un sistema."
+            continue
+        s = Sistema(miembros=[])
+        for k in sorted(etiquetas):
+            z = zapatas[k]
+            if not z["pieza"]:
+                n = nodos[k]
+                z = dict(z, x=n.x, y=n.y, bx=n.bx, by=n.by, lados=n.lados)
+            s.zapatas.append(z)
+            s.miembros += z["miembros"]
+        for par, (a, b, regla) in sorted(unicas.items(), key=lambda kv: _etiqueta_viga(kv[1][0], kv[1][1])):
+            if nodos[a].zapata in etiquetas:
+                s.vigas.append(dict(label=_etiqueta_viga(a, b), a=nodos[a].zapata, b=nodos[b].zapata, rigid=rigida[par],
+                                    joint_a=(nodos[a].x, nodos[a].y), joint_b=(nodos[b].x, nodos[b].y),
+                                    regla="+".join(sorted(reglas_del_par[par]))))
+        for c in cargas:
+            destino = c.get("footing") or next((v["a"] for v in s.vigas if v["label"] == c.get("beam")), None)
+            if destino in etiquetas:
+                s.cargas.append(c)
+                if c["label"] not in s.miembros:
+                    s.miembros.append(c["label"])
+        s.reglas = sorted({r for v in s.vigas for r in v["regla"].split("+")}
+                          | ({"D13-1"} if any(z["pieza"] for z in s.zapatas) else set()))
+        s.miembros = sorted(s.miembros)
+        salida.append(s)
+    salida.sort(key=lambda s: s.miembros)
+    return salida, fuera
+
+
+def _etiqueta_viga(a: str, b: str) -> str:
+    return f"V {a}-{b}"
+
+
+# ------------------------------------------------------------------ petición
+
+
+def plantilla(proyecto) -> dict:
+    return copy.deepcopy(proyecto.plantillas.get(TIPOLOGIA, {}))
+
+
+def base_de_sistema(proyecto, s: Sistema) -> dict:
+    """La parte del grupo que no se deriva de los elementos: su topología y las declaraciones de la plantilla."""
+    base = dict(plantilla=plantilla(proyecto))
+    base["sistema"] = dict(
+        zapatas=[dict(label=z["label"], miembros=z["miembros"], pieza=z["pieza"]) for z in s.zapatas],
+        vigas=[dict(label=v["label"], a=v["a"], b=v["b"], joint_a=list(v["joint_a"]), joint_b=list(v["joint_b"]),
+                    regla=v["regla"], rigid=v["rigid"]) for v in s.vigas],
+        cargas=[{k: c[k] for k in ("label", "footing", "beam", "kind") if c.get(k) is not None} for c in s.cargas],
+    )
+    return base
+
+
+def miembros(base: dict) -> list[str]:
+    sis = base.get("sistema") or {}
+    ids = [m for z in sis.get("zapatas", []) for m in z["miembros"]] + [c["label"] for c in sis.get("cargas", [])]
+    return sorted(set(ids))
+
+
+def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
+    """La petición de `/api/design-footing-group`, en las unidades del proyecto."""
+    from planta.barras import efectivos
+
+    sis = base.get("sistema")
+    if not sis:
+        raise DerivacionImposible("El grupo de zapatas no tiene su sistema (zapatas, vigas y cargas): propóngalo de nuevo.")
+    if sorted(seleccion) != miembros(base):
+        raise DerivacionImposible("Los miembros no coinciden con las zapatas y cargas del sistema.")
+    u = proyecto.unidades.length
+    L = lambda v: from_si(v, "length", u)  # noqa: E731
+    lote = lote_si(proyecto)
+    plant = base.get("plantilla") or {}
+    declarada = bool(plant.get("stiffness_declared"))
+    traccion = bool(plant.get("tension_punching_declared"))
+    ganchos = plant.get("hooks") or dict(hook_type_x="90", hook_type_y="90", top_hook_type_x="90", top_hook_type_y="90")
+
+    def casos(id_):
+        c = _casos_api(proyecto.elemento(id_))
+        if c is None:
+            raise DerivacionImposible(f"{id_} no tiene cargas por tipo.")
+        return c
+
+    zapatas = []
+    for z in sis["zapatas"]:
+        e = proyecto.elemento(z["label"])
+        if z["pieza"]:
+            d = _dims(e, u)
+            x, y = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
+            cols = [proyecto.elemento(m) for m in z["miembros"] if m != z["label"]]
+            eje = "Y" if d[1] >= d[0] else "X"
+            medios = []
+            for c in cols:
+                dc = _dims(c, u)
+                cx, cy = to_si(c.x_m, "length", u), to_si(c.y_m, "length", u)
+                medios.append(abs(cy - y) + dc[1] / 2 if eje == "Y" else abs(cx - x) + dc[0] / 2)
+            bx, by = (d[0], 2 * max(medios)) if eje == "Y" else (2 * max(medios), d[1])
+            lados = sorted({l for c in cols for l in bordes(proyecto, c)})
+            barra = efectivos(cols[0])
+            tipo = "MURO_ALBANILERIA"
+        else:
+            d = _dims(e, u)
+            x, y, bx, by = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1]
+            lados = bordes(proyecto, e)
+            barra = efectivos(e)
+            tipo = e.tipo_motor
+        dims = z.get("dims")
+        zapatas.append(dict(
+            **({"B_m": L(dims[0]), "L_m": L(dims[1]), "h_m": L(dims[2])} if dims else {}),
+            label=z["label"], element_type=tipo, shape="rectangular", bx_m=L(bx), by_m=L(by), x_m=L(x), y_m=L(y),
+            edge_x="MIN" if "X_MIN" in lados else "MAX" if "X_MAX" in lados else None,
+            edge_y="MIN" if "Y_MIN" in lados else "MAX" if "Y_MAX" in lados else None,
+            vertical_bar=barra["vertical_bar"], vertical_bar_hooked=barra["vertical_bar_hooked"],
+            tension_punching_declared=traccion or any(proyecto.elemento(m).tension_punching_declared for m in z["miembros"]),
+            beam_takes_flexure=not z["pieza"], load_cases=casos(z["label"]), **ganchos,
+        ))
+    viga = _viga(plant, u, declarada)
+    vigas = [dict(label=v["label"], a=v["a"], b=v["b"], rigid=v.get("rigid", True), a_x_m=L(v["joint_a"][0]),
+                  a_y_m=L(v["joint_a"][1]), b_x_m=L(v["joint_b"][0]), b_y_m=L(v["joint_b"][1]),
+                  **({"beam": {**viga, "b_m": L(v["seccion"][0]), "h_m": L(v["seccion"][1]), "d_m": L(v["seccion"][2])}}
+                     if v.get("seccion") else {})) for v in sis["vigas"]]
+    extras = []
+    for c in sis["cargas"]:
+        e = proyecto.elemento(c["label"])
+        extras.append(dict(label=c["label"], x_m=e.x_m, y_m=e.y_m, kind=c["kind"], load_cases=casos(c["label"]),
+                           **({"footing": c["footing"]} if c.get("footing") else {"beam": c["beam"]})))
+    busqueda = dict(BUSQUEDA)
+    for k in _LONGITUDES_BUSQUEDA:
+        busqueda[k] = L(busqueda[k])
+    busqueda.update(plant.get("search") or {})
+    salida = dict(
+        project_name=proyecto.nombre, combination_set="E060_E030", label="Sistema " + "+".join(z["label"] for z in sis["zapatas"])[:60],
+        footings=zapatas, beams=vigas, extra_loads=extras, beam=viga,
+        materials=proyecto.materiales.model_dump(mode="json", exclude_unset=True),
+        soil=proyecto.terreno.suelo.model_dump(mode="json", exclude_unset=True),
+        units=proyecto.unidades.model_dump(mode="json"),
+        top_cover=plant.get("top_cover") or {"explicit_mm": RECUBRIMIENTO_SUPERIOR_MM}, search=busqueda,
+    )
+    if plant.get("factored_uplift_declared") or base.get("despegue_en_resistencia"):
+        salida["uplift_rejection"] = "SERVICIO"
+    if lote:
+        xs, ys = [p[0] for p in lote], [p[1] for p in lote]
+        salida.update(lot_x_min_m=L(min(xs)), lot_x_max_m=L(max(xs)), lot_y_min_m=L(min(ys)), lot_y_max_m=L(max(ys)))
+    return {**salida, "sistema": copy.deepcopy(sis), "plantilla": copy.deepcopy(plant),
+            **({"despegue_en_resistencia": True} if base.get("despegue_en_resistencia") else {})}
+
+
+def _viga(plant: dict, u: str, declarada: bool) -> dict:
+    v = dict(plant.get("beam") or {})
+    if "b_m" not in v or "h_m" not in v:
+        v.update(b_m=from_si(VIGA_INICIAL["b_m"], "length", u), h_m=from_si(VIGA_INICIAL["h_m"], "length", u))
+    if "d_m" not in v:
+        from engine.beam.beam_depth_search import effective_depth_m
+
+        h = to_si(v["h_m"], "length", u)
+        v["d_m"] = from_si(effective_depth_m(h, RECUBRIMIENTO_VIGA_M, ESTRIBO_M, BARRA_VIGA_MM), "length", u)
+    v.setdefault("support_mode", "SIN_APOYO")
+    if "self_weight_mode" not in v:
+        v.update(self_weight_mode="EXPLICITO", soffit_above_base_m=0.0)
+    v["stiffness_declaration"] = "DECLARADA_POR_PROYECTISTA" if declarada else v.get("stiffness_declaration", "NO_EVALUADA")
+    return v
+
+
+CAMPOS_DE_PLANTA = ("sistema", "plantilla", "despegue_en_resistencia")
+
+
+def peticion_del_motor(peticion: dict) -> dict:
+    """La petición sin los campos que son de la planta (la topología y las declaraciones de la plantilla)."""
+    return {k: v for k, v in peticion.items() if k not in CAMPOS_DE_PLANTA}
+
+
+def fijar_geometria(peticion: dict, fila: dict) -> dict:
+    """La petición con la geometría que halló la búsqueda guardada en su sistema (SI): las dimensiones de cada zapata
+    y la sección de cada viga. Con ella, evaluar el grupo otra vez es VERIFICAR esa geometría, no volver a buscarla:
+    el mismo resultado cada vez, y en un instante. Para buscar de nuevo, se propone otra vez."""
+    salida = copy.deepcopy(peticion)
+    dims = {z["label"]: [z["B_m"], z["L_m"], z["h_m"]] for z in fila["footings"]}
+    d_de = {v["label"]: v for v in fila["beams"]}
+    comun = salida["beam"]
+    for z in salida["sistema"]["zapatas"]:
+        z["dims"] = dims[z["label"]]
+    for v in salida["sistema"]["vigas"]:
+        b = d_de[v["label"]]
+        # d acompaña a h con el mismo descuento que la sección de partida (recubrimiento, estribo y media barra).
+        v["seccion"] = [b["b_m"], b["h_m"], b["h_m"] - (RECUBRIMIENTO_VIGA_M + ESTRIBO_M + BARRA_VIGA_MM / 2000.0)
+                        if "d_m" not in (salida.get("plantilla") or {}).get("beam", {}) else
+                        b["h_m"] - (to_si(comun["h_m"], "length", salida["units"]["length"])
+                                    - to_si(comun["d_m"], "length", salida["units"]["length"]))]
+    return salida
+
+
+def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
+    """Los supuestos que la propuesta puso por el proyectista, cada uno a la vista."""
+    plant = base.get("plantilla") or {}
+    confirmados = bool(plant.get("supuestos_confirmados"))
+    estado = CheckStatus.INFO if confirmados else CheckStatus.NOT_VERIFIED
+    nota = ("Confirmado por el proyectista en la plantilla del sistema." if confirmados
+            else "Supuesto de la propuesta: confírmelo o declare su valor para que deje de contar como pendiente.")
+    sup = []
+    viga = plant.get("beam") or {}
+    if "b_m" not in viga:
+        sup.append(("viga", "sección de viga de partida 0,25 × 0,50 m; la búsqueda del motor la hace crecer si no cumple",
+                    CheckStatus.INFO))
+    if "support_mode" not in viga:
+        sup.append(("apoyo", "viga SIN_APOYO: no se cuenta la reacción del suelo bajo la viga; exige el detalle "
+                             "constructivo que lo permita", estado))
+    if "self_weight_mode" not in viga:
+        sup.append(("peso", "peso propio de las vigas EXPLÍCITO, con su fondo en la base común de las zapatas", CheckStatus.INFO))
+    if not plant.get("hooks"):
+        sup.append(("ganchos", "ganchos de 90° en las parrillas inferior y superior de todas las zapatas", estado))
+    if not plant.get("top_cover"):
+        sup.append(("recubrimiento", f"recubrimiento de la cara superior {RECUBRIMIENTO_SUPERIOR_MM:g} mm (E.060 §7.7.1 b)", estado))
+    if base.get("despegue_en_resistencia") or plant.get("factored_uplift_declared"):
+        declarado = bool(plant.get("factored_uplift_declared"))
+        sup.append(("despegue", "contacto total exigido en las combinaciones de SERVICIO; en las de RESISTENCIA se admite el "
+                    "despegue parcial de una zapata, resuelto con su campo de diseño unilateral y su acero superior, como "
+                    "en la zapata aislada. Con el criterio estricto (ninguna zapata despega en ninguna combinación) la "
+                    "búsqueda no halló geometría. " + ("Declarado por el proyectista." if declarado else
+                    "Es una decisión del proyectista: declárela en la plantilla del sistema o revise la propuesta."),
+                    CheckStatus.INFO if declarado else CheckStatus.NOT_VERIFIED))
+    return [CalculationTraceEntry(
+        id=f"planta.grupo_zapatas.supuesto_{k}", scope=clave, description=f"SUPUESTO · {k}",
+        equation_symbolic="valor adoptado por la propuesta cuando el proyecto no lo declara",
+        equation_substituted=texto, result_value=0.0, result_unit="—", status=e,
+        hypotheses=["Autorizado por el proyectista: la propuesta puede asumir valores, rotulados como supuestos.",
+                    texto[0].upper() + texto[1:] + ". " + nota],
+        code_name="N/A (supuesto de la propuesta)", code_reference=REFERENCIA) for k, texto, e in sup]
+
+
+def huellas(peticion, fila: dict):
+    """Zapatas y vigas de la respuesta del motor (SI), como huellas de planta."""
+    from planta import geometria
+    from planta.huellas import Huella
+
+    salida = [Huella("zapata_" + f["label"], geometria.rectangulo(f["center_x_m"], f["center_y_m"], f["B_m"], f["L_m"]))
+              for f in fila["footings"]]
+    for v in fila["beams"]:
+        largo = abs(v["end_x_m"] - v["start_x_m"]) + abs(v["end_y_m"] - v["start_y_m"])
+        if largo <= 1e-9:
+            continue
+        cx, cy = (v["start_x_m"] + v["end_x_m"]) / 2, (v["start_y_m"] + v["end_y_m"]) / 2
+        dx, dy = (largo, v["b_m"]) if v["axis"] == "X" else (v["b_m"], largo)
+        salida.append(Huella("viga_" + v["label"], geometria.rectangulo(cx, cy, dx, dy)))
+    return salida

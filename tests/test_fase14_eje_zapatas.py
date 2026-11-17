@@ -374,8 +374,15 @@ def _mismas_zapatas(conectada, r, eje="X"):
         for k in a:
             if k in reclasificadas:
                 assert b[k][1] is CheckStatus.INFO, k
+            elif k == "punching":
+                assert b[k][1].severity <= a[k][1].severity, k      # nunca peor que en la conectada
             elif k != "uplift_top_steel":
                 assert b[k][1] is a[k][1], k
+            if k == "punching":
+                # En el eje, el momento de la zapata a lo largo de la viga lo toma la viga (E8) y la losa no lo
+                # transfiere alrededor de la columna (2026-11-15). La conectada congelada transfiere el corregido entero.
+                assert b[k][0] <= a[k][0] * (1 + 1e-9), k
+                continue
             assert b[k][0] == pytest.approx(a[k][0], rel=1e-9, abs=1e-9), k
 
 

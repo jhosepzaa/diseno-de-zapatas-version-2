@@ -261,6 +261,7 @@ def _worst_directional_demand(
     ecc_selector,
     transverse_ecc_selector=None,
     dim_transverse_m: float | None = None,
+    skip: frozenset = frozenset(),
 ) -> _DirectionalDemand:
     """ecc_selector(combo) -> excentricidad CON SIGNO [m] a lo largo de la dirección
     analizada, usando SOLO la carga factorizada de columna (sin peso propio --
@@ -289,7 +290,7 @@ def _worst_directional_demand(
     for combo in load_case_set.factored:
         # E6: con la columna en tracción no hay presión neta de la columna sobre la cara inferior; esa
         # combinación solo carga la cara superior (acero superior).
-        if combo.P_kN <= 0.0:
+        if combo.P_kN <= 0.0 or combo.name in skip:
             continue
         e = ecc_selector(combo)
         # La excentricidad PERPENDICULAR. Con despegue biaxial la presión deja de ser
@@ -625,15 +626,22 @@ def evaluate_candidate(
     if entrada_seccion is not None:
         trace.add(entrada_seccion)
 
+    # Zapata atada (2026-11-15): combinaciones cuya carga corregida, sin el peso, tiene la resultante fuera de la
+    # huella. Si el peso factorizado mantiene el contacto se juzgan como contrapeso (E6): no cargan la cara inferior.
+    solo_peso = frozenset(
+        c.name for c in load_case_set.factored
+        if depth_params.weight_keeps_contact and c.P_kN > 0.0
+        and (abs(_ecc(c).ex_m) >= B_m / 2.0 * (1.0 - 1e-9) or abs(_ecc(c).ey_m) >= L_m / 2.0 * (1.0 - 1e-9))
+    )
     demand_x = _worst_directional_demand(
         load_case_set, dim_along_e_m=B_m, cantilevers_m=cants_x_flex, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ex_m,
-        transverse_ecc_selector=lambda c: _ecc(c).ey_m, dim_transverse_m=L_m,
+        transverse_ecc_selector=lambda c: _ecc(c).ey_m, dim_transverse_m=L_m, skip=solo_peso,
     )
     demand_y = _worst_directional_demand(
         load_case_set, dim_along_e_m=L_m, cantilevers_m=cants_y_flex, d_m=d_m,
         ecc_selector=lambda c: _ecc(c).ey_m,
-        transverse_ecc_selector=lambda c: _ecc(c).ex_m, dim_transverse_m=B_m,
+        transverse_ecc_selector=lambda c: _ecc(c).ex_m, dim_transverse_m=B_m, skip=solo_peso,
     )
 
     flexure_x = design_flexure(demand_x.Mu_kNm, b_m=L_m, h_m=h_m, d_m=d_m,
@@ -655,16 +663,26 @@ def evaluate_candidate(
         ecc_punching = compute_total_eccentricity(
             combo.P_kN, 0.0, combo.Mx_kNm, combo.My_kNm,
             placement.offset_x_m, placement.offset_y_m,
-        ) if combo.P_kN > 0.0 else None
+        ) if combo.P_kN > 0.0 and combo.name not in solo_peso else None
+        Mux_t, Muy_t = (depth_params.punching_transfer_moments or {}).get(combo.name, (combo.Mx_kNm, combo.My_kNm))
         p = check_punching_shear(
             P_u_column_kN=combo.P_kN,
             B_m=B_m, L_m=L_m, bx_m=seccion.bx_m, by_m=seccion.by_m, d_m=d_m,
             fc_MPa=concrete.fc_MPa, code=code,
-            Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
+            Mux_kNm=Mux_t, Muy_kNm=Muy_t,
             offset_x_m=placement.offset_x_m, offset_y_m=placement.offset_y_m,
             ex_m=ecc_punching.ex_m if ecc_punching else 0.0, ey_m=ecc_punching.ey_m if ecc_punching else 0.0,
             tension_declared=column.tension_punching_declared,
         )
+        if ((combo.name in solo_peso or combo.P_kN <= 0.0) and p.status is CheckStatus.NOT_VERIFIED
+                and column.tension_punching_declared):
+            # Combinación de contrapeso (E6): la columna tira, o en la zapata atada casi no empuja, y la cara que
+            # trabaja es la superior; el campo local de la columna sola no existe. Es el caso de L9: con la declaración
+            # del proyectista, INFO como allí. Si el peso no alcanza, el campo de diseño ya rechaza la geometría.
+            p = p.model_copy(update={"status": CheckStatus.INFO, "completeness_note": (
+                "L9 (declarado): en esta combinación la zapata atada trabaja como contrapeso (E6) y el cuerpo libre "
+                "local no es de punzonamiento hacia abajo; el proyectista declara que lo resuelve. Sin cálculo de "
+                "punzonamiento inverso. " + p.completeness_note)})
         punzonamientos.append((combo, p))
     governing_punching_combo, punching_result = max(
         punzonamientos,
@@ -737,7 +755,7 @@ def evaluate_candidate(
     contrapeso = {
         c.name: (None if _factor_cm_previo(c) is None else _factor_cm_previo(c) * self_weight.W_total_kN,
                  c.Mx_kNm + c.P_kN * placement.offset_x_m, c.My_kNm + c.P_kN * placement.offset_y_m)
-        for c in load_case_set.factored if c.P_kN <= 0.0
+        for c in load_case_set.factored if c.P_kN <= 0.0 or c.name in solo_peso
     }
     campo_diseno = assess_design_field(
         (

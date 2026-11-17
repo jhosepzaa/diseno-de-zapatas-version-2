@@ -65,6 +65,22 @@ class DepthSearchParameters(BaseModel):
         default=None,
         description="Recubrimiento a usar en vez del valor por defecto de E.060 §7.7.1 a) (75 mm).",
     )
+    # Fase 14 (2026-11-15), solo para la zapata ATADA por vigas (eje y grupo). Por defecto, nada cambia.
+    weight_keeps_contact: bool = Field(
+        default=False,
+        description=(
+            "Con la resultante de la carga corregida fuera de la huella pero la de la carga TOTAL (con el peso "
+            "factorizado) dentro, la combinación se juzga como contrapeso (E6), igual que con Pu ≤ 0."
+        ),
+    )
+    punching_transfer_moments: dict[str, tuple[float, float]] | None = Field(
+        default=None,
+        description=(
+            "Por combinación factorizada, el momento (Mx, My) que el elemento transfiere a la zapata (§11.12.7). En "
+            "una zapata atada la carga corregida trae además el momento que entregan las vigas, que no pasa por la "
+            "columna. None: el de la combinación, como siempre."
+        ),
+    )
     # Fase 12, P12-18 (2026-11-05): recubrimiento de la cara SUPERIOR. None = el mínimo de
     # E.060 §7.7.1 b) según la barra (40 mm hasta 5/8", 50 mm desde 3/4").
     top_cover: TopCoverDeclaration | None = Field(

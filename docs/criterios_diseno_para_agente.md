@@ -100,3 +100,24 @@ Decidido el 2026-11-14: la sección crítica del cortante del corrido simple va 
 - Ordenar alternativas no las aprueba; «aceptada» no es «conforme».
 - Un supuesto se rotula como supuesto, con su procedencia, y el proyectista puede cambiarlo.
 - El PDF de la sesión 17 es referencia de comparación, no fuente normativa.
+
+## 5. Lo aprendido el 2026-11-15 (toda la edificación)
+
+- **El lindero sale del modelo.** El contorno de los ejes de las columnas y muros exteriores es el lote de partida;
+  con él, todo lo que ETABS dibuja sobre el lindero queda al ras en los cuatro lados. El agente lo propone; el
+  proyectista lo confirma en Terreno.
+- **Un edificio de muros portantes se resuelve como UN sistema**, no por piezas: si se parte, cada pieza recibe el par
+  sísmico de sus muros sin el contrapeso del resto y despega. El botón lo arma con las reglas D13-1, R-A, R-M, R-L y
+  R-T (`docs/fase14_cimentacion_como_sesion17.md` §9.2).
+- **Muro corto con sus dos columnas → zapata bajo muro.** Muro largo de varios paños → descansa en las vigas entre sus
+  columnas. Escalera (apoyo sin sección) → descansa en una viga entre sus vecinas.
+- **Los ejes entre dos linderos opuestos se unen enteros** (E1, «viga por eje»): el par del sismo lo resiste todo el
+  ancho.
+- **Si el sistema despega en resistencia**, la salida práctica es exigir contacto total en servicio y admitir el
+  despegue parcial en resistencia con acero superior. Es una DECLARACIÓN del proyectista: el agente la explica y la
+  propone, no la da por hecha.
+- **La sección de las vigas la busca el motor**; la poda quita lo que la búsqueda infló.
+- **Lo que el proyectista declara** (panel del botón): rigidez de las vigas (§15.2.6), punzonamiento con columna en
+  tracción (L9), despegue en resistencia, supuestos constructivos. Sin declarar, el resultado se calcula igual y queda
+  NO VERIFICADO.
+- **Resultado del edificio de 4 niveles**: 21 zapatas, 28 vigas, 56,4 m³; todos los elementos cubiertos.

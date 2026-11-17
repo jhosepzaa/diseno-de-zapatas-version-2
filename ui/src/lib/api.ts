@@ -1484,6 +1484,19 @@ export function etabsPropuestaElementos(lectura: LecturaEtabs, lote?: { x_m: num
     lote && lote.length >= 3 ? { lectura, lote, unidad_longitud: unidadLongitud } : { lectura });
 }
 
+export interface PropuestaLote {
+  lote: { x_m: number; y_m: number }[];
+  forma: "rectangular" | "escalonada";
+  area_m2: number;
+  hipotesis: string[];
+}
+
+/** El lindero que sugiere el modelo: el contorno de los ejes de sus columnas y muros exteriores
+ * (`etabs/elementos.py::proponer_lote`), en la unidad de longitud del proyecto. */
+export function etabsPropuestaLote(lectura: LecturaEtabs, unidadLongitud = "m") {
+  return postPlanta<PropuestaLote>("lote/propuesta", { lectura, unidad_longitud: unidadLongitud });
+}
+
 export function etabsAplicarElementos(proyecto: unknown, lectura: LecturaEtabs, elementos: string[]) {
   return postPlanta<Record<string, unknown>>("elementos/aplicar", { proyecto, lectura, elementos });
 }
@@ -1501,7 +1514,7 @@ export function etabsAplicar(proyecto: unknown, lectura: LecturaEtabs, correspon
 // Las herramientas son de la planta (`planta/`); `api/proyecto_planta.py` las envuelve para
 // esta pantalla. La interfaz solo presenta y manda lo que el proyectista decide.
 
-export type TipologiaPlanta = "aislada" | "combinada" | "conectada" | "corrida" | "doble_lindero";
+export type TipologiaPlanta = "aislada" | "combinada" | "conectada" | "corrida" | "doble_lindero" | "grupo_zapatas";
 
 export interface GrupoPlanta {
   id: string;
@@ -1613,6 +1626,9 @@ async function postProyectoPlanta<T>(ruta: string, cuerpo: unknown): Promise<T> 
 
 export function crearGrupoPlanta(proyecto: unknown, tipologia: TipologiaPlanta, miembros: string[],
   propuesta: { origen: "proyectista" | "regla"; regla?: string | null; justificacion?: string } = { origen: "proyectista" }) {
+  if (tipologia === "grupo_zapatas") {
+    throw new Error("El sistema de zapatas y vigas lo arma el botón «Proponer toda la cimentación».");
+  }
   if (tipologia === "corrida" || tipologia === "doble_lindero") {
     throw new Error("Cree este grupo desde su panel de conexiones y declaraciones del proyecto.");
   }
@@ -1622,7 +1638,7 @@ export function crearGrupoPlanta(proyecto: unknown, tipologia: TipologiaPlanta, 
 }
 
 export function disenarPlanta(proyecto: unknown) {
-  if ((proyecto as { grupos?: GrupoPlanta[] })?.grupos?.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero")) {
+  if ((proyecto as { grupos?: GrupoPlanta[] })?.grupos?.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero" || g.tipologia === "grupo_zapatas")) {
     return postCorridas<DisenoPlanta>("disenar", { proyecto });
   }
   return postProyectoPlanta<DisenoPlanta>("disenar", { proyecto });
@@ -1633,7 +1649,7 @@ export function candidatasPlanta(proyecto: unknown) {
 }
 
 export function compararPlanta(proyecto: unknown, opciones: { tipologia: TipologiaPlanta; miembros: string[] }[][]) {
-  if (opciones.some(o => o.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero"))) return postCorridas<ComparacionPlanta>("comparar", { proyecto, opciones });
+  if (opciones.some(o => o.some(g => g.tipologia === "corrida" || g.tipologia === "doble_lindero" || g.tipologia === "grupo_zapatas"))) return postCorridas<ComparacionPlanta>("comparar", { proyecto, opciones });
   return postProyectoPlanta<ComparacionPlanta>("comparar", { proyecto, opciones });
 }
 

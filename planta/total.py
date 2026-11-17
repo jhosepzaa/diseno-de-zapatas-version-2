@@ -10,7 +10,7 @@ from engine.optimization.ordering import order_key, ORDER_CRITERION_NOTE
 from engine.results.status import CheckStatus
 from engine.results.calculation_trace import CalculationTraceEntry
 from engine.results.vocabulary import status_label
-from planta import candidatas, comparador, corrida, doble_lindero, modelo, motor, unidades, verificaciones
+from planta import candidatas, comparador, corrida, doble_lindero, grupo_zapatas, modelo, motor, unidades, verificaciones
 from planta.evaluacion import evaluar, fila
 from planta.ejes_total import detectar, bordes
 from planta.importacion import firma
@@ -124,6 +124,15 @@ def proponer(datos, progreso=None):
             if campos:
                 supuestos.append(f'SUPUESTO · {miembro}: '+', '.join(campos))
         supuestos += [t.description+': '+t.equation_substituted for t in ev.traza if t.description.startswith('SUPUESTO')]
+        if ev.tipologia=='grupo_zapatas' and ev.elegida:
+            fila_motor=ev.elegida.fila
+            # La geometría hallada queda en el grupo: después se verifica, no se busca otra vez.
+            ev.peticion=grupo_zapatas.fijar_geometria(ev.peticion,fila_motor)
+            f['detalle']=dict(
+                zapatas=[{k:z[k] for k in ('label','B_m','L_m','h_m','rebar_x_label','rebar_y_label','status_label')} for z in fila_motor['footings']],
+                vigas=[{k:v[k] for k in ('label','axis','b_m','h_m','rigid','free_span_m','Mu_negative_kNm','Mu_positive_kNm','Vu_kN','As_negative_m2','As_positive_m2','status_label')} for v in fila_motor['beams']],
+                declaraciones=dict(ev.peticion.get('plantilla') or {}),
+                despegue_en_resistencia=bool(ev.peticion.get('despegue_en_resistencia')))
         f.update(id=ev.clave,regla=regla,motivo=motivo,peticion=ev.peticion,
                  traza_motor=traza_motor,pendientes_motor=pendientes_motor,supuestos=supuestos,
                  existente=existente,pendientes=[*ev.datos_faltantes,*ev.motivos,
@@ -150,6 +159,29 @@ def proponer(datos, progreso=None):
             continue
         guardar(evaluar_una(g.tipologia,g.miembros,g.peticion,g.id,g.alternativa_elegida),'EXISTENTE',
                 'Se conserva la agrupación existente del proyectista.',g.id)
+    # T5 (E7 a E9): sistemas de zapatas unidas por vigas, con los muros y apoyos que descansan en ellas. Lo que el
+    # motor no resuelve como sistema queda libre para las reglas anteriores (T1, R1, T3, T4).
+    sistemas_t5, fuera_t5 = grupo_zapatas.sistemas(p, ocupados=cubiertos | set(sin))
+    notas_t5 = []
+    for s in sistemas_t5:
+        base_t5 = grupo_zapatas.base_de_sistema(p, s)
+        ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+        if not (ev.elegida and ev.estado is not CheckStatus.FAIL) and not base_t5['plantilla'].get('factored_uplift_declared'):
+            # Sin solución con el criterio estricto del despegue: se propone la de contacto total en servicio, que queda
+            # NO VERIFICADA hasta que el proyectista declare esa lectura (CLAUDE.md §3: la decisión es suya).
+            estricto = '; '.join(ev.datos_faltantes + ev.motivos + [v for v in (ev.fuera_de_alcance, ev.error_motor) if v])
+            base_t5['despegue_en_resistencia'] = True
+            ev2 = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+            if ev2.elegida and ev2.estado is not CheckStatus.FAIL:
+                ev = ev2
+                notas_t5.append('Con el criterio estricto del despegue no hubo solución (' + estricto[:300] + '). La propuesta '
+                                'exige contacto total en servicio y admite despegue parcial en resistencia: requiere su declaración.')
+        if ev.elegida and ev.estado is not CheckStatus.FAIL:
+            guardar(ev, 'T5', 'Zapatas unidas por vigas en X y en Y (' + ', '.join(s.reglas) + '): cada columna con su zapata, '
+                    'los muros y apoyos descansan en las vigas o en la zapata bajo muro.')
+        else:
+            motivo = '; '.join(ev.datos_faltantes + ev.motivos + [v for v in (ev.fuera_de_alcance, ev.error_motor) if v])
+            notas_t5.append(f"Sistema de zapatas y vigas {', '.join(s.miembros)} sin solución: {motivo[:600]}")
     lineas=corrida.lineas(p)
     dobles=_doble(p,[l for l in lineas if not l['error']])
     reservados={m for ms,_ in dobles for m in ms} | {m for l in lineas for m in l['miembros']}
@@ -258,7 +290,10 @@ def proponer(datos, progreso=None):
         preparacion_futura=detectar(p),criterio_orden=ORDER_CRITERION_NOTE,
         comparaciones=comparaciones,
         avisos=['Reglas del programa, sin API de Anthropic. La propuesta requiere revisión y aprobación.',
-                'E1/E2 aún no disponibles: el lindero usa corridas armadas como alternativa actual.',
+                'T5: el lindero y los muros con columnas se resuelven con zapatas unidas por vigas (E7 a E9). La '
+                'sección de las vigas la propone la búsqueda; la rigidez (E.060 §15.2.6) y el punzonamiento con la columna '
+                'en tracción (L9) los declara el proyectista.',
+                *notas_t5,
                 'R1 compara opciones locales por parejas y elige secuencialmente en el orden del motor; la búsqueda no es exhaustiva.',
                 *(['Falta archivar la lectura EDB: prepare sus muros y apoyos para auditar los nudos sin elemento.'] if edb_sin_archivo else []),
                 *cs['umbrales_faltantes']],

@@ -56,3 +56,26 @@ proyecto.
 ## 4. Al terminar
 
 Registra la entrega en el documento de coordinación y avisa para integrarla en `main`.
+
+---
+
+## Actualización del 2026-11-15 (hecha en `main` a pedido directo del proyectista)
+
+Para que «Proponer toda la cimentación» resolviera el edificio entero, la sesión principal tocó archivos de la planta.
+Al recibir `main`, revisa y conserva:
+
+- `planta/grupo_zapatas.py` (nuevo): la regla T5, un sistema de zapatas y vigas con zapata bajo muro, muros y escalera
+  sobre vigas, ejes enteros entre linderos opuestos, supuestos rotulados y declaraciones desde la plantilla
+  `grupo_zapatas` (`stiffness_declared`, `tension_punching_declared`, `factored_uplift_declared`,
+  `supuestos_confirmados`). La geometría hallada queda guardada en el grupo (`fijar_geometria`).
+- `planta/total.py`: T5 corre antes que las demás reglas; lo que no resuelve sigue con T1, R1, T3 y T4.
+- `planta/modelo.py`, `derivacion.py`, `huellas.py`, `motor.py`, `evaluacion.py`, `pendientes_total.py`,
+  `unidades.py`, `herramientas.py`: la tipología `grupo_zapatas` y la regla `T5`.
+- `etabs/elementos.py::proponer_lote` y `POST /api/planta/etabs/lote/propuesta`: el lindero de partida desde el
+  contorno del modelo; `EtabsPanel.tsx` lo toma si el proyecto no tiene lote y lo ofrece si tiene otro.
+- `ui/src/agente/ProponerTodo.tsx`: panel de declaraciones del proyectista y tablas de zapatas y vigas del sistema.
+- Pruebas: `tests/planta/test_grupo_zapatas.py`, `tests/etabs/test_lote_propuesta.py`.
+
+Para el agente: fichas de `docs/criterios_diseno_para_agente.md` §5. Las lecturas de
+`docs/fase14_cimentacion_como_sesion17.md` §9.4 están pendientes de confirmar por el proyectista: preséntalas como
+tales.

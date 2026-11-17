@@ -81,6 +81,14 @@ def resolve_effective_depth(
     cant_x = max(cants_x)
     cant_y = max(cants_y)
 
+    # E6 admite columnas en tracción en algunas combinaciones (y, en una zapata atada, en todas las factorizadas). Si
+    # NINGUNA combinación, de servicio ni factorizada, comprime, no hay carga vertical que cimentar: se rechaza la
+    # entrada como antes de E6 (422 explicado), con el mismo mensaje del dominio.
+    todas = [*load_case_set.service, *load_case_set.factored]
+    if load_case_set.factored and not any(c.P_kN > 0.0 for c in todas):
+        peor = max(load_case_set.factored, key=lambda c: c.P_kN)
+        compute_total_eccentricity(peor.P_kN, 0.0, peor.Mx_kNm, peor.My_kNm, 0.0, 0.0)
+
     d = upper_layer_depth(h_m, cover_m, assumed_db_m, assumed_db_m)
     largest_db_seen = assumed_db_m
 

@@ -53,6 +53,9 @@ def huellas_alternativa(proyecto, tipologia: str, miembros: list[str], peticion,
     if tipologia=='doble_lindero':
         from planta.doble_lindero import huellas
         return huellas(proyecto,peticion,fila)
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import huellas
+        return huellas(peticion, fila)
     u = proyecto.unidades
     pos = {m: (_m(proyecto.elemento(m).x_m, u), _m(proyecto.elemento(m).y_m, u)) for m in miembros}
 

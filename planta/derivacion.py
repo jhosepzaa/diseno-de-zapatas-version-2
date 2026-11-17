@@ -206,6 +206,9 @@ def partes_derivadas(proyecto, tipologia: str, miembros: list[str], peticion: di
     if tipologia == 'doble_lindero':
         from planta.doble_lindero import derivar
         return Partes(valores={():derivar(proyecto,miembros,peticion)})
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import derivar
+        return Partes(valores={(): derivar(proyecto, miembros, peticion)})
     strip = {}
     if tipologia == 'corrida':
         from planta.corrida import columnas
@@ -325,6 +328,13 @@ def diferencias(proyecto, tipologia: str, miembros: list[str], peticion: dict, v
         except (DerivacionImposible,KeyError) as exc:
             return [str(exc)]
         return [] if _iguales(esperado,peticion) else ['La petición doble no coincide con las líneas, conexiones, cargas, suelo o cruces del proyecto.']
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import derivar
+        try:
+            esperado = derivar(proyecto, miembros, peticion)
+        except (DerivacionImposible, KeyError) as exc:
+            return [str(exc)]
+        return [] if _iguales(esperado, peticion) else ['La petición del grupo de zapatas no coincide con sus elementos, cargas, suelo o lote.']
     try:
         partes = partes_derivadas(proyecto, tipologia, miembros, peticion)
     except DerivacionImposible as exc:
@@ -374,6 +384,9 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
     if tipologia == 'doble_lindero':
         from planta.doble_lindero import derivar
         return derivar(proyecto,miembros,base)
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import derivar
+        return derivar(proyecto, miembros, base)
     import copy
 
     partes = partes_derivadas(proyecto, tipologia, miembros, base)

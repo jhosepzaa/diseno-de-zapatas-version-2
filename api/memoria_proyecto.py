@@ -42,7 +42,8 @@ router = APIRouter(prefix="/api/proyecto-planta", tags=["Proyecto en planta · m
 
 NOMBRE_TIPOLOGIA = {"aislada": "Zapata aislada", "combinada": "Zapata combinada", "conectada": "Zapatas conectadas con viga",
                     "corrida": "Zapata corrida",
-                    "doble_lindero": "Doble lindero: corridas unidas por vigas"}
+                    "doble_lindero": "Doble lindero: corridas unidas por vigas",
+                    "grupo_zapatas": "Zapatas unidas por vigas en X y en Y"}
 NOMBRE_PIEZA = {"zapata": "Zapata", "zapata_exterior": "Zapata exterior", "zapata_interior": "Zapata interior", "viga": "Viga de conexión"}
 NOMBRE_TIPO_CARGA = {"CM": "Carga muerta", "CV": "Carga viva", "SX": "Sismo X", "SY": "Sismo Y"}
 _CLASE = {"PASS": "PASS", "INFO": "INFO", "WARNING": "WARNING", "NO VERIFICADO": "NOVER", "FAIL": "FAIL"}
@@ -128,6 +129,8 @@ def _respuesta_elegida(ev: Evaluacion) -> tuple[dict | None, list[dict]]:
     if ev.tipologia in ("aislada", "combinada", "corrida"):
         top = next((a for a in r.get("top", []) if a.get("id") == ev.elegida.id), None)
         return top, (top or {}).get("trace", [])
+    if ev.tipologia == "grupo_zapatas":
+        return r, r.get("trace", [])
     if ev.tipologia == "doble_lindero":
         fila = next((a for a in r.get("alternatives", []) if a.get("id") == ev.elegida.id), None)
         top = next((a for a in r.get("top", []) if a.get("id") == ev.elegida.id), None)
@@ -170,6 +173,14 @@ def piezas_del_cuadro(ev: Evaluacion, u: ReportUnits) -> list[list[str]]:
                  _e(fila.get("rebar_x_label") or "—"), _e(fila.get("rebar_y_label") or "—"), "—"]]
     if ev.tipologia == "doble_lindero":
         return _piezas_doble(ev, fila, u)
+    if ev.tipologia == "grupo_zapatas":
+        filas = [[f"Zapata {_e(z['label'])}", L(z["B_m"]), L(z["L_m"]), L(z["h_m"]), _e(z.get("rebar_x_label") or "—"),
+                  _e(z.get("rebar_y_label") or "—"), "ver anexo"] for z in fila["footings"]]
+        filas += [[f"Viga {_e(v['label'])}" + ("" if v.get("rigid", True) else " (solo carga)"), f"b = {L(v['b_m'])}",
+                   f"vano {L(v['free_span_m'])}", f"h = {L(v['h_m'])}",
+                   f"As− {v['As_negative_m2'] * 1e4:.2f} cm²", f"As+ {v['As_positive_m2'] * 1e4:.2f} cm²", "—"]
+                  for v in fila["beams"]]
+        return filas
     if ev.tipologia == "corrida":
         largo, ancho = fila["length_m"], fila["width_m"]
         eje = fila.get("longitudinal_direction") or "X"
@@ -423,7 +434,8 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
     contar = {"aislada": ("zapata aislada", "zapatas aisladas"), "combinada": ("zapata combinada", "zapatas combinadas"),
               "conectada": ("par de zapatas conectadas", "pares de zapatas conectadas"),
               "corrida": ("zapata corrida", "zapatas corridas"),
-              "doble_lindero": ("sistema de doble lindero", "sistemas de doble lindero")}
+              "doble_lindero": ("sistema de doble lindero", "sistemas de doble lindero"),
+              "grupo_zapatas": ("sistema de zapatas unidas por vigas", "sistemas de zapatas unidas por vigas")}
     resumen_tipos = ", ".join(f"{n} {contar[t][0] if n == 1 else contar[t][1]}" for t, n in cuenta.items() if n)
     alcance = [
         "Diseño de las cimentaciones superficiales de concreto armado de las columnas del proyecto: zapatas "
@@ -510,7 +522,7 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
         diseno_html += (sub + _tabla(["Dato", "Valor"], datos)
                         + "".join(f"<div class='note warn'>{_e(x)}</div>" for x in ev.motivos)
                         + "<h4>Verificaciones</h4>"
-                        + _verificaciones_grupo(traza, u, ev.tipologia in ("conectada", "doble_lindero"))
+                        + _verificaciones_grupo(traza, u, ev.tipologia in ("conectada", "doble_lindero", "grupo_zapatas"))
                         + ("<h4>Verificaciones de planta</h4>" + _verificaciones_grupo([t.model_dump(mode="json") for t in ev.traza], u, False)
                            if ev.traza else ""))
 

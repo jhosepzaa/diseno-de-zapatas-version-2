@@ -8,6 +8,8 @@ def extraer(ev):
     if respuesta and ev.elegida:
         if ev.tipologia in ('aislada','combinada','corrida','doble_lindero'):
             traza=next((a.get('trace',[]) for a in respuesta.get('top',[]) if a.get('id')==ev.elegida.id),[])
+        elif ev.tipologia == 'grupo_zapatas':
+            traza=respuesta.get('trace',[])
         elif (respuesta.get('accepted') or [{}])[0].get('id')==ev.elegida.id:
             traza=respuesta.get('trace',[])
     p=ev.peticion or {}

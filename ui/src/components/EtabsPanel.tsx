@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  etabsAplicar, etabsAplicarElementos, etabsLeer, etabsPropuestaElementos, etabsVistaPrevia,
+  etabsAplicar, etabsAplicarElementos, etabsLeer, etabsPropuestaElementos, etabsPropuestaLote, etabsVistaPrevia,
   type Correspondencia, type FilaVistaEtabs, type LecturaEtabs, type PropuestaCorrespondencia,
-  type PropuestaElementos, type ResumenEtabs,
+  type PropuestaElementos, type PropuestaLote, type ResumenEtabs,
 } from "../lib/api";
 import type { ElementoPlanta, TipoCarga } from "../lib/elementos";
 import { faltantesProyecto, proyectoV2, type BorradorPlanta } from "../lib/proyectoPlanta";
@@ -42,6 +42,7 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
   const [vista, setVista] = useState<FilaVistaEtabs[] | null>(null);
   const [elegidasCargas, setElegidasCargas] = useState<Set<string>>(new Set());
   const [hecho, setHecho] = useState<string | null>(null);
+  const [propLote, setPropLote] = useState<PropuestaLote | null>(null);
 
   const faltan = faltantesProyecto(borrador);
   const existentes = new Set(borrador.elementos.map((e) => e.id));
@@ -57,8 +58,33 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
     setLectura(r.lectura); setResumen(r.resumen); setPropCorr(r.propuesta);
     setCorr({ ...r.propuesta.propuesta });
     setVista(null);
-    const p = await etabsPropuestaElementos(r.lectura, borrador.terreno.lote, u.length);
+    // El lindero que sugiere el modelo: el contorno de los ejes de sus columnas y muros exteriores. Si el proyecto
+    // aún no tiene lote, se toma ese (el proyectista lo corrige en Terreno); si ya lo tiene, se ofrece.
+    let lote = borrador.terreno.lote;
+    try {
+      const pl = await etabsPropuestaLote(r.lectura, u.length);
+      setPropLote(pl);
+      if (lote.length < 3) {
+        lote = pl.lote;
+        onCambio({ ...borrador, terreno: { ...borrador.terreno, lote } });
+        setHecho("Lote tomado del contorno del modelo de ETABS. Revíselo en la pestaña Terreno: es una propuesta de dibujo.");
+      }
+    } catch { setPropLote(null); }
+    const p = await etabsPropuestaElementos(r.lectura, lote, u.length);
     setPropEls(p);
+  });
+
+  const mismoLote = (a: { x_m: number; y_m: number }[], b: { x_m: number; y_m: number }[]) =>
+    a.length === b.length && a.every((v, i) => Math.abs(v.x_m - b[i].x_m) < 1e-6 && Math.abs(v.y_m - b[i].y_m) < 1e-6);
+
+  const usarLoteDelModelo = () => ejecutar("Tomando el lindero del contorno del modelo…", async () => {
+    if (!propLote || !lectura) return;
+    if (borrador.elementos.length > 0 &&
+      !window.confirm("El lote cambiará al contorno del modelo de ETABS. Los elementos ya importados no se mueven: " +
+        "si quedaron fuera o lejos del nuevo lindero, bórrelos e impórtelos otra vez. ¿Continuar?")) return;
+    onCambio({ ...borrador, terreno: { ...borrador.terreno, lote: propLote.lote } });
+    setPropEls(await etabsPropuestaElementos(lectura, propLote.lote, u.length));
+    setHecho("Lote tomado del contorno del modelo. Las columnas y muros de los cuatro lados se proponen al ras del lindero.");
   });
 
   // Por defecto se eligen los que no se superponen y no existen ya: el resto lo decide el proyectista.
@@ -131,6 +157,18 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
               ETABS {resumen.version_etabs}
               {resumen.avisos.map((a) => <div key={a}>{a}</div>)}
             </div>
+          )}
+          {propLote && !mismoLote(propLote.lote, borrador.terreno.lote) && (
+            <div className="note warn" role="status">
+              El contorno del modelo ({propLote.forma}, {propLote.area_m2.toFixed(2)} m²) no es el lote dibujado en Terreno.
+              Con el lote del modelo, lo que ETABS dibuja con el eje sobre el lindero queda al ras en todos los lados.
+              <div className="fila-botones">
+                <button onClick={usarLoteDelModelo} disabled={ocupado != null}>Usar el contorno del modelo como lote</button>
+              </div>
+            </div>
+          )}
+          {propLote && mismoLote(propLote.lote, borrador.terreno.lote) && (
+            <p className="hint">El lote del proyecto es el contorno del modelo ({propLote.forma}). {propLote.hipotesis[3]}</p>
           )}
         </div>
       </div>

@@ -102,26 +102,58 @@ class GridBeam:
         return abs(self.xb_m - self.xa_m) if self.axis == "X" else abs(self.yb_m - self.ya_m)
 
 
-def _resolver(A: list[list[float]], y: list[float]) -> list[float]:
-    """Eliminación de Gauss con pivoteo parcial. Lanza ValueError si el sistema es singular."""
-    n = len(y)
-    M = [fila[:] + [y[i]] for i, fila in enumerate(A)]
+def _factorizar(A: list[list[float]]):
+    """LU con pivoteo parcial (Doolittle, en sitio). Lanza ValueError si el sistema es singular.
+
+    La matriz de la parrilla solo depende de la geometría: se factoriza UNA vez y sirve para todas las combinaciones
+    de carga y para las respuestas unitarias de la composición."""
+    n = len(A)
+    M = [fila[:] for fila in A]
+    perm = list(range(n))
     escala = max((abs(v) for fila in A for v in fila), default=1.0) or 1.0
     for c in range(n):
         p = max(range(c, n), key=lambda r: abs(M[r][c]))
         if abs(M[p][c]) <= 1e-12 * escala:
             raise ValueError("La parrilla es un mecanismo o tiene vigas redundantes: el sistema no tiene solución única.")
-        M[c], M[p] = M[p], M[c]
+        if p != c:
+            M[c], M[p] = M[p], M[c]
+            perm[c], perm[p] = perm[p], perm[c]
         piv = M[c][c]
+        fila_c = M[c]
         for r in range(c + 1, n):
-            f = M[r][c] / piv
+            fila_r = M[r]
+            f = fila_r[c] / piv
             if f:
-                for k in range(c, n + 1):
-                    M[r][k] -= f * M[c][k]
-    x = [0.0] * n
-    for c in range(n - 1, -1, -1):
-        x[c] = (M[c][n] - sum(M[c][k] * x[k] for k in range(c + 1, n))) / M[c][c]
+                fila_r[c] = f
+                for k in range(c + 1, n):
+                    fila_r[k] -= f * fila_c[k]
+            else:
+                fila_r[c] = 0.0
+    return M, perm
+
+
+def _sustituir(lu, y: list[float]) -> list[float]:
+    M, perm = lu
+    n = len(y)
+    x = [y[perm[i]] for i in range(n)]
+    for i in range(n):
+        fila = M[i]
+        acc = x[i]
+        for k in range(i):
+            if fila[k]:
+                acc -= fila[k] * x[k]
+        x[i] = acc
+    for i in range(n - 1, -1, -1):
+        fila = M[i]
+        acc = x[i]
+        for k in range(i + 1, n):
+            if fila[k]:
+                acc -= fila[k] * x[k]
+        x[i] = acc / fila[i]
     return x
+
+
+_FACTORIZACION: dict = {}     # (zapatas, vigas) → LU; una sola entrada: la geometría que se está resolviendo
 
 
 @dataclass(frozen=True)
@@ -197,11 +229,14 @@ def solve_footing_grid(footprints: list[GridFootprint], loads: list[GridLoad], b
     pesos = dict(weights or {})
     n = 3 * len(footprints)
     m = 2 * len(beams)
-    K = [[0.0] * (n + m) for _ in range(n + m)]
+    clave = (tuple(footprints), tuple(beams))
+    lu = _FACTORIZACION.get(clave)
+    K = [[0.0] * (n + m) for _ in range(n + m)] if lu is None else None
     F = [0.0] * (n + m)
     for f in footprints:
         i = 3 * pos[f.label]
-        K[i][i], K[i + 1][i + 1], K[i + 2][i + 2] = f.area_m2, f.Iy_m4, f.Ix_m4
+        if K is not None:
+            K[i][i], K[i + 1][i + 1], K[i + 2][i + 2] = f.area_m2, f.Iy_m4, f.Ix_m4
         F[i] += pesos.get(f.label, 0.0)
     for c in loads:
         f = por[c.footprint]
@@ -209,7 +244,7 @@ def solve_footing_grid(footprints: list[GridFootprint], loads: list[GridLoad], b
         F[i] += c.P_kN
         F[i + 1] += c.P_kN * (c.x_m - f.xc_m) + c.Mx_kNm
         F[i + 2] += c.P_kN * (c.y_m - f.yc_m) + c.My_kNm
-    for k, v in enumerate(beams):
+    for k, v in enumerate(beams if K is not None else ()):
         fa, fb = por[v.a], por[v.b]
         ia, ib = 3 * pos[v.a], 3 * pos[v.b]
         r1, r2 = n + 2 * k, n + 2 * k + 1
@@ -226,7 +261,11 @@ def solve_footing_grid(footprints: list[GridFootprint], loads: list[GridLoad], b
         for col in range(n):
             K[r1][col] = K[col][r1] = g1[col]
             K[r2][col] = K[col][r2] = g2[col]
-    sol = _resolver(K, F)
+    if lu is None:
+        lu = _factorizar(K)
+        _FACTORIZACION.clear()
+        _FACTORIZACION[clave] = lu
+    sol = _sustituir(lu, F)
     planos = {f.label: tuple(sol[3 * pos[f.label]: 3 * pos[f.label] + 3]) for f in footprints}
     mult = {}
     for k, v in enumerate(beams):

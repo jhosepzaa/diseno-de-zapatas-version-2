@@ -46,6 +46,9 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
             for campo in ('hook_type_longitudinal','hook_type_transverse'):
                 if linea.get(campo) is None:
                     pendientes.append(f"far_lines.{linea['label']}.{campo}: declarar para la combinada interior")
+    if tipologia == 'grupo_zapatas':
+        from planta.grupo_zapatas import peticion_del_motor
+        peticion = peticion_del_motor(peticion)
     try:
         dto = PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion)
     except ValidationError as exc:
@@ -71,6 +74,29 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
     return dto, []
 
 
+def _grupo_zapatas(dto: BaseModel) -> Resultado:
+    """El grupo de zapatas entrega UNA geometría: la primera de su búsqueda que no falla."""
+    from api.eje_zapatas import design_footing_group
+
+    try:
+        respuesta = design_footing_group(dto)
+    except HTTPException as exc:
+        return Resultado('grupo_zapatas', error=str(exc.detail))
+    r = Resultado('grupo_zapatas', respuesta=respuesta.model_dump(mode="json"), evaluadas=respuesta.search_iterations,
+                  nota=respuesta.search_note or "")
+    if respuesta.status is None:
+        r.error = respuesta.stopped_because or "El motor no encontró una geometría para el sistema."
+        return r
+    if CheckStatus(respuesta.status) is CheckStatus.FAIL:
+        r.error = ("La búsqueda terminó sin una geometría que cumpla. " + (respuesta.stopped_because or "")
+                   + " " + "; ".join(respuesta.discard_reasons[:6])).strip()
+        return r
+    r.aceptadas.append(Aceptada("SISTEMA-1", CheckStatus(respuesta.status), respuesta.status_label,
+                                list(respuesta.open_tbds), respuesta.concrete_volume_m3 or 0.0,
+                                respuesta.steel_mass_kg or 0.0, r.respuesta))
+    return r
+
+
 def disenar(tipologia: str, dto: BaseModel) -> Resultado:
     if tipologia=='doble_lindero':
         from planta.doble_lindero import disenar as doble
@@ -78,6 +104,8 @@ def disenar(tipologia: str, dto: BaseModel) -> Resultado:
             return doble(dto)
         except ValueError as exc:
             return Resultado(tipologia,error=str(exc))
+    if tipologia == 'grupo_zapatas':
+        return _grupo_zapatas(dto)
     from api import server
 
     funcion = {"aislada": server.design, "combinada": server.design_combined,

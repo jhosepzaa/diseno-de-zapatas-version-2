@@ -60,7 +60,7 @@ from engine.foundation.connected_solver import _scoped
 from engine.foundation.depth_solver import DepthSearchParameters, evaluate_candidate
 from engine.foundation.self_weight import compute_self_weight
 from engine.soil.foundation_depth import check_foundation_depth
-from engine.foundation.tied_footing import BeamDemand, beam_design_demand, demand_for_beam, tie_footing
+from engine.foundation.tied_footing import BeamDemand, beam_design_demand, demand_for_beam, tie_footing, tied_parameters
 from engine.foundation.via_axis import SpanDesign, _factor_peso
 from engine.results.calculation_trace import CalculationTrace, CalculationTraceEntry
 from engine.results.footing_candidate import FootingCandidate
@@ -379,6 +379,7 @@ def solve_footing_axis(
             depth_params=depth_params.model_copy(update={
                 "hook_type_x": f.hook_type_x, "hook_type_y": f.hook_type_y,
                 "top_hook_type_x": f.top_hook_type_x, "top_hook_type_y": f.top_hook_type_y,
+                **tied_parameters(f.loads, {eje.lower()}),
             }),
             placement=colocaciones[f.label],
         )

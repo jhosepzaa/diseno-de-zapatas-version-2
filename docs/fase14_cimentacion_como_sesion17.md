@@ -225,3 +225,77 @@ grupo; 28,6 m³ de concreto. Con la viga de 0,25 × 0,50 del PDF no hay solució
   eje y del grupo (V2), pruebas propias del contrapeso. Con la cuantía máxima y E8, la viga de 0,25 × 0,50 del PDF ya
   no basta en el eje 4 (el par de los muros cortos MY4 y MY5 da Mu− ≈ 275 kN·m en 106-116): los ejes 5 y 6 siguen
   CONFORMES con ella.
+
+## 9. Toda la edificación con un solo botón (2026-11-15)
+
+Pedido del proyectista: los linderos de los cuatro lados al ras, que el programa reconozca el lindero desde el modelo,
+y que «Proponer toda la cimentación» resuelva el edificio entero en vez de dejar elementos sin propuesta.
+
+### 9.1 Lindero desde el modelo (`etabs/elementos.py::proponer_lote`, `/api/planta/etabs/lote/propuesta`)
+
+- Contorno de los ejes de las columnas y muros exteriores del modelo: envolvente ortogonal convexa (una planta en L
+  sale en L). Si ocupa al menos el 90 % de su caja se propone el rectángulo (falta una columna de esquina).
+- Al leer el modelo de ETABS: si el proyecto no tiene lote, se toma ese contorno (aviso: revisar en Terreno); si ya
+  tiene otro, se ofrece «Usar el contorno del modelo como lote».
+- Con ese lote, la regla del 2026-11-13 lleva al ras lo que ETABS dibuja con el eje sobre el lindero, en los cuatro
+  lados y en las esquinas en las dos direcciones (prueba `tests/etabs/test_lote_propuesta.py`).
+- Es una propuesta de dibujo: el lindero real lo confirma el proyectista.
+
+### 9.2 La regla T5: un sistema de zapatas y vigas (`planta/grupo_zapatas.py`)
+
+Antes del 2026-11-15 el botón dejaba 36 de 38 elementos sin propuesta (faltaban declaraciones del doble lindero y el
+recubrimiento superior de las corridas). Ahora arma un solo sistema con todo el edificio:
+
+| Regla | Qué hace |
+|---|---|
+| D13-1 | Línea de muro de un solo paño con columna en cada extremo: zapata bajo muro (MY3, MY4, MY5) |
+| R-A | Apoyo sin sección (escalera 125): descansa en una viga entre sus dos vecinas en línea |
+| R-M | Paños de las líneas 1 y 2: descansan en la viga entre sus columnas (carga repartida) |
+| R-L | Columna al ras de un lado: viga hacia la siguiente de su eje; si el eje llega al lindero opuesto, se une entero (E1, «viga por eje») |
+| R-T | Columna en tracción (0,9·CM − \|S\| < 0): vigas a sus vecinas en línea, a los dos lados |
+
+Supuestos que pone (rotulados en la traza de planta): viga de partida 0,25 × 0,50 que la búsqueda hace crecer, viga
+sin apoyo en el suelo, peso propio EXPLÍCITO, ganchos de 90°, recubrimiento superior de 50 mm. NO pone las
+declaraciones del proyectista: se marcan en el panel del botón (plantilla `grupo_zapatas` del proyecto).
+
+### 9.3 Lo que se añadió al motor del grupo
+
+- **Cargas que no llegan por una columna** (`extra_loads`): sobre una zapata (P y su momento de traslado, E.050 art.
+  28.1) o sobre una viga (regla de la palanca, y la flexión local de viga simplemente apoyada sumada a la de la
+  parrilla, lado seguro).
+- **Vigas que solo cargan** (`rigid = False`): simplemente apoyadas, no atan las zapatas ni toman su flexión.
+- **Peso propio EXPLÍCITO de las vigas**: el del vano libre, por palanca, con TBD-C13 (modo directo sin factor →
+  NO VERIFICADO).
+- **Uniones fuera del eje de la columna** (`joint_a/joint_b`): la viga llega al extremo de una zapata bajo muro.
+- **Límites del lote** (`site_limits`): una zapata fuera de la caja es un conflicto de geometría.
+- **Sección de las vigas buscada** (`grow_beams`): una viga que falla crece en peralte, o en ancho si falla §21.12.3.2.
+- **Poda** (`prune`): hallada una geometría que no falla, se reduce zapata por zapata y viga por viga mientras nada
+  falle ni despegue.
+- **Búsqueda**: el despegue se corrige según la dirección de su giro (sin viga en esa dirección crece la propia
+  zapata; con viga crecen las de su línea y la propia gana peso); lo que depende del peralte crece en peralte y, si
+  ya no puede, la zapata se achica (en un grupo rígido una zapata mayor atrae más carga); la sección de punzonamiento
+  que no cabe pide planta.
+- **Rendimiento**: la matriz de la parrilla se factoriza una vez por geometría (LU) y sirve para todas las
+  combinaciones y respuestas unitarias.
+- **Geometría fijada**: la propuesta guarda las dimensiones halladas en el grupo; volver a evaluarlo es verificar, no
+  buscar (4 s en vez de 5 min).
+
+### 9.4 Lecturas del modelo que tomé sin consulta previa (a confirmar por el proyectista)
+
+1. **Despegue en resistencia** (`uplift_rejection = SERVICIO`): con el criterio estricto (ninguna zapata despega en
+   ninguna combinación) no hay solución para este edificio. La propuesta exige contacto total en servicio y admite
+   el despegue parcial en las factorizadas, resuelto por el campo unilateral y el acero superior de cada zapata, como
+   en la aislada. Sin la declaración queda NO VERIFICADA; con ella, la entrada de presiones queda en ADVERTENCIA.
+2. **Punzonamiento de la zapata atada**: en la dirección en que llega una viga, la losa no transfiere momento
+   alrededor de la columna (la viga lo toma, E8). En la dirección libre transfiere el de la columna.
+3. **Contrapeso en la zapata atada**: si la resultante de la carga corregida sin el peso sale de la huella pero con
+   el peso factorizado no, la combinación se juzga como contrapeso (E6).
+4. **L9 en esas combinaciones**: la declaración del punzonamiento con columna en tracción las cubre también.
+5. **Flexión de las vigas que cargan muros**: la local (simplemente apoyada) se suma a la de la parrilla.
+
+### 9.5 Resultado sobre el edificio de 4 niveles
+
+Un sistema: 21 zapatas (18 de columna y 3 bajo muro), 28 vigas, 17 cargas sobre vigas o zapatas; los 38 elementos
+cubiertos, sin interferencias; 56,4 m³ de concreto y 1662 kg de acero de parrillas inferiores. Sin las declaraciones
+queda NO VERIFICADA (rigidez, L9, despegue en resistencia, supuestos). Proponer tarda unos 5 minutos; aplicar,
+rediseñar y la memoria, segundos.

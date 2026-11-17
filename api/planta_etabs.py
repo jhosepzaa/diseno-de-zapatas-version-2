@@ -188,6 +188,32 @@ def _lote_m(vertices: list[dict] | None, unidad: str) -> list[tuple[float, float
         raise HTTPException(422, detail=f"Lote no válido: {exc}") from exc
 
 
+class PropuestaLoteEntrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lectura: dict
+    unidad_longitud: str = "m"
+
+
+@router.post("/lote/propuesta")
+def lote_propuesta(req: PropuestaLoteEntrada) -> dict:
+    """El lindero que sugiere el modelo (contorno de los ejes de sus columnas y muros exteriores), en la unidad de
+    longitud pedida. No cambia nada: lo aplica el proyectista."""
+    from engine.units.unit_registry import from_si
+    from etabs.elementos import proponer_lote
+
+    lectura = desde_json(req.lectura)
+    if lectura.geometria is None:
+        raise HTTPException(422, detail="La lectura no trae geometría: vuelva a leer el modelo.")
+    try:
+        r = proponer_lote(lectura.geometria)
+    except ValueError as exc:
+        raise _422(exc) from exc
+    return {**{k: v for k, v in r.items() if k != "vertices_m"},
+            "unidad_longitud": req.unidad_longitud,
+            "lote": [{"x_m": from_si(x, "length", req.unidad_longitud), "y_m": from_si(y, "length", req.unidad_longitud)}
+                     for x, y in r["vertices_m"]]}
+
+
 @router.post("/elementos/propuesta")
 def elementos_propuesta(req: PropuestaElementosEntrada) -> dict:
     """Columnas y placas del proyecto propuestas desde la geometría de ETABS (en m), con las que

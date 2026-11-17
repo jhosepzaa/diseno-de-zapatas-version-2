@@ -706,6 +706,10 @@ export default function App() {
   // por el motor a sus propias unidades como cualquier proyecto que se abre.
   const abrirGrupoEnIndividual = async (tipoGrupo: TipologiaPlanta, peticion: Record<string, unknown>) => {
     if(tipoGrupo==="doble_lindero"){setPeticionDoble(peticion);setVista03("doble");return;}
+    if(tipoGrupo==="grupo_zapatas"){
+      setAvisoPlanta({tipo:"warn",texto:"El sistema de zapatas y vigas no tiene diseño individual: sus zapatas, vigas y verificaciones están en la memoria del proyecto y en «Proponer toda la cimentación»."});
+      return;
+    }
     const t = tipoGrupo === "corrida" ? "combinada" : tipoGrupo;
     const unidades = peticion.units as UnitsInput;
     const validada = await rewriteUnits(t, peticion as { units: UnitsInput }, unidades);

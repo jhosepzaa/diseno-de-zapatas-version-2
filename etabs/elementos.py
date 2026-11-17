@@ -222,6 +222,103 @@ def proponer_elementos(geo: GeometriaEtabs, version: str, lote: list[tuple[float
                              "desde el nudo de ETABS con M + P·Δ, conservando la resultante."] if lote else [])]}
 
 
+# ------------------------------------------------------------- lindero desde el modelo
+
+FRACCION_RECTANGULO = 0.90   # si el contorno escalonado ocupa al menos esto de su caja, el lote se propone rectangular
+
+
+def _envolvente_escalonada(puntos: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Envolvente ortogonal convexa de los puntos, antihoraria: el menor polígono de lados paralelos a los ejes que
+    los contiene y es convexo a lo largo de X y de Y. Para un edificio en L devuelve la L; para uno rectangular, su
+    rectángulo. Cuatro escaleras, una por esquina."""
+    pts = sorted(set(puntos))
+
+    def escalera(orden, mejora):
+        cadena = []
+        for p in orden:
+            if not cadena or mejora(p[1], cadena[-1][1]):
+                cadena.append(p)
+        return cadena
+
+    so = escalera(sorted(pts, key=lambda p: (p[0], p[1])), lambda y, ref: y < ref)      # desde la izquierda, bajando
+    se = escalera(sorted(pts, key=lambda p: (-p[0], p[1])), lambda y, ref: y < ref)     # desde la derecha, bajando
+    ne = escalera(sorted(pts, key=lambda p: (-p[0], -p[1])), lambda y, ref: y > ref)    # desde la derecha, subiendo
+    no = escalera(sorted(pts, key=lambda p: (p[0], -p[1])), lambda y, ref: y > ref)     # desde la izquierda, subiendo
+    contorno: list[tuple[float, float]] = []
+
+    def agregar(p):
+        if not contorno or math.dist(contorno[-1], p) > TOL_GEO_M:
+            contorno.append(p)
+
+    # Antihorario. En cada escalera, la esquina entre dos puntos consecutivos es la ENTRANTE: la que deja fuera el
+    # rectángulo vacío de esa esquina del edificio.
+    for a, b in zip(so, so[1:]):                 # esquina suroeste: avanza y luego baja
+        agregar(a)
+        agregar((b[0], a[1]))
+    agregar(so[-1])
+    sube = se[::-1]
+    for a, b in zip(sube, sube[1:]):             # sureste: sube y luego avanza
+        agregar(a)
+        agregar((a[0], b[1]))
+    agregar(sube[-1])
+    for a, b in zip(ne, ne[1:]):                 # noreste: retrocede y luego sube
+        agregar(a)
+        agregar((b[0], a[1]))
+    agregar(ne[-1])
+    baja = no[::-1]
+    for a, b in zip(baja, baja[1:]):             # noroeste: baja y luego retrocede
+        agregar(a)
+        agregar((a[0], b[1]))
+    agregar(baja[-1])
+    if len(contorno) > 1 and math.dist(contorno[0], contorno[-1]) <= TOL_GEO_M:
+        contorno.pop()
+    limpio = []
+    n = len(contorno)
+    for i, p in enumerate(contorno):             # sin vértices alineados
+        a, b = contorno[i - 1], contorno[(i + 1) % n]
+        if abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > TOL_GEO_M:
+            limpio.append(p)
+    return limpio
+
+
+def proponer_lote(geo: GeometriaEtabs) -> dict:
+    """El lindero que sugiere el modelo: el contorno de los EJES de sus columnas y muros exteriores, en m.
+
+    ETABS suele modelar lo que está contra el lindero con su eje SOBRE el lindero; con este lote, la importación lleva
+    cada elemento al ras de su lado (`_al_ras`), en los cuatro lados. Si el contorno escalonado ocupa casi toda su
+    caja (falta alguna columna de esquina), se propone el rectángulo; si no, el contorno escalonado (planta en L).
+    Es una PROPUESTA de dibujo: el lindero real es un dato del proyectista, que lo corrige en Terreno."""
+    from planta import geometria
+
+    puntos = [(c.x_m, c.y_m) for c in geo.columnas] + [p for b in geo.bordes for p in (tuple(b.a), tuple(b.b))]
+    if len(puntos) < 3:
+        raise ValueError("El modelo no trae bastantes columnas ni muros para proponer un contorno.")
+    xs, ys = [p[0] for p in puntos], [p[1] for p in puntos]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    if x1 - x0 <= TOL_GEO_M or y1 - y0 <= TOL_GEO_M:
+        raise ValueError("Las columnas y muros del modelo están alineados: no encierran un contorno.")
+    caja = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    escalonado = _envolvente_escalonada(puntos)
+    usable = len(escalonado) >= 4 and not geometria.defectos_de_poligono(escalonado)
+    fraccion = abs(geometria.area_firmada(escalonado)) / ((x1 - x0) * (y1 - y0)) if usable else 1.0
+    rectangular = not usable or len(escalonado) == 4 or fraccion >= FRACCION_RECTANGULO
+    vertices = caja if rectangular else escalonado
+    return {
+        "vertices_m": [[round(x, 9), round(y, 9)] for x, y in vertices],
+        "forma": "rectangular" if rectangular else "escalonada",
+        "area_m2": abs(geometria.area_firmada(vertices)),
+        "fraccion_de_la_caja": fraccion,
+        "hipotesis": [
+            "Contorno de los ejes de las columnas y muros exteriores del modelo de ETABS.",
+            "Lo modelado con el eje sobre el lindero se lleva al ras al importar (decisión del 2026-11-13).",
+            (f"Rectángulo: el contorno escalonado ocupa el {fraccion * 100:.0f} % de su caja." if rectangular else
+             f"Contorno escalonado: ocupa el {fraccion * 100:.0f} % de su caja, menos del "
+             f"{FRACCION_RECTANGULO * 100:.0f} %."),
+            "Es una propuesta de dibujo, no un dato de propiedad: el lindero lo confirma el proyectista en Terreno.",
+        ],
+    }
+
+
 # ------------------------------------------------------------- al ras del lindero
 
 CLAVE_APOYO = "etabs:apoyo:"   # `Elemento.clave_importacion` de una columna que no está sobre su nudo

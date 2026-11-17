@@ -58,6 +58,11 @@ IMPOSIBLE = "IMPOSIBLE"
 CONTRAPESO = "CONTRAPESO"
 CONTRAPESO_SIN_FACTOR = "CONTRAPESO_SIN_FACTOR"
 
+TIED_COUNTERWEIGHT_NOTE = (
+    "Zapata atada por vigas (2026-11-15): en una combinación la carga corregida sin el peso tiene la resultante fuera "
+    "de la huella, porque las vigas le entregan momento con poca carga vertical. Con el peso factorizado el suelo "
+    "sigue en contacto: se juzga como contrapeso (E6) y esa combinación solo carga la cara superior."
+)
 COUNTERWEIGHT_HYPOTHESES = [
     "E6 (decisión del proyectista, 2026-11-13): una columna en tracción (Pu ≤ 0 en una factorizada) se resuelve "
     "con ZAPATA DE CONTRAPESO: su peso y el del relleno, como carga muerta (E.020 art. 20.2) y con el factor de CM "
@@ -154,7 +159,7 @@ def assess_design_field(
     una Pu ≤ 0 se juzga como zapata de contrapeso; sin él, como antes, no tiene campo."""
     leidas = []
     for name, P, ex, ey, seismic in combos:
-        if P <= 0.0 and counterweight is not None and name in counterweight:
+        if counterweight is not None and name in counterweight:
             Wu, Mx, My = counterweight[name]
             if Wu is None:
                 leidas.append(DesignFieldCombo(name, P, 0.0, 0.0, seismic, CONTRAPESO_SIN_FACTOR, float("inf")))
@@ -216,7 +221,8 @@ def design_field_trace_entry(a: DesignFieldAssessment, scope: str | None = None)
         result_value=(min(peor.footprint_ratio, 1e9) if peor is not None else 0.0),
         result_unit="adimensional (e/(dim/2))",
         hypotheses=list(DESIGN_FIELD_HYPOTHESES) + (list(COUNTERWEIGHT_HYPOTHESES) if a.counterweight or any(
-            c.P_kN <= 0.0 for c in a.combos) else []),
+            c.P_kN <= 0.0 for c in a.combos) else []) + (
+            [TIED_COUNTERWEIGHT_NOTE] if any(c.P_kN > 0.0 for c in a.counterweight) else []),
         governing_combo=(a.impossible[0].name if a.impossible else (peor.name if peor else None)),
         code_name="E.060",
         code_reference="§15.2.3 (solo compresiones sobre el suelo); criterio P12-9 del programa",

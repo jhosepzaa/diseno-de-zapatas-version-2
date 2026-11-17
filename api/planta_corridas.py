@@ -84,6 +84,11 @@ def crear(req: Crear):
 
 
 def _rechazos(ev):
+    if ev.tipologia=='grupo_zapatas':
+        r=ev.resultado
+        if not r or r.aceptadas:return None
+        return dict(evaluadas=r.evaluadas,titular=r.error or '',motivos=[],
+            varias_causas_por_geometria=True,busqueda_automatica=True,nota_busqueda=r.nota)
     if ev.tipologia=='doble_lindero':
         r=ev.resultado
         if not r or r.aceptadas:return None
@@ -114,6 +119,24 @@ def disenar(req: Entrada):
 
 def _piezas(p,ev):
     from api.proyecto_planta import piezas_3d
+    if ev.tipologia=='grupo_zapatas':
+        if ev.elegida is None:return []
+        from engine.units.unit_registry import to_si
+        from api.proyecto_planta import ALTURA_COLUMNA_ESCENA_M
+        from planta import verificaciones
+        f=ev.elegida.fila;df=to_si(p.terreno.suelo.Df_m,'length',p.unidades.length)
+        alturas={'zapata_'+z['label']:z['h_m'] for z in f['footings']}
+        alturas.update({'viga_'+v['label']:v['h_m'] for v in f['beams']})
+        piezas=[dict(pieza='viga' if h.pieza.startswith('viga_') else 'zapata',elemento=h.pieza,
+                     vertices_m=h.vertices,z_inf_m=-df,z_sup_m=-df+alturas[h.pieza]) for h in ev.huellas]
+        tope={m:-df+z['h_m'] for z,s in zip(f['footings'],ev.peticion['sistema']['zapatas']) for m in s['miembros']}
+        for m in ev.miembros:
+            e=p.elemento(m)
+            if e.tipo=='apoyo_sin_seccion':continue
+            for seccion in verificaciones.secciones_si(p,e):
+                piezas.append(dict(pieza='columna',elemento=m,vertices_m=seccion,
+                                   z_inf_m=tope.get(m,-df),z_sup_m=ALTURA_COLUMNA_ESCENA_M))
+        return piezas
     if ev.tipologia!='doble_lindero':return piezas_3d(p,ev)
     if ev.elegida is None:return []
     from engine.units.unit_registry import to_si

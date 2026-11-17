@@ -132,3 +132,21 @@ def beam_design_demand(beam_label: str, span: BeamDemand, faces: dict[str, BeamD
         code_name="N/A (hipótesis de modelación)", code_reference="E8 del proyectista", status=CheckStatus.INFO,
     )
     return M_neg, M_pos, V, entrada
+
+
+def tied_parameters(column_loads, beam_directions: set[str] = frozenset(), takes_flexure: bool = True) -> dict:
+    """Parámetros de `evaluate_candidate` propios de la zapata atada (2026-11-15).
+
+    - Punzonamiento con transferencia de momento (§11.12.7), coherente con E8: en la dirección en que llega una viga,
+      el momento de la zapata lo toma la viga, que entra en la columna, y la losa no lo transfiere alrededor de ella
+      (momento de transferencia nulo en esa dirección). En la dirección sin viga se transfiere el de la columna, que es
+      también el de la carga corregida (la parrilla no lo toca). En la zapata bajo muro (sin E8) no se cambia nada: se
+      transfiere el momento corregido entero.
+    - Si las vigas le entregan momento con poca carga vertical, la resultante sin el peso puede salir de la huella
+      aunque el suelo siga en contacto: se juzga con el peso, como el contrapeso de E6."""
+    if not takes_flexure:
+        return {"weight_keeps_contact": True}
+    return {"weight_keeps_contact": True,
+            "punching_transfer_moments": {c.name: (0.0 if "x" in beam_directions else c.Mx_kNm,
+                                                   0.0 if "y" in beam_directions else c.My_kNm)
+                                          for c in column_loads.factored}}

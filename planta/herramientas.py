@@ -63,7 +63,7 @@ class ListarCandidatasEntrada(_Estricto):
 
 
 class AlternativaDePrueba(_Estricto):
-    tipologia: Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero"]
+    tipologia: Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero", "grupo_zapatas"]
     miembros: list[str] = Field(min_length=1, description="En la conectada: [exterior, interior].")
 
 
@@ -179,7 +179,7 @@ class ProponerEntrada(_Estricto):
     elementos: list[str] | None = Field(
         default=None, description="aplicar_cargas_etabs: elementos a los que se aplican; sin indicar, todos los asignados.")
     grupo: str | None = None
-    tipologia: Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero"] | None = None
+    tipologia: Literal["aislada", "combinada", "conectada", "corrida", "doble_lindero", "grupo_zapatas"] | None = None
     miembros: list[str] | None = None
     alternativa: str | None = None
     cambios: list[CambioPropuesto] | None = None
