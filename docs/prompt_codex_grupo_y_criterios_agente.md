@@ -79,3 +79,18 @@ Al recibir `main`, revisa y conserva:
 Para el agente: fichas de `docs/criterios_diseno_para_agente.md` §5. Las lecturas de
 `docs/fase14_cimentacion_como_sesion17.md` §9.4 quedaron confirmadas el 2026-11-16 como E10 a E13; E10 sigue siendo
 una declaración por proyecto que el agente propone y no marca.
+
+---
+
+## Actualización del 2026-11-17 (hecha en `main` a pedido directo del proyectista)
+
+«El programa tiene que saber distinguir cuáles son placas y cuáles son muros, con el material de cada elemento que se
+encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar al recibir `main`:
+
+- `etabs/lector_api22.py`: lee el material de cada muro (`GetWall`) y su tipo (`PropMaterial.GetMaterial`).
+- `etabs/elementos.py`: `BordeMuro.material` y `tipo_material` (con valor por defecto, para que las lecturas
+  archivadas antes sigan abriéndose); el pier de albañilería se propone como `muro` y el de concreto como `placa`.
+- `ui/src/agente/PrepararEdb.tsx`: marca solos los muros de albañilería y los apoyos de ETABS sin elemento.
+- `planta/total.py`: aviso de diagnóstico si las cargas verticales del sismo no suman casi cero (falta un apoyo,
+  típicamente la escalera); no cambia estados. Texto más claro del aviso de lectura EDB sin preparar.
+- Pruebas: `tests/etabs/test_elementos_material.py`.

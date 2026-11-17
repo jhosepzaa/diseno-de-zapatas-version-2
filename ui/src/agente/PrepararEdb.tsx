@@ -41,6 +41,11 @@ export default function PrepararEdb({borrador,onCambio,bloqueado}:{
       <label>Modelo EDB<input aria-label="Modelo EDB para planta completa" value={ruta} onChange={e=>{setRuta(e.target.value);setLectura(null);setConfirmado(false);setLibres([]);setApoyos([]);setLineas({});cambiar();}}/></label>
       <button disabled={!ruta} onClick={()=>void tarea(async()=>{
         const r=await peticionPlanta<Lectura>('etabs/leer',{ruta_edb:ruta});setLectura(r);setConfirmado(false);setLibres([]);setApoyos([]);setLineas({});cambiar();
+        // El material del muro en ETABS decide: albañilería → muro (se marca); concreto → placa.
+        const bordes=((r.lectura as {geometria?:{bordes?:{pier:string;tipo_material?:string}[]}}).geometria?.bordes)??[];
+        const alb=[...new Set(bordes.filter(b=>b.tipo_material==='Masonry').map(b=>b.pier))];
+        setMuros(m=>[...new Set([...m,...borrador.elementos.filter(e=>(e.tipo==='placa'||e.tipo==='muro')
+          &&alb.some(pier=>e.id===pier||e.id.startsWith(pier+'-'))).map(e=>e.id)])]);
         const anteriores=Object.fromEntries(TIPOS.map(t=>[t,[...new Set(borrador.elementos.flatMap(e=>e.cargas.filter(c=>c.tipo===t).flatMap(c=>c.etabs?.casos??[])))]])) as Record<Tipo,string[]>;
         setCasos(Object.fromEntries(TIPOS.map(t=>[t,(anteriores[t].length?anteriores[t]:r.propuesta.propuesta[t]).join(', ')])) as Record<Tipo,string>);
       })}>Leer modelo y conservar sus nudos</button>
@@ -61,11 +66,14 @@ export default function PrepararEdb({borrador,onCambio,bloqueado}:{
             <option value="">Conservar declaración actual / pendiente</option><option value="true">Declaro confinado</option><option value="false">Declaro no confinado</option>
           </select></label>}
         </div>)}
-        <p className="hint">Las placas no marcadas conservan su tipo. Las barras y los ganchos se revisan en la pestaña 02.</p>
+        <p className="hint">Se marcan solas las que en ETABS son de albañilería (material de tipo «Masonry»). Las placas no
+          marcadas conservan su tipo. Las barras y los ganchos se revisan en la pestaña 02.</p>
         <button disabled={!confirmado||!casos.CM} onClick={()=>void tarea(async()=>{
           const r=await peticionPlanta<{apoyos_sin_elemento:string[]}>('etabs/vista-previa',{
-            proyecto:p,lectura:lectura.lectura,correspondencia:corr()});setLibres(r.apoyos_sin_elemento);
+            proyecto:p,lectura:lectura.lectura,correspondencia:corr()});setLibres(r.apoyos_sin_elemento);setApoyos(r.apoyos_sin_elemento);
         })}>Revisar apoyos sin elemento</button>
+        {libres.length>0&&<p className="hint">Se marcan todos: un apoyo de ETABS sin columna ni muro (por ejemplo, la escalera)
+          lleva carga, y sin él esa carga se pierde. Desmarque el que no corresponda.</p>}
         {libres.map(n=><label key={n}><input type="checkbox" checked={apoyos.includes(n)}
           onChange={e=>{setApoyos(e.target.checked?[...apoyos,n]:apoyos.filter(x=>x!==n));cambiar();}}/>
           Incorporar apoyo {n} sin sección</label>)}

@@ -74,6 +74,7 @@ def _geometria(E, m, lectura: LecturaEtabs):
         _, matriz = comprobar(m.FrameObj.GetTransformationMatrix(f, [0.0] * 9, True), "ejes locales")
         geo.columnas.append(ColumnaEtabs(f, etiqueta, apoyo, a.x_m, a.y_m, seccion, tipo, T3, T2, tuple(matriz)))
     cotas = {round(a.z_m, 6) for a in lectura.apoyos}
+    tipos_material: dict[str, str] = {}   # material → su tipo en ETABS («Concrete», «Masonry»…)
     for area in list(comprobar(m.AreaObj.GetNameList(0, []), "paños")[2]):
         _, _, puntos = comprobar(m.AreaObj.GetPoints(area, 0, []), "puntos de paño")
         if not any(p in apoyos for p in list(puntos)):
@@ -92,7 +93,13 @@ def _geometria(E, m, lectura: LecturaEtabs):
         if muro[0] != 0 or not pier or pier == "None":
             lectura.avisos.append(f"El paño {area} no es un muro con pier: no se importa.")
             continue
-        geo.bordes.append(BordeMuro(pier, area, float(muro[4]), base[0], base[1]))
+        material = str(muro[3])
+        if material not in tipos_material:
+            r = m.PropMaterial.GetMaterial(material, E.eMatType.Concrete, 0, "", "")
+            tipos_material[material] = str(r[1]) if r[0] == 0 else ""
+            if r[0] != 0:
+                lectura.avisos.append(f"No se pudo leer el tipo del material «{material}»: sus muros se proponen como placas.")
+        geo.bordes.append(BordeMuro(pier, area, float(muro[4]), base[0], base[1], material, tipos_material[material]))
     return geo
 
 

@@ -515,6 +515,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   quedar al ras, antes de llevar los muros a las caras. La carga no se mueve: se traslada desde
   el nudo con M + P·Δ (`clave_importacion = "etabs:apoyo:N"`). Con el punto de ETABS fuera del
   lote no se toca.
+- **Importación de ETABS, material del muro** (pedido del proyectista, 2026-11-17,
+  `etabs/elementos.py`): el tipo del material del pier en ETABS decide; albañilería («Masonry») →
+  `muro` (MURO_ALBANILERIA) y concreto → `placa`. Otro material o tipos mezclados en un pier no se
+  importan; una albañilería en L tampoco. Las lecturas archivadas sin material siguen como placa,
+  con aviso. «Preparar EDB» marca solos esos muros y los apoyos de ETABS sin elemento (escalera).
 - **Cimentación como la sesión 17** (decisiones E1 a E3, 2026-11-13,
   `docs/fase14_cimentacion_como_sesion17.md`): el lindero se resuelve con una zapata por columna
   al ras, viga de cimentación por eje y cimiento corrido ciclópeo bajo los muros (E1; la corrida

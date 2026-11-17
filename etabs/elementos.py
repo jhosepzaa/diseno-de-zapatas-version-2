@@ -17,6 +17,12 @@ PLACAS (paños de muro con etiqueta de pier que tocan un apoyo)
     - con bordes sobre DOS rectas perpendiculares que se cortan en un extremo común → placa en
       L, con su punto en la esquina y un ala por recta;
     - cualquier otra forma, o espesores distintos en un mismo pier → no se importa, se informa.
+    MATERIAL (pedido del proyectista, 2026-11-17): el tipo del material del muro en ETABS decide qué es.
+    - albañilería («Masonry») → `muro` (muro de albañilería, MURO_ALBANILERIA del motor);
+    - concreto («Concrete») → `placa`;
+    - otro material, o materiales distintos en un mismo pier → no se importa, se informa;
+    - sin material leído (lecturas archivadas antes de esta regla) → `placa`, como antes, y se avisa.
+    Un muro de albañilería en L no se importa: el motor modela muros rectos.
     P12-1 admite la placa rectangular; las placas en L siguen fuera del diseño (P12-10 a P12-13).
     Hipótesis declarada: el largo va de nodo extremo a nodo extremo, sin prolongar medio
     espesor más allá de ellos.
@@ -85,6 +91,12 @@ class BordeMuro:
     espesor_m: float
     a: tuple[float, float]
     b: tuple[float, float]
+    material: str = ""        # nombre del material del muro en ETABS
+    tipo_material: str = ""   # su tipo en ETABS: «Concrete», «Masonry»…; vacío si no se leyó
+
+
+MATERIAL_ALBANILERIA = "Masonry"
+MATERIAL_CONCRETO = "Concrete"
 
 
 @dataclass
@@ -177,6 +189,7 @@ def proponer_elementos(geo: GeometriaEtabs, version: str, lote: list[tuple[float
             origen["al_ras"] = {"dx_m": corrimiento[0], "dy_m": corrimiento[1], "punto_etabs_m": [c.x_m, c.y_m]}
         elementos.append((elemento, origen))
 
+    sin_material: list[str] = []
     piers: dict[str, list[BordeMuro]] = {}
     for b in geo.bordes:
         piers.setdefault(b.pier, []).append(b)
@@ -188,14 +201,31 @@ def proponer_elementos(geo: GeometriaEtabs, version: str, lote: list[tuple[float
             no_importados.append({"etabs": pier, "motivo": f"Espesores distintos en el mismo pier: {sorted(espesores)}."})
             continue
         t = espesores.pop()
+        tipos_mat = {b.tipo_material for b in bordes}
+        if len(tipos_mat) != 1:
+            no_importados.append({"etabs": pier, "motivo": f"Materiales de tipos distintos en el mismo pier: {sorted(tipos_mat)}."})
+            continue
+        tipo_mat = tipos_mat.pop()
+        if tipo_mat not in ("", MATERIAL_CONCRETO, MATERIAL_ALBANILERIA):
+            no_importados.append({"etabs": pier, "motivo": f"Muro de material «{tipo_mat}»: el programa modela placas de "
+                                  "concreto y muros de albañilería."})
+            continue
+        tipo = "muro" if tipo_mat == MATERIAL_ALBANILERIA else "placa"
+        if not tipo_mat:
+            sin_material.append(pier)
         if _colineales(bordes):
             p0, p1, u, largo = _rect_de_recta(bordes)
-            muro = Muro(pier, p0, u, largo, t, sorted(b.paño for b in bordes))
+            muro = Muro(pier, p0, u, largo, t, sorted(b.paño for b in bordes), tipo=tipo,
+                        material=bordes[0].material)
             corrimiento = _al_ras(muro.huella(), muro.punto(largo / 2), lote)
             if corrimiento:
                 muro = Muro(pier, (p0[0] + corrimiento[0], p0[1] + corrimiento[1]), u, largo, t, muro.paños,
-                            al_ras=corrimiento)
+                            al_ras=corrimiento, tipo=tipo, material=muro.material)
             de_piers.append(muro)
+            continue
+        if tipo == "muro":
+            no_importados.append({"etabs": pier, "motivo": "Muro de albañilería que no es recto (en L u otra forma): el "
+                                  "motor modela muros rectos. Divídalo en piers rectos en ETABS o dibújelo a mano."})
             continue
         elementos_l = _placa_en_l(pier, bordes, t)
         if elementos_l is None:
@@ -217,6 +247,11 @@ def proponer_elementos(geo: GeometriaEtabs, version: str, lote: list[tuple[float
                           "una columna o de otro muro empieza en su cara; en una esquina en L la conserva el muro "
                           "más largo; una columna en medio del muro lo parte en dos tramos.",
                           "Columnas: eje x local = eje 2 de ETABS, bx = T3, by = T2 (confirmado con física).",
+                          "Material del muro (pedido del proyectista, 2026-11-17): albañilería de ETABS → muro de "
+                          "albañilería; concreto → placa.",
+                          *([f"Sin material leído en {', '.join(sin_material)} (lectura anterior a la regla del "
+                             "material): se proponen como placas. Vuelva a leer el modelo para distinguirlos."]
+                            if sin_material else []),
                           *(["Al ras del lindero (decisión del proyectista, 2026-11-13): lo que ETABS modela con el eje "
                              "sobre el lindero se desplaza hacia adentro hasta quedar al ras. La carga se traslada "
                              "desde el nudo de ETABS con M + P·Δ, conservando la resultante."] if lote else [])]}
@@ -379,6 +414,8 @@ class Muro:
     espesor: float
     paños: list[str]
     al_ras: tuple[float, float] | None = None
+    tipo: str = "placa"       # «placa» (concreto) o «muro» (albañilería), por el material de ETABS
+    material: str = ""
 
     def punto(self, s: float) -> tuple[float, float]:
         return (self.p0[0] + s * self.u[0], self.p0[1] + s * self.u[1])
@@ -491,13 +528,15 @@ def _muros_entre_caras(muros: list[Muro], columnas: list[tuple[str, list]], no_i
             c = m.punto((s0 + s1) / 2)
             eid = m.pier if len(tramos) == 1 else f"{m.pier}-{k}"
             origen = {"pier": m.pier, "paños": m.paños, "largo_entre_nodos_m": m.largo}
+            if m.material:
+                origen["material"] = m.material
             if m.al_ras:
                 origen["al_ras"] = {"dx_m": m.al_ras[0], "dy_m": m.al_ras[1]}
             if desde or hasta:
                 origen["caras"] = {"inicio": desde, "fin": hasta}
             if len(tramos) > 1:
                 origen["tramo"] = f"{k} de {len(tramos)}"
-            elementos.append(({"id": eid, "tipo": "placa", "x_m": c[0], "y_m": c[1], "theta_deg": theta,
+            elementos.append(({"id": eid, "tipo": m.tipo, "x_m": c[0], "y_m": c[1], "theta_deg": theta,
                                "seccion": {"forma": "rectangular", "bx_m": s1 - s0, "by_m": m.espesor}}, origen))
         salida[m.pier] = elementos
     return salida

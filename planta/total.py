@@ -16,6 +16,26 @@ from planta.ejes_total import detectar, bordes
 from planta.importacion import firma
 
 
+FRACCION_BALANCE_SISMICO = 0.01   # diagnóstico del programa, no criterio normativo
+
+
+def balance_sismico(p) -> list[str]:
+    """Aviso de diagnóstico: en un caso sísmico (lateral) las reacciones VERTICALES de todos los apoyos suman casi cero.
+    Si la suma de los elementos del proyecto no se anula, lo habitual es que falte un apoyo de ETABS (la escalera, un
+    nudo sin columna ni muro). Con espectro sin signos (CQC) la suma no se anula y el aviso no aplica. No cambia
+    ningún estado."""
+    cm = sum(abs(c.P_kN) for e in p.elementos for c in e.cargas if c.tipo == 'CM')
+    avisos = []
+    for t in ('SX', 'SY'):
+        cargas = [c.P_kN for e in p.elementos for c in e.cargas if c.tipo == t]
+        if cargas and cm > 0 and abs(sum(cargas)) > FRACCION_BALANCE_SISMICO * cm:
+            avisos.append(f'Las cargas verticales del sismo {t} suman {sum(cargas):.2f} {p.unidades.force} entre todos los '
+                          'elementos y en un caso lateral deberían sumar casi cero: probablemente falta un apoyo de ETABS '
+                          'sin columna ni muro (por ejemplo, la escalera), y con él su carga. Revíselo en «Preparar muros y '
+                          'apoyos de una importación EDB». Si su sismo es un espectro sin signos, ignore este aviso.')
+    return avisos
+
+
 def preparar(datos):
     from api.proyecto_planta import con_defectos_en_unidades
     return modelo.abrir(unidades.regenerar_peticiones(con_defectos_en_unidades(copy.deepcopy(datos))))
@@ -295,7 +315,11 @@ def proponer(datos, progreso=None):
                 'en tracción (L9) los declara el proyectista.',
                 *notas_t5,
                 'R1 compara opciones locales por parejas y elige secuencialmente en el orden del motor; la búsqueda no es exhaustiva.',
-                *(['Falta archivar la lectura EDB: prepare sus muros y apoyos para auditar los nudos sin elemento.'] if edb_sin_archivo else []),
+                *(['Las cargas vienen de un modelo EDB que no se preparó: abra «Preparar muros y apoyos de una importación '
+                   'EDB» para incorporar los apoyos de ETABS que no tienen columna ni muro (por ejemplo, la escalera) y '
+                   'confirmar los muros de albañilería. Sin eso no se puede comprobar que no falte ningún apoyo.']
+                  if edb_sin_archivo else []),
+                *balance_sismico(p),
                 *cs['umbrales_faltantes']],
         aviso_e030_65_1=comparador.aviso_e030_65_1(p))
     lista=[m for g in salida for m in g['miembros']]+list(sin)
