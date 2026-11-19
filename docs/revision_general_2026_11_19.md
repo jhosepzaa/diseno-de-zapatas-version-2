@@ -11,7 +11,8 @@ una decisión del proyectista está marcado como tal.
 - Batería completa de Python: **3530 aprobadas**, 4 omitidas (las omitidas son las de regenerar el congelamiento y la
   lectura real de ETABS, que se saltan a propósito). Duración: 17 min.
 - Pruebas de la interfaz (Vitest): **214 aprobadas**. Tipos de TypeScript: sin errores. Compilación: correcta.
-- Pruebas de navegador (Playwright): ver §7.
+- Pruebas de navegador (Playwright): **47 aprobadas, 6 fallidas, 3 omitidas** en 40 min. Ninguna falla es un error de
+  ingeniería; detalle en §7.
 - Análisis estático propio con el módulo `ast` (no hay herramientas instaladas y no se descargó ninguna): código muerto,
   importaciones sin uso, funciones duplicadas, `except` que silencian errores, marcas TODO.
 - Lectura del estado del repositorio, de las ramas y de la auditoría que dejó la sesión de planta el 15-11
@@ -59,7 +60,7 @@ y en el **flujo de entrada** (lo que el proyectista tiene que hacer a mano para 
 | # | Hallazgo | Recomendación |
 |---|---|---|
 | R1 | La rama `claude/agente` tiene **4 commits sin integrar en `main`**: identidad visual «Foundix» (logo, favicon y estilos en 16 archivos de la interfaz) y la auditoría del 15-11. | Integrarlos. Tocan `App.tsx`, `styles.css` y `Cima.tsx`, que también cambiaron en `main`: revisar los conflictos. |
-| R2 | La rama `perf/diagrama-campo-combinada` (commit `1614b2e`, «resultados idénticos bit a bit») **no está integrada** y su copia de trabajo ocupa 70 MB en `.claude/worktrees/`. | Revisarla contra el congelamiento e integrarla, o descartarla y borrar la copia de trabajo. |
+| R2 | La rama `perf/diagrama-campo-combinada` (commit `1614b2e`, 2026-11-11, «resultados idénticos bit a bit», combinada de 40 s a 22–24 s) **nunca se integró** y su copia de trabajo ocupa 70 MB en `.claude/worktrees/`. Es la mejora que más falta hace (§7). | Integrarla con el congelamiento como control y borrar después la copia de trabajo. |
 | R3 | **Commits locales sin subir**: `70df031` (TBD-C18) y `4d3b9a2` (grilla y copia de ETABS). | Subirlos cuando lo indique. |
 | R4 | **Ramas viejas**: `fase12-placas`, `fase13-*` (6), `integracion-planta-20261108` y dos respaldos `codex/respaldo-*`. | Si ya están en `main`, se pueden borrar (el borrado de ramas se confirma antes). |
 | R5 | **Restos en la raíz**: `memoria_calculo.html`, `memoria_combinada.html`, `memoria_conectada.html` (ignorados por git) y la carpeta `output/`. | Borrarlos o moverlos a `proyectos/`. |
@@ -107,9 +108,13 @@ Ninguno de estos elementos tiene uso; quitarlos no cambia ningún resultado.
 7. **Duración de la batería de pruebas**: 17 min. Separar las pruebas lentas (búsquedas del grupo) para correrlas
    aparte ayudaría a probar más seguido.
 
-## 7. Pruebas de navegador
+## 7. Pruebas de navegador: las 6 fallas
 
-Ver la nota final, añadida cuando termine la corrida.
+| Prueba | Causa | Recomendación |
+|---|---|---|
+| `etabs` y `flujo_completo` | Esperan **29** elementos propuestos desde ETABS y salen **30**: desde la regla «muros entre caras» del 2026-11-12, el muro P6A se parte en P6A-1 y P6A-2 por la columna que tiene en medio. Las pruebas quedaron desactualizadas; el programa hace lo decidido. | Actualizar las dos pruebas a 30 y nombrar P6A-1 y P6A-2. |
+| `tipologias` (combinada y conectada) y `metrados` | **Tiempo agotado** esperando el cálculo (más de 5 min). Medido aparte: la combinada de ejemplo tarda **103 s** y la conectada Aragón P2 **100 s**; dentro de la batería, con otras pruebas en paralelo, pasan de 300 s. El commit sin integrar `1614b2e` (§3, R2) bajaba la combinada de 40 s a 22–24 s sin cambiar ningún resultado. | Integrar `1614b2e` (con el congelamiento como control) y, si hace falta, medir dónde se va el tiempo de la conectada. Es el problema de producto más visible: el proyectista espera casi 2 minutos por cálculo. |
+| `experiencia_proyecto` (contraste) | La prueba espera que el visor 3D llegue como archivo compilado (`/assets/FoundationViewer-…`), pero la configuración de Playwright arranca el servidor de desarrollo, que lo sirve como `/src/components/FoundationViewer.tsx`. Solo puede pasar contra la versión compilada (`E2E_BASE_URL`). El contraste de colores, que es lo que nombra la prueba, sí pasó. | Hacer que la prueba acepte los dos nombres, o correrla solo contra la versión compilada. |
 
 ---
 
