@@ -180,7 +180,7 @@ TBD de las tres tipologías:
 | C16 | Refuerzo superior por levantamiento sísmico (E.060 §21.12.2.4) | **cerrado en las tres** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05): el motor diseña el acero superior (`engine/foundation/top_reinforcement.py`) y `uplift_top_steel` toma su estado, sin TBD. En la combinada, desde que su diagrama longitudinal usa el contacto unilateral con despegue (decisión del proyectista del mismo día, `docs/fase12_implementacion_placas.md` §7 ter) |
 
 | C17 | Torsión de la corrida entre vigas de conexión por encima de φ·Tth (E.060 §11.6.4.1), doble lindero | **abierto.** Por debajo del umbral, PASS. Por encima, NO VERIFICADO con este TBD y nunca FAIL (L3 A, 2026-11-08): el motor no tiene diseño a torsión en zapatas |
-| C18 | Losa entre los muros de un núcleo con zapata combinada (E.060 §15.4.1), grupo de zapatas | **abierto** (2026-11-17). El motor diseña la zapata del núcleo con la caja de muros y columnas como sección maciza; el tramo entre los muros queda NO VERIFICADO con este TBD |
+| C18 | Losa entre los muros de un núcleo con zapata combinada (E.060 §15.4.1), grupo de zapatas | **cerrado** (2026-11-18): `engine/foundation/inner_planes.py` verifica los planos entre los elementos interiores (`GroupFooting.inner_elements`) —flexión inferior contra el acero que lleva la zapata, superior diseñada con P12-14 A, cortante a d— y el punzonamiento de cada elemento, con cada fuerza en su posición real |
 
 C2 quedó resuelto (k_s se cancela en cuerpo rígido); C3, C6–C10 son históricos; ver
 `docs/fase4_auditoria.html` antes de reutilizar su número. Los TBD nuevos toman el
@@ -548,7 +548,9 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
 - **Núcleo con una sola zapata** (decisión A del proyectista, 2026-11-17, `planta/grupo_zapatas.py`): dos zapatas
   bajo muro que las reglas unirían por dos pares de columnas distintos se funden en una zapata combinada bajo todo el
   núcleo; la carga del muro principal se traslada al centro de la caja (E.050 art. 28.1) y lo demás llega como carga
-  sobre la zapata. El motor admite una sola viga entre dos zapatas: con dos rígidas, el reparto es indeterminado. TBD-C18.
+  sobre la zapata. El motor admite una sola viga entre dos zapatas: con dos rígidas, el reparto es indeterminado. La losa
+  entre los muros la verifica `inner_planes` (TBD-C18, cerrado el 2026-11-18); la zapata no lleva carga propia y cada
+  muro y columna llega en su posición real.
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

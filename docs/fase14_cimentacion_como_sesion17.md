@@ -340,7 +340,7 @@ Decisión del proyectista, **A**: el núcleo lleva **una sola zapata combinada**
 programa: dos zapatas bajo muro que las reglas unirían por dos pares de columnas distintos se funden
 (`planta/grupo_zapatas.py`). La sección es la caja de muros y columnas; la carga del muro principal se traslada al
 centro de la caja (E.050 art. 28.1) y lo demás llega como carga sobre la zapata. El tramo de losa entre los muros
-(E.060 §15.4.1) aún no se verifica: **TBD-C18**, NO VERIFICADO.
+(E.060 §15.4.1) quedó como **TBD-C18** y se cerró al día siguiente (§11).
 
 Además: el lector lee el material de los muros (albañilería → muro, concreto → placa); «Preparar EDB» marca solos los
 muros de albañilería y los apoyos sin elemento; la propuesta avisa si las cargas del sismo no suman casi cero.
@@ -348,3 +348,25 @@ muros de albañilería y los apoyos sin elemento; la propuesta avisa si las carg
 Resultado del 16-11 con la regla: un sistema de 20 zapatas, núcleo de 3,60 × 3,70 m; 64,2 m³ tal como está el archivo
 (sin escalera, 24 vigas) y 63,0 m³ con la escalera (26 vigas). Todos los elementos cubiertos. Las decisiones quedaron
 para el agente en `docs/criterios_diseno_para_agente.md` §6.
+
+## 11. Losa entre los muros del núcleo: TBD-C18 cerrado (2026-11-18)
+
+`engine/foundation/inner_planes.py`, llamado por el grupo para cada zapata con `inner_elements`:
+
+- **Fuerzas en su posición real**: las cargas de los elementos (la zapata del núcleo no lleva carga propia: su muro
+  principal llega como carga sobre ella), las fuerzas de unión de las vigas en sus puntos de unión, sacadas de los
+  multiplicadores de la parrilla (en a, P = λ₂ y M = λ₂·Δ − λ₁; en b, P = −λ₂ y M = λ₁), y el peso de las vigas. Su suma
+  se comprueba contra la carga corregida; si no cierra, NO VERIFICADO.
+- **Planos**: en las brechas entre las secciones críticas de §15.4.2 de los elementos (muro de albañilería: punto medio
+  entre eje y cara), muestreados y a cada lado de cada carga; cortante a d de cada borde.
+- **Campos**: cara inferior y cortante con el de diseño sin peso; cara superior con Pu + f_CM·W (P12-14 A).
+- **Diseño**: inferior contra el acero inferior de la zapata en esa dirección (si no alcanza, FAIL y la búsqueda crece);
+  superior diseñado (mínimo de P12-17) con su armado; cortante con el concreto solo; punzonamiento de cada elemento con
+  su carga y el campo de toda la zapata (E11 en la dirección de una viga).
+- Pruebas: `tests/test_tbd_c18_planos_interiores.py` (valores a mano, mutación del signo del momento de E.050).
+
+Resultado en el 16-11 (zapata del núcleo 3,60 × 3,70 × 1,10 m): flexión inferior 78,6 kN·m frente a 85,2 cm² que ya
+lleva; superior 1061,7 kN·m (U2 −SY, en el centro) → 81,4 cm², 30 ∅3/4" @ 0,12 m arriba, entre los muros; cortante
+368,9 kN ≤ 2417 kN; punzonamiento 0,13. El momento superior lo producen las vigas de C3 y C9, que llegan al núcleo por
+y = 7,90 con momentos opuestos de unos 885 kN·m: la losa los pasa de un muro al otro. Se reparte en el ancho total
+(§15.4.3); concentrarlo en la línea de la viga (la viga «atravesando» el núcleo) sería un detalle a decidir.

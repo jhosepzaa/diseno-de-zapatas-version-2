@@ -183,6 +183,7 @@ def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.
     """Grupo de zapatas con vigas en X y en Y (E7): con dimensiones declaradas, las verifica; sin ellas, las busca."""
     from engine.foundation.footing_group import (
         FootingGroupLayout, FootingGroupSearch, GroupBeam, GroupExtraLoad, GroupFooting, GroupFootingGeometry,
+        GroupInnerElement,
         size_footing_group, solve_footing_group,
     )
 
@@ -202,6 +203,9 @@ def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.
                     hook_type_x=f.hook_type_x, hook_type_y=f.hook_type_y,
                     top_hook_type_x=f.top_hook_type_x, top_hook_type_y=f.top_hook_type_y,
                     beam_takes_flexure=f.beam_takes_flexure,
+                    inner_elements=[GroupInnerElement(label=e.label, x_m=m(e.x_m), y_m=m(e.y_m), bx_m=m(e.bx_m),
+                                                      by_m=m(e.by_m), element_type=e.element_type)
+                                    for e in f.inner_elements],
                 )
                 for f in request.footings
             ],

@@ -1765,6 +1765,9 @@ class GroupFootingInput(ConnectedColumnInput):
     h_m: float | None = Field(default=None, gt=0)
     beam_takes_flexure: bool = Field(
         default=True, description="E8. False en la zapata bajo un muro con sus columnas: su flexión es de la zapata.")
+    inner_elements: list["GroupInnerElementInput"] = Field(
+        default_factory=list, description="TBD-C18: elementos dentro de la zapata (núcleo); se verifican los planos "
+        "entre ellos (E.060 §15.4.1) y el punzonamiento de cada uno.")
 
     @model_validator(mode="after")
     def _tres_o_ninguna(self) -> "GroupFootingInput":
@@ -1772,6 +1775,20 @@ class GroupFootingInput(ConnectedColumnInput):
         if any(dadas) and not all(dadas):
             raise ValueError(f"{self.label}: declare B, L y h, o ninguna para que las busque el programa.")
         return self
+
+
+class GroupInnerElementInput(BaseModel):
+    """Un elemento dentro de una zapata del grupo, en (x, y) de la planta."""
+
+    label: str = Field(..., min_length=1)
+    x_m: float
+    y_m: float
+    bx_m: float = Field(..., gt=0)
+    by_m: float = Field(..., gt=0)
+    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA"] = "COLUMNA"
+
+
+GroupFootingInput.model_rebuild()
 
 
 class GroupBeamInput(BaseModel):

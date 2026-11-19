@@ -140,9 +140,10 @@ El proyectista pidió que estas decisiones las aprenda el agente: valen para TOD
   pone en tracción alternada y, unidas por un solo extremo, cabecean y despegan; unidas por dos vigas rígidas, el
   reparto del momento entre ellas no tiene solución única. Regla del programa: dos zapatas bajo muro que las reglas
   unirían por dos pares de columnas distintos se funden en una zapata bajo todo el núcleo.
-- **Pendiente del núcleo (TBD-C18):** el motor diseña esa zapata con la caja del núcleo como sección maciza; la losa
-  entre los muros (E.060 §15.4.1, momento de las fuerzas a un lado de cada plano) aún no se verifica y queda NO
-  VERIFICADA. El agente lo dice; no lo presenta como conforme.
+- **La losa entre los muros del núcleo se verifica** (TBD-C18, cerrado el 2026-11-18): planos interiores con E.060
+  §15.4.1 (flexión abajo y arriba, cortante a d) y punzonamiento de cada muro con sus columnas. Lo que suele gobernar
+  es el acero SUPERIOR entre muros: las vigas que llegan al núcleo le entregan momentos opuestos que la losa pasa de un
+  lado al otro (en el 16-11, unos 885 kN·m con el sismo en Y).
 - **No corregir error por error: revisar la entrada primero.** Antes de proponer, el agente comprueba que las cargas
   cuadren (sismo ≈ 0, ningún apoyo sin elemento), que cada muro tenga su tipo y que las declaraciones del panel estén
   marcadas; los problemas de datos se explican en lenguaje llano antes de calcular.

@@ -280,6 +280,7 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
         x0, x1 = min(r[0] for r in rects), max(r[1] for r in rects)
         y0, y1 = min(r[2] for r in rects), max(r[3] for r in rects)
         muros_nucleo = [p for p in piezas]
+        interior = [[p, zapatas[p]["x"], zapatas[p]["y"], zapatas[p]["bx"], zapatas[p]["by"]] for p in piezas]
         miembros_ = sorted({m for p in piezas for m in zapatas[p]["miembros"]})
         lados_ = sorted({l for p in piezas for l in zapatas[p]["lados"]})
         for p in piezas:
@@ -288,7 +289,7 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
                 # El muro de la pieza fundida carga la zapata del núcleo en su posición.
                 cargas.append(dict(label=p, footing=k, x=muros[p]["x"], y=muros[p]["y"], kind="PUNTUAL"))
         zapatas[k] = dict(label=k, principal=k, miembros=miembros_, pieza=True, x=(x0 + x1) / 2, y=(y0 + y1) / 2,
-                          bx=x1 - x0, by=y1 - y0, lados=lados_, nucleo=muros_nucleo)
+                          bx=x1 - x0, by=y1 - y0, lados=lados_, nucleo=muros_nucleo, interior=interior)
         for m in miembros_:
             if m in nodos:
                 nodos[m].zapata = k
@@ -391,7 +392,8 @@ def base_de_sistema(proyecto, s: Sistema) -> dict:
     base = dict(plantilla=plantilla(proyecto))
     base["sistema"] = dict(
         zapatas=[dict(label=z["label"], miembros=z["miembros"], pieza=z["pieza"],
-                      **({"nucleo": z["nucleo"], "caja": [z["x"], z["y"], z["bx"], z["by"]]} if z.get("nucleo") else {}))
+                      **({"nucleo": z["nucleo"], "caja": [z["x"], z["y"], z["bx"], z["by"]], "interior": z["interior"]}
+                         if z.get("nucleo") else {}))
                  for z in s.zapatas],
         vigas=[dict(label=v["label"], a=v["a"], b=v["b"], joint_a=list(v["joint_a"]), joint_b=list(v["joint_b"]),
                     regla=v["regla"], rigid=v["rigid"]) for v in s.vigas],
@@ -430,7 +432,9 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
         return c
 
     zapatas = []
+    principal_como_carga = []
     for z in sis["zapatas"]:
+        interiores = []
         e = proyecto.elemento(z["label"])
         propios = casos(z["label"])
         if z.get("nucleo"):
@@ -438,12 +442,14 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
             # traslada al centro de la caja con su momento (E.050 art. 28.1: Mx = P·dx, My = P·dy); los otros muros y las
             # columnas llegan como cargas sobre la zapata, cada una en su posición.
             x, y, bx, by = z["caja"]
-            ex, ey = to_si(e.x_m, "length", u) - x, to_si(e.y_m, "length", u) - y
-            f_, m_ = proyecto.unidades.force, proyecto.unidades.moment
+            # TBD-C18: cada carga en su posición real, para verificar los planos entre los muros. La zapata no lleva carga
+            # propia; el muro principal llega como carga sobre ella, como el otro muro y las columnas.
+            principal_como_carga.append(dict(label=z["label"] + MARCA_MURO_PRINCIPAL, x_m=e.x_m, y_m=e.y_m,
+                                             kind="PUNTUAL", load_cases=copy.deepcopy(propios), footing=z["label"]))
             for c in propios:
-                P = to_si(c["P_kN"], "force", f_)
-                c["Mx_kNm"] = from_si(to_si(c["Mx_kNm"], "moment", m_) + P * ex, "moment", m_)
-                c["My_kNm"] = from_si(to_si(c["My_kNm"], "moment", m_) + P * ey, "moment", m_)
+                c.update(P_kN=0.0, Mx_kNm=0.0, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0)
+            interiores = [dict(label=p, x_m=L(px), y_m=L(py), bx_m=L(pbx), by_m=L(pby),
+                               element_type=proyecto.elemento(p).tipo_motor) for p, px, py, pbx, pby in z["interior"]]
             cols = [proyecto.elemento(m) for m in z["miembros"] if proyecto.elemento(m).tipo == "columna"]
             lados = sorted({l for c in cols for l in bordes(proyecto, c)})
             barra = efectivos(cols[0])
@@ -476,7 +482,7 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
             edge_y="MIN" if "Y_MIN" in lados else "MAX" if "Y_MAX" in lados else None,
             vertical_bar=barra["vertical_bar"], vertical_bar_hooked=barra["vertical_bar_hooked"],
             tension_punching_declared=traccion or any(proyecto.elemento(m).tension_punching_declared for m in z["miembros"]),
-            beam_takes_flexure=not z["pieza"], load_cases=propios, **ganchos,
+            beam_takes_flexure=not z["pieza"], load_cases=propios, inner_elements=interiores, **ganchos,
         ))
     viga = _viga(plant, u, declarada)
     vigas = [dict(label=v["label"], a=v["a"], b=v["b"], rigid=v.get("rigid", True), a_x_m=L(v["joint_a"][0]),
@@ -488,6 +494,7 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
         e = proyecto.elemento(c["label"])
         extras.append(dict(label=c["label"], x_m=e.x_m, y_m=e.y_m, kind=c["kind"], load_cases=casos(c["label"]),
                            **({"footing": c["footing"]} if c.get("footing") else {"beam": c["beam"]})))
+    extras += principal_como_carga
     busqueda = dict(BUSQUEDA)
     for k in _LONGITUDES_BUSQUEDA:
         busqueda[k] = L(busqueda[k])
@@ -526,6 +533,7 @@ def _viga(plant: dict, u: str, declarada: bool) -> dict:
 
 
 CAMPOS_DE_PLANTA = ("sistema", "plantilla", "despegue_en_resistencia")
+MARCA_MURO_PRINCIPAL = " (muro)"   # la carga del muro principal de un núcleo, sobre su propia zapata
 
 
 def peticion_del_motor(peticion: dict) -> dict:
@@ -584,17 +592,19 @@ def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
                     CheckStatus.INFO if declarado else CheckStatus.NOT_VERIFIED))
     nucleos = [CalculationTraceEntry(
         id=f"planta.grupo_zapatas.nucleo_{z['label']}", scope=clave,
-        description=f"Núcleo {z['label']}: losa entre los muros {', '.join(z['nucleo'])}",
-        equation_symbolic="M(plano) = Σ momentos de las fuerzas a un lado del plano (E.060 §15.4.1)",
-        equation_substituted=f"zapata combinada bajo {', '.join(z['miembros'])}; caja de los muros y columnas como sección",
-        result_value=0.0, result_unit="—", status=CheckStatus.NOT_VERIFIED, open_tbd="TBD-C18",
+        description=f"Núcleo {z['label']}: una zapata combinada bajo los muros {', '.join(z['nucleo'])}",
+        equation_symbolic="decisión A: dos zapatas bajo muro unidas por dos pares de columnas → una sola zapata",
+        equation_substituted=f"zapata combinada bajo {', '.join(z['miembros'])}; elementos interiores: "
+                             f"{', '.join(p[0] for p in z.get('interior', []))}",
+        result_value=0.0, result_unit="—", status=CheckStatus.INFO,
         hypotheses=["Decisión A del proyectista (2026-11-17): el núcleo lleva una sola zapata combinada bajo sus muros y "
-                    "columnas.",
-                    "El motor diseña esa zapata con la caja de los muros y columnas como una sección maciza: verifica la "
-                    "flexión, el cortante y el punzonamiento en las caras EXTERIORES de la caja, pero no el tramo de losa "
-                    "entre los muros, donde el suelo empuja hacia arriba entre dos cargas. Ese tramo queda NO VERIFICADO "
-                    "hasta que el motor calcule el momento en planos interiores (TBD-C18)."],
-        code_name="E.060", code_reference="E.060 §15.4.1") for z in (base.get("sistema") or {}).get("zapatas", [])
+                    "columnas. Regla del programa para reconocerlo, no norma.",
+                    "Hacia afuera, la zapata se diseña con la caja de muros y columnas como sección. Entre los muros, el "
+                    "motor verifica los planos interiores (E.060 §15.4.1: flexión inferior y superior y cortante) y el "
+                    "punzonamiento de cada muro con sus columnas (entradas `inner_*` de la traza del motor, TBD-C18).",
+                    "Cada carga entra en su posición real: la zapata no lleva carga propia y su muro principal llega como "
+                    "carga sobre ella."],
+        code_name="N/A (regla de la propuesta)", code_reference=REFERENCIA) for z in (base.get("sistema") or {}).get("zapatas", [])
         if z.get("nucleo")]
     return nucleos + [CalculationTraceEntry(
         id=f"planta.grupo_zapatas.supuesto_{k}", scope=clave, description=f"SUPUESTO · {k}",

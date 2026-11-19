@@ -74,7 +74,7 @@ def test_la_peticion_derivada_es_la_del_motor_y_derivar_es_idempotente(proyecto,
     pet = grupo_zapatas.derivar(proyecto, sistema.miembros, base)
     dto, faltan = motor.validar_peticion("grupo_zapatas", pet)
     assert faltan == [] and dto is not None
-    assert len(dto.footings) == 20 and len(dto.beams) == 27 and len(dto.extra_loads) == 18   # + el muro 5 sobre el núcleo
+    assert len(dto.footings) == 20 and len(dto.beams) == 27 and len(dto.extra_loads) == 19   # + los dos muros del núcleo
     assert dto.search.grow_beams and dto.search.prune
     assert dto.beam.stiffness_declaration == "NO_EVALUADA"       # nunca se supone la declaración de §15.2.6
     assert all(not f.tension_punching_declared for f in dto.footings)
@@ -100,7 +100,7 @@ def test_las_declaraciones_salen_de_la_plantilla_del_proyecto(proyecto, sistema)
     assert dto.beam.stiffness_declaration == "DECLARADA_POR_PROYECTISTA"
     assert all(f.tension_punching_declared for f in dto.footings)
     assert dto.uplift_rejection == "SERVICIO"
-    supuestos = [t for t in grupo_zapatas.trazas(proyecto, pet, "T") if "nucleo" not in t.id]
+    supuestos = grupo_zapatas.trazas(proyecto, pet, "T")
     assert supuestos and all(t.status is CheckStatus.INFO for t in supuestos)
     assert all(t.hypotheses for t in supuestos)
 
@@ -204,13 +204,16 @@ def test_el_nucleo_lleva_una_sola_zapata_combinada(proyecto, sistema):
     pet = grupo_zapatas.derivar(proyecto, sistema.miembros, base)
     f = next(f for f in pet["footings"] if f["label"] == "linea_4_P1")
     assert f["element_type"] == "PLACA" and (f["x_m"], f["y_m"]) == (pytest.approx(z["x"]), pytest.approx(z["y"]))
-    # La carga del muro principal, trasladada al centro de la caja: Mx = Mx0 + P·dx (E.050 art. 28.1).
+    # TBD-C18: cada carga en su posición real. La zapata no lleva carga propia; el muro principal llega como carga sobre
+    # ella, en su posición, con sus cargas tal cual.
+    assert all(c["P_kN"] == 0.0 and c["Mx_kNm"] == 0.0 and c["My_kNm"] == 0.0 for c in f["load_cases"])
     muro = proyecto.elemento("linea_4_P1")
-    for c in f["load_cases"]:
-        c0 = next(x for x in muro.cargas if x.tipo == c["name"])
-        assert c["P_kN"] == c0.P_kN
-        assert c["Mx_kNm"] == pytest.approx(c0.Mx_kNm + c0.P_kN * (muro.x_m - z["x"]), abs=1e-6)
-        assert c["My_kNm"] == pytest.approx(c0.My_kNm + c0.P_kN * (muro.y_m - z["y"]), abs=1e-6)
-    # La losa entre los muros todavía no se verifica: NO VERIFICADA con TBD-C18, nunca conforme.
+    principal = next(e for e in pet["extra_loads"] if e["label"] == "linea_4_P1" + grupo_zapatas.MARCA_MURO_PRINCIPAL)
+    assert principal["footing"] == "linea_4_P1" and (principal["x_m"], principal["y_m"]) == (muro.x_m, muro.y_m)
+    assert [c["P_kN"] for c in principal["load_cases"]] == [c.P_kN for c in sorted(
+        muro.cargas, key=lambda c: ["CM", "CV", "SX", "SY"].index(c.tipo))]
+    # Los dos muros con sus columnas, como elementos interiores: el motor verifica los planos entre ellos.
+    assert [e["label"] for e in f["inner_elements"]] == ["linea_4_P1", "linea_5_P1"]
+    assert all(e["element_type"] == "MURO_ALBANILERIA" for e in f["inner_elements"])
     t = next(t for t in grupo_zapatas.trazas(proyecto, pet, "T") if t.id.endswith("nucleo_linea_4_P1"))
-    assert t.status is CheckStatus.NOT_VERIFIED and t.open_tbd == "TBD-C18"
+    assert t.status is CheckStatus.INFO and t.open_tbd is None

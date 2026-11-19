@@ -98,3 +98,6 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   unirían por dos pares de columnas— se funde en una zapata combinada; traza NO VERIFICADA con TBD-C18 para la losa
   entre los muros. El agente debe cargar `docs/criterios_diseno_para_agente.md` §6 (decisiones de este día para todos
   los proyectos). Pruebas: `tests/planta/test_grupo_zapatas.py::test_el_nucleo_lleva_una_sola_zapata_combinada`.
+- (2026-11-18) TBD-C18 cerrado: `engine/foundation/inner_planes.py` y `GroupFooting.inner_elements` (motor y API, sesión
+  principal). En la planta, la zapata del núcleo no lleva carga propia (su muro principal va como carga con la marca
+  `MARCA_MURO_PRINCIPAL`) y envía sus piezas interiores; la traza del núcleo pasa a INFO.

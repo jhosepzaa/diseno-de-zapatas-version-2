@@ -44,6 +44,7 @@ from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import SoilProfile
 from engine.foundation.connected_solver import _scoped
 from engine.foundation.depth_solver import DepthSearchParameters, evaluate_candidate
+from engine.foundation.inner_planes import InnerCombo, InnerElement, InnerForce, check_inner_planes
 from engine.foundation.self_weight import compute_self_weight
 from engine.foundation.tied_footing import BeamDemand, beam_design_demand, demand_for_beam, tie_footing, tied_parameters
 from engine.foundation.via_axis import _factor_peso
@@ -113,6 +114,21 @@ class GroupFooting(BaseModel):
     # E8 vale para la zapata de UNA columna. Bajo un muro con sus columnas (zapata bajo muro, D13-1) la flexión en las
     # dos direcciones es de la zapata: una viga que llega a un extremo no puede tomarla.
     beam_takes_flexure: bool = True
+    # TBD-C18 (2026-11-18): los elementos DENTRO de la zapata (en el núcleo, cada muro con sus columnas). Con ellos se
+    # verifican los planos entre ellos (E.060 §15.4.1) y el punzonamiento de cada uno (`inner_planes`). `column` sigue
+    # siendo la sección con la que se diseña la zapata hacia afuera.
+    inner_elements: list["GroupInnerElement"] = Field(default_factory=list)
+
+
+class GroupInnerElement(BaseModel):
+    """Un elemento dentro de la zapata, en (x, y) de la planta, con su sección y su tipo (para la sección crítica)."""
+
+    label: str = Field(..., min_length=1)
+    x_m: float
+    y_m: float
+    bx_m: float = Field(..., gt=0)
+    by_m: float = Field(..., gt=0)
+    element_type: Literal["COLUMNA", "PLACA", "MURO_ALBANILERIA"] = "COLUMNA"
 
 
 class GroupBeam(BaseModel):
@@ -574,6 +590,10 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
         direcciones = ({_eje_de(layout, v).lower() for v in layout.beams_of(f.label)} if f.beam_takes_flexure else set())
         zapatas[f.label] = tie_footing(completas[f.label], direcciones)
     por = {f.label: f for f in layout.footings}
+    for f in layout.footings:
+        if f.inner_elements:
+            zapatas[f.label] = _inner_planes(layout, f, geometry[f.label], huellas[f.label], zapatas[f.label],
+                                             soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params)
     demandas = []
     pesos_viga = _beam_weights(layout, huellas, concrete)
     con_composicion = all(c.composition is not None for f in layout.footings for c in f.loads.factored)
@@ -663,6 +683,70 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
         beams=tuple(disenos), solutions=soluciones, types=tipos, corrected=corregidas, trace=traza,
         overall_status=estado, discard_reasons=motivos, concrete_volume_m3=volumen,
     )
+
+
+def _fuerzas_en_zapata(layout, f, sol, n_zapatas, vigas, nombre) -> list[InnerForce]:
+    """Las fuerzas sobre la zapata `f` en la combinación `nombre`, cada una en su posición real (ver `inner_planes`)."""
+    fuerzas = []
+    combo = next(c for c in f.loads.factored if c.name == nombre)
+    fuerzas.append(InnerForce(f.x_m, f.y_m, combo.P_kN, combo.Mx_kNm, combo.My_kNm))
+    por_v = {v.label: v for v in layout.beams}
+    for e, fn in _aportes(layout)[f.label]:
+        c = next(x for x in e.loads.factored if x.name == nombre)
+        if e.footing is not None:
+            fuerzas.append(InnerForce(e.x_m, e.y_m, c.P_kN, c.Mx_kNm, c.My_kNm))
+            continue
+        v = por_v[e.beam]
+        xa, ya, xb, yb = _puntos(layout, v)
+        jx, jy = (xa, ya) if v.a == f.label else (xb, yb)
+        P, Mx, My = fn(c.P_kN, c.Mx_kNm, c.My_kNm)
+        # La palanca la entrega en el punto de unión; `fn` la trasladó al eje de la zapata (Mx + P·dx).
+        fuerzas.append(InnerForce(jx, jy, P, Mx - P * (jx - f.x_m), My - P * (jy - f.y_m)))
+    for g in sol.loads[n_zapatas:]:                  # peso de las vigas, en sus puntos de unión
+        if g.footprint == f.label:
+            fuerzas.append(InnerForce(g.x_m, g.y_m, g.P_kN, g.Mx_kNm, g.My_kNm))
+    for gv in vigas:
+        if gv.label not in sol.multipliers or f.label not in (gv.a, gv.b):
+            continue
+        m1, l2 = sol.multipliers[gv.label]
+        sentido = 1.0 if ((gv.xb_m - gv.xa_m) if gv.axis == "X" else (gv.yb_m - gv.ya_m)) > 0 else -1.0
+        l1 = m1 * sentido                            # el multiplicador tal como sale del sistema KKT
+        delta = (gv.xb_m - gv.xa_m) if gv.axis == "X" else (gv.yb_m - gv.ya_m)
+        # Fuerza generalizada sobre cada zapata: −λ·∂g/∂u (ver `footing_grid`). Como carga puntual en su punto de unión:
+        # en a, P = λ₂ y el momento de su pendiente λ₂·Δ − λ₁; en b, P = −λ₂ y λ₁.
+        if gv.a == f.label:
+            P, M, (x, y) = l2, l2 * delta - l1, (gv.xa_m, gv.ya_m)
+        else:
+            P, M, (x, y) = -l2, l1, (gv.xb_m, gv.yb_m)
+        fuerzas.append(InnerForce(x, y, P, M if gv.axis == "X" else 0.0, M if gv.axis == "Y" else 0.0, beam_axis=gv.axis))
+    return fuerzas
+
+
+def _inner_planes(layout, f, g, huella, cand, soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params):
+    """TBD-C18: los planos entre los elementos interiores de la zapata y el punzonamiento de cada uno."""
+    combos = []
+    for nombre, sol in soluciones.items():
+        if tipos[nombre] != "FACTORIZADA":
+            continue
+        corr = next(c for c in corregidas[f.label].factored if c.name == nombre)
+        own = next(c for c in f.loads.factored if c.name == nombre)
+        f_cm = (own.composition.dead_load_factor if own.composition is not None
+                else depth_params.self_weight_dead_load_factor)
+        combos.append(InnerCombo(nombre, tuple(_fuerzas_en_zapata(layout, f, sol, len(layout.footings), vigas, nombre)),
+                                 f_cm, corrected=(corr.P_kN, corr.Mx_kNm, corr.My_kNm), ref=(f.x_m, f.y_m)))
+    cubierta = depth_params.top_cover.resolve_mm()[0] if depth_params.top_cover is not None else None
+    entradas, motivos = check_inner_planes(
+        label=f.label, B_m=g.B_m, L_m=g.L_m, h_m=g.h_m, d_m=cand.d_m, xc_m=huella.xc_m, yc_m=huella.yc_m,
+        elements=[InnerElement(e.label, e.x_m, e.y_m, e.bx_m, e.by_m, e.element_type) for e in f.inner_elements],
+        combos=combos, W_total_kN=cand.self_weight.W_total_kN, fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa,
+        bar_type=steel.bar_type, code=code, As_bottom_x_m2=cand.rebar_x.As_provided_m2,
+        As_bottom_y_m2=cand.rebar_y.As_provided_m2, bottom_db_mm=cand.rebar_x.diameter_mm or 15.9,
+        top_cover_mm=cubierta, tension_declared=f.column.tension_punching_declared)
+    for e in entradas:
+        cand.trace.add(e.model_copy(update={"scope": None}))
+    return cand.model_copy(update={
+        "overall_status": CheckStatus.worst([cand.overall_status] + [e.status for e in entradas]),
+        "discard_reasons": cand.discard_reasons + [m for m in motivos if m not in cand.discard_reasons]})
 
 
 def group_system_entries(layout, geometry, huellas, soluciones) -> list[CalculationTraceEntry]:
@@ -1142,3 +1226,6 @@ def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, *
             return FootingGroupSearchResult(r, i, historia, SEARCH_NOTE, motivo)
     return FootingGroupSearchResult(None, search.max_iterations, historia, SEARCH_NOTE,
                                     f"Tope de {search.max_iterations} iteraciones alcanzado.")
+
+
+GroupFooting.model_rebuild()
