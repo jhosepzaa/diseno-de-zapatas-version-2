@@ -140,6 +140,41 @@ export function anadirTramo(g: Grilla, eje: EjeGrilla, porDefecto_m: number): Gr
   return { ...g, [k]: [...g[k], g[k].length ? g[k][g[k].length - 1] : porDefecto_m] };
 }
 
+/** Lleva el eje `i` a la coordenada `pos_m` (puede ser negativa) sin mover los demás: cambian las dos separaciones
+ * vecinas. Los ejes no se cruzan: si `pos_m` no queda entre el anterior y el siguiente, devuelve null. */
+export function moverEje(g: Grilla, eje: EjeGrilla, i: number, pos_m: number): Grilla | null {
+  if (!Number.isFinite(pos_m)) return null;
+  const k = clave(eje);
+  const p = posiciones(eje === "x" ? g.x0_m : g.y0_m, g[k]);
+  if (i < 0 || i >= p.length) return null;
+  const v = r6(pos_m);
+  if ((i > 0 && !(v > p[i - 1])) || (i < p.length - 1 && !(v < p[i + 1]))) return null;
+  if (v === p[i]) return g;
+  p[i] = v;
+  const tramos = p.slice(1).map((q, j) => r6(q - p[j]));
+  return eje === "x" ? { ...g, x0_m: p[0], tramosX_m: tramos } : { ...g, y0_m: p[0], tramosY_m: tramos };
+}
+
+/** Añade un eje ANTES del primero, a la separación del primer tramo (o a `porDefecto_m`). El origen baja y puede
+ * quedar negativo: así se amplía el terreno hacia atrás del punto (0, 0) que trae ETABS. Los rótulos se corren. */
+export function anadirTramoAlInicio(g: Grilla, eje: EjeGrilla, porDefecto_m: number): Grilla {
+  const k = clave(eje);
+  const t = g[k].length ? g[k][0] : porDefecto_m;
+  return eje === "x"
+    ? { ...g, x0_m: r6(g.x0_m - t), tramosX_m: [t, ...g.tramosX_m] }
+    : { ...g, y0_m: r6(g.y0_m - t), tramosY_m: [t, ...g.tramosY_m] };
+}
+
+/** Quita el primer eje: el origen pasa al segundo. */
+export function quitarPrimerTramo(g: Grilla, eje: EjeGrilla): Grilla {
+  const k = clave(eje);
+  if (!g[k].length) return g;
+  const t = g[k][0];
+  return eje === "x"
+    ? { ...g, x0_m: r6(g.x0_m + t), tramosX_m: g.tramosX_m.slice(1) }
+    : { ...g, y0_m: r6(g.y0_m + t), tramosY_m: g.tramosY_m.slice(1) };
+}
+
 /** Quita el último eje. */
 export function quitarTramo(g: Grilla, eje: EjeGrilla): Grilla {
   const k = clave(eje);

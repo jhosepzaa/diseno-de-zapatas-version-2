@@ -63,3 +63,33 @@ test("terreno: grilla de ejes, separaciones editables y vértices que siguen a l
   await expect(page.getByLabel(/Grilla de/)).toHaveCount(0);
   await expect(lote).toHaveAttribute("points", "0,0 14,0 14,-12 0,-12");
 });
+
+test("terreno: ejes con coordenada negativa amplían el lote detrás del (0, 0) de ETABS", async ({ page }) => {
+  await entrar(page, "aislada");
+  await page.evaluate(() => localStorage.removeItem("zapata:planta:borrador:v1"));
+  await page.reload();
+  await page.getByRole("tablist", { name: "Pestañas del proyecto" }).getByRole("tab", { name: /Terreno/ }).click();
+  const cinta = page.getByRole("toolbar", { name: "Herramientas de Terreno" });
+  const lote = page.locator(".terreno-plano polygon.lote");
+  await cinta.getByRole("button", { name: "Rect.", exact: true }).click();
+  await cinta.getByRole("button", { name: "Grilla del lote" }).click();
+
+  // Un eje antes del A, a la separación del primer tramo: queda en X = −14 y los rótulos se corren.
+  await page.getByRole("button", { name: "Anteponer un eje vertical al primero" }).click();
+  await expect(page.getByLabel("Grilla de 3 por 2 ejes")).toBeVisible();
+  const a = page.getByLabel("Coordenada X del eje A");
+  await expect(a).toHaveValue("-14");
+  await expect(page.getByLabel("Coordenada X del eje B")).toHaveValue("0");
+  // Su coordenada se escribe a mano; no puede pasar a su vecino.
+  await a.fill("-3");
+  await a.press("Enter");
+  await expect(a).toHaveValue("-3");
+  await a.fill("2");
+  await a.press("Enter");
+  await expect(a).toHaveValue("-3");
+  await expect(page.getByLabel("Separación entre los ejes A y B")).toHaveValue("3");
+
+  // El contorno de la grilla pasa a ser el lote, con la parte negativa.
+  await page.getByRole("button", { name: "Usar el contorno de la grilla como lote" }).click();
+  await expect(lote).toHaveAttribute("points", "-3,0 14,0 14,-12 -3,-12");
+});

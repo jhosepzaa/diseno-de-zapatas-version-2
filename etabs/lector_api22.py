@@ -7,6 +7,10 @@ QUÉ HACE
 3. Lee los apoyos (puntos con restricciones), sus coordenadas globales, los casos y
    combinaciones con su tipo, y las reacciones de cada apoyo en cada caso pedido.
 4. Cierra ETABS sin guardar nada fuera de la carpeta temporal.
+5. Borra la carpeta temporal con la copia y los archivos de análisis (pedido del proyectista, 2026-11-19: las copias
+   no deben acumularse). Al empezar, borra también las que hayan quedado de lecturas interrumpidas hace más de
+   `HORAS_RESTOS` horas. Solo se tocan carpetas que crea este lector (prefijo `PREFIJO_TEMPORAL` en la carpeta
+   temporal del sistema); una `carpeta_temporal` dada por quien llama es suya y no se borra.
 
 No decide NADA de ingeniería: no dice qué caso es carga muerta ni qué sismo usar. Eso es la
 correspondencia de casos, que la declara el proyectista (DI-9).
@@ -24,6 +28,34 @@ from etabs.conversion import Reaccion, confirmada
 from etabs.lectura import Apoyo, CasoEtabs, LecturaEtabs, ValorReaccion, contrastar_base
 
 COMBINACION = "Combinación"
+PREFIJO_TEMPORAL = "etabs22_"
+HORAS_RESTOS = 6          # una lectura tarda minutos: una carpeta más vieja es un resto, no una lectura en curso
+REINTENTOS_BORRADO = 10   # ETABS puede tardar en soltar los archivos después de cerrarse
+
+
+def _borrar_carpeta(tmp: Path) -> bool:
+    """Borra la carpeta temporal; reintenta mientras ETABS suelta sus archivos. True si quedó borrada."""
+    for _ in range(REINTENTOS_BORRADO):
+        shutil.rmtree(tmp, ignore_errors=True)
+        if not tmp.exists():
+            return True
+        time.sleep(1.0)
+    return not tmp.exists()
+
+
+def limpiar_restos(base: str | Path | None = None, horas: float = HORAS_RESTOS) -> list[str]:
+    """Borra las carpetas `etabs22_*` de lecturas anteriores que quedaron (por un corte o un error) y tienen más de
+    `horas`. Devuelve las que borró."""
+    raiz = Path(base) if base else Path(tempfile.gettempdir())
+    limite = time.time() - horas * 3600.0
+    borradas = []
+    for c in raiz.glob(PREFIJO_TEMPORAL + "*"):
+        try:
+            if c.is_dir() and c.stat().st_mtime < limite and _borrar_carpeta(c):
+                borradas.append(c.name)
+        except OSError:
+            continue
+    return borradas
 
 
 def _combinacion(m, nombre: str) -> CasoEtabs:
@@ -119,7 +151,23 @@ def leer(ruta_edb: str | Path, casos: list[str] | None = None, carpeta_temporal:
     if not ok:
         raise PermissionError(motivo)
     origen = Path(ruta_edb)
-    tmp = Path(carpeta_temporal) if carpeta_temporal else Path(tempfile.mkdtemp(prefix="etabs22_"))
+    if not origen.is_file():
+        raise FileNotFoundError(f"No existe el modelo «{origen}».")
+    propia = carpeta_temporal is None
+    if propia:
+        limpiar_restos()
+    tmp = Path(carpeta_temporal) if carpeta_temporal else Path(tempfile.mkdtemp(prefix=PREFIJO_TEMPORAL))
+    try:
+        lectura = _leer_copia(origen, tmp, casos, analizar_si_falta)
+    finally:
+        # La copia se borra siempre que la carpeta sea de este lector, también si la lectura falló.
+        borrada = _borrar_carpeta(tmp) if propia else True
+    if not borrada:
+        lectura.avisos.append(f"No se pudo borrar la copia temporal «{tmp}»: se borrará en la próxima lectura.")
+    return lectura
+
+
+def _leer_copia(origen: Path, tmp: Path, casos, analizar_si_falta) -> LecturaEtabs:
     tmp.mkdir(parents=True, exist_ok=True)
     copia = tmp / origen.name
     if copia.resolve() != origen.resolve():

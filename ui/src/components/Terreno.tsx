@@ -5,8 +5,8 @@ import {
 } from "../lib/api";
 import { borradorDesdeArchivo } from "../lib/archivoPlanta";
 import {
-  anadirTramo, cambiarTramo, ejeCercano, ejesEnUnidad, encajarLote, grillaDesdeLote, grillaRegular,
-  quitarTramo, rotuloX, rotuloY, seguirEjes, type EjeGrilla, type Grilla,
+  anadirTramo, anadirTramoAlInicio, cambiarTramo, ejeCercano, ejesEnUnidad, encajarLote, grillaDesdeLote, grillaRegular,
+  moverEje, posiciones, quitarPrimerTramo, quitarTramo, rotuloX, rotuloY, seguirEjes, type EjeGrilla, type Grilla,
 } from "../lib/grilla";
 import {
   ajustar, area, centroide, formaInicial, insertarEnLado, lado, limites, mover, perimetro, quitar,
@@ -338,14 +338,16 @@ export default function Terreno({
 
 /** Campo numérico que confirma al salir o con Intro: escribir «12.5» es UN paso del historial. */
 function CampoNumero({ valor, etiqueta, paso, positivo = false, onConfirmar }: {
-  valor: number; etiqueta: string; paso: number; positivo?: boolean; onConfirmar: (v: number) => void;
+  valor: number; etiqueta: string; paso: number; positivo?: boolean;
+  /** Devuelve `false` si rechaza el valor: el campo vuelve al vigente. */
+  onConfirmar: (v: number) => void | boolean;
 }) {
   const [texto, setTexto] = useState(String(valor));
   useEffect(() => { setTexto(String(valor)); }, [valor]);
   const confirmar = () => {
     const n = Number(texto);
     if (texto.trim() === "" || !Number.isFinite(n) || (positivo && n <= 0)) { setTexto(String(valor)); return; }
-    if (n !== valor) onConfirmar(n);
+    if (n !== valor && onConfirmar(n) === false) setTexto(String(valor));
   };
   return (
     <input type="number" step={paso} value={texto} aria-label={etiqueta}
@@ -447,30 +449,46 @@ function PanelGrilla({ grilla, aMetro, unidad, paso, hayLote, onGrilla, onDesdeL
 
   const tabla = (eje: EjeGrilla) => {
     const tramos = eje === "x" ? grilla.tramosX_m : grilla.tramosY_m;
+    const ejes = posiciones(eje === "x" ? grilla.x0_m : grilla.y0_m, tramos);
     const rotulo = eje === "x" ? rotuloX : rotuloY;
+    const nombre = eje === "x" ? "vertical" : "horizontal";
     const total = tramos.reduce((s, v) => s + v, 0);
     return (
       <>
         <h3>{eje === "x" ? "Ejes verticales (a lo largo de X)" : "Ejes horizontales (a lo largo de Y)"}</h3>
+        <div className="grilla-acciones">
+          <button className="enlace" onClick={() => onGrilla(anadirTramoAlInicio(grilla, eje, TRAMO_INICIAL_M))}
+            aria-label={`Anteponer un eje ${nombre} al primero`}>+ Añadir eje antes del {rotulo(0)}</button>
+          <button className="enlace" disabled={tramos.length === 0} onClick={() => onGrilla(quitarPrimerTramo(grilla, eje))}
+            aria-label={`Quitar el primer eje ${nombre}`}>− Quitar el primero</button>
+        </div>
         <table className="tabla-vertices tabla-grilla">
-          <thead><tr><th>Entre ejes</th><th>Separación ({unidad})</th></tr></thead>
+          <thead><tr><th>Eje</th><th>{eje === "x" ? "X" : "Y"} ({unidad})</th><th>Separación al siguiente ({unidad})</th></tr></thead>
           <tbody>
-            {tramos.map((v, i) => (
+            {ejes.map((p, i) => (
               <tr key={i}>
-                <td>{rotulo(i)} – {rotulo(i + 1)}</td>
-                <td><CampoNumero valor={enUnidad(v)} paso={paso} positivo
-                  etiqueta={`Separación entre los ejes ${rotulo(i)} y ${rotulo(i + 1)}`}
-                  onConfirmar={(n) => onGrilla(cambiarTramo(grilla, eje, i, r6(n * aMetro)), true)} /></td>
+                <td>{rotulo(i)}</td>
+                <td><CampoNumero valor={enUnidad(p)} paso={paso}
+                  etiqueta={`Coordenada ${eje === "x" ? "X" : "Y"} del eje ${rotulo(i)}`}
+                  onConfirmar={(n) => {
+                    const nueva = moverEje(grilla, eje, i, r6(n * aMetro));
+                    if (!nueva) return false;                 // pasaría a su vecino: se rechaza
+                    onGrilla(nueva, true);
+                  }} /></td>
+                <td>{i < tramos.length
+                  ? <CampoNumero valor={enUnidad(tramos[i])} paso={paso} positivo
+                      etiqueta={`Separación entre los ejes ${rotulo(i)} y ${rotulo(i + 1)}`}
+                      onConfirmar={(n) => onGrilla(cambiarTramo(grilla, eje, i, r6(n * aMetro)), true)} />
+                  : <span className="hint">—</span>}</td>
               </tr>
             ))}
-            {tramos.length === 0 && <tr><td colSpan={2} className="hint">Solo el eje {rotulo(0)}.</td></tr>}
           </tbody>
         </table>
         <div className="grilla-acciones">
           <button className="enlace" onClick={() => onGrilla(anadirTramo(grilla, eje, TRAMO_INICIAL_M))}
-            aria-label={`Añadir un eje ${eje === "x" ? "vertical" : "horizontal"}`}>+ Añadir eje</button>
+            aria-label={`Añadir un eje ${nombre}`}>+ Añadir eje al final</button>
           <button className="enlace" disabled={tramos.length === 0} onClick={() => onGrilla(quitarTramo(grilla, eje))}
-            aria-label={`Quitar el último eje ${eje === "x" ? "vertical" : "horizontal"}`}>− Quitar el último</button>
+            aria-label={`Quitar el último eje ${nombre}`}>− Quitar el último</button>
           <span>Total {enUnidad(total).toFixed(2)} {unidad}</span>
         </div>
       </>
@@ -512,6 +530,11 @@ function PanelGrilla({ grilla, aMetro, unidad, paso, hayLote, onGrilla, onDesdeL
           </button>
           <button className="cima-btn ghost" onClick={() => onGrilla(undefined)}>Quitar la grilla</button>
         </div>
+        <p className="hint">
+          Las coordenadas de los ejes pueden ser negativas: si el terreno se extiende detrás del punto (0, 0) que trae
+          ETABS, añada ejes antes del primero o escriba su coordenada, y use «Usar el contorno de la grilla como lote».
+          Un eje no puede pasar a su vecino. Al añadir o quitar el primer eje, los rótulos se corren.
+        </p>
         <p className="hint">
           La grilla es una ayuda de dibujo y se guarda en este navegador; el archivo del proyecto guarda el lote.
         </p>

@@ -101,3 +101,6 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
 - (2026-11-18) TBD-C18 cerrado: `engine/foundation/inner_planes.py` y `GroupFooting.inner_elements` (motor y API, sesión
   principal). En la planta, la zapata del núcleo no lleva carga propia (su muro principal va como carga con la marca
   `MARCA_MURO_PRINCIPAL`) y envía sus piezas interiores; la traza del núcleo pasa a INFO.
+- (2026-11-19, pedido directo del proyectista) `etabs/lector_api22.py`: la copia temporal del modelo (`%TEMP%\etabs22_*`)
+  se borra al terminar cada lectura, también si falla; al empezar se limpian los restos de más de 6 h. Una
+  `carpeta_temporal` dada por quien llama no se toca. Pruebas: `tests/etabs/test_copia_temporal.py`.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anadirTramo, cambiarTramo, ejeCercano, ejesEnUnidad, encajarLote, grillaDesdeLote, grillaRegular, grillaValida,
-  posiciones, quitarTramo, rotuloX, rotuloY, seguirEjes,
+  anadirTramoAlInicio, moverEje, posiciones, quitarPrimerTramo, quitarTramo, rotuloX, rotuloY, seguirEjes,
 } from "./grilla";
 
 const RECT = [{ x_m: 0, y_m: 0 }, { x_m: 14, y_m: 0 }, { x_m: 14, y_m: 12 }, { x_m: 0, y_m: 12 }];
@@ -71,5 +71,26 @@ describe("grilla del terreno", () => {
     expect(grillaValida(grillaRegular(2, 3, 2, 3))).toBe(true);
     expect(grillaValida({ x0_m: 0, y0_m: 0, tramosX_m: [3, -1], tramosY_m: [] })).toBe(false);
     expect(grillaValida(null)).toBe(false);
+  });
+
+  it("un eje se lleva a una coordenada propia, también negativa, sin mover los demás", () => {
+    const g = grillaRegular(2, 4, 1, 5);                         // X: 0, 4, 8
+    const a = moverEje(g, "x", 0, -2.5)!;                        // el eje A sale detrás del (0, 0) de ETABS
+    expect(ejesEnUnidad(a, 1).x).toEqual([-2.5, 4, 8]);
+    expect(a.x0_m).toBe(-2.5);
+    expect(ejesEnUnidad(moverEje(g, "x", 1, 5)!, 1).x).toEqual([0, 5, 8]);
+    // Los ejes no se cruzan ni se superponen: el valor se rechaza.
+    expect(moverEje(g, "x", 1, 8)).toBeNull();
+    expect(moverEje(g, "x", 0, 4)).toBeNull();
+    expect(moverEje(g, "x", 3, 1)).toBeNull();
+  });
+
+  it("se añaden y quitan ejes antes del primero; el origen puede quedar negativo", () => {
+    const g = grillaRegular(2, 4, 1, 5);
+    const a = anadirTramoAlInicio(g, "x", 3);
+    expect(ejesEnUnidad(a, 1).x).toEqual([-4, 0, 4, 8]);        // a la separación del primer tramo
+    expect(ejesEnUnidad(anadirTramoAlInicio(grillaRegular(0, 4, 0, 5), "y", 3), 1).y).toEqual([-3, 0]);
+    expect(ejesEnUnidad(quitarPrimerTramo(a, "x"), 1).x).toEqual([0, 4, 8]);
+    expect(grillaValida(a)).toBe(true);
   });
 });
