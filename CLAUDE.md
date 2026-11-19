@@ -551,6 +551,11 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   sobre la zapata. El motor admite una sola viga entre dos zapatas: con dos rígidas, el reparto es indeterminado. La losa
   entre los muros la verifica `inner_planes` (TBD-C18, cerrado el 2026-11-18); la zapata no lleva carga propia y cada
   muro y columna llega en su posición real.
+- **Fila exterior que no toca el lote** (decisión del proyectista, 2026-11-19, `planta/grupo_zapatas.py`): la columna
+  cuya cara está en el contorno del edificio, con terreno libre hasta el lado del lote, lleva la viga de R-L como si
+  estuviera al ras, siempre que su zapata ya pertenezca a un sistema por otra regla. Su zapata se evalúa centrada y al
+  ras del lote con la columna retirada (`clearance`), y queda la de menor volumen. Antes, ampliar el lote quitaba esas
+  vigas y la propuesta se quedaba sin solución. Regla del programa, no norma (`docs/fase14_cimentacion_como_sesion17.md` §12).
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;

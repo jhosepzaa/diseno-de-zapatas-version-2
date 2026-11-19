@@ -62,7 +62,8 @@ Problema: `agente/conocimiento.py` e `agente/instrucciones.py` van atrasados res
   elemento con el aviso del balance sísmico, la grilla con coordenadas negativas y la limpieza de la copia temporal.
 
 Hacer:
-- Cargar como fichas `docs/criterios_diseno_para_agente.md` §5 y §6, con fecha, fuente y estado. El proyectista pidió
+- Cargar como fichas `docs/criterios_diseno_para_agente.md` §5, §6 y §7 (fila exterior con el lote ampliado,
+  añadida el mismo 19-11), con fecha, fuente y estado. El proyectista pidió
   que esas decisiones las aprenda el agente para todos los proyectos, no solo para el 16-11.
 - Separar lo DECIDIDO de lo PENDIENTE. Pendientes de `docs/revision_general_2026_11_19.md` §2:
   - D1, acero superior del núcleo (ancho total o línea de la viga);

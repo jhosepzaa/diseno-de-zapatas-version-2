@@ -370,3 +370,50 @@ lleva; superior 1061,7 kN·m (U2 −SY, en el centro) → 81,4 cm², 30 ∅3/4" 
 368,9 kN ≤ 2417 kN; punzonamiento 0,13. El momento superior lo producen las vigas de C3 y C9, que llegan al núcleo por
 y = 7,90 con momentos opuestos de unos 885 kN·m: la losa los pasa de un muro al otro. Se reparte en el ancho total
 (§15.4.3); concentrarlo en la línea de la viga (la viga «atravesando» el núcleo) sería un detalle a decidir.
+
+## 12. Lote ampliado más allá del edificio: fila exterior (2026-11-19)
+
+**Problema.** El proyectista amplió el lote del 16-11 arriba y abajo y «Proponer toda la cimentación» dejó de dar
+solución, cuando con más terreno debería haber una mejor.
+
+**Causa.** R-L ponía la viga perpendicular al lindero solo con la columna exactamente al ras del lote. Al ampliar el
+lote, C25 y C26 dejaron de estarlo y el sistema perdió las vigas C25–C23 y C26–C24. Esas vigas ataban la fila de abajo
+a la parrilla: sin ellas el sismo en X se repartía de otro modo y despegaban C3 y C9, en los extremos de los muros del
+eje y = 7,90, hasta los topes de la búsqueda. Pruebas con el motor directamente:
+
+| Caso | Resultado |
+|---|---|
+| Lote original | Resuelto |
+| Lote ampliado 1 m, regla anterior | DESPEGUE en C3 y C9 (S3 ± SX), 62 iteraciones |
+| Lote original sin C25–C23 ni C26–C24 | DESPEGUE en C25 y C26 desde S1 |
+| Lote ampliado 1 m, con las vigas del original | Resuelto, 55,2 m³ |
+| Lote ampliado 0,30 m, con las vigas del original | Sin solución: el punzonamiento no cabe en C1, C25 y C26 (zapata centrada sin sitio) |
+
+**Decisión del proyectista** (2026-11-19), opción «viga y dos posiciones»:
+
+- `fila_exterior(proyecto)`: por elemento, los lados RECTOS del lote frente a los que su cara está sobre el contorno de
+  todos los elementos (a menos de `TOL_LINEA_M`) sin tocar el lote, con la holgura de su cara al lote.
+- R-L se aplica también a esos lados, si la zapata de la columna ya pertenece a un sistema por las demás reglas
+  (lindero al ras, muro, apoyo sin sección o tracción). La pertenencia se calcula antes, para que la viga entre en el
+  mismo orden que si el lote llegara a la fila: entre dos zapatas queda la primera viga, y su columna de llegada no
+  debe depender de la ampliación (la prueba lo encontró en `linea_3_P1`–66 del edificio de referencia).
+- El eje entero (E1) de esas líneas se cierra con el lado opuesto al ras o también de fila exterior.
+- Cada zapata con lados de fila exterior lleva `perimetro` en la base del sistema. `posicion_al_lote(base, al_lote)`
+  marca la posición y `derivar` la traduce: centrada (`edge` None) o al ras del lote, con `edge` y `clearance` = la
+  holgura de la cara de la columna (o de la caja de la zapata bajo muro) al lote. El motor ya admitía `clearance`.
+- `total.proponer` evalúa las dos posiciones y `elegir_posicion` queda con la de menor volumen entre las que no fallan
+  (criterio único de orden). La comparación va en `comparaciones` («T5 fila exterior») y en un aviso.
+- Si el sistema no tiene solución, cada elemento sin propuesta muestra la causa del sistema (regla `T5`).
+- Traza de planta `planta.grupo_zapatas.fila_exterior` (INFO): qué zapatas y en qué posición.
+
+**Resultado en el 16-11** (20 zapatas y 27 vigas en los tres casos):
+
+| Lote | Centradas | Al ras del lote | Propuesta |
+|---|---|---|---|
+| Original | — | — | 63,0 m³ (sin cambio) |
+| Ampliado 1 m arriba y abajo | 55,2 m³ | 47,7 m³ | al ras del lote, 47,7 m³ |
+| Ampliado 0,30 m | sin solución | 61,4 m³ | al ras del lote, 61,4 m³ |
+
+Coste: con fila exterior la búsqueda del sistema se corre dos veces (en el 16-11, unos 4 a 5 minutos en total).
+Pruebas: `tests/planta/test_grupo_zapatas_fila_exterior.py` (detección, topología igual a la del lote original, las
+dos peticiones, la traza, un edificio sin sistema que no gana vigas y la elección); mutación verificada.

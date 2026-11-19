@@ -104,3 +104,8 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
 - (2026-11-19, pedido directo del proyectista) `etabs/lector_api22.py`: la copia temporal del modelo (`%TEMP%\etabs22_*`)
   se borra al terminar cada lectura, también si falla; al empezar se limpian los restos de más de 6 h. Una
   `carpeta_temporal` dada por quien llama no se toca. Pruebas: `tests/etabs/test_copia_temporal.py`.
+- (2026-11-19, decisión del proyectista) `planta/grupo_zapatas.py` y `planta/total.py`: fila exterior del edificio
+  que no toca el lote. Su columna conserva la viga de R-L si su zapata ya está en un sistema, y su zapata se evalúa
+  centrada y al ras del lote (`clearance`), quedando la de menor volumen (`fila_exterior`, `con_fila_exterior`,
+  `posicion_al_lote`, `elegir_posicion`). Sin solución, cada elemento muestra la causa del sistema. Pruebas:
+  `tests/planta/test_grupo_zapatas_fila_exterior.py`. El agente carga `docs/criterios_diseno_para_agente.md` §7.

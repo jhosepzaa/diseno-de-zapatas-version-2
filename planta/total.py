@@ -36,6 +36,35 @@ def balance_sismico(p) -> list[str]:
     return avisos
 
 
+POSICIONES_FILA_EXTERIOR = (('centradas', False), ('al ras del lote', True))
+
+
+def resuelto(ev) -> bool:
+    return bool(ev.elegida and ev.estado is not CheckStatus.FAIL)
+
+
+def motivo_de(ev) -> str:
+    return '; '.join(ev.datos_faltantes + ev.motivos + [v for v in (ev.fuera_de_alcance, ev.error_motor) if v])
+
+
+def elegir_posicion(miembros, opciones):
+    """Fila exterior que no toca el lote (2026-11-19): de las posiciones evaluadas [(nombre, ev, notas)], la de menor
+    volumen entre las que tienen solución (criterio único de orden). Sin ninguna, la primera, con su motivo.
+    Devuelve (nombre, ev, notas, comparación, aviso)."""
+    buenas = sorted((o for o in opciones if resuelto(o[1])), key=lambda o: order_key(SimpleNamespace(
+        concrete_volume_m3=o[1].elegida.volumen_m3, steel_mass_kg=o[1].elegida.acero_kg), o[0]))
+    nombre, ev, notas = buenas[0] if buenas else opciones[0]
+    comparacion = dict(regla='T5 fila exterior', miembros=list(miembros), orden_del_motor=[o[0] for o in buenas],
+                       opciones=[dict(tipo=o[0], volumen_concreto_m3=o[1].elegida.volumen_m3,
+                                      masa_acero_kg=o[1].elegida.acero_kg) for o in buenas],
+                       sin_solucion=[dict(tipo=o[0], motivo=motivo_de(o[1])[:300]) for o in opciones if not resuelto(o[1])])
+    aviso = ('Fila exterior del edificio sin tocar el lote: sus columnas llevan la viga hacia la fila siguiente y sus '
+             'zapatas se evaluaron centradas y al ras del lote. '
+             + '; '.join(f"{o[0]}: " + (f"{o[1].elegida.volumen_m3:.2f} m³" if resuelto(o[1]) else 'sin solución')
+                         for o in opciones) + (f'. Se propone {nombre}.' if buenas else '.'))
+    return nombre, ev, notas, comparacion, aviso
+
+
 def preparar(datos):
     from api.proyecto_planta import con_defectos_en_unidades
     return modelo.abrir(unidades.regenerar_peticiones(con_defectos_en_unidades(copy.deepcopy(datos))))
@@ -183,25 +212,41 @@ def proponer(datos, progreso=None):
     # motor no resuelve como sistema queda libre para las reglas anteriores (T1, R1, T3, T4).
     sistemas_t5, fuera_t5 = grupo_zapatas.sistemas(p, ocupados=cubiertos | set(sin))
     notas_t5 = []
-    for s in sistemas_t5:
-        base_t5 = grupo_zapatas.base_de_sistema(p, s)
+    t5_sin_solucion = {}
+
+    def resolver_t5(s, base_t5):
         ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
-        if not (ev.elegida and ev.estado is not CheckStatus.FAIL) and not base_t5['plantilla'].get('factored_uplift_declared'):
+        if not resuelto(ev) and not base_t5['plantilla'].get('factored_uplift_declared'):
             # Sin solución con el criterio estricto del despegue: se propone la de contacto total en servicio, que queda
             # NO VERIFICADA hasta que el proyectista declare esa lectura (CLAUDE.md §3: la decisión es suya).
-            estricto = '; '.join(ev.datos_faltantes + ev.motivos + [v for v in (ev.fuera_de_alcance, ev.error_motor) if v])
-            base_t5['despegue_en_resistencia'] = True
+            estricto = motivo_de(ev)
+            base_t5 = dict(base_t5, despegue_en_resistencia=True)
             ev2 = evaluar_una('grupo_zapatas', s.miembros, base_t5)
-            if ev2.elegida and ev2.estado is not CheckStatus.FAIL:
-                ev = ev2
-                notas_t5.append('Con el criterio estricto del despegue no hubo solución (' + estricto[:300] + '). La propuesta '
-                                'exige contacto total en servicio y admite despegue parcial en resistencia: requiere su declaración.')
+            if resuelto(ev2):
+                return ev2, ['Con el criterio estricto del despegue no hubo solución (' + estricto[:300] + '). La propuesta '
+                             'exige contacto total en servicio y admite despegue parcial en resistencia: requiere su declaración.']
+        return ev, []
+
+    for s in sistemas_t5:
+        base_t5 = grupo_zapatas.base_de_sistema(p, s)
+        if grupo_zapatas.con_fila_exterior(base_t5):
+            # Fila exterior que no toca el lote (2026-11-19): su zapata centrada o al ras del lote, la de menor volumen.
+            opciones = [(nombre, *resolver_t5(s, grupo_zapatas.posicion_al_lote(base_t5, al_lote)))
+                        for nombre, al_lote in POSICIONES_FILA_EXTERIOR]
+            _, ev, notas, comparacion, aviso = elegir_posicion(s.miembros, opciones)
+            comparaciones.append(comparacion)
+            notas_t5 += [*notas, aviso]
+        else:
+            ev, notas = resolver_t5(s, base_t5)
+            notas_t5 += notas
         if ev.elegida and ev.estado is not CheckStatus.FAIL:
             guardar(ev, 'T5', 'Zapatas unidas por vigas en X y en Y (' + ', '.join(s.reglas) + '): cada columna con su zapata, '
                     'los muros y apoyos descansan en las vigas o en la zapata bajo muro.')
         else:
-            motivo = '; '.join(ev.datos_faltantes + ev.motivos + [v for v in (ev.fuera_de_alcance, ev.error_motor) if v])
+            motivo = motivo_de(ev)
             notas_t5.append(f"Sistema de zapatas y vigas {', '.join(s.miembros)} sin solución: {motivo[:600]}")
+            for m in s.miembros:
+                t5_sin_solucion[m] = motivo
     lineas=corrida.lineas(p)
     dobles=_doble(p,[l for l in lineas if not l['error']])
     reservados={m for ms,_ in dobles for m in ms} | {m for l in lineas for m in l['miembros']}
@@ -261,6 +306,11 @@ def proponer(datos, progreso=None):
             guardar(evaluar_una('corrida',ms),'T4','Muro interior: corrida armada con sus nudos originales, una sola vez.')
     for e in sorted(p.elementos,key=lambda e:e.id):
         if e.id not in cubiertos|set(sin):
+            if e.id in t5_sin_solucion:
+                # La causa real, no un «no representable» que la esconde.
+                sin_propuesta([e.id],'El sistema de zapatas y vigas que lo incluye no tuvo solución: '
+                              +t5_sin_solucion[e.id][:400],'T5')
+                continue
             motivo=('Apoyo sin sección: requiere una agrupación combinada declarada; no se inventa una columna.' if e.tipo=='apoyo_sin_seccion'
                     else 'No existe una agrupación representable con los datos y las tipologías disponibles.')
             sin_propuesta([e.id],motivo,'ALCANCE')

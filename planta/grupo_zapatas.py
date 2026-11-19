@@ -13,6 +13,10 @@ Reglas (heurística de PROPUESTA, declarada; criterio en `docs/criterios_diseno_
 - **R-M · muro entre columnas.** Los demás paños con columna en cada extremo descansan en una viga entre ellas.
 - **R-L · lindero.** Cada columna al ras de un lado del lote lleva una viga perpendicular a ese lado, hacia la
   siguiente columna de su línea; si esa línea llega a otra columna al ras del lado opuesto, se une el eje entero (E1).
+  Desde el 2026-11-19 (decisión del proyectista) vale igual para la columna de la FILA EXTERIOR del edificio que no toca
+  el lote —su cara sobre el contorno de todos los elementos, con terreno libre hasta el lado del lote—: la viga no
+  servía solo al lindero, también ata esa fila a la parrilla. Su zapata se evalúa en dos posiciones, centrada en la
+  columna y al ras del lote con la columna retirada (`clearance`), y queda la de menor volumen (`ordering`).
 - **R-T · tracción.** Una columna que el sismo pone en tracción (0,9·CM − |S| < 0) se une a sus vecinas en línea, a
   los dos lados y en las dos direcciones.
 - **Núcleo (decisión A del proyectista, 2026-11-17).** Dos zapatas bajo muro que las reglas unirían por DOS pares de
@@ -40,7 +44,7 @@ from engine.results.status import CheckStatus
 from engine.units.unit_registry import from_si, to_si
 from planta.derivacion import DerivacionImposible, _casos_api
 from planta.ejes_total import bordes
-from planta.verificaciones import lote_si
+from planta.verificaciones import lote_si, secciones_si
 
 TIPOLOGIA = "grupo_zapatas"
 TOL_LINEA_M = 0.06            # columnas «en línea»: sus ejes no se separan más (dibujo)
@@ -72,6 +76,13 @@ class Nodo:
     lados: list[str]
     traccion: bool
     zapata: str = ""
+    # Lados del lote frente a los que la columna está en la fila exterior del edificio sin tocarlo: lado → holgura (m)
+    # de su cara al lote. Desde el 2026-11-19 también llevan la viga de R-L.
+    perimetro: dict[str, float] = field(default_factory=dict)
+
+    @property
+    def lados_rl(self) -> list[str]:
+        return self.lados + [l for l in sorted(self.perimetro) if l not in self.lados]
 
 
 @dataclass
@@ -102,6 +113,40 @@ def _en_traccion(e) -> bool:
     return sismo > 0.0 and 0.9 * _P(e, "CM") - sismo < 0.0
 
 
+def fila_exterior(proyecto) -> dict[str, dict[str, float]]:
+    """Por elemento: los lados del lote frente a los que está en la FILA EXTERIOR del edificio sin tocar el lote, con la
+    holgura (m) de su cara al lado del lote.
+
+    Fila exterior: su cara queda sobre el contorno de todos los elementos del proyecto (a menos de TOL_LINEA_M). Solo
+    cuenta un lado RECTO del lote, el mismo que `bordes` exige para el lindero. Regla de la propuesta, no norma."""
+    lote = lote_si(proyecto)
+    if not lote:
+        return {}
+    puntos = {e.id: [v for h in secciones_si(proyecto, e) for v in h] for e in proyecto.elementos}
+    todos = [v for ps in puntos.values() for v in ps]
+    if not todos:
+        return {}
+    xs, ys = [q[0] for q in lote], [q[1] for q in lote]
+    limites = dict(X_MIN=min(xs), X_MAX=max(xs), Y_MIN=min(ys), Y_MAX=max(ys))
+    contorno = dict(X_MIN=min(v[0] for v in todos), X_MAX=max(v[0] for v in todos),
+                    Y_MIN=min(v[1] for v in todos), Y_MAX=max(v[1] for v in todos))
+    salida: dict[str, dict[str, float]] = {}
+    for lado, limite in limites.items():
+        eje = 0 if lado[0] == "X" else 1
+        recto = any(math.isclose(a[eje], limite, abs_tol=1e-9) and math.isclose(b[eje], limite, abs_tol=1e-9)
+                    for a, b in zip(lote, lote[1:] + lote[:1]))
+        holgura_contorno = abs(contorno[lado] - limite)
+        if not recto or holgura_contorno <= 1e-9:
+            continue
+        for id_, ps in puntos.items():
+            if not ps:
+                continue
+            cara = min(v[eje] for v in ps) if lado.endswith("MIN") else max(v[eje] for v in ps)
+            if abs(cara - contorno[lado]) <= TOL_LINEA_M:
+                salida.setdefault(id_, {})[lado] = abs(cara - limite)
+    return salida
+
+
 def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema], dict[str, str]]:
     """Los sistemas de zapatas y vigas del proyecto, y los elementos que las reglas dejan fuera con su motivo."""
     u = proyecto.unidades.length
@@ -113,9 +158,10 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
             fuera[e.id] = "Elemento girado respecto de los ejes: el grupo de zapatas modela columnas alineadas."
             return
         nodos[e.id] = Nodo(e.id, to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1],
-                           bordes(proyecto, e), _en_traccion(e), zapata=e.id)
+                           bordes(proyecto, e), _en_traccion(e), zapata=e.id, perimetro=dict(exterior.get(e.id, {})))
 
     activos = [e for e in proyecto.elementos if e.id not in ocupados and e.cargas]
+    exterior = fila_exterior(proyecto)
     for e in activos:
         if e.tipo == "columna":
             nodo(e)
@@ -186,7 +232,7 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
                 bx, by = 2 * medio, m["by"]
             lados = sorted({l for n in (na, nb) for l in n.lados})
             zapatas[k] = dict(label=k, principal=k, miembros=[a, k, b], pieza=True, x=m["x"], y=m["y"], bx=bx, by=by,
-                              lados=lados)
+                              lados=lados, perimetro=sorted({l for n in (na, nb) for l in n.perimetro} - set(lados)))
             for c in (a, b):
                 zapatas.pop(c, None)
                 nodos[c].zapata = k
@@ -219,31 +265,50 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
         vigas.append((a, b, "R-M"))
         cargas.append(dict(label=k, sobre=(a, b), x=muros[k]["x"], y=muros[k]["y"], kind="UNIFORME"))
     # --- R-L y R-T -------------------------------------------------------------------------------------------
+    def lindero(k, n, lado, fin, destino):
+        """Viga de R-L desde k, perpendicular a `lado`, y el eje entero (E1) si la línea llega al lado opuesto.
+        `fin(nodo)`: los lados con los que la línea se considera llegada al opuesto."""
+        eje, sentido = lado[0], (1 if lado.endswith("MIN") else -1)
+        v = vecino(k, eje, sentido)
+        if v:
+            destino.append((k, v, "R-L"))
+        # E1, «viga por eje»: si la línea llega a otra columna al ras del lado opuesto, el eje se une entero, para
+        # que el par del sismo entre los dos linderos lo resista todo el ancho y no cada mitad por su cuenta.
+        cadena, actual = [], v
+        opuesto = eje + ("_MAX" if lado.endswith("MIN") else "_MIN")
+        while actual is not None and opuesto not in fin(nodos[actual]):
+            siguiente = vecino(actual, eje, sentido)
+            if siguiente is not None:
+                cadena.append((actual, siguiente, "R-L"))
+            actual = siguiente
+        # Tope declarado del largo de un eje que se propone como un solo cuerpo rígido.
+        if actual is not None and math.hypot(nodos[actual].x - n.x, nodos[actual].y - n.y) <= LARGO_MAXIMO_EJE_RIGIDO_M:
+            destino.extend(cadena)
+
+    def traccion(destino):
+        for k, n in sorted(nodos.items()):
+            if n.traccion:
+                for eje in ("X", "Y"):
+                    for sentido in (-1, 1):
+                        v = vecino(k, eje, sentido)
+                        if v:
+                            destino.append((k, v, "R-T"))
+
+    # Fila exterior del edificio que no toca el lote (2026-11-19): lleva la viga de R-L si su zapata YA pertenece a un
+    # sistema por otra regla (lindero, muro o tracción). La viga ata esa fila a la parrilla, como cuando el lote llegaba
+    # hasta ella. Un edificio sin sistema (terreno libre alrededor, sin muros ni tracción) no gana vigas por esto. La
+    # pertenencia se calcula antes, para que esas vigas entren en el mismo orden que si el lote llegara a la fila: entre
+    # dos zapatas queda la primera viga, y su columna de llegada no debe depender de la ampliación del lote.
+    previas = list(vigas)
     for k, n in sorted(nodos.items()):
         for lado in n.lados:
-            eje, sentido = lado[0], (1 if lado.endswith("MIN") else -1)
-            v = vecino(k, eje, sentido)
-            if v:
-                vigas.append((k, v, "R-L"))
-            # E1, «viga por eje»: si la línea llega a otra columna al ras del lado opuesto, el eje se une entero, para
-            # que el par del sismo entre los dos linderos lo resista todo el ancho y no cada mitad por su cuenta.
-            cadena, actual = [], v
-            opuesto = eje + ("_MAX" if lado.endswith("MIN") else "_MIN")
-            while actual is not None and opuesto not in nodos[actual].lados:
-                siguiente = vecino(actual, eje, sentido)
-                if siguiente is not None:
-                    cadena.append((actual, siguiente, "R-L"))
-                actual = siguiente
-            # Tope declarado del largo de un eje que se propone como un solo cuerpo rígido.
-            if actual is not None and math.hypot(nodos[actual].x - n.x, nodos[actual].y - n.y) <= LARGO_MAXIMO_EJE_RIGIDO_M:
-                vigas += cadena
+            lindero(k, n, lado, lambda o: o.lados, previas)
+    traccion(previas)
+    en_sistema = {nodos[c].zapata for a, b, _ in previas for c in (a, b)}
     for k, n in sorted(nodos.items()):
-        if n.traccion:
-            for eje in ("X", "Y"):
-                for sentido in (-1, 1):
-                    v = vecino(k, eje, sentido)
-                    if v:
-                        vigas.append((k, v, "R-T"))
+        for lado in (n.lados_rl if n.zapata in en_sistema else n.lados):
+            lindero(k, n, lado, (lambda o: o.lados) if lado in n.lados else (lambda o: o.lados_rl), vigas)
+    traccion(vigas)
 
     # --- Núcleo: piezas que las reglas unirían por dos pares de columnas distintos, una sola zapata ---------
     pares_cols: dict[frozenset, set[frozenset]] = {}
@@ -283,13 +348,15 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
         interior = [[p, zapatas[p]["x"], zapatas[p]["y"], zapatas[p]["bx"], zapatas[p]["by"]] for p in piezas]
         miembros_ = sorted({m for p in piezas for m in zapatas[p]["miembros"]})
         lados_ = sorted({l for p in piezas for l in zapatas[p]["lados"]})
+        perimetro_ = sorted({l for p in piezas for l in zapatas[p].get("perimetro", [])} - set(lados_))
         for p in piezas:
             if p != k:
                 zapatas.pop(p)
                 # El muro de la pieza fundida carga la zapata del núcleo en su posición.
                 cargas.append(dict(label=p, footing=k, x=muros[p]["x"], y=muros[p]["y"], kind="PUNTUAL"))
         zapatas[k] = dict(label=k, principal=k, miembros=miembros_, pieza=True, x=(x0 + x1) / 2, y=(y0 + y1) / 2,
-                          bx=x1 - x0, by=y1 - y0, lados=lados_, nucleo=muros_nucleo, interior=interior)
+                          bx=x1 - x0, by=y1 - y0, lados=lados_, perimetro=perimetro_, nucleo=muros_nucleo,
+                          interior=interior)
         for m in miembros_:
             if m in nodos:
                 nodos[m].zapata = k
@@ -354,7 +421,8 @@ def sistemas(proyecto, ocupados: set[str] = frozenset()) -> tuple[list[Sistema],
             z = zapatas[k]
             if not z["pieza"]:
                 n = nodos[k]
-                z = dict(z, x=n.x, y=n.y, bx=n.bx, by=n.by, lados=n.lados)
+                z = dict(z, x=n.x, y=n.y, bx=n.bx, by=n.by, lados=n.lados,
+                         perimetro=[l for l in sorted(n.perimetro) if l not in n.lados])
             s.zapatas.append(z)
             s.miembros += z["miembros"]
         for par, (a, b, regla) in sorted(unicas.items(), key=lambda kv: _etiqueta_viga(kv[1][0], kv[1][1])):
@@ -393,13 +461,26 @@ def base_de_sistema(proyecto, s: Sistema) -> dict:
     base["sistema"] = dict(
         zapatas=[dict(label=z["label"], miembros=z["miembros"], pieza=z["pieza"],
                       **({"nucleo": z["nucleo"], "caja": [z["x"], z["y"], z["bx"], z["by"]], "interior": z["interior"]}
-                         if z.get("nucleo") else {}))
+                         if z.get("nucleo") else {}),
+                      **({"perimetro": list(z["perimetro"])} if z.get("perimetro") else {}))
                  for z in s.zapatas],
         vigas=[dict(label=v["label"], a=v["a"], b=v["b"], joint_a=list(v["joint_a"]), joint_b=list(v["joint_b"]),
                     regla=v["regla"], rigid=v["rigid"]) for v in s.vigas],
         cargas=[{k: c[k] for k in ("label", "footing", "beam", "kind") if c.get(k) is not None} for c in s.cargas],
     )
     return base
+
+
+def con_fila_exterior(base: dict) -> bool:
+    """¿Hay zapatas en la fila exterior del edificio que no tocan el lote? Entonces se evalúan dos posiciones."""
+    return any(z.get("perimetro") for z in (base.get("sistema") or {}).get("zapatas", []))
+
+
+def posicion_al_lote(base: dict, al_lote: bool) -> dict:
+    """La misma base con las zapatas de la fila exterior centradas (False) o al ras del lote (True)."""
+    nueva = copy.deepcopy(base)
+    nueva["sistema"]["al_lote"] = bool(al_lote)
+    return nueva
 
 
 def miembros(base: dict) -> list[str]:
@@ -474,12 +555,31 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
             lados = bordes(proyecto, e)
             barra = efectivos(e)
             tipo = e.tipo_motor
+        bordes_ = dict(edge_x="MIN" if "X_MIN" in lados else "MAX" if "X_MAX" in lados else None,
+                       edge_y="MIN" if "Y_MIN" in lados else "MAX" if "Y_MAX" in lados else None,
+                       clearance_x_m=0.0, clearance_y_m=0.0)
+        if sis.get("al_lote") and lote:
+            # Fila exterior al ras del lote (2026-11-19): la cara de la columna (o de la caja) queda a `clearance` del
+            # lado del lote, que es el borde de la zapata.
+            qx, qy = [q[0] for q in lote], [q[1] for q in lote]
+            for lado in z.get("perimetro", []):
+                eje = lado[0].lower()
+                if bordes_["edge_" + eje] is not None:
+                    continue
+                if lado == "X_MIN":
+                    h = x - bx / 2 - min(qx)
+                elif lado == "X_MAX":
+                    h = max(qx) - (x + bx / 2)
+                elif lado == "Y_MIN":
+                    h = y - by / 2 - min(qy)
+                else:
+                    h = max(qy) - (y + by / 2)
+                bordes_.update({"edge_" + eje: lado[2:], "clearance_" + eje + "_m": L(max(h, 0.0))})
         dims = z.get("dims")
         zapatas.append(dict(
             **({"B_m": L(dims[0]), "L_m": L(dims[1]), "h_m": L(dims[2])} if dims else {}),
             label=z["label"], element_type=tipo, shape="rectangular", bx_m=L(bx), by_m=L(by), x_m=L(x), y_m=L(y),
-            edge_x="MIN" if "X_MIN" in lados else "MAX" if "X_MAX" in lados else None,
-            edge_y="MIN" if "Y_MIN" in lados else "MAX" if "Y_MAX" in lados else None,
+            **bordes_,
             vertical_bar=barra["vertical_bar"], vertical_bar_hooked=barra["vertical_bar_hooked"],
             tension_punching_declared=traccion or any(proyecto.elemento(m).tension_punching_declared for m in z["miembros"]),
             beam_takes_flexure=not z["pieza"], load_cases=propios, inner_elements=interiores, **ganchos,
@@ -606,6 +706,25 @@ def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
                     "carga sobre ella."],
         code_name="N/A (regla de la propuesta)", code_reference=REFERENCIA) for z in (base.get("sistema") or {}).get("zapatas", [])
         if z.get("nucleo")]
+    sis = base.get("sistema") or {}
+    exteriores = [z for z in sis.get("zapatas", []) if z.get("perimetro")]
+    if exteriores:
+        al_lote = bool(sis.get("al_lote"))
+        nucleos.append(CalculationTraceEntry(
+            id="planta.grupo_zapatas.fila_exterior", scope=clave,
+            description="Fila exterior del edificio sin tocar el lote: vigas de R-L y posición de sus zapatas",
+            equation_symbolic="columna de la fila exterior → viga hacia la fila siguiente; zapata centrada o al ras del "
+                              "lote: la de menor volumen",
+            equation_substituted=", ".join(f"{z['label']} ({', '.join(z['perimetro'])})" for z in exteriores)
+                                 + (": al ras del lote, con la columna retirada" if al_lote else ": centradas en su columna"),
+            result_value=0.0, result_unit="—", status=CheckStatus.INFO,
+            hypotheses=["Decisión del proyectista (2026-11-19): la columna de la fila exterior del edificio lleva la viga "
+                        "de R-L aunque el lote se haya ampliado y ya no la toque; esa viga también ata la fila a la "
+                        "parrilla. Regla del programa, no norma.",
+                        "Se evalúan las dos posiciones de su zapata —centrada en la columna y al ras del lote con la "
+                        "columna retirada— y queda la de menor volumen de concreto (criterio único de orden). Esta "
+                        "alternativa es la " + ("del ras del lote." if al_lote else "centrada.")],
+            code_name="N/A (regla de la propuesta)", code_reference=REFERENCIA))
     return nucleos + [CalculationTraceEntry(
         id=f"planta.grupo_zapatas.supuesto_{k}", scope=clave, description=f"SUPUESTO · {k}",
         equation_symbolic="valor adoptado por la propuesta cuando el proyecto no lo declara",

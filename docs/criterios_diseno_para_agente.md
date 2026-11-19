@@ -147,3 +147,20 @@ El proyectista pidió que estas decisiones las aprenda el agente: valen para TOD
 - **No corregir error por error: revisar la entrada primero.** Antes de proponer, el agente comprueba que las cargas
   cuadren (sismo ≈ 0, ningún apoyo sin elemento), que cada muro tenga su tipo y que las declaraciones del panel estén
   marcadas; los problemas de datos se explican en lenguaje llano antes de calcular.
+
+## 7. Lo aprendido el 2026-11-19 (lote ampliado más allá del edificio)
+
+Decisión del proyectista para todos los proyectos:
+
+- **Ampliar el lote no debe cambiar las vigas del sistema.** La viga que la regla R-L pone desde una columna de lindero
+  hacia la fila siguiente no sirve solo al lindero: también ata esa fila a la parrilla. Por eso la columna de la FILA
+  EXTERIOR del edificio la conserva aunque el lote se haya ampliado y ya no la toque, siempre que su zapata ya
+  pertenezca a un sistema por otra regla (lindero, muro o tracción). Un edificio con terreno libre alrededor y sin
+  sistema no gana vigas por esto.
+- **Esa zapata se evalúa en dos posiciones:** centrada en su columna, y al ras del lote con la columna retirada. Queda
+  la de menor volumen. Con poco terreno extra, la centrada no tiene sitio para crecer y suele quedar sin solución.
+- **Resultado en el 16-11** (lote ampliado arriba y abajo): con 1 m, centradas 55,2 m³ y al ras del lote 47,7 m³; con
+  0,30 m, centradas sin solución y al ras del lote 61,4 m³; con el lote original, 63,0 m³. Antes de la regla, las dos
+  ampliaciones quedaban sin solución por el despegue de C3 y C9 bajo el sismo en X.
+- **Cuando el sistema no tiene solución**, cada elemento muestra la causa real («El sistema de zapatas y vigas que lo
+  incluye no tuvo solución: …»), no «no existe una agrupación representable». El agente explica esa causa.
