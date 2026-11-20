@@ -38,6 +38,8 @@ export function borradorDesdeArchivo(p: Record<string, unknown>): BorradorPlanta
       lote: lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })),
       perfil_suelo: (terreno.perfil_suelo as BorradorPlanta["terreno"]["perfil_suelo"]) ?? null,
       zona_sismica: (terreno.zona_sismica as BorradorPlanta["terreno"]["zona_sismica"]) ?? null,
+      sistema_x: (terreno.sistema_x as BorradorPlanta["terreno"]["sistema_x"]) ?? null,
+      sistema_y: (terreno.sistema_y as BorradorPlanta["terreno"]["sistema_y"]) ?? null,
       vs30_m_s: (terreno.vs30_m_s as number | null) ?? null,
       suelo: { ...vacio.terreno.suelo, ...((terreno.suelo ?? {}) as object) },
     },

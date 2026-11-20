@@ -7,14 +7,19 @@ import './proponerTodo.css';
 
 type Punto = [number, number];
 type ZapataDet = { label: string; B_m: number; L_m: number; h_m: number; rebar_x_label: string | null;
-  rebar_y_label: string | null; status_label: string };
+  rebar_y_label: string | null; top_rebar_x_label?: string | null; top_rebar_y_label?: string | null; status_label: string };
 type VigaDet = { label: string; axis: string; b_m: number; h_m: number; rigid: boolean; free_span_m: number;
   Mu_negative_kNm: number; Mu_positive_kNm: number; Vu_kN: number; As_negative_m2: number; As_positive_m2: number;
-  status_label: string };
+  top_bars_label?: string | null; bottom_bars_label?: string | null; stirrups_label?: string | null;
+  Vu_design_kN?: number | null; anchorage?: Record<string, string>; status_label: string };
+/** Una fila de la planilla de acero del motor (Fase 15): la masa la calcula el motor; aquí solo se muestra. */
+type FilaPlanilla = { element: string; piece: string; designation: string; count: number; length_m: number;
+  mass_kg: number; note: string };
 type Grupo = { id: string; tipologia: string; miembros: string[]; regla: string; motivo: string;
   estado: string; status_label: string; estado_motor: { status_label: string } | null;
   alternativa: string | null; pendientes: string[]; supuestos:string[]; huellas: { pieza: string; vertices_m: Punto[] }[];
-  detalle?: { zapatas: ZapataDet[]; vigas: VigaDet[]; despegue_en_resistencia: boolean } };
+  detalle?: { zapatas: ZapataDet[]; vigas: VigaDet[]; despegue_en_resistencia: boolean;
+    planilla?: FilaPlanilla[]; planilla_total_kg?: number | null; planilla_notas?: string[] } };
 /** Declaraciones del proyectista para el sistema de zapatas y vigas (plantilla `grupo_zapatas` del proyecto). Ninguna
  * se supone: sin marcar, la verificación correspondiente queda NO VERIFICADA. */
 const DECLARACIONES: { clave: string; titulo: string; detalle: string }[] = [
@@ -169,14 +174,25 @@ export default function ProponerTodo({ borrador, onCambio, bloqueado = false }: 
             <p>Alternativa: {g.alternativa??'sin alternativa calculada'}<br/>
               Motor: {g.estado_motor?.status_label??'sin resultado'}</p>
             {g.detalle && <>
-              <table className="total-tabla"><caption>Zapatas</caption><thead><tr><th>Elemento</th><th>B × L × h (m)</th><th>Acero X</th><th>Acero Y</th><th>Estado</th></tr></thead>
+              <table className="total-tabla"><caption>Zapatas</caption><thead><tr><th>Elemento</th><th>B × L × h (m)</th><th>Inferior X</th><th>Inferior Y</th><th>Superior X / Y</th><th>Estado</th></tr></thead>
                 <tbody>{g.detalle.zapatas.map(z=><tr key={z.label}><td>{z.label}</td>
                   <td>{z.B_m.toFixed(2)} × {z.L_m.toFixed(2)} × {z.h_m.toFixed(2)}</td><td>{z.rebar_x_label??'—'}</td>
-                  <td>{z.rebar_y_label??'—'}</td><td>{z.status_label}</td></tr>)}</tbody></table>
-              <table className="total-tabla"><caption>Vigas de cimentación</caption><thead><tr><th>Viga</th><th>b × h (m)</th><th>Vano (m)</th><th>As− / As+ (cm²)</th><th>Estado</th></tr></thead>
+                  <td>{z.rebar_y_label??'—'}</td><td>{z.top_rebar_x_label??'—'} / {z.top_rebar_y_label??'—'}</td>
+                  <td>{z.status_label}</td></tr>)}</tbody></table>
+              <table className="total-tabla"><caption>Vigas de cimentación</caption><thead><tr><th>Viga</th><th>b × h (m)</th><th>Vano (m)</th><th>Superior</th><th>Inferior</th><th>Estribos</th><th>Anclaje</th><th>Estado</th></tr></thead>
                 <tbody>{g.detalle.vigas.map(v=><tr key={v.label}><td>{v.label}{v.rigid?'':' (solo carga)'}</td>
                   <td>{v.b_m.toFixed(2)} × {v.h_m.toFixed(2)}</td><td>{v.free_span_m.toFixed(2)}</td>
-                  <td>{(v.As_negative_m2*1e4).toFixed(1)} / {(v.As_positive_m2*1e4).toFixed(1)}</td><td>{v.status_label}</td></tr>)}</tbody></table>
+                  <td>{v.top_bars_label??`As− ${(v.As_negative_m2*1e4).toFixed(1)} cm²`}</td>
+                  <td>{v.bottom_bars_label??`As+ ${(v.As_positive_m2*1e4).toFixed(1)} cm²`}</td>
+                  <td>{v.stirrups_label??'—'}</td>
+                  <td>{v.anchorage ? Object.entries(v.anchorage).map(([k,a])=>`${k}: ${a}`).join(' · ') : '—'}</td>
+                  <td>{v.status_label}</td></tr>)}</tbody></table>
+              {!!g.detalle.planilla?.length && <details className="total-planilla"><summary>
+                Planilla de acero · {g.detalle.planilla_total_kg?.toFixed(1)} kg en {g.detalle.planilla.length} filas</summary>
+                <table className="total-tabla"><thead><tr><th>Elemento</th><th>Pieza</th><th>∅</th><th>N.º</th><th>Largo (m)</th><th>kg</th><th>Nota</th></tr></thead>
+                  <tbody>{g.detalle.planilla.map((f,i)=><tr key={i}><td>{f.element}</td><td>{f.piece}</td><td>{f.designation}</td>
+                    <td>{f.count}</td><td>{f.length_m.toFixed(2)}</td><td>{f.mass_kg.toFixed(1)}</td><td>{f.note}</td></tr>)}</tbody></table>
+                {g.detalle.planilla_notas?.map((n,i)=><p key={i} className="hint">{n}</p>)}</details>}
             </>}
             {g.supuestos.map((p,i)=><p key={`s-${i}`} className="note warn">{p}</p>)}
             {g.pendientes.map((p,i)=><p key={i} className="hint">{p}</p>)}</details>)}

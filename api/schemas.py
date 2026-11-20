@@ -1912,6 +1912,20 @@ class FootingGroupBeamOut(FootingAxisBeamOut):
     end_y_m: float
 
 
+class SteelScheduleRowOut(BaseModel):
+    """Una fila de la planilla de acero (Fase 15): barras iguales de una pieza."""
+
+    element: str
+    piece: str
+    designation: str
+    count: int
+    length_m: float
+    total_length_m: float
+    kg_per_m: float
+    mass_kg: float
+    note: str = ""
+
+
 class FootingGroupDesignResponse(BaseModel):
     label: str
     status: str | None
@@ -1921,6 +1935,10 @@ class FootingGroupDesignResponse(BaseModel):
     beams: list[FootingGroupBeamOut]
     concrete_volume_m3: float | None
     steel_mass_kg: float | None = Field(default=None, description="Parrillas inferiores de las zapatas; sin las vigas")
+    # Fase 15: planilla de acero de todo el sistema (zapatas, acero superior e interior, vigas y estribos). Aditivo.
+    steel_schedule: list[SteelScheduleRowOut] = Field(default_factory=list)
+    steel_schedule_total_kg: float | None = Field(default=None, description="Todo el acero de la planilla")
+    steel_schedule_notes: list[str] = Field(default_factory=list)
     trace: list[TraceEntryOut] = Field(default_factory=list, description="La traza completa, en SI, por (scope, id)")
     checks: list[DoubleEdgeCheckOut]
     discard_reasons: list[str]

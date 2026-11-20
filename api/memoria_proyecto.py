@@ -175,10 +175,14 @@ def piezas_del_cuadro(ev: Evaluacion, u: ReportUnits) -> list[list[str]]:
         return _piezas_doble(ev, fila, u)
     if ev.tipologia == "grupo_zapatas":
         filas = [[f"Zapata {_e(z['label'])}", L(z["B_m"]), L(z["L_m"]), L(z["h_m"]), _e(z.get("rebar_x_label") or "—"),
-                  _e(z.get("rebar_y_label") or "—"), "ver anexo"] for z in fila["footings"]]
+                  _e(z.get("rebar_y_label") or "—"),
+                  _e(" / ".join(f"{e}: {z[k]}" for e, k in (("X", "top_rebar_x_label"), ("Y", "top_rebar_y_label"))
+                                if z.get(k)) or "—")] for z in fila["footings"]]
         filas += [[f"Viga {_e(v['label'])}" + ("" if v.get("rigid", True) else " (solo carga)"), f"b = {L(v['b_m'])}",
                    f"vano {L(v['free_span_m'])}", f"h = {L(v['h_m'])}",
-                   f"As− {v['As_negative_m2'] * 1e4:.2f} cm²", f"As+ {v['As_positive_m2'] * 1e4:.2f} cm²", "—"]
+                   _e("abajo " + v["bottom_bars_label"]) if v.get("bottom_bars_label") else f"As+ {v['As_positive_m2'] * 1e4:.2f} cm²",
+                   _e("estribos " + v["stirrups_label"]) if v.get("stirrups_label") else "—",
+                   _e("arriba " + v["top_bars_label"]) if v.get("top_bars_label") else f"As− {v['As_negative_m2'] * 1e4:.2f} cm²"]
                   for v in fila["beams"]]
         return filas
     if ev.tipologia == "corrida":
@@ -262,6 +266,22 @@ def _svg_planta(p, diseno: dict, registro: dict[str, Evaluacion]) -> str:
 
 
 # ----------------------------------------------------------------- secciones
+
+def _planilla(fila: dict | None) -> str:
+    """La planilla de acero del motor (Fase 15). Solo presenta: largos y masas vienen calculados."""
+    if not fila or not fila.get("steel_schedule"):
+        return ""
+    filas = [[_e(f["element"]), _e(f["piece"]), _e(f["designation"]), str(f["count"]), f"{f['length_m']:.2f}",
+              f"{f['total_length_m']:.2f}", f"{f['mass_kg']:.1f}", _e(f.get("note") or "")] for f in fila["steel_schedule"]]
+    por_diametro: dict[str, float] = {}
+    for f in fila["steel_schedule"]:
+        por_diametro[f["designation"]] = por_diametro.get(f["designation"], 0.0) + f["mass_kg"]
+    resumen = _tabla(["Diámetro", "kg"], [[_e(d), f"{k:.1f}"] for d, k in sorted(por_diametro.items())]
+                     + [["<strong>Total</strong>", f"<strong>{fila['steel_schedule_total_kg']:.1f}</strong>"]], num={1})
+    return ("<h4>Planilla de acero</h4>"
+            + _tabla(["Elemento", "Pieza", "∅", "N.º", "Largo (m)", "Largo total (m)", "kg", "Nota"], filas, num={3, 4, 5, 6})
+            + resumen + "".join(f"<p class='ref'>{_e(n)}</p>" for n in fila.get("steel_schedule_notes") or []))
+
 
 def _seccion(titulo: str, cuerpo: str, salto: bool = False) -> str:
     return f"<div class='{'section' if salto else ''}'><h2>{_e(titulo)}</h2>{cuerpo}</div>"
@@ -487,10 +507,13 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
             filas_cuadro.append([f"<strong>{_e(ev.clave)}</strong>" if i == 0 else "", _e(", ".join(ev.miembros)) if i == 0 else "",
                                  f[0]] + f[1:] + [rot if i == 0 else ""])
         if ev.elegida:
+            fila_g, _ = _respuesta_elegida(ev)
+            # Fase 15: en el sistema de zapatas y vigas, el acero de su planilla (vigas, estribos y acero superior incluidos).
+            acero = ((fila_g or {}).get("steel_schedule_total_kg") if ev.tipologia == "grupo_zapatas" else None) or ev.elegida.acero_kg
             tot_v += ev.elegida.volumen_m3
-            tot_a += ev.elegida.acero_kg
+            tot_a += acero
             filas_metrado.append([_e(ev.clave), NOMBRE_TIPOLOGIA[ev.tipologia], _num(ev.elegida.volumen_m3),
-                                  _num(ev.elegida.acero_kg, 1)])
+                                  _num(acero, 1)])
     cuadro = (_tabla(["Cimentación", "Elementos", "Pieza", f"B ({u.length})", f"L ({u.length})", f"h ({u.length})",
                       "Acero inferior X", "Acero inferior Y", "Acero superior", "Estado"], filas_cuadro, num={3, 4, 5})
               + "<p class='ref'>B a lo largo de X y L a lo largo de Y (E.050 art. 28.1). Armado: barra @ separación. "
@@ -521,6 +544,7 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
             datos.append(["Pendientes del motor", _e(", ".join(ev.elegida.open_tbds))])
         diseno_html += (sub + _tabla(["Dato", "Valor"], datos)
                         + "".join(f"<div class='note warn'>{_e(x)}</div>" for x in ev.motivos)
+                        + _planilla(fila if ev.tipologia == "grupo_zapatas" else None)
                         + "<h4>Verificaciones</h4>"
                         + _verificaciones_grupo(traza, u, ev.tipologia in ("conectada", "doble_lindero", "grupo_zapatas"))
                         + ("<h4>Verificaciones de planta</h4>" + _verificaciones_grupo([t.model_dump(mode="json") for t in ev.traza], u, False)

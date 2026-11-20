@@ -178,8 +178,15 @@ def proponer(datos, progreso=None):
             # La geometría hallada queda en el grupo: después se verifica, no se busca otra vez.
             ev.peticion=grupo_zapatas.fijar_geometria(ev.peticion,fila_motor)
             f['detalle']=dict(
-                zapatas=[{k:z[k] for k in ('label','B_m','L_m','h_m','rebar_x_label','rebar_y_label','status_label')} for z in fila_motor['footings']],
-                vigas=[{k:v[k] for k in ('label','axis','b_m','h_m','rigid','free_span_m','Mu_negative_kNm','Mu_positive_kNm','Vu_kN','As_negative_m2','As_positive_m2','status_label')} for v in fila_motor['beams']],
+                zapatas=[{k:z.get(k) for k in ('label','B_m','L_m','h_m','rebar_x_label','rebar_y_label','top_rebar_x_label',
+                                                'top_rebar_y_label','status_label')} for z in fila_motor['footings']],
+                vigas=[{k:v.get(k) for k in ('label','axis','b_m','h_m','rigid','free_span_m','Mu_negative_kNm','Mu_positive_kNm',
+                                             'Vu_kN','As_negative_m2','As_positive_m2','top_bars_label','bottom_bars_label',
+                                             'stirrups_label','Vu_design_kN','anchorage','status_label')}
+                       for v in fila_motor['beams']],
+                planilla=fila_motor.get('steel_schedule') or [],
+                planilla_total_kg=fila_motor.get('steel_schedule_total_kg'),
+                planilla_notas=fila_motor.get('steel_schedule_notes') or [],
                 declaraciones=dict(ev.peticion.get('plantilla') or {}),
                 despegue_en_resistencia=bool(ev.peticion.get('despegue_en_resistencia')))
         f.update(id=ev.clave,regla=regla,motivo=motivo,peticion=ev.peticion,

@@ -38,6 +38,13 @@ import RevisionLindero from '../agente/RevisionLindero';
 
 const PERFILES = ["S0", "S1", "S2", "S3", "S4"] as const;
 const ZONAS = [4, 3, 2, 1] as const;
+/** Sistemas de E.030 que decide la remisión de E.060 §21.12.3.3 (21.4 o 21.5); albañilería: solo §21.12.3.2 (AC-4). */
+const SISTEMAS = [
+  { v: "porticos", n: "Pórticos", t: "R0 = 8 · vigas de cimentación con E.060 §21.5" },
+  { v: "dual", n: "Dual", t: "R0 = 7 · vigas de cimentación con E.060 §21.5" },
+  { v: "muros_estructurales", n: "Muros", t: "Muros estructurales, R0 = 6 · vigas de cimentación con E.060 §21.4" },
+  { v: "albanileria", n: "Albañilería", t: "E.070 · §21.2 no lo asigna a 21.4 ni a 21.5: solo §21.12.3.2" },
+] as const;
 const FORMAS: { forma: FormaLote; nombre: string }[] = [
   { forma: "rect", nombre: "Rect." }, { forma: "L", nombre: "En L" }, { forma: "trapecio", nombre: "Trapecio" },
 ];
@@ -281,6 +288,27 @@ export default function Terreno({
                       </button>
                     ))}
                   </div>
+                  {(["x", "y"] as const).map((eje) => {
+                    const clave = eje === "x" ? "sistema_x" : "sistema_y";
+                    const actual = t[clave] ?? null;
+                    return (
+                      <div key={eje} className="seg sm" role="radiogroup" aria-label={`Sistema sismorresistente en ${eje.toUpperCase()}`}>
+                        <span className="seg-label">Sistema en {eje.toUpperCase()}</span>
+                        {SISTEMAS.map((s) => (
+                          <button key={s.v} role="radio" aria-checked={actual === s.v} title={s.t}
+                            className={actual === s.v ? "on" : ""}
+                            onClick={() => terreno({ [clave]: actual === s.v ? null : s.v })}>
+                            {s.n}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })}
+                  {(!t.sistema_x || !t.sistema_y) && (
+                    <p className="hint">Declare el sistema de E.030 en cada dirección: decide si las vigas de cimentación
+                      siguen E.060 §21.4 o §21.5 (§21.12.3.3). Sin él, su confinamiento y su cortante por capacidad quedan
+                      NO VERIFICADOS.</p>
+                  )}
                   {errorSitio && <div className="note fail" role="alert">{errorSitio}</div>}
                   {sitio ? (
                     <div className={`note ${sitio.art_65_1.aplica ? "info" : "pass"}`}>

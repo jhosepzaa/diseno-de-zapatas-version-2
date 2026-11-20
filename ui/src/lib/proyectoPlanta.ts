@@ -25,10 +25,16 @@ export interface SueloBorrador extends Omit<SoilInput, "qadm_kPa" | "gamma_kNm3"
   Df_m: number | null;
 }
 
+export type SistemaSismico = "porticos" | "dual" | "muros_estructurales" | "albanileria";
+
 export interface TerrenoBorrador {
   lote: Vertice[];
   perfil_suelo: "S0" | "S1" | "S2" | "S3" | "S4" | null;
   zona_sismica: 1 | 2 | 3 | 4 | null;
+  /** Sistema sismorresistente de E.030 en cada dirección (Fase 15, AC-3): decide §21.4 o §21.5 en las vigas de
+   * cimentación (E.060 §21.12.3.3). Sin declarar, su confinamiento queda NO VERIFICADO. */
+  sistema_x?: SistemaSismico | null;
+  sistema_y?: SistemaSismico | null;
   /** m/s siempre; opcional. Sirve para interpolar S2 y S3 (E.030, nota (*)). */
   vs30_m_s: number | null;
   suelo: SueloBorrador;
@@ -123,6 +129,8 @@ export function contenidoDelBorrador(b: BorradorPlanta): Record<string, unknown>
       lote: { vertices: t.lote.map((v) => ({ x_m: v.x_m, y_m: v.y_m })) },
       perfil_suelo: t.perfil_suelo,
       zona_sismica: t.zona_sismica,
+      ...(t.sistema_x ? { sistema_x: t.sistema_x } : {}),
+      ...(t.sistema_y ? { sistema_y: t.sistema_y } : {}),
       vs30_m_s: t.vs30_m_s,
       suelo: t.suelo,
     },
