@@ -109,3 +109,12 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   centrada y al ras del lote (`clearance`), quedando la de menor volumen (`fila_exterior`, `con_fila_exterior`,
   `posicion_al_lote`, `elegir_posicion`). Sin solución, cada elemento muestra la causa del sistema. Pruebas:
   `tests/planta/test_grupo_zapatas_fila_exterior.py`. El agente carga `docs/criterios_diseno_para_agente.md` §7.
+- (2026-11-20, pedido directo del proyectista: «falta la parte del diseño de acero») Fase 15. Cambios en archivos de
+  la planta, a conservar al recibir `main`:
+  - `planta/modelo.py`: `Terreno.sistema_x` y `sistema_y`;
+  - `planta/grupo_zapatas.py`: `lateral_system_x/_y` en la petición, `vigas_cortas`, `fundir`, marca
+    `MARCA_COLUMNA_PRINCIPAL` y la traza `fusion_*`;
+  - `planta/total.py`: la fusión AC-7 en `resolver_t5` y el acero en el `detalle` (barras, estribos, anclaje, planilla);
+  - `api/planta_corridas.py`: `acero` por grupo en `/disenar`;
+  - `ui/src/agente/ProponerTodo.tsx`: tablas de acero y planilla.
+  El agente carga `docs/criterios_diseno_para_agente.md` §8. Pruebas: `tests/test_fase15_detallado_vigas.py`.

@@ -164,3 +164,20 @@ Decisión del proyectista para todos los proyectos:
   ampliaciones quedaban sin solución por el despegue de C3 y C9 bajo el sismo en X.
 - **Cuando el sistema no tiene solución**, cada elemento muestra la causa real («El sistema de zapatas y vigas que lo
   incluye no tuvo solución: …»), no «no existe una agrupación representable». El agente explica esa causa.
+
+## 8. Lo aprendido el 2026-11-20 (diseño de acero del sistema de zapatas y vigas)
+
+Decisiones del proyectista para todos los proyectos (`docs/fase15_acero_sistema_zapatas.md`):
+
+- **El sistema sismorresistente de E.030 se declara por dirección** (Terreno: sistema en X y en Y). Decide si las vigas
+  rígidas de cimentación siguen §21.4 (muros estructurales) o §21.5 (pórticos, dual), por E.060 §21.12.3.3. En
+  albañilería, solo §21.12.3.2. Sin declararlo, el confinamiento y el cortante por capacidad quedan NO VERIFICADOS.
+  El agente lo pide antes de dar el acero por bueno: es un dato del proyectista y no se supone.
+- **Barras de las vigas:** 5/8", 3/4" y 1"; una capa y dos si los momentos lo exigen. Se prefiere una capa, luego la
+  menor área.
+- **Viga demasiado corta:** si en una dirección de §21.4 o §21.5 una viga queda con ℓn < 4h (§21.5.1.2), sus dos
+  zapatas se funden en una combinada. Con zapatas casi pegadas, la viga no puede ser un elemento de 21.5.
+- **Planilla sin empalmes** por ahora. Las barras de más de 9 m quedan marcadas para detallar su empalme.
+- **Lo que el agente debe explicar:** el acero sale del motor (barras, estribos, anclaje, planilla, 3D). Si el sistema
+  en X es de pórticos en un edificio angosto, casi todas las vigas en X serán cortas y la fusión convierte las filas
+  en combinadas; si eso despega, la cimentación en esa dirección necesita otra solución, que decide el proyectista.

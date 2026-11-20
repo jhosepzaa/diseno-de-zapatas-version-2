@@ -556,6 +556,16 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
   estuviera al ras, siempre que su zapata ya pertenezca a un sistema por otra regla. Su zapata se evalúa centrada y al
   ras del lote con la columna retirada (`clearance`), y queda la de menor volumen. Antes, ampliar el lote quitaba esas
   vigas y la propuesta se quedaba sin solución. Regla del programa, no norma (`docs/fase14_cimentacion_como_sesion17.md` §12).
+- **Acero del sistema de zapatas y vigas** (Fase 15, decisiones AC-1 a AC-7 del proyectista, 2026-11-20,
+  `docs/fase15_acero_sistema_zapatas.md`):
+  - `engine/beam/beam_detailing.py`, encima de `design_connecting_beam`, que no cambia. Barras 5/8", 3/4" y 1" en una
+    capa o dos (§7.6), cortante por capacidad, estribos por zonas y anclaje en la zapata (§21.12.3.1).
+  - §21.12.3.3 según el sistema de E.030 declarado POR DIRECCIÓN (`terreno.sistema_x/_y`): muros estructurales → §21.4;
+    pórticos y dual → §21.5; albañilería → solo §21.12.3.2 (AC-4). Sin declarar, NO VERIFICADO sin `open_tbd`.
+  - AC-7: una viga rígida con ℓn < 4h en una dirección de §21.4 o §21.5 funde sus dos zapatas en una combinada
+    (`grupo_zapatas.fundir`).
+  - Planilla sin empalmes (AC-6, `engine/reinforcement/steel_schedule.py`) y trayectorias 3D
+    (`engine/visualization/group_steel_paths.py`).
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:
   - contacto unilateral con la carga TOTAL (Pu + f_CM·W) y momento neto en cada cara;
