@@ -236,15 +236,21 @@ a:hover { color: var(--acc-strong); }
   z-index: 10;
 }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.mark { width: 20px; height: 20px; border: 2px solid var(--hdr-ink); position: relative; flex: none; }
-.mark::after { content: ""; position: absolute; left: 4px; top: 4px; width: 8px; height: 8px; background: var(--hdr-ink); }
-.brand b { font-weight: 600; letter-spacing: 0.08em; font-size: 13px; color: var(--hdr-ink); }
+.brand-logo {
+  display: block;
+  box-sizing: content-box;
+  flex: none;
+  object-fit: contain;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #f5f8fc;
+}
 .brand .div { width: 1px; height: 22px; background: var(--hdr-line); flex: none; }
 .brand-proyecto { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .brand .sub { color: var(--hdr-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand .sub2 { color: var(--hdr-mute); font: 400 10.5px var(--mono); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cima-header .brand-btn { color: var(--hdr-ink); }
-.cima-header .brand-btn:hover:not(:disabled) { background: var(--hdr-btn); }
+.cima-header .brand-btn:hover { box-shadow: 0 0 0 1px var(--hdr-mute); }
+.cima-header .brand-btn:focus-visible { outline: 2px solid var(--hdr-ink); outline-offset: 2px; }
 
 .acciones { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .units { flex: 0 1 auto; min-width: 0; font: 400 11px var(--mono); color: var(--hdr-mute); white-space: nowrap; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; }
@@ -1424,17 +1430,13 @@ li { margin-bottom: 5px; }
   appearance: none;
   border: 0;
   background: none;
-  padding: 2px 4px;
-  margin: -2px -4px;
-  border-radius: 4px;
+  flex: none;
+  padding: 0;
+  border-radius: 5px;
   cursor: pointer;
-  color: inherit;
-  font: inherit;
 }
-.brand-btn:hover { background: var(--seg); }
 .cima-header .salud { color: var(--hdr-mute); }
 .cima-header .salud.error { color: var(--fail); }
-.brand-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--acc-ring); }
 
 .salud { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--mute); white-space: nowrap; }
 .salud .led { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
@@ -1485,8 +1487,6 @@ code.tbd, .tbd {
   padding: 0 24px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
-  /* La cabecera de Inicio es clara (fondo de panel), no la banda oscura del diseño: la
-     marca usa la tinta normal. Sin esto, en tema claro «CIMA» quedaba blanco sobre blanco. */
   --hdr-ink: var(--ink);
   --hdr-mute: var(--mute);
   --hdr-line: var(--line);
@@ -1713,8 +1713,10 @@ code.tbd, .tbd {
   .riel-btn.on::before { display: none; }
   .riel-sep { width: 1px; height: auto; margin: 6px 4px; }
   .riel-sp { display: none; }
-  .inicio-cab { padding: 0 16px; }
-  .inicio-cab .sub { display: none; }
+  .inicio-cab { gap: 8px; padding: 0 12px; }
+  .inicio-cab .brand .div, .inicio-cab .sub { display: none; }
+  .inicio-cab .salud { min-width: 0; }
+  .inicio-cab .salud-txt { overflow: hidden; text-overflow: ellipsis; }
   .inicio-cuerpo { padding: 20px 16px 48px; }
   .docs-rejilla { grid-template-columns: minmax(0, 1fr); }
   .rec { grid-template-columns: auto minmax(0, 1fr); }

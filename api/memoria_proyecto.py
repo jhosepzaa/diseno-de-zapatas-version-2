@@ -419,7 +419,7 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
   <div class="sub">MEMORIA DE CÁLCULO</div>
   <h1>Cimentaciones superficiales de concreto armado</h1>
   <div class="sub">Proyecto: <strong>{_e(p.nombre)}</strong></div>
-  <div class="meta"><span>Fecha: {hoy.strftime('%d/%m/%Y')}</span><span>Elaborada con CIMA</span>
+  <div class="meta"><span>Fecha: {hoy.strftime('%d/%m/%Y')}</span><span>Elaborada con Foundix</span>
   <span>Estado del proyecto: {_badge(diseno.get('estado_proyecto'), diseno.get('status_label'))}</span></div>
 </div>
 {_tabla(["Dato", "Valor"], [["Ubicación", "<em>a completar por el proyectista</em>"],
@@ -585,7 +585,7 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
               + _seccion(titulos[12], conclusiones) + _seccion(titulos[13], f"<p class='ref'>{_e(TRACE_IN_SI_NOTE)}</p>" + anexo, True))
     return (f"<!doctype html><html lang='es'><head><meta charset='utf-8'><title>Memoria de cálculo — {_e(p.nombre)}</title>"
             f"<style>{CSS}{PRINT_CSS}</style></head><body>{cuerpo}"
-            "<div class='footer'>Memoria generada por CIMA. Los resultados provienen del motor de cálculo; los datos, del "
+            "<div class='footer'>Memoria generada por Foundix. Los resultados provienen del motor de cálculo; los datos, del "
             "proyectista. Imprimir con Ctrl+P → Guardar como PDF.</div></body></html>")
 
 

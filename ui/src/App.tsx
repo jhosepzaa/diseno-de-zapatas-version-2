@@ -594,10 +594,12 @@ export default function App() {
   const unidadesActivas = peticionDe[tipologia].units;
   const proyectoActivo = proyectoDe(tipologia);
 
-  // La pestaña del navegador dice qué tipología está abierta.
+  // La pestaña del navegador identifica Foundix y la vista activa.
   useEffect(() => {
-    document.title = pestana !== "cimentacion" || vista03 !== "individual" ? "CIMA · Proyecto en planta"
-      : `CIMA · ${NOMBRE_TIPOLOGIA[tipologia]}`;
+    const contexto = pestana === "cimentacion" && vista03 === "individual"
+      ? NOMBRE_TIPOLOGIA[tipologia]
+      : "Proyecto en planta";
+    document.title = `Foundix · ${contexto}`;
   }, [tipologia, pestana, vista03]);
 
   // Cada resultado nuevo abre el dock a media altura; en la aislada, además, se vuelve a

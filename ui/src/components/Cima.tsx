@@ -3,6 +3,7 @@ import type { Tipologia } from "../lib/api";
 import type { Propiedades } from "../viewer3d/datos";
 import BotonTema from "./BotonTema";
 import IndiceSecciones from "./IndiceSecciones";
+import MarcaFoundix from "./MarcaFoundix";
 import { INERTE } from "../lib/inerte";
 
 /**
@@ -142,11 +143,12 @@ export function CimaHeader({
     <>
       <header className="cima-header">
         <div className="brand">
-          <div className="mark" aria-hidden="true" />
           {onInicio ? (
-            <button className="brand-btn" onClick={onInicio} title="Ir a Terreno"><b>CIMA</b></button>
+            <button type="button" className="brand-btn" onClick={onInicio} title="Ir a Terreno" aria-label="Foundix, ir a Terreno">
+              <MarcaFoundix />
+            </button>
           ) : (
-            <b>CIMA</b>
+            <MarcaFoundix />
           )}
           <div className="div" />
           <div className="brand-proyecto">

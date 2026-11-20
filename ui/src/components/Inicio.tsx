@@ -6,6 +6,7 @@ import type { RecientePlanta } from "../lib/archivoPlanta";
 import BotonTema from "./BotonTema";
 import GlifoTipologia from "./GlifoTipologia";
 import DocumentacionEnlaces from "./DocumentacionEnlaces";
+import MarcaFoundix from "./MarcaFoundix";
 
 /**
  * INICIO: proyectos recientes, selector de tipología y documentación.
@@ -215,16 +216,17 @@ export default function Inicio({
     <div className="inicio">
       <header className="inicio-cab">
         <div className="brand">
-          <div className="mark" aria-hidden="true" />
-          <b>CIMA</b>
+          <MarcaFoundix />
           <div className="div" />
           <span className="sub">Diseño de cimentaciones de concreto armado · RNE E.050 · E.060 · E.030</span>
         </div>
         <div className={`salud ${salud.estado}`} role="status" title={salud.detalle}>
           <span className="led" aria-hidden="true" />
-          {salud.estado === "comprobando" && "Conectando con el motor…"}
-          {salud.estado === "ok" && <>Motor conectado{salud.version ? <> · v{salud.version}</> : null}</>}
-          {salud.estado === "error" && "Motor sin conexión"}
+          <span className="salud-txt">
+            {salud.estado === "comprobando" && "Conectando con el motor…"}
+            {salud.estado === "ok" && <>Motor conectado{salud.version ? <> · v{salud.version}</> : null}</>}
+            {salud.estado === "error" && "Motor sin conexión"}
+          </span>
         </div>
         <BotonTema />
       </header>

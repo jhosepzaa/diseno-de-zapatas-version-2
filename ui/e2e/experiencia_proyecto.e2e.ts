@@ -8,6 +8,39 @@ async function abrir(page:Page){
 }
 async function importar(page:Page){await page.getByLabel('Abrir un proyecto en planta').setInputFiles(path.resolve('../proyectos/Edificio-4-niveles/proyecto-importado.zapata.json'));await expect(page.locator('.aviso-flotante')).toContainText('abierto');}
 
+test('Foundix: logo y favicon cargan y la marca vuelve a Terreno con el teclado', async ({ page }) => {
+  await abrir(page);
+  const marca = page.getByRole('button', { name: 'Foundix, ir a Terreno' });
+  const logo = marca.locator('img');
+  await expect(page).toHaveTitle('Foundix · Proyecto en planta');
+  await expect(logo).toHaveAttribute('alt', 'Foundix');
+  await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  const favicon = await page.locator('head link[rel="icon"]').evaluate(async (link: HTMLLinkElement) => {
+    const img = new Image();
+    img.src = link.href;
+    await img.decode();
+    return [img.naturalWidth, img.naturalHeight];
+  });
+  expect(favicon).toEqual([64, 64]);
+
+  await page.getByRole('tab', { name: '02 Columnas y Placas' }).click();
+  await marca.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('tab', { name: '01 Terreno' })).toHaveAttribute('aria-selected', 'true');
+
+  for (const tema of ['claro', 'oscuro']) {
+    if (tema === 'oscuro') await page.getByRole('button', { name: 'Cambiar a tema oscuro' }).click();
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const caja = await logo.boundingBox();
+      expect(caja && caja.x >= 0 && caja.x + caja.width <= width).toBeTruthy();
+      await expect(logo).toBeVisible();
+      await page.locator('.cima-header').screenshot({ path: `e2e/salida/foundix-${tema}-${width}.png` });
+    }
+  }
+});
+
 test('guía y teclado: orientan sin crear datos, grupos ni solicitudes al agente',async({page})=>{
   const errores=vigilar(page);let ia=0;const recursos:string[]=[];
   page.on('request',r=>{recursos.push(r.url());if(r.url().includes('/agente/')&&r.method()==='POST')ia++;});
@@ -86,6 +119,7 @@ test('visor individual: se carga al solicitarlo y las acciones conservan contras
     expect(Math.min(...razones)).toBeGreaterThanOrEqual(4.5);
   }
   await page.getByRole('tab',{name:/03.*Cimentaciones/}).click();
+  await expect(page).toHaveTitle('Foundix · Zapata aislada');
   await expect(page.getByRole('toolbar',{name:'Herramientas de Cimentaciones'}).getByRole('button',{name:'Generar alternativas',exact:true})).toBeVisible();
   await expect(page.locator('.cima-centro canvas').first()).toBeVisible();
   expect(recursos.some(r=>r.includes('/assets/FoundationViewer-'))).toBe(true);

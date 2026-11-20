@@ -339,7 +339,7 @@ export class EscenaCima {
       this.modelo.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) mats.add((o as THREE.Mesh).material as THREE.MeshStandardMaterial);
       });
-      let mtl = "# Exportado por CIMA\n";
+      let mtl = "# Exportado por Foundix\n";
       mats.forEach((m) => {
         const c = m.color;
         mtl += `newmtl ${m.name}\nKd ${c.r.toFixed(4)} ${c.g.toFixed(4)} ${c.b.toFixed(4)}\n`;

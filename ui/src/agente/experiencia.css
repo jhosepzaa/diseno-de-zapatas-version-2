@@ -86,8 +86,6 @@
  .cima .cima-header .brand { flex-basis:100%; width:100%; gap:8px; }
  .cima .cima-header .brand-proyecto { flex:1; }
  .cima .cima-header .acciones { width:100%; justify-content:space-between; }
- .cima .cima-header .mark { width:16px; height:16px; }
- .cima .cima-header .mark::after { left:3px; top:3px; width:6px; height:6px; }
  .cima .terreno-lateral { padding:12px; }
  .cima .pestana-agente .agente-cuerpo { padding:12px; overflow:visible; }
  .cima .agente { padding:16px; }
