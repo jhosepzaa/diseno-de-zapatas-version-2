@@ -1570,6 +1570,16 @@ export interface Pieza3D {
   z_sup_m: number;
 }
 
+/** Trayectoria de una barra del sistema de zapatas y vigas (Fase 15): x, y de planta y z desde el terreno, en m.
+ * Propuesta geométrica del motor (distribución A del 17-10-2026), no plano de construcción. */
+export interface TrayectoriaAcero {
+  id: string;
+  group: string;
+  designation: string;
+  diameter_m: number;
+  points: [number, number, number][];
+}
+
 export interface DisenoPlanta {
   grupos: Record<string, FilaGrupoPlanta>;
   no_disenados: Record<string, string>;
@@ -1579,6 +1589,8 @@ export interface DisenoPlanta {
   pendientes: string[];
   aviso_e030_65_1: { aplica: boolean; motivo: string; referencia: string; efecto: string };
   piezas: Record<string, Pieza3D[]>;
+  /** Fase 15: trayectorias del acero de cada sistema de zapatas y vigas (vacío en las demás tipologías). */
+  acero?: Record<string, TrayectoriaAcero[]>;
   proyecto: Record<string, unknown>;
 }
 

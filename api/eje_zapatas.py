@@ -191,6 +191,10 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
     recubrimiento = (request.search.cover_override_mm if request.search.cover_override_mm is not None
                      else E060ConcreteCode().cover_footing_mm()[0]) / 1000.0
     planilla = group_schedule(r, recubrimiento)
+    from engine.visualization.group_steel_paths import group_steel_paths
+
+    trayectorias = [dict(t.model_dump(mode="json"), points=[[round(c, 4) for c in q] for q in t.points],
+                         length_m=round(t.length_m, 3)) for t in group_steel_paths(r, recubrimiento)]
     return schemas.FootingGroupDesignResponse(
         label=request.label, status=r.overall_status.value, status_label=status_label(r.overall_status, abiertos),
         open_tbds=list(abiertos), trace=[mapping.trace_entry_to_dto(e) for e in r.trace.entries],
@@ -198,7 +202,7 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
         steel_schedule=[schemas.SteelScheduleRowOut(
             element=f.element, piece=f.piece, designation=f.designation, count=f.count, length_m=f.length_m,
             total_length_m=f.total_length_m, kg_per_m=f.kg_per_m, mass_kg=f.mass_kg, note=f.note) for f in planilla.rows],
-        steel_schedule_total_kg=planilla.total_kg, steel_schedule_notes=list(planilla.notes),
+        steel_schedule_total_kg=planilla.total_kg, steel_schedule_notes=list(planilla.notes), steel_paths=trayectorias,
         footings=zapatas, beams=vigas, concrete_volume_m3=r.concrete_volume_m3,
         checks=[schemas.DoubleEdgeCheckOut(scope=e.scope, id=e.id, description=e.description, status=e.status.value,
                                            open_tbd=e.open_tbd) for e in r.trace.entries],

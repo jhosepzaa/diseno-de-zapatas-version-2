@@ -1939,6 +1939,8 @@ class FootingGroupDesignResponse(BaseModel):
     steel_schedule: list[SteelScheduleRowOut] = Field(default_factory=list)
     steel_schedule_total_kg: float | None = Field(default=None, description="Todo el acero de la planilla")
     steel_schedule_notes: list[str] = Field(default_factory=list)
+    # Trayectorias del acero para dibujarlo (propuesta geométrica A del 17-10-2026; no es plano de construcción).
+    steel_paths: list[dict] = Field(default_factory=list, description="SteelPath: x, y de planta y z desde la base (SI)")
     trace: list[TraceEntryOut] = Field(default_factory=list, description="La traza completa, en SI, por (scope, id)")
     checks: list[DoubleEdgeCheckOut]
     discard_reasons: list[str]

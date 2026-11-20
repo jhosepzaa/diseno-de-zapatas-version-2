@@ -111,10 +111,22 @@ def disenar(req: Entrada):
         for gid, ev in registro.items():
             salida['grupos'][gid]['rechazos'] = _rechazos(ev)
         salida['piezas'] = {gid: _piezas(p, ev) for gid, ev in registro.items()}
+        salida['acero'] = {gid: _acero(p, ev) for gid, ev in registro.items()}
         salida['proyecto'] = datos
         return salida
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
+
+
+def _acero(p, ev):
+    """Trayectorias del acero del sistema de zapatas y vigas (Fase 15) con z desde el terreno: la base de las zapatas
+    está en −Df, como en `_piezas`. Las demás tipologías tienen su propio visor de armado."""
+    if ev.tipologia != 'grupo_zapatas' or ev.elegida is None:
+        return []
+    from engine.units.unit_registry import to_si
+    df = to_si(p.terreno.suelo.Df_m, 'length', p.unidades.length)
+    return [dict(t, points=[[x, y, z - df] for x, y, z in t['points']])
+            for t in (ev.elegida.fila.get('steel_paths') or [])]
 
 
 def _piezas(p,ev):

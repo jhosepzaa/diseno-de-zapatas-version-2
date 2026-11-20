@@ -124,6 +124,7 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
   const [vista, setVista] = useState<"planta" | "3d">("planta");
   const [sel, setSel] = useState<string[]>([]);
   const [grupoSel, setGrupoSel] = useState<string | null>(null);
+  const [verAcero, setVerAcero] = useState(false);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [propuestas, setPropuestas] = useState<CandidatasPlanta | null>(null);
@@ -415,7 +416,14 @@ export default function ProyectoCimentaciones({ borrador, onCambio, reference, o
           <div className="escena-proyecto" aria-label="Cimentaciones del proyecto en 3D">
             {vigente ? (
               <Suspense fallback={<p className="hint">Cargando la escena…</p>}>
+                {!!Object.values(diseno!.r.acero ?? {}).some((a) => a.length) && (
+                  <label className="escena-acero">
+                    <input type="checkbox" checked={verAcero} onChange={(e) => setVerAcero(e.target.checked)} />
+                    Mostrar el acero de los sistemas de zapatas y vigas (propuesta geométrica, no plano de obra)
+                  </label>
+                )}
                 <Escena3DProyecto
+                  acero={verAcero ? Object.values(diseno!.r.acero ?? {}).flat() : undefined}
                   piezas={Object.entries(diseno!.r.piezas).flatMap(([gid, ps]) =>
                     ps.map((p) => ({ ...p, grupo: gid, estado: diseno!.r.grupos[gid]?.estado ?? null })))}
                   lote_m={borrador.terreno.lote.map((v) => [v.x_m * aMetro, v.y_m * aMetro] as [number, number])}
