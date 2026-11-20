@@ -35,6 +35,7 @@ from engine.analysis.connected_statics import (
 from engine.analysis.connecting_beam_statics import design_extreme
 from engine.analysis.footing_grid import UPLIFT_TOL_KPA, GridBeam, GridFootprint, GridLoad, GridSolution, solve_footing_grid
 from engine.beam.beam_trace import build_beam_trace
+from engine.beam.beam_detailing import SYSTEM_SECTION, BeamDetail, detail_beam
 from engine.beam.connecting_beam import ConnectingBeamResult, SeismicContext, design_connecting_beam
 from engine.domain.column import Column
 from engine.domain.column_placement import ColumnPlacement
@@ -188,6 +189,9 @@ class FootingGroupLayout(BaseModel):
     # despegue parcial lo resuelve cada zapata con su campo de diseño unilateral y su acero superior, como la aislada,
     # y el reparto de la parrilla con contacto total queda como aproximación declarada.
     uplift_rejection: Literal["TODAS", "SERVICIO"] = "TODAS"
+    # Fase 15 (AC-3): sistema sismorresistente por dirección («X», «Y»), para §21.12.3.3. Una dirección que no figura
+    # no está declarada: el detallado de sus vigas rígidas queda NO VERIFICADO.
+    lateral_systems: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _coherente(self) -> "FootingGroupLayout":
@@ -197,6 +201,10 @@ class FootingGroupLayout(BaseModel):
         por = {f.label: f for f in self.footings}
         if len({v.label for v in self.beams}) != len(self.beams):
             raise ValueError(f"Grupo {self.label}: etiquetas de viga repetidas.")
+        for eje, sistema in self.lateral_systems.items():
+            if eje not in ("X", "Y") or sistema not in SYSTEM_SECTION:
+                raise ValueError(f"Grupo {self.label}: sistema sismorresistente «{sistema}» en «{eje}» no reconocido; "
+                                 f"use X o Y con {', '.join(SYSTEM_SECTION)}.")
         pares = set()
         for v in self.beams:
             if v.a not in por or v.b not in por or v.a == v.b:
@@ -249,6 +257,11 @@ class GroupBeamDesign:
     Mu_positive_kNm: float
     Vu_kN: float
     design: ConnectingBeamResult
+    detail: BeamDetail | None = None
+
+    @property
+    def status(self) -> CheckStatus:
+        return CheckStatus.worst([self.design.status] + ([self.detail.status] if self.detail is not None else []))
 
 
 @dataclass(frozen=True)
@@ -636,7 +649,9 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
             seismic=seismic or SeismicContext(qadm_kPa=soil.qadm_kPa),
             stirrup_diameter_mm=stirrup_diameter_mm, n_legs=n_legs,
         )
-        disenos.append(GroupBeamDesign(v.label, gv.axis, s0, s1, luz, M_neg, M_pos, V_max, d))
+        detalle = _detail(layout, v, gv, huellas, d, M_neg, M_pos, V_max, s1 - s0, pesos_viga.get(v.label), concrete,
+                          steel, code, depth_params)
+        disenos.append(GroupBeamDesign(v.label, gv.axis, s0, s1, luz, M_neg, M_pos, V_max, d, detalle))
 
     traza = CalculationTrace()
     for e in group_system_entries(layout, geometry, huellas, soluciones):
@@ -671,11 +686,15 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
         for e in por_viga.get(f"viga {b.label}", []):
             traza.add(e)
         _scoped(traza, build_beam_trace(b.design), f"viga {b.label}")
+        for e in (b.detail.entries if b.detail is not None else []):
+            traza.add(e)
     motivos = [fd.message] if fd.status is CheckStatus.FAIL else []
     motivos += [f"[{k}] {m}" for k, c in zapatas.items() for m in c.discard_reasons if m != fd.message]
     motivos += [f"[viga {b.label}] {m}" for b in disenos if b.design.status is CheckStatus.FAIL for m in b.design.messages if m]
+    motivos += [f"[viga {b.label}] {e.description}: {e.equation_substituted[:240]}" for b in disenos if b.detail is not None
+                for e in b.detail.entries if e.status is CheckStatus.FAIL]
     estado = CheckStatus.worst([e.status for e in traza.entries] + [c.overall_status for c in zapatas.values()]
-                               + [b.design.status for b in disenos])
+                               + [b.status for b in disenos])
     volumen = sum(g.B_m * g.L_m * g.h_m for g in geometry.values()) + sum(
         v.spec.b_m * v.spec.h_m * max(b.end_m - b.start_m, 0.0) for v, b in zip(layout.beams, disenos))
     return FootingGroupResult(
@@ -795,6 +814,76 @@ def group_system_entries(layout, geometry, huellas, soluciones) -> list[Calculat
             code_name="N/A (hipótesis de modelación)", code_reference="E7 y E4 del proyectista", status=CheckStatus.INFO,
         ))
     return salida
+
+
+SEISMIC_KIND = "CS"
+GRAVITY_KINDS = frozenset({"CM", "CV"})
+
+
+def _gravity_shear(layout, v, peso) -> float | None:
+    """Cortante isostático de gravedad amplificado de la viga (Vg de §21.4.3.1 y §21.5.4.1): lo que descansa en ella y
+    su peso, con la parte de gravedad (CM + CV) de las combinaciones FACTORIZADAS con sismo (9-4 de §9.2.3). None sin
+    composición (modo directo): no se puede separar la gravedad."""
+    sismicas = [c for f in layout.footings for c in f.loads.factored
+                if c.composition is not None and any(k.kind == SEISMIC_KIND for k in c.composition.components)]
+    if not sismicas:
+        return None
+    V = 0.0
+    for e in layout.extra_loads:
+        if e.beam != v.label:
+            continue
+        combos = [c for c in e.loads.factored if c.composition is not None
+                  and any(k.kind == SEISMIC_KIND for k in c.composition.components)]
+        if any(c.composition is None for c in e.loads.factored) or not combos:
+            return None
+        Pg = max(c.composition.total("P_kN", kinds=set(GRAVITY_KINDS)) for c in combos)
+        if e.kind == "UNIFORME":
+            V += abs(Pg) / 2.0
+        else:
+            t = min(max(_sobre_la_viga(layout, v, e)[0], 0.0), 1.0)
+            V += abs(Pg) * max(t, 1.0 - t)
+    if peso is not None:
+        f = max((c.composition.dead_load_factor or 0.0) for c in sismicas)
+        V += f * peso[0] / 2.0
+    return V
+
+
+def _anchor_ends(layout, v, huellas, cover_m) -> dict[str, float | None]:
+    """Por extremo: el largo para anclar en su zapata (su largo en la dirección de la viga menos el recubrimiento), o
+    None si otra viga de la misma dirección sale de esa zapata por el lado opuesto (barras continuas, §21.12.3.1)."""
+    xa, ya, xb, yb = _puntos(layout, v)
+    eje = _eje_de(layout, v)
+    salida = {}
+    for k, (px, py), (qx, qy) in ((v.a, (xa, ya), (xb, yb)), (v.b, (xb, yb), (xa, ya))):
+        hacia = (qx - px) if eje == "X" else (qy - py)
+        continua = False
+        for w in layout.beams_of(k):
+            if w.label == v.label or _eje_de(layout, w) != eje:
+                continue
+            wa = _puntos(layout, w)
+            (mx, my), (ox, oy) = ((wa[0], wa[1]), (wa[2], wa[3])) if w.a == k else ((wa[2], wa[3]), (wa[0], wa[1]))
+            otra = (ox - mx) if eje == "X" else (oy - my)
+            if otra * hacia < 0:
+                continua = True
+        h = huellas[k]
+        largo = h.Bx_m if eje == "X" else h.Ly_m
+        salida[k] = None if continua else max(largo - cover_m, 0.0)
+    return salida
+
+
+def _detail(layout, v, gv, huellas, d, M_neg, M_pos, V_max, vano, peso, concrete, steel, code, depth_params):
+    """Fase 15: barras, cortante por capacidad, estribos por zonas y anclaje de la viga (`beam_detailing`)."""
+    eje = gv.axis
+    cubierta = (depth_params.cover_override_mm if depth_params.cover_override_mm is not None
+                else code.cover_footing_mm()[0]) / 1000.0
+    recubrimiento = max(v.spec.h_m - v.spec.d_m - 0.0095 - 0.0159 / 2.0, 0.040)
+    return detail_beam(
+        label=v.label, b_m=v.spec.b_m, h_m=v.spec.h_m, cover_m=recubrimiento, clear_span_m=max(vano, 1e-3),
+        Mu_negative_kNm=M_neg, Mu_positive_kNm=M_pos, Vu_analysis_kN=V_max, fc_MPa=concrete.fc_MPa,
+        fy_MPa=steel.fy_MPa, fyt_MPa=min(steel.fy_MPa, 420.0), rigid=v.rigid,
+        system=layout.lateral_systems.get(eje), system_declared=eje in layout.lateral_systems,
+        Vu_gravity_kN=_gravity_shear(layout, v, peso) if v.rigid else None, Vu_seismic_x25_kN=None,
+        ends=_anchor_ends(layout, v, huellas, cubierta))
 
 
 def _eje_de(layout, v) -> str:
@@ -982,7 +1071,7 @@ def _prune(layout, geo: dict, r, search, kw):
             return None
         if any(c.overall_status is CheckStatus.FAIL for c in x.footings.values()):
             return None
-        if search.grow_beams and any(b.design.status is CheckStatus.FAIL for b in x.beams):
+        if search.grow_beams and any(b.status is CheckStatus.FAIL for b in x.beams):
             return None
         return x if x.overall_status.severity <= estado0.severity else None
 
@@ -1178,7 +1267,7 @@ def size_footing_group(layout: FootingGroupLayout, search: FootingGroupSearch, *
             historia.append((foto, str(exc)[:300]))
             return FootingGroupSearchResult(None, i, historia, SEARCH_NOTE, str(exc))
         fallan = {k: c for k, c in r.footings.items() if c.overall_status is CheckStatus.FAIL}
-        vigas_fallan = [b for b in r.beams if b.design.status is CheckStatus.FAIL] if search.grow_beams else []
+        vigas_fallan = [b for b in r.beams if b.status is CheckStatus.FAIL] if search.grow_beams else []
         if not fallan and not vigas_fallan:
             historia.append((foto, r.overall_status.value))
             if search.prune:

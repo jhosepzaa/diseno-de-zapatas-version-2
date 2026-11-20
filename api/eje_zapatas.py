@@ -123,6 +123,24 @@ def _acero_de_las_zapatas(request, r) -> float:
     return sum(compute_metrics(c, df, cover_mm / 1000.0).steel_mass_kg for c in r.footings.values())
 
 
+def _superior(c, eje: str) -> str | None:
+    """El acero superior que el motor ya diseñó en esa dirección (P12-6 A), o None si no lleva."""
+    t = getattr(c, "top_reinforcement", None)
+    r = getattr(t, eje, None) if t is not None else None
+    if r is None or r.rebar is None:
+        return None
+    return f"{r.rebar.bar_designation} @ {r.rebar.spacing_m:.2f} m"
+
+
+def _detalle_viga(d) -> dict:
+    if d is None:
+        return {}
+    return dict(top_bars_label=d.top.label if d.top else None, bottom_bars_label=d.bottom.label if d.bottom else None,
+                stirrups_label=d.stirrups_label if d.zones else None, Vu_design_kN=d.Vu_design_kN,
+                phi_Mn_negative_kNm=d.phi_Mn_negative_kNm or None, phi_Mn_positive_kNm=d.phi_Mn_positive_kNm or None,
+                anchorage=dict(d.anchorage), detail_status=d.status.value)
+
+
 def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | None, motivo: str | None):
     from engine.foundation.footing_group import FREE_DIRECTION_NOTE, GRID_NOTE
 
@@ -143,6 +161,7 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
             column_offset_x_m=p.offset_x_m, column_offset_y_m=p.offset_y_m,
             rebar_x_label=f"{c.rebar_x.bar_designation} @ {c.rebar_x.spacing_m:.2f} m" if c.rebar_x else None,
             rebar_y_label=f"{c.rebar_y.bar_designation} @ {c.rebar_y.spacing_m:.2f} m" if c.rebar_y else None,
+            top_rebar_x_label=_superior(c, "x"), top_rebar_y_label=_superior(c, "y"),
             status=c.overall_status.value, status_label=status_label(c.overall_status, abiertos_z),
             discard_reasons=list(c.discard_reasons),
         ))
@@ -161,10 +180,11 @@ def _salida_grupo(request, r, *, buscado: bool, iteraciones: int, nota: str | No
             Vu_kN=v.Vu_kN,
             As_negative_m2=0.0 if math.isnan(v.design.As_negative_m2) else v.design.As_negative_m2,
             As_positive_m2=0.0 if math.isnan(v.design.As_positive_m2) else v.design.As_positive_m2,
-            status=v.design.status.value, status_label=status_label(v.design.status),
+            status=v.status.value, status_label=status_label(v.status),
             b_m=por[v.label].spec.b_m, h_m=por[v.label].spec.h_m, rigid=por[v.label].rigid,
             start_x_m=xa + ux * v.start_m, start_y_m=ya + uy * v.start_m,
             end_x_m=xa + ux * v.end_m, end_y_m=ya + uy * v.end_m,
+            **_detalle_viga(v.detail),
         ))
     return schemas.FootingGroupDesignResponse(
         label=request.label, status=r.overall_status.value, status_label=status_label(r.overall_status, abiertos),
@@ -218,6 +238,7 @@ def design_footing_group(request: schemas.FootingGroupDesignRequest) -> schemas.
             site_limits=(None if None in (request.lot_x_min_m, request.lot_x_max_m, request.lot_y_min_m, request.lot_y_max_m)
                          else (m(request.lot_x_min_m), m(request.lot_x_max_m), m(request.lot_y_min_m), m(request.lot_y_max_m))),
             uplift_rejection=request.uplift_rejection,
+            lateral_systems={eje: s for eje, s in (("X", request.lateral_system_x), ("Y", request.lateral_system_y)) if s},
             extra_loads=[GroupExtraLoad(
                 label=e.label, x_m=m(e.x_m), y_m=m(e.y_m), footing=e.footing, beam=e.beam, kind=e.kind,
                 loads=mapping.build_loads(e.combinations, u, e.load_cases, request.combination_definitions))

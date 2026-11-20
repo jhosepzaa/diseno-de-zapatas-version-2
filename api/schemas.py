@@ -1713,6 +1713,9 @@ class FootingAxisFootingOut(BaseModel):
     column_offset_y_m: float
     rebar_x_label: str | None = None
     rebar_y_label: str | None = None
+    # Fase 15: acero superior de la zapata (P12-6 A), ya diseñado por el motor. Aditivo.
+    top_rebar_x_label: str | None = None
+    top_rebar_y_label: str | None = None
     status: str
     status_label: str
     discard_reasons: list[str] = []
@@ -1851,6 +1854,10 @@ class FootingGroupDesignRequest(BaseModel):
     extra_loads: list[GroupExtraLoadInput] = Field(default_factory=list)
     uplift_rejection: Literal["TODAS", "SERVICIO"] = Field(
         default="TODAS", description="Combinaciones en que el despegue de una zapata rechaza el grupo. SERVICIO es declaración del proyectista.")
+    lateral_system_x: Literal["porticos", "dual", "muros_estructurales", "albanileria"] | None = Field(
+        default=None, description="Fase 15 (AC-3): sistema sismorresistente en X para §21.12.3.3. Sin él, NO VERIFICADO.")
+    lateral_system_y: Literal["porticos", "dual", "muros_estructurales", "albanileria"] | None = Field(
+        default=None, description="Fase 15 (AC-3): sistema sismorresistente en Y para §21.12.3.3. Sin él, NO VERIFICADO.")
     # Caja del lote: la búsqueda no hace crecer una zapata fuera de ella. Sin declarar, no se limita.
     lot_x_min_m: float | None = None
     lot_x_max_m: float | None = None
@@ -1889,6 +1896,15 @@ class FootingGroupBeamOut(FootingAxisBeamOut):
     b_m: float
     h_m: float
     rigid: bool = True
+    # Fase 15: detallado de la viga (barras, estribos, anclaje). Aditivo.
+    top_bars_label: str | None = None
+    bottom_bars_label: str | None = None
+    stirrups_label: str | None = None
+    Vu_design_kN: float | None = None
+    phi_Mn_negative_kNm: float | None = None
+    phi_Mn_positive_kNm: float | None = None
+    anchorage: dict[str, str] = Field(default_factory=dict)
+    detail_status: str | None = None
     # Extremos del vano libre en la planta (m), para dibujarla.
     start_x_m: float
     start_y_m: float

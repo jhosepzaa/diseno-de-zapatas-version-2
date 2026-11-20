@@ -609,6 +609,10 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
     )
     if plant.get("factored_uplift_declared") or base.get("despegue_en_resistencia"):
         salida["uplift_rejection"] = "SERVICIO"
+    # Fase 15 (AC-3): el sistema sismorresistente de cada dirección, dato del proyecto; sin él, NO VERIFICADO.
+    for eje in ("x", "y"):
+        if getattr(proyecto.terreno, "sistema_" + eje, None):
+            salida["lateral_system_" + eje] = getattr(proyecto.terreno, "sistema_" + eje)
     if lote:
         xs, ys = [p[0] for p in lote], [p[1] for p in lote]
         salida.update(lot_x_min_m=L(min(xs)), lot_x_max_m=L(max(xs)), lot_y_min_m=L(min(ys)), lot_y_max_m=L(max(ys)))

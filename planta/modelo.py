@@ -116,6 +116,11 @@ class Terreno(_Estricto):
     # E.030 (2026), Tabla N° 3 y Tabla Nº 1. Solo informan (DI-6): entran por el art. 65.1.
     perfil_suelo: Literal["S0", "S1", "S2", "S3", "S4"] | None = None
     zona_sismica: Literal[1, 2, 3, 4] | None = None
+    # Sistema sismorresistente de E.030 en cada dirección (Fase 15, AC-3, 2026-11-20): decide si las vigas de
+    # cimentación siguen §21.4 (muros estructurales) o §21.5 (pórticos, dual) por §21.12.3.3; en albañilería, solo
+    # §21.12.3.2 (AC-4). Sin declarar, el confinamiento y el cortante por capacidad quedan NO VERIFICADOS.
+    sistema_x: Literal["porticos", "dual", "muros_estructurales", "albanileria"] | None = None
+    sistema_y: Literal["porticos", "dual", "muros_estructurales", "albanileria"] | None = None
     # Vs̄30 en m/s, siempre (no es una unidad que el proyectista elija). Solo para interpolar
     # S, TP y TL de E.030 (2026) en S2 y S3 (`/api/e030/sitio`); la cimentación no lo usa.
     vs30_m_s: float | None = Field(default=None, gt=0)
