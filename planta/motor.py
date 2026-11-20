@@ -93,7 +93,8 @@ def _grupo_zapatas(dto: BaseModel) -> Resultado:
         return r
     r.aceptadas.append(Aceptada("SISTEMA-1", CheckStatus(respuesta.status), respuesta.status_label,
                                 list(respuesta.open_tbds), respuesta.concrete_volume_m3 or 0.0,
-                                respuesta.steel_mass_kg or 0.0, r.respuesta))
+                                # Fase 15: todo el acero del sistema (su planilla); sin ella, las parrillas inferiores.
+                                (respuesta.steel_schedule_total_kg or respuesta.steel_mass_kg or 0.0), r.respuesta))
     return r
 
 

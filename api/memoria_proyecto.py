@@ -507,9 +507,8 @@ def construir_memoria(p, diseno: dict, registro: dict[str, Evaluacion], hoy: _dt
             filas_cuadro.append([f"<strong>{_e(ev.clave)}</strong>" if i == 0 else "", _e(", ".join(ev.miembros)) if i == 0 else "",
                                  f[0]] + f[1:] + [rot if i == 0 else ""])
         if ev.elegida:
-            fila_g, _ = _respuesta_elegida(ev)
-            # Fase 15: en el sistema de zapatas y vigas, el acero de su planilla (vigas, estribos y acero superior incluidos).
-            acero = ((fila_g or {}).get("steel_schedule_total_kg") if ev.tipologia == "grupo_zapatas" else None) or ev.elegida.acero_kg
+            # Fase 15: en el sistema de zapatas y vigas, `acero_kg` ya es el de su planilla (`planta.motor`).
+            acero = ev.elegida.acero_kg
             tot_v += ev.elegida.volumen_m3
             tot_a += acero
             filas_metrado.append([_e(ev.clave), NOMBRE_TIPOLOGIA[ev.tipologia], _num(ev.elegida.volumen_m3),
