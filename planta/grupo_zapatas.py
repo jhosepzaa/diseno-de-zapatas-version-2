@@ -525,7 +525,8 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
             x, y, bx, by = z["caja"]
             # TBD-C18: cada carga en su posición real, para verificar los planos entre los muros. La zapata no lleva carga
             # propia; el muro principal llega como carga sobre ella, como el otro muro y las columnas.
-            principal_como_carga.append(dict(label=z["label"] + MARCA_MURO_PRINCIPAL, x_m=e.x_m, y_m=e.y_m,
+            marca = MARCA_COLUMNA_PRINCIPAL if e.tipo == "columna" else MARCA_MURO_PRINCIPAL
+            principal_como_carga.append(dict(label=z["label"] + marca, x_m=e.x_m, y_m=e.y_m,
                                              kind="PUNTUAL", load_cases=copy.deepcopy(propios), footing=z["label"]))
             for c in propios:
                 c.update(P_kN=0.0, Mx_kNm=0.0, My_kNm=0.0, Hx_kN=0.0, Hy_kN=0.0)
@@ -638,6 +639,115 @@ def _viga(plant: dict, u: str, declarada: bool) -> dict:
 
 CAMPOS_DE_PLANTA = ("sistema", "plantilla", "despegue_en_resistencia")
 MARCA_MURO_PRINCIPAL = " (muro)"   # la carga del muro principal de un núcleo, sobre su propia zapata
+MARCA_COLUMNA_PRINCIPAL = " (columna)"   # ídem, cuando la zapata fundida (AC-7) es la de una columna
+VANO_MINIMO_EN_PERALTES = 4.0      # E.060 §21.5.1.2: ℓn ≥ 4h; AC-7 lo aplica también en §21.4 (decisión del proyectista)
+MAX_FUSIONES = 4                   # rondas de fusión por sistema (tope de la propuesta)
+
+
+def vigas_cortas(proyecto, respuesta: dict | None) -> list[tuple[str, str, str]]:
+    """(zapata, zapata, motivo) de las vigas RÍGIDAS con vano libre menor que 4h en una dirección donde el sistema
+    declarado remite a §21.4 o §21.5 (AC-7, 2026-11-20). Sin respuesta o sin sistema declarado, ninguna."""
+    from engine.beam.beam_detailing import SYSTEM_SECTION
+
+    if not respuesta:
+        return []
+    salida = []
+    for v in respuesta.get("beams", []):
+        sistema = getattr(proyecto.terreno, "sistema_" + v["axis"].lower(), None)
+        if not v.get("rigid", True) or not sistema or SYSTEM_SECTION.get(sistema) is None:
+            continue
+        if v["free_span_m"] < VANO_MINIMO_EN_PERALTES * v["h_m"] - 1e-9:
+            salida.append((v["a"], v["b"], f"{v['label']}: ℓn = {v['free_span_m']:.2f} m < 4h = "
+                                            f"{VANO_MINIMO_EN_PERALTES * v['h_m']:.2f} m ({SYSTEM_SECTION[sistema]})"))
+    return salida
+
+
+def fundir(proyecto, base: dict, pares: list[tuple[str, str, str]]) -> dict:
+    """La base con cada par de zapatas fundido en una zapata combinada, como el núcleo: su caja envuelve las secciones de
+    lo que contenía, su elemento principal llega como carga sobre ella y lo demás también, cada uno en su posición; los
+    elementos de dentro se verifican entre sí (TBD-C18). La viga entre ellas desaparece; las que salían de ellas salen
+    de la zapata fundida (entre dos zapatas, una sola viga). AC-7, decisión del proyectista (2026-11-20)."""
+    u = proyecto.unidades.length
+    nueva = copy.deepcopy(base)
+    sis = nueva["sistema"]
+    por = {z["label"]: z for z in sis["zapatas"]}
+    jefe = {k: k for k in por}
+
+    def cabeza(k):
+        while jefe[k] != k:
+            k = jefe[k]
+        return k
+
+    for a, b, _ in pares:
+        ra, rb = sorted((cabeza(a), cabeza(b)))
+        if ra != rb:
+            jefe[rb] = ra
+    grupos: dict[str, list[str]] = {}
+    for k in por:
+        grupos.setdefault(cabeza(k), []).append(k)
+
+    def interior_de(z):
+        if z.get("interior"):
+            return [list(i) for i in z["interior"]]
+        e = proyecto.elemento(z["label"])
+        if z["pieza"]:
+            d = _dims(e, u)
+            x, y = to_si(e.x_m, "length", u), to_si(e.y_m, "length", u)
+            cols = [proyecto.elemento(m) for m in z["miembros"] if m != z["label"]]
+            eje = "Y" if d[1] >= d[0] else "X"
+            medio = max((abs(to_si(c.y_m if eje == "Y" else c.x_m, "length", u) - (y if eje == "Y" else x))
+                         + _dims(c, u)[1 if eje == "Y" else 0] / 2) for c in cols)
+            return [[z["label"], x, y, d[0] if eje == "Y" else 2 * medio, 2 * medio if eje == "Y" else d[1]]]
+        d = _dims(e, u)
+        return [[z["label"], to_si(e.x_m, "length", u), to_si(e.y_m, "length", u), d[0], d[1]]]
+
+    zapatas, cargas = [], [dict(c) for c in sis["cargas"]]
+    for k, etiquetas in grupos.items():
+        if len(etiquetas) == 1:
+            zapatas.append(por[k])
+            continue
+        interior = [i for et in sorted(etiquetas) for i in interior_de(por[et])]
+        x0 = min(i[1] - i[3] / 2 for i in interior)
+        x1 = max(i[1] + i[3] / 2 for i in interior)
+        y0 = min(i[2] - i[4] / 2 for i in interior)
+        y1 = max(i[2] + i[4] / 2 for i in interior)
+        miembros_ = sorted({m for et in etiquetas for m in por[et]["miembros"]})
+        previos = [n for et in etiquetas for n in (por[et].get("nucleo") or [et])]
+        for et in etiquetas:
+            if et != k:
+                # Su elemento principal pasa a ser una carga sobre la zapata fundida, en su posición.
+                cargas.append(dict(label=et, footing=k, kind="PUNTUAL"))
+        zapatas.append(dict(label=k, miembros=miembros_, pieza=True, nucleo=previos, caja=[(x0 + x1) / 2, (y0 + y1) / 2,
+                                                                                          x1 - x0, y1 - y0],
+                            interior=interior,
+                            fusion=[m for et in etiquetas for m in por[et].get("fusion", [])]
+                            + [m for a, b, m in pares if cabeza(a) == k],
+                            **({"perimetro": sorted({l for et in etiquetas for l in por[et].get("perimetro", [])})}
+                               if any(por[et].get("perimetro") for et in etiquetas) else {})))
+    vigas, vistos = [], set()
+    for v in sis["vigas"]:
+        a, b = cabeza(v["a"]), cabeza(v["b"])
+        if a == b:
+            # La viga queda dentro de la zapata fundida: lo que cargaba pasa a la zapata.
+            for c in cargas:
+                if c.get("beam") == v["label"]:
+                    c.pop("beam")
+                    c["footing"] = a
+            continue
+        par = frozenset((a, b))
+        if par in vistos:
+            for c in cargas:
+                if c.get("beam") == v["label"]:
+                    c.pop("beam")
+                    c["footing"] = a
+            continue
+        vistos.add(par)
+        vigas.append(dict(v, a=a, b=b))
+    for c in cargas:
+        if c.get("footing"):
+            c["footing"] = cabeza(c["footing"])
+    sis.update(zapatas=zapatas, vigas=vigas, cargas=cargas)
+    return nueva
 
 
 def peticion_del_motor(peticion: dict) -> dict:
@@ -695,6 +805,17 @@ def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
                     "Es una decisión del proyectista: declárela en la plantilla del sistema o revise la propuesta."),
                     CheckStatus.INFO if declarado else CheckStatus.NOT_VERIFIED))
     nucleos = [CalculationTraceEntry(
+        id=f"planta.grupo_zapatas.fusion_{z['label']}", scope=clave,
+        description=f"Zapata combinada {z['label']}: fusión de {', '.join(z['nucleo'])} por vigas cortas (AC-7)",
+        equation_symbolic="viga rígida con ℓn < 4h en dirección de §21.4 o §21.5 → las dos zapatas se funden",
+        equation_substituted="; ".join(z["fusion"]), result_value=0.0, result_unit="—", status=CheckStatus.INFO,
+        hypotheses=["Decisión del proyectista AC-7 (2026-11-20): E.060 §21.5.1.2 exige ℓn ≥ 4h a las vigas de pórticos y "
+                    "duales; con la viga tan corta, las zapatas casi se tocan y se funden en una combinada en vez de "
+                    "unirse por una viga que no cumpliría. En §21.4 se aplica igual por decisión del proyectista.",
+                    "Cada elemento llega a la zapata en su posición real; los planos entre ellos se verifican "
+                    "(TBD-C18, entradas `inner_*`)."],
+        code_name="N/A (regla de la propuesta)", code_reference="E.060 §21.5.1.2; " + REFERENCIA)
+        for z in (base.get("sistema") or {}).get("zapatas", []) if z.get("fusion")] + [CalculationTraceEntry(
         id=f"planta.grupo_zapatas.nucleo_{z['label']}", scope=clave,
         description=f"Núcleo {z['label']}: una zapata combinada bajo los muros {', '.join(z['nucleo'])}",
         equation_symbolic="decisión A: dos zapatas bajo muro unidas por dos pares de columnas → una sola zapata",
@@ -709,7 +830,7 @@ def trazas(proyecto, base: dict, clave: str) -> list[CalculationTraceEntry]:
                     "Cada carga entra en su posición real: la zapata no lleva carga propia y su muro principal llega como "
                     "carga sobre ella."],
         code_name="N/A (regla de la propuesta)", code_reference=REFERENCIA) for z in (base.get("sistema") or {}).get("zapatas", [])
-        if z.get("nucleo")]
+        if z.get("nucleo") and not z.get("fusion")]
     sis = base.get("sistema") or {}
     exteriores = [z for z in sis.get("zapatas", []) if z.get("perimetro")]
     if exteriores:

@@ -603,10 +603,13 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
         direcciones = ({_eje_de(layout, v).lower() for v in layout.beams_of(f.label)} if f.beam_takes_flexure else set())
         zapatas[f.label] = tie_footing(completas[f.label], direcciones)
     por = {f.label: f for f in layout.footings}
+    barras_interiores: dict[str, list] = {}
     for f in layout.footings:
         if f.inner_elements:
+            barras_interiores[f.label] = []
             zapatas[f.label] = _inner_planes(layout, f, geometry[f.label], huellas[f.label], zapatas[f.label],
-                                             soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params)
+                                             soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params,
+                                             bars_out=barras_interiores[f.label])
     demandas = []
     pesos_viga = _beam_weights(layout, huellas, concrete)
     con_composicion = all(c.composition is not None for f in layout.footings for c in f.loads.factored)
@@ -701,6 +704,7 @@ def solve_footing_group(layout: FootingGroupLayout, geometry: dict[str, GroupFoo
         layout=layout, geometry=dict(geometry), footings=zapatas, placements=colocaciones, footprints=huellas,
         beams=tuple(disenos), solutions=soluciones, types=tipos, corrected=corregidas, trace=traza,
         overall_status=estado, discard_reasons=motivos, concrete_volume_m3=volumen,
+        extra={"inner_top_bars": barras_interiores},
     )
 
 
@@ -741,7 +745,8 @@ def _fuerzas_en_zapata(layout, f, sol, n_zapatas, vigas, nombre) -> list[InnerFo
     return fuerzas
 
 
-def _inner_planes(layout, f, g, huella, cand, soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params):
+def _inner_planes(layout, f, g, huella, cand, soluciones, tipos, corregidas, vigas, concrete, steel, code, depth_params,
+                  bars_out=None):
     """TBD-C18: los planos entre los elementos interiores de la zapata y el punzonamiento de cada uno."""
     combos = []
     for nombre, sol in soluciones.items():
@@ -755,6 +760,7 @@ def _inner_planes(layout, f, g, huella, cand, soluciones, tipos, corregidas, vig
                                  f_cm, corrected=(corr.P_kN, corr.Mx_kNm, corr.My_kNm), ref=(f.x_m, f.y_m)))
     cubierta = depth_params.top_cover.resolve_mm()[0] if depth_params.top_cover is not None else None
     entradas, motivos = check_inner_planes(
+        bars_out=bars_out,
         label=f.label, B_m=g.B_m, L_m=g.L_m, h_m=g.h_m, d_m=cand.d_m, xc_m=huella.xc_m, yc_m=huella.yc_m,
         elements=[InnerElement(e.label, e.x_m, e.y_m, e.bx_m, e.by_m, e.element_type) for e in f.inner_elements],
         combos=combos, W_total_kN=cand.self_weight.W_total_kN, fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa,

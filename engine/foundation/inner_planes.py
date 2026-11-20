@@ -186,9 +186,12 @@ def check_inner_planes(
     elements: list[InnerElement], combos: list[InnerCombo], W_total_kN: float,
     fc_MPa: float, fy_MPa: float, bar_type: str, code: IConcreteCode,
     As_bottom_x_m2: float, As_bottom_y_m2: float, bottom_db_mm: float,
-    top_cover_mm: float | None = None, tension_declared: bool = False,
+    top_cover_mm: float | None = None, tension_declared: bool = False, bars_out: list | None = None,
 ) -> tuple[list[CalculationTraceEntry], list[str]]:
-    """Entradas de traza y motivos de descarte de los planos interiores de la zapata `label`."""
+    """Entradas de traza y motivos de descarte de los planos interiores de la zapata `label`.
+
+    `bars_out`, si se da, recibe (eje, RebarSelection, ancho) del acero superior diseñado entre los elementos (Fase 15:
+    la planilla de acero lo necesita como dato, no como texto)."""
     entradas: list[CalculationTraceEntry] = []
     motivos: list[str] = []
     cierre_mal = []
@@ -283,6 +286,8 @@ def check_inner_planes(
             ft = design_flexure(Mt[0], b_m=ancho, h_m=h_m, d_m=d_sup, cantilever_m=0.0, fc_MPa=fc_MPa, fy_MPa=fy_MPa,
                                 bar_type=bar_type, code=code)
             barras = select_rebar(ft.As_design_m2, width_m=ancho, h_m=h_m)
+            if bars_out is not None:
+                bars_out.append((axis, barras, ancho))
             estado = CheckStatus.worst([ft.status, barras.status])
             texto = (f"Mu− = {Mt[0]:.2f} kN·m ({Mt[1]}, plano {Mt[2]:+.3f} m), b = {ancho:.2f} m, d = {d_sup:.3f} m → "
                      f"As = {ft.As_design_m2 * 1e4:.2f} cm² → {barras.n_bars} {barras.bar_designation} @ "

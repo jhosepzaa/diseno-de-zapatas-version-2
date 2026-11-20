@@ -214,18 +214,33 @@ def proponer(datos, progreso=None):
     notas_t5 = []
     t5_sin_solucion = {}
 
-    def resolver_t5(s, base_t5):
+    def con_fusion(s, base_t5):
+        """AC-7: si quedan vigas rígidas con ℓn < 4h en una dirección de §21.4/§21.5, se funden sus zapatas y se
+        vuelve a calcular, hasta MAX_FUSIONES rondas."""
         ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+        notas = []
+        for _ in range(grupo_zapatas.MAX_FUSIONES):
+            cortas = grupo_zapatas.vigas_cortas(p, ev.resultado.respuesta if ev.resultado else None)
+            if not cortas:
+                break
+            base_t5 = grupo_zapatas.fundir(p, base_t5, cortas)
+            notas.append('Zapatas fundidas en combinadas por vigas cortas (AC-7): ' + '; '.join(m for _, _, m in cortas)[:400])
+            ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+        return ev, notas
+
+    def resolver_t5(s, base_t5):
+        ev, fusiones = con_fusion(s, base_t5)
         if not resuelto(ev) and not base_t5['plantilla'].get('factored_uplift_declared'):
             # Sin solución con el criterio estricto del despegue: se propone la de contacto total en servicio, que queda
             # NO VERIFICADA hasta que el proyectista declare esa lectura (CLAUDE.md §3: la decisión es suya).
             estricto = motivo_de(ev)
             base_t5 = dict(base_t5, despegue_en_resistencia=True)
-            ev2 = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+            ev2, fusiones2 = con_fusion(s, base_t5)
             if resuelto(ev2):
-                return ev2, ['Con el criterio estricto del despegue no hubo solución (' + estricto[:300] + '). La propuesta '
-                             'exige contacto total en servicio y admite despegue parcial en resistencia: requiere su declaración.']
-        return ev, []
+                return ev2, fusiones2 + ['Con el criterio estricto del despegue no hubo solución (' + estricto[:300] + '). '
+                                         'La propuesta exige contacto total en servicio y admite despegue parcial en '
+                                         'resistencia: requiere su declaración.']
+        return ev, fusiones
 
     for s in sistemas_t5:
         base_t5 = grupo_zapatas.base_de_sistema(p, s)
