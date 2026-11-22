@@ -13,8 +13,8 @@ LONGITUDES (lectura del programa, declarada en las notas de la planilla)
   8 db y no menos de 75 mm (§21.1). Las ramas adicionales (grapas) llevan el peralte menos los recubrimientos y sus
   dos ganchos.
 - Masa: área nominal del catálogo × largo × 7850 kg/m³ (la densidad de `metrics`).
-- SIN EMPALMES (AC-6, decisión del proyectista): cada barra con su largo total. Las de más de 9 m —la barra comercial,
-  supuesto de obra— quedan marcadas: su empalme no está detallado.
+- Cada barra con su largo total. Los empalmes no los diseña el programa (AC-6, precisado por el proyectista el
+  2026-11-22): quedan fuera del alcance, no como pendiente.
 """
 from __future__ import annotations
 
@@ -23,14 +23,12 @@ from dataclasses import dataclass, field
 from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 from engine.optimization.metrics import STEEL_DENSITY_KGM3
 
-COMMERCIAL_BAR_LENGTH_M = 9.0          # supuesto de obra (barra comercial), no norma
 SCHEDULE_NOTES = [
     "Largos sin el desarrollo de los dobleces; ganchos de 90° con 12 db (E.060 §7.1.2) y de 180° con 4 db, mínimo "
     "65 mm (§7.1.1); estribos con ganchos sísmicos de 135° y 8 db, mínimo 75 mm (§21.1).",
     "Las barras de viga atraviesan cada zapata de extremo hasta la cara opuesta menos el recubrimiento. Entre dos vigas "
     "de una misma línea, las de cada una se cruzan dentro de la zapata: la continuidad no está detallada.",
-    "Sin empalmes (AC-6). Las barras de más de 9 m (barra comercial, supuesto de obra) se marcan: su empalme queda "
-    "pendiente de detallar.",
+    "Cada barra con su largo total: los empalmes no los diseña el programa (fuera de alcance, AC-6).",
     "Masa con el área nominal del catálogo y 7850 kg/m³.",
 ]
 
@@ -88,9 +86,7 @@ def seismic_hook_m(db_m: float) -> float:
 def _fila(element, piece, designation, count, length, rows):
     if count <= 0 or length <= 0:
         return
-    nota = (f"más de {COMMERCIAL_BAR_LENGTH_M:g} m: empalme no detallado (AC-6)"
-            if length > COMMERCIAL_BAR_LENGTH_M + 1e-9 else "")
-    rows.append(ScheduleRow(element, piece, designation, int(count), length, nota))
+    rows.append(ScheduleRow(element, piece, designation, int(count), length))
 
 
 def group_schedule(result, cover_m: float) -> SteelSchedule:

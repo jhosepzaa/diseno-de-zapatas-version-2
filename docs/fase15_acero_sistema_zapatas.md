@@ -27,7 +27,7 @@ Inventario hecho antes de implementar:
 | AC-3 | Sistema sismorresistente de E.030 declarado por dirección (X e Y). Sin declararlo, NO VERIFICADO. |
 | AC-4 | En albañilería (E.070), §21.2 no asigna 21.4 ni 21.5: rige solo §21.12.3.2, sin confinar (INFO). |
 | AC-5 | Confinamiento implementado junto con el cortante por capacidad. |
-| AC-6 | Planilla sin empalmes por ahora: cada barra con su largo; los empalmes quedan pendientes, visibles. |
+| AC-6 | Planilla con cada barra en su largo total. Los empalmes no los diseña el programa: fuera de alcance, no pendiente (precisado el 2026-11-22). |
 | AC-7 | Viga rígida con ℓn < 4h en una dirección de §21.4 o §21.5: sus dos zapatas se funden en una combinada y se recalcula. |
 
 ## 3. Texto normativo usado (E.060 designada, extractos de `docs/normativa/texto/`)
@@ -105,7 +105,7 @@ intactos.
   `beam_anchorage` en el ámbito de cada viga.
 
 **Planilla:** `engine/reinforcement/steel_schedule.py`. Mide lo diseñado, con los largos y ganchos de §3 y 7850 kg/m³.
-Las barras de más de 9 m (barra comercial, supuesto de obra) quedan marcadas.
+Los empalmes no se diseñan (AC-6).
 
 **3D:** `engine/visualization/group_steel_paths.py`, con la distribución geométrica A del 17-10-2026.
 
@@ -138,6 +138,5 @@ Las barras de más de 9 m (barra comercial, supuesto de obra) quedan marcadas.
 ## 6. Pendiente
 
 - §21.4.3.1 (b), el cortante con el sismo × 2,5: hoy se usa (a).
-- Empalmes y continuidad de las barras entre vigas de una misma línea (AC-6).
 - La paridad en la conectada, el eje de zapatas y el doble lindero: sus vigas siguen solo con áreas.
 - Si en el 16-11 el sistema en X es de pórticos o dual, la cimentación en X necesita otra solución (§5).

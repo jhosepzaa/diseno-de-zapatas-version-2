@@ -564,7 +564,8 @@ Decisiones P12-1 a P12-9 (`docs/fase12_analisis_cimentacion_placas.md` §7,
     pórticos y dual → §21.5; albañilería → solo §21.12.3.2 (AC-4). Sin declarar, NO VERIFICADO sin `open_tbd`.
   - AC-7: una viga rígida con ℓn < 4h en una dirección de §21.4 o §21.5 funde sus dos zapatas en una combinada
     (`grupo_zapatas.fundir`).
-  - Planilla sin empalmes (AC-6, `engine/reinforcement/steel_schedule.py`) y trayectorias 3D
+  - Planilla con el largo total de cada barra; los empalmes no se diseñan, fuera de alcance y no pendiente (AC-6,
+    `engine/reinforcement/steel_schedule.py`), y trayectorias 3D
     (`engine/visualization/group_steel_paths.py`).
 - **Acero superior** (P12-6 A, decisiones P12-14 a P12-19, 2026-11-05),
   `engine/foundation/top_reinforcement.py`:

@@ -177,7 +177,8 @@ Decisiones del proyectista para todos los proyectos (`docs/fase15_acero_sistema_
   menor área.
 - **Viga demasiado corta:** si en una dirección de §21.4 o §21.5 una viga queda con ℓn < 4h (§21.5.1.2), sus dos
   zapatas se funden en una combinada. Con zapatas casi pegadas, la viga no puede ser un elemento de 21.5.
-- **Planilla sin empalmes** por ahora. Las barras de más de 9 m quedan marcadas para detallar su empalme.
+- **Planilla:** cada barra con su largo total. Los empalmes no los diseña el programa: están fuera de su alcance y
+  el agente no los presenta como pendiente (precisado por el proyectista el 2026-11-22).
 - **Lo que el agente debe explicar:** el acero sale del motor (barras, estribos, anclaje, planilla, 3D). Si el sistema
   en X es de pórticos en un edificio angosto, casi todas las vigas en X serán cortas y la fusión convierte las filas
   en combinadas; si eso despega, la cimentación en esa dirección necesita otra solución, que decide el proyectista.

@@ -461,6 +461,6 @@ def detail_beam(*, label: str, b_m: float, h_m: float, cover_m: float, clear_spa
                        "ld por la ec. 12-1 con Ktr = 0 (sin contar estribos) y ψt de barra superior arriba; ldg con "
                        "§12.5.2 sin las reducciones de §12.5.3. Lado seguro.",
                        "Entre dos vigas de una misma línea las barras siguen a través de la zapata: la continuidad entre "
-                       "ellas (traslape o barra corrida) no se detalla (AC-6: empalmes pendientes)."],
+                       "ellas (traslape o barra corrida) no la diseña el programa: los empalmes están fuera de su alcance (AC-6)."],
                       "E.060 §21.12.3.1, §12.2, §12.5"))
     return det
