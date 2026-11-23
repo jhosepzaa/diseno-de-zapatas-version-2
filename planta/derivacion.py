@@ -435,6 +435,9 @@ def peticion_efectiva(proyecto, tipologia: str, miembros: list[str], base: dict)
             if isinstance(c, dict):
                 c.pop("combinations", None)
         salida.pop("combination_definitions", None)
+    # M5 (2026-11-23): gancho de 90° supuesto en la parrilla inferior donde el grupo no lo declara.
+    from planta.ganchos import completar as completar_ganchos
+    completar_ganchos(tipologia, salida, base)
     from planta.barras import efectivos
     if tipologia == 'corrida':
         return salida  # barras resueltas en las columnas físicas; ningún anclaje por nudo
