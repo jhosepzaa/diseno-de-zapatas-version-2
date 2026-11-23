@@ -386,3 +386,15 @@ def test_m4_combinada_y_corrida_con_winkler_por_la_api(cli):
     assert rig["status"] == "INFO" and "Winkler" in rig["description"]
     sin = cli.post("/api/design-strip", json=_peticion("NO_EVALUADA")).json()["top"][0]
     assert sin["status_label"] == "NO VERIFICADA"
+
+
+def test_m2_la_busqueda_automatica_admite_combinadas_mas_largas_que_su_tope(cli):
+    """Defecto hallado al reevaluar Tablazo (2026-11-23): con elementos que ocupan más de 15 m, la búsqueda automática
+    de la combinada daba un rango de longitud invertido (21,2 > 15,0) y la petición fallaba."""
+    from tests.test_api_combined_phase2 import _con_barra, _request
+    req = _con_barra(_request())
+    req["columns"][1] = {**req["columns"][1], "distance_from_first_m": 18.0}
+    req["search"] = {"auto_ranges": True, "first_column_edge_distance_m": None}
+    r = cli.post("/api/design-combined", json=req)
+    assert r.status_code == 200, r.text[:300]
+    assert all(a["length_m"] >= 18.5 for a in r.json()["top"])

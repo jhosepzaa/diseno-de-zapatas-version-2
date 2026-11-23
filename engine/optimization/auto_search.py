@@ -132,7 +132,9 @@ def estimate_combined_search(
     if limits is not None and limits.start_clearance_m is not None and limits.end_clearance_m is not None:
         L_hi = min(L_hi, cubre + limits.start_clearance_m + limits.end_clearance_m)
         L_lo = min(L_lo, L_hi)
-    L_hi = min(L_hi, DIM_MAX_M)
+    # El tope de búsqueda no puede quedar por debajo de lo que ya ocupan los elementos (defecto visto el 2026-11-23:
+    # una corrida de 21 m que pasaba a combinada daba un rango invertido 21,2 > 15,0).
+    L_hi = max(min(L_hi, DIM_MAX_M), L_lo)
 
     W_lo = max(ancho_columnas + 0.20, 0.60 * A / L_hi if A else 0.0)
     W_hi = max(W_lo + 1.0, 1.60 * A / max(L_lo, 1.0) if A else W_lo + 2.0)
@@ -300,7 +302,8 @@ def refine_around(
         for eje in ejes:
             grueso = campos[f"{eje}_step_m"]
             lo = _redondear_abajo(max(centro[eje] - grueso, paso), paso)
-            hi = _redondear_arriba(min(centro[eje] + grueso, DIM_MAX_M), paso)
+            # El tope no corta por debajo del centro: una combinada más larga que el tope ya es la mejor gruesa.
+            hi = _redondear_arriba(min(centro[eje] + grueso, max(DIM_MAX_M, centro[eje])), paso)
             nuevos.update({f"{eje}_min_m": round(lo, 6), f"{eje}_max_m": round(hi, 6), f"{eje}_step_m": paso})
             total *= _puntos(lo, hi, paso)
         if total <= presupuesto or paso == PASOS_FINOS_M[-1]:

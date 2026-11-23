@@ -1,0 +1,942 @@
+{
+ "aisladas": {
+  "PACH_Z1": {
+   "antes_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\"."
+    ]
+   },
+   "ahora_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\"."
+    ]
+   },
+   "ahora_documento_resistencia": {
+    "B": 1.75,
+    "L": 1.65,
+    "h": 0.5,
+    "vol": 1.444,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 15.64,
+    "Mu_x_tmm": 3.44,
+    "Mu_y_tmm": 3.44,
+    "Asmin_x_cm2m": 9.0,
+    "Asreq_x_cm2m": 2.26,
+    "rebar_x": "1/2\" @ 12.5 cm",
+    "rebar_y": "1/2\" @ 12.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado_resistencia": {
+    "sin_solucion": true,
+    "motivos": [
+     "El armado declarado no cumple en dirección Y."
+    ]
+   },
+   "ahora_documento_armado_declarado": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+     "El armado declarado no cumple en dirección Y."
+    ]
+   },
+   "antes_buscar": {
+    "B": 1.55,
+    "L": 2.15,
+    "h": 0.4,
+    "vol": 1.333,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.03,
+    "Mu_x_tmm": 2.1,
+    "Mu_y_tmm": 5.84,
+    "Asmin_x_cm2m": 8.0,
+    "Asreq_x_cm2m": 1.83,
+    "rebar_x": "1/2\" @ 15.0 cm",
+    "rebar_y": "1/2\" @ 15.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_buscar": {
+    "B": 1.55,
+    "L": 2.15,
+    "h": 0.4,
+    "vol": 1.333,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.03,
+    "Mu_x_tmm": 2.1,
+    "Mu_y_tmm": 5.84,
+    "Asmin_x_cm2m": 7.2,
+    "Asreq_x_cm2m": 1.8,
+    "rebar_x": "3/8\" @ 10.0 cm",
+    "rebar_y": "3/8\" @ 10.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   }
+  },
+  "PACH_Z2": {
+   "antes_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+     "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+     "Longitud de desarrollo insuficiente en dirección Y: faltan 18 mm."
+    ]
+   },
+   "ahora_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\"."
+    ]
+   },
+   "ahora_documento_resistencia": {
+    "B": 2.1,
+    "L": 1.4,
+    "h": 0.5,
+    "vol": 1.47,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 15.7,
+    "Mu_x_tmm": 2.4,
+    "Mu_y_tmm": 2.18,
+    "Asmin_x_cm2m": 9.0,
+    "Asreq_x_cm2m": 1.57,
+    "rebar_x": "1/2\" @ 12.5 cm",
+    "rebar_y": "1/2\" @ 12.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado_resistencia": {
+    "B": 2.1,
+    "L": 1.4,
+    "h": 0.5,
+    "vol": 1.47,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 15.7,
+    "Mu_x_tmm": 2.4,
+    "Mu_y_tmm": 2.18,
+    "Asmin_x_cm2m": 9.0,
+    "Asreq_x_cm2m": 1.57,
+    "rebar_x": "1/2\" @ 15.0 cm",
+    "rebar_y": "1/2\" @ 15.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\"."
+    ]
+   },
+   "antes_buscar": {
+    "B": 2.35,
+    "L": 1.45,
+    "h": 0.4,
+    "vol": 1.363,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.04,
+    "Mu_x_tmm": 3.18,
+    "Mu_y_tmm": 2.07,
+    "Asmin_x_cm2m": 8.0,
+    "Asreq_x_cm2m": 2.78,
+    "rebar_x": "1/2\" @ 15.0 cm",
+    "rebar_y": "1/2\" @ 15.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_buscar": {
+    "B": 2.35,
+    "L": 1.45,
+    "h": 0.4,
+    "vol": 1.363,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.04,
+    "Mu_x_tmm": 3.18,
+    "Mu_y_tmm": 2.07,
+    "Asmin_x_cm2m": 7.2,
+    "Asreq_x_cm2m": 2.74,
+    "rebar_x": "3/8\" @ 10.0 cm",
+    "rebar_y": "3/8\" @ 10.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   }
+  },
+  "PACH_Z3": {
+   "antes_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+     "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+     "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible."
+    ]
+   },
+   "ahora_documento": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\"."
+    ]
+   },
+   "ahora_documento_resistencia": {
+    "B": 1.3,
+    "L": 1.3,
+    "h": 0.5,
+    "vol": 0.845,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.28,
+    "Mu_x_tmm": 1.28,
+    "Mu_y_tmm": 1.62,
+    "Asmin_x_cm2m": 9.0,
+    "Asreq_x_cm2m": 0.84,
+    "rebar_x": "1/2\" @ 12.5 cm",
+    "rebar_y": "1/2\" @ 12.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado_resistencia": {
+    "sin_solucion": true,
+    "motivos": [
+     "El armado declarado no cumple en dirección X.",
+     "El armado declarado no cumple en dirección Y."
+    ]
+   },
+   "ahora_documento_armado_declarado": {
+    "sin_solucion": true,
+    "motivos": [
+     "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+     "El armado declarado no cumple en dirección X.",
+     "El armado declarado no cumple en dirección Y."
+    ]
+   },
+   "antes_buscar": {
+    "B": 1.55,
+    "L": 1.45,
+    "h": 0.4,
+    "vol": 0.899,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 11.68,
+    "Mu_x_tmm": 1.66,
+    "Mu_y_tmm": 1.66,
+    "Asmin_x_cm2m": 8.0,
+    "Asreq_x_cm2m": 1.44,
+    "rebar_x": "1/2\" @ 15.0 cm",
+    "rebar_y": "1/2\" @ 15.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_buscar": {
+    "B": 1.15,
+    "L": 1.5,
+    "h": 0.4,
+    "vol": 0.69,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 14.01,
+    "Mu_x_tmm": 0.83,
+    "Mu_y_tmm": 2.37,
+    "Asmin_x_cm2m": 7.2,
+    "Asreq_x_cm2m": 0.71,
+    "rebar_x": "3/8\" @ 10.0 cm",
+    "rebar_y": "3/8\" @ 10.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   }
+  },
+  "AGUILAR_P1": {
+   "antes_documento": {
+    "B": 2.8,
+    "L": 4.1,
+    "h": 1.0,
+    "vol": 11.48,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 42.06,
+    "Mu_x_tmm": 36.64,
+    "Mu_y_tmm": 93.8,
+    "Asmin_x_cm2m": 20.0,
+    "Asreq_x_cm2m": 11.01,
+    "rebar_x": "3/4\" @ 12.5 cm",
+    "rebar_y": "1\" @ 17.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento": {
+    "B": 2.8,
+    "L": 4.1,
+    "h": 1.0,
+    "vol": 11.48,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 42.06,
+    "Mu_x_tmm": 36.64,
+    "Mu_y_tmm": 93.8,
+    "Asmin_x_cm2m": 18.0,
+    "Asreq_x_cm2m": 10.97,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "1\" @ 17.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_resistencia": {
+    "B": 2.8,
+    "L": 4.1,
+    "h": 1.0,
+    "vol": 11.48,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 42.06,
+    "Mu_x_tmm": 36.64,
+    "Mu_y_tmm": 93.8,
+    "Asmin_x_cm2m": 18.0,
+    "Asreq_x_cm2m": 10.97,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "1\" @ 17.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado_resistencia": {
+    "B": 2.8,
+    "L": 4.1,
+    "h": 1.0,
+    "vol": 11.48,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 42.06,
+    "Mu_x_tmm": 36.64,
+    "Mu_y_tmm": 93.8,
+    "Asmin_x_cm2m": 18.0,
+    "Asreq_x_cm2m": 10.97,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "1\" @ 17.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_documento_armado_declarado": {
+    "B": 2.8,
+    "L": 4.1,
+    "h": 1.0,
+    "vol": 11.48,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 42.06,
+    "Mu_x_tmm": 36.64,
+    "Mu_y_tmm": 93.8,
+    "Asmin_x_cm2m": 18.0,
+    "Asreq_x_cm2m": 10.97,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "1\" @ 17.5 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "antes_buscar": {
+    "B": 2.45,
+    "L": 3.25,
+    "h": 0.9,
+    "vol": 7.166,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 59.52,
+    "Mu_x_tmm": 37.67,
+    "Mu_y_tmm": 78.91,
+    "Asmin_x_cm2m": 18.0,
+    "Asreq_x_cm2m": 12.7,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "3/4\" @ 10.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   },
+   "ahora_buscar": {
+    "B": 2.45,
+    "L": 3.25,
+    "h": 0.9,
+    "vol": 7.166,
+    "estado": "NO VERIFICADA",
+    "qmax_tm2": 59.52,
+    "Mu_x_tmm": 37.67,
+    "Mu_y_tmm": 78.91,
+    "Asmin_x_cm2m": 16.2,
+    "Asreq_x_cm2m": 12.7,
+    "rebar_x": "5/8\" @ 10.0 cm",
+    "rebar_y": "3/4\" @ 10.0 cm",
+    "rebar_x_estado": "PASS",
+    "rebar_y_estado": "PASS",
+    "desarrollo": [
+     "PASS",
+     "PASS"
+    ]
+   }
+  }
+ },
+ "tablazo": {
+  "b01cc": {
+   "rect_buscar_exp": {
+    "designed_as": "combinada",
+    "nota": ", nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la proporción exigida (L/B ≤ 10). Corrida: 357 geometrías evaluadas, ninguna aceptada; 153 descartadas por L ≤ 10B.",
+    "evaluadas": 37,
+    "L": 21.2,
+    "B": 2.5,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 29.15,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 141.9,
+    "M_pos_tm": 0.2,
+    "arriba": "1\" @ 0.15 (82.9 cm²)",
+    "abajo": "3/8\" @ 0.1 (16.5 cm²)",
+    "Mu_trans_tmm": 5.24,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 900.69 = 765.59 kN ; Vu = 413.67 kN",
+    "qmax_rigido_tm2": 9.85,
+    "winkler": null
+   },
+   "rect_buscar_prog": {
+    "designed_as": "combinada",
+    "nota": ", nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la proporción exigida (L/B ≤ 10). Corrida: 357 geometrías evaluadas, ninguna aceptada; 153 descartadas por L ≤ 10B.",
+    "evaluadas": 30,
+    "L": 21.2,
+    "B": 2.4,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 27.98,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 141.9,
+    "M_pos_tm": 0.2,
+    "arriba": "1\" @ 0.125 (83.2 cm²)",
+    "abajo": "3/8\" @ 0.1 (15.8 cm²)",
+    "Mu_trans_tmm": 5.02,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 864.66 = 734.96 kN ; Vu = 413.67 kN",
+    "qmax_rigido_tm2": 9.79,
+    "winkler": null
+   },
+   "T_doc_alma030": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 0,
+    "sin_solucion": []
+   },
+   "T_doc_alma070": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Presión de contacto sobre el suelo: 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   },
+   "T_buscar_exp": {
+    "designed_as": "combinada",
+    "nota": "ro, nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la proporción exigida (L/B ≤ 10). Corrida: 85 geometrías evaluadas, ninguna aceptada; 82 descartadas por L ≤ 10B.",
+    "evaluadas": 120,
+    "L": 21.2,
+    "B": 2.5,
+    "h": 0.55,
+    "bw": 1.1,
+    "hf": 0.4,
+    "vol": 24.7,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 141.9,
+    "M_pos_tm": 0.2,
+    "arriba": "1 3/8\" @ 0.125 (82.9 cm²)",
+    "abajo": "3/8\" @ 0.125 (14.0 cm²)",
+    "Mu_trans_tmm": 1.88,
+    "As_trans_cm2m": 7.2,
+    "cortante": ".6)·1100·467 = 396.3 kN | φVc = 336.9 kN | Vs = Vu/φ − Vc = 90.4 kN (máx 1538.6 kN por §11.5.7.9) | Av/s = 934.7 mm²/m -> 2Ø9.5 @ 15 cm (límite 23 cm)",
+    "qmax_rigido_tm2": 9.8,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 142.9,
+    "M_pos_tm": 0.1,
+    "arriba": "1\" @ 0.1 (33.7 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.04,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 11.8,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia_winkler_1_93": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 53.2,
+    "M_pos_tm": 11.0,
+    "arriba": "3/4\" @ 0.1 (19.4 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.04,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 11.8,
+    "winkler": "qmax Winkler = 150.2 kPa frente a qa = 970.9 kPa (razón 0.155); cuerpo rígido: razón 0.119; rige Winkler. 233/233 nudos en contacto"
+   },
+   "T_doc_alma070_resistencia_winkler_5_08": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 47.9,
+    "M_pos_tm": 22.9,
+    "arriba": "3/4\" @ 0.1 (19.4 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.04,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 11.8,
+    "winkler": "qmax Winkler = 166.9 kPa frente a qa = 970.9 kPa (razón 0.172); cuerpo rígido: razón 0.119; rige Winkler. 233/233 nudos en contacto"
+   }
+  },
+  "b01cc2": {
+   "rect_buscar_exp": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 305,
+    "L": 21.18,
+    "B": 1.8,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 20.97,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 117.6,
+    "M_pos_tm": 0.4,
+    "arriba": "1\" @ 0.125 (69.7 cm²)",
+    "abajo": "5/8\" @ 0.1 (34.8 cm²)",
+    "Mu_trans_tmm": 2.44,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 648.50 = 551.22 kN ; Vu = 288.33 kN",
+    "qmax_rigido_tm2": 9.76,
+    "winkler": null
+   },
+   "rect_buscar_prog": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 292,
+    "L": 21.18,
+    "B": 1.7,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 19.8,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 117.6,
+    "M_pos_tm": 0.4,
+    "arriba": "1\" @ 0.1 (70.2 cm²)",
+    "abajo": "3/4\" @ 0.125 (37.0 cm²)",
+    "Mu_trans_tmm": 2.29,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 612.47 = 520.60 kN ; Vu = 288.33 kN",
+    "qmax_rigido_tm2": 9.73,
+    "winkler": null
+   },
+   "T_doc_alma030": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 0,
+    "sin_solucion": []
+   },
+   "T_doc_alma070": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Presión de contacto sobre el suelo: 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   },
+   "T_buscar_exp": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 249,
+    "L": 21.18,
+    "B": 1.8,
+    "h": 0.9,
+    "bw": 0.7,
+    "hf": 0.5,
+    "vol": 24.99,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 117.6,
+    "M_pos_tm": 0.4,
+    "arriba": "1 3/8\" @ 0.175 (38.1 cm²)",
+    "abajo": "1/2\" @ 0.1 (19.7 cm²)",
+    "Mu_trans_tmm": 1.1,
+    "As_trans_cm2m": 9.0,
+    "cortante": "20.6)·700·817 = 441.2 kN | φVc = 375.0 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 1712.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 41 cm)",
+    "qmax_rigido_tm2": 9.82,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 1.8,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 31.77,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 117.6,
+    "M_pos_tm": 0.4,
+    "arriba": "1\" @ 0.125 (27.7 cm²)",
+    "abajo": "1/2\" @ 0.125 (18.0 cm²)",
+    "Mu_trans_tmm": 1.1,
+    "As_trans_cm2m": 10.8,
+    "cortante": "bw = 0.700 m, d = 1.1170 m | Vc = 0,17·sqrt(20.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9)",
+    "qmax_rigido_tm2": 9.93,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia_winkler_1_93": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 1.8,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 31.77,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 5.8,
+    "M_pos_tm": 37.7,
+    "arriba": "3/4\" @ 0.1 (18.0 cm²)",
+    "abajo": "1/2\" @ 0.125 (18.0 cm²)",
+    "Mu_trans_tmm": 1.1,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 9.93,
+    "winkler": "qmax Winkler = 123.9 kPa frente a qa = 970.9 kPa (razón 0.128); cuerpo rígido: razón 0.100; rige Winkler. 233/233 nudos en contacto"
+   },
+   "T_doc_alma070_resistencia_winkler_5_08": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 1.8,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 31.77,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 12.0,
+    "M_pos_tm": 33.0,
+    "arriba": "3/4\" @ 0.1 (18.0 cm²)",
+    "abajo": "1/2\" @ 0.125 (18.0 cm²)",
+    "Mu_trans_tmm": 1.1,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 9.93,
+    "winkler": "qmax Winkler = 136.4 kPa frente a qa = 970.9 kPa (razón 0.141); cuerpo rígido: razón 0.100; rige Winkler. 233/233 nudos en contacto"
+   }
+  },
+  "b02aa": {
+   "rect_buscar_exp": {
+    "designed_as": "corrida",
+    "nota": "M2: ninguna corrida sobrevivió y se probó la combinada bajo el muro, que tampoco encontró alternativa (88 geometrías; causa principal: Proporción de la zapata (E.050 art. 23.3)).",
+    "evaluadas": 357,
+    "sin_solucion": [
+     "Anclaje del elemento soportado (E.060 §15.7): 357",
+     "Proporción de la zapata (E.050 art. 23.3): 153",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 145",
+     "Otra verificación: 145",
+     "Presión de contacto sobre el suelo: 136"
+    ]
+   },
+   "rect_buscar_prog": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 331,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 23.3,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 68.1,
+    "M_pos_tm": 14.0,
+    "arriba": "5/8\" @ 0.1 (38.4 cm²)",
+    "abajo": "1/2\" @ 0.1 (24.3 cm²)",
+    "Mu_trans_tmm": 3.4,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 720.55 = 612.47 kN ; Vu = 266.56 kN",
+    "qmax_rigido_tm2": 10.78,
+    "winkler": null
+   },
+   "T_doc_alma030": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 0,
+    "sin_solucion": []
+   },
+   "T_doc_alma070": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Presión de contacto sobre el suelo: 1",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1",
+     "Otra verificación: 1"
+    ]
+   },
+   "T_buscar_exp": {
+    "designed_as": "corrida",
+    "nota": "M2: ninguna corrida sobrevivió y se probó la combinada bajo el muro, que tampoco encontró alternativa (652 geometrías; causa principal: Proporción de la zapata (E.050 art. 23.3)).",
+    "evaluadas": 322,
+    "sin_solucion": [
+     "Anclaje del elemento soportado (E.060 §15.7): 322",
+     "Proporción de la zapata (E.050 art. 23.3): 240",
+     "Franja transversal bajo columna: 100",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 81",
+     "Otra verificación: 81"
+    ]
+   },
+   "T_doc_alma070_resistencia": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Otra verificación: 1",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   },
+   "T_doc_alma070_resistencia_winkler_1_93": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Otra verificación: 1",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   },
+   "T_doc_alma070_resistencia_winkler_5_08": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Otra verificación: 1",
+     "Refuerzo superior por levantamiento (E.060 §21.12.2.4): 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   }
+  },
+  "b02cc": {
+   "rect_buscar_exp": {
+    "designed_as": "corrida",
+    "nota": "M2: ninguna corrida sobrevivió y se probó la combinada bajo el muro, que tampoco encontró alternativa (128 geometrías; causa principal: Proporción de la zapata (E.050 art. 23.3)).",
+    "evaluadas": 357,
+    "sin_solucion": [
+     "Anclaje del elemento soportado (E.060 §15.7): 357",
+     "Presión de contacto sobre el suelo: 223",
+     "Proporción de la zapata (E.050 art. 23.3): 153",
+     "Franja transversal bajo columna: 100",
+     "Anclaje del elemento soportado (E.060 §15.7): 63"
+    ]
+   },
+   "rect_buscar_prog": {
+    "designed_as": "combinada",
+    "nota": ", nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la proporción exigida (L/B ≤ 10). Corrida: 357 geometrías evaluadas, ninguna aceptada; 153 descartadas por L ≤ 10B.",
+    "evaluadas": 51,
+    "L": 21.2,
+    "B": 2.25,
+    "h": 0.55,
+    "bw": null,
+    "hf": null,
+    "vol": 26.23,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 98.5,
+    "M_pos_tm": 0.2,
+    "arriba": "3/4\" @ 0.1 (56.4 cm²)",
+    "abajo": "1/2\" @ 0.125 (22.6 cm²)",
+    "Mu_trans_tmm": 4.69,
+    "As_trans_cm2m": 9.9,
+    "cortante": "phi*Vc = 0.85 * 810.62 = 689.03 kN ; Vu = 344.78 kN",
+    "qmax_rigido_tm2": 10.79,
+    "winkler": null
+   },
+   "T_doc_alma030": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 0,
+    "sin_solucion": []
+   },
+   "T_doc_alma070": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "sin_solucion": [
+     "Presión de contacto sobre el suelo: 1",
+     "Anclaje del elemento soportado (E.060 §15.7): 1"
+    ]
+   },
+   "T_buscar_exp": {
+    "designed_as": "combinada",
+    "nota": ", nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la proporción exigida (L/B ≤ 10). Corrida: 164 geometrías evaluadas, ninguna aceptada; 161 descartadas por L ≤ 10B.",
+    "evaluadas": 78,
+    "L": 21.2,
+    "B": 2.4,
+    "h": 0.55,
+    "bw": 1.1,
+    "hf": 0.4,
+    "vol": 23.85,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 98.5,
+    "M_pos_tm": 0.2,
+    "arriba": "1\" @ 0.1 (56.1 cm²)",
+    "abajo": "1/2\" @ 0.125 (23.2 cm²)",
+    "Mu_trans_tmm": 1.73,
+    "As_trans_cm2m": 7.2,
+    "cortante": "0.6)·1100·467 = 396.3 kN | φVc = 336.9 kN | Vs = Vu/φ − Vc = 9.3 kN (máx 1538.6 kN por §11.5.7.9) | Av/s = 934.7 mm²/m -> 2Ø9.5 @ 15 cm (límite 23 cm)",
+    "qmax_rigido_tm2": 10.75,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 99.3,
+    "M_pos_tm": 0.1,
+    "arriba": "1\" @ 0.15 (23.3 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.15,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 13.04,
+    "winkler": null
+   },
+   "T_doc_alma070_resistencia_winkler_1_93": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 21.6,
+    "M_pos_tm": 47.5,
+    "arriba": "3/4\" @ 0.1 (19.4 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.15,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 13.04,
+    "winkler": "qmax Winkler = 115.7 kPa frente a qa = 970.9 kPa (razón 0.119); cuerpo rígido: razón 0.132; rige cuerpo rígido. 233/233 nudos en contacto"
+   },
+   "T_doc_alma070_resistencia_winkler_5_08": {
+    "designed_as": "corrida",
+    "nota": "",
+    "evaluadas": 1,
+    "L": 21.18,
+    "B": 2.0,
+    "h": 1.2,
+    "bw": 0.7,
+    "hf": 0.6,
+    "vol": 34.31,
+    "estado": "NO VERIFICADA",
+    "M_neg_tm": 20.8,
+    "M_pos_tm": 44.8,
+    "arriba": "3/4\" @ 0.1 (19.4 cm²)",
+    "abajo": "1/2\" @ 0.125 (19.4 cm²)",
+    "Mu_trans_tmm": 2.15,
+    "As_trans_cm2m": 10.8,
+    "cortante": "0.6)·700·1117 = 603.2 kN | φVc = 512.7 kN | Vs = Vu/φ − Vc = 0.0 kN (máx 2341.9 kN por §11.5.7.9) | Av/s = 594.8 mm²/m -> 2Ø9.5 @ 23 cm (límite 56 cm)",
+    "qmax_rigido_tm2": 13.04,
+    "winkler": "qmax Winkler = 121.8 kPa frente a qa = 970.9 kPa (razón 0.125); cuerpo rígido: razón 0.132; rige cuerpo rígido. 233/233 nudos en contacto"
+   }
+  }
+ }
+}
