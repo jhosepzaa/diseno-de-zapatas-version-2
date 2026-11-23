@@ -601,8 +601,8 @@ def design_combined(request: schemas.CombinedDesignRequest) -> schemas.CombinedD
     return _design_combined(request)
 
 
-@app.post("/api/design-strip", response_model=schemas.CombinedDesignResponse)
-def design_strip(request: schemas.StripDesignRequest) -> schemas.CombinedDesignResponse:
+@app.post("/api/design-strip", response_model=schemas.StripDesignResponse)
+def design_strip(request: schemas.StripDesignRequest) -> schemas.StripDesignResponse:
     """Diseño de zapata corrida (Fase 13): cimentación continua de E.050 5.17 bajo un muro recto.
 
     Los nudos del muro van en `columns` como APOYO_SIN_SECCION. Sin rangos, la longitud es la del
@@ -631,7 +631,7 @@ def _design_strip_or_combined(request):
     else:
         por_forma = [g for g in corrida.discard_groups if g.aspect == "proporcion_no_mayor_que_10"]
         if corrida.accepted_count > 0 or not por_forma:
-            return corrida.model_copy(update={"designed_as": "corrida"}), strip
+            return _como_corrida(corrida), strip
         motivo = (f"Corrida: {corrida.evaluated_count} geometrías evaluadas, ninguna aceptada; "
                   f"{por_forma[0].count} descartadas por L ≤ 10B.")
     bajo_muro = strip.model_copy(update={"as_combined": True})
@@ -644,9 +644,14 @@ def _design_strip_or_combined(request):
         nota = (f"M2: ninguna corrida sobrevivió y se probó la combinada bajo el muro, que tampoco encontró "
                 f"alternativa ({combinada.evaluated_count} geometrías"
                 + (f"; causa principal: {principal.label}" if principal is not None else "") + ").")
-        return corrida.model_copy(update={"designed_as": "corrida", "strip_fallback_note": nota}), strip
+        return _como_corrida(corrida, nota), strip
     nota = f"{STRIP_AS_COMBINED_NOTE} {motivo}"
-    return combinada.model_copy(update={"designed_as": "combinada", "strip_fallback_note": nota}), bajo_muro
+    return _como_corrida(combinada, nota, "combinada"), bajo_muro
+
+
+def _como_corrida(respuesta, nota: str = "", como: str = "corrida") -> schemas.StripDesignResponse:
+    """La respuesta del barrido como respuesta de /api/design-strip (M2)."""
+    return schemas.StripDesignResponse(**dict(respuesta), designed_as=como, strip_fallback_note=nota)
 
 
 def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
