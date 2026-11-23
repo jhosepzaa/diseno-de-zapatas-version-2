@@ -135,3 +135,7 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   `designed_as = "combinada"` con `strip_fallback_note`: sin corrida aceptada por L ≤ 10B, verifica el mismo modelo
   bajo el muro como zapata combinada. La forma de la respuesta no cambia (mismas filas y huellas); la planta puede
   mostrar el rótulo y la nota.
+- (2026-11-23, pedido directo del proyectista: «todas esas indicaciones adjúntalas en las instrucciones del agente»)
+  `agente/conocimiento.py`: ficha `evaluacion_externa_m1_m10`; `agente/instrucciones.py`: párrafo que la remite;
+  `docs/criterios_diseno_para_agente.md` §9. `tests/agente/test_conocimiento.py` cuenta 21 fichas. A conservar al
+  recibir `main`.

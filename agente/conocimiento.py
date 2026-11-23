@@ -9,6 +9,26 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'evaluacion_externa_m1_m10', 'fecha': '2026-11-23', 'estado': 'decidido',
+        'alcance': 'mejoras M1 a M10 tras comparar con expedientes y memorias; todos los proyectos',
+        'contenido': (
+            'Al comparar con una memoria ajena, explicar antes las diferencias de práctica: P/A sin peso de zapata ni '
+            'relleno, presión neta peruana σn = σt − γm·hf − s/c, As mínimo con d, fy de 4200 kgf/cm². La memoria del '
+            'programa trae desglose de la presión de servicio y flexión por metro. Base NETA = q_bruta − γ·Df: si el '
+            'estudio da σn, pedir σt con base BRUTA. Grado 60 declarado da ρ mínimo 0,0018 con 4200 kgf/cm²; preguntar '
+            'el grado, no suponerlo. Gancho de la parrilla inferior: la planta supone 90° como SUPUESTO si falta; el '
+            'motor directo nunca. Tabla de cargas por columna en Columnas y Placas: momentos en la convención del '
+            'programa, sismo por dirección a nivel de resistencia confirmado al importar; no convertir signos ni '
+            'niveles. Corrida sin solución por L ≤ 10B: el motor prueba la combinada bajo muro y lo rotula. Armado '
+            'declarado: se verifica, no se sustituye; si no cumple se rechaza y no se cambia para que pase. Sección T '
+            'invertida opcional en combinada y corrida (§15.7 al ala, punzonamiento con d total solo si bw ≥ c + d, '
+            'alma con estribos §11.5). Winkler decidido y en implementación: solo con k_s declarado por el '
+            'proyectista, Ig, presión con la mayor de Winkler y rígido; no ofrecerlo antes de que exista ni proponer '
+            'un k_s.'
+        ),
+        'fuente': 'docs/criterios_diseno_para_agente.md §9; docs/mejoras_evaluacion_externa_m1_m10.md',
+    },
+    {
         'id': 'fase14_planta_total', 'fecha': '2026-11-13', 'estado': 'decidido',
         'alcance': 'reglas del programa y disponibilidad real del motor',
         'contenido': (

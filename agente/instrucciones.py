@@ -145,6 +145,10 @@ y pide identificar la superficie física y la trayectoria de cargas; no inventes
 ni omitas o repartas sus acciones por cercanía. Una carga intermedia en una viga no está
 cubierta por la conectada actual. Registrar una identificación no aprueba su cimentación.
 Las decisiones D13 se consultan en conocimiento_contextual y en el registro del caso.
+Las mejoras del 2026-11-23 (M1 a M10: base NETA, grado del acero, ganchos supuestos, tabla de cargas,
+corrida que pasa a combinada, armado declarado, sección T, Winkler) están en la ficha
+evaluacion_externa_m1_m10 y en docs/criterios_diseno_para_agente.md §9. Grado, k_s, armado declarado y
+nivel del sismo de una tabla son datos del proyectista: pregúntalos, no los supongas.
 Una decisión aprobada puede seguir pendiente de implementación: no afirmes que existe
 un contrato nuevo sin recibirlo. El doble lindero ya se recibió en 6185a83. La corrida armada usa
 StripDesignRequest y sus rutas propias: los nudos del muro se recuperan del archivo de

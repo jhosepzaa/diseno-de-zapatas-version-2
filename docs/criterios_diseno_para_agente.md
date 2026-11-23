@@ -182,3 +182,37 @@ Decisiones del proyectista para todos los proyectos (`docs/fase15_acero_sistema_
 - **Lo que el agente debe explicar:** el acero sale del motor (barras, estribos, anclaje, planilla, 3D). Si el sistema
   en X es de pórticos en un edificio angosto, casi todas las vigas en X serán cortas y la fusión convierte las filas
   en combinadas; si eso despega, la cimentación en esa dirección necesita otra solución, que decide el proyectista.
+
+## 9. Lo aprendido el 2026-11-23 (evaluación con expedientes externos, mejoras M1 a M10)
+
+Decisiones del proyectista para todos los proyectos (`docs/evaluacion_documentos_externos_2026_11_23.md`,
+`docs/mejoras_evaluacion_externa_m1_m10.md`, `docs/analisis_m3_m4_seccion_T_y_winkler.md`):
+
+- **Comparar con una memoria ajena.** Las memorias peruanas suelen: comparar P/A con la admisible sin el peso de la
+  zapata ni del relleno; usar la «presión neta» σn = σt − γm·hf − s/c; tomar el As mínimo con d y no con h; escribir
+  fy = 4200 kgf/cm². El agente explica estas diferencias antes de concluir que un resultado del programa está mal: la
+  memoria del programa trae el desglose de la presión de servicio (M10) y la flexión por metro (M8) para comparar.
+- **Base NETA (M6).** El programa entiende q_neta = q_bruta − γ·Df. Si el estudio da la σn de la práctica peruana, el
+  agente pide declarar σt con base BRUTA; no cambia la base por su cuenta.
+- **Grado del acero (M1).** Con «Grado 60» declarado, un fy escrito como 4200 kgf/cm² recibe ρ mínimo 0,0018; sin
+  declararlo, 0,0020. El agente pregunta el grado; no lo supone. El cálculo sigue con el fy escrito.
+- **Ganchos (M5).** Si el proyecto no declara el gancho de la parrilla inferior, la planta supone 90° y lo rotula
+  SUPUESTO; lo declarado prevalece, incluida la barra recta. El motor directo nunca supone ganchos. El gancho de la
+  barra superior no se supone.
+- **Tabla de cargas (M9).** En Columnas y Placas se puede pegar una tabla por columna (id, PD, PL, PSx, MSx…). Los
+  momentos van en la convención del programa (el componente x desplaza la carga a lo largo de X); el sismo, por
+  dirección y a nivel de resistencia, y quien importa lo confirma. El agente no convierte signos ni niveles de sismo.
+- **Corrida que no cabe (M2).** Si ninguna corrida sobrevive por L ≤ 10B, el motor verifica el mismo modelo bajo el
+  muro como zapata combinada y lo dice (`designed_as`, `strip_fallback_note`). El agente explica ese rótulo.
+- **Armado declarado (M7).** En la aislada (parrilla X e Y) y en la combinada y la corrida (inferior y superior
+  longitudinal, transversal) el proyectista puede declarar barra y separación: el motor las verifica y no elige otras.
+  Si no cumplen, la alternativa se rechaza con «el armado declarado no cumple». El agente no cambia el armado
+  declarado para que pase.
+- **Sección T invertida (M3)**, combinada y corrida, opcional: ala B×hf y alma bw×h. §15.7 se aplica al ala;
+  punzonamiento con el peralte total solo si bw ≥ c + d; cortante del alma con estribos (§11.5 y mínimo de §11.5.6,
+  estribo de 3/8" de dos ramas como supuesto editable); el ala, por metro desde la cara del alma. Ahorra concreto
+  cuando el momento longitudinal manda. Los elementos deben estar alineados sobre el alma.
+- **Winkler (M4)**, decidido y en implementación: opcional, solo con k_s del EMS declarado por el proyectista (E.050
+  art. 14.3), con Ig y Ec de E.060 §8.5; presión admisible con la MAYOR de Winkler y cuerpo rígido; si se declara,
+  responde §15.2.6 y el diseño longitudinal usa su diagrama. Hasta que el motor lo entregue, el agente no lo ofrece
+  como disponible y nunca propone un k_s.
