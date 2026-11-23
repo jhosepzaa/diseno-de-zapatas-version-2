@@ -109,6 +109,12 @@ export default function DatosDeGrupo({ plantillas, criterios, unidades, onPlanti
           valor={String(((comb.top_cover ?? {}) as Record<string, unknown>).case ?? "")} opciones={TOP_COVER_CASES}
           onCambio={(v) => set("combinada", { top_cover: { case: v || null, explicit_mm: null } })} />
         <p className="hint">La cara inferior se vacía contra el suelo (75 mm). La superior depende de la exposición: es un dato de proyecto.</p>
+        <Seleccion etiqueta="Anclaje longitudinal de la parrilla inferior"
+          valor={String(((comb.search ?? {}) as Record<string, unknown>).hook_type_longitudinal ?? "ninguno")} opciones={GANCHOS}
+          onCambio={(v) => set("combinada", { search: { ...((comb.search ?? {}) as Record<string, unknown>), hook_type_longitudinal: v } })} />
+        <Seleccion etiqueta="Anclaje transversal de la parrilla inferior"
+          valor={String(((comb.search ?? {}) as Record<string, unknown>).hook_type_transverse ?? "ninguno")} opciones={GANCHOS}
+          onCambio={(v) => set("combinada", { search: { ...((comb.search ?? {}) as Record<string, unknown>), hook_type_transverse: v } })} />
       </Panel>
 
       <Panel titulo="Conectada" faltan={faltan.conectada}>

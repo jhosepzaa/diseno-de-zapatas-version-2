@@ -402,6 +402,27 @@ export default function CombinedInputPanel({
       </div>
 
       <div className="panel">
+        <h2>Anclaje de la parrilla inferior</h2>
+        <div className="panel-body">
+          <div className="grid2">
+            {([["hook_type_longitudinal", "Barras longitudinales"], ["hook_type_transverse", "Barras transversales"]] as const)
+              .map(([campo, etiqueta]) => (
+                <div className="combo-field" key={campo}>
+                  <label htmlFor={`comb-${campo}`}>{etiqueta}</label>
+                  <select id={`comb-${campo}`} value={value.search[campo] ?? "ninguno"}
+                    onChange={(e) => setSearch({ [campo]: e.target.value as "ninguno" | "90" | "180" })}>
+                    <option value="ninguno">Barra recta</option>
+                    <option value="90">Gancho 90°</option>
+                    <option value="180">Gancho 180°</option>
+                  </select>
+                </div>
+              ))}
+          </div>
+          <div className="hint">El gancho nunca se supone (E.060 §15.6.2): sin declararlo, la barra es recta.</div>
+        </div>
+      </div>
+
+      <div className="panel">
         <h2>Recubrimiento de la cara superior</h2>
         <div className="panel-body">
           <div className="combo-field">

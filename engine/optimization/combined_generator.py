@@ -121,6 +121,10 @@ class CombinedSearchParameters(BaseModel):
             "el de cada combinación."
         ),
     )
+    bottom_hooks: tuple[str, str] = Field(
+        default=("ninguno", "ninguno"),
+        description="M5: ganchos DECLARADOS de la parrilla inferior (longitudinal, transversal). Nunca se suponen.",
+    )
 
     @model_validator(mode="after")
     def _rangos_coherentes(self) -> "CombinedSearchParameters":
@@ -465,7 +469,7 @@ def generate_combined_alternatives(
                         layout, h, soil=soil, concrete=concrete, steel=steel,
                         code=code, contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
-                        strip=strip,
+                        strip=strip, bottom_hooks=params.bottom_hooks,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1

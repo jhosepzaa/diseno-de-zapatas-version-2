@@ -150,3 +150,17 @@ def test_m1_el_grado_tambien_rige_la_combinada():
     con = _design(req)["top"][0]
     rho = lambda t: next(e for e in t["trace"] if e["id"] == "rho_min_fy_threshold")["result_value"]
     assert rho(sin) == 0.0020 and rho(con) == 0.0018
+
+
+# ------------------------------------------------------------------ M5 · ganchos de la parrilla inferior
+
+def test_m5_la_combinada_recibe_los_ganchos_declarados_de_su_parrilla_inferior():
+    """La API los lleva al motor (`bottom_hooks`); sin declarar, barra recta como siempre."""
+    from tests.test_api_combined_phase2 import _design, _request
+    recta = _design(_request())["top"][0]
+    req = _request()
+    req["search"] = {**req["search"], "hook_type_longitudinal": "90", "hook_type_transverse": "90"}
+    gancho = _design(req)["top"][0]
+    assert gancho["bottom_face"]["ld_required_m"] < recta["bottom_face"]["ld_required_m"]
+    assert any("Gancho de 90° declarado" in h for e in gancho["trace"] for h in e["hypotheses"])
+    assert not any("Gancho de 90° declarado" in h for e in recta["trace"] for h in e["hypotheses"])

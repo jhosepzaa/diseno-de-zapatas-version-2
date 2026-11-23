@@ -750,6 +750,10 @@ class CombinedSearchInput(BaseModel):
     # Fase 12, P12-15 (2026-11-05), aditivo: factor de CM del peso propio en modo DIRECTO para
     # el acero superior de la combinada con despegue.
     self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
+    # M5 (2026-11-23), aditivo: ganchos DECLARADOS de la parrilla inferior (longitudinal y transversal), la
+    # regla de `hook_type_x/_y` de la aislada y la conectada. Nunca se suponen: sin declarar, barra recta.
+    hook_type_longitudinal: Literal["ninguno", "90", "180"] = "ninguno"
+    hook_type_transverse: Literal["ninguno", "90", "180"] = "ninguno"
 
 
 class CombinedDesignRequest(BaseModel):

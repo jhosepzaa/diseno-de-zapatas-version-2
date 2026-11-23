@@ -574,6 +574,9 @@ export interface CombinedSearchInput {
   auto_ranges?: boolean;
   /** P12-15: factor de CM del peso propio, solo en modo directo; null = sin declarar. */
   self_weight_dead_load_factor?: number | null;
+  /** M5: ganchos declarados de la parrilla inferior; sin declarar, barra recta. */
+  hook_type_longitudinal?: "ninguno" | "90" | "180";
+  hook_type_transverse?: "ninguno" | "90" | "180";
 }
 
 export interface TopCoverInput {

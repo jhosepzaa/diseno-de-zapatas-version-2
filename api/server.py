@@ -685,6 +685,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 longitudinal_direction=s.longitudinal_direction,
                 site_limits=limites,
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
+                bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -731,6 +732,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 **rangos, first_column_edge_distance_m=borde_declarado,
                 longitudinal_direction=s.longitudinal_direction, site_limits=limites,
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
+                bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
             )
         else:
             params, resultado = _barrer(rangos)
@@ -1061,6 +1063,7 @@ def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
         ),
         self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
         strip=strip,
+        bottom_hooks=(request.search.hook_type_longitudinal, request.search.hook_type_transverse),
     )
     return HTMLResponse(
         render_combined_report_html(
