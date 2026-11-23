@@ -338,6 +338,19 @@ def design_flexure(
     )
 
 
+def nominal_flexural_strength_kNm(
+    As_m2: float, b_m: float, d_m: float, fc_MPa: float, fy_MPa: float, code: IConcreteCode,
+) -> float:
+    """φMn de una sección simplemente reforzada con As dado (E.060 §10.2, bloque rectangular 0,85f'c; φ de §9.3.2).
+
+    Es la forma directa de la misma ecuación que `design_flexure` resuelve al revés: a = As·fy/(0,85·f'c·b),
+    Mn = As·fy·(d − a/2). M7: verificar un armado declarado."""
+    phi = code.phi_factors().flexion
+    As_mm2, b_mm, d_mm = As_m2 * 1e6, m_to_mm(b_m), m_to_mm(d_m)
+    a_mm = As_mm2 * fy_MPa / (0.85 * fc_MPa * b_mm)
+    return phi * As_mm2 * fy_MPa * (d_mm - a_mm / 2.0) / 1e6  # N·mm -> kN·m
+
+
 def fy_threshold_trace_entry(
     code: IConcreteCode, fy_MPa: float, bar_type: str, grade: str | None = None, grade_fy_MPa: float | None = None,
 ) -> CalculationTraceEntry | None:

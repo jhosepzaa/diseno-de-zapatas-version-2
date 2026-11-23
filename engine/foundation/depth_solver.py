@@ -15,6 +15,8 @@ corrección de Fase 2).
 
 from __future__ import annotations
 
+import math
+
 from pydantic import BaseModel
 
 from engine.codes.base import IConcreteCode
@@ -39,13 +41,15 @@ from engine.foundation.design_field import (
     design_field_trace_entry,
     uplift_trace_entry,
 )
-from engine.foundation.effective_depth import resolve_effective_depth
+from engine.foundation.effective_depth import resolve_effective_depth, upper_layer_depth
 from engine.foundation.supported_element import (
     ANCHORAGE_DISCARD_REASON,
     anchorage_trace_entry,
     edge_stirrups_trace_entry,
 )
-from engine.foundation.flexure import design_flexure, fy_threshold_trace_entry, moment_at_critical_section
+from engine.foundation.flexure import (
+    design_flexure, fy_threshold_trace_entry, moment_at_critical_section, nominal_flexural_strength_kNm,
+)
 from engine.foundation.punching_shear import (
     PUNCHING_FAILURE_DESCRIPTIONS,
     check_punching_shear,
@@ -59,6 +63,8 @@ from engine.foundation.self_weight import (
     compute_self_weight, surcharge_applies, surcharge_trace_entry, surface_surcharge_kN,
 )
 from engine.foundation.shear_oneway import check_shear_oneway, shear_force_at_d_from_face
+from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+from engine.reinforcement.declared_reinforcement import declared_selection
 from engine.reinforcement.development_check import check_development_length
 from engine.reinforcement.rebar_alternatives import generate_rebar_alternatives
 from engine.reinforcement.options_development import verify_options_development
@@ -364,12 +370,18 @@ def evaluate_candidate(
 
     cover_mm = depth_params.cover_override_mm if depth_params.cover_override_mm is not None else code.cover_footing_mm()[0]
     cover_m = cover_mm / 1000.0
-    d_m = resolve_effective_depth(
-        h_m=h_m, cover_m=cover_m,
-        assumed_db_m=depth_params.assumed_bar_diameter_mm / 1000.0,
-        B_m=B_m, L_m=L_m, column=column, soil=soil, concrete=concrete, steel=steel,
-        load_case_set=load_case_set, code=code, placement=placement,
-    )
+    declarado = depth_params.declared_rebar_x is not None and depth_params.declared_rebar_y is not None
+    if declarado:
+        # M7: con la parrilla declarada, el d de la capa superior sale de sus barras, sin punto fijo.
+        d_m = upper_layer_depth(h_m, cover_m, depth_params.declared_rebar_x.diameter_mm / 1000.0,
+                                depth_params.declared_rebar_y.diameter_mm / 1000.0)
+    else:
+        d_m = resolve_effective_depth(
+            h_m=h_m, cover_m=cover_m,
+            assumed_db_m=depth_params.assumed_bar_diameter_mm / 1000.0,
+            B_m=B_m, L_m=L_m, column=column, soil=soil, concrete=concrete, steel=steel,
+            load_case_set=load_case_set, code=code, placement=placement,
+        )
 
     self_weight = compute_self_weight(B_m, L_m, h_m, soil.Df_m, concrete.unit_weight_kNm3, soil.gamma_kNm3)
     trace.add(
@@ -854,8 +866,18 @@ def evaluate_candidate(
         # zapata de lindero que fallaba por §11.12.7 se reportaba como «no cabe».
         discard_reasons.append(punching_discard_reason(punching_result))
 
-    rebar_x = select_rebar(flexure_x.As_design_m2, width_m=L_m, h_m=h_m)
-    rebar_y = select_rebar(flexure_y.As_design_m2, width_m=B_m, h_m=h_m)
+    if declarado:
+        # M7: el armado declarado se verifica con las mismas reglas con que se elegiría; no se elige otro.
+        def _verificar(declarada, flexion, ancho):
+            n = max(math.floor(ancho / declarada.spacing_m + 1e-9) + 1, 2)
+            phiMn = nominal_flexural_strength_kNm(n * rebar_by_designation(declarada.designation).area_mm2 / 1e6,
+                                                   ancho, d_m, concrete.fc_MPa, steel.fy_MPa, code)
+            return declared_selection(declarada, flexion.As_design_m2, ancho, h_m, phiMn, flexion.Mu_kNm)
+        rebar_x = _verificar(depth_params.declared_rebar_x, flexure_x, L_m)
+        rebar_y = _verificar(depth_params.declared_rebar_y, flexure_y, B_m)
+    else:
+        rebar_x = select_rebar(flexure_x.As_design_m2, width_m=L_m, h_m=h_m)
+        rebar_y = select_rebar(flexure_y.As_design_m2, width_m=B_m, h_m=h_m)
 
     # Alternativas de armado (Fase 4) y distribución en dirección corta (§15.4.4).
     rho_min, _ = code.rho_min_temperature(steel.rho_min_fy_MPa, steel.bar_type)
@@ -906,19 +928,23 @@ def evaluate_candidate(
         trace.add(
             CalculationTraceEntry(
                 id=check_id,
-                description=f"Selección preliminar de acero, dirección {direction_label}",
+                description=(f"Armado declarado, dirección {direction_label}" if declarado
+                             else f"Selección preliminar de acero, dirección {direction_label}"),
                 equation_symbolic="n_barras = floor(ancho/separación)+1 ; As_prov = n_barras * area_barra",
                 equation_substituted=f"{rebar.bar_designation} @ {rebar.spacing_m*100:.1f} cm -> {rebar.n_bars} barras, As_prov={rebar.As_provided_m2*1e4:.2f} cm2 (req {rebar.As_required_m2*1e4:.2f} cm2)",
                 result_value=rebar.As_provided_m2,
                 result_unit="m2",
                 hypotheses=[rebar.note],
                 code_name="E.060",
-                code_reference="§7.6.1 (separación mínima), §9.7.3 (separación máxima)",
+                code_reference=("§7.6.1, §9.7.3 y §10.2 (armado declarado, M7)" if declarado
+                                else "§7.6.1 (separación mínima), §9.7.3 (separación máxima)"),
                 status=rebar.status,
             )
         )
         if rebar.status is CheckStatus.FAIL:
-            discard_reasons.append(f"No se encontró combinación de acero práctica que cumpla As requerido en dirección {direction_label}.")
+            discard_reasons.append(
+                f"El armado declarado no cumple en dirección {direction_label}." if declarado else
+                f"No se encontró combinación de acero práctica que cumpla As requerido en dirección {direction_label}.")
 
     # --- L4: geometría real de barras y desarrollo del refuerzo ----------------
     rebar_geometry = build_rebar_geometry(

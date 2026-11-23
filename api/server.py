@@ -212,6 +212,8 @@ _CAMPOS_ADITIVOS = {
     "depth_search", "crossings", "far_line", "far_column", "far_lines", "via_line", "via_columns", "via_distance_m",
     # M1 y M5 (2026-11-23): grado del acero y ganchos de la parrilla inferior de la combinada y la corrida.
     "steel_grade", "hook_type_longitudinal", "hook_type_transverse",
+    # M7 (2026-11-23): armado declarado.
+    "declared_rebar_x", "declared_rebar_y",
 }
 
 

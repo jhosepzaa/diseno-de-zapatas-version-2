@@ -9,6 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from engine.reinforcement.declared_reinforcement import DeclaredBar
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 
 
@@ -65,6 +66,11 @@ class DepthSearchParameters(BaseModel):
         default=None,
         description="Recubrimiento a usar en vez del valor por defecto de E.060 §7.7.1 a) (75 mm).",
     )
+    # M7 (2026-11-23): parrilla inferior DECLARADA. Se verifica y no se elige otra; las dos direcciones o ninguna.
+    declared_rebar_x: DeclaredBar | None = Field(
+        default=None, description="M7: barra y separación declaradas de la parrilla inferior en X.")
+    declared_rebar_y: DeclaredBar | None = Field(
+        default=None, description="M7: barra y separación declaradas de la parrilla inferior en Y.")
     # Fase 14 (2026-11-15), solo para la zapata ATADA por vigas (eje y grupo). Por defecto, nada cambia.
     weight_keeps_contact: bool = Field(
         default=False,
@@ -101,4 +107,7 @@ class DepthSearchParameters(BaseModel):
     def _rangos_consistentes(self) -> "DepthSearchParameters":
         if self.h_max_m < self.h_min_m:
             raise ValueError("h_max_m debe ser >= h_min_m")
+        if (self.declared_rebar_x is None) != (self.declared_rebar_y is None):
+            raise ValueError("M7: la parrilla declarada lleva las dos direcciones, X e Y, o ninguna.")
         return self
+

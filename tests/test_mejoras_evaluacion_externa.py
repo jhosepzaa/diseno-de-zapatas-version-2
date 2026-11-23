@@ -219,3 +219,36 @@ def test_m2_si_tampoco_hay_combinada_se_entrega_la_corrida_y_se_dice(cli):
     j = cli.post("/api/design-strip", json=p).json()
     assert j["designed_as"] == "corrida" and j["top"] == []
     assert "se probó la combinada" in j["strip_fallback_note"]
+
+
+# ------------------------------------------------------------------ M7 · armado declarado
+
+def _declarada(s, barra='1/2"'):
+    return {"declared_rebar_x": {"designation": barra, "spacing_m": s},
+            "declared_rebar_y": {"designation": barra, "spacing_m": s}}
+
+
+def test_m7_aislada_el_armado_declarado_se_verifica_y_no_se_sustituye(cli):
+    t = cli.post("/api/design", json=pachitea_z1(search=_declarada(0.125))).json()["top"][0]
+    traza = {e["id"]: e for e in t["trace"]}
+    # n = ⌊1,65/0,125⌋ + 1 = 14 barras en X y ⌊1,75/0,125⌋ + 1 = 15 en Y, de 1,29 cm².
+    assert "14 barras, As_prov=18.06" in traza["rebar_x"]["equation_substituted"]
+    assert "15 barras, As_prov=19.35" in traza["rebar_y"]["equation_substituted"]
+    assert traza["rebar_x"]["status"] == "PASS" and "DECLARADO" in traza["rebar_x"]["hypotheses"][0]
+    # φMn a mano en X: d = 500 − 75 − 12,7 − 6,35 mm; a = As·fy/(0,85·f'c·b).
+    fy, fc, b, d, As = 4200 * G / 100, 210 * G / 100, 1650.0, 500 - 75 - 12.7 - 6.35, 14 * 129.0
+    a = As * fy / (0.85 * fc * b)
+    phiMn = 0.9 * As * fy * (d - a / 2) / 1e6
+    assert f"φMn = {phiMn:.2f} kN·m" in traza["rebar_x"]["hypotheses"][0]
+
+
+def test_m7_aislada_un_armado_declarado_insuficiente_rechaza_la_alternativa(cli):
+    """Pachitea Z-1 declara 1/2" @ 0,15. Con Grado 60, ρ = 0,0018: en Y, 12 barras dan 15,48 cm² < 0,0018·175·50 = 15,75."""
+    j = cli.post("/api/design", json=pachitea_z1(search=_declarada(0.15), materials={"steel_grade": "GRADO_60"})).json()
+    assert j["top"] == []
+    assert [d["reason"] for d in j["discarded"]] == ["El armado declarado no cumple en dirección Y."]
+
+
+def test_m7_aislada_las_dos_direcciones_o_ninguna(cli):
+    r = cli.post("/api/design", json=pachitea_z1(search={"declared_rebar_x": {"designation": '1/2"', "spacing_m": 0.15}}))
+    assert r.status_code == 422 and "X e Y" in r.text

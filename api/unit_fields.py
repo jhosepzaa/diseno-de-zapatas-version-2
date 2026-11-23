@@ -83,6 +83,9 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
         "search.h_min_m": "length",
         "search.h_max_m": "length",
         "search.h_step_m": "length",
+        # M7 (2026-11-23): separación de la parrilla declarada.
+        "search.declared_rebar_x.spacing_m": "length",
+        "search.declared_rebar_y.spacing_m": "length",
         **_bloque_cargas(""),
     },
     "CombinedDesignRequest": {

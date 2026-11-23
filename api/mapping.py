@@ -234,9 +234,20 @@ def build_search(
                 TopCoverDeclaration(case=dto.top_cover.case, explicit_mm=dto.top_cover.explicit_mm)
                 if dto.top_cover is not None else None
             ),
+            declared_rebar_x=declared_bar(dto.declared_rebar_x, units),
+            declared_rebar_y=declared_bar(dto.declared_rebar_y, units),
         ),
         auto,
     )
+
+
+def declared_bar(dto, units):
+    """M7: la barra declarada, con la separación en SI. None si no se declaró."""
+    if dto is None:
+        return None
+    from engine.reinforcement.declared_reinforcement import DeclaredBar
+
+    return DeclaredBar(designation=dto.designation, spacing_m=length_to_m(dto.spacing_m, units.length))
 
 
 # ---------------- salida: motor -> DTO ----------------

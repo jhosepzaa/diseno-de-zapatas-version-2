@@ -273,6 +273,13 @@ class TopCoverInput(BaseModel):
     explicit_mm: float | None = None
 
 
+class DeclaredBarInput(BaseModel):
+    """M7: barra del catálogo y separación entre ejes, declaradas por el proyectista."""
+
+    designation: str = Field(..., min_length=1, description='Designación del catálogo, p. ej. 5/8"')
+    spacing_m: float = Field(..., gt=0, description="Separación entre ejes, en las unidades de longitud de la petición")
+
+
 class SearchInput(BaseModel):
     # Los limites son OPCIONALES. Si se omiten, el motor estima el rango a partir
     # de la carga de servicio y la presion admisible (heuristica de busqueda).
@@ -296,6 +303,10 @@ class SearchInput(BaseModel):
     # usa en modo DIRECTO; el recubrimiento superior, None = E.060 §7.7.1 b) según la barra.
     self_weight_dead_load_factor: float | None = Field(default=None, gt=0)
     top_cover: TopCoverInput | None = None
+    # M7 (2026-11-23), aditivo: parrilla inferior DECLARADA (las dos direcciones o ninguna). Se verifica; el motor
+    # no elige otra. La separación va en las unidades de longitud de la petición.
+    declared_rebar_x: DeclaredBarInput | None = None
+    declared_rebar_y: DeclaredBarInput | None = None
 
 
 class DesignRequest(BaseModel):
