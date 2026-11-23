@@ -133,7 +133,8 @@ def evaluar(proyecto, clave: str, tipologia: str, miembros: list[str], base: dic
     for i, a in enumerate(candidatas):
         huellas = huellas_alternativa(proyecto, tipologia, miembros, dto, a.fila)
         from planta.barras import trazas as trazas_barras
-        traza = list(ev.traza) + trazas_barras(proyecto, miembros, clave)
+        from planta.ganchos import trazas as trazas_ganchos
+        traza = list(ev.traza) + trazas_barras(proyecto, miembros, clave) + trazas_ganchos(ev.peticion, clave)
         if lote is not None:
             traza += verificaciones.contencion(f"{clave}.{a.id}", huellas, lote)
         # L8 trata el cruce de una VIGA con elementos interiores: ya queda en la traza
