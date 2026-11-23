@@ -1,0 +1,80 @@
+{
+ "b01cc": {
+  "length_m": 21.18,
+  "width_m": 2.5,
+  "h_m": 0.55,
+  "concrete_volume_m3": 29.122500000000002,
+  "M_positive_kNm": 1.366593658696793,
+  "M_negative_kNm": 1401.2589202210156,
+  "bottom_face": {
+   "face": "inferior",
+   "Mu_kNm": 172.59571661995034,
+   "x_m": 16.935,
+   "d_m": 0.467,
+   "cover_m": 0.075,
+   "As_design_cm2": 16.5,
+   "min_governed_by": "E.060 §10.5.4: rho >= 0,0012 en la cara traccionada",
+   "bar_designation": "3/8\"",
+   "spacing_m": 0.1,
+   "ld_required_m": 0.3316272718146724,
+   "ld_available_m": 4.170000000000001,
+   "development_ok": true,
+   "status": "PASS"
+  },
+  "top_face": {
+   "face": "superior",
+   "Mu_kNm": 1401.2589202210156,
+   "x_m": 10.559274121,
+   "d_m": 0.492,
+   "cover_m": 0.05,
+   "As_design_cm2": 83.50069514889984,
+   "min_governed_by": "E.060 §10.5.4: rho >= 0,0012 en la cara traccionada",
+   "bar_designation": "1\"",
+   "spacing_m": 0.15,
+   "ld_required_m": 1.42711100450292,
+   "ld_available_m": 10.484274121,
+   "development_ok": true,
+   "status": "PASS"
+  },
+  "status_label": "NO VERIFICADA"
+ },
+ "b02cc": {
+  "length_m": 21.18,
+  "width_m": 2.4,
+  "h_m": 0.45,
+  "concrete_volume_m3": 22.8744,
+  "M_positive_kNm": 1.1112381034559498,
+  "M_negative_kNm": 973.8342142526424,
+  "bottom_face": {
+   "face": "inferior",
+   "Mu_kNm": 374.5799176493354,
+   "x_m": 16.81,
+   "d_m": 0.367,
+   "cover_m": 0.075,
+   "As_design_cm2": 28.628501976917462,
+   "min_governed_by": "E.060 §10.5.4: rho >= 0,0012 en la cara traccionada",
+   "bar_designation": "1/2\"",
+   "spacing_m": 0.1,
+   "ld_required_m": 0.4433333002154041,
+   "ld_available_m": 4.295000000000001,
+   "development_ok": true,
+   "status": "PASS"
+  },
+  "top_face": {
+   "face": "superior",
+   "Mu_kNm": 973.8342142526424,
+   "x_m": 10.537509786,
+   "d_m": 0.392,
+   "cover_m": 0.05,
+   "As_design_cm2": 73.8343474316264,
+   "min_governed_by": "E.060 §10.5.4: rho >= 0,0012 en la cara traccionada",
+   "bar_designation": "1\"",
+   "spacing_m": 0.15,
+   "ld_required_m": 1.42711100450292,
+   "ld_available_m": 10.462509786,
+   "development_ok": true,
+   "status": "PASS"
+  },
+  "status_label": "NO VERIFICADA"
+ }
+}

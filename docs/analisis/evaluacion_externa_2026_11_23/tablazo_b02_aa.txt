@@ -1,0 +1,537 @@
+VIGA DE CIMENTACION EJE
+Datos
+adm = 1.09 Kg/cm2 b1= 0.50 m
+h1= 0.25 m
+L1= 4.120 m b2= 0.70 m
+L2= 4.120 m h2= 0.25 m
+L3= 4.450 m b3= 0.70 m
+L4= 4.120 m h3= 0.25 m
+L5= 4.120 m b4= 0.70 m
+L6= 0.000 m h4= 0.25 m
+f'c= 210 Kg/cm2 b5= 0.70 m
+fy= 4200 Kg/cm2 h5= 0.25 m
+hf= 1.65 m b6= 0.50 m
+x1= 4.12 m h6= 0.25 m
+x2= 8.24 m b7= 0.00 m
+x3= 12.69 m h7= 0.00 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Solicitaciones 7 1 5 6 2 8
+C1 C2 C3 C4 C5 C6
+Cargas Del ETABS
+PD (Tn) 9.451 29.599 17.605 17.605 29.599 9.451
+PL (Tn) 1.167 5.216 2.666 2.666 5.216 1.167
+Momentos
+MD Tn-m) -0.356 1.850 0.018 0.018 1.850 -0.356
+ML Tn-m) -0.120 0.760 0.036 0.036 0.760 -0.120
+MS (Tn-m) 4.617 17.720 17.456 17.456 17.720 4.617
+PS (Tn) 5.968 1.597 0.990 0.990 1.597 5.968
+MD (Tn-m) 0.075 -0.001 -0.003 0.003 0.001 -0.075
+ML Tn-m) 0.004 0.001 -0.003 0.003 -0.001 -0.004
+MS (Tn-m) 11.230 11.001 9.962 9.962 11.001 11.230
+PS (Tn) 7.201 4.166 7.148 7.148 4.166 7.201
+nadm= 10.90 Tn/m2
+Dimensionamiento en Planta
+a. Sin considerar sismo
+n= 10.90 Tn/m2
+P1= 10.62 Tn ML1= -0.475 Tn -m 0.079 Tn-m
+P2= 34.81 Tn ML2= 2.610 Tn -m 0.000 Tn-m
+P3= 20.27 Tn ML3= 0.053 Tn -m -0.006 Tn-m
+P4= 20.27 Tn ML4= 0.053 Tn -m 0.006 Tn-m
+DISEÑO DE LA CIMENTACION - BLOQUE "02" - EJE A-A
+Dirección Longitudinal
+Dirección Transversal
+P5= 34.81 Tn ML5= 2.610 Tn -m 0.000 Tn-m
+P6= 10.62 Tn ML6= -0.475 Tn -m -0.079 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 131.41 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+A= 12.056 m2 Adoptamos
+L= 21.18 m L= 21.18 m
+B= 0.57 m B= 0.60 m
+Ubicación de la Resultante
+Xg = 10.75 m
+e= 0.16 m
+Verificación de Presiones
+1 = 10.80 Tn/m2
+2 = 9.88 Tn/m2
+3 = 10.80 Tn/m2
+4 = 9.88 Tn/m2
+máx= 10.80 Tn/m2 < 10.90 Tn/m2
+B. Cargas de Gravedad + Sismo Longitudinal Horario
+n= 10.90 Tn/m2
+P1= 16.59 Tn ML1= 4.142 Tn -m 0.079 Tn-m
+P2= 36.41 Tn ML2= 20.330 Tn -m 0.000 Tn-m
+P3= 21.26 Tn ML3= 17.510 Tn -m -0.006 Tn-m
+P4= 21.26 Tn ML4= 17.510 Tn -m 0.006 Tn-m
+P5= 36.41 Tn ML5= 20.330 Tn -m 0.000 Tn-m
+P6= 16.59 Tn ML6= 4.142 Tn -m -0.079 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 148.52 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 11.28 m
+e= 0.69 m
+Verificación de Presiones Adoptamos
+L= 21.18 m
+B= 0.80 m
+CORRECTO
+A =
+6My
+BL
+6Mx
+áx
+6My
+BL
+6Mx
+áx
+1 = 10.48 Tn/m2
+2 = 7.05 Tn/m2
+3 = 10.48 tn/m2
+4 = 7.05 Tn/m2
+máx= 10.48 Tn/m2 < 10.90 Tn/m2
+C. Cargas de Gravedad + Sismo Longitudinal Antihorario
+n= 10.90 Tn/m2
+P1= 4.65 Tn ML1= -5.092 Tn -m 0.08 Tn-m
+P2= 33.22 Tn ML2= -15.109 Tn -m 0.00 Tn-m
+P3= 19.28 Tn ML3= -17.403 Tn -m -0.01 Tn-m
+P4= 19.28 Tn ML4= -17.403 Tn -m 0.01 Tn-m
+P5= 33.22 Tn ML5= -15.109 Tn -m 0.00 Tn-m
+P6= 4.65 Tn ML6= -5.092 Tn -m -0.08 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.00 Tn-m
+R= 114.30 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 10.06 m
+e= -0.53 m
+Verificación de Presiones Adoptamos
+L= 21.18 m
+B= 0.60 m
+1 = 7.64 Tn/m2
+2 = 10.35 Tn/m2
+3 = 7.64 Tn/m2
+4 = 10.35 Tn/m2
+máx= 10.35 Tn/m2 < 10.90 Tn/m2
+D. Cargas de Gravedad + Sismo Transversal Horario
+n= 10.90 Tn/m2
+P1= 17.82 Tn ML1= -0.475 Tn -m 11.31 Tn-m
+P2= 38.98 Tn ML2= 2.610 Tn -m 11.00 Tn-m
+P3= 27.42 Tn ML3= 0.053 Tn -m 9.96 Tn-m
+P4= 27.42 Tn ML4= 0.053 Tn -m 9.97 Tn-m
+P5= 38.98 Tn ML5= 2.610 Tn -m 11.00 Tn-m
+P6= 17.82 Tn ML6= -0.475 Tn -m 11.15 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.00 Tn-m
+R= 168.44 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+CORRECTO
+CORRECTO
+6My
+BL
+6Mx
+máx
+Ubicación de la Resultante
+Xg = 10.74 m
+e= 0.15 m
+Verificación de Presiones Adoptamos
+L= 21.18 m
+B= 1.80 m
+1 = 10.24 Tn/m2
+2 = 9.86 Tn/m2
+3 = -1.02 Tn/m2
+4 = -1.40 Tn/m2
+máx= 10.24 Tn/m2 < 10.90 Tn/m2
+E. Cargas de Gravedad + Sismo Transversal Antihorario
+n= 10.90 Tn/m2
+P1= 3.42 Tn ML1= -0.475 Tn -m -11.15 Tn-m
+P2= 30.65 Tn ML2= 2.610 Tn -m -11.00 Tn-m
+P3= 13.12 Tn ML3= 0.053 Tn -m -9.97 Tn-m
+P4= 13.12 Tn ML4= 0.053 Tn -m -9.96 Tn-m
+P5= 30.65 Tn ML5= 2.610 Tn -m -11.00 Tn-m
+P6= 3.42 Tn ML6= -0.475 Tn -m -11.31 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.00 Tn-m
+R= 94.38 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 10.76 m
+e= 0.17 m
+Verificación de Presiones Adoptamos
+L= 21.18 m
+B= 1.60 m
+1 = -4.20 Tn/m2
+2 = -4.47 Tn/m2
+3 = 10.04 Tn/m2
+4 = 9.77 Tn/m2
+máx= 10.04 Tn/m2 < 10.90 Tn/m2
+Dimensiones Finales
+L= 21.18 m
+B= 1.80 m
+PRESIONES AMPLIFICADAS
+a. Sin considerar sismo
+n= 10.90 Tn/m2
+P1= 15.22 Tn ML1= -0.701 Tn -m 0.112 Tn-m
+P2= 50.31 Tn ML2= 3.883 Tn -m 0.000 Tn-m
+P3= 29.18 Tn ML3= 0.085 Tn -m -0.009 Tn-m
+CORRECTO
+CORRECTO
+6My
+BL
+6Mx
+máx
+6My
+BL
+6Mx
+áx
+P4= 29.18 Tn ML4= 0.085 Tn -m 0.009 Tn-m
+P5= 50.31 Tn ML5= 3.883 Tn -m 0.000 Tn-m
+P5= 15.22 Tn ML6= -0.701 Tn -m -0.112 Tn-m
+P5= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 189.40 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x5= 0.00 m
+Ubicación de la Resultante
+Xg = 10.75 m
+e= 0.16 m
+Verificación de Presiones L= 21.18 m
+B= 1.80 m
+1 = 5.19 Tn/m2
+2 = 4.74 Tn/m2
+3 = 5.19 Tn/m2
+4 = 4.74 Tn/m2
+máx= 5.19 Tn/m2
+B. Cargas de gravedad + Sismo Longitudinal Horario
+n= 10.90 Tn/m2
+P1= 19.24 Tn ML1= 4.023 Tn -m 0.099 Tn-m
+P2= 45.12 Tn ML2= 20.983 Tn -m 0.000 Tn-m
+P3= 26.33 Tn ML3= 17.523 Tn -m -0.007 Tn-m
+P4= 26.33 Tn ML4= 17.523 Tn -m 0.007 Tn-m
+P5= 45.12 Tn ML5= 20.983 Tn -m 0.000 Tn-m
+P6= 19.24 Tn ML6= 4.023 Tn -m -0.099 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 181.37 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 11.16 m
+e= 0.57 m
+Verificación de Presiones L= 21.18 m
+B= 1.80 m
+1 = 5.53 Tn/m2
+2 = 3.99 Tn/m2
+3 = 5.53 Tn/m2
+4 = 3.99 Tn/m2
+máx= 5.53 Tn/m2
+6My
+BL
+6Mx
+áx
+6My
+BL
+6Mx
+áx
+C. Cargas de gravedad + Sismo Longitudinal Antihorario
+n= 10.90 Tn/m2
+P1= 7.30 Tn ML1= -5.211 Tn -m 0.099 Tn-m
+P2= 41.92 Tn ML2= -11.001 Tn -m 0.000 Tn-m
+P3= 24.35 Tn ML3= -9.969 Tn -m -0.007 Tn-m
+P4= 24.35 Tn ML4= -9.954 Tn -m 0.007 Tn-m
+P5= 41.92 Tn ML5= -11.000 Tn -m 0.000 Tn-m
+P6= 7.30 Tn ML6= -11.329 Tn -m -0.099 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 147.15 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 10.32 m
+e= -0.27 m
+Verificación de Presiones L= 21.18 m
+B= 1.80 m
+1 = 3.56 Tn/m2
+2 = 4.16 Tn/m2
+3 = 3.56 Tn/m2
+4 = 4.16 Tn/m2
+máx= 4.16 Tn/m2
+D. Cargas de gravedad + Sismo Transversal Horario
+n= 10.90 Tn/m2
+P1= 20.47 Tn ML1= -0.594 Tn -m 11.329 Tn-m
+P2= 47.68 Tn ML2= 3.263 Tn -m 11.000 Tn-m
+P3= 32.49 Tn ML3= 0.067 Tn -m 9.954 Tn-m
+P4= 32.49 Tn ML4= 0.067 Tn -m 9.969 Tn-m
+P5= 47.68 Tn ML5= 3.263 Tn -m 11.001 Tn-m
+P6= 20.47 Tn ML6= -0.594 Tn -m 11.131 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 0.000 Tn-m
+R= 201.29 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 10.74 m
+e= 0.15 m
+6My
+BL
+6Mx
+áx
+Verificación de Presiones L= 21.18 m
+B= 1.80 m
+1 = 11.14 Tn/m2
+2 = 10.68 Tn/m2
+3 = -0.12 Tn/m2
+4 = -0.58 Tn/m2
+máx= 11.14 Tn/m2
+E. Cargas de gravedad + Sismo Transversal Antihorario
+n= 10.90 Tn/m2
+P1= 6.07 Tn ML1= -0.594 Tn -m -13.939 Tn-m
+P2= 39.35 Tn ML2= 3.263 Tn -m -11.001 Tn-m
+P3= 18.19 Tn ML3= 0.067 Tn -m -9.969 Tn-m
+P4= 18.19 Tn ML4= 0.067 Tn -m -9.954 Tn-m
+P5= 39.35 Tn ML5= 3.263 Tn -m -11.000 Tn-m
+P6= 6.07 Tn ML6= -0.594 Tn -m 9.583 Tn-m
+P7= 0.00 Tn ML7= 0.000 Tn -m 18.959 Tn-m
+R= 127.23 Tn
+x1= 4.12 m
+x2= 8.24 m
+x3= 12.69 m
+x4= 16.81 m
+x5= 20.93 m
+x6= 0.00 m
+Ubicación de la Resultante
+Xg = 10.76 m
+e= 0.17 m
+Verificación de Presiones L= 21.18 m
+B= 1.80 m
+1 = 1.11 Tn/m2
+2 = 0.79 Tn/m2
+3 = 5.88 Tn/m2
+4 = 5.57 Tn/m2
+máx= 5.88 Tn/m2
+Resumen de Presiones Amplificadas y Presión de Diseño
+Cargas de gravedad máx= 5.19 Tn/m2
+Cargas de gravedad + Sismo Longitudinal Horario máx= 5.53 Tn/m2
+Cargas de gravedad + Sismo Longitudinal Antihorario máx= 4.16 Tn/m2
+Cargas de gravedad + Sismo Transversal Horario máx= 11.14 Tn/m2
+Cargas de gravedad + Sismo Transversal Antihorario máx= 5.88 Tn/m2
+Presión de Diseño u= 11.14 Tn/m2 20.05
+Diagramas de Carga, Fuerza Cortante y Momento Flector
+6My
+BL
+6Mx
+áx
+6My
+BL
+6Mx
+áx
+Diagrama de Momento Flector
+M2=18.90 M2=20.45 M2=20.45
+1 2 3 4 5
+M12=21.00 M12=18.90 M12=22.05 M12=21.00
+Cálculo de la Altura de la Viga
+Mu= 18.96 Tn-m
+f'c= 210 Kg/cm2
+fy= 4200 Kg/cm2
+bw= 0.30 m
+b= 1.80 m
+h= d+rec+e+L/2
+Mu= *bw*d2*f'c*w*(1-0.59w) w=fy/f'c
+= 0.004
+w= 0.08
+d= 66.232 cm
+h= 72.882 cm h= 1.20 m
+DIMENSIONAMIENTO EN ALTURA
+Verificación por Cortante
+El peralte de las zapatas está definido por su capacidad resistente a cortante tipo viga
+Cortante como viga
+Se asume una altura tentativa de 50 cm. para la zapata
+u = 1.11 Kg/cm2
+h= 60 cm
+b= 180.00 cm
+f'c= 210.00 Kg/cm2
+bw= 30.00 cm  asumido 1.27 cm
+d= 51.825 cm
+Lv= 75.00 cm
+La fuerza cortante que actúa sobre la sección crítica es:
+Vu= 2580.98 Kg
+La fuerza de corte que es capaz de resistir el concreto es:
+.b.d
+f'
+0.53
+Vc
+Vc= 33833.25277 Kg
+CORRECTO
+Verificación Manual del Refuerzo Longitudinal
+Claro A-B
+f'c= 210.00 Kg/cm2
+fy= 4200.00 Kg/cm2
+b= 180.00 cm bw= 30.00 cm
+h= 120.00 cm
+Ø barra = 5/8 ''
+Ø estribo = 3/8 ''
+recub. = 5.00 cm
+d = 113.25 cm
+Mu = 21.00 Tn-m
+a= 0.643 cm
+As = 4.92 cm²
+mín = 0.0018
+Asmín = 6.12 cm2
+As < Asmin , entonces usar Asmín
+As = 6.12 cm2
+Usar 3  Nº 6 (3/4") (As=8.55 cm2)
+Nudo B
+f'c= 210.00 Kg/cm2
+fy= 4200.00 Kg/cm2
+b= 180.00 cm bw= 30.00 cm
+h= 120.00 cm
+Ø barra = 5/8 ''
+Ø estribo = 3/8 ''
+recub. = 5.00 cm
+d = 113.25 cm
+Mu = 18.90 Tn-m
+a= 0.579 cm
+As = 4.43 cm²
+mín = 0.0018
+Asmín = 6.12 cm2
+As < Asmin , entonces usar Asmín
+As = 6.12 cm2
+Usar 3  Nº 6 (3/4") (As=8.55 cm2)
+Vu < Vc
+a/2)
+fy(d
+A u
+s -
+cb
+0.85f'
+a s
+fy
+a/2)
+fy(d
+A u
+s -
+cb
+0.85f'
+a s
+fy
+Claro B-C
+f'c= 210.00 Kg/cm2
+fy= 4200.00 Kg/cm2
+b= 180.00 cm bw= 30.00 cm
+h= 120.00 cm
+Ø barra = 5/8 ''
+Ø estribo = 3/8 ''
+recub. = 5.00 cm
+d = 113.25 cm
+Mu = 18.90 Tn-m
+a = 0.579 cm a (calc)= 0.58 cm
+As = 4.43 cm²
+mín = 0.0018
+Asmín = 6.12 cm2
+As < Asmin , entonces usar Asmín
+As = 6.12 cm2
+Usar 3  Nº6(3/4") (As=8.55 cm2)
+DISEÑO POR FLEXION -DIRECCION TRANSVERSAL
+Las secciones críticas de diseño a flexión en las dos direcciones principales se ubican
+en las caras de la viga.
+f'c= 210.00 Kg/cm2
+fy= 4200.00 Kg/cm2
+b= 180.00 cm bw= 30.00 cm
+Lv = 75.00 cm
+d = 51.825 cm
+B= 100.00 cm
+Wu (u*B)= 111.369 Kg/cm
+Mu = 3.13 Tn-m
+a = 0.378 cm
+As = 1.60 cm²
+mín = 0.0018
+Asmín = 9.33 cm2
+As < Asmin , entonces usar Asmín
+As = 9.33 cm2
+Espaciamiento, s
+ Nº 5, Ab = 2 cm2
+s = 21.44 cm2
+Usar 1  Nº 5 (5/8")@ 20.00 cm
+Diseño por Fuerza Cortante
+f'c= 210.00 cm
+fy= 4200.00 cm
+b= 180 cm bw= 30.00 cm
+d= 113.25375 cm
+Vu= 70440.30 Kg ( a una distancia d de la cara de la columna)
+a/2)
+fy(d
+A u
+s -
+cb
+0.85f'
+a s
+fy
+.b.d
+f'
+0.53
+Vc
+a/2)
+fy(d
+A u
+s -
+cb
+0.85f'
+a s
+fy
+El esfuerzo de corte que es capaz de resistir el concreto es:
+Vc= 22180.85529 Kg
+Vs=Vu-Vc #¡REF!
+Vs= 48259.44 Kg
+= 24.98 cm
+Si Vs < , s<=d/2 y s<=60cm ACI 318-05, NTE E.060
+Vs= 48259.44 Kg
+= 44361.71058 Kg
+Vs <
+S<=(d/2) 56.63 cm
+S<= 60.00 cm
+Entonces, S=20 cm, en la zona crítica
+Usar Estribos Nº 4, 2 @ 0.05, 4 @ 0.10, 3@ 0.15, Rto @ 0.20 A/E
+f *
+06
+f *
+06
+f *
+06
+Vs
+Avfyd
+s =

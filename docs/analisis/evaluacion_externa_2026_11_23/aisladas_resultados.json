@@ -1,0 +1,1226 @@
+{
+ "PACH_Z1:verificar": {
+  "status": 200,
+  "top": [],
+  "discarded": [
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 1
+   }
+  ]
+ },
+ "PACH_Z1:buscar": {
+  "status": 200,
+  "top": [
+   {
+    "id": "ALT-001",
+    "rank": 1,
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "B_m": 1.55,
+    "L_m": 2.15,
+    "h_m": 0.4,
+    "d_m": 0.30595,
+    "cover_mm": 75.0,
+    "concrete_volume_m3": 1.3330000000000002,
+    "steel_mass_kg": 43.543949999999995,
+    "top_steel_mass_kg": null,
+    "footing_area_m2": 3.3325,
+    "excavation_volume_m3": 5.9985,
+    "constructive_complexity": 1.4,
+    "self_weight_kN": 113.72870071499999,
+    "qmax_kPa": 137.61194486946735,
+    "qmin_kPa": 137.61194486946735,
+    "qavg_kPa": 137.61194486946735,
+    "within_kern": true,
+    "ex_m": 0.0,
+    "ey_m": 0.0,
+    "Mu_x_kNm": 44.338100803457706,
+    "Mu_y_kNm": 88.79077034284157,
+    "As_req_x_cm2": 3.9371605717723237,
+    "As_req_y_cm2": 7.987242561019395,
+    "As_min_x_cm2": 17.200000000000003,
+    "As_min_y_cm2": 12.400000000000002,
+    "shear_x_ratio": 0.1633822915686348,
+    "shear_y_ratio": 0.4244359416440614,
+    "punching_ratio": 0.35116347349815413,
+    "punching_governing_ratio": 0.35116347349815413,
+    "punching_governing_equation": "11-43",
+    "punching_bo_m": 3.0238,
+    "punching_has_moment_transfer": false,
+    "punching_amplification": null,
+    "rebar_x_label": "1/2\" @ 15.0 cm",
+    "rebar_y_label": "1/2\" @ 15.0 cm",
+    "top_rebar_x_label": null,
+    "top_rebar_y_label": null,
+    "short_direction": {
+     "is_square": false,
+     "beta": 1.3870967741935483,
+     "gamma_s": 0.8378378378378379,
+     "bands": [
+      {
+       "name": "franja central (ancho = lado corto)",
+       "width_m": 1.55,
+       "As_required_cm2": 14.410810810810814,
+       "As_min_cm2": 12.400000000000002,
+       "topped_up": false
+      },
+      {
+       "name": "franjas exteriores (suma de ambos lados)",
+       "width_m": 0.5999999999999999,
+       "As_required_cm2": 4.799999999999999,
+       "As_min_cm2": 4.799999999999999,
+       "topped_up": true
+      }
+     ],
+     "note": "Reparto §15.4.4: gamma_s=0.8378 del acero en la franja central de 1.55 m; el resto en 0.60 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+     "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+    },
+    "stability": {
+     "sliding_status": "PASS",
+     "sliding_FS": null,
+     "sliding_FS_required": null,
+     "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+     "sliding_governing_combo": null,
+     "overturning_x_status": "PASS",
+     "overturning_x_FS": null,
+     "overturning_y_status": "PASS",
+     "overturning_y_FS": null,
+     "overturning_message_x": "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "overturning_message_y": "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "pivot_description": "No aplicable",
+     "missing_parameters": [],
+     "overturning_x_FS_required": null,
+     "overturning_y_FS_required": null,
+     "overturning_x_governing_combo": null,
+     "overturning_y_governing_combo": null,
+     "overturning_x_envelope_reading": "TOTAL",
+     "overturning_y_envelope_reading": "TOTAL",
+     "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+    },
+    "governing_combos": {
+     "contact_pressure": "S1",
+     "flexure_x": "U1",
+     "flexure_y": "U1",
+     "shear_x": "U1",
+     "shear_y": "U1",
+     "punching": "U1"
+    },
+    "discard_reasons": []
+   }
+  ],
+  "discarded": [
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 133
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+    "count": 47
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 26
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 93 mm.",
+    "count": 15
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 43 mm.",
+    "count": 15
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 143 mm.",
+    "count": 15
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 93 mm.",
+    "count": 15
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 143 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 193 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 43 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 243 mm.",
+    "count": 11
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 193 mm.",
+    "count": 11
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 425 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 475 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 425 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 155 mm.",
+    "count": 1
+   }
+  ]
+ },
+ "PACH_Z2:verificar": {
+  "status": 200,
+  "top": [],
+  "discarded": [
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 1
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 18 mm.",
+    "count": 1
+   }
+  ]
+ },
+ "PACH_Z2:buscar": {
+  "status": 200,
+  "top": [
+   {
+    "id": "ALT-052",
+    "rank": 1,
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "B_m": 2.35,
+    "L_m": 1.45,
+    "h_m": 0.4,
+    "d_m": 0.30595,
+    "cover_mm": 75.0,
+    "concrete_volume_m3": 1.3630000000000002,
+    "steel_mass_kg": 43.34142000000001,
+    "top_steel_mass_kg": null,
+    "footing_area_m2": 3.4075,
+    "excavation_volume_m3": 6.133500000000001,
+    "constructive_complexity": 1.4,
+    "self_weight_kN": 116.28823636499999,
+    "qmax_kPa": 137.6581692743947,
+    "qmin_kPa": 137.6581692743947,
+    "qavg_kPa": 137.6581692743947,
+    "within_kern": true,
+    "ex_m": 0.0,
+    "ey_m": 0.0,
+    "Mu_x_kNm": 45.22290222401596,
+    "Mu_y_kNm": 47.81346125266161,
+    "As_req_x_cm2": 4.030533455314266,
+    "As_req_y_cm2": 4.24536156866746,
+    "As_min_x_cm2": 11.6,
+    "As_min_y_cm2": 18.8,
+    "shear_x_ratio": 0.25317859341350596,
+    "shear_y_ratio": 0.16119392788033263,
+    "punching_ratio": 0.2481640254679825,
+    "punching_governing_ratio": 0.2481640254679825,
+    "punching_governing_equation": "11-41",
+    "punching_bo_m": 4.1238,
+    "punching_has_moment_transfer": false,
+    "punching_amplification": null,
+    "rebar_x_label": "1/2\" @ 15.0 cm",
+    "rebar_y_label": "1/2\" @ 15.0 cm",
+    "top_rebar_x_label": null,
+    "top_rebar_y_label": null,
+    "short_direction": {
+     "is_square": false,
+     "beta": 1.620689655172414,
+     "gamma_s": 0.7631578947368421,
+     "bands": [
+      {
+       "name": "franja central (ancho = lado corto)",
+       "width_m": 1.45,
+       "As_required_cm2": 14.347368421052634,
+       "As_min_cm2": 11.6,
+       "topped_up": false
+      },
+      {
+       "name": "franjas exteriores (suma de ambos lados)",
+       "width_m": 0.9000000000000001,
+       "As_required_cm2": 7.200000000000002,
+       "As_min_cm2": 7.200000000000002,
+       "topped_up": true
+      }
+     ],
+     "note": "Reparto §15.4.4: gamma_s=0.7632 del acero en la franja central de 1.45 m; el resto en 0.90 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+     "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+    },
+    "stability": {
+     "sliding_status": "PASS",
+     "sliding_FS": null,
+     "sliding_FS_required": null,
+     "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+     "sliding_governing_combo": null,
+     "overturning_x_status": "PASS",
+     "overturning_x_FS": null,
+     "overturning_y_status": "PASS",
+     "overturning_y_FS": null,
+     "overturning_message_x": "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "overturning_message_y": "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "pivot_description": "No aplicable",
+     "missing_parameters": [],
+     "overturning_x_FS_required": null,
+     "overturning_y_FS_required": null,
+     "overturning_x_governing_combo": null,
+     "overturning_y_governing_combo": null,
+     "overturning_x_envelope_reading": "TOTAL",
+     "overturning_y_envelope_reading": "TOTAL",
+     "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+    },
+    "governing_combos": {
+     "contact_pressure": "S1",
+     "flexure_x": "U1",
+     "flexure_y": "U1",
+     "shear_x": "U1",
+     "shear_y": "U1",
+     "punching": "U1"
+    },
+    "discard_reasons": []
+   }
+  ],
+  "discarded": [
+   {
+    "reason": "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+    "count": 179
+   },
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 99
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 400 mm.",
+    "count": 24
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 450 mm.",
+    "count": 21
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 500 mm.",
+    "count": 18
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 550 mm.",
+    "count": 15
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 418 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 93 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 43 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 368 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 318 mm.",
+    "count": 12
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 600 mm.",
+    "count": 12
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 268 mm.",
+    "count": 10
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 218 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 650 mm.",
+    "count": 8
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 168 mm.",
+    "count": 8
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 118 mm.",
+    "count": 7
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 68 mm.",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 700 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 25 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 18 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 75 mm.",
+    "count": 4
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 125 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 175 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 480 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 750 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 380 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 225 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 155 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 100 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 425 mm.",
+    "count": 1
+   }
+  ]
+ },
+ "PACH_Z3:verificar": {
+  "status": 200,
+  "top": [],
+  "discarded": [
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 1
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+    "count": 1
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 118 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 68 mm.",
+    "count": 1
+   }
+  ]
+ },
+ "PACH_Z3:buscar": {
+  "status": 200,
+  "top": [
+   {
+    "id": "ALT-001",
+    "rank": 1,
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "B_m": 1.55,
+    "L_m": 1.45,
+    "h_m": 0.4,
+    "d_m": 0.30595,
+    "cover_mm": 75.0,
+    "concrete_volume_m3": 0.899,
+    "steel_mass_kg": 28.657995,
+    "top_steel_mass_kg": null,
+    "footing_area_m2": 2.2475,
+    "excavation_volume_m3": 4.0455000000000005,
+    "constructive_complexity": 1.4,
+    "self_weight_kN": 76.700751645,
+    "qmax_kPa": 114.51658268409342,
+    "qmin_kPa": 114.51658268409342,
+    "qavg_kPa": 114.51658268409342,
+    "within_kern": true,
+    "ex_m": 0.0,
+    "ey_m": 0.0,
+    "Mu_x_kNm": 23.61077327204639,
+    "Mu_y_kNm": 25.239102463221972,
+    "As_req_x_cm2": 2.0934619787802116,
+    "As_req_y_cm2": 2.237838666971948,
+    "As_min_x_cm2": 11.6,
+    "As_min_y_cm2": 12.400000000000002,
+    "shear_x_ratio": 0.12900560064640754,
+    "shear_y_ratio": 0.12900560064640754,
+    "punching_ratio": 0.16841424292891974,
+    "punching_governing_ratio": 0.16841424292891974,
+    "punching_governing_equation": "11-43",
+    "punching_bo_m": 3.0238,
+    "punching_has_moment_transfer": false,
+    "punching_amplification": null,
+    "rebar_x_label": "1/2\" @ 15.0 cm",
+    "rebar_y_label": "1/2\" @ 15.0 cm",
+    "top_rebar_x_label": null,
+    "top_rebar_y_label": null,
+    "short_direction": {
+     "is_square": false,
+     "beta": 1.0689655172413794,
+     "gamma_s": 0.9666666666666666,
+     "bands": [
+      {
+       "name": "franja central (ancho = lado corto)",
+       "width_m": 1.45,
+       "As_required_cm2": 11.986666666666666,
+       "As_min_cm2": 11.6,
+       "topped_up": false
+      },
+      {
+       "name": "franjas exteriores (suma de ambos lados)",
+       "width_m": 0.10000000000000009,
+       "As_required_cm2": 0.8000000000000007,
+       "As_min_cm2": 0.8000000000000007,
+       "topped_up": true
+      }
+     ],
+     "note": "Reparto §15.4.4: gamma_s=0.9667 del acero en la franja central de 1.45 m; el resto en 0.10 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+     "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+    },
+    "stability": {
+     "sliding_status": "PASS",
+     "sliding_FS": null,
+     "sliding_FS_required": null,
+     "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+     "sliding_governing_combo": null,
+     "overturning_x_status": "PASS",
+     "overturning_x_FS": null,
+     "overturning_y_status": "PASS",
+     "overturning_y_FS": null,
+     "overturning_message_x": "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "overturning_message_y": "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "pivot_description": "No aplicable",
+     "missing_parameters": [],
+     "overturning_x_FS_required": null,
+     "overturning_y_FS_required": null,
+     "overturning_x_governing_combo": null,
+     "overturning_y_governing_combo": null,
+     "overturning_x_envelope_reading": "TOTAL",
+     "overturning_y_envelope_reading": "TOTAL",
+     "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+    },
+    "governing_combos": {
+     "contact_pressure": "S1",
+     "flexure_x": "U1",
+     "flexure_y": "U1",
+     "shear_x": "U1",
+     "shear_y": "U1",
+     "punching": "U1"
+    },
+    "discard_reasons": []
+   }
+  ],
+  "discarded": [
+   {
+    "reason": "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+    "count": 490
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 399
+   },
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 286
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 155 mm.",
+    "count": 34
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 130 mm.",
+    "count": 34
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 130 mm.",
+    "count": 32
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 180 mm.",
+    "count": 32
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 155 mm.",
+    "count": 29
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 205 mm.",
+    "count": 29
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 230 mm.",
+    "count": 26
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 180 mm.",
+    "count": 26
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 255 mm.",
+    "count": 23
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 205 mm.",
+    "count": 23
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 268 mm.",
+    "count": 22
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 243 mm.",
+    "count": 22
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 318 mm.",
+    "count": 22
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 293 mm.",
+    "count": 22
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 293 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 218 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 343 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 268 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 280 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 230 mm.",
+    "count": 20
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 193 mm.",
+    "count": 19
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 243 mm.",
+    "count": 19
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 318 mm.",
+    "count": 18
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 368 mm.",
+    "count": 18
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 168 mm.",
+    "count": 17
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 218 mm.",
+    "count": 17
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 393 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 343 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 143 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 193 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 305 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 255 mm.",
+    "count": 16
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 118 mm.",
+    "count": 14
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 168 mm.",
+    "count": 14
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 93 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 330 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 143 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 280 mm.",
+    "count": 13
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 68 mm.",
+    "count": 12
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 118 mm.",
+    "count": 12
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 43 mm.",
+    "count": 11
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 93 mm.",
+    "count": 11
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 18 mm.",
+    "count": 10
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 68 mm.",
+    "count": 10
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 355 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 30 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 5 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 43 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 18 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 305 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 5 mm.",
+    "count": 9
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 55 mm.",
+    "count": 8
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 30 mm.",
+    "count": 8
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 105 mm.",
+    "count": 7
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 80 mm.",
+    "count": 7
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 80 mm.",
+    "count": 7
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 55 mm.",
+    "count": 7
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 380 mm.",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 105 mm.",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 330 mm.",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 405 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 355 mm.",
+    "count": 2
+   }
+  ]
+ },
+ "AGUILAR_P1:verificar": {
+  "status": 200,
+  "top": [
+   {
+    "id": "ALT-001",
+    "rank": 1,
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "B_m": 2.8,
+    "L_m": 4.1,
+    "h_m": 1.0,
+    "d_m": 0.8932,
+    "cover_mm": 75.0,
+    "concrete_volume_m3": 11.479999999999999,
+    "steel_mass_kg": 463.79605499999997,
+    "top_steel_mass_kg": null,
+    "footing_area_m2": 11.479999999999999,
+    "excavation_volume_m3": 11.479999999999999,
+    "constructive_complexity": 3.5,
+    "self_weight_kN": 270.19282079999994,
+    "qmax_kPa": 412.47043256097567,
+    "qmin_kPa": 412.47043256097567,
+    "qavg_kPa": 412.47043256097567,
+    "within_kern": true,
+    "ex_m": 0.0,
+    "ey_m": 0.0,
+    "Mu_x_kNm": 1473.1834745214842,
+    "Mu_y_kNm": 2575.5558891146334,
+    "As_req_x_cm2": 45.14823793434751,
+    "As_req_y_cm2": 80.8634419350538,
+    "As_min_x_cm2": 81.99999999999999,
+    "As_min_y_cm2": 56.0,
+    "shear_x_ratio": 0.22471125100283618,
+    "shear_y_ratio": 0.8790688628532002,
+    "punching_ratio": 0.8336203716376038,
+    "punching_governing_ratio": 0.8336203716376038,
+    "punching_governing_equation": "11-43",
+    "punching_bo_m": 5.6728000000000005,
+    "punching_has_moment_transfer": false,
+    "punching_amplification": null,
+    "rebar_x_label": "3/4\" @ 12.5 cm",
+    "rebar_y_label": "1\" @ 17.5 cm",
+    "top_rebar_x_label": null,
+    "top_rebar_y_label": null,
+    "short_direction": {
+     "is_square": false,
+     "beta": 1.4642857142857142,
+     "gamma_s": 0.8115942028985507,
+     "bands": [
+      {
+       "name": "franja central (ancho = lado corto)",
+       "width_m": 2.8,
+       "As_required_cm2": 66.55072463768114,
+       "As_min_cm2": 56.0,
+       "topped_up": false
+      },
+      {
+       "name": "franjas exteriores (suma de ambos lados)",
+       "width_m": 1.2999999999999998,
+       "As_required_cm2": 26.0,
+       "As_min_cm2": 26.0,
+       "topped_up": true
+      }
+     ],
+     "note": "Reparto §15.4.4: gamma_s=0.8116 del acero en la franja central de 2.80 m; el resto en 1.30 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+     "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+    },
+    "stability": {
+     "sliding_status": "PASS",
+     "sliding_FS": null,
+     "sliding_FS_required": null,
+     "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+     "sliding_governing_combo": null,
+     "overturning_x_status": "PASS",
+     "overturning_x_FS": null,
+     "overturning_y_status": "PASS",
+     "overturning_y_FS": null,
+     "overturning_message_x": "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "overturning_message_y": "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "pivot_description": "No aplicable",
+     "missing_parameters": [],
+     "overturning_x_FS_required": null,
+     "overturning_y_FS_required": null,
+     "overturning_x_governing_combo": null,
+     "overturning_y_governing_combo": null,
+     "overturning_x_envelope_reading": "TOTAL",
+     "overturning_y_envelope_reading": "TOTAL",
+     "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+    },
+    "governing_combos": {
+     "contact_pressure": "S1",
+     "flexure_x": "U1",
+     "flexure_y": "U1",
+     "shear_x": "U1",
+     "shear_y": "U1",
+     "punching": "U1"
+    },
+    "discard_reasons": []
+   }
+  ],
+  "discarded": []
+ },
+ "AGUILAR_P1:buscar": {
+  "status": 200,
+  "top": [
+   {
+    "id": "ALT-003",
+    "rank": 1,
+    "status": "NO VERIFICADO",
+    "status_label": "NO VERIFICADA",
+    "B_m": 2.45,
+    "L_m": 3.25,
+    "h_m": 0.9,
+    "d_m": 0.7995500000000001,
+    "cover_mm": 75.0,
+    "concrete_volume_m3": 7.166250000000001,
+    "steel_mass_kg": 291.34568500000006,
+    "top_steel_mass_kg": null,
+    "footing_area_m2": 7.9625,
+    "excavation_volume_m3": 7.9625,
+    "constructive_complexity": 2.9,
+    "self_weight_kN": 182.7199544625,
+    "qmax_kPa": 583.6970423186813,
+    "qmin_kPa": 583.6970423186813,
+    "qavg_kPa": 583.6970423186813,
+    "within_kern": true,
+    "ex_m": 0.0,
+    "ey_m": 0.0,
+    "Mu_x_kNm": 1200.5795765553573,
+    "Mu_y_kNm": 1895.9717423281247,
+    "As_req_x_cm2": 41.27870172642322,
+    "As_req_y_cm2": 66.63643270327483,
+    "As_min_x_cm2": 58.50000000000001,
+    "As_min_y_cm2": 44.10000000000001,
+    "shear_x_ratio": 0.23490870325688715,
+    "shear_y_ratio": 0.898492610762217,
+    "punching_ratio": 0.942570157108428,
+    "punching_governing_ratio": 0.942570157108428,
+    "punching_governing_equation": "11-43",
+    "punching_bo_m": 5.2982000000000005,
+    "punching_has_moment_transfer": false,
+    "punching_amplification": null,
+    "rebar_x_label": "5/8\" @ 10.0 cm",
+    "rebar_y_label": "3/4\" @ 10.0 cm",
+    "top_rebar_x_label": null,
+    "top_rebar_y_label": null,
+    "short_direction": {
+     "is_square": false,
+     "beta": 1.3265306122448979,
+     "gamma_s": 0.8596491228070176,
+     "bands": [
+      {
+       "name": "franja central (ancho = lado corto)",
+       "width_m": 2.45,
+       "As_required_cm2": 50.28947368421054,
+       "As_min_cm2": 44.10000000000001,
+       "topped_up": false
+      },
+      {
+       "name": "franjas exteriores (suma de ambos lados)",
+       "width_m": 0.7999999999999998,
+       "As_required_cm2": 14.399999999999997,
+       "As_min_cm2": 14.399999999999997,
+       "topped_up": true
+      }
+     ],
+     "note": "Reparto §15.4.4: gamma_s=0.8596 del acero en la franja central de 2.45 m; el resto en 0.80 m exteriores. Las franjas exteriores se elevaron a la cuantía mínima de §9.7 (interacción no resuelta por la norma -- decisión conservadora, ver módulo).",
+     "code_reference": "E.060 §15.4.4 y ec. 15-1; mínimos por §9.7 vía §10.6"
+    },
+    "stability": {
+     "sliding_status": "PASS",
+     "sliding_FS": null,
+     "sliding_FS_required": null,
+     "sliding_message": "No aplicable: ninguna combinación de servicio declara fuerzas horizontales.",
+     "sliding_governing_combo": null,
+     "overturning_x_status": "PASS",
+     "overturning_x_FS": null,
+     "overturning_y_status": "PASS",
+     "overturning_y_FS": null,
+     "overturning_message_x": "No aplicable en el eje X: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "overturning_message_y": "No aplicable en el eje Y: la resultante no produce momento ni fuerza horizontal en esa dirección.",
+     "pivot_description": "No aplicable",
+     "missing_parameters": [],
+     "overturning_x_FS_required": null,
+     "overturning_y_FS_required": null,
+     "overturning_x_governing_combo": null,
+     "overturning_y_governing_combo": null,
+     "overturning_x_envelope_reading": "TOTAL",
+     "overturning_y_envelope_reading": "TOTAL",
+     "criterion_note": "CRITERIO DE DISEÑO ADOPTADO POR EL PROYECTO (D10-2b), no exigencia textual de la norma: el programa exige FS >= 1,50 al volteo —incluido el volteo con acción sísmica— y FS >= 1,50 al deslizamiento. Valores identificados en las fuentes: E.020 art. 21 pide 1,50 al volteo (coincide); E.030 art. 64.2 pide 1,20 al volteo sísmico y E.020 art. 22.1 pide 1,25 al deslizamiento (en ambos el criterio adoptado es MÁS ESTRICTO que la norma). Un FS declarado por el proyectista sustituye siempre al adoptado. El momento volcador incluye el término P·offset de la columna descentrada (FORMULACION_VOLTEO): es el mismo término que la presión de contacto ya usaba en ex = (M + P·offset)/(P + W), de modo que las dos verificaciones reducen la resultante igual. CONVENCIÓN ADOPTADA: el término se lleva al miembro volcador y el estabilizador se mantiene en N·dim/2; no equivale a acortar el brazo de la carga —un cociente no es invariante al cambiar un término de miembro— y es la escritura más estricta de las dos. Es una hipótesis de modelación declarada, no una exigencia normativa. Con la columna centrada el término es nulo y la formulación se reduce a |M|. CRITERIO DEL PROGRAMA (pendiente 7, opción B): el momento volcador se toma como la ENVOLVENTE de dos lecturas —con la carga total y con solo la parte estabilizante (E.020 art. 20.1)—, porque la excentricidad de una carga no muerta puede reducir el momento total y enmascarar el volcamiento. No es una exigencia normativa: E.020 art. 20.1 dice qué estabiliza, no cómo tratar la excentricidad de lo demás."
+    },
+    "governing_combos": {
+     "contact_pressure": "S1",
+     "flexure_x": "U1",
+     "flexure_y": "U1",
+     "shear_x": "U1",
+     "shear_y": "U1",
+     "punching": "U1"
+    },
+    "discard_reasons": []
+   }
+  ],
+  "discarded": [
+   {
+    "reason": "qmax > qadm en la combinación de servicio gobernante \"S1\".",
+    "count": 78
+   },
+   {
+    "reason": "Cortante unidireccional X no cumple.",
+    "count": 77
+   },
+   {
+    "reason": "Cortante unidireccional Y no cumple.",
+    "count": 77
+   },
+   {
+    "reason": "Punzonamiento no cumple.",
+    "count": 76
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección Y puede desarrollarse en la longitud disponible.",
+    "count": 74
+   },
+   {
+    "reason": "Ninguna opción de armado en dirección X puede desarrollarse en la longitud disponible.",
+    "count": 72
+   },
+   {
+    "reason": "No se encontró combinación de acero práctica que cumpla As requerido en dirección Y.",
+    "count": 29
+   },
+   {
+    "reason": "No cumple peralte mínimo E.060 §15.7 (magnitud gobernante 0.273 m < 0.300 m).",
+    "count": 28
+   },
+   {
+    "reason": "Flexión Y no cumple.",
+    "count": 27
+   },
+   {
+    "reason": "No se encontró combinación de acero práctica que cumpla As requerido en dirección X.",
+    "count": 27
+   },
+   {
+    "reason": "Flexión X no cumple.",
+    "count": 26
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 323 mm.",
+    "count": 8
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 298 mm.",
+    "count": 7
+   },
+   {
+    "reason": "No cumple peralte mínimo E.060 §15.7 (magnitud gobernante 0.282 m < 0.300 m).",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 423 mm.",
+    "count": 6
+   },
+   {
+    "reason": "No cumple peralte mínimo E.060 §15.7 (magnitud gobernante 0.300 m < 0.300 m).",
+    "count": 6
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 598 mm.",
+    "count": 5
+   },
+   {
+    "reason": "No cumple peralte mínimo E.060 §15.7 (magnitud gobernante 0.277 m < 0.300 m).",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 498 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 250 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 398 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 225 mm.",
+    "count": 5
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 623 mm.",
+    "count": 4
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 523 mm.",
+    "count": 4
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 708 mm.",
+    "count": 4
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 608 mm.",
+    "count": 4
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 80 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 808 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 150 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 733 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 633 mm.",
+    "count": 3
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 125 mm.",
+    "count": 3
+   },
+   {
+    "reason": "No cumple peralte mínimo E.060 §15.7 (magnitud gobernante 0.287 m < 0.300 m).",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 350 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 833 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 1110 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 1135 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 1010 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 325 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 533 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 55 mm.",
+    "count": 2
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 908 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 1310 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 933 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 1210 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 1335 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 1235 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 223 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 1035 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección X: faltan 935 mm.",
+    "count": 1
+   },
+   {
+    "reason": "Longitud de desarrollo insuficiente en dirección Y: faltan 508 mm.",
+    "count": 1
+   }
+  ]
+ }
+}
