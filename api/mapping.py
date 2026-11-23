@@ -241,6 +241,15 @@ def build_search(
     )
 
 
+def declared_faces(search, units):
+    """M7: el armado declarado de la combinada o la corrida, en SI. None si no se declaró nada."""
+    from engine.reinforcement.declared_reinforcement import DeclaredFaces
+
+    caras = {campo: declared_bar(getattr(search, f"declared_{campo}"), units)
+             for campo in ("bottom_longitudinal", "top_longitudinal", "transverse")}
+    return DeclaredFaces(**caras) if any(v is not None for v in caras.values()) else None
+
+
 def declared_bar(dto, units):
     """M7: la barra declarada, con la separación en SI. None si no se declaró."""
     if dto is None:

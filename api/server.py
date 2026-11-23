@@ -214,6 +214,7 @@ _CAMPOS_ADITIVOS = {
     "steel_grade", "hook_type_longitudinal", "hook_type_transverse",
     # M7 (2026-11-23): armado declarado.
     "declared_rebar_x", "declared_rebar_y",
+    "declared_bottom_longitudinal", "declared_top_longitudinal", "declared_transverse",
 }
 
 
@@ -736,6 +737,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 site_limits=limites,
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
                 bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
+                declared=mapping.declared_faces(s, units),
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -783,6 +785,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 longitudinal_direction=s.longitudinal_direction, site_limits=limites,
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
                 bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
+                declared=mapping.declared_faces(s, units),
             )
         else:
             params, resultado = _barrer(rangos)
@@ -1113,6 +1116,7 @@ def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
         self_weight_dead_load_factor=request.search.self_weight_dead_load_factor,
         strip=strip,
         bottom_hooks=(request.search.hook_type_longitudinal, request.search.hook_type_transverse),
+        declared=mapping.declared_faces(request.search, units),
     )
     return HTMLResponse(
         render_combined_report_html(

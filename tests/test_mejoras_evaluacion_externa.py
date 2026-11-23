@@ -252,3 +252,35 @@ def test_m7_aislada_un_armado_declarado_insuficiente_rechaza_la_alternativa(cli)
 def test_m7_aislada_las_dos_direcciones_o_ninguna(cli):
     r = cli.post("/api/design", json=pachitea_z1(search={"declared_rebar_x": {"designation": '1/2"', "spacing_m": 0.15}}))
     assert r.status_code == 422 and "X e Y" in r.text
+
+
+def test_m7_combinada_el_armado_declarado_se_usa_y_se_verifica():
+    from tests.test_api_combined_phase2 import _con_barra, _design, _request
+    req = _con_barra(_request())
+    req["search"] = {**req["search"], "declared_bottom_longitudinal": {"designation": '1"', "spacing_m": 0.10},
+                     "declared_transverse": {"designation": '1"', "spacing_m": 0.10}}
+    t = _design(req)["top"][0]
+    assert t["bottom_face"]["bar_designation"] == '1"' and t["bottom_face"]["spacing_m"] == 0.10
+    traza = {e["id"]: e for e in t["trace"]}
+    for i in ("flexure_bottom", "transverse_strip_C1", "transverse_strip_C2", "transverse_outside_strips"):
+        assert traza[i]["status"] == "PASS" and any("DECLARADO" in h for h in traza[i]["hypotheses"]), i
+    # φMn de la franja de C2 a mano: 12 barras de 1" (5,10 cm²) en 1,167 m; d = 750 − 75 − 25,4/2 mm.
+    n, b, d = int(1.167 / 0.10) + 1, 1167.0, 750 - 75 - 25.4 / 2
+    As, fy, fc = n * 510.0, 420.0, 21.0
+    a = As * fy / (0.85 * fc * b)
+    assert any(f"φMn = {0.9 * As * fy * (d - a / 2) / 1e6:.2f}" in h for h in traza["transverse_strip_C2"]["hypotheses"])
+
+
+def test_m7_combinada_y_corrida_un_declarado_insuficiente_se_rechaza_y_se_dice():
+    from tests.test_api_combined_phase2 import _con_barra, _design, _request
+    from tests.test_fase13_corrida import _peticion
+    req = _con_barra(_request())
+    req["search"] = {**req["search"], "declared_transverse": {"designation": '3/4"', "spacing_m": 0.20}}
+    j = _design(req)
+    assert j["top"] == [] and any(g["aspect"] == "armado_declarado" for g in j["discard_groups"])
+    p = _peticion()
+    p["search"] = {**p["search"], "declared_transverse": {"designation": '1/2"', "spacing_m": 0.15}}
+    from fastapi.testclient import TestClient
+    j = TestClient(app).post("/api/design-strip", json=p).json()
+    # 1/2" @ 0,15 = 8,6 cm²/m < ρ·h = 0,0018·50 = 9,0 cm²/m: ninguna corrida.
+    assert j["top"] == [] and any(g["aspect"] == "armado_declarado" for g in j["discard_groups"])

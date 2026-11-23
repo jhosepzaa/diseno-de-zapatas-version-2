@@ -113,6 +113,7 @@ from engine.foundation.shear_oneway import (
     check_shear_oneway,
     shear_force_at_d_from_face,
 )
+from engine.reinforcement.declared_reinforcement import DECLARED_DISCARD, DeclaredFaces, declared_failure
 from engine.reinforcement.face_reinforcement import (
     TWO_FACE_MIN_REFERENCE,
     FaceRebar,
@@ -408,6 +409,7 @@ def _longitud_union(intervalos: list[tuple[float, float]]) -> float:
 def _transverse_outside_strips(
     layout, tiras, transversal: str, dim_transversal: float, h_m: float, cover_m: float,
     concrete, steel, code, hook_type: str = "ninguno", extra_intervals: list | None = None,
+    declared=None,
 ) -> "TransverseOutsideStrips | None":
     """D-1c: el mínimo de §15.10.4 → §10.5.4 → §9.7 en la longitud fuera de las franjas."""
     from engine.reinforcement.rebar_geometry import development_length_available
@@ -441,7 +443,7 @@ def _transverse_outside_strips(
     rb = select_face_rebar(
         "inferior", As_min, width_m=L_fuera, h_m=h_m, cover_m=cover_m,
         fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
-        hook_type=hook_type,
+        hook_type=hook_type, declared=declared,
     )
     return TransverseOutsideStrips(
         length_m=L_fuera, rho_min=rho, As_min_m2=As_min, rebar=rb, status=rb.status,
@@ -781,8 +783,12 @@ def solve_combined_footing(
     strip: StripDeclaration | None = None,
     bottom_hooks: tuple[str, str] = ("ninguno", "ninguno"),
     axis_rows: list | None = None,
+    declared: "DeclaredFaces | None" = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
+
+    `declared` (M7, 2026-11-23): armado DECLARADO de la cara inferior y superior longitudinal y del transversal
+    (franjas, corrida por metro y mínimo fuera de las franjas). Se verifica; lo no declarado lo elige el motor.
 
     `bottom_hooks` = ganchos DECLARADOS de la parrilla inferior, (longitudinal, transversal). Nunca se
     suponen; sin declarar, barra recta, como siempre. Es la regla de la aislada y la conectada
@@ -1370,6 +1376,9 @@ def solve_combined_footing(
             fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
             calculated_tension=cara.face != "superior" or hay_negativo,
             hook_type=bottom_hooks[0] if cara.face == "inferior" else "ninguno",
+            declared=(None if declared is None else
+                      declared.bottom_longitudinal if cara.face == "inferior" else declared.top_longitudinal),
+            Mu_kNm=cara.Mu_kNm, code=code,
         )
 
     for etiqueta, cara in (("flexure_bottom", bottom), ("flexure_top", top)):
@@ -1406,7 +1415,11 @@ def solve_combined_footing(
                 ),
             )
         )
-        if cara.status is CheckStatus.FAIL:
+        falla_declarada = declared_failure(cara.rebar.note) if cara.rebar is not None else None
+        if falla_declarada is not None:
+            descartar(etiqueta, "armado_declarado", cara.face,
+                      f"Flexión longitudinal, cara {cara.face}: {DECLARED_DISCARD}.")
+        elif cara.status is CheckStatus.FAIL:
             descartar(etiqueta, "seccion", cara.face,
                       f"Flexión longitudinal, cara {cara.face}: sección insuficiente.")
         if cara.rebar is not None and not cara.rebar.development_ok:
@@ -1538,6 +1551,7 @@ def solve_combined_footing(
                 "inferior", res.As_design_m2, width_m=largo_c, h_m=h_m, cover_m=cover_bottom_m,
                 fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
                 available_length_m=max(c_cara - cover_bottom_m, 0.0),
+                declared=declared.transverse if declared is not None else None, Mu_kNm=Mu_total, code=code,
             )
             if res.As_design_m2 == res.As_design_m2 else None
         )
@@ -1578,7 +1592,9 @@ def solve_combined_footing(
             ))
         if estado_tira is CheckStatus.FAIL:
             motivo, aspecto = "sección insuficiente", "seccion"
-            if armado is not None and not armado.development_ok:
+            if armado is not None and declared_failure(armado.note) is not None:
+                motivo, aspecto = DECLARED_DISCARD, "armado_declarado"
+            elif armado is not None and not armado.development_ok:
                 aspecto = "longitud_desarrollo"
                 motivo = (
                     f"longitud de desarrollo insuficiente ({armado.ld_required_m * 100:.1f} cm "
@@ -1655,6 +1671,7 @@ def solve_combined_footing(
                 cover_m=cover_bottom_m, fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
                 available_length_m=max(voladizo - (b_col - b_sec) / 2.0 - cover_bottom_m, 0.0),
                 hook_type=bottom_hooks[1],
+                declared=declared.transverse if declared is not None else None, Mu_kNm=Mu, code=code,
             )
             if res.As_design_m2 == res.As_design_m2
             else None
@@ -1698,7 +1715,9 @@ def solve_combined_footing(
         )
         if estado_franja is CheckStatus.FAIL:
             motivo, aspecto = "sección insuficiente", "seccion"
-            if armado_franja is not None and not armado_franja.development_ok:
+            if armado_franja is not None and declared_failure(armado_franja.note) is not None:
+                motivo, aspecto = DECLARED_DISCARD, "armado_declarado"
+            elif armado_franja is not None and not armado_franja.development_ok:
                 aspecto = "longitud_desarrollo"
                 motivo = (
                     f"longitud de desarrollo insuficiente "
@@ -1722,7 +1741,7 @@ def solve_combined_footing(
     # En la corrida el armado transversal corre en toda la longitud: no hay nada fuera.
     fuera = None if strip is not None else _transverse_outside_strips(
         layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
-        hook_type=bottom_hooks[1],
+        hook_type=bottom_hooks[1], declared=declared.transverse if declared is not None else None,
         extra_intervals=[(f.tramo[0] - layout.longitudinal_length_m / 2.0,
                           f.tramo[1] - layout.longitudinal_length_m / 2.0) for f in axis_rows or []],
     )
@@ -1748,7 +1767,9 @@ def solve_combined_footing(
         )
         if fuera.status is CheckStatus.FAIL:
             motivo, aspecto = "sección insuficiente", "seccion"
-            if rb is not None and not rb.development_ok:
+            if rb is not None and declared_failure(rb.note) is not None:
+                motivo, aspecto = DECLARED_DISCARD, "armado_declarado"
+            elif rb is not None and not rb.development_ok:
                 aspecto = "longitud_desarrollo"
                 motivo = (
                     f"longitud de desarrollo insuficiente ({rb.ld_required_m * 100:.1f} cm "

@@ -13,7 +13,7 @@ tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita
 | M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Implementada |
 | M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Implementada |
 | M2 | «En el motor»: la corrida que no cumple L > 10B prueba la combinada bajo muro | Implementada |
-| M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Pendiente |
+| M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Implementada |
 | M3 | «Corrida y combinada»: sección T invertida | Pendiente |
 | M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Pendiente |
 
@@ -112,3 +112,24 @@ combinada, porque los anchos de la corrida no pasan de L/10. La traza lleva `str
 respuesta `designed_as = "combinada"` y `strip_fallback_note`. Si la combinada tampoco encuentra alternativa, se
 entrega la respuesta de la corrida con sus descartes y la nota de que se probó la combinada. Con corrida aceptada,
 nada cambia (`designed_as = "corrida"`).
+
+## M7 · Armado declarado
+
+`engine/reinforcement/declared_reinforcement.py`. Cuando el proyectista declara la barra y la separación, el motor
+no elige otra: la toma como el armado de la alternativa y la verifica con las MISMAS reglas con que elegiría una
+(n = máx(⌊ancho/s⌋ + 1, 2); As provisto ≥ As de diseño = máx(requerido, mínimo de §9.7); φMn ≥ Mu con
+`flexure.nominal_flexural_strength_kNm`, la forma directa de la ecuación de §10.2; separación entre la mínima de §7.6.1
+y la máxima de §9.7.3). El desarrollo lo verifica el mismo código que verifica la elegida. Si algo no cumple, la
+verificación es FAIL y la alternativa se rechaza, con un motivo que lo dice.
+
+- **Aislada:** `search.declared_rebar_x` y `declared_rebar_y`, la parrilla inferior, las dos direcciones o ninguna
+  (422). El d de la capa superior sale de las barras declaradas, sin punto fijo. Motivo de descarte: «El armado
+  declarado no cumple en dirección X/Y.». Pachitea Z-1 (1/2" @ 0,15 con Grado 60) se rechaza en Y: 15,48 < 15,75 cm².
+- **Combinada y corrida:** `search.declared_bottom_longitudinal`, `declared_top_longitudinal` y
+  `declared_transverse`, cada uno por separado; lo no declarado lo elige el motor. El transversal vale para las
+  franjas de columna, la corrida por metro y el mínimo fuera de las franjas (`select_face_rebar(declared=...)`).
+  Aspecto de descarte `armado_declarado`.
+- Fuera de alcance por ahora: el acero SUPERIOR de la aislada y el transversal superior de la combinada los sigue
+  diseñando el motor; las filas de eje (V3-g) y la conectada no reciben armado declarado.
+- La separación va en las unidades de longitud de la petición (`api/unit_fields.py`); los campos son aditivos
+  (`_CAMPOS_ADITIVOS`). En la pantalla, «Armado inferior X/Y» en la aislada y tres selectores en la combinada.

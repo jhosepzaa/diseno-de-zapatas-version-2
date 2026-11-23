@@ -37,6 +37,8 @@ usuario**. El motor no elige por él, y el valor adoptado queda en la traza.
 
 from __future__ import annotations
 
+import math
+
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -263,6 +265,9 @@ def select_face_rebar(
     available_length_m: float,
     hook_type: str = "ninguno",
     calculated_tension: bool = True,
+    declared: "DeclaredBar | None" = None,
+    Mu_kNm: float | None = None,
+    code=None,
 ) -> FaceRebar:
     """Selecciona el armado de una cara y verifica su separación máxima.
 
@@ -279,7 +284,21 @@ def select_face_rebar(
     supuesto: es el mismo motivo por el que existe la iteración de punto fijo de
     `effective_depth.py`. Un d calculado con una barra supuesta menor que la real
     queda del lado inseguro."""
-    seleccion = select_rebar(As_required_m2, width_m=width_m, h_m=h_m)
+    if declared is not None:
+        # M7 (2026-11-23): el armado declarado se verifica con las mismas reglas; no se elige otro. φMn con el d de
+        # la barra declarada, cuando quien llama da Mu y la norma.
+        from engine.foundation.flexure import nominal_flexural_strength_kNm
+        from engine.reinforcement.declared_reinforcement import declared_selection
+
+        phiMn = None
+        if Mu_kNm is not None and code is not None:
+            n = max(math.floor(width_m / declared.spacing_m + 1e-9) + 1, 2)
+            d_dec = effective_depth_for_face(face, h_m, cover_m, declared.diameter_mm / 1000.0)
+            phiMn = nominal_flexural_strength_kNm(n * _area_m2(declared.designation), width_m, d_dec, fc_MPa,
+                                                  fy_MPa, code)
+        seleccion = declared_selection(declared, As_required_m2, width_m, h_m, phiMn, Mu_kNm)
+    else:
+        seleccion = select_rebar(As_required_m2, width_m=width_m, h_m=h_m)
     db_m = seleccion.diameter_mm / 1000.0
     limite, ref = max_spacing_m(h_m)
     espaciamiento_ok = seleccion.spacing_m <= limite + 1e-9
@@ -349,3 +368,12 @@ def select_face_rebar(
             f"de {limite * 100:.1f} cm ({ref})."
         ),
     )
+
+
+def _area_m2(designation: str) -> float:
+    from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+
+    return rebar_by_designation(designation).area_mm2 / 1e6
+
+
+from engine.reinforcement.declared_reinforcement import DeclaredBar  # noqa: E402  (M7, anotación)

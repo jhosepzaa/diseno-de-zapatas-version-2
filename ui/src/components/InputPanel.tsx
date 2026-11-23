@@ -4,7 +4,7 @@ import { conDimension, conForma } from "../lib/columna";
 import type { DesignRequest, LoadCombinationInput, ReferenceData, UnitsInput } from "../lib/api";
 import LoadCasesEditor, { SelectorModoCargas, casosIniciales, definicionesIniciales, modoDeCargas, type ModoCargas } from "./LoadCasesEditor";
 import CargasPorTipo, { COMBINATION_SET, casosPorTipo } from "./CargasPorTipo";
-import { MaterialsPanel, Num, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { DeclaredBarField, MaterialsPanel, Num, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
 import { TOP_COVER_CASES } from "../lib/opcionesDeclaraciones";
 
 /**
@@ -395,6 +395,17 @@ export default function InputPanel({
             })}
           </div>
           <div className="hint">Los ganchos nunca se asumen: solo se consideran si Ud. los declara aquí. El de la barra superior se declara aparte del inferior.</div>
+          <div className="grid2">
+            {(["x", "y"] as const).map((eje) => {
+              const clave = eje === "x" ? "declared_rebar_x" : "declared_rebar_y";
+              return (
+                <DeclaredBarField key={eje} id={`ais-armado-${eje}`} label={`Armado inferior ${eje.toUpperCase()}`}
+                  value={value.search[clave]} catalog={reference?.rebar_catalog ?? []} unidad={value.units.length}
+                  onChange={(v) => setSearch({ [clave]: v })} />
+              );
+            })}
+          </div>
+          <div className="hint">Armado declarado (las dos direcciones o ninguna): se verifica As, φMn, separaciones y desarrollo; si no cumple, la alternativa se rechaza.</div>
           <div className="field" style={{ marginTop: 10 }}>
             <label>Recubrimiento de la cara superior (E.060 §7.7.1)</label>
             <select value={value.search.top_cover?.case ?? ""}

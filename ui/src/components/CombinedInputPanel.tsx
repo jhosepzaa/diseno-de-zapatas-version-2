@@ -13,7 +13,7 @@ import type {
   SoilInput,
   UnitsInput,
 } from "../lib/api";
-import { MaterialsPanel, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { DeclaredBarField, MaterialsPanel, ProjectPanel, SoilPanel, UnitsPanel } from "./SharedInputs";
 import LoadCasesEditor, {
   SelectorModoCargas,
   casosConEstructura,
@@ -419,6 +419,16 @@ export default function CombinedInputPanel({
               ))}
           </div>
           <div className="hint">El gancho nunca se supone (E.060 §15.6.2): sin declararlo, la barra es recta.</div>
+          <div className="grid2">
+            {([["declared_bottom_longitudinal", "Armado inferior longitudinal"],
+               ["declared_top_longitudinal", "Armado superior longitudinal"],
+               ["declared_transverse", "Armado transversal"]] as const).map(([campo, etiqueta]) => (
+              <DeclaredBarField key={campo} id={`comb-${campo}`} label={etiqueta} value={value.search[campo]}
+                catalog={reference?.rebar_catalog ?? []} unidad={u.length}
+                onChange={(v) => setSearch({ [campo]: v })} />
+            ))}
+          </div>
+          <div className="hint">Armado declarado: se verifica y no se sustituye; lo que no declare lo elige el programa.</div>
         </div>
       </div>
 

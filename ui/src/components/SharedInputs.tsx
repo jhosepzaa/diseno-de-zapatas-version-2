@@ -346,3 +346,27 @@ export function SteelGradeField({ value, onChange, prefijo = "" }: {
     </div>
   );
 }
+
+/** M7 (2026-11-23): un armado declarado. «Lo elige el programa» = sin declarar. Se verifica (As, φMn,
+ *  separaciones y desarrollo) y, si no cumple, la alternativa se rechaza: el programa no elige otro. */
+export function DeclaredBarField({ label, value, catalog, unidad, onChange, id }: {
+  label: string; value: { designation: string; spacing_m: number } | null | undefined;
+  catalog: { designation: string }[]; unidad: string; id: string;
+  onChange: (v: { designation: string; spacing_m: number } | null) => void;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value?.designation ?? ""}
+        onChange={(e) => onChange(e.target.value ? { designation: e.target.value, spacing_m: value?.spacing_m ?? 0 } : null)}>
+        <option value="">Lo elige el programa</option>
+        {catalog.map((b) => <option key={b.designation} value={b.designation}>{b.designation}</option>)}
+      </select>
+      {value && (
+        <input aria-label={`${label}: separación (${unidad})`} type="number" min={0} step={0.005}
+          value={value.spacing_m || ""} placeholder={`separación (${unidad})`}
+          onChange={(e) => onChange({ designation: value.designation, spacing_m: Number(e.target.value) || 0 })} />
+      )}
+    </div>
+  );
+}

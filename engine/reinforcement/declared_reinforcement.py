@@ -42,6 +42,24 @@ class DeclaredBar(BaseModel):
         return rebar_by_designation(self.designation).diameter_mm
 
 
+class DeclaredFaces(BaseModel):
+    """M7 en la combinada y la corrida: cada armado se declara por separado; lo no declarado lo elige el motor."""
+
+    bottom_longitudinal: DeclaredBar | None = None
+    top_longitudinal: DeclaredBar | None = None
+    transverse: DeclaredBar | None = None
+
+
+DECLARED_DISCARD = "el armado declarado no cumple"
+
+
+def declared_failure(note: str | None) -> str | None:
+    """Qué no cumple de un armado declarado, leído de su nota; None si no es declarado o si cumple."""
+    if not note or DECLARED_NOTE not in note or " No cumple: " not in note:
+        return None
+    return note.split(" No cumple: ", 1)[1].split(".", 1)[0]
+
+
 def declared_selection(
     declared: DeclaredBar,
     As_design_m2: float,

@@ -57,6 +57,7 @@ from engine.foundation.combined_solver import CombinedFootingResult, solve_combi
 from engine.optimization.combined_discards import CombinedDiscardSummary
 from engine.optimization.combined_metrics import compute_combined_metrics
 from engine.optimization.metrics import AlternativeMetrics
+from engine.reinforcement.declared_reinforcement import DeclaredFaces
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.status import CheckStatus
 from engine.soil.contact_pressure import ContactPressureModel
@@ -125,6 +126,8 @@ class CombinedSearchParameters(BaseModel):
         default=("ninguno", "ninguno"),
         description="M5: ganchos DECLARADOS de la parrilla inferior (longitudinal, transversal). Nunca se suponen.",
     )
+    declared: DeclaredFaces | None = Field(
+        default=None, description="M7: armado declarado de las caras longitudinales y del transversal.")
 
     @model_validator(mode="after")
     def _rangos_coherentes(self) -> "CombinedSearchParameters":
@@ -469,7 +472,7 @@ def generate_combined_alternatives(
                         layout, h, soil=soil, concrete=concrete, steel=steel,
                         code=code, contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
-                        strip=strip, bottom_hooks=params.bottom_hooks,
+                        strip=strip, bottom_hooks=params.bottom_hooks, declared=params.declared,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1

@@ -97,6 +97,10 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
         **_MATERIALES,
         **_SUELO,
         "search.length_min_m": "length",
+        # M7 (2026-11-23): separaciones del armado declarado.
+        "search.declared_bottom_longitudinal.spacing_m": "length",
+        "search.declared_top_longitudinal.spacing_m": "length",
+        "search.declared_transverse.spacing_m": "length",
         "search.length_max_m": "length",
         "search.length_step_m": "length",
         "search.width_min_m": "length",

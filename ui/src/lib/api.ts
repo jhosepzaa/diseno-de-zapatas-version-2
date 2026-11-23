@@ -410,6 +410,9 @@ export interface DesignRequest {
     self_weight_dead_load_factor?: number | null;
     /** P12-18: recubrimiento superior; null = E.060 §7.7.1 b) según la barra. */
     top_cover?: TopCoverInput | null;
+    /** M7: parrilla inferior declarada (las dos direcciones o ninguna); se verifica, no se elige otra. */
+    declared_rebar_x?: DeclaredBarInput | null;
+    declared_rebar_y?: DeclaredBarInput | null;
   };
   units: UnitsInput;
   combinations: LoadCombinationInput[];
@@ -577,7 +580,14 @@ export interface CombinedSearchInput {
   /** M5: ganchos declarados de la parrilla inferior; sin declarar, barra recta. */
   hook_type_longitudinal?: "ninguno" | "90" | "180";
   hook_type_transverse?: "ninguno" | "90" | "180";
+  /** M7: armado declarado, cada uno por separado; lo no declarado lo elige el programa. */
+  declared_bottom_longitudinal?: DeclaredBarInput | null;
+  declared_top_longitudinal?: DeclaredBarInput | null;
+  declared_transverse?: DeclaredBarInput | null;
 }
+
+/** M7: barra del catálogo y separación entre ejes, en las unidades de longitud de la petición. */
+export interface DeclaredBarInput { designation: string; spacing_m: number }
 
 export interface TopCoverInput {
   case: string | null;

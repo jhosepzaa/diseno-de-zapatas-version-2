@@ -765,6 +765,10 @@ class CombinedSearchInput(BaseModel):
     # regla de `hook_type_x/_y` de la aislada y la conectada. Nunca se suponen: sin declarar, barra recta.
     hook_type_longitudinal: Literal["ninguno", "90", "180"] = "ninguno"
     hook_type_transverse: Literal["ninguno", "90", "180"] = "ninguno"
+    # M7 (2026-11-23), aditivo: armado DECLARADO, cada uno por separado. Se verifica; lo no declarado lo elige el motor.
+    declared_bottom_longitudinal: DeclaredBarInput | None = None
+    declared_top_longitudinal: DeclaredBarInput | None = None
+    declared_transverse: DeclaredBarInput | None = None
 
 
 class CombinedDesignRequest(BaseModel):
