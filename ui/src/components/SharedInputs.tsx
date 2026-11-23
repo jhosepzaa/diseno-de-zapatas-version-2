@@ -215,7 +215,7 @@ export function SoilPanel({
             <div className="hint">
               {soil.pressure_basis === "BRUTA"
                 ? "Bruta: presión total que llega al suelo en el nivel de desplante, con el peso de la zapata y del relleno sobre ella incluidos. Se compara directamente con q admisible."
-                : "Neta: presión que se agrega al suelo respecto de lo que ya soportaba antes de excavar; el programa le resta γ·Df a la presión bruta antes de compararla con q admisible."}{" "}
+                : "Neta: presión que se agrega al suelo respecto de lo que ya soportaba antes de excavar; el programa le resta γ·Df a la presión bruta antes de compararla con q admisible (q neta = q bruta − γ·Df). Si el estudio da la presión neta de la práctica peruana, σn = σt − γm·hf − s/c, ya descuenta el relleno y la sobrecarga: declare σt con base Bruta."}{" "}
               Declare la que entrega el estudio de suelos.
             </div>
           </div>

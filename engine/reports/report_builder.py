@@ -12,7 +12,9 @@ from engine.domain.column import Column
 from engine.domain.loads import LoadCaseSet
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.search_parameters import DepthSearchParameters, GeometrySearchParameters
-from engine.domain.soil import SoilProfile
+from engine.domain.soil import (
+    PERUVIAN_NET_PRESSURE_WARNING, PRESSURE_BASIS_DEFINITION, PressureBasis, SoilProfile,
+)
 from engine.optimization.alternative_generator import Alternative, AlternativeSet
 from engine.reports.report_units import ReportUnits
 from engine.reports.report_model import (
@@ -350,7 +352,9 @@ def build_report(
         ],
         soil_rows=[
             ReportRow(label="Presión admisible", value=u.fmt(soil.qadm_kPa, "pressure"),
-                      unit=u.label("pressure"), reference=f"Base {soil.pressure_basis.value}"),
+                      unit=u.label("pressure"), reference=PRESSURE_BASIS_DEFINITION[soil.pressure_basis]),
+            *([ReportRow(label="Aviso sobre la base NETA", value=PERUVIAN_NET_PRESSURE_WARNING)]
+              if soil.pressure_basis is PressureBasis.NETA else []),
             ReportRow(label="Peso unitario del suelo", value=u.fmt(soil.gamma_kNm3, "unit_weight"),
                       unit=u.label("unit_weight")),
             ReportRow(label="Profundidad de cimentación Df", value=u.fmt(soil.Df_m, "length"),

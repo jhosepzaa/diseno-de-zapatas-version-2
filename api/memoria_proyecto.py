@@ -289,7 +289,11 @@ def _seccion(titulo: str, cuerpo: str, salto: bool = False) -> str:
 
 def _suelo(p, u_decl) -> str:
     s = p.terreno.suelo
-    filas = [["Presión admisible del suelo, qa", f"{_num(s.qadm_kPa, 3)} {u_decl.pressure}", f"Presión {s.pressure_basis.value.lower()}"],
+    from engine.domain.soil import PERUVIAN_NET_PRESSURE_WARNING, PRESSURE_BASIS_DEFINITION, PressureBasis
+
+    filas = [["Presión admisible del suelo, qa", f"{_num(s.qadm_kPa, 3)} {u_decl.pressure}",
+              PRESSURE_BASIS_DEFINITION[s.pressure_basis]
+              + (" " + PERUVIAN_NET_PRESSURE_WARNING if s.pressure_basis is PressureBasis.NETA else "")],
              ["Peso unitario del suelo, γ", f"{_num(s.gamma_kNm3, 3)} {u_decl.unit_weight}", ""],
              ["Profundidad de cimentación, Df", f"{_num(s.Df_m, 3)} {u_decl.length}", ""]]
     if s.mu_friction_soil_concrete is not None:

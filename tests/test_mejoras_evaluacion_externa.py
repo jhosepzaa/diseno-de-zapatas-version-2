@@ -89,3 +89,32 @@ def test_m10_desglose_de_la_presion_de_servicio_en_la_memoria_de_la_combinada(cl
     assert "Columna(s), P/A | | 3235.00" in texto
     assert "Sobrecarga sobre el terreno, s/c | | 0.00 | | 0.00" in texto
     assert "base NETA" not in texto.split("Términos sobre")[0]
+
+
+# ------------------------------------------------------------------ M6 · base NETA: definición y aviso
+
+def test_m6_con_base_neta_la_api_avisa_de_la_presion_neta_peruana(cli):
+    avisos = cli.post("/api/design", json=pachitea_z1()).json()["input_warnings"]
+    neta = [a for a in avisos if a["field"] == "pressure_basis"]
+    assert len(neta) == 1
+    assert "q_neta = q_bruta − γ·Df" in neta[0]["message"] and "σn = σt − γm·hf − s/c" in neta[0]["message"]
+    assert "declare σt con base BRUTA" in neta[0]["message"]
+    # Con base BRUTA no hay aviso: la base y el cálculo no cambian (M6: aclarar y advertir).
+    bruta = cli.post("/api/design", json=pachitea_z1(soil={"pressure_basis": "BRUTA"})).json()["input_warnings"]
+    assert not [a for a in bruta if a["field"] == "pressure_basis"]
+
+
+def test_m6_la_memoria_escribe_que_entiende_por_cada_base(cli):
+    neta = cli.post("/api/report", json=pachitea_z1()).text
+    assert "Base NETA (Terzaghi): q_neta = q_bruta − γ·Df" in neta and "Aviso sobre la base NETA" in neta
+    bruta = cli.post("/api/report", json=pachitea_z1(soil={"pressure_basis": "BRUTA", "qadm_kPa": 2.0})).text
+    assert "Base BRUTA: presión total en el nivel de desplante" in bruta and "Aviso sobre la base NETA" not in bruta
+
+
+def test_m6_el_aviso_no_cambia_ningun_resultado(cli):
+    """La misma petición da la misma presión con o sin el aviso: solo se informa."""
+    t = cli.post("/api/design", json=pachitea_z1()).json()["top"][0]
+    # Pico bruto concéntrico = media del desglose de M10, menos γ·Df = 3,24 tonf/m².
+    A = 1.75 * 1.65
+    q_bruta = (33.50 + A * 0.50 * 2.40 + A * 1.30 * 1.80 + 0.5 * A) / A
+    assert t["qmax_kPa"] / G == pytest.approx(q_bruta, rel=1e-4)

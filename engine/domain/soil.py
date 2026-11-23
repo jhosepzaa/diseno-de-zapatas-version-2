@@ -118,4 +118,29 @@ class SoilProfile(BaseModel):
         w = check_range("gamma_kNm3", self.gamma_kNm3, *GAMMA_SOIL_RANGE_KNM3, "kN/m3")
         if w:
             warnings.append(w)
+        if self.pressure_basis is PressureBasis.NETA:
+            # M6 (2026-11-23): la base no cambia; se advierte de la otra lectura de "neta".
+            warnings.append(PlausibilityWarning(
+                field="pressure_basis", value=self.qadm_kPa,
+                message=PRESSURE_BASIS_DEFINITION[PressureBasis.NETA] + " " + PERUVIAN_NET_PRESSURE_WARNING,
+            ))
         return warnings
+
+
+# M6 (2026-11-23, docs/evaluacion_documentos_externos_2026_11_23.md). Qué entiende el programa por cada
+# base, en una sola redacción para la pantalla, las memorias y el aviso de la API. La conversión es la de
+# `engine/soil/pressure_basis.py` (práctica geotécnica estándar, no un artículo numerado de E.050).
+PRESSURE_BASIS_DEFINITION = {
+    PressureBasis.BRUTA: (
+        "Base BRUTA: presión total en el nivel de desplante, con el peso de la zapata, del relleno y la "
+        "sobrecarga incluidos; se compara directamente con qa."
+    ),
+    PressureBasis.NETA: (
+        "Base NETA (Terzaghi): q_neta = q_bruta − γ·Df. El programa calcula la presión bruta con todos los "
+        "pesos y le resta γ·Df antes de compararla con qa."
+    ),
+}
+PERUVIAN_NET_PRESSURE_WARNING = (
+    "Si qa es la presión neta de la práctica peruana, σn = σt − γm·hf − s/c, ya descuenta el relleno y la "
+    "sobrecarga y el programa los volvería a contar: en ese caso declare σt con base BRUTA."
+)
