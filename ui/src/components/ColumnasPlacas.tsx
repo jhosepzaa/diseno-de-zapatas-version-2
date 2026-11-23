@@ -8,6 +8,7 @@ import {
 import { ajustar, limites } from "../lib/lote";
 import type { BorradorPlanta } from "../lib/proyectoPlanta";
 import EtabsPanel from "./EtabsPanel";
+import TablaCargasPanel from "./TablaCargasPanel";
 import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
 
 /**
@@ -58,6 +59,7 @@ export default function ColumnasPlacas({
   const [def, setDef] = useState<SeccionPorDefecto>({ col_b: 0.4 / aMetro, col_h: 0.4 / aMetro, placa_L: 1.5 / aMetro, placa_t: 0.25 / aMetro });
   const [capas, setCapas] = useState({ ejes: true, cotas: true, cargas: true });
   const [etabs, setEtabs] = useState(false);
+  const [tabla, setTabla] = useState(false);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number; x: number; y: number } | null>(null);
   const [verif, setVerif] = useState<VerificacionElemento[] | null | "sin-ruta">(null);
@@ -181,6 +183,8 @@ export default function ColumnasPlacas({
           <span className="cinta-rotulo">Contenido seleccionado</span>
           {etabs ? (
             <EtabsPanel borrador={borrador} onCambio={onCambio} onCerrar={() => setEtabs(false)} />
+          ) : tabla ? (
+            <TablaCargasPanel borrador={borrador} onCambio={onCambio} onCerrar={() => setTabla(false)} />
           ) : elegido ? (
             <PanelElemento e={elegido} u={u} paso={paso} verif={verifDe(elegido.id)} faltan={faltan[elegido.id]}
               ids={elementos.map((x) => x.id)}
@@ -191,9 +195,14 @@ export default function ColumnasPlacas({
               faltan={faltan} completadas={completadas} onCompletar={completar}
               onElegir={(id) => { setSel(id); setModo("seleccionar"); }} />
           )}
-          {!etabs && (
+          {!etabs && !tabla && (
             <button className="cima-btn" onClick={() => { setEtabs(true); setSel(null); }}>
               Extraer de ETABS 22
+            </button>
+          )}
+          {!etabs && !tabla && elementos.length > 0 && (
+            <button className="cima-btn ghost" onClick={() => { setTabla(true); setSel(null); }}>
+              Importar tabla de cargas
             </button>
           )}
         </aside>

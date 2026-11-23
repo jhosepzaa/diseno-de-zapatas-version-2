@@ -126,3 +126,8 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   principal). `baseline_proyecto.json` regenerado con aprobación (solo estados). Pruebas:
   `tests/planta/test_ganchos_supuestos.py`; `tests/planta/test_c2_motor.py` admite la nueva entrada INFO.
   Documento: `docs/mejoras_evaluacion_externa_m1_m10.md`.
+- (2026-11-23, decisión M9 del proyectista) `planta/tabla_cargas.py` (nuevo), `api/planta_tabla_cargas.py` (nueva
+  ruta `POST /api/planta/tabla-cargas`, montada en `api/server.py`) y `ui/src/components/TablaCargasPanel.tsx`
+  (botón «Importar tabla de cargas» en Columnas y Placas): tabla de cargas por columna al proyecto, momentos en la
+  convención del programa, sismo por dirección a nivel de resistencia confirmado al importar. Pruebas:
+  `tests/planta/test_tabla_cargas.py`. Documento: `docs/mejoras_evaluacion_externa_m1_m10.md` §M9.

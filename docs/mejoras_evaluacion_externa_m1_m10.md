@@ -11,7 +11,7 @@ tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita
 | M6 | «Aclarar y advertir»: base BRUTA/NETA definida y aviso por la σn peruana | Implementada |
 | M1 | «Declarar el grado»: el umbral de E.060 §9.7.2 con el grado; el cálculo con el fy declarado | Implementada |
 | M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Implementada |
-| M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Pendiente |
+| M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Implementada |
 | M2 | «En el motor»: la corrida que no cumple L/B ≤ 10 prueba la combinada | Pendiente |
 | M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Pendiente |
 | M3 | «Corrida y combinada»: sección T invertida | Pendiente |
@@ -77,3 +77,24 @@ estados ganan los ganchos supuestos y su marca, y la conectada de P2 pasa de 56 
 `docs/contratos/ejemplos/aislada.respuesta.json` ganó los 10 campos por metro de M8, con aprobación del 2026-11-23.
 Regenerada por `docs/analisis/evaluacion_externa_2026_11_23/regenerar_aislada_respuesta_m8.py`, que comprueba antes
 que nada más difiere.
+
+## M9 · Tabla de cargas por columna
+
+Decisiones del proyectista (2026-11-23): se importa en el PROYECTO, por id de elemento; los momentos van en la
+convención del programa; el sismo va por dirección y a nivel de resistencia, como SX y SY (DI-9).
+
+`planta/tabla_cargas.py` lee la tabla pegada (tabulador de Excel, punto y coma o coma; coma decimal con los dos
+primeros) y devuelve las cargas CM, CV, SX y SY de cada elemento; `POST /api/planta/tabla-cargas` la valida y
+comprueba que cada elemento siga siendo válido con sus cargas nuevas; en la pantalla, «Importar tabla de cargas» en
+Columnas y Placas muestra la vista previa y reemplaza las cargas solo con «Aplicar» (Deshacer lo revierte).
+
+- Columnas: `id` (o `elemento`, `columna`) y `<P|M|H><D|L|SX|SY>[x|y]`. PD y PL obligatorias. M y H de D y L exigen
+  la componente; en el sismo, sin componente se entiende la de su dirección (MSx = sismo X a lo largo de X); los
+  cruzados se escriben MSXy, MSYx.
+- El componente x es el momento que desplaza la carga a lo largo de X (ex = Mx/P, E.050 art. 28.1), no el momento
+  alrededor del eje X. No hay conversión de signos: el proyectista adapta la tabla.
+- Con sismo, quien importa confirma que está a nivel de resistencia; sin confirmarlo, 422. Un sismo de servicio no
+  se convierte.
+- Una columna que la tabla no trae vale cero y la vista previa lo dice; una celda vacía en una columna presente es un
+  error. También lo son una columna desconocida, un id repetido o dos columnas que dicen lo mismo.
+- Ids que no son elementos del proyecto no se importan (aviso); elementos sin fila conservan sus cargas (aviso).

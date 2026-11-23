@@ -1728,3 +1728,27 @@ export function abrirArchivoPlanta(archivo: unknown) {
 export function unidadesProyectoPlanta(proyecto: unknown, unidades: UnitsInput) {
   return postProyectoPlanta<{ proyecto: Record<string, unknown> }>("archivo/unidades", { proyecto, unidades });
 }
+
+// --- M9 (2026-11-23): tabla de cargas por columna al proyecto ---------------------------------
+// La lee y la valida la planta (`planta/tabla_cargas.py`); la pantalla muestra la vista previa y
+// reemplaza las cargas solo con el clic del proyectista.
+export interface TablaCargasRespuesta {
+  elementos: { id: string; cargas: import("./elementos").CargaElemento[] }[];
+  casos: string[];
+  columnas_ausentes: string[];
+  ids_desconocidos: string[];
+  sin_fila: string[];
+  avisos: string[];
+}
+
+export async function leerTablaCargas(datos: {
+  texto: string; elementos: unknown[]; sismo_resistencia_confirmado: boolean;
+}): Promise<TablaCargasRespuesta> {
+  const res = await fetch(`${BASE}/planta/tabla-cargas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  if (!res.ok) throw await errorDeRespuesta(res);
+  return (await res.json()) as TablaCargasRespuesta;
+}
