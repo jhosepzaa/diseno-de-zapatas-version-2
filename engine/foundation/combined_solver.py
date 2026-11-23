@@ -126,6 +126,7 @@ from engine.soil.contact_pressure import ContactPressureModel, ContactPressureRe
 from engine.soil.eccentricity import AXIS_CONVENTION_NOTE, compute_total_eccentricity
 from engine.soil.foundation_depth import check_foundation_depth
 from engine.soil.pressure_basis import convert_pressure
+from engine.soil.pressure_breakdown import ServicePressureBreakdown, service_pressure_breakdown
 
 # CRITERIO DE MODELACIÓN, no norma. Ver el encabezado del módulo.
 #
@@ -571,6 +572,11 @@ class CombinedFootingResult(BaseModel):
             "las columnas queda acotado por la exigencia de núcleo central de la presión de "
             "contacto y no se añade ninguna entrada."
         ),
+    )
+
+    service_pressure_breakdown: ServicePressureBreakdown | None = Field(
+        default=None,
+        description="M10 (2026-11-23): desglose de la presión de servicio gobernante. Presentación.",
     )
 
     overall_status: CheckStatus
@@ -1042,6 +1048,7 @@ def solve_combined_footing(
             )
         )
     peor_ratio, peor_res, peor_combo, peor_hip, peor_qadm = -1.0, None, "", [], soil.qadm_kPa
+    peor_P_col, peor_sc = 0.0, 0.0
     for nombre in {c.name for c in layout.columns[0].loads.service}:
         P_col = 0.0
         Mx_tot = 0.0
@@ -1094,6 +1101,7 @@ def solve_combined_footing(
         if r > peor_ratio:
             peor_ratio, peor_res, peor_combo, peor_hip = r, res, nombre, hip
             peor_qadm = qadm_usada
+            peor_P_col, peor_sc = P_col, W_presion - self_weight.W_total_kN
 
     assert peor_res is not None
     if peor_ratio > 1.0 or not peor_res.usable:
@@ -2096,6 +2104,8 @@ def solve_combined_footing(
         longitudinal_direction=layout.longitudinal_direction,
         shape_ratio=ratio, shape_ok=shape_ok,
         contact_pressure=peor_res, contact_combo=peor_combo,
+        service_pressure_breakdown=service_pressure_breakdown(
+            peor_combo, B, L, peor_P_col, self_weight, peor_sc, peor_res.qmax_kPa, soil),
         diagram=mejor_dia, diagram_combo=mejor_nombre,
         bottom_face=bottom, top_face=top,
         top_reinforcement_transverse=(

@@ -123,6 +123,8 @@ class FootingReport(BaseModel):
 
     # 8b. Excentricidad (resumen numérico además del trace)
     eccentricity_rows: list[ReportRow]
+    # M10 (2026-11-23): desglose de la presión de servicio gobernante.
+    pressure_breakdown_table: ReportTable | None = None
 
     # 12b. Diseño del acero
     rebar_tables: list[ReportTable]

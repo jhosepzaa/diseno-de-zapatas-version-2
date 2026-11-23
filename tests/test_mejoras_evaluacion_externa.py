@@ -52,3 +52,40 @@ def test_m8_flexion_por_metro_reproduce_la_memoria_de_pachitea(cli):
 def test_m8_la_memoria_de_la_aislada_trae_la_tabla_por_metro(cli):
     r = cli.post("/api/report", json=pachitea_z1())
     assert r.status_code == 200 and "Flexión por metro de ancho" in r.text
+
+
+# ------------------------------------------------------------------ M10 · desglose de la presión de servicio
+
+def _seccion(html: str, titulo: str, largo: int = 3000) -> str:
+    import re
+    i = html.find(titulo)
+    assert i >= 0, titulo
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " | ", html[i:i + largo]))
+
+
+def test_m10_desglose_de_la_presion_de_servicio_en_la_memoria_de_la_aislada(cli):
+    texto = _seccion(cli.post("/api/report", json=pachitea_z1()).text, "Desglose de la presión de servicio")
+    A = 1.75 * 1.65
+    w_zap = A * 0.50 * 2.40                     # tonf
+    w_rel = A * (1.80 - 0.50) * 1.80
+    sc = 0.5 * A                                # 0,05 kgf/cm² = 0,5 tonf/m²
+    q = lambda f: f / A / 10                    # tonf/m² -> kgf/cm²
+    assert "(S1, A = 2.888 m²)" in texto or "(S1, A = 2.887 m²)" in texto
+    for fila, fuerza, presion in (("Columna(s), P/A", 33.50, q(33.50)), ("W_zap/A", w_zap, q(w_zap)),
+                                  ("W_rell/A", w_rel, q(w_rel)), ("s/c", sc, q(sc))):
+        assert f"{fila} | | {fuerza:.2f} | | {presion:.2f}" in texto, fila
+    media = q(33.50 + w_zap + w_rel + sc)
+    assert f"Presión media (suma) | | — | | {media:.2f}" in texto
+    # Base NETA: se resta γ·Df = 1,80·1,80 = 3,24 tonf/m² del pico (concéntrica: pico = media).
+    sobrecapa = 1.80 * 1.80 / 10                # kgf/cm²
+    assert f"γ·Df (base NETA declarada) | | — | | {sobrecapa:.2f}" in texto
+    assert f"{media - sobrecapa:.2f} ≤ 1.41" in texto
+
+
+def test_m10_desglose_de_la_presion_de_servicio_en_la_memoria_de_la_combinada(cli):
+    from tests.test_api_combined_phase2 import _request
+    texto = _seccion(cli.post("/api/report-combined", json=_request()).text, "Desglose de la presión de servicio")
+    # S1 de las dos columnas: 1078 + 2157 kN; sin s/c declarada.
+    assert "Columna(s), P/A | | 3235.00" in texto
+    assert "Sobrecarga sobre el terreno, s/c | | 0.00 | | 0.00" in texto
+    assert "base NETA" not in texto.split("Términos sobre")[0]

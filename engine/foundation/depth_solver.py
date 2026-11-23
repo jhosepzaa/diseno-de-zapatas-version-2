@@ -90,6 +90,7 @@ from engine.soil.stability import (
     check_stability,
 )
 from engine.soil.pressure_basis import STANDARD_PRACTICE_REFERENCE, convert_pressure
+from engine.soil.pressure_breakdown import service_pressure_breakdown
 
 
 TEMPORARY_INCREASE_FACTOR = 1.30  # E.060 §15.2.4
@@ -433,6 +434,11 @@ def evaluate_candidate(
     ecc_for_report = compute_total_eccentricity(
         P_rep, W_presion, Mx_rep, My_rep,
         placement.offset_x_m, placement.offset_y_m,
+    )
+    # M10: con las mismas acciones de la combinación gobernante.
+    desglose_presion = service_pressure_breakdown(
+        contact_combo, B_m, L_m, P_rep, self_weight, W_presion - self_weight.W_total_kN,
+        contact_result.qmax_kPa, soil,
     )
 
     # --- Posición de la columna sobre la zapata (Fase 1B) ---
@@ -1089,6 +1095,7 @@ def evaluate_candidate(
         self_weight=self_weight,
         eccentricity_governing=ecc_for_report,
         contact_pressure=contact_result,
+        service_pressure_breakdown=desglose_presion,
         min_depth_status=min_depth_status,
         flexure_x=flexure_x, flexure_y=flexure_y,
         shear_x=shear_x, shear_y=shear_y,

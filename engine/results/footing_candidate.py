@@ -16,6 +16,7 @@ from engine.foundation.punching_shear import PunchingShearResult
 from engine.foundation.self_weight import SelfWeightResult
 from engine.foundation.shear_oneway import ShearOneWayResult
 from engine.foundation.top_reinforcement import TopReinforcementResult
+from engine.soil.pressure_breakdown import ServicePressureBreakdown
 from engine.reinforcement.development_check import DevelopmentCheckResult
 from engine.reinforcement.rebar_alternatives import RebarAlternative
 from engine.reinforcement.rebar_geometry import FootingRebarGeometry
@@ -83,6 +84,9 @@ class FootingCandidate(BaseModel):
     # Fase 12, P12-6 A (2026-11-05): acero de la cara superior. None cuando ninguna dirección
     # lo requiere y no falta ningún dato.
     top_reinforcement: TopReinforcementResult | None = None
+    # M10 (2026-11-23): desglose de la presión de servicio gobernante. Presentación; campo de
+    # diagnóstico del congelamiento (tests/freeze/snapshot.py).
+    service_pressure_breakdown: ServicePressureBreakdown | None = None
 
     governing_combos: GoverningCombos
 

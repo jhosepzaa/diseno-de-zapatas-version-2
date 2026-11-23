@@ -29,6 +29,7 @@ from engine.reports.report_model import (
 )
 from engine.results.limitations import LIMITATION_REGISTRY
 from engine.results.status import CheckStatus
+from engine.soil.pressure_breakdown import SERVICE_PRESSURE_BREAKDOWN_NOTE
 
 ENGINE_VERSION = "0.7.0"
 
@@ -105,6 +106,35 @@ def _per_meter_table(alternative: Alternative) -> ReportTable:
         rows=filas,
         note="La flexión en X se reparte en el ancho L y la de Y en el ancho B. Mismos valores que la traza "
              "(flexure_x y flexure_y), divididos por el ancho.",
+    )
+
+
+def pressure_breakdown_table(desglose, u) -> ReportTable | None:
+    """M10: desglose de la presión de servicio gobernante, en las unidades del proyectista."""
+    if desglose is None:
+        return None
+
+    def p(v):
+        return u.fmt(v, "pressure")
+
+    filas = [
+        ["Columna(s), P/A", u.fmt(desglose.P_column_kN, "force"), p(desglose.q_column_kPa)],
+        ["Concreto de la zapata, W_zap/A", u.fmt(desglose.W_footing_kN, "force"), p(desglose.q_footing_kPa)],
+        ["Relleno sobre la zapata, W_rell/A", u.fmt(desglose.W_backfill_kN, "force"), p(desglose.q_backfill_kPa)],
+        ["Sobrecarga sobre el terreno, s/c", u.fmt(desglose.surcharge_kN, "force"), p(desglose.q_surcharge_kPa)],
+        ["Presión media (suma)", "—", p(desglose.q_avg_kPa)],
+        ["Presión máxima del modelo de contacto (bruta)", "—", p(desglose.qmax_kPa)],
+    ]
+    if desglose.pressure_basis == "NETA":
+        filas.append(["− γ·Df (base NETA declarada)", "—", p(desglose.overburden_kPa)])
+    signo = "≤" if desglose.qmax_in_basis_kPa <= desglose.qadm_kPa else ">"
+    filas.append([f"Comparada con la admisible declarada ({desglose.pressure_basis})", "—",
+                  f"{p(desglose.qmax_in_basis_kPa)} {signo} {p(desglose.qadm_kPa)}"])
+    return ReportTable(
+        title=f"Desglose de la presión de servicio ({desglose.combo_name}, A = {_f(desglose.area_m2, 3)} m²)",
+        headers=["Término", f"Fuerza ({u.label('force')})", f"Presión ({u.label('pressure')})"],
+        rows=filas,
+        note=SERVICE_PRESSURE_BREAKDOWN_NOTE,
     )
 
 
@@ -383,6 +413,7 @@ def build_report(
             ReportRow(label="Volumen de excavación", value=_f(alternative.metrics.excavation_volume_m3, 3), unit="m³"),
         ],
         trace_groups=groups,
+        pressure_breakdown_table=pressure_breakdown_table(c.service_pressure_breakdown, u),
         eccentricity_rows=[
             ReportRow(label="Excentricidad ex", value=u.fmt(c.eccentricity_governing.ex_m, "length", 4),
                       unit=u.label("length")),

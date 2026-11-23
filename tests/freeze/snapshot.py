@@ -89,6 +89,11 @@ DIAGNOSTIC_FIELDS = frozenset({
     # (`n_descartes`) y los estados de la traza siguen congelados. Se protege con
     # `tests/test_combined_discards_phase2.py`.
     ("CombinedFootingResult", "discard_records"),
+    # M10 (2026-11-23): desglose de la presión de servicio gobernante. Es presentación de valores
+    # que ya se congelan (peso propio, presión de contacto). Se protege con
+    # `tests/test_mejoras_evaluacion_externa.py`.
+    ("FootingCandidate", "service_pressure_breakdown"),
+    ("CombinedFootingResult", "service_pressure_breakdown"),
 })
 
 # Campos de ingeniería que SOLO EXISTEN en algunos casos y valen `None` en el resto.

@@ -197,6 +197,15 @@ def _cm(metros: float) -> str:
     return f"{cm:.0f}" if abs(cm - round(cm)) < 1e-6 else f"{cm:.1f}"
 
 
+def _desglose_presion(result: CombinedFootingResult, u: ReportUnits) -> str:
+    """M10 (2026-11-23): desglose de la presión de servicio gobernante, la misma tabla que la aislada."""
+    from engine.reports.html_renderer import _table
+    from engine.reports.report_builder import pressure_breakdown_table
+
+    tabla = pressure_breakdown_table(result.service_pressure_breakdown, u)
+    return _table(tabla) if tabla is not None else ""
+
+
 def _combo_de(result: CombinedFootingResult, check_id: str) -> str:
     """La combinación que gobierna un efecto, tal como la registró el solver en la traza."""
     e = result.trace.by_id(check_id)
@@ -451,6 +460,7 @@ mínimo de cortante.</p>
 q<sub>mín</sub> = {u.con(result.contact_pressure.qmin_kPa, 'pressure', 1)},
 dentro del núcleo central: <b>{result.contact_pressure.within_kern}</b>.
 Combinación gobernante: <b>{_e(result.contact_combo)}</b>.</p>
+{_desglose_presion(result, u)}
 
 <h2>8. Estabilidad: deslizamiento y volcamiento</h2>
 {bloque_estabilidad}

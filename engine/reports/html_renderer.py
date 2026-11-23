@@ -217,6 +217,7 @@ def render_report_html(report: FootingReport) -> str:
         "8. Verificación de excentricidad y estabilidad": (
             "<h3>8b. Resumen numérico de excentricidad y presiones</h3>"
             + _kv_table(report.eccentricity_rows)
+            + (_table(report.pressure_breakdown_table) if report.pressure_breakdown_table else "")
         ),
         "12. Diseño y desarrollo del acero": (
             "<h3>12b. Detalle del armado adoptado</h3>" + rebar_html + short_html
