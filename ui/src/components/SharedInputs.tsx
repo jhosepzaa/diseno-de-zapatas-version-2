@@ -166,6 +166,8 @@ export function MaterialsPanel({
           <Num label={`fy (${units.strength})`} hint="máx. 550 MPa (§9.5)" value={materials.fy_MPa}
             onChange={(v) => onChange({ fy_MPa: v ?? 0 })} step={10} />
         </div>
+        <SteelGradeField value={materials.steel_grade ?? null}
+          onChange={(g) => onChange({ steel_grade: g })} />
         <Num
           label={`Peso unitario del concreto (${units.unit_weight})`}
           hint="supuesto de proyecto, no normativo"
@@ -319,6 +321,27 @@ export function SoilPanel({
             )}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** M1 (2026-11-23): grado del acero. Solo fija de qué lado del umbral de E.060 §9.7.2 cae el acero; el
+ *  cálculo sigue con el fy declarado. Compartido por los materiales de cada tipología y del proyecto. */
+export function SteelGradeField({ value, onChange, prefijo = "" }: {
+  value: "GRADO_60" | null; onChange: (g: "GRADO_60" | null) => void; prefijo?: string;
+}) {
+  return (
+    <div className="field">
+      <label htmlFor={`${prefijo}grado-acero`}>Grado del acero</label>
+      <select id={`${prefijo}grado-acero`} value={value ?? ""}
+        onChange={(e) => onChange(e.target.value === "GRADO_60" ? "GRADO_60" : null)}>
+        <option value="">Sin declarar</option>
+        <option value="GRADO_60">Grado 60 (420 MPa nominal)</option>
+      </select>
+      <div className="hint">
+        Solo decide la cuantía mínima de E.060 §9.7.2 (0,0018 con fy ≥ 420 MPa). Con el grado declarado, un fy
+        escrito como 4200 kgf/cm² (411,9 MPa) recibe la del Grado 60; el cálculo sigue con el fy escrito.
       </div>
     </div>
   );

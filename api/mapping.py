@@ -91,7 +91,8 @@ def build_materials(
             fc_MPa=strength_to_MPa(dto.fc_MPa, units.strength),
             unit_weight_kNm3=unit_weight_to_kNm3(dto.concrete_unit_weight_kNm3, units.unit_weight),
         ),
-        MaterialSteel(fy_MPa=strength_to_MPa(dto.fy_MPa, units.strength), bar_type=dto.bar_type),
+        MaterialSteel(fy_MPa=strength_to_MPa(dto.fy_MPa, units.strength), bar_type=dto.bar_type,
+                      grade=dto.steel_grade),
     )
 
 

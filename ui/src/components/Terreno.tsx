@@ -14,7 +14,7 @@ import {
 } from "../lib/lote";
 import { contenidoDelBorrador, faltantes, type BorradorPlanta, type TerrenoBorrador } from "../lib/proyectoPlanta";
 import Plano, { capturarPuntero, useAtajosHistorial } from "./Plano";
-import { Num, SoilPanel, UnitsPanel } from "./SharedInputs";
+import { Num, SoilPanel, SteelGradeField, UnitsPanel } from "./SharedInputs";
 import { INERTE } from "../lib/inerte";
 import RevisionLindero from '../agente/RevisionLindero';
 
@@ -262,6 +262,8 @@ export default function Terreno({
                     onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fc_MPa: v != null && v > 0 ? v : null } })} />
                   <Num label={`fy (${u.strength})`} value={borrador.materiales.fy_MPa} step={1} min={0}
                     onChange={(v) => onCambio({ ...borrador, materiales: { ...borrador.materiales, fy_MPa: v != null && v > 0 ? v : null } })} />
+                  <SteelGradeField prefijo="terreno-" value={borrador.materiales.steel_grade ?? null}
+                    onChange={(g) => onCambio({ ...borrador, materiales: { ...borrador.materiales, steel_grade: g } })} />
                   <p className="hint">Sin valor por defecto. Los pide el archivo del proyecto, por ejemplo para
                     importar de ETABS.</p>
                 </div>

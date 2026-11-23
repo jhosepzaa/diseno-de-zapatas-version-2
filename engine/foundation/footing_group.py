@@ -766,7 +766,8 @@ def _inner_planes(layout, f, g, huella, cand, soluciones, tipos, corregidas, vig
         combos=combos, W_total_kN=cand.self_weight.W_total_kN, fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa,
         bar_type=steel.bar_type, code=code, As_bottom_x_m2=cand.rebar_x.As_provided_m2,
         As_bottom_y_m2=cand.rebar_y.As_provided_m2, bottom_db_mm=cand.rebar_x.diameter_mm or 15.9,
-        top_cover_mm=cubierta, tension_declared=f.column.tension_punching_declared)
+        top_cover_mm=cubierta, tension_declared=f.column.tension_punching_declared,
+        rho_min_fy_MPa=steel.rho_min_fy_MPa)
     for e in entradas:
         cand.trace.add(e.model_copy(update={"scope": None}))
     return cand.model_copy(update={

@@ -141,6 +141,7 @@ _PROSA = ("project_name", "source_notes", "description", "name")
 _OPCIONALES_SI_NONE = frozenset({
     "FS_overturning_seismic_required",  # Fase 12, P12-4 B
     "vertical_bar", "vertical_bar_hooked",  # Fase 12, P12-5 A
+    "steel_grade",  # M1, 2026-11-23: grado del acero declarado
 })
 
 

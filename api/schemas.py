@@ -172,6 +172,8 @@ class MaterialsInput(BaseModel):
     fy_MPa: float = Field(..., description="Fluencia del acero declarada en las unidades de entrada.")
     bar_type: str = "corrugada"
     concrete_unit_weight_kNm3: float = 24.0
+    # M1 (2026-11-23): grado del acero declarado. Solo fija el lado del umbral de E.060 §9.7.2.
+    steel_grade: Literal["GRADO_60"] | None = None
 
 
 class SoilInput(BaseModel):

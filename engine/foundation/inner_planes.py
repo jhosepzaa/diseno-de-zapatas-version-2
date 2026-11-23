@@ -187,6 +187,7 @@ def check_inner_planes(
     fc_MPa: float, fy_MPa: float, bar_type: str, code: IConcreteCode,
     As_bottom_x_m2: float, As_bottom_y_m2: float, bottom_db_mm: float,
     top_cover_mm: float | None = None, tension_declared: bool = False, bars_out: list | None = None,
+    rho_min_fy_MPa: float | None = None,
 ) -> tuple[list[CalculationTraceEntry], list[str]]:
     """Entradas de traza y motivos de descarte de los planos interiores de la zapata `label`.
 
@@ -268,7 +269,7 @@ def check_inner_planes(
         tramo = "; ".join(f"[{a:+.3f}; {b:+.3f}] m" for a, b in brechas)
         # Cara inferior: con el acero inferior que ya lleva la zapata en esa dirección.
         fx = design_flexure(Mb[0], b_m=ancho, h_m=h_m, d_m=d_m, cantilever_m=0.0, fc_MPa=fc_MPa, fy_MPa=fy_MPa,
-                            bar_type=bar_type, code=code)
+                            bar_type=bar_type, code=code, rho_min_fy_MPa=rho_min_fy_MPa)
         ok_inf = fx.status is not CheckStatus.FAIL and not math.isnan(fx.As_required_m2) \
             and fx.As_required_m2 <= As_inf * (1.0 + 1e-9)
         estado = CheckStatus.PASS if ok_inf else CheckStatus.FAIL
@@ -284,7 +285,7 @@ def check_inner_planes(
         # Cara superior: se diseña.
         if Mt[0] > 0.0:
             ft = design_flexure(Mt[0], b_m=ancho, h_m=h_m, d_m=d_sup, cantilever_m=0.0, fc_MPa=fc_MPa, fy_MPa=fy_MPa,
-                                bar_type=bar_type, code=code)
+                                bar_type=bar_type, code=code, rho_min_fy_MPa=rho_min_fy_MPa)
             barras = select_rebar(ft.As_design_m2, width_m=ancho, h_m=h_m)
             if bars_out is not None:
                 bars_out.append((axis, barras, ancho))

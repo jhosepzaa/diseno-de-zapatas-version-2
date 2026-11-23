@@ -1,0 +1,51 @@
+# Mejoras M1 a M10 de la evaluación con documentos externos (2026-11-23)
+
+Origen: `docs/evaluacion_documentos_externos_2026_11_23.md`. Decisiones del proyectista del mismo día. Cada mejora
+se cerró con su commit y con la comprobación completa del programa (pytest entero en un worktree aparte, vitest y
+tipos de la interfaz). Ningún baseline cambió.
+
+| Mejora | Decisión | Estado |
+|---|---|---|
+| M8 | Flexión de la aislada también por metro de ancho | Implementada |
+| M10 | Desglose de la presión de servicio en la memoria | Implementada |
+| M6 | «Aclarar y advertir»: base BRUTA/NETA definida y aviso por la σn peruana | Implementada |
+| M1 | «Declarar el grado»: el umbral de E.060 §9.7.2 con el grado; el cálculo con el fy declarado | Implementada |
+| M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Pendiente |
+| M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Pendiente |
+| M2 | «En el motor»: la corrida que no cumple L/B ≤ 10 prueba la combinada | Pendiente |
+| M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Pendiente |
+| M3 | «Corrida y combinada»: sección T invertida | Pendiente |
+| M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Pendiente |
+
+## M8 · Flexión por metro de ancho
+
+Presentación. `api.mapping.flexure_per_meter` y la tabla «Flexión por metro de ancho» de la memoria dividen por el
+ancho lo que el motor ya calculó: la flexión en X se reparte en L y la de Y en B. Pachitea Z-1: Mu = 3,44 t·m/m, el
+valor de su memoria.
+
+## M10 · Desglose de la presión de servicio
+
+`engine/soil/pressure_breakdown.py`. Para la combinación de servicio que gobierna: P/A de la(s) columna(s), peso del
+concreto, del relleno y sobrecarga sobre el área real; su suma es la presión media. Después, el pico del modelo de
+contacto y, con base NETA, γ·Df restado antes de comparar con qa. Aislada, combinada y corrida (comparten la memoria
+de la combinada). Es campo de DIAGNÓSTICO del congelamiento (`DIAGNOSTIC_FIELDS`): no cambia ningún número.
+
+## M6 · Base BRUTA / NETA
+
+La base no cambia: q_neta = q_bruta − γ·Df (práctica geotécnica estándar, `engine/soil/pressure_basis.py`). Una sola
+redacción, `engine/domain/soil.py::PRESSURE_BASIS_DEFINITION` y `PERUVIAN_NET_PRESSURE_WARNING`, en la pantalla, en
+la memoria de la aislada, en la del proyecto y en el aviso de `/api/design` (`input_warnings`, campo
+`pressure_basis`). El aviso: si qa es la σn = σt − γm·hf − s/c de la práctica peruana, ya descuenta el relleno y la
+sobrecarga, que el programa vuelve a sumar; conviene declarar σt con base BRUTA.
+
+## M1 · Grado del acero
+
+`MaterialSteel.grade` (`GRADO_60`, 420 MPa nominal) y `materials.steel_grade` en la API. Solo decide de qué lado del
+umbral de E.060 §9.7.2 cae el acero (`MaterialSteel.rho_min_fy_MPa`): un fy escrito como 4200 kgf/cm² (411,9 MPa)
+recibe ρ = 0,0018 si se declara Grado 60, y 0,0020 si no (D-2, sin cambios). Flexión, desarrollo y cuantías siguen
+con el fy declarado. Llega a todos los sitios que leen la cuantía de §9.7.2: `design_flexure` (argumento
+`rho_min_fy_MPa`), el acero superior, los planos interiores del grupo, el mínimo fuera de las franjas y las dos
+caras longitudinales de la combinada. La entrada `rho_min_fy_threshold` de la traza dice que el umbral se leyó con el
+grado. Un fy por debajo del 97 % del nominal con el grado declarado es un 422: el grado no puede cambiar el lado del
+umbral de un acero de otra resistencia (banda del aviso D-2). En el congelamiento del proyecto, `steel_grade` sin
+declarar no altera los casos (`_OPCIONALES_SI_NONE`).

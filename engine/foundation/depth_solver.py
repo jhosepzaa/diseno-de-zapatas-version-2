@@ -357,7 +357,8 @@ def evaluate_candidate(
     discard_reasons: list[str] = []
 
     # D-2 (2026-10-22): aviso INFO si fy cae justo por debajo del umbral de §9.7.2.
-    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type)
+    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type, steel.grade,
+                                        steel.rho_min_fy_MPa if steel.grade is not None else None)
     if aviso_fy is not None:
         trace.add(aviso_fy)
 
@@ -652,10 +653,12 @@ def evaluate_candidate(
 
     flexure_x = design_flexure(demand_x.Mu_kNm, b_m=L_m, h_m=h_m, d_m=d_m,
                                 cantilever_m=demand_x.moment_cantilever_m,
-                                fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code)
+                                fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+                                rho_min_fy_MPa=steel.rho_min_fy_MPa)
     flexure_y = design_flexure(demand_y.Mu_kNm, b_m=B_m, h_m=h_m, d_m=d_m,
                                 cantilever_m=demand_y.moment_cantilever_m,
-                                fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code)
+                                fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+                                rho_min_fy_MPa=steel.rho_min_fy_MPa)
     shear_x = check_shear_oneway(demand_x.Vu_kN, concrete.fc_MPa, bw_m=L_m, d_m=d_m, code=code)
     shear_y = check_shear_oneway(demand_y.Vu_kN, concrete.fc_MPa, bw_m=B_m, d_m=d_m, code=code)
 
@@ -797,6 +800,7 @@ def evaluate_candidate(
         ),
         combos=combos_sup, W_total_kN=self_weight.W_total_kN,
         fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+        rho_min_fy_MPa=steel.rho_min_fy_MPa,
         assumed_db_mm=depth_params.assumed_bar_diameter_mm, side_cover_m=cover_m,
         top_cover=depth_params.top_cover,
         seismic_uplift_combos=[c.name for c in campo_diseno.seismic_uplift],
@@ -854,7 +858,7 @@ def evaluate_candidate(
     rebar_y = select_rebar(flexure_y.As_design_m2, width_m=B_m, h_m=h_m)
 
     # Alternativas de armado (Fase 4) y distribución en dirección corta (§15.4.4).
-    rho_min, _ = code.rho_min_temperature(steel.fy_MPa, steel.bar_type)
+    rho_min, _ = code.rho_min_temperature(steel.rho_min_fy_MPa, steel.bar_type)
     rebar_options_x_raw = generate_rebar_alternatives(
         flexure_x.As_required_m2, flexure_x.As_min_m2, width_m=L_m, h_m=h_m
     )

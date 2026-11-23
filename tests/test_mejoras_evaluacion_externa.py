@@ -118,3 +118,35 @@ def test_m6_el_aviso_no_cambia_ningun_resultado(cli):
     A = 1.75 * 1.65
     q_bruta = (33.50 + A * 0.50 * 2.40 + A * 1.30 * 1.80 + 0.5 * A) / A
     assert t["qmax_kPa"] / G == pytest.approx(q_bruta, rel=1e-4)
+
+
+# ------------------------------------------------------------------ M1 · grado del acero declarado
+
+def test_m1_con_grado_60_el_umbral_de_9_7_2_se_lee_con_el_grado_y_el_calculo_con_el_fy_declarado(cli):
+    sin = cli.post("/api/design", json=pachitea_z1()).json()["top"][0]
+    con = cli.post("/api/design", json=pachitea_z1(materials={"steel_grade": "GRADO_60"})).json()["top"][0]
+    # 4200 kgf/cm² = 411,9 MPa < 420: sin grado, ρ = 0,0020 (D-2); con Grado 60, 0,0018 (la de la memoria).
+    assert sin["As_min_x_cm2"] == pytest.approx(0.0020 * 1.65 * 0.50 * 1e4, rel=1e-9)
+    assert con["As_min_x_cm2"] == pytest.approx(0.0018 * 1.65 * 0.50 * 1e4, rel=1e-9)
+    assert con["As_min_y_cm2"] == pytest.approx(0.0018 * 1.75 * 0.50 * 1e4, rel=1e-9)
+    # El As requerido por flexión sigue con fy = 411,9 MPa: no cambia con el grado.
+    assert con["As_req_x_cm2"] == pytest.approx(sin["As_req_x_cm2"], rel=1e-12)
+    entrada = next(e for e in con["trace"] if e["id"] == "rho_min_fy_threshold")
+    assert entrada["status"] == "INFO" and "GRADO_60" in entrada["equation_substituted"]
+    assert entrada["result_value"] == 0.0018
+
+
+def test_m1_el_grado_no_admite_un_acero_de_otra_resistencia(cli):
+    r = cli.post("/api/design", json=pachitea_z1(materials={"fy_MPa": 2800.0, "steel_grade": "GRADO_60"}))
+    assert r.status_code == 422 and "no corresponde" in r.text
+
+
+def test_m1_el_grado_tambien_rige_la_combinada():
+    from tests.test_api_combined_phase2 import _design, _request
+    req = _request()
+    req["materials"] = {**req["materials"], "fy_MPa": 4200.0 * G / 100.0}      # 411,88 MPa, escrito en SI
+    sin = _design(req)["top"][0]
+    req["materials"]["steel_grade"] = "GRADO_60"
+    con = _design(req)["top"][0]
+    rho = lambda t: next(e for e in t["trace"] if e["id"] == "rho_min_fy_threshold")["result_value"]
+    assert rho(sin) == 0.0020 and rho(con) == 0.0018

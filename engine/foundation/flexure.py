@@ -282,12 +282,16 @@ def design_flexure(
     fy_MPa: float,
     bar_type: str,
     code: IConcreteCode,
+    rho_min_fy_MPa: float | None = None,
 ) -> FlexureResult:
     """Diseño de sección simplemente reforzada (E.060 §10.2: bloque rectangular
     0.85f'c, phi=0.90 por E.060 §9.3.2). As_min por E.060 §9.7 (ver
-    docs/normativa/as_min_zapatas.md), NO por Mcr (§10.5.1 excluye zapatas)."""
+    docs/normativa/as_min_zapatas.md), NO por Mcr (§10.5.1 excluye zapatas).
+
+    `rho_min_fy_MPa` (M1): el fy con que se lee el umbral de §9.7.2 cuando el grado está declarado
+    (`MaterialSteel.rho_min_fy_MPa`); sin él, el mismo `fy_MPa`."""
     phi = code.phi_factors().flexion
-    rho_min, rho_ref = code.rho_min_temperature(fy_MPa, bar_type)
+    rho_min, rho_ref = code.rho_min_temperature(rho_min_fy_MPa if rho_min_fy_MPa is not None else fy_MPa, bar_type)
     As_min_m2 = rho_min * b_m * h_m
 
     if Mu_kNm <= 0:
@@ -334,12 +338,34 @@ def design_flexure(
     )
 
 
-def fy_threshold_trace_entry(code: IConcreteCode, fy_MPa: float, bar_type: str) -> CalculationTraceEntry | None:
+def fy_threshold_trace_entry(
+    code: IConcreteCode, fy_MPa: float, bar_type: str, grade: str | None = None, grade_fy_MPa: float | None = None,
+) -> CalculationTraceEntry | None:
     """Entrada de traza del aviso D-2, o None si fy no cae en la banda.
 
     Es INFO: no cambia el estado de nada, solo deja dicho que el umbral literal de §9.7.2
     asignó la cuantía mayor a un fy que quizá se escribió pensando en 420 MPa. Una sola
-    implementación para todos los solvers que usan la cuantía mínima."""
+    implementación para todos los solvers que usan la cuantía mínima.
+
+    M1 (2026-11-23): con el grado declarado (`grade`, `grade_fy_MPa` = su fy nominal) y el fy declarado
+    por debajo del umbral, la entrada dice que el umbral se leyó con el grado."""
+    if grade is not None and grade_fy_MPa is not None and fy_MPa < grade_fy_MPa:
+        rho, referencia = code.rho_min_temperature(grade_fy_MPa, bar_type)
+        return CalculationTraceEntry(
+            id="rho_min_fy_threshold",
+            description="Umbral de fy de la cuantía mínima por retracción y temperatura",
+            equation_symbolic="ρ_min = 0,0020 si fy < 420 MPa; ρ_min = 0,0018 si fy ≥ 420 MPa",
+            equation_substituted=(f"grado declarado {grade}: fy nominal = {grade_fy_MPa:.0f} MPa ≥ 420 MPa → "
+                                  f"ρ_min = {rho:g}; el cálculo usa fy = {fy_MPa:.4f} MPa"),
+            result_value=rho, result_unit="-",
+            hypotheses=[
+                f"El proyectista declaró el grado del acero ({grade}, fy nominal {grade_fy_MPa:.0f} MPa): el umbral "
+                f"de E.060 §9.7.2 se lee con el grado y no con el fy escrito en otras unidades ({fy_MPa:.2f} MPa). "
+                "Flexión, desarrollo y cuantías se calculan con el fy declarado (M1, decisión del 2026-11-23)."
+            ],
+            code_name="E.060", code_reference=f"§9.7.2 ({referencia})",
+            status=CheckStatus.INFO,
+        )
     nota = code.rho_min_threshold_note(fy_MPa, bar_type)
     if nota is None:
         return None

@@ -123,8 +123,10 @@ def resolve_effective_depth(
             # E6: una columna en tracción no carga la cara inferior.
             if cant > 0 and c.P_kN > 0.0
         ), default=0.0)
-        fx = design_flexure(mu_x, L_m, h_m, d, cant_x, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code)
-        fy = design_flexure(mu_y, B_m, h_m, d, cant_y, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code)
+        fx = design_flexure(mu_x, L_m, h_m, d, cant_x, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code,
+                            rho_min_fy_MPa=steel.rho_min_fy_MPa)
+        fy = design_flexure(mu_y, B_m, h_m, d, cant_y, concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code,
+                            rho_min_fy_MPa=steel.rho_min_fy_MPa)
         bar_x = select_rebar(fx.As_design_m2, width_m=L_m, h_m=h_m)
         bar_y = select_rebar(fy.As_design_m2, width_m=B_m, h_m=h_m)
 

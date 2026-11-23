@@ -233,6 +233,7 @@ def design_top_reinforcement(
     bar_type: str,
     code: IConcreteCode,
     assumed_db_mm: float,
+    rho_min_fy_MPa: float | None = None,
     side_cover_m: float,
     top_cover: TopCoverDeclaration | None,
     seismic_uplift_combos: list[str],
@@ -331,7 +332,7 @@ def design_top_reinforcement(
             d = h_m - cover_mm / 1000.0 - db_ref / 2000.0
             flex = design_flexure(
                 Mu_dis, b_m=ancho, h_m=h_m, d_m=d, cantilever_m=c_dis,
-                fc_MPa=fc_MPa, fy_MPa=fy_MPa, bar_type=bar_type, code=code,
+                fc_MPa=fc_MPa, fy_MPa=fy_MPa, bar_type=bar_type, code=code, rho_min_fy_MPa=rho_min_fy_MPa,
             )
             barra = select_face_rebar(
                 "superior", flex.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover_mm / 1000.0,

@@ -177,7 +177,7 @@ class E060ConcreteCode(IConcreteCode):
             f"de fy < 420 MPa, y no 0,0018. Es lo que ocurre con el acero de 4200 kgf/cm² (411,9 MPa) o "
             f"de 60 ksi (413,7 MPa) por la conversión exacta: va del lado seguro, con unos 11 % más de "
             f"acero mínimo. El umbral no se modifica (decisión D-2 del 2026-10-22); si el acero es de "
-            f"420 MPa, declárelo en MPa."
+            f"Grado 60 (420 MPa nominal), declare el grado (M1) o escriba el fy en MPa."
         )
 
     def min_depth_rule(self, h_total_m: float, d_m: float, on_soil: bool) -> EquationResult:

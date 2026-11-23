@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from engine.units.validators import (
     FC_RANGE_MPA,
@@ -21,6 +21,14 @@ from engine.units.validators import (
 )
 
 BarType = Literal["corrugada", "lisa"]
+
+# M1 (2026-11-23): grado del acero, declarado por el proyectista. Solo decide de qué lado del umbral de
+# E.060 §9.7.2 (fy = 420 MPa) cae el acero; el cálculo sigue con el fy declarado. Grado 60 de la NTP 341.031 /
+# ASTM A615: fy nominal 420 MPa, que escrito como 4200 kgf/cm² da 411,9 MPa por la conversión exacta.
+SteelGrade = Literal["GRADO_60"]
+STEEL_GRADE_NOMINAL_FY_MPA = {"GRADO_60": 420.0}
+# Un fy declarado por debajo de este margen del nominal no es el de ese grado (es la banda del aviso D-2).
+STEEL_GRADE_FY_BAND = 0.03
 
 # Supuesto de ingeniería (NO normativo): peso unitario típico del concreto armado
 # en la práctica peruana (~2400 kgf/m3). Editable por el usuario en cada proyecto.
@@ -65,6 +73,30 @@ class MaterialSteel(BaseModel):
     fy_MPa: float = Field(..., gt=0, description="fy, esfuerzo de fluencia del acero [MPa]")
     bar_type: BarType = Field(default="corrugada")
     Es_MPa: float = Field(default=STEEL_ES_MPA, gt=0)
+    grade: SteelGrade | None = Field(
+        default=None,
+        description=(
+            "M1: grado del acero declarado. Solo fija el lado del umbral de E.060 §9.7.2; el cálculo usa "
+            "fy_MPa. Sin declararlo, el umbral se lee con fy_MPa, como antes."
+        ),
+    )
+
+    @property
+    def rho_min_fy_MPa(self) -> float:
+        """El fy con que se lee el umbral de §9.7.2: el nominal del grado declarado, o el declarado."""
+        return STEEL_GRADE_NOMINAL_FY_MPA[self.grade] if self.grade is not None else self.fy_MPa
+
+    @model_validator(mode="after")
+    def _grado_coherente(self) -> "MaterialSteel":
+        if self.grade is not None:
+            nominal = STEEL_GRADE_NOMINAL_FY_MPA[self.grade]
+            if self.fy_MPa < nominal * (1.0 - STEEL_GRADE_FY_BAND):
+                raise ValueError(
+                    f"ENTRADA_INVALIDA: fy = {self.fy_MPa:.1f} MPa no corresponde al {self.grade.replace('_', ' ').lower()} "
+                    f"({nominal:.0f} MPa nominal): el grado declarado no puede cambiar el lado del umbral de E.060 §9.7.2 "
+                    f"de un acero de otra resistencia."
+                )
+        return self
 
     @field_validator("bar_type")
     @classmethod

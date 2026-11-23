@@ -342,6 +342,8 @@ export interface MaterialsInput {
   fy_MPa: number;
   bar_type: string;
   concrete_unit_weight_kNm3: number;
+  /** M1: grado del acero declarado; solo decide el lado del umbral de E.060 §9.7.2. */
+  steel_grade?: "GRADO_60" | null;
 }
 
 export interface SoilInput {

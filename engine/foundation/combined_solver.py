@@ -309,6 +309,7 @@ def _disenar_fila(fila, trace, descartar, *, h_m, d_bottom, d_top, cover_bottom_
         res = design_flexure(
             Mu, b_m=ancho, h_m=h_m, d_m=d_m, cantilever_m=min(s - e0, e1 - s),
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
         )
         rb = select_face_rebar(
             cara, res.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover, fy_MPa=steel.fy_MPa,
@@ -421,7 +422,7 @@ def _transverse_outside_strips(
     L_fuera = largo - _longitud_union(intervalos)
     if L_fuera <= 1e-9:
         return None
-    rho, _ = code.rho_min_temperature(steel.fy_MPa, steel.bar_type)
+    rho, _ = code.rho_min_temperature(steel.rho_min_fy_MPa, steel.bar_type)
     As_min = rho * L_fuera * h_m
     # Longitud disponible: la de la columna más restrictiva, sin cara gobernante.
     disponible = min(
@@ -801,7 +802,8 @@ def solve_combined_footing(
     discard_records: list[CombinedDiscardRecord] = []
 
     # D-2 (2026-10-22): aviso INFO si fy cae justo por debajo del umbral de §9.7.2.
-    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type)
+    aviso_fy = fy_threshold_trace_entry(code, steel.fy_MPa, steel.bar_type, steel.grade,
+                                        steel.rho_min_fy_MPa if steel.grade is not None else None)
     if aviso_fy is not None:
         trace.add(aviso_fy)
 
@@ -1286,7 +1288,7 @@ def solve_combined_footing(
 
     # --- Flexión longitudinal: cara inferior y, si procede, cara superior ----
     ancho = layout.transverse_width_m
-    rho_min, rho_ref = code.rho_min_temperature(steel.fy_MPa, steel.bar_type)
+    rho_min, rho_ref = code.rho_min_temperature(steel.rho_min_fy_MPa, steel.bar_type)
     minimos = two_face_minimum(ancho, h_m, rho_min, rho_ref)
     hay_negativo = dia_neg is not None and dia_neg.has_negative_moment
     # §21.12.2.4 (P12-19): con levantamiento sísmico, el mínimo arriba aunque no haya momento.
@@ -1298,6 +1300,7 @@ def solve_combined_footing(
         res = design_flexure(
             Mu, b_m=ancho, h_m=h_m, d_m=d, cantilever_m=0.0,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
         )
         As_req = res.As_required_m2 if res.As_required_m2 == res.As_required_m2 else float("nan")
         As_dis = max(As_req, As_min) if As_req == As_req else float("nan")
@@ -1514,6 +1517,7 @@ def solve_combined_footing(
             Mu_total, b_m=largo_c, h_m=h_m, d_m=d_bottom,
             cantilever_m=demanda_metro.cantilever_section_m,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
         )
         # El desarrollo se mide desde la CARA del muro (M3 B); el momento, desde su sección.
         c_cara = max(demanda_metro.cantilever_section_m - (strip.wall_thickness_m - t_sec) / 2.0, 0.0)
@@ -1627,6 +1631,7 @@ def solve_combined_footing(
         res = design_flexure(
             Mu, b_m=ancho_franja, h_m=h_m, d_m=d_bottom, cantilever_m=voladizo,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
         )
         # Armado de la franja. La barra transversal arranca en la cara de la columna
         # y llega hasta el borde: la longitud disponible es el voladizo menos el
@@ -1892,6 +1897,7 @@ def solve_combined_footing(
             ),
             combos=combos_sup, W_total_kN=self_weight.W_total_kN,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
             assumed_db_mm=assumed_bar_diameter_mm, side_cover_m=cover_bottom_m,
             top_cover=top_cover, seismic_uplift_combos=levantamiento,
             top_hooks=(
