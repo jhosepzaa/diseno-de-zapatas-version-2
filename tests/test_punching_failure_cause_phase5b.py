@@ -366,12 +366,16 @@ def test_la_causa_esta_excluida_del_congelamiento_generico_y_solo_ella():
     `tests/test_beam_span_metrics_phase9b.py`; Fase 2, `CombinedFootingResult.discard_records`,
     protegida por `tests/test_combined_discards_phase2.py`; FORMULACION_VOLTEO, las dos lecturas
     de la envolvente del momento volcador —su máximo, que es el que manda, sí se congela en
-    `applied_moment_kNm`—, protegidas por `tests/test_formulacion_volteo.py`. Cualquier otra
-    exige revisar este test."""
+    `applied_moment_kNm`—, protegidas por `tests/test_formulacion_volteo.py`; M10 (2026-11-23), el
+    desglose de la presión de servicio de la aislada y la combinada, presentación de valores que ya se
+    congelan, protegido por `tests/test_mejoras_evaluacion_externa.py`. Cualquier otra exige revisar
+    este test."""
     assert DIAGNOSTIC_FIELDS == frozenset({
         ("PunchingShearResult", "failure_cause"),
         ("ConnectedFootingResult", "beam_axis"),
         ("CombinedFootingResult", "discard_records"),
         ("OverturningResult", "applied_moment_total_kNm"),
         ("OverturningResult", "applied_moment_dead_kNm"),
+        ("FootingCandidate", "service_pressure_breakdown"),
+        ("CombinedFootingResult", "service_pressure_breakdown"),
     })

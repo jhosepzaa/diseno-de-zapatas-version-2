@@ -121,8 +121,8 @@ def pressure_breakdown_table(desglose, u) -> ReportTable | None:
 
     filas = [
         ["Columna(s), P/A", u.fmt(desglose.P_column_kN, "force"), p(desglose.q_column_kPa)],
-        ["Concreto de la zapata, W_zap/A", u.fmt(desglose.W_footing_kN, "force"), p(desglose.q_footing_kPa)],
-        ["Relleno sobre la zapata, W_rell/A", u.fmt(desglose.W_backfill_kN, "force"), p(desglose.q_backfill_kPa)],
+        ["Concreto de la zapata, W_zap/A", u.fmt(desglose.footing_weight_kN, "force"), p(desglose.q_footing_kPa)],
+        ["Relleno sobre la zapata, W_rell/A", u.fmt(desglose.backfill_weight_kN, "force"), p(desglose.q_backfill_kPa)],
         ["Sobrecarga sobre el terreno, s/c", u.fmt(desglose.surcharge_kN, "force"), p(desglose.q_surcharge_kPa)],
         ["Presión media (suma)", "—", p(desglose.q_avg_kPa)],
         ["Presión máxima del modelo de contacto (bruta)", "—", p(desglose.qmax_kPa)],

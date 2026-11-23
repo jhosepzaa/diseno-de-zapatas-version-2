@@ -41,6 +41,12 @@ def compute_self_weight(
     )
 
 
+def weight_components_kN(self_weight: SelfWeightResult) -> tuple[float, float]:
+    """(concreto de la zapata, relleno sobre ella), para presentarlos por separado (M10). Los pesos salen de
+    `compute_self_weight`, la única fórmula del motor; quien presenta no la repite."""
+    return self_weight.W_footing_kN, self_weight.W_soil_backfill_kN
+
+
 # --- Sobrecarga sobre el terreno (OV-2, aprobada el 2026-10-29) --------------------------
 # Decisión del proyectista del 2026-10-31: la s/c se evalúa SOLO en las combinaciones de
 # servicio de gravedad. En las que llevan sismo o viento —acciones momentáneas— no se suma.

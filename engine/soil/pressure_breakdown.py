@@ -15,7 +15,7 @@ from __future__ import annotations
 from pydantic import BaseModel
 
 from engine.domain.soil import PressureBasis, SoilProfile
-from engine.foundation.self_weight import SelfWeightResult
+from engine.foundation.self_weight import SelfWeightResult, weight_components_kN
 from engine.soil.pressure_basis import convert_pressure
 
 SERVICE_PRESSURE_BREAKDOWN_NOTE = (
@@ -29,8 +29,8 @@ class ServicePressureBreakdown(BaseModel):
     combo_name: str
     area_m2: float
     P_column_kN: float
-    W_footing_kN: float
-    W_backfill_kN: float
+    footing_weight_kN: float
+    backfill_weight_kN: float
     surcharge_kN: float
     q_column_kPa: float
     q_footing_kPa: float
@@ -58,14 +58,15 @@ def service_pressure_breakdown(
     reducción sísmica si corresponde (`depth_solver.soil_actions`); `surcharge_kN`, la sobrecarga
     que entró en ESA combinación (cero en las de sismo o viento)."""
     A = B_m * L_m
+    concreto, relleno = weight_components_kN(self_weight)
     q_col = P_column_kN / A
-    q_zap = self_weight.W_footing_kN / A
-    q_rel = self_weight.W_soil_backfill_kN / A
+    q_zap = concreto / A
+    q_rel = relleno / A
     q_sc = surcharge_kN / A
     sobrecapa = soil.gamma_kNm3 * soil.Df_m if soil.pressure_basis is PressureBasis.NETA else 0.0
     return ServicePressureBreakdown(
         combo_name=combo_name, area_m2=A, P_column_kN=P_column_kN,
-        W_footing_kN=self_weight.W_footing_kN, W_backfill_kN=self_weight.W_soil_backfill_kN,
+        footing_weight_kN=concreto, backfill_weight_kN=relleno,
         surcharge_kN=surcharge_kN,
         q_column_kPa=q_col, q_footing_kPa=q_zap, q_backfill_kPa=q_rel, q_surcharge_kPa=q_sc,
         q_avg_kPa=q_col + q_zap + q_rel + q_sc, qmax_kPa=qmax_kPa,
