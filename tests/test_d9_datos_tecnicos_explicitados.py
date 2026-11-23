@@ -68,6 +68,9 @@ def test_peticion_completa_conserva_exactamente_la_respuesta_anterior_a_d9(tipo)
     # (docs/analisis/ronda_2026_10_22/regenerar_conectada_respuesta.py). Regenerada otra vez el
     # 2026-11-14 con las dos entradas de §21.5.2.1 de la viga, lo único distinto
     # (docs/freeze_cuantia_maxima_viga.md).
+    # La aislada se regeneró con aprobación el 2026-11-23 para incorporar los 10 campos aditivos de la
+    # flexión por metro de ancho (M8); el script comprobó antes que nada más difería
+    # (docs/analisis/evaluacion_externa_2026_11_23/regenerar_aislada_respuesta_m8.py).
     assert actual == anterior
 
 
