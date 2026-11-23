@@ -12,6 +12,8 @@ materiales, igual que en `metrics.py`.
 
 from __future__ import annotations
 
+from engine.foundation.tee_section import tee_concrete_volume_m3
+
 from engine.foundation.combined_solver import CombinedFootingResult
 from engine.optimization.metrics import (
     COMMON_SPACINGS_M,
@@ -93,7 +95,10 @@ def compute_combined_metrics(
         if t is not None and t.rebar is not None else None
     )
     return AlternativeMetrics(
-        concrete_volume_m3=area * result.h_m,
+        # M3: con la sección T, el volumen de la T, no el del prisma B·L·h.
+        concrete_volume_m3=(area * result.h_m if result.tee_section is None else tee_concrete_volume_m3(
+            result.B_m if result.longitudinal_direction == "X" else result.L_m,
+            result.L_m if result.longitudinal_direction == "X" else result.B_m, result.h_m, result.tee_section)),
         steel_mass_kg=_steel_mass_kg(result),
         top_steel_mass_kg=superior,
         footing_area_m2=area,

@@ -429,6 +429,37 @@ export default function CombinedInputPanel({
             ))}
           </div>
           <div className="hint">Armado declarado: se verifica y no se sustituye; lo que no declare lo elige el programa.</div>
+          <label className="check" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={!!value.search.tee}
+              onChange={(e) => {
+                // Rangos de partida en metros, escritos en la unidad de longitud de la petición con el factor del motor.
+                const m = 1 / (reference?.units.length?.find((o) => o.value === u.length)?.to_si ?? 1);
+                setSearch({ tee: e.target.checked ? {
+                  web_width_min_m: 0.30 * m, web_width_max_m: 1.00 * m, web_width_step_m: 0.05 * m,
+                  flange_min_m: 0.40 * m, flange_max_m: 0.80 * m, flange_step_m: 0.05 * m } : null });
+              }} />
+            Sección T invertida (ala y alma)
+          </label>
+          {value.search.tee && (
+            <div className="grid2">
+              {([["web_width_min_m", "Alma mín."], ["web_width_max_m", "Alma máx."], ["web_width_step_m", "Paso del alma"],
+                 ["flange_min_m", "Ala mín."], ["flange_max_m", "Ala máx."], ["flange_step_m", "Paso del ala"]] as const)
+                .map(([campo, etiqueta]) => (
+                  <div className="combo-field" key={campo}>
+                    <label htmlFor={`comb-t-${campo}`}>{etiqueta} ({u.length})</label>
+                    <input id={`comb-t-${campo}`} type="number" min={0} step={0.05} value={value.search.tee![campo]}
+                      onChange={(e) => setSearch({ tee: { ...value.search.tee!, [campo]: Number(e.target.value) || 0 } })} />
+                  </div>
+                ))}
+            </div>
+          )}
+          {value.search.tee && (
+            <div className="hint">
+              Flexión longitudinal en T (el ala comprime entre columnas), cortante del alma con estribos de 3/8&quot; de dos
+              ramas (supuesto editable), el ala en voladizo por metro desde la cara del alma, §15.7 en el ala, y punzonamiento
+              con el peralte total solo si el alma cubre la columna más d.
+            </div>
+          )}
         </div>
       </div>
 

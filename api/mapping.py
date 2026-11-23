@@ -241,6 +241,31 @@ def build_search(
     )
 
 
+def tee_search(search, units):
+    """M3: los rangos de la sección T en SI; None si no se declaró."""
+    t = getattr(search, "tee", None)
+    if t is None:
+        return None
+    from engine.foundation.tee_section import TeeSearch
+
+    m = lambda v: length_to_m(v, units.length)  # noqa: E731
+    return TeeSearch(web_width_min_m=m(t.web_width_min_m), web_width_max_m=m(t.web_width_max_m),
+                     web_width_step_m=m(t.web_width_step_m), flange_min_m=m(t.flange_min_m),
+                     flange_max_m=m(t.flange_max_m), flange_step_m=m(t.flange_step_m),
+                     stirrup_designation=t.stirrup_designation, stirrup_legs=t.stirrup_legs)
+
+
+def tee_of(row, search):
+    """M3: la T de una alternativa (fila de la respuesta, en SI), o None si es rectangular."""
+    if getattr(row, "web_width_m", None) is None:
+        return None
+    from engine.foundation.tee_section import TeeSection
+
+    t = search.tee
+    return TeeSection(web_width_m=row.web_width_m, flange_thickness_m=row.flange_thickness_m,
+                      stirrup_designation=t.stirrup_designation if t else '3/8"', stirrup_legs=t.stirrup_legs if t else 2)
+
+
 def declared_faces(search, units):
     """M7: el armado declarado de la combinada o la corrida, en SI. None si no se declaró nada."""
     from engine.reinforcement.declared_reinforcement import DeclaredFaces

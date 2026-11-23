@@ -95,6 +95,10 @@ export default function CombinedFootingDiagram({ scene }: { scene: CombinedScene
           stroke="#1e4d8c"
           strokeWidth={1.5}
         />
+        {scene.web && (
+          <rect {...rect(scene.web, ejeH, ejeT, sh, st, esc)} fill="#dfe7f1" stroke="#1e4d8c"
+            strokeWidth={1} strokeDasharray="4 3" />
+        )}
         {scene.columns.map((c) => (
           <g key={c.label}>
             <line
@@ -155,6 +159,9 @@ export default function CombinedFootingDiagram({ scene }: { scene: CombinedScene
           stroke="#1e4d8c"
           strokeWidth={1.5}
         />
+        {scene.web && (
+          <rect {...rect(scene.web, ejeH, "z", sh, sz, esc)} fill="#eef2f7" stroke="#1e4d8c" strokeWidth={1.5} />
+        )}
         {scene.columns.map((c) => (
           <rect key={c.label} {...rect(c.box, ejeH, "z", sh, sz, esc)} fill="#6b7785" />
         ))}

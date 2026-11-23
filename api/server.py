@@ -215,6 +215,7 @@ _CAMPOS_ADITIVOS = {
     # M7 (2026-11-23): armado declarado.
     "declared_rebar_x", "declared_rebar_y",
     "declared_bottom_longitudinal", "declared_top_longitudinal", "declared_transverse",
+    "tee",
 }
 
 
@@ -738,6 +739,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
                 bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
                 declared=mapping.declared_faces(s, units),
+                tee=mapping.tee_search(s, units),
             )
             return p, generate_combined_alternatives(
                 specs, p, soil=soil, concrete=concrete, steel=steel,
@@ -786,6 +788,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 self_weight_dead_load_factor=s.self_weight_dead_load_factor,
                 bottom_hooks=(s.hook_type_longitudinal, s.hook_type_transverse),
                 declared=mapping.declared_faces(s, units),
+                tee=mapping.tee_search(s, units),
             )
         else:
             params, resultado = _barrer(rangos)
@@ -858,6 +861,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 width_m=s.alternative.width_m, h_m=s.alternative.h_m,
                 first_column_edge_distance_m=s.alternative.first_column_edge_distance_m,
                 transverse_shift_m=s.alternative.transverse_shift_m,
+                web_width_m=s.alternative.web_width_m, flange_thickness_m=s.alternative.flange_thickness_m,
                 concrete_volume_m3=s.alternative.metrics.concrete_volume_m3,
                 steel_mass_kg=s.alternative.metrics.steel_mass_kg,
                 top_steel_mass_kg=s.alternative.metrics.top_steel_mass_kg,
@@ -897,6 +901,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 id=a.id, length_m=a.length_m, width_m=a.width_m, h_m=a.h_m,
                 first_column_edge_distance_m=a.first_column_edge_distance_m,
                 transverse_shift_m=a.transverse_shift_m,
+                web_width_m=a.web_width_m, flange_thickness_m=a.flange_thickness_m,
                 concrete_volume_m3=a.concrete_volume_m3,
                 longitudinal_direction=a.result.longitudinal_direction,
                 M_positive_kNm=a.result.diagram.M_max_positive_kNm,
@@ -1117,6 +1122,7 @@ def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
         strip=strip,
         bottom_hooks=(request.search.hook_type_longitudinal, request.search.hook_type_transverse),
         declared=mapping.declared_faces(request.search, units),
+        tee=mapping.tee_of(elegido, request.search),
     )
     return HTMLResponse(
         render_combined_report_html(

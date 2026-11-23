@@ -268,6 +268,7 @@ def select_face_rebar(
     declared: "DeclaredBar | None" = None,
     Mu_kNm: float | None = None,
     code=None,
+    phi_Mn_fn=None,
 ) -> FaceRebar:
     """Selecciona el armado de una cara y verifica su separación máxima.
 
@@ -294,8 +295,10 @@ def select_face_rebar(
         if Mu_kNm is not None and code is not None:
             n = max(math.floor(width_m / declared.spacing_m + 1e-9) + 1, 2)
             d_dec = effective_depth_for_face(face, h_m, cover_m, declared.diameter_mm / 1000.0)
-            phiMn = nominal_flexural_strength_kNm(n * _area_m2(declared.designation), width_m, d_dec, fc_MPa,
-                                                  fy_MPa, code)
+            As_dec = n * _area_m2(declared.designation)
+            # M3: con la sección T, quien llama da φMn(As, d) de su sección; si no, rectángulo del ancho de la cara.
+            phiMn = (phi_Mn_fn(As_dec, d_dec) if phi_Mn_fn is not None else
+                     nominal_flexural_strength_kNm(As_dec, width_m, d_dec, fc_MPa, fy_MPa, code))
         seleccion = declared_selection(declared, As_required_m2, width_m, h_m, phiMn, Mu_kNm)
     else:
         seleccion = select_rebar(As_required_m2, width_m=width_m, h_m=h_m)

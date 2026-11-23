@@ -327,7 +327,10 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
                 <strong>{a.id}</strong>
                 <span>
                   {fmt.texto(a.length_m, "length", 2)} × {fmt.texto(a.width_m, "length", 2)} ×{" "}
-                  {fmt.con(a.h_m, "length", 2)} — {a.concrete_volume_m3.toFixed(2)} m³
+                  {fmt.con(a.h_m, "length", 2)}
+                  {a.web_width_m != null && a.flange_thickness_m != null &&
+                    ` (T: alma ${fmt.texto(a.web_width_m, "length", 2)}, ala ${fmt.con(a.flange_thickness_m, "length", 2)})`}
+                  {" "}— {a.concrete_volume_m3.toFixed(2)} m³
                 </span>
                 <span className={CLASE_ESTADO[a.status] ?? "info"}>{a.status}</span>
                 <button className="tiny" onClick={() => memoria.pedir(a.id)} disabled={memoria.generando !== null}>

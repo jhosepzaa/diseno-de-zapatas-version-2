@@ -102,7 +102,7 @@ from engine.foundation.punching_shear import (
     check_punching_shear,
 )
 from engine.foundation.self_weight import (
-    compute_self_weight, surcharge_applies, surcharge_trace_entry, surface_surcharge_kN,
+    compute_self_weight, compute_self_weight_tee, weight_components_kN, surcharge_applies, surcharge_trace_entry, surface_surcharge_kN,
 )
 from engine.soil.contact_pressure import (
     EFFECTIVE_AREA_CANNOT_AFFIRM_NOTE,
@@ -114,6 +114,12 @@ from engine.foundation.shear_oneway import (
     shear_force_at_d_from_face,
 )
 from engine.reinforcement.declared_reinforcement import DECLARED_DISCARD, DeclaredFaces, declared_failure
+from engine.foundation.tee_section import (
+    TEE_NOTE, TEE_STIRRUP_NOTE, TeeSection, design_flexure_tee, tee_phi_Mn_kNm,
+)
+from engine.beam.beam_shear import MAX_FYT_SHEAR_MPA, check_beam_shear
+from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
+from engine.foundation.flexure import nominal_flexural_strength_kNm
 from engine.reinforcement.face_reinforcement import (
     TWO_FACE_MIN_REFERENCE,
     FaceRebar,
@@ -578,6 +584,8 @@ class CombinedFootingResult(BaseModel):
         ),
     )
 
+    tee_section: "TeeSection | None" = Field(
+        default=None, description="M3 (2026-11-23): sección T invertida; None = rectangular.")
     service_pressure_breakdown: ServicePressureBreakdown | None = Field(
         default=None,
         description="M10 (2026-11-23): desglose de la presión de servicio gobernante. Presentación.",
@@ -784,8 +792,11 @@ def solve_combined_footing(
     bottom_hooks: tuple[str, str] = ("ninguno", "ninguno"),
     axis_rows: list | None = None,
     declared: "DeclaredFaces | None" = None,
+    tee: "TeeSection | None" = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
+
+    `tee` (M3, 2026-11-23): sección T invertida (`engine/foundation/tee_section.py`). Sin ella, rectangular.
 
     `declared` (M7, 2026-11-23): armado DECLARADO de la cara inferior y superior longitudinal y del transversal
     (franjas, corrida por metro y mínimo fuera de las franjas). Se verifica; lo no declarado lo elige el motor.
@@ -834,6 +845,34 @@ def solve_combined_footing(
             f"Peralte insuficiente: h={h_m} m no admite recubrimientos de "
             f"{cover_bottom_m * 1000:.0f}/{cover_top_mm:.0f} mm."
         )
+
+    # M3: peralte del ALA de la sección T (transversal, §15.7 y punzonamiento fuera del alma).
+    d_ala = d_bottom
+    if tee is not None:
+        hf = tee.flange_thickness_m
+        if hf >= h_m - 1e-9 or tee.web_width_m >= layout.transverse_width_m - 1e-9:
+            raise ValueError("Sección T: el ala debe ser más delgada que h y el alma más angosta que el ancho B.")
+        d_ala = hf - cover_bottom_m - db / 2.0
+        if d_ala <= 0:
+            raise ValueError(f"Sección T: el ala de {hf:.3f} m no admite el recubrimiento inferior.")
+        anchos_t = [_ancho_seccion(c, "Y" if layout.longitudinal_direction == "X" else "X")
+                    for c in layout.columns if not c.beam_connection]
+        if anchos_t and tee.web_width_m < max(anchos_t) - 1e-9:
+            raise ValueError("Sección T: el alma debe ser al menos tan ancha como el elemento más ancho que soporta.")
+        desplazamientos_t = {round(c.offset_y_m if layout.longitudinal_direction == "X" else c.offset_x_m, 6)
+                             for c in layout.columns if not c.beam_connection}
+        if len(desplazamientos_t) != 1:
+            raise ValueError("Sección T: los elementos deben estar alineados sobre el eje del alma.")
+        trace.add(CalculationTraceEntry(
+            id="tee_section", description="Sección T invertida (M3)",
+            equation_symbolic="ala B × hf a todo lo largo; alma bw × h sobre el eje de los elementos",
+            equation_substituted=(f"B = {layout.transverse_width_m:.3f} m, hf = {hf:.3f} m, bw = {tee.web_width_m:.3f} m, "
+                                  f"h = {h_m:.3f} m; d del ala = {d_ala:.4f} m, d total = {d_bottom:.4f} m"),
+            result_value=tee.web_width_m, result_unit="m",
+            hypotheses=[TEE_NOTE, TEE_STIRRUP_NOTE.format(barra=tee.stirrup_designation, ramas=tee.stirrup_legs)],
+            code_name="E.060", code_reference="§10.2; §11.5; §15.4.2; §15.7",
+            status=CheckStatus.INFO,
+        ))
 
     trace.add(
         CalculationTraceEntry(
@@ -963,7 +1002,9 @@ def solve_combined_footing(
     # docs/normativa/peralte_minimo_zapatas.md y parametrizada en E060ConcreteCode—. La
     # magnitud gobernante es `d_bottom`, el peralte sobre el refuerzo INFERIOR, que es el
     # que nombra el artículo.
-    min_depth_eq = code.min_depth_rule(h_m, d_bottom, on_soil=True)
+    # M3-1: con sección T, el peralte del ALA (la losa que trabaja como zapata).
+    min_depth_eq = (code.min_depth_rule(tee.flange_thickness_m, d_ala, on_soil=True) if tee is not None
+                    else code.min_depth_rule(h_m, d_bottom, on_soil=True))
     min_depth_threshold = code.min_depth_threshold_m()
     min_depth_status = (
         CheckStatus.PASS if min_depth_eq.value >= min_depth_threshold - 1e-9 else CheckStatus.FAIL
@@ -1008,17 +1049,28 @@ def solve_combined_footing(
     # Por qué el término de excentricidad también usa la carga reducida: el reparto de la
     # resultante es lineal, de modo que reducir la componente CS de cada columna equivale a
     # repartir 0,8·CS. Es el mismo argumento de linealidad de D10C-2.
-    self_weight = compute_self_weight(B, L, h_m, soil.Df_m, concrete.unit_weight_kNm3, soil.gamma_kNm3)
+    self_weight = (
+        compute_self_weight_tee(layout.longitudinal_length_m, layout.transverse_width_m, h_m,
+                                tee.flange_thickness_m, tee.web_width_m, soil.Df_m,
+                                concrete.unit_weight_kNm3, soil.gamma_kNm3)
+        if tee is not None else
+        compute_self_weight(B, L, h_m, soil.Df_m, concrete.unit_weight_kNm3, soil.gamma_kNm3)
+    )
     # H5 (ronda del 2026-10-22): el peso propio y la posición de cada columna, en la traza
     # como en la aislada. Son los MISMOS valores que usa el cálculo: no se recalculan.
     trace.add(
         CalculationTraceEntry(
             id="self_weight",
             description="Peso propio de la zapata y del relleno de suelo sobre ella",
-            equation_symbolic="W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)",
+            equation_symbolic=(
+                "W = gamma_concreto*B*L*h + gamma_suelo*B*L*max(Df-h,0)" if tee is None else
+                "W = gamma_c*Llong*(B*hf + bw*(h-hf)) + gamma_s*Llong*(B*max(Df-hf,0) - bw*max(min(Df,h)-hf,0))"
+            ),
             equation_substituted=(
                 f"W = {concrete.unit_weight_kNm3}*{B}*{L}*{h_m} + {soil.gamma_kNm3}*{B}*{L}*"
-                f"max({soil.Df_m}-{h_m},0) = {self_weight.W_total_kN:.2f} kN"
+                f"max({soil.Df_m}-{h_m},0) = {self_weight.W_total_kN:.2f} kN" if tee is None else
+                "W = {:.2f} (concreto de la T) + {:.2f} (relleno sobre el ala) = {:.2f} kN".format(
+                    *weight_components_kN(self_weight), self_weight.W_total_kN)
             ),
             result_value=self_weight.W_total_kN,
             result_unit="kN",
@@ -1307,7 +1359,9 @@ def solve_combined_footing(
     # --- Flexión longitudinal: cara inferior y, si procede, cara superior ----
     ancho = layout.transverse_width_m
     rho_min, rho_ref = code.rho_min_temperature(steel.rho_min_fy_MPa, steel.bar_type)
-    minimos = two_face_minimum(ancho, h_m, rho_min, rho_ref)
+    # M3: con la T, los mínimos de §10.5.4 y §9.7 sobre el área bruta de la sección (ancho equivalente Ag/h).
+    area_t = (ancho * tee.flange_thickness_m + tee.web_width_m * (h_m - tee.flange_thickness_m)) if tee else None
+    minimos = two_face_minimum(area_t / h_m if tee is not None else ancho, h_m, rho_min, rho_ref)
     hay_negativo = dia_neg is not None and dia_neg.has_negative_moment
     # §21.12.2.4 (P12-19): con levantamiento sísmico, el mínimo arriba aunque no haya momento.
     campo_diseno = assess_design_field(_combos_del_campo(layout), B, L)
@@ -1315,15 +1369,22 @@ def solve_combined_footing(
 
     def _cara(face: str, Mu: float, x: float, d: float, cover: float, traccionada: bool) -> FaceDesign:
         As_min, gobierna = minimos.for_face(traccionada)
-        res = design_flexure(
-            Mu, b_m=ancho, h_m=h_m, d_m=d, cantilever_m=0.0,
-            fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
-            rho_min_fy_MPa=steel.rho_min_fy_MPa,
-        )
+        if tee is not None and face == "superior":
+            # M3: tracción arriba, comprime el ala.
+            res = design_flexure_tee(Mu, ancho, tee.web_width_m, tee.flange_thickness_m, h_m, d,
+                                     concrete.fc_MPa, steel.fy_MPa, steel.bar_type, code, steel.rho_min_fy_MPa)
+        else:
+            res = design_flexure(
+                Mu, b_m=(tee.web_width_m if tee is not None else ancho), h_m=h_m, d_m=d, cantilever_m=0.0,
+                fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+                rho_min_fy_MPa=steel.rho_min_fy_MPa,
+            )
         As_req = res.As_required_m2 if res.As_required_m2 == res.As_required_m2 else float("nan")
         As_dis = max(As_req, As_min) if As_req == As_req else float("nan")
         return FaceDesign(
-            face=face, Mu_kNm=Mu, x_m=x, width_m=ancho, d_m=d, cover_m=cover,
+            # M3: las barras superiores van en el alma; las inferiores, a lo ancho del ala.
+            face=face, Mu_kNm=Mu, x_m=x, width_m=(tee.web_width_m if tee is not None and face == "superior" else ancho),
+            d_m=d, cover_m=cover,
             As_required_m2=As_req, As_min_m2=As_min, As_design_m2=As_dis,
             min_governed_by=gobierna, status=res.status,
             note=(
@@ -1372,13 +1433,18 @@ def solve_combined_footing(
             min(cara.x_m, Ltot - cara.x_m) - cover_bottom_m, 0.0
         )
         cara.rebar = select_face_rebar(
-            cara.face, cara.As_design_m2, width_m=ancho, h_m=h_m, cover_m=cover,
+            cara.face, cara.As_design_m2, width_m=cara.width_m, h_m=h_m, cover_m=cover,
             fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa, available_length_m=disponible,
             calculated_tension=cara.face != "superior" or hay_negativo,
             hook_type=bottom_hooks[0] if cara.face == "inferior" else "ninguno",
             declared=(None if declared is None else
                       declared.bottom_longitudinal if cara.face == "inferior" else declared.top_longitudinal),
             Mu_kNm=cara.Mu_kNm, code=code,
+            phi_Mn_fn=(None if tee is None else
+                       (lambda As, d_r, _f=cara.face: tee_phi_Mn_kNm(As, ancho, tee.web_width_m, tee.flange_thickness_m,
+                                                                     d_r, concrete.fc_MPa, steel.fy_MPa, code)
+                        if _f == "superior" else
+                        nominal_flexural_strength_kNm(As, tee.web_width_m, d_r, concrete.fc_MPa, steel.fy_MPa, code))),
         )
 
     for etiqueta, cara in (("flexure_bottom", bottom), ("flexure_top", top)):
@@ -1496,7 +1562,27 @@ def solve_combined_footing(
     # Vn = Vc + Vs es una decisión pendiente (ramas y separación transversal, alcance de
     # §11.12.3, sección crítica de §15.5.2); ver docs/auditoria_cv_cortante_longitudinal_combinada.md.
     stirrups = None
-    if shear.status is CheckStatus.FAIL:
+    if tee is not None:
+        # M3-4: el alma de la T, con estribos y el mínimo de §11.5.6 (no es losa ni zapata: no hay exención).
+        stirrups = check_beam_shear(
+            corte_V.Vu_kN, tee.web_width_m, h_m, d_bottom, concrete.fc_MPa, min(steel.fy_MPa, MAX_FYT_SHEAR_MPA),
+            phi=code.phi_factors().cortante,
+            stirrup_diameter_mm=rebar_by_designation(tee.stirrup_designation).diameter_mm,
+            n_legs=tee.stirrup_legs, is_slab_or_footing=False,
+        )
+        entrada_v = trace.entries[-1]
+        entrada_v.description = "Cortante longitudinal en el alma de la sección T (Vc + Vs)"
+        entrada_v.equation_symbolic = "Vu ≤ φ(Vc + Vs); Vs = Av·fyt·d/s ≤ 0,66·√f'c·bw·d"
+        entrada_v.equation_substituted = (f"bw = {tee.web_width_m:.3f} m, d = {d_bottom:.4f} m | "
+                                          f"{stirrups.equation_substituted}")
+        entrada_v.hypotheses = [TEE_NOTE, TEE_STIRRUP_NOTE.format(barra=tee.stirrup_designation, ramas=tee.stirrup_legs),
+                                corte_V.note, stirrups.message]
+        entrada_v.code_reference = f"E.060 {stirrups.code_reference}"
+        entrada_v.status = CheckStatus.PASS if stirrups.status_ok else CheckStatus.FAIL
+        if not stirrups.status_ok:
+            descartar("shear_longitudinal", "alma_sin_capacidad", None,
+                      f"Cortante longitudinal en el alma: {stirrups.message}")
+    elif shear.status is CheckStatus.FAIL:
         descartar(
             "shear_longitudinal", "concreto_solo", None,
             f"Cortante longitudinal: Vu = {shear.Vu_kN:.1f} kN > φVc = {shear.phi_Vc_kN:.1f} kN "
@@ -1512,6 +1598,69 @@ def solve_combined_footing(
     muro_elemento = None
     muro_offset = 0.0
     demanda_metro = None
+    if strip is None and tee is not None:
+        # M3: la combinada con T diseña el ala por metro desde la cara del alma, como la corrida.
+        muro_offset = next(iter(desplazamientos_t))
+        etiqueta_t = "ALMA"
+        t_sec = tee.web_width_m
+        combos_metro = [
+            (nombre, P, ex, ey) for nombre, P, ex, ey, _ in _combos_del_campo(layout) if P > 0.0
+        ]
+        demanda_metro = per_meter_transverse_demand(
+            combos_metro, B, L, layout.longitudinal_direction, muro_offset, t_sec, d_ala,
+        )
+        largo_c = layout.longitudinal_length_m
+        Mu_total = demanda_metro.Mu_kNm_per_m * largo_c
+        res = design_flexure(
+            Mu_total, b_m=largo_c, h_m=tee.flange_thickness_m, d_m=d_ala,
+            cantilever_m=demanda_metro.cantilever_section_m,
+            fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
+            rho_min_fy_MPa=steel.rho_min_fy_MPa,
+        )
+        armado = (
+            select_face_rebar(
+                "inferior", res.As_design_m2, width_m=largo_c, h_m=tee.flange_thickness_m, cover_m=cover_bottom_m,
+                fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
+                available_length_m=max(demanda_metro.cantilever_section_m - cover_bottom_m, 0.0),
+                hook_type=bottom_hooks[1],
+                declared=declared.transverse if declared is not None else None, Mu_kNm=Mu_total, code=code,
+            )
+            if res.As_design_m2 == res.As_design_m2 else None
+        )
+        estado_tira = armado.status if armado else res.status
+        tiras.append(TransverseStrip(
+            column_label=etiqueta_t, strip_width_m=largo_c, cantilever_m=demanda_metro.cantilever_section_m,
+            Mu_kNm=Mu_total, As_required_m2=res.As_required_m2, As_min_m2=res.As_min_m2,
+            As_design_m2=res.As_design_m2, rebar=armado, status=estado_tira, criterion_note=STRIP_PER_METER_NOTE,
+        ))
+        trace.add(CalculationTraceEntry(
+            id=f"transverse_strip_{etiqueta_t}",
+            description="Flexión transversal del ala de la sección T, por metro, desde la cara del alma",
+            equation_symbolic="Mu/m = máx ∫ q⁺(s_extremo, t)·|t − t_cara| dt ; As = f(Mu/m · L)",
+            equation_substituted=(
+                f"voladizo {demanda_metro.cantilever_section_m:.4f} m ({demanda_metro.side}), "
+                f"s = {demanda_metro.longitudinal_position_m:+.3f} m, hf = {tee.flange_thickness_m:.3f} m, "
+                f"d = {d_ala:.4f} m, Mu = {demanda_metro.Mu_kNm_per_m:.2f} kN·m/m -> "
+                f"As = {res.As_design_m2 * 1e4 / largo_c:.2f} cm²/m"
+            ),
+            result_value=res.As_design_m2 * 1e4 / largo_c, result_unit="cm²/m",
+            hypotheses=[TEE_NOTE, STRIP_PER_METER_NOTE] + ([armado.note, armado.development_note] if armado else []),
+            governing_combo=demanda_metro.combo,
+            code_name="E.060", code_reference="§15.4.1; §15.4.2; §10.2",
+            status=estado_tira,
+        ))
+        if estado_tira is CheckStatus.FAIL:
+            motivo, aspecto = "sección insuficiente", "seccion"
+            if armado is not None and declared_failure(armado.note) is not None:
+                motivo, aspecto = DECLARED_DISCARD, "armado_declarado"
+            elif armado is not None and not armado.development_ok:
+                aspecto = "longitud_desarrollo"
+                motivo = (f"longitud de desarrollo insuficiente ({armado.ld_required_m * 100:.1f} cm "
+                          f"exigidos frente a {armado.ld_available_m * 100:.1f} cm disponibles)")
+            elif armado is not None and not armado.spacing_ok:
+                motivo, aspecto = "separación por encima del límite de §10.5.4", "separacion"
+            descartar(f"transverse_strip_{etiqueta_t}", aspecto, etiqueta_t,
+                      f"Franja transversal del ala: {motivo}.")
     if strip is not None:
         nudos = [
             c for c in layout.columns
@@ -1530,25 +1679,29 @@ def solve_combined_footing(
         muro_elemento = strip.wall_element(layout.longitudinal_length_m, layout.longitudinal_direction)
         sec_muro = element_section(muro_elemento)
         t_sec = sec_muro.by_m if transversal == "Y" else sec_muro.bx_m
+        d_tr, h_tr, c_extra = d_bottom, h_m, (strip.wall_thickness_m - t_sec) / 2.0
+        if tee is not None:
+            # M3: el ala en voladizo desde la cara del ALMA, con su espesor y su peralte.
+            t_sec, d_tr, h_tr, c_extra = tee.web_width_m, d_ala, tee.flange_thickness_m, 0.0
         combos_metro = [
             (nombre, P, ex, ey) for nombre, P, ex, ey, _ in _combos_del_campo(layout) if P > 0.0
         ]
         demanda_metro = per_meter_transverse_demand(
-            combos_metro, B, L, layout.longitudinal_direction, muro_offset, t_sec, d_bottom,
+            combos_metro, B, L, layout.longitudinal_direction, muro_offset, t_sec, d_tr,
         )
         largo_c = layout.longitudinal_length_m
         Mu_total = demanda_metro.Mu_kNm_per_m * largo_c
         res = design_flexure(
-            Mu_total, b_m=largo_c, h_m=h_m, d_m=d_bottom,
+            Mu_total, b_m=largo_c, h_m=h_tr, d_m=d_tr,
             cantilever_m=demanda_metro.cantilever_section_m,
             fc_MPa=concrete.fc_MPa, fy_MPa=steel.fy_MPa, bar_type=steel.bar_type, code=code,
             rho_min_fy_MPa=steel.rho_min_fy_MPa,
         )
         # El desarrollo se mide desde la CARA del muro (M3 B); el momento, desde su sección.
-        c_cara = max(demanda_metro.cantilever_section_m - (strip.wall_thickness_m - t_sec) / 2.0, 0.0)
+        c_cara = max(demanda_metro.cantilever_section_m - c_extra, 0.0)
         armado = (
             select_face_rebar(
-                "inferior", res.As_design_m2, width_m=largo_c, h_m=h_m, cover_m=cover_bottom_m,
+                "inferior", res.As_design_m2, width_m=largo_c, h_m=h_tr, cover_m=cover_bottom_m,
                 fy_MPa=steel.fy_MPa, fc_MPa=concrete.fc_MPa,
                 available_length_m=max(c_cara - cover_bottom_m, 0.0),
                 declared=declared.transverse if declared is not None else None, Mu_kNm=Mu_total, code=code,
@@ -1610,7 +1763,7 @@ def solve_combined_footing(
     # vigas con el diagrama de su eje; no tienen franja en voladizo.
     en_fila = {c: f for f in (axis_rows or []) for c in f.columns}
     en_fila.update({n: en_fila[c] for n, c in absorbidos.items() if c in en_fila})
-    for col in ([] if strip is not None else layout.columns):
+    for col in ([] if strip is not None or tee is not None else layout.columns):
         if not col.loads.factored:
             continue
         if col.label in en_fila:
@@ -1739,7 +1892,7 @@ def solve_combined_footing(
 
     # --- Acero transversal mínimo fuera de las franjas (D-1c, E.060 §15.10.4) ---
     # En la corrida el armado transversal corre en toda la longitud: no hay nada fuera.
-    fuera = None if strip is not None else _transverse_outside_strips(
+    fuera = None if strip is not None or tee is not None else _transverse_outside_strips(
         layout, tiras, transversal, dim_transversal, h_m, cover_bottom_m, concrete, steel, code,
         hook_type=bottom_hooks[1], declared=declared.transverse if declared is not None else None,
         extra_intervals=[(f.tramo[0] - layout.longitudinal_length_m / 2.0,
@@ -1790,15 +1943,16 @@ def solve_combined_footing(
     # b_w = longitud completa de la zapata en ese plano, y Vu integrando la presión de
     # contacto sobre el área que queda fuera. Ver las tres notas de arriba.
     peor_vu, peor_vu_combo, peor_vu_col, peor_vu_c = 0.0, "", "", 0.0
-    if strip is not None:
-        # Corrida: por metro, con la presión pico y desde la sección del muro (b_w = 1 m).
+    por_metro = strip is not None or tee is not None
+    if por_metro:
+        # Corrida y sección T: por metro, con la presión pico y desde la sección del muro o la cara del alma (b_w = 1 m).
         peor_vu = demanda_metro.Vu_kN_per_m
         peor_vu_combo = demanda_metro.Vu_combo or ""
-        peor_vu_col = strip.wall_label
+        peor_vu_col = strip.wall_label if strip is not None else "ALMA"
         peor_vu_c = demanda_metro.cantilever_section_m
     # Solo las FACTORIZADAS: el cortante es diseño por resistencia (E.060 §15.2.1).
     sin_fila = [c for c in layout.columns if c.label not in en_fila]
-    for nombre in ([] if strip is not None or not sin_fila else [c.name for c in layout.columns[0].loads.factored]):
+    for nombre in ([] if por_metro or not sin_fila else [c.name for c in layout.columns[0].loads.factored]):
         P_u = 0.0
         M_transv = 0.0
         for col in layout.columns:
@@ -1833,8 +1987,8 @@ def solve_combined_footing(
                     peor_vu_col, peor_vu_c = col.label, voladizo
 
     shear_t = check_shear_oneway(
-        peor_vu, concrete.fc_MPa, bw_m=(1.0 if strip is not None else layout.longitudinal_length_m),
-        d_m=d_bottom, code=code,
+        peor_vu, concrete.fc_MPa, bw_m=(1.0 if por_metro else layout.longitudinal_length_m),
+        d_m=(d_ala if tee is not None else d_bottom), code=code,
     )
     trace.add(
         CalculationTraceEntry(
@@ -1843,13 +1997,13 @@ def solve_combined_footing(
             equation_symbolic="Vu <= φVc, con la sección crítica a d de la cara y b_w = longitud total",
             equation_substituted=(
                 f"Voladizo transversal gobernante {peor_vu_c:.4f} m en {peor_vu_col or '—'} "
-                f"(combinación {peor_vu_combo or '—'}), sección crítica a d = {d_bottom:.4f} m "
-                f"de la cara | b_w = {(1.0 if strip is not None else layout.longitudinal_length_m):.3f} m | "
+                f"(combinación {peor_vu_combo or '—'}), sección crítica a d = {(d_ala if tee is not None else d_bottom):.4f} m "
+                f"de la cara | b_w = {(1.0 if por_metro else layout.longitudinal_length_m):.3f} m | "
                 f"{shear_t.equation_substituted}"
             ),
             result_value=shear_t.Vu_kN, result_unit="kN",
             hypotheses=[
-                *([STRIP_PER_METER_NOTE] if strip is not None else [
+                *([STRIP_PER_METER_NOTE] if por_metro else [
                     TRANSVERSE_SHEAR_NOTE,
                     TRANSVERSE_SHEAR_PRESSURE_NOTE,
                     TRANSVERSE_SHEAR_SECTION_NOTE,
@@ -1859,10 +2013,10 @@ def solve_combined_footing(
             governing_combo=peor_vu_combo or None,
             code_name="E.060",
             code_reference=f"§15.5.1 y §15.5.2 -> §11.12.1.1; Vc por {shear_t.code_reference}",
-            status=shear_t.status if (strip is not None or sin_fila) else CheckStatus.INFO,
+            status=shear_t.status if (por_metro or sin_fila) else CheckStatus.INFO,
         )
     )
-    if strip is None and not sin_fila:
+    if not por_metro and not sin_fila:
         trace.entries[-1].hypotheses.append(AXIS_ROW_SHEAR_NOTE)
     if shear_t.status is CheckStatus.FAIL:
         descartar(
@@ -2003,6 +2157,11 @@ def solve_combined_footing(
             )
             continue
         evaluadas_punzonamiento = []
+        d_punz = d_bottom
+        if tee is not None:
+            # M3-2: el perímetro a d/2 de la cara cae entero en el alma solo si bw ≥ c + d; si no, el d del ala.
+            c_t = _ancho_seccion(col, "Y" if layout.longitudinal_direction == "X" else "X")
+            d_punz = d_bottom if tee.web_width_m >= c_t + d_bottom - 1e-9 else d_ala
         for combo in col.loads.factored:
             P_campo, ex_campo, ey_campo = resultantes_factorizadas.get(
                 combo.name, (combo.P_kN, 0.0, 0.0)
@@ -2010,7 +2169,7 @@ def solve_combined_footing(
             r = check_punching_shear(
                 P_u_column_kN=combo.P_kN, field_P_u_kN=P_campo, B_m=B, L_m=L,
                 # Fase 13 (M1 A): desde la sección del elemento.
-                bx_m=_ancho_seccion(col, "X"), by_m=_ancho_seccion(col, "Y"), d_m=d_bottom,
+                bx_m=_ancho_seccion(col, "X"), by_m=_ancho_seccion(col, "Y"), d_m=d_punz,
                 fc_MPa=concrete.fc_MPa, code=code,
                 Mux_kNm=combo.Mx_kNm, Muy_kNm=combo.My_kNm,
                 offset_x_m=col.offset_x_m, offset_y_m=col.offset_y_m,
@@ -2144,6 +2303,7 @@ def solve_combined_footing(
         longitudinal_direction=layout.longitudinal_direction,
         shape_ratio=ratio, shape_ok=shape_ok,
         contact_pressure=peor_res, contact_combo=peor_combo,
+        tee_section=tee,
         service_pressure_breakdown=service_pressure_breakdown(
             peor_combo, B, L, peor_P_col, self_weight, peor_sc, peor_res.qmax_kPa, soil),
         diagram=mejor_dia, diagram_combo=mejor_nombre,

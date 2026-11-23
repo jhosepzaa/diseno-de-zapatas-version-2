@@ -105,6 +105,8 @@ DIAGNOSTIC_FIELDS = frozenset({
 # recorrieran siempre, cada caso conectado ganaría claves `None` y el baseline entero
 # cambiaría por un campo que en ellos no significa nada.
 OPTIONAL_WHEN_NONE_FIELDS = frozenset({
+    # M3 (2026-11-23): sección T invertida, solo cuando se declara. Ningún caso congelado la usa.
+    ("CombinedFootingResult", "tee_section"),
     # Fase 12, P12-6 A (2026-11-05): acero superior, solo cuando alguna dirección lo requiere.
     ("FootingCandidate", "top_reinforcement"),
     # TBD-C16 en la combinada (2026-11-05): acero superior transversal, solo cuando se requiere o

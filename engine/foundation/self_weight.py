@@ -41,6 +41,27 @@ def compute_self_weight(
     )
 
 
+def compute_self_weight_tee(
+    longitudinal_m: float,
+    transverse_m: float,
+    h_m: float,
+    flange_thickness_m: float,
+    web_width_m: float,
+    Df_m: float,
+    concrete_unit_weight_kNm3: float,
+    soil_unit_weight_kNm3: float,
+) -> SelfWeightResult:
+    """M3 (2026-11-23): la sección T invertida. Concreto = γc·Llong·(B·hf + bw·(h − hf)). Relleno sobre el ala, a los
+    lados del alma, hasta el nivel del terreno: γs·Llong·(B·máx(Df − hf, 0) − bw·máx(mín(Df, h) − hf, 0)). Con hf = h
+    es la misma fórmula de la sección rectangular."""
+    W_footing = concrete_unit_weight_kNm3 * longitudinal_m * (
+        transverse_m * flange_thickness_m + web_width_m * (h_m - flange_thickness_m))
+    W_soil = soil_unit_weight_kNm3 * longitudinal_m * (
+        transverse_m * max(Df_m - flange_thickness_m, 0.0)
+        - web_width_m * max(min(Df_m, h_m) - flange_thickness_m, 0.0))
+    return SelfWeightResult(W_footing_kN=W_footing, W_soil_backfill_kN=W_soil, W_total_kN=W_footing + W_soil)
+
+
 def weight_components_kN(self_weight: SelfWeightResult) -> tuple[float, float]:
     """(concreto de la zapata, relleno sobre ella), para presentarlos por separado (M10). Los pesos salen de
     `compute_self_weight`, la única fórmula del motor; quien presenta no la repite."""

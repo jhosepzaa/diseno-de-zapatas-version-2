@@ -19,7 +19,7 @@ from typing import Literal
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_serializer, model_validator
 
 from api.unit_fields import request_with_unit_defaults
 from engine.domain.column import ColumnShape
@@ -278,6 +278,19 @@ class DeclaredBarInput(BaseModel):
 
     designation: str = Field(..., min_length=1, description='Designación del catálogo, p. ej. 5/8"')
     spacing_m: float = Field(..., gt=0, description="Separación entre ejes, en las unidades de longitud de la petición")
+
+
+class TeeSearchInput(BaseModel):
+    """M3: rangos de la sección T invertida (alma bw, ala hf) y estribo del alma (supuesto editable)."""
+
+    web_width_min_m: float = Field(..., gt=0)
+    web_width_max_m: float = Field(..., gt=0)
+    web_width_step_m: float = Field(default=0.05, gt=0)
+    flange_min_m: float = Field(..., gt=0)
+    flange_max_m: float = Field(..., gt=0)
+    flange_step_m: float = Field(default=0.05, gt=0)
+    stirrup_designation: str = '3/8"'
+    stirrup_legs: int = Field(default=2, ge=2)
 
 
 class SearchInput(BaseModel):
@@ -769,6 +782,8 @@ class CombinedSearchInput(BaseModel):
     declared_bottom_longitudinal: DeclaredBarInput | None = None
     declared_top_longitudinal: DeclaredBarInput | None = None
     declared_transverse: DeclaredBarInput | None = None
+    # M3 (2026-11-23), aditivo: sección T invertida. Rangos del alma y del ala, en las unidades de longitud.
+    tee: TeeSearchInput | None = None
 
 
 class CombinedDesignRequest(BaseModel):
@@ -912,6 +927,18 @@ class CombinedAlternativeOut(BaseModel):
     length_m: float
     width_m: float
     h_m: float
+
+    # M3: bw y hf solo existen con la sección T; sin ella no se escriben (la respuesta rectangular no cambia).
+    web_width_m: float | None = None
+    flange_thickness_m: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _sin_t_vacia(self, handler):
+        datos = handler(self)
+        if self.web_width_m is None and self.flange_thickness_m is None:
+            datos.pop("web_width_m", None)
+            datos.pop("flange_thickness_m", None)
+        return datos
     # 2026-09-28: dónde quedó la zapata (SI). Con posición automática cambia por planta.
     first_column_edge_distance_m: float | None = None
     transverse_shift_m: float = 0.0
@@ -962,6 +989,18 @@ class CombinedComparisonRowOut(BaseModel):
     length_m: float
     width_m: float
     h_m: float
+
+    # M3: bw y hf solo existen con la sección T; sin ella no se escriben (la respuesta rectangular no cambia).
+    web_width_m: float | None = None
+    flange_thickness_m: float | None = None
+
+    @model_serializer(mode="wrap")
+    def _sin_t_vacia(self, handler):
+        datos = handler(self)
+        if self.web_width_m is None and self.flange_thickness_m is None:
+            datos.pop("web_width_m", None)
+            datos.pop("flange_thickness_m", None)
+        return datos
     first_column_edge_distance_m: float | None = None
     transverse_shift_m: float = 0.0
     concrete_volume_m3: float
@@ -1048,12 +1087,21 @@ class CombinedSceneOut(BaseModel):
     L_m: float
     h_m: float
     footing: BoxOut
+    # M3: alma de la sección T (y `footing` es el ala); sin T no se escribe.
+    web: BoxOut | None = None
     columns: list[CombinedColumnMarkOut]
     dimensions: list[DimensionOut]
     scope_note: str
     # 2026-10-22: armado orientativo para el visor (aditivo).
     bars: list[CombinedVisualBarOut] = Field(default_factory=list)
     bars_note: str = ""
+
+    @model_serializer(mode="wrap")
+    def _sin_alma_vacia(self, handler):
+        datos = handler(self)
+        if self.web is None:
+            datos.pop("web", None)
+        return datos
 
 
 CombinedAlternativeOut.model_rebuild()

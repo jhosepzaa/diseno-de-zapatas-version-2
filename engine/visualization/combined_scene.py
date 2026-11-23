@@ -87,6 +87,8 @@ class CombinedSceneDTO(BaseModel):
     L_m: float
     h_m: float
     footing: BoxDTO
+    # M3 (2026-11-23): con la sección T, `footing` es el ALA y `web` el alma; None = rectangular.
+    web: BoxDTO | None = None
     columns: list[ColumnMarkDTO]
 
     dimensions: list[DimensionDTO]
@@ -170,8 +172,25 @@ def build_combined_scene(
         ),
         longitudinal_direction=eje,
         B_m=B, L_m=L, h_m=h,
-        footing=BoxDTO(center=Vec3(x=0.0, y=0.0, z=h / 2.0), size=Vec3(x=B, y=L, z=h)),
+        footing=(BoxDTO(center=Vec3(x=0.0, y=0.0, z=h / 2.0), size=Vec3(x=B, y=L, z=h)) if r.tee_section is None
+                 else BoxDTO(center=Vec3(x=0.0, y=0.0, z=r.tee_section.flange_thickness_m / 2.0),
+                             size=Vec3(x=B, y=L, z=r.tee_section.flange_thickness_m))),
+        web=_alma(r, layout, eje, largo, h),
         columns=columnas,
         dimensions=dims,
         bars=build_combined_visual_bars(layout, r),
     )
+
+
+def _alma(r, layout, eje: str, largo: float, h: float) -> BoxDTO | None:
+    """M3: el alma de la sección T, sobre el eje de los elementos, de la cara superior del ala a h."""
+    t = r.tee_section
+    if t is None:
+        return None
+    elementos = [c for c in layout.columns if not c.beam_connection] or layout.columns
+    off = elementos[0].offset_y_m if eje == "X" else elementos[0].offset_x_m
+    alto = h - t.flange_thickness_m
+    z = t.flange_thickness_m + alto / 2.0
+    if eje == "X":
+        return BoxDTO(center=Vec3(x=0.0, y=off, z=z), size=Vec3(x=largo, y=t.web_width_m, z=alto))
+    return BoxDTO(center=Vec3(x=off, y=0.0, z=z), size=Vec3(x=t.web_width_m, y=largo, z=alto))

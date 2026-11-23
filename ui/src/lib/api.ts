@@ -584,6 +584,15 @@ export interface CombinedSearchInput {
   declared_bottom_longitudinal?: DeclaredBarInput | null;
   declared_top_longitudinal?: DeclaredBarInput | null;
   declared_transverse?: DeclaredBarInput | null;
+  /** M3: sección T invertida; null = rectangular. */
+  tee?: TeeSearchInput | null;
+}
+
+/** M3: rangos del alma y del ala, en las unidades de longitud de la petición. */
+export interface TeeSearchInput {
+  web_width_min_m: number; web_width_max_m: number; web_width_step_m: number;
+  flange_min_m: number; flange_max_m: number; flange_step_m: number;
+  stirrup_designation?: string; stirrup_legs?: number;
 }
 
 /** M7: barra del catálogo y separación entre ejes, en las unidades de longitud de la petición. */
@@ -668,6 +677,9 @@ export interface CombinedAlternativeOut {
   length_m: number;
   width_m: number;
   h_m: number;
+  /** M3: sección T invertida (alma y ala); ausentes si es rectangular. */
+  web_width_m?: number | null;
+  flange_thickness_m?: number | null;
   first_column_edge_distance_m?: number | null;
   transverse_shift_m?: number;
   concrete_volume_m3: number;
@@ -815,6 +827,8 @@ export interface CombinedSceneOut {
   L_m: number;
   h_m: number;
   footing: BoxOut;
+  /** M3: alma de la sección T; `footing` es entonces el ala. */
+  web?: BoxOut | null;
   columns: CombinedColumnMarkOut[];
   dimensions: DimensionOut[];
   scope_note: string;

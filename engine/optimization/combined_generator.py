@@ -57,6 +57,9 @@ from engine.foundation.combined_solver import CombinedFootingResult, solve_combi
 from engine.optimization.combined_discards import CombinedDiscardSummary
 from engine.optimization.combined_metrics import compute_combined_metrics
 from engine.optimization.metrics import AlternativeMetrics
+from engine.foundation.self_weight import compute_self_weight_tee
+from engine.foundation.tee_section import TeeSearch, tee_concrete_volume_m3
+from engine.soil.contact_pressure import KernCheckModel
 from engine.reinforcement.declared_reinforcement import DeclaredFaces
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
 from engine.results.status import CheckStatus
@@ -128,6 +131,8 @@ class CombinedSearchParameters(BaseModel):
     )
     declared: DeclaredFaces | None = Field(
         default=None, description="M7: armado declarado de las caras longitudinales y del transversal.")
+    tee: TeeSearch | None = Field(
+        default=None, description="M3: sección T invertida; rangos de bw y hf. None = rectangular.")
 
     @model_validator(mode="after")
     def _rangos_coherentes(self) -> "CombinedSearchParameters":
@@ -153,6 +158,9 @@ class CombinedAlternative(BaseModel):
     # de una planta a otra; la escena y la memoria reconstruyen el layout con estos dos.
     first_column_edge_distance_m: float = 0.0
     transverse_shift_m: float = 0.0
+    # M3: la T de esta alternativa; None = rectangular.
+    web_width_m: float | None = None
+    flange_thickness_m: float | None = None
     # Mismo tipo que la zapata aislada: es lo que permite reutilizar `scoring`,
     # `pareto` y `ranker` sin tocarlos.
     metrics: AlternativeMetrics
@@ -453,7 +461,27 @@ def generate_combined_alternatives(
             if corrimiento is None:
                 fuera_del_terreno += 1
                 continue
-            for h in peraltes:
+            # M3: con la T, cada planta prueba (h, bw, hf) de menor a mayor volumen de concreto y se queda con la
+            # primera aceptada, la generalización del «primer peralte aceptado». Sin la T, los peraltes como siempre.
+            if params.tee is None:
+                candidatos = [(h, None) for h in peraltes]
+            else:
+                transv = "Y" if direccion == "X" else "X"
+                alma_min = max(sp.column.by_m if transv == "Y" else sp.column.bx_m for sp in specs)
+                candidatos = sorted(
+                    ((h, t) for h in peraltes for t in params.tee.options(h, width, alma_min)),
+                    key=lambda c: (tee_concrete_volume_m3(length, width, c[0], c[1]), c[0],
+                                   c[1].web_width_m, c[1].flange_thickness_m),
+                )
+                if candidatos and isinstance(contact_model, KernCheckModel):
+                    # Poda exacta: con el modelo del núcleo, qmax = (P + W)/A + 6·M/(A·dim) crece con el peso W. Se
+                    # evalúa primero la T más LIVIANA; si su presión ya excede qa, ninguna otra de la planta cabe.
+                    peso = lambda c: compute_self_weight_tee(  # noqa: E731
+                        length, width, c[0], c[1].flange_thickness_m, c[1].web_width_m, soil.Df_m,
+                        concrete.unit_weight_kNm3, soil.gamma_kNm3).W_total_kN
+                    liviana = min(candidatos, key=peso)
+                    candidatos = [liviana] + [c for c in candidatos if c is not liviana]
+            for i_cand, (h, tee) in enumerate(candidatos):
                 if resultado.evaluated_count >= MAX_COMBINED_GEOMETRIES:
                     return _con_nota_de_estados(resultado, resumen, fuera_del_terreno, params)
                 try:
@@ -473,6 +501,7 @@ def generate_combined_alternatives(
                         code=code, contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
                         strip=strip, bottom_hooks=params.bottom_hooks, declared=params.declared,
+                        tee=tee,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1
@@ -488,12 +517,17 @@ def generate_combined_alternatives(
                             id=f"COMB-{validas:03d}",
                             length_m=length, width_m=width, h_m=h, result=r,
                             first_column_edge_distance_m=borde, transverse_shift_m=corrimiento,
+                            web_width_m=tee.web_width_m if tee is not None else None,
+                            flange_thickness_m=tee.flange_thickness_m if tee is not None else None,
                             metrics=compute_combined_metrics(r, soil.Df_m),
                         )
                     )
                     break  # primer peralte aceptado para esta planta
                 resultado.discarded_count += 1
                 resumen.add(r, length, width, h)
+                if tee is not None and i_cand == 0 and isinstance(contact_model, KernCheckModel) and any(
+                        d.check_id == "contact_pressure" and d.aspect == "presion_admisible" for d in r.discard_records):
+                    break  # la T más liviana ya excede qa: las demás de esta planta también (ver arriba)
 
     return _con_nota_de_estados(resultado, resumen, fuera_del_terreno, params)
 

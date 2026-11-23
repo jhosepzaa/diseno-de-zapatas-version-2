@@ -284,3 +284,58 @@ def test_m7_combinada_y_corrida_un_declarado_insuficiente_se_rechaza_y_se_dice()
     j = TestClient(app).post("/api/design-strip", json=p).json()
     # 1/2" @ 0,15 = 8,6 cm²/m < ρ·h = 0,0018·50 = 9,0 cm²/m: ninguna corrida.
     assert j["top"] == [] and any(g["aspect"] == "armado_declarado" for g in j["discard_groups"])
+
+
+# ------------------------------------------------------------------ M3 · sección T invertida
+
+def _combinada_t():
+    from tests.test_api_combined_phase2 import _con_barra, _request
+    req = _con_barra(_request())
+    req["search"] = {**req["search"], "length_min_m": 7.2, "length_max_m": 7.2, "h_min_m": 0.75, "h_max_m": 1.30,
+                     "tee": {"web_width_min_m": 1.0, "web_width_max_m": 1.8, "web_width_step_m": 0.1,
+                             "flange_min_m": 0.4, "flange_max_m": 0.7, "flange_step_m": 0.05}}
+    return req
+
+
+def test_m3_combinada_en_t_volumen_peso_y_cortante_del_alma_reconstruidos_a_mano(cli):
+    t = cli.post("/api/design-combined", json=_combinada_t()).json()["top"][0]
+    L, B, h, bw, hf = t["length_m"], t["width_m"], t["h_m"], t["web_width_m"], t["flange_thickness_m"]
+    assert t["concrete_volume_m3"] == pytest.approx(L * (B * hf + bw * (h - hf)), rel=1e-12)
+    traza = {e["id"]: e for e in t["trace"]}
+    # Peso: concreto de la T y relleno sobre el ala hasta Df = 1,50 m, a los lados del alma.
+    W = 24.0 * L * (B * hf + bw * (h - hf)) + 18.0 * L * (B * (1.50 - hf) - bw * (min(1.50, h) - hf))
+    assert traza["self_weight"]["result_value"] == pytest.approx(W, rel=1e-12)
+    # §15.7 con el ala: d = hf − 75 mm − 16/2 mm.
+    assert traza["min_depth"]["result_value"] == pytest.approx(hf - 0.075 - 0.008, abs=1e-9)
+    # Cortante del alma: Vc = 0,17·√f'c·bw·d con d del peralte total; hay estribos.
+    d = h - 0.075 - 0.008
+    Vc = 0.17 * 21.0 ** 0.5 * bw * 1000 * d * 1000 / 1000
+    assert f"Vc = 0,17·sqrt(21.0)·{bw * 1000:.0f}·{d * 1000:.0f} = {Vc:.1f} kN" in traza["shear_longitudinal"]["equation_substituted"]
+    assert traza["shear_longitudinal"]["status"] == "PASS" and "transverse_strip_ALMA" in traza
+    # Punzonamiento con el d total solo si bw ≥ c + d (M3-2).
+    assert bw >= 0.50 + d - 1e-9 and "d/2=" + f"{d / 2:.3f}" in traza["punching_C2"]["equation_substituted"]
+
+
+def test_m3_flexion_con_el_ala_comprimida_reconstruida_a_mano():
+    from engine.codes.peru.e060_concrete import E060ConcreteCode
+    from engine.foundation.tee_section import design_flexure_tee, tee_phi_Mn_kNm
+    code = E060ConcreteCode()
+    # Ala B = 1,0 m, hf = 0,10 m, alma 0,30 m, d = 0,60 m, f'c = 21, fy = 420; Mu grande para que a > hf.
+    Mu = 900.0
+    r = design_flexure_tee(Mu, 1.0, 0.30, 0.10, 0.70, 0.60, 21.0, 420.0, "corrugada", code)
+    Cf = 0.85 * 21.0 * (1000 - 300) * 100          # N
+    Mnf = Cf * (600 - 50) / 1e6                      # kN·m
+    # Alma: Mn_w = Mu/φ − Mnf, rectángulo de 300 mm; resolver As_w por la cuadrática de §10.2.
+    Mn_w = (Mu / 0.9 - Mnf) * 1e6
+    b, d, fc, fy = 300.0, 600.0, 21.0, 420.0
+    T = (1.7 * fc * b * d - ((1.7 * fc * b * d) ** 2 - 4 * 1.7 * fc * b * Mn_w) ** 0.5) / 2
+    As = Cf / fy + T / fy
+    assert r.As_required_m2 * 1e6 == pytest.approx(As, rel=1e-9)
+    # Y la inversa devuelve Mu con ese As.
+    assert tee_phi_Mn_kNm(r.As_required_m2, 1.0, 0.30, 0.10, 0.60, 21.0, 420.0, code) == pytest.approx(Mu, rel=1e-9)
+
+
+def test_m3_sin_t_la_respuesta_no_cambia_y_no_trae_campos_de_t(cli):
+    from tests.test_api_combined_phase2 import _request
+    t = cli.post("/api/design-combined", json=_request()).json()["top"][0]
+    assert "web_width_m" not in t and not any(e["id"] == "tee_section" for e in t["trace"])

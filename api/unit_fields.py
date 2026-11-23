@@ -101,6 +101,13 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
         "search.declared_bottom_longitudinal.spacing_m": "length",
         "search.declared_top_longitudinal.spacing_m": "length",
         "search.declared_transverse.spacing_m": "length",
+        # M3 (2026-11-23): rangos de la sección T.
+        "search.tee.web_width_min_m": "length",
+        "search.tee.web_width_max_m": "length",
+        "search.tee.web_width_step_m": "length",
+        "search.tee.flange_min_m": "length",
+        "search.tee.flange_max_m": "length",
+        "search.tee.flange_step_m": "length",
         "search.length_max_m": "length",
         "search.length_step_m": "length",
         "search.width_min_m": "length",
@@ -358,6 +365,7 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
     },
     "CombinedDesignRequest": {
         **_ADIMENSIONALES_SUELO,
+        "search.tee.stirrup_legs": "número de ramas del estribo del alma (M3)",
         "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
         "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "top_n": "número de alternativas a devolver",
@@ -365,6 +373,7 @@ EXEMPT_FIELDS: dict[str, dict[str, str]] = {
     },
     "StripDesignRequest": {
         **_ADIMENSIONALES_SUELO,
+        "search.tee.stirrup_legs": "número de ramas del estribo del alma (M3)",
         "top_cover.explicit_mm": "recubrimiento superior SIEMPRE en mm (E.060 §7.7.1)",
         "search.self_weight_dead_load_factor": "factor de carga muerta del peso propio en modo directo, adimensional (P12-15)",
         "top_n": "número de alternativas a devolver",

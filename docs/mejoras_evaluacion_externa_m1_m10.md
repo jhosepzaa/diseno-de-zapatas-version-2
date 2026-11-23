@@ -14,7 +14,7 @@ tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita
 | M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Implementada |
 | M2 | «En el motor»: la corrida que no cumple L > 10B prueba la combinada bajo muro | Implementada |
 | M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Implementada |
-| M3 | «Corrida y combinada»: sección T invertida | Pendiente |
+| M3 | «Corrida y combinada»: sección T invertida | Implementada |
 | M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Pendiente |
 
 ## M8 · Flexión por metro de ancho
@@ -133,3 +133,28 @@ verificación es FAIL y la alternativa se rechaza, con un motivo que lo dice.
   diseñando el motor; las filas de eje (V3-g) y la conectada no reciben armado declarado.
 - La separación va en las unidades de longitud de la petición (`api/unit_fields.py`); los campos son aditivos
   (`_CAMPOS_ADITIVOS`). En la pantalla, «Armado inferior X/Y» en la aislada y tres selectores en la combinada.
+
+## M3 · Sección T invertida (combinada y corrida)
+
+Análisis y decisiones en `docs/analisis_m3_m4_seccion_T_y_winkler.md`. `engine/foundation/tee_section.py`;
+`search.tee` en la API (rangos de alma y ala, estribo del alma). Sin declararla, todo sigue rectangular y ningún
+congelado cambia (`tee_section` es campo opcional del congelamiento; bw, hf y el alma de la escena solo se escriben
+con la T, así que la respuesta de ejemplo de la combinada no cambia).
+
+- Peso: concreto de la T y relleno sobre el ala a los lados del alma (`self_weight.compute_self_weight_tee`).
+- Flexión longitudinal: tracción abajo → bloque comprimido en el alma (ancho bw); tracción arriba → comprime el ala
+  (`design_flexure_tee`: rectángulo de ancho B si a ≤ hf; si no, ala sobresaliente más alma). Barras inferiores a lo
+  ancho del ala; superiores en el alma. Mínimos de §10.5.4 y §9.7 sobre el área bruta de la T.
+- Cortante longitudinal en el alma: Vc + Vs con estribos y mínimo de §11.5.6 (`check_beam_shear`, M3-4). Estribo de
+  3/8" de dos ramas, supuesto editable (`stirrup_designation`, `stirrup_legs`).
+- Transversal: el ala en voladizo por metro desde la cara del alma, con la presión pico, como la corrida (en la
+  combinada sustituye a las franjas por columna y al mínimo fuera de ellas); cortante transversal con el d del ala.
+- §15.7 al peralte del ala (M3-1). Punzonamiento con el d total solo si bw ≥ c + d; si no, con el d del ala (M3-2).
+- Búsqueda (M3-3): por planta, las combinaciones (h, bw, hf) de menor a mayor volumen y la primera aceptada. Poda
+  exacta con el modelo del núcleo: si la T más liviana de una planta ya excede qa, ninguna otra de esa planta cabe
+  (qmax crece con el peso).
+- Limitaciones: el alma exige que los elementos estén alineados sobre su eje; el número de ramas no se ajusta solo
+  (con almas anchas la separación puede salir muy pequeña: declare más ramas); la planta del proyecto aún no envía T.
+
+Ejemplo (combinada de dos columnas de la Fase 2, 7,2 × 4,0 m): rectangular h = 0,75 m, 21,6 m³; en T, alma de 1,20 m y
+ala de 0,40 m, 14,54 m³, CONFORME.
