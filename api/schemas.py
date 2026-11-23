@@ -555,6 +555,18 @@ class AlternativeDetailOut(BaseModel):
     As_req_y_cm2: float
     As_min_x_cm2: float
     As_min_y_cm2: float
+    # M8 (2026-11-23), aditivo: lo mismo por metro de ancho, como lo presentan las memorias. La flexión en X se
+    # reparte en el ancho L y la de Y en el ancho B; el voladizo es el de la sección crítica.
+    flexure_width_x_m: float | None = None
+    flexure_width_y_m: float | None = None
+    cantilever_x_m: float | None = None
+    cantilever_y_m: float | None = None
+    Mu_x_kNm_per_m: float | None = None
+    Mu_y_kNm_per_m: float | None = None
+    As_req_x_cm2_per_m: float | None = None
+    As_req_y_cm2_per_m: float | None = None
+    As_min_x_cm2_per_m: float | None = None
+    As_min_y_cm2_per_m: float | None = None
 
     shear_x_ratio: float
     shear_y_ratio: float

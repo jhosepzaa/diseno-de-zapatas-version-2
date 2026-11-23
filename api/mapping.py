@@ -569,6 +569,20 @@ def top_steel_summary(candidate) -> str | None:
     return f"X: {x or 'no'} · Y: {y or 'no'}"
 
 
+def flexure_per_meter(c) -> dict:
+    """M8: la flexión por metro de ancho. Presentación de lo que el motor ya calculó: X en el ancho L, Y en el B
+    (depth_solver: `design_flexure(..., b_m=L_m)` para X y `b_m=B_m` para Y)."""
+    salida = {}
+    for eje, f, ancho in (("x", c.flexure_x, c.L_m), ("y", c.flexure_y, c.B_m)):
+        salida.update({
+            f"flexure_width_{eje}_m": ancho, f"cantilever_{eje}_m": f.cantilever_m,
+            f"Mu_{eje}_kNm_per_m": f.Mu_kNm / ancho,
+            f"As_req_{eje}_cm2_per_m": f.As_required_m2 * M2_TO_CM2 / ancho,
+            f"As_min_{eje}_cm2_per_m": f.As_min_m2 * M2_TO_CM2 / ancho,
+        })
+    return salida
+
+
 def top_rebar_label(candidate, direction: str) -> str | None:
     """Rótulo del acero superior de una dirección (Fase 12, P12-6 A). None si no se requiere."""
     sup = getattr(candidate, "top_reinforcement", None)

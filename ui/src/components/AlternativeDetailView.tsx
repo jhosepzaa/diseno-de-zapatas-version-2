@@ -164,14 +164,16 @@ export default function AlternativeDetailView({
                 <tbody>
                   <tr>
                     <td>Flexión X</td>
-                    <td className="num">{fmt.con(alt.Mu_x_kNm, "moment", 1)}</td>
+                    <td className="num">{fmt.con(alt.Mu_x_kNm, "moment", 1)}
+                      {alt.Mu_x_kNm_per_m != null && <small className="muted"><br />{fmt.con(alt.Mu_x_kNm_per_m, "moment", 2)}/m</small>}</td>
                     <td className="num">—</td>
                     <td>{alt.governing_combos.flexure_x}</td>
                     <td className="muted">§15.4.2, §10.2</td>
                   </tr>
                   <tr>
                     <td>Flexión Y</td>
-                    <td className="num">{fmt.con(alt.Mu_y_kNm, "moment", 1)}</td>
+                    <td className="num">{fmt.con(alt.Mu_y_kNm, "moment", 1)}
+                      {alt.Mu_y_kNm_per_m != null && <small className="muted"><br />{fmt.con(alt.Mu_y_kNm_per_m, "moment", 2)}/m</small>}</td>
                     <td className="num">—</td>
                     <td>{alt.governing_combos.flexure_y}</td>
                     <td className="muted">§15.4.2, §10.2</td>
@@ -236,6 +238,8 @@ export default function AlternativeDetailView({
               <Stat k="As mín. X" v={alt.As_min_x_cm2.toFixed(2)} u="cm²" />
               <Stat k="As req. Y" v={alt.As_req_y_cm2.toFixed(2)} u="cm²" />
               <Stat k="As mín. Y" v={alt.As_min_y_cm2.toFixed(2)} u="cm²" />
+              {alt.As_req_x_cm2_per_m != null && <Stat k="As req. X / m" v={alt.As_req_x_cm2_per_m.toFixed(2)} u="cm²/m" />}
+              {alt.As_req_y_cm2_per_m != null && <Stat k="As req. Y / m" v={alt.As_req_y_cm2_per_m.toFixed(2)} u="cm²/m" />}
               <Stat k="Recubrimiento" v={alt.cover_mm.toFixed(0)} u="mm" />
             </div>
 

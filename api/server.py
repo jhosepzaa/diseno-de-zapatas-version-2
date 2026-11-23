@@ -322,6 +322,7 @@ def design(request: schemas.DesignRequest) -> schemas.DesignResponse:
                 As_req_y_cm2=c.flexure_y.As_required_m2 * mapping.M2_TO_CM2,
                 As_min_x_cm2=c.flexure_x.As_min_m2 * mapping.M2_TO_CM2,
                 As_min_y_cm2=c.flexure_y.As_min_m2 * mapping.M2_TO_CM2,
+                **mapping.flexure_per_meter(c),
                 shear_x_ratio=c.shear_x.ratio, shear_y_ratio=c.shear_y.ratio,
                 punching_ratio=c.punching.ratio,
                 punching_governing_ratio=c.punching.governing_ratio,

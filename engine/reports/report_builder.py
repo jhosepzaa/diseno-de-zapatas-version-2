@@ -86,9 +86,31 @@ def _collect_hypotheses(alternative: Alternative) -> list[HypothesisItem]:
     return items
 
 
+def _per_meter_table(alternative: Alternative) -> ReportTable:
+    """M8 (2026-11-23): la flexión por metro de ancho, como la presentan las memorias. Solo presentación: X se reparte
+    en el ancho L y Y en el ancho B, que es como el motor diseña cada dirección."""
+    c = alternative.candidate
+    filas = []
+    for eje, f, ancho, barra in (("X", c.flexure_x, c.L_m, c.rebar_x), ("Y", c.flexure_y, c.B_m, c.rebar_y)):
+        filas.append([
+            eje, _f(ancho), _f(f.cantilever_m), _f(f.Mu_kNm), _f(f.Mu_kNm / ancho),
+            _f(f.As_required_m2 * 1e4 / ancho), _f(f.As_min_m2 * 1e4 / ancho),
+            f"{barra.bar_designation} @ {barra.spacing_m * 100:.1f} cm" if barra is not None else "—",
+            _f(barra.As_provided_m2 * 1e4 / ancho) if barra is not None else "—",
+        ])
+    return ReportTable(
+        title="Flexión por metro de ancho",
+        headers=["Dirección", "Ancho (m)", "Voladizo (m)", "Mu total (kN·m)", "Mu (kN·m/m)", "As req. (cm²/m)",
+                 "As mín. (cm²/m)", "Armado", "As prov. (cm²/m)"],
+        rows=filas,
+        note="La flexión en X se reparte en el ancho L y la de Y en el ancho B. Mismos valores que la traza "
+             "(flexure_x y flexure_y), divididos por el ancho.",
+    )
+
+
 def _rebar_tables(alternative: Alternative) -> list[ReportTable]:
     c = alternative.candidate
-    tables: list[ReportTable] = []
+    tables: list[ReportTable] = [_per_meter_table(alternative)]
     for direction, options, chosen in (
         ("X", c.rebar_options_x, c.rebar_x),
         ("Y", c.rebar_options_y, c.rebar_y),

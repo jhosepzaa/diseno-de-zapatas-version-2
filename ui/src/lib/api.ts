@@ -183,6 +183,17 @@ export interface AlternativeDetail {
   As_req_y_cm2: number;
   As_min_x_cm2: number;
   As_min_y_cm2: number;
+  /** M8: por metro de ancho (X en el ancho L, Y en el B). */
+  flexure_width_x_m?: number | null;
+  flexure_width_y_m?: number | null;
+  cantilever_x_m?: number | null;
+  cantilever_y_m?: number | null;
+  Mu_x_kNm_per_m?: number | null;
+  Mu_y_kNm_per_m?: number | null;
+  As_req_x_cm2_per_m?: number | null;
+  As_req_y_cm2_per_m?: number | null;
+  As_min_x_cm2_per_m?: number | null;
+  As_min_y_cm2_per_m?: number | null;
   shear_x_ratio: number;
   shear_y_ratio: number;
   punching_ratio: number;
