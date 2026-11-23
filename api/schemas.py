@@ -280,6 +280,12 @@ class DeclaredBarInput(BaseModel):
     spacing_m: float = Field(..., gt=0, description="Separación entre ejes, en las unidades de longitud de la petición")
 
 
+class WinklerInput(BaseModel):
+    """M4: coeficiente de balasto declarado por el proyectista (E.050 art. 14.3); nunca tiene valor por defecto."""
+
+    k_s_kNm3: float = Field(..., gt=0, description="Coeficiente de balasto, en las unidades de peso unitario de la petición")
+
+
 class TeeSearchInput(BaseModel):
     """M3: rangos de la sección T invertida (alma bw, ala hf) y estribo del alma (supuesto editable)."""
 
@@ -784,6 +790,9 @@ class CombinedSearchInput(BaseModel):
     declared_transverse: DeclaredBarInput | None = None
     # M3 (2026-11-23), aditivo: sección T invertida. Rangos del alma y del ala, en las unidades de longitud.
     tee: TeeSearchInput | None = None
+    # M4 (2026-11-23), aditivo: análisis de Winkler con el coeficiente de balasto del EMS (en unidades de peso
+    # unitario: fuerza por volumen). Sin él, cuerpo rígido.
+    winkler: WinklerInput | None = None
 
 
 class CombinedDesignRequest(BaseModel):

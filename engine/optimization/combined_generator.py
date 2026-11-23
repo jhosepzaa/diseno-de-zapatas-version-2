@@ -59,6 +59,7 @@ from engine.optimization.combined_metrics import compute_combined_metrics
 from engine.optimization.metrics import AlternativeMetrics
 from engine.foundation.self_weight import compute_self_weight_tee
 from engine.foundation.tee_section import TeeSearch, tee_concrete_volume_m3
+from engine.analysis.winkler_beam import WinklerDeclaration
 from engine.soil.contact_pressure import KernCheckModel
 from engine.reinforcement.declared_reinforcement import DeclaredFaces
 from engine.reinforcement.face_reinforcement import TopCoverDeclaration
@@ -133,6 +134,8 @@ class CombinedSearchParameters(BaseModel):
         default=None, description="M7: armado declarado de las caras longitudinales y del transversal.")
     tee: TeeSearch | None = Field(
         default=None, description="M3: sección T invertida; rangos de bw y hf. None = rectangular.")
+    winkler: WinklerDeclaration | None = Field(
+        default=None, description="M4: análisis longitudinal de Winkler con el k_s declarado. None = cuerpo rígido.")
 
     @model_validator(mode="after")
     def _rangos_coherentes(self) -> "CombinedSearchParameters":
@@ -501,7 +504,7 @@ def generate_combined_alternatives(
                         code=code, contact_model=contact_model, top_cover=top_cover,
                         self_weight_dead_load_factor=params.self_weight_dead_load_factor,
                         strip=strip, bottom_hooks=params.bottom_hooks, declared=params.declared,
-                        tee=tee,
+                        tee=tee, winkler=params.winkler,
                     )
                 except ValueError as exc:
                     resultado.unresolved_count += 1

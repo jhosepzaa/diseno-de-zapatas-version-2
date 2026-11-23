@@ -255,6 +255,16 @@ def tee_search(search, units):
                      stirrup_designation=t.stirrup_designation, stirrup_legs=t.stirrup_legs)
 
 
+def winkler_of(search, units):
+    """M4: la declaración de Winkler en SI; None si no se declaró."""
+    w = getattr(search, "winkler", None)
+    if w is None:
+        return None
+    from engine.analysis.winkler_beam import WinklerDeclaration
+
+    return WinklerDeclaration(k_s_kNm3=unit_weight_to_kNm3(w.k_s_kNm3, units.unit_weight))
+
+
 def tee_of(row, search):
     """M3: la T de una alternativa (fila de la respuesta, en SI), o None si es rectangular."""
     if getattr(row, "web_width_m", None) is None:

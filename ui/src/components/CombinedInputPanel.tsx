@@ -453,6 +453,24 @@ export default function CombinedInputPanel({
                 ))}
             </div>
           )}
+          <label className="check" style={{ marginTop: 10 }}>
+            <input type="checkbox" checked={!!value.search.winkler}
+              onChange={(e) => setSearch({ winkler: e.target.checked ? { k_s_kNm3: 0 } : null })} />
+            Análisis longitudinal de Winkler (coeficiente de balasto del estudio de suelos)
+          </label>
+          {value.search.winkler && (
+            <div className="combo-field">
+              <label htmlFor="comb-ks">k_s ({u.unit_weight})</label>
+              <input id="comb-ks" type="number" min={0} step={100} value={value.search.winkler.k_s_kNm3 || ""}
+                placeholder="dato del EMS"
+                onChange={(e) => setSearch({ winkler: { k_s_kNm3: Number(e.target.value) || 0 } })} />
+              <div className="hint">
+                Sin valor por defecto: lo da el estudio de suelos. Viga sobre resortes con Ec de E.060 §8.5.2 e Ig; el
+                suelo no tracciona. El diseño longitudinal usa su diagrama, la presión se verifica con la mayor de
+                Winkler y cuerpo rígido, y responde la evaluación de rigidez de §15.2.6.
+              </div>
+            </div>
+          )}
           {value.search.tee && (
             <div className="hint">
               Flexión longitudinal en T (el ala comprime entre columnas), cortante del alma con estribos de 3/8&quot; de dos

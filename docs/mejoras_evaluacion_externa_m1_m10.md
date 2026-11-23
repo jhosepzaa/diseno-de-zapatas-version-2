@@ -15,7 +15,7 @@ tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita
 | M2 | «En el motor»: la corrida que no cumple L > 10B prueba la combinada bajo muro | Implementada |
 | M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Implementada |
 | M3 | «Corrida y combinada»: sección T invertida | Implementada |
-| M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Pendiente |
+| M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Implementada |
 
 ## M8 · Flexión por metro de ancho
 
@@ -158,3 +158,21 @@ con la T, así que la respuesta de ejemplo de la combinada no cambia).
 
 Ejemplo (combinada de dos columnas de la Fase 2, 7,2 × 4,0 m): rectangular h = 0,75 m, 21,6 m³; en T, alma de 1,20 m y
 ala de 0,40 m, 14,54 m³, CONFORME.
+
+## M4 · Análisis longitudinal de Winkler (opcional)
+
+Decisiones M4-1 a M4-4 en `docs/analisis_m3_m4_seccion_T_y_winkler.md`. `engine/analysis/winkler_beam.py`;
+`search.winkler.k_s_kNm3` en la API (unidades de peso unitario de la petición: fuerza por volumen). Sin declararlo,
+cuerpo rígido como siempre y ningún congelado cambia.
+
+- Viga de Euler-Bernoulli por elementos de Hermite (60 a 300) sobre resortes concentrados en los nudos,
+  k_nudo = k_s·B·(longitud tributaria). Ec = 4700·√f'c (E.060 §8.5.2, ec. 8-3) e Ig de la sección bruta, rectangular
+  o T (M4-2). Contacto unilateral iterado. Sistema en banda resuelto sin dependencias nuevas.
+- Diseño longitudinal (M4-4): flexión y cortante con el diagrama de Winkler, por estática con sus reacciones; sin peso
+  propio para el acero inferior y el cortante, y con el peso factorizado si despega, para el superior (como el rígido).
+- Presión (M4-1): `contact_pressure_winkler`, con el peso y la s/c repartidos; rige la MAYOR de Winkler y del cuerpo
+  rígido. Winkler es longitudinal: la excentricidad transversal la cubre la verificación rígida.
+- §15.2.6 (M4-3): en la corrida, declarar Winkler responde la evaluación de rigidez (`strip_rigid_body` INFO).
+- Pruebas: con EI muy grande reproduce el diagrama rígido; una viga larga con carga central reproduce Hetényi dentro
+  del 1 % (con un peso repartido que la mantiene en contacto, porque Hetényi supone resortes que traccionan).
+- La transversal sigue con el campo de contacto de siempre.

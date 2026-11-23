@@ -51,6 +51,7 @@ from engine.foundation.strip_footing import (
     per_meter_transverse_demand,
     rigid_body_trace_entry,
     strip_as_combined_trace_entry,
+    winkler_stiffness_trace_entry,
     wall_punching_trace_entry,
     wall_side_development_entry,
 )
@@ -114,10 +115,12 @@ from engine.foundation.shear_oneway import (
     shear_force_at_d_from_face,
 )
 from engine.reinforcement.declared_reinforcement import DECLARED_DISCARD, DeclaredFaces, declared_failure
+from engine.analysis.winkler_beam import (
+    WINKLER_NOTE, WinklerDeclaration, build_beam_diagram_winkler, concrete_modulus_MPa, gross_inertia_m4, solve_winkler,
+)
 from engine.foundation.tee_section import (
     TEE_NOTE, TEE_STIRRUP_NOTE, TeeSection, design_flexure_tee, tee_phi_Mn_kNm,
 )
-from engine.beam.beam_shear import MAX_FYT_SHEAR_MPA, check_beam_shear
 from engine.codes.peru.rebar_catalog_peru import rebar_by_designation
 from engine.foundation.flexure import nominal_flexural_strength_kNm
 from engine.reinforcement.face_reinforcement import (
@@ -663,7 +666,7 @@ class _DiagramasDeCombinacion:
 
 def _diagramas_factorizados(
     layout: CombinedFootingLayout, combo_name: str, W_total_kN: float,
-    dead_load_factor: float | None,
+    dead_load_factor: float | None, winkler: tuple | None = None,
 ) -> _DiagramasDeCombinacion | None:
     """TBD-C16 en la combinada (decisión del proyectista, 2026-11-05).
 
@@ -682,6 +685,20 @@ def _diagramas_factorizados(
     Llong, ancho = layout.longitudinal_length_m, layout.transverse_width_m
     eje = layout.longitudinal_direction
     P = sum(c.P_kN for c in cargas)
+    if winkler is not None and P > 0.0:
+        # M4-4: con Winkler declarado, el diseño longitudinal usa SOLO su diagrama. Sin peso propio para el acero
+        # inferior y el cortante, como el campo de diseño; con despegue, el del acero superior lleva el peso
+        # factorizado como carga descendente (P12-14 A), y sin f_CM no se puede calcular (P12-15).
+        declaracion, EI = winkler
+        inferior, sol = build_beam_diagram_winkler(Llong, ancho, cargas, EI, declaracion.k_s_kNm3)
+        despega = not all(sol.in_contact)
+        if not despega:
+            return _DiagramasDeCombinacion(inferior, inferior, False)
+        if dead_load_factor is None:
+            return _DiagramasDeCombinacion(inferior, None, True)
+        superior, _ = build_beam_diagram_winkler(Llong, ancho, cargas, EI, declaracion.k_s_kNm3,
+                                                 distributed_down_kNm=dead_load_factor * W_total_kN / Llong)
+        return _DiagramasDeCombinacion(inferior, superior, True)
     if P <= 0.0:
         lineal = build_beam_diagram(Llong, ancho, cargas)  # lanza el ValueError de siempre
         return _DiagramasDeCombinacion(lineal, lineal, False)
@@ -793,8 +810,12 @@ def solve_combined_footing(
     axis_rows: list | None = None,
     declared: "DeclaredFaces | None" = None,
     tee: "TeeSection | None" = None,
+    winkler: "WinklerDeclaration | None" = None,
 ) -> CombinedFootingResult:
     """Verifica una zapata combinada de geometría dada.
+
+    `winkler` (M4, 2026-11-23): análisis longitudinal de Winkler con el k_s declarado
+    (`engine/analysis/winkler_beam.py`). Sin él, cuerpo rígido como siempre.
 
     `tee` (M3, 2026-11-23): sección T invertida (`engine/foundation/tee_section.py`). Sin ella, rectangular.
 
@@ -845,6 +866,12 @@ def solve_combined_footing(
             f"Peralte insuficiente: h={h_m} m no admite recubrimientos de "
             f"{cover_bottom_m * 1000:.0f}/{cover_top_mm:.0f} mm."
         )
+
+    # M4: rigidez de la viga para Winkler: Ec de E.060 §8.5.2 e Ig de la sección bruta (M4-2).
+    EI_w = None
+    if winkler is not None:
+        EI_w = concrete_modulus_MPa(concrete.fc_MPa) * 1000.0 * gross_inertia_m4(
+            layout.transverse_width_m, h_m, tee.web_width_m if tee else None, tee.flange_thickness_m if tee else None)
 
     # M3: peralte del ALA de la sección T (transversal, §15.7 y punzonamiento fuera del alma).
     d_ala = d_bottom
@@ -950,7 +977,7 @@ def solve_combined_footing(
     )
     if strip is not None and not es_corrida:
         trace.add(strip_as_combined_trace_entry(strip))
-        trace.add(rigid_body_trace_entry(strip))
+        trace.add(_rigidez_entry(strip, winkler, EI_w))
         if not shape_ok:
             descartar(
                 "shape_ratio", "proporcion_mayor_que_10", None,
@@ -958,7 +985,7 @@ def solve_combined_footing(
                 f"continua, no como zapata combinada."
             )
     elif strip is not None:
-        trace.add(rigid_body_trace_entry(strip))
+        trace.add(_rigidez_entry(strip, winkler, EI_w))
         if not shape_ok:
             descartar(
                 "shape_ratio", "proporcion_no_mayor_que_10", None,
@@ -1216,6 +1243,57 @@ def solve_combined_footing(
             + ("" if peor_res.usable else " y resultante fuera del núcleo central (§15.2.3)")
         )
 
+    # --- M4-1: presión de contacto con Winkler; rige la mayor de las dos -------------------------------------
+    if winkler is not None:
+        peor_w = None
+        for nombre_w in sorted({c.name for c in layout.columns[0].loads.service}):
+            cargas_w, temporal_w = [], None
+            for col in layout.columns:
+                k = _combo_by_name(col, nombre_w, factored=False)
+                if k is None:
+                    continue
+                temporal_w = k if temporal_w is None else temporal_w.model_copy(update={
+                    "includes_seismic_loads": temporal_w.includes_seismic_loads or k.includes_seismic_loads,
+                    "includes_wind_loads": temporal_w.includes_wind_loads or k.includes_wind_loads,
+                })
+                P_s, Mx_s, My_s = soil_actions(k, soil, [])
+                cargas_w.append(PointLoad(
+                    label=col.label, position_m=layout.longitudinal_position_m(col), P_kN=P_s,
+                    M_kNm=Mx_s if layout.longitudinal_direction == "X" else My_s,
+                    width_m=_ancho_seccion(col, layout.longitudinal_direction)))
+            if not cargas_w or sum(c.P_kN for c in cargas_w) <= 0.0:
+                continue
+            lleva_w = temporal_w is None or surcharge_applies(
+                temporal_w.includes_seismic_loads, temporal_w.includes_wind_loads)
+            W_w = self_weight.W_total_kN + (surcharge_kN if lleva_w else 0.0)
+            sol_w = solve_winkler(layout.longitudinal_length_m, layout.transverse_width_m, EI_w, winkler.k_s_kNm3,
+                                  cargas_w, W_w / layout.longitudinal_length_m)
+            q_w = max(sol_w.pressure_kPa)
+            qadm_w = effective_qadm(soil, temporal_w, []) if temporal_w is not None else soil.qadm_kPa
+            r_w = convert_pressure(q_w, PressureBasis.BRUTA, soil.pressure_basis, soil.gamma_kNm3, soil.Df_m) / qadm_w
+            if peor_w is None or r_w > peor_w[0]:
+                peor_w = (r_w, q_w, qadm_w, nombre_w, sum(sol_w.in_contact), len(sol_w.in_contact))
+        if peor_w is not None:
+            r_w, q_w, qadm_w, nombre_w, n_c, n_t = peor_w
+            rige = "Winkler" if r_w > peor_ratio else "cuerpo rígido"
+            estado_w = CheckStatus.FAIL if r_w > 1.0 else CheckStatus.PASS
+            trace.add(CalculationTraceEntry(
+                id="contact_pressure_winkler",
+                description="Presión de contacto con el análisis de Winkler (rige la mayor de las dos)",
+                equation_symbolic="q = k_s·asentamiento, con el peso propio y la s/c repartidos; q ≤ qa",
+                equation_substituted=(f"qmax Winkler = {q_w:.1f} kPa frente a qa = {qadm_w:.1f} kPa (razón {r_w:.3f}); "
+                                      f"cuerpo rígido: razón {peor_ratio:.3f}; rige {rige}. {n_c}/{n_t} nudos en contacto"),
+                result_value=q_w, result_unit="kPa",
+                hypotheses=[WINKLER_NOTE, "M4-1: se verifica la MAYOR de la presión de Winkler y la del cuerpo rígido, "
+                            "para que elegir Winkler no deje pasar una zapata que el modelo rígido rechaza. Winkler "
+                            "es longitudinal: la excentricidad transversal la cubre la verificación rígida."],
+                governing_combo=nombre_w, code_name="E.060", code_reference="§15.2.1 y §15.2.6",
+                status=estado_w,
+            ))
+            if estado_w is CheckStatus.FAIL:
+                descartar("contact_pressure_winkler", "presion_admisible", None,
+                          f"Presión de contacto con Winkler: qmax={q_w:.1f} kPa frente a qadm={qadm_w:.1f} kPa")
+
     # --- Estabilidad: deslizamiento y volcamiento (pendiente 7) --------------
     #
     # Sustituye la declaración D4, que dejaba NO VERIFICADO todo lo que trajera fuerza
@@ -1300,7 +1378,8 @@ def solve_combined_footing(
     sin_factor: list[str] = []
     for nombre in sorted({c.name for c in layout.columns[0].loads.factored}):
         par = _diagramas_factorizados(
-            layout, nombre, self_weight.W_total_kN, _factor_cm(nombre)[0]
+            layout, nombre, self_weight.W_total_kN, _factor_cm(nombre)[0],
+            winkler=(winkler, EI_w) if winkler is not None else None,
         )
         if par is None:
             continue
@@ -1563,7 +1642,10 @@ def solve_combined_footing(
     # §11.12.3, sección crítica de §15.5.2); ver docs/auditoria_cv_cortante_longitudinal_combinada.md.
     stirrups = None
     if tee is not None:
-        # M3-4: el alma de la T, con estribos y el mínimo de §11.5.6 (no es losa ni zapata: no hay exención).
+        # M3-4: el alma de la T, con estribos y el mínimo de §11.5.6 (no es losa ni zapata: no hay exención). Solo
+        # la T usa el motor de cortante con estribos; la combinada rectangular sigue con C-V (concreto solo).
+        from engine.beam.beam_shear import MAX_FYT_SHEAR_MPA, check_beam_shear
+
         stirrups = check_beam_shear(
             corte_V.Vu_kN, tee.web_width_m, h_m, d_bottom, concrete.fc_MPa, min(steel.fy_MPa, MAX_FYT_SHEAR_MPA),
             phi=code.phi_factors().cortante,
@@ -2325,3 +2407,10 @@ def solve_combined_footing(
 FaceDesign.model_rebuild()
 TransverseStrip.model_rebuild()
 CombinedFootingResult.model_rebuild()
+
+
+def _rigidez_entry(strip, winkler, EI_w):
+    """E.060 §15.2.6: la declaración de cuerpo rígido de la corrida, o Winkler con su k_s (M4-3)."""
+    if winkler is not None:
+        return winkler_stiffness_trace_entry(strip, winkler.k_s_kNm3, EI_w)
+    return rigid_body_trace_entry(strip)

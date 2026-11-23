@@ -586,6 +586,8 @@ export interface CombinedSearchInput {
   declared_transverse?: DeclaredBarInput | null;
   /** M3: sección T invertida; null = rectangular. */
   tee?: TeeSearchInput | null;
+  /** M4: análisis de Winkler con el coeficiente de balasto del EMS (unidades de peso unitario); null = rígido. */
+  winkler?: { k_s_kNm3: number } | null;
 }
 
 /** M3: rangos del alma y del ala, en las unidades de longitud de la petición. */

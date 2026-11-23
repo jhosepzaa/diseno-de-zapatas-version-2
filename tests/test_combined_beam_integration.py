@@ -132,8 +132,8 @@ def test_con_fail_de_cortante_la_combinada_no_invoca_el_motor_de_vigas(monkeypat
     assert r.trace.by_id("shear_reinforcement") is None
     assert r.overall_status is CheckStatus.FAIL
     assert not hasattr(combined_solver, "check_beam_shear"), (
-        "combined_solver no debe importar el motor de cortante con estribos mientras C-V sea "
-        "criterio de concreto solo"
+        "La combinada RECTANGULAR sigue con C-V (concreto solo): el motor de cortante con estribos solo lo "
+        "importa, localmente, el alma de la sección T (M3-4, decisión del proyectista del 2026-11-23)"
     )
 
 

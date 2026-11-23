@@ -42,7 +42,8 @@ def _combined(req,row):
         top_cover=TopCoverDeclaration(case=req.top_cover.case,explicit_mm=req.top_cover.explicit_mm),
         self_weight_dead_load_factor=req.search.self_weight_dead_load_factor,
         bottom_hooks=(req.search.hook_type_longitudinal,req.search.hook_type_transverse),
-        declared=mapping.declared_faces(req.search,req.units),tee=mapping.tee_of(row,req.search))
+        declared=mapping.declared_faces(req.search,req.units),tee=mapping.tee_of(row,req.search),
+        winkler=mapping.winkler_of(req.search,req.units))
     return layout,result
 
 

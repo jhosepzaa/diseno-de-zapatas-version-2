@@ -222,6 +222,23 @@ def strip_as_combined_trace_entry(declaration: StripDeclaration) -> CalculationT
     )
 
 
+def winkler_stiffness_trace_entry(declaration: StripDeclaration, k_s_kNm3: float, EI_kNm2: float) -> CalculationTraceEntry:
+    """M4-3 (decisión del proyectista, 2026-11-23): el análisis de Winkler con el k_s declarado responde §15.2.6."""
+    return CalculationTraceEntry(
+        id="strip_rigid_body",
+        description="Rigidez longitudinal: evaluada con el análisis de Winkler (k_s declarado)",
+        equation_symbolic="viga sobre resortes, E.060 §15.2.6",
+        equation_substituted=f"k_s = {k_s_kNm3:.4g} kN/m³, EI = {EI_kNm2:.4g} kN·m² (Ec de §8.5.2, Ig)",
+        result_value=1.0, result_unit="evaluada (1)",
+        hypotheses=[
+            "M4-3: declarar el análisis de Winkler con su k_s responde la evaluación de rigidez que pide E.060 "
+            "§15.2.6, como la declaración de cuerpo rígido. El reparto longitudinal es el de Winkler.",
+        ],
+        code_name="E.060", code_reference="§15.2.6",
+        status=CheckStatus.INFO,
+    )
+
+
 def rigid_body_trace_entry(declaration: StripDeclaration) -> CalculationTraceEntry:
     declarado = declaration.rigid_body == "CUERPO_RIGIDO"
     return CalculationTraceEntry(

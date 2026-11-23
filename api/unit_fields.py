@@ -108,6 +108,8 @@ UNIT_FIELDS: dict[str, dict[str, str]] = {
         "search.tee.flange_min_m": "length",
         "search.tee.flange_max_m": "length",
         "search.tee.flange_step_m": "length",
+        # M4 (2026-11-23): coeficiente de balasto, fuerza por volumen como el peso unitario.
+        "search.winkler.k_s_kNm3": "unit_weight",
         "search.length_max_m": "length",
         "search.length_step_m": "length",
         "search.width_min_m": "length",

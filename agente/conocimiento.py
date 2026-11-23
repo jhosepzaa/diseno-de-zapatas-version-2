@@ -22,9 +22,8 @@ _FICHAS = (
             'niveles. Corrida sin solución por L ≤ 10B: el motor prueba la combinada bajo muro y lo rotula. Armado '
             'declarado: se verifica, no se sustituye; si no cumple se rechaza y no se cambia para que pase. Sección T '
             'invertida opcional en combinada y corrida (§15.7 al ala, punzonamiento con d total solo si bw ≥ c + d, '
-            'alma con estribos §11.5). Winkler decidido y en implementación: solo con k_s declarado por el '
-            'proyectista, Ig, presión con la mayor de Winkler y rígido; no ofrecerlo antes de que exista ni proponer '
-            'un k_s.'
+            'alma con estribos §11.5). Winkler disponible en combinada y corrida: solo con k_s declarado por el '
+            'proyectista, Ig, presión con la mayor de Winkler y rígido, responde §15.2.6; nunca proponer un k_s.'
         ),
         'fuente': 'docs/criterios_diseno_para_agente.md §9; docs/mejoras_evaluacion_externa_m1_m10.md',
     },
@@ -181,7 +180,7 @@ def consultar() -> list[dict]:
     d13 = {
         'D13-1':'Corrida armada disponible: contrato StripDesignRequest, /api/design-strip y /api/report-strip, recibido de main 25aa1a4. La planta conserva miembros físicos y recupera los nudos originales archivados, una sola vez; no suma también sus paños. El motor clasifica su alcance (L>10B).',
         'D13-2':'MURO_ALBANILERIA ya está disponible. Paños entre caras de columnas aprobados el 2026-11-08, conservando línea y nudos únicos. No sustituirlo por PLACA. SIN_REFUERZO solo con muro confirmado como confinado; en caso contrario se pide la declaración.',
-        'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s ni usar Winkler.',
+        'D13-3':'Reparto longitudinal de cuerpo rígido declarado. Sin declaración, NO VERIFICADO. No suponer k_s. Desde M4 (2026-11-23) el proyectista puede declarar Winkler con su k_s, que también responde §15.2.6.',
         'D13-4':'Doble lindero disponible en la entrega 6185a83: dos corridas con vigas eje por eje, solo CUERPO_RIGIDO y EQUILIBRIO_EN_CIMENTACION. L1/L2/L6: reparto tributario y restitución por viga, componente REPARTO sin estabilizar ni reducirla. El punto medio se reparte por mitades. L3/L7: por encima del umbral de torsión queda NO VERIFICADO con TBD-C17; su diseño está aplazado. L5/L9 son declaraciones del proyectista, no verificaciones calculadas ni permisos para levantar FAIL. L8: declarar los cruces de vigas; no omitirlos para obtener CONFORME. El enlace a planta aplica además contención exacta e interferencias. Que pase el motor no demuestra que quepa en el terreno. No adoptar dimensiones/ganchos/declaraciones del ensayo real como datos del edificio.',
         'D13-5':'Solo está implementada la corrida de concreto armado. Simple/ciclópeo no disponible aunque C2 lo limita a corridas. No enviar otro material por el contrato armado.',
         'D13-6':'La carga de escalera APOYO_SIN_SECCION se conserva en combinada, con dimensiones cero y sin barra; no punzona ni ancla. Su grupo con muro D y 115/116 está aprobado, pero no se crea automáticamente al importar. El contrato de corrida también usa APOYO_SIN_SECCION para sus nudos fuente de muro, recuperados sin duplicar paños; eso no convierte la escalera en un muro.',

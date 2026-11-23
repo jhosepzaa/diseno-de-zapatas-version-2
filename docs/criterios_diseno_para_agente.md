@@ -212,7 +212,7 @@ Decisiones del proyectista para todos los proyectos (`docs/evaluacion_documentos
   punzonamiento con el peralte total solo si bw ≥ c + d; cortante del alma con estribos (§11.5 y mínimo de §11.5.6,
   estribo de 3/8" de dos ramas como supuesto editable); el ala, por metro desde la cara del alma. Ahorra concreto
   cuando el momento longitudinal manda. Los elementos deben estar alineados sobre el alma.
-- **Winkler (M4)**, decidido y en implementación: opcional, solo con k_s del EMS declarado por el proyectista (E.050
-  art. 14.3), con Ig y Ec de E.060 §8.5; presión admisible con la MAYOR de Winkler y cuerpo rígido; si se declara,
-  responde §15.2.6 y el diseño longitudinal usa su diagrama. Hasta que el motor lo entregue, el agente no lo ofrece
-  como disponible y nunca propone un k_s.
+- **Winkler (M4)**, disponible en la combinada y la corrida desde el 2026-11-23: opcional, solo con el k_s del EMS
+  declarado por el proyectista (E.050 art. 14.3), con Ig y Ec de E.060 §8.5.2; presión admisible con la MAYOR de
+  Winkler y cuerpo rígido; si se declara, responde §15.2.6 y el diseño longitudinal usa su diagrama. El agente nunca
+  propone un k_s: lo pide.

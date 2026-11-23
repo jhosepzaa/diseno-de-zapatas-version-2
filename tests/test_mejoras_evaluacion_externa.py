@@ -339,3 +339,50 @@ def test_m3_sin_t_la_respuesta_no_cambia_y_no_trae_campos_de_t(cli):
     from tests.test_api_combined_phase2 import _request
     t = cli.post("/api/design-combined", json=_request()).json()["top"][0]
     assert "web_width_m" not in t and not any(e["id"] == "tee_section" for e in t["trace"])
+
+
+# ------------------------------------------------------------------ M4 · Winkler opcional
+
+def test_m4_viga_larga_con_carga_central_reproduce_hetenyi():
+    """Viga larga (λL ≫ π): w_max = P·λ/(2·k·B), con λ = (k·B/(4·EI))^¼ (Hetényi, resortes bilaterales). Un peso
+    repartido q mantiene toda la viga en contacto (Hetényi solo baja a −4,3 % del pico) y su parte se superpone:
+    asentamiento uniforme q/(k·B) sin flexión. Solución cerrada, sin el código probado."""
+    from engine.analysis.beam_diagram import PointLoad
+    from engine.analysis.winkler_beam import solve_winkler
+    P, B, k, EI, L, q = 1000.0, 1.0, 40000.0, 2.0e5, 30.0, 100.0
+    lam = (k * B / (4 * EI)) ** 0.25
+    assert lam * L > 10
+    sol = solve_winkler(L, B, EI, k, [PointLoad(label="P", position_m=L / 2, P_kN=P, width_m=0.0)], q)
+    assert all(sol.in_contact)
+    assert max(sol.pressure_kPa) == pytest.approx(q / B + P * lam / (2 * B), rel=1e-2)
+    assert sum(sol.reactions_kN) == pytest.approx(P + q * L, rel=1e-9)
+
+
+def test_m4_con_rigidez_muy_grande_el_diagrama_es_el_del_cuerpo_rigido():
+    from engine.analysis.beam_diagram import PointLoad, build_beam_diagram
+    from engine.analysis.winkler_beam import build_beam_diagram_winkler
+    cargas = [PointLoad(label="C1", position_m=0.5, P_kN=1500, M_kNm=120, width_m=0.5),
+              PointLoad(label="C2", position_m=5.5, P_kN=3100, M_kNm=-35, width_m=0.5)]
+    rig = build_beam_diagram(7.2, 4.0, cargas)
+    w, _ = build_beam_diagram_winkler(7.2, 4.0, cargas, 1e10, 30000.0)
+    assert w.M_max_positive_kNm == pytest.approx(rig.M_max_positive_kNm, rel=2e-3)
+    assert w.M_max_negative_kNm == pytest.approx(rig.M_max_negative_kNm, rel=2e-3)
+
+
+def test_m4_combinada_y_corrida_con_winkler_por_la_api(cli):
+    from tests.test_api_combined_phase2 import _con_barra, _request
+    from tests.test_fase13_corrida import _peticion
+    req = _con_barra(_request())
+    req["search"] = {**req["search"], "winkler": {"k_s_kNm3": 30000.0}}
+    t = cli.post("/api/design-combined", json=req).json()["top"][0]
+    traza = {e["id"]: e for e in t["trace"]}
+    assert "contact_pressure_winkler" in traza and "rige" in traza["contact_pressure_winkler"]["equation_substituted"]
+    assert any("M4" in h for h in traza["beam_diagram"]["hypotheses"])
+    # Corrida sin declarar cuerpo rígido: con Winkler, §15.2.6 queda evaluado (M4-3).
+    p = _peticion("NO_EVALUADA")
+    p["search"] = {**p["search"], "winkler": {"k_s_kNm3": 30000.0}}
+    t = cli.post("/api/design-strip", json=p).json()["top"][0]
+    rig = next(e for e in t["trace"] if e["id"] == "strip_rigid_body")
+    assert rig["status"] == "INFO" and "Winkler" in rig["description"]
+    sin = cli.post("/api/design-strip", json=_peticion("NO_EVALUADA")).json()["top"][0]
+    assert sin["status_label"] == "NO VERIFICADA"
