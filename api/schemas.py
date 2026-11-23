@@ -1046,6 +1046,10 @@ CombinedAlternativeOut.model_rebuild()
 
 class CombinedDesignResponse(BaseModel):
     top: list[CombinedAlternativeOut]
+    # M2 (2026-11-23), aditivo: solo /api/design-strip. "corrida", o "combinada" si ninguna corrida sobrevivió y
+    # alguna se descartó por L ≤ 10B; entonces `strip_fallback_note` dice por qué.
+    designed_as: Literal["corrida", "combinada"] | None = None
+    strip_fallback_note: str = ""
     evaluated_count: int
     discarded_count: int
     truncated: bool

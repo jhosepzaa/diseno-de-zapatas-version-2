@@ -752,6 +752,9 @@ export interface CombinedUnresolvedGroupOut {
 
 export interface CombinedDesignResponse {
   top: CombinedAlternativeOut[];
+  /** M2: solo la corrida. "combinada" si ninguna corrida sobrevivió por L ≤ 10B y se verificó bajo muro. */
+  designed_as?: "corrida" | "combinada" | null;
+  strip_fallback_note?: string;
   evaluated_count: number;
   discarded_count: number;
   truncated: boolean;

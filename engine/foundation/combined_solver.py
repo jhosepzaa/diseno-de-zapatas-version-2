@@ -50,6 +50,7 @@ from engine.foundation.strip_footing import (
     StripDeclaration,
     per_meter_transverse_demand,
     rigid_body_trace_entry,
+    strip_as_combined_trace_entry,
     wall_punching_trace_entry,
     wall_side_development_entry,
 )
@@ -873,17 +874,19 @@ def solve_combined_footing(
     # --- E.050 art. 23.3: proporción en planta -------------------------------
     # Desde H6 (2026-09-20) la regla es la misma en las tres tipologías y vive en
     # `engine.codes.peru.e050_soils`. Aquí solo se traza.
-    forma = check_continuous_foundation(B, L) if strip is not None else check_shape_ratio(B, L)
+    # M2 (2026-11-23): la combinada bajo muro usa el modelo de la corrida con la regla de forma de la combinada.
+    es_corrida = strip is not None and strip.is_strip
+    forma = check_continuous_foundation(B, L) if es_corrida else check_shape_ratio(B, L)
     ratio, shape_ok = forma.ratio, forma.ok
     trace.add(
         CalculationTraceEntry(
             id="shape_ratio",
             description=(
-                "Proporción de la zapata corrida" if strip is not None
+                "Proporción de la zapata corrida" if es_corrida
                 else "Proporción de la zapata combinada"
             ),
             equation_symbolic=(
-                "lado mayor / lado menor > 10" if strip is not None
+                "lado mayor / lado menor > 10" if es_corrida
                 else "lado mayor / lado menor <= 10"
             ),
             equation_substituted=forma.equation_substituted,
@@ -892,15 +895,24 @@ def solve_combined_footing(
             hypotheses=(
                 ["D13-1 A: la corrida es la cimentación continua de E.050 5.17 (L > 10B); con L ≤ 10B "
                  "es una zapata, y la resuelven las otras tipologías. Es FAIL por alcance."]
-                if strip is not None
+                if es_corrida
                 else [SHAPE_RATIO_READING] + ([] if shape_ok else [SHAPE_RATIO_EXCEEDED_NOTE])
             ),
             code_name="E.050",
-            code_reference=("E.050 5.17 y art. 23.3" if strip is not None else forma.code_reference),
+            code_reference=("E.050 5.17 y art. 23.3" if es_corrida else forma.code_reference),
             status=CheckStatus.PASS if shape_ok else CheckStatus.FAIL,
         )
     )
-    if strip is not None:
+    if strip is not None and not es_corrida:
+        trace.add(strip_as_combined_trace_entry(strip))
+        trace.add(rigid_body_trace_entry(strip))
+        if not shape_ok:
+            descartar(
+                "shape_ratio", "proporcion_mayor_que_10", None,
+                f"Proporción {ratio:.2f} > 10: E.050 art. 23.3 clasifica esa forma como cimentación "
+                f"continua, no como zapata combinada."
+            )
+    elif strip is not None:
         trace.add(rigid_body_trace_entry(strip))
         if not shape_ok:
             descartar(
@@ -1119,7 +1131,7 @@ def solve_combined_footing(
         CalculationTraceEntry(
             id="contact_pressure",
             description=(
-                f"Presión de contacto bajo la zapata {'corrida' if strip is not None else 'combinada'} "
+                f"Presión de contacto bajo la zapata {'corrida' if es_corrida else 'combinada'} "
                 f"(modelo {peor_res.model_name})"
             ),
             equation_symbolic=(
@@ -1167,7 +1179,7 @@ def solve_combined_footing(
             trace.add(
                 CalculationTraceEntry(
                     id=check_id,
-                    description=f"Estabilidad de la zapata {'corrida' if strip is not None else 'combinada'} — {etiqueta}",
+                    description=f"Estabilidad de la zapata {'corrida' if es_corrida else 'combinada'} — {etiqueta}",
                     equation_symbolic=(
                         "FS = (μ·N + c·A) / H" if check_id == "sliding"
                         else "FS = M_estabilizador / M_volcador, con M_volcador envolvente"
@@ -1542,7 +1554,8 @@ def solve_combined_footing(
         trace.add(
             CalculationTraceEntry(
                 id=f"transverse_strip_{strip.wall_label}",
-                description=f"Flexión transversal de la corrida, por metro, bajo el muro {strip.wall_label}",
+                description=f"Flexión transversal de la {'corrida' if es_corrida else 'combinada bajo muro'}, por metro, "
+                            f"bajo el muro {strip.wall_label}",
                 equation_symbolic="Mu/m = máx ∫ q⁺(s_extremo, t)·|t − t_sección| dt ; As = f(Mu/m · L)",
                 equation_substituted=(
                     f"voladizo {demanda_metro.cantilever_section_m:.4f} m ({demanda_metro.side}), "
@@ -1915,7 +1928,7 @@ def solve_combined_footing(
                 if e.id == f"top_reinforcement_{dir_transversal.lower()}"
             )
             entrada_transversal.hypotheses.append(
-                f"{'Corrida' if strip is not None else 'Combinada'}: dirección TRANSVERSAL, cara de {rotulo_sup}, la que gobierna entre las "
+                f"{'Corrida' if es_corrida else 'Combinada'}: dirección TRANSVERSAL, cara de {rotulo_sup}, la que gobierna entre las "
                 "columnas; campo de la resultante de todas ellas. La dirección longitudinal se "
                 "diseña con el diagrama (flexure_top)."
             )
@@ -2097,7 +2110,7 @@ def solve_combined_footing(
                 )
             )
 
-    if strip is not None:
+    if es_corrida:
         # Comparte el solver, y las hipótesis se escribieron para la combinada: la memoria de una
         # corrida no la llama así. Es prosa: ni los motivos de descarte ni los números cambian.
         for entrada in trace.entries:

@@ -12,7 +12,7 @@ tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita
 | M1 | «Declarar el grado»: el umbral de E.060 §9.7.2 con el grado; el cálculo con el fy declarado | Implementada |
 | M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Implementada |
 | M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Implementada |
-| M2 | «En el motor»: la corrida que no cumple L/B ≤ 10 prueba la combinada | Pendiente |
+| M2 | «En el motor»: la corrida que no cumple L > 10B prueba la combinada bajo muro | Implementada |
 | M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Pendiente |
 | M3 | «Corrida y combinada»: sección T invertida | Pendiente |
 | M4 | «Opcional, con k_s del EMS»: análisis elástico de Winkler | Pendiente |
@@ -98,3 +98,17 @@ Columnas y Placas muestra la vista previa y reemplaza las cargas solo con «Apli
 - Una columna que la tabla no trae vale cero y la vista previa lo dice; una celda vacía en una columna presente es un
   error. También lo son una columna desconocida, un id repetido o dos columnas que dicen lo mismo.
 - Ids que no son elementos del proyecto no se importan (aviso); elementos sin fila conservan sus cargas (aviso).
+
+## M2 · Corrida que no cabe: combinada bajo el muro
+
+Decisiones del proyectista (2026-11-23): «mismo modelo bajo muro» y «sin corrida aceptada».
+
+`/api/design-strip` (y `/api/report-strip`) busca la corrida como siempre. Si ninguna sobrevive y alguna se descartó
+por L ≤ 10B —o, en la búsqueda automática, ningún ancho cumple a la vez L > 10B y Df/B ≤ 5—, verifica el MISMO
+modelo bajo el muro como zapata combinada: `StripDeclaration.as_combined` (transversal por metro con la presión pico
+bajo el muro, sección del muro, nudos como cargas sin sección; las cargas no se mueven). Cambian la clasificación y
+la proporción: L/B ≤ 10 de E.050 art. 23.3, con el descarte de la combinada. La búsqueda es la automática de la
+combinada, porque los anchos de la corrida no pasan de L/10. La traza lleva `strip_as_combined` (INFO), y la
+respuesta `designed_as = "combinada"` y `strip_fallback_note`. Si la combinada tampoco encuentra alternativa, se
+entrega la respuesta de la corrida con sus descartes y la nota de que se probó la combinada. Con corrida aceptada,
+nada cambia (`designed_as = "corrida"`).

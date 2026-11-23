@@ -604,8 +604,47 @@ def design_strip(request: schemas.StripDesignRequest) -> schemas.CombinedDesignR
     """Diseño de zapata corrida (Fase 13): cimentación continua de E.050 5.17 bajo un muro recto.
 
     Los nudos del muro van en `columns` como APOYO_SIN_SECCION. Sin rangos, la longitud es la del
-    muro y sus elementos, y el ancho se busca entre lo que permiten E.050 art. 23.1 y 5.17."""
-    return _design_combined(request, strip=mapping.build_strip(request.strip, request.units))
+    muro y sus elementos, y el ancho se busca entre lo que permiten E.050 art. 23.1 y 5.17.
+
+    M2 (2026-11-23): si ninguna corrida sobrevive y alguna se descartó por L ≤ 10B, se verifica el mismo
+    modelo bajo muro como zapata combinada (`designed_as`, `strip_fallback_note`)."""
+    return _design_strip_or_combined(request)[0]
+
+
+def _design_strip_or_combined(request):
+    """La respuesta y la declaración con que se calculó (corrida, o la combinada bajo muro de M2)."""
+    from engine.foundation.strip_footing import STRIP_AS_COMBINED_NOTE
+
+    strip = mapping.build_strip(request.strip, request.units)
+    corrida = None
+    try:
+        corrida = _design_combined(request, strip=strip)
+    except HTTPException as exc:
+        # Búsqueda automática con un muro tan corto que ningún ancho cumple a la vez L > 10B y Df/B ≤ 5
+        # (`strip_search_ranges`): la corrida no cabe por la misma proporción.
+        if exc.status_code != 422 or "L > 10B" not in str(exc.detail):
+            raise
+        detalle = exc.detail.get("detail", exc.detail) if isinstance(exc.detail, dict) else exc.detail
+        motivo = f"Corrida: {detalle}"
+    else:
+        por_forma = [g for g in corrida.discard_groups if g.aspect == "proporcion_no_mayor_que_10"]
+        if corrida.accepted_count > 0 or not por_forma:
+            return corrida.model_copy(update={"designed_as": "corrida"}), strip
+        motivo = (f"Corrida: {corrida.evaluated_count} geometrías evaluadas, ninguna aceptada; "
+                  f"{por_forma[0].count} descartadas por L ≤ 10B.")
+    bajo_muro = strip.model_copy(update={"as_combined": True})
+    # La combinada busca sus propios anchos: los de la corrida no pasan de L/10.
+    automatica = request.model_copy(update={"search": request.search.model_copy(update={"auto_ranges": True})})
+    combinada = _design_combined(automatica, strip=bajo_muro)
+    if combinada.accepted_count == 0 and corrida is not None:
+        # Tampoco hay combinada: se entrega la corrida, con sus descartes, y se dice que se probó.
+        principal = max(combinada.discard_groups, key=lambda g: g.primary_count, default=None)
+        nota = (f"M2: ninguna corrida sobrevivió y se probó la combinada bajo el muro, que tampoco encontró "
+                f"alternativa ({combinada.evaluated_count} geometrías"
+                + (f"; causa principal: {principal.label}" if principal is not None else "") + ").")
+        return corrida.model_copy(update={"designed_as": "corrida", "strip_fallback_note": nota}), strip
+    nota = f"{STRIP_AS_COMBINED_NOTE} {motivo}"
+    return combinada.model_copy(update={"designed_as": "combinada", "strip_fallback_note": nota}), bajo_muro
 
 
 def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
@@ -697,7 +736,7 @@ def _design_combined(request, strip=None) -> schemas.CombinedDesignResponse:
                 top_cover=top_cover, strip=strip,
             )
 
-        if automatico and strip is not None:
+        if automatico and strip is not None and strip.is_strip:
             # Corrida: longitud fija, la de sus elementos, y ancho entre E.050 art. 23.1 y 5.17.
             from engine.foundation.strip_footing import strip_search_ranges
 
@@ -987,9 +1026,8 @@ def report_combined(request: CombinedReportRequest) -> HTMLResponse:
 def report_strip(request: StripReportRequest) -> HTMLResponse:
     """Memoria de cálculo de la zapata corrida."""
     base = schemas.StripDesignRequest(**request.model_dump(exclude={"alternative_id"}))
-    return _report_combined(
-        request, design_strip(base), strip=mapping.build_strip(request.strip, request.units)
-    )
+    respuesta, strip = _design_strip_or_combined(base)
+    return _report_combined(request, respuesta, strip=strip)
 
 
 def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
@@ -1075,7 +1113,7 @@ def _report_combined(request, respuesta, strip=None) -> HTMLResponse:
             f"{request.project_name} — alternativa {elegido.id}",
             units=ReportUnits.from_input(request.units),
             loads=[(f"Columna {sp.label}", sp.loads) for sp in specs],
-            es_corrida=strip is not None,
+            es_corrida=strip is not None and strip.is_strip,
             combinations_note=_nota_conjunto(request),
         )
     )

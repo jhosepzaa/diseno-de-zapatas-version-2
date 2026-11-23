@@ -174,3 +174,48 @@ def test_m1_m5_cambiar_unidades_conserva_lo_declarado_y_no_anade_lo_que_no_estab
     con = pachitea_z1(materials={"steel_grade": "GRADO_60"})
     r = cli.post("/api/units/rewrite", json={"typology": "aislada", "units": con["units"], "request": con}).json()
     assert r["request"]["materials"]["steel_grade"] == "GRADO_60"
+
+
+# ------------------------------------------------------------------ M2 · corrida que no cabe: combinada bajo muro
+
+def _muro_corto():
+    """Muro de 4 m con Df = 2,5 m: ningún ancho cumple a la vez L > 10B y Df/B ≤ 5."""
+    from tests.test_fase13_corrida import _peticion
+    p = _peticion()
+    p["columns"] = [p["columns"][0], {**p["columns"][1], "distance_from_first_m": 2.0},
+                    {**p["columns"][2], "distance_from_first_m": 4.0}]
+    p["soil"] = {**p["soil"], "Df_m": 2.5}
+    return p
+
+
+def test_m2_la_corrida_que_cumple_sigue_siendo_corrida(cli):
+    from tests.test_fase13_corrida import _peticion
+    j = cli.post("/api/design-strip", json=_peticion()).json()
+    assert j["designed_as"] == "corrida" and j["strip_fallback_note"] == ""
+    assert j["top"][0]["length_m"] > 10 * j["top"][0]["width_m"]
+
+
+def test_m2_sin_corrida_por_proporcion_se_verifica_la_combinada_bajo_muro_con_el_mismo_modelo(cli):
+    j = cli.post("/api/design-strip", json=_muro_corto()).json()
+    assert j["designed_as"] == "combinada" and "E.050 art. 23.3" in j["strip_fallback_note"]
+    t = j["top"][0]
+    traza = {e["id"]: e for e in t["trace"]}
+    assert traza["strip_as_combined"]["status"] == "INFO"
+    assert traza["shape_ratio"]["status"] == "PASS" and max(t["length_m"], t["width_m"]) / min(t["length_m"], t["width_m"]) <= 10
+    # Mismo modelo bajo muro: transversal por metro bajo el muro y sección del muro.
+    assert "transverse_strip_A" in traza and "element_section_A" in traza
+    assert "combinada bajo muro" in traza["transverse_strip_A"]["description"]
+    # Las cargas no se mueven: la resultante de servicio es la de los nudos y la columna (60 + 180 + 60 kN).
+    assert traza["contact_pressure"]["status"] in ("PASS", "NOT_VERIFIED", "NO VERIFICADO")
+    memoria = cli.post("/api/report-strip", json=_muro_corto())
+    assert memoria.status_code == 200 and "Zapata combinada bajo el muro A" in memoria.text
+
+
+def test_m2_si_tampoco_hay_combinada_se_entrega_la_corrida_y_se_dice(cli):
+    from tests.test_fase13_corrida import _peticion
+    p = _peticion()
+    p["search"] = {**p["search"], "auto_ranges": False, "length_min_m": 18.0, "length_max_m": 18.0,
+                   "width_min_m": 2.0, "width_max_m": 2.2, "first_column_edge_distance_m": 0.0}
+    j = cli.post("/api/design-strip", json=p).json()
+    assert j["designed_as"] == "corrida" and j["top"] == []
+    assert "se probó la combinada" in j["strip_fallback_note"]

@@ -270,6 +270,12 @@ export default function CombinedResultsView({ data, request, fmt }: Props) {
 
   return (
     <>
+      {data.strip_fallback_note && (
+        <div className={`note ${data.designed_as === "combinada" ? "info" : "warn"}`} role="status">
+          <strong>{data.designed_as === "combinada" ? "Se resolvió como zapata combinada bajo el muro" : "Se probó la combinada bajo el muro"}</strong>
+          {data.strip_fallback_note}
+        </div>
+      )}
       {data.search_boundary_note && (
         <div className="note warn">
           <strong>La mejor alternativa está en el borde del rango explorado</strong>

@@ -92,6 +92,17 @@ class StripDeclaration(BaseModel):
     top_hook_type_transverse: Literal["ninguno", "90", "180"] = Field(
         default="ninguno", description="Gancho de la barra superior TRANSVERSAL de la corrida."
     )
+    # M2 (decisión del proyectista, 2026-11-23): sin corrida aceptada por L ≤ 10B, el mismo modelo bajo muro se
+    # verifica como ZAPATA COMBINADA. Solo cambia la clasificación de E.050 art. 23.3 (L/B ≤ 10) y el rótulo.
+    as_combined: bool = Field(
+        default=False,
+        description="M2: verificar el mismo modelo bajo muro como zapata combinada (L/B ≤ 10, E.050 art. 23.3).",
+    )
+
+    @property
+    def is_strip(self) -> bool:
+        """True si se verifica como corrida (E.050 5.17); False si es la combinada bajo muro de M2."""
+        return not self.as_combined
 
     def wall_element(self, length_m: float, direction: str) -> Column:
         """El muro como elemento: el espesor va en la dirección transversal."""
@@ -186,6 +197,28 @@ def per_meter_transverse_demand(
         combo=mejor_M[1], side=mejor_M[2], longitudinal_position_m=mejor_M[3],
         cantilever_section_m=mejor_M[4], Mu_kNm_per_m=mejor_M[0],
         Vu_kN_per_m=mejor_V[0], Vu_combo=mejor_V[1],
+    )
+
+
+STRIP_AS_COMBINED_NOTE = (
+    "M2 (decisión del proyectista, 2026-11-23): ninguna corrida sobrevivió y alguna se descartó por L ≤ 10B. "
+    "E.050 art. 23.3 clasifica esa forma como zapata, no como cimentación continua: se verifica como ZAPATA "
+    "COMBINADA bajo el muro, con el MISMO modelo de la corrida (transversal por metro con la presión pico bajo el "
+    "muro, sección del muro, nudos como cargas sin sección). Las cargas no se mueven; cambia la clasificación y la "
+    "proporción exigida (L/B ≤ 10)."
+)
+
+
+def strip_as_combined_trace_entry(declaration: StripDeclaration) -> CalculationTraceEntry:
+    return CalculationTraceEntry(
+        id="strip_as_combined",
+        description=f"Zapata combinada bajo el muro {declaration.wall_label} (la corrida no cabe en E.050 5.17)",
+        equation_symbolic="sin corrida aceptada con L > 10B → combinada bajo muro con L/B ≤ 10 (E.050 art. 23.3)",
+        equation_substituted="mismo modelo bajo muro; rótulo y proporción de la combinada",
+        result_value=1.0, result_unit="—",
+        hypotheses=[STRIP_AS_COMBINED_NOTE],
+        code_name="E.050", code_reference="art. 23.3 y 5.17",
+        status=CheckStatus.INFO,
     )
 
 

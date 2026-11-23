@@ -131,3 +131,7 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   (botón «Importar tabla de cargas» en Columnas y Placas): tabla de cargas por columna al proyecto, momentos en la
   convención del programa, sismo por dirección a nivel de resistencia confirmado al importar. Pruebas:
   `tests/planta/test_tabla_cargas.py`. Documento: `docs/mejoras_evaluacion_externa_m1_m10.md` §M9.
+- (2026-11-23, decisión M2 del proyectista, sesión principal) `/api/design-strip` puede devolver
+  `designed_as = "combinada"` con `strip_fallback_note`: sin corrida aceptada por L ≤ 10B, verifica el mismo modelo
+  bajo el muro como zapata combinada. La forma de la respuesta no cambia (mismas filas y huellas); la planta puede
+  mostrar el rótulo y la nota.
