@@ -118,3 +118,11 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   - `api/planta_corridas.py`: `acero` por grupo en `/disenar`;
   - `ui/src/agente/ProponerTodo.tsx`: tablas de acero y planilla.
   El agente carga `docs/criterios_diseno_para_agente.md` §8. Pruebas: `tests/test_fase15_detallado_vigas.py`.
+- (2026-11-23, decisión M5 del proyectista, «SUPUESTO en la planta») `planta/ganchos.py` (nuevo), `planta/derivacion.py`
+  (`peticion_efectiva` llama a `completar_ganchos` antes de las barras) y `planta/evaluacion.py` (traza
+  `*.ganchos_supuestos`): sin declaración, gancho de 90° en la parrilla INFERIOR de aislada, combinada, corrida y
+  conectada, marcado en la petición (`ganchos_supuestos`) y rotulado SUPUESTO (INFO). Lo declarado prevalece. La
+  combinada y la corrida reciben esos ganchos por la API (`search.hook_type_longitudinal/_transverse`, sesión
+  principal). `baseline_proyecto.json` regenerado con aprobación (solo estados). Pruebas:
+  `tests/planta/test_ganchos_supuestos.py`; `tests/planta/test_c2_motor.py` admite la nueva entrada INFO.
+  Documento: `docs/mejoras_evaluacion_externa_m1_m10.md`.

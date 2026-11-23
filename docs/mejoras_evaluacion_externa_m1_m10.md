@@ -2,7 +2,7 @@
 
 Origen: `docs/evaluacion_documentos_externos_2026_11_23.md`. Decisiones del proyectista del mismo día. Cada mejora
 se cerró con su commit y con la comprobación completa del programa (pytest entero en un worktree aparte, vitest y
-tipos de la interfaz). Ningún baseline cambió.
+tipos de la interfaz). Dos referencias se regeneraron con aprobación explícita del proyectista, por diff: la respuesta de ejemplo de la aislada (M8) y los estados de `baseline_proyecto.json` (M5).
 
 | Mejora | Decisión | Estado |
 |---|---|---|
@@ -10,7 +10,7 @@ tipos de la interfaz). Ningún baseline cambió.
 | M10 | Desglose de la presión de servicio en la memoria | Implementada |
 | M6 | «Aclarar y advertir»: base BRUTA/NETA definida y aviso por la σn peruana | Implementada |
 | M1 | «Declarar el grado»: el umbral de E.060 §9.7.2 con el grado; el cálculo con el fy declarado | Implementada |
-| M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Pendiente |
+| M5 | «SUPUESTO en la planta»: gancho de 90° en las parrillas cuando falta | Implementada |
 | M9 | Importar la tabla de cargas por columna (PD, PL, PS, MD, ML, MS) | Pendiente |
 | M2 | «En el motor»: la corrida que no cumple L/B ≤ 10 prueba la combinada | Pendiente |
 | M7 | «Aislada, combinada y corrida»: verificar un armado declarado | Pendiente |
@@ -49,3 +49,31 @@ caras longitudinales de la combinada. La entrada `rho_min_fy_threshold` de la tr
 grado. Un fy por debajo del 97 % del nominal con el grado declarado es un 422: el grado no puede cambiar el lado del
 umbral de un acero de otra resistencia (banda del aviso D-2). En el congelamiento del proyecto, `steel_grade` sin
 declarar no altera los casos (`_OPCIONALES_SI_NONE`).
+
+## M5 · Gancho de 90° supuesto en la planta
+
+Dos partes:
+
+- **(a) API, sin supuestos.** La combinada y la corrida no recibían los ganchos de su parrilla inferior por la API,
+  aunque el motor ya los aceptaba (`solve_combined_footing(bottom_hooks=...)`, de la línea lejana del doble lindero).
+  Ahora `search.hook_type_longitudinal` y `search.hook_type_transverse` llegan al motor; sin declarar, barra recta,
+  como siempre. Selectores en la pantalla de la combinada (y la corrida) y en las plantillas del proyecto.
+- **(b) Planta.** `planta/ganchos.py`: donde el grupo no declara el gancho de la parrilla INFERIOR, la planta escribe
+  90° y lo marca en la petición (`ganchos_supuestos`, que los DTO ignoran), de modo que al volver a derivarla sigue
+  siendo supuesto. Una entrada INFO «SUPUESTO · gancho de la parrilla inferior» lo dice en la traza de la planta.
+  Lo declarado prevalece, incluida la barra recta. Aislada (`hook_type_x/_y`), combinada y corrida
+  (`hook_type_longitudinal/_transverse`) y conectada (exterior e interior). El gancho de la barra superior no se
+  supone (P12-21 B). El motor sigue sin suponer ganchos.
+
+Congelamiento del proyecto (aprobado el 2026-11-23, regeneración dirigida de P1 y P2): ningún número cambia; los
+estados ganan los ganchos supuestos y su marca, y la conectada de P2 pasa de 56 a 61 sistemas aceptados por el motor
+(más desarrollo disponible con el gancho).
+
+`planta/` es de la sesión de planta: el cambio lo pidió el proyectista directamente y queda anotado en
+`docs/prompt_codex_grupo_y_criterios_agente.md`.
+
+## Respuesta de ejemplo de la aislada (M8)
+
+`docs/contratos/ejemplos/aislada.respuesta.json` ganó los 10 campos por metro de M8, con aprobación del 2026-11-23.
+Regenerada por `docs/analisis/evaluacion_externa_2026_11_23/regenerar_aislada_respuesta_m8.py`, que comprueba antes
+que nada más difiere.
