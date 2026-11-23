@@ -83,25 +83,34 @@ def _malla(length_m: float, loads: list[PointLoad]) -> list[float]:
 
 
 def _resolver_banda(K: list[list[float]], f: list[float], banda: int) -> list[float]:
-    """Eliminación de Gauss en banda para una matriz simétrica definida positiva (sin pivoteo)."""
+    """Eliminación de Gauss en banda para una matriz simétrica definida positiva (sin pivoteo).
+
+    `K` va guardada por bandas: la fila i tiene las columnas i − banda … i + banda (posición j − i + banda). Son las
+    mismas operaciones, en el mismo orden, que con la matriz completa: solo no se recorren ni se copian los ceros."""
     n = len(f)
+    w = banda
     A = [fila[:] for fila in K]
     b = f[:]
     for k in range(n):
-        piv = A[k][k]
+        Ak = A[k]
+        piv = Ak[w]
         if abs(piv) < 1e-18:
             raise ValueError("Winkler: sistema singular (la zapata no tiene apoyo suficiente).")
-        for i in range(k + 1, min(n, k + banda + 1)):
-            if A[i][k] == 0.0:
+        fin = min(n, k + w + 1)
+        for i in range(k + 1, fin):
+            Ai = A[i]
+            aik = Ai[k - i + w]
+            if aik == 0.0:
                 continue
-            factor = A[i][k] / piv
-            for j in range(k, min(n, k + banda + 1)):
-                A[i][j] -= factor * A[k][j]
+            factor = aik / piv
+            for j in range(k, fin):
+                Ai[j - i + w] -= factor * Ak[j - k + w]
             b[i] -= factor * b[k]
     x = [0.0] * n
     for i in range(n - 1, -1, -1):
-        s = b[i] - sum(A[i][j] * x[j] for j in range(i + 1, min(n, i + banda + 1)))
-        x[i] = s / A[i][i]
+        Ai = A[i]
+        s = b[i] - sum(Ai[j - i + w] * x[j] for j in range(i + 1, min(n, i + w + 1)))
+        x[i] = s / Ai[w]
     return x
 
 
@@ -116,7 +125,8 @@ def solve_winkler(length_m: float, width_m: float, EI_kNm2: float, k_s_kNm3: flo
             for i in range(nn)]
     kn = [k_s_kNm3 * width_m * t for t in trib]
     n = 2 * nn
-    base = [[0.0] * n for _ in range(n)]
+    banda = 3  # semiancho de banda: un elemento acopla grados de libertad a tres posiciones de distancia
+    base = [[0.0] * (2 * banda + 1) for _ in range(n)]
     for e in range(nn - 1):
         le = xs[e + 1] - xs[e]
         c = EI_kNm2 / le ** 3
@@ -125,7 +135,7 @@ def solve_winkler(length_m: float, width_m: float, EI_kNm2: float, k_s_kNm3: flo
         dofs = [2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 3]
         for a in range(4):
             for b in range(4):
-                base[dofs[a]][dofs[b]] += c * ke[a][b]
+                base[dofs[a]][dofs[b] - dofs[a] + banda] += c * ke[a][b]
     # Cargas: hacia abajo negativas (w positivo hacia arriba). El momento de columna entra como par nodal −M, que es
     # el signo con que el diagrama lo suma (convención de `beam_diagram`).
     f = [0.0] * n
@@ -147,8 +157,8 @@ def solve_winkler(length_m: float, width_m: float, EI_kNm2: float, k_s_kNm3: flo
         K = [fila[:] for fila in base]
         for i in range(nn):
             if activo[i]:
-                K[2 * i][2 * i] += kn[i]
-        u = _resolver_banda(K, f, 3)
+                K[2 * i][banda] += kn[i]
+        u = _resolver_banda(K, f, banda)
         w = [u[2 * i] for i in range(nn)]
         nuevo = [w[i] < 0.0 for i in range(nn)]   # en contacto si el nudo baja
         if nuevo == activo:

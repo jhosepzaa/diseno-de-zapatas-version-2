@@ -29,6 +29,8 @@ DECISIONES DE IMPLEMENTACIÓN (no son norma)
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
 import math
 from dataclasses import dataclass, field
 
@@ -117,15 +119,22 @@ def face_bars(designation: str, n: int, b_m: float, cover_m: float, stirrup_db_m
     return FaceBars(designation, db, area, capas, cover_m + stirrup_db_m + db / 2.0, db + MIN_CLEAR_M, libre)
 
 
+@lru_cache(maxsize=65536)
 def nominal_moment(b_m: float, h_m: float, fc_MPa: float, fy_MPa: float, tension: FaceBars,
                    compression: FaceBars | None) -> tuple[float, float, float]:
-    """(Mn kN·m, εt, c m) con la cara `tension` traccionada y P = 0 (bisección del eje neutro)."""
+    """(Mn kN·m, εt, c m) con la cara `tension` traccionada y P = 0 (bisección del eje neutro).
+
+    Optimización del 2026-11-23, sin cambio de resultado: la función es pura (`FaceBars` es inmutable), así que se
+    guarda en caché; y la bisección se detiene cuando el punto medio ya coincide con un extremo, porque desde ahí el
+    coma flotante no deja achicar más el intervalo y las iteraciones restantes no cambian c."""
     sec = SectionGeometry(b_m=b_m, h_m=h_m, d_m=h_m - tension.centroid_m,
                           d_prime_m=compression.centroid_m if compression else tension.first_layer_m,
                           As_bottom_m2=tension.As_m2, As_top_m2=compression.As_m2 if compression else 0.0)
     lo, hi = 1e-6, h_m
     for _ in range(200):
         c = 0.5 * (lo + hi)
+        if c == lo or c == hi:
+            break
         P, _, _ = nominal_at_neutral_axis(sec, fc_MPa, fy_MPa, c)
         if P > 0:
             hi = c

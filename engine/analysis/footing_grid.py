@@ -132,24 +132,39 @@ def _factorizar(A: list[list[float]]):
     return M, perm
 
 
+def _no_nulos(lu):
+    """Por fila, los términos no nulos de L (k < i) y de U (k > i), en orden creciente de k. Se arman una vez por
+    factorización: la sustitución recorre solo esos términos, que son los mismos que antes saltaba el `if`."""
+    M, perm = lu
+    n = len(M)
+    L = [[(k, M[i][k]) for k in range(i) if M[i][k]] for i in range(n)]
+    U = [[(k, M[i][k]) for k in range(i + 1, n) if M[i][k]] for i in range(n)]
+    return L, U
+
+
+_NO_NULOS: dict = {}  # id de la factorización vigente → (L, U)
+
+
 def _sustituir(lu, y: list[float]) -> list[float]:
     M, perm = lu
     n = len(y)
+    clave = id(lu)
+    nz = _NO_NULOS.get(clave)
+    if nz is None or nz[0] is not lu:
+        _NO_NULOS.clear()
+        nz = _NO_NULOS[clave] = (lu, *_no_nulos(lu))
+    _, L, U = nz
     x = [y[perm[i]] for i in range(n)]
     for i in range(n):
-        fila = M[i]
         acc = x[i]
-        for k in range(i):
-            if fila[k]:
-                acc -= fila[k] * x[k]
+        for k, v in L[i]:
+            acc -= v * x[k]
         x[i] = acc
     for i in range(n - 1, -1, -1):
-        fila = M[i]
         acc = x[i]
-        for k in range(i + 1, n):
-            if fila[k]:
-                acc -= fila[k] * x[k]
-        x[i] = acc / fila[i]
+        for k, v in U[i]:
+            acc -= v * x[k]
+        x[i] = acc / M[i][i]
     return x
 
 
@@ -166,7 +181,18 @@ class GridSolution:
     multipliers: dict = field(default_factory=dict)  # viga → (λ₁, λ₂)
 
     def footprint(self, label: str) -> GridFootprint:
-        return next(f for f in self.footprints if f.label == label)
+        # Índice por etiqueta, armado una vez (optimización del 2026-11-23). Las etiquetas son únicas en la parrilla;
+        # si se repitieran, gana la primera, como con la búsqueda lineal de antes.
+        indice = self.__dict__.get("_indice")
+        if indice is None:
+            indice = {}
+            for f in self.footprints:
+                indice.setdefault(f.label, f)
+            object.__setattr__(self, "_indice", indice)
+        f = indice.get(label)
+        if f is None:
+            raise StopIteration
+        return f
 
     def pressure_kPa(self, label: str, x: float, y: float) -> float:
         f = self.footprint(label)

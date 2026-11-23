@@ -47,6 +47,23 @@ class ComponentAction(BaseModel):
     )
 
 
+def component_with(component: "ComponentAction", **changes) -> "ComponentAction":
+    """El mismo resultado que `component.model_copy(update=changes)`: mismos valores y mismos campos declarados.
+
+    Optimización del 2026-11-23: el reparto de un grupo de zapatas crea cientos de miles de componentes y la copia de
+    pydantic era la mitad del tiempo. `ComponentAction` no tiene validadores, así que construir sin validar da el mismo
+    objeto."""
+    # Se arma el estado interno que deja `model_copy` (pydantic v2): __dict__, campos declarados, sin extras ni
+    # privados. `model_construct` hacía lo mismo, pero recorriendo los campos uno a uno; aquí es una asignación.
+    # `tests/test_optimizacion_rendimiento.py` exige igualdad con `model_copy`.
+    nuevo = object.__new__(ComponentAction)
+    object.__setattr__(nuevo, "__dict__", {**component.__dict__, **changes})
+    object.__setattr__(nuevo, "__pydantic_fields_set__", component.__pydantic_fields_set__ | changes.keys())
+    object.__setattr__(nuevo, "__pydantic_extra__", None)
+    object.__setattr__(nuevo, "__pydantic_private__", None)
+    return nuevo
+
+
 class LoadComposition(BaseModel):
     """De qué casos está hecha una combinación. Solo existe en el modo por casos."""
 

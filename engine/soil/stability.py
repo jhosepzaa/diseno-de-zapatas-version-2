@@ -310,11 +310,14 @@ def axis_moments_kNm(
     if comp is None:
         return total, total
     estabilizante = escala = 0.0
+    # El eje se decide una vez (optimización del 2026-11-23): mismas operaciones, en el mismo orden.
+    en_x = axis == "X"
     for c in comp.components:
-        if c.kind == "CM" or c.P_kN < 0.0:
-            m_k = c.Mx_kNm if axis == "X" else c.My_kNm
-            estabilizante += m_k + c.P_kN * offset_m
-            escala += abs(m_k) + abs(c.P_kN * offset_m)
+        P_k = c.P_kN
+        if c.kind == "CM" or P_k < 0.0:
+            m_k = c.Mx_kNm if en_x else c.My_kNm
+            estabilizante += m_k + P_k * offset_m
+            escala += abs(m_k) + abs(P_k * offset_m)
     return total, denoise_moment_kNm(estabilizante, escala)
 
 

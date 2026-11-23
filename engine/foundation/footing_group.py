@@ -40,7 +40,7 @@ from engine.beam.connecting_beam import ConnectingBeamResult, SeismicContext, de
 from engine.domain.column import Column
 from engine.domain.column_placement import ColumnPlacement
 from engine.domain.connected_layout import BeamSelfWeightMode, ConnectingBeamSpec, StiffnessDeclaration
-from engine.domain.loads import ComponentAction, LoadCaseSet, LoadCombination, LoadComposition
+from engine.domain.loads import ComponentAction, LoadCaseSet, LoadCombination, LoadComposition, component_with
 from engine.domain.materials import MaterialConcrete, MaterialSteel
 from engine.domain.soil import SoilProfile
 from engine.foundation.connected_solver import _scoped
@@ -433,8 +433,8 @@ def effective_loads(layout: FootingGroupLayout) -> dict[str, LoadCaseSet]:
                         else:
                             for g in ce.composition.components:
                                 a = fn(g.P_kN, g.Mx_kNm, g.My_kNm)
-                                comps.append(g.model_copy(update={"P_kN": a[0], "Mx_kNm": a[1], "My_kNm": a[2],
-                                                                  "Hx_kN": 0.0, "Hy_kN": 0.0}))
+                                comps.append(component_with(g, P_kN=a[0], Mx_kNm=a[1], My_kNm=a[2],
+                                                            Hx_kN=0.0, Hy_kN=0.0))
                 comp = None if comps is None else c.composition.model_copy(update={"components": comps})
                 lista.append(c.model_copy(update={"P_kN": P, "Mx_kNm": Mx, "My_kNm": My, "composition": comp}))
             nuevo[grupo] = lista
@@ -542,20 +542,36 @@ def group_statics(layout: FootingGroupLayout, geometry: dict[str, GroupFootingGe
         comps = None
         if all(c.composition is not None for c in combos.values()):
             comps = {k: [] for k in por}
+            # Sumas en el mismo orden en que se agregan las componentes: el mismo resultado que sumarlas después
+            # (optimización del 2026-11-23; la comprobación de abajo no vuelve a recorrer las listas).
+            sumas = {k: [0, 0, 0] for k in por}
             for k_o in por:
                 uP, uMx, uMy = uni[k_o]
                 for g in combos[k_o].composition.components:
+                    gP, gMx, gMy = g.P_kN, g.Mx_kNm, g.My_kNm
                     for k in por:
-                        v = [g.P_kN * uP[k][i] + g.Mx_kNm * uMx[k][i] + g.My_kNm * uMy[k][i] for i in range(3)]
-                        propia = k == k_o
-                        comps[k].append(g.model_copy(update={
-                            "P_kN": v[0], "Mx_kNm": v[1], "My_kNm": v[2],
-                            "Hx_kN": g.Hx_kN if propia else 0.0, "Hy_kN": g.Hy_kN if propia else 0.0,
-                            "origin": g.origin if propia else None,
-                        }))
+                        a, b, c = uP[k], uMx[k], uMy[k]
+                        # Las mismas tres expresiones de antes, en el mismo orden (optimización del 2026-11-23).
+                        v0 = gP * a[0] + gMx * b[0] + gMy * c[0]
+                        v1 = gP * a[1] + gMx * b[1] + gMy * c[1]
+                        v2 = gP * a[2] + gMx * b[2] + gMy * c[2]
+                        suma = sumas[k]
+                        suma[0] += v0
+                        suma[1] += v1
+                        suma[2] += v2
+                        if k == k_o:
+                            comps[k].append(component_with(g, P_kN=v0, Mx_kNm=v1, My_kNm=v2, Hx_kN=g.Hx_kN,
+                                                           Hy_kN=g.Hy_kN, origin=g.origin))
+                        else:
+                            comps[k].append(component_with(g, P_kN=v0, Mx_kNm=v1, My_kNm=v2, Hx_kN=0.0,
+                                                           Hy_kN=0.0, origin=None))
             if f_w != 0.0:
                 for k in por:
                     P, Mx, My = (f_w * x for x in uni_W[k])
+                    suma = sumas[k]
+                    suma[0] += P
+                    suma[1] += Mx
+                    suma[2] += My
                     comps[k].append(ComponentAction(case_name=ENGINE_FOOTING_WEIGHT_CASE, kind="CM", level=None,
                                                     factor=f_w, origin=ORIGIN_ENGINE, P_kN=P, Mx_kNm=Mx, My_kNm=My,
                                                     Hx_kN=0.0, Hy_kN=0.0))
@@ -565,8 +581,8 @@ def group_statics(layout: FootingGroupLayout, geometry: dict[str, GroupFootingGe
             comp = None
             if comps is not None:
                 tol = 1e-7 * max(abs(sol.total_load_kN), 1.0) * escala
-                for campo, valor in (("P_kN", P), ("Mx_kNm", Mx), ("My_kNm", My)):
-                    if abs(sum(getattr(c, campo) for c in comps[k]) - valor) > tol:
+                for total_c, valor in zip(sumas[k], (P, Mx, My)):
+                    if abs(total_c - valor) > tol:
                         raise ValueError(f"Grupo {layout.label}, «{base.name}»: las componentes no suman la carga corregida.")
                 comp = LoadComposition(components=comps[k], dead_load_factor=combos[k].composition.dead_load_factor,
                                        redistributed=True)
