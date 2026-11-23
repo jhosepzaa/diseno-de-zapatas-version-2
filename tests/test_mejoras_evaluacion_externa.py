@@ -164,3 +164,13 @@ def test_m5_la_combinada_recibe_los_ganchos_declarados_de_su_parrilla_inferior()
     assert gancho["bottom_face"]["ld_required_m"] < recta["bottom_face"]["ld_required_m"]
     assert any("Gancho de 90° declarado" in h for e in gancho["trace"] for h in e["hypotheses"])
     assert not any("Gancho de 90° declarado" in h for e in recta["trace"] for h in e["hypotheses"])
+
+
+def test_m1_m5_cambiar_unidades_conserva_lo_declarado_y_no_anade_lo_que_no_estaba(cli):
+    """Campos aditivos (`_CAMPOS_ADITIVOS`): sin declarar no aparecen al reescribir; declarados, se conservan."""
+    sin = pachitea_z1()
+    r = cli.post("/api/units/rewrite", json={"typology": "aislada", "units": sin["units"], "request": sin}).json()
+    assert "steel_grade" not in r["request"]["materials"]
+    con = pachitea_z1(materials={"steel_grade": "GRADO_60"})
+    r = cli.post("/api/units/rewrite", json={"typology": "aislada", "units": con["units"], "request": con}).json()
+    assert r["request"]["materials"]["steel_grade"] == "GRADO_60"

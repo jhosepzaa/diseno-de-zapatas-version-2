@@ -29,6 +29,7 @@ from api.planta_doble_lindero import router as planta_doble_router
 from api.planta_total import router as planta_total_router
 from api.planta_etabs import router as planta_etabs_router
 from api.planta_agente import router as planta_agente_router
+from api.planta_tabla_cargas import router as planta_tabla_cargas_router
 from api.pendientes import router as pendientes_router
 from api.proyecto_planta import router as proyecto_planta_router
 from api.doble_lindero import router as doble_lindero_router
@@ -73,6 +74,7 @@ app.include_router(planta_doble_router)
 app.include_router(planta_total_router)
 app.include_router(planta_etabs_router)
 app.include_router(planta_agente_router)
+app.include_router(planta_tabla_cargas_router)
 app.include_router(sitio_e030_router)
 app.include_router(pendientes_router)
 app.include_router(proyecto_planta_router)
@@ -208,6 +210,8 @@ def _solo_lo_declarado(salida: dict, original: dict) -> dict:
 _CAMPOS_ADITIVOS = {
     "interior_anchor", "wall_side_anchorage_declared", "top_hook_type_transverse", "tension_punching_declared",
     "depth_search", "crossings", "far_line", "far_column", "far_lines", "via_line", "via_columns", "via_distance_m",
+    # M1 y M5 (2026-11-23): grado del acero y ganchos de la parrilla inferior de la combinada y la corrida.
+    "steel_grade", "hook_type_longitudinal", "hook_type_transverse",
 }
 
 
