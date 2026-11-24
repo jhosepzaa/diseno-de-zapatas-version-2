@@ -12,6 +12,7 @@ def test_investigaciones_siguen_pendientes_y_no_se_filtran_entre_sesiones():
     assert {f["id"] for f in fichas} == {
         "placa_columna_borde", "holgura_preliminar", "busqueda_vecinos",
         "P12-1", "P12-4", "P12-5", "P12-6", "P12-9", "cad_escala_y_lindero", 'P12-barra-supuesta', 'etabs_modos_identidad', 'fase14_planta_total', 'evaluacion_externa_m1_m10',
+        'platea_ac7_solucion_a',
         *{f'D13-{i}' for i in range(1,9)}
     }
     # La holgura la decidió el proyectista el 2026-11-03 (0,10 m); las otras siguen pendientes.
@@ -19,6 +20,7 @@ def test_investigaciones_siguen_pendientes_y_no_se_filtran_entre_sesiones():
         "placa_columna_borde": "pendiente", "holgura_preliminar": "decidido", "busqueda_vecinos": "pendiente",
         'cad_escala_y_lindero': 'decidido', 'etabs_modos_identidad': 'decidido', 'fase14_planta_total': 'decidido',
         'evaluacion_externa_m1_m10': 'decidido',
+        'platea_ac7_solucion_a': 'decidido',
         'P12-barra-supuesta':'decidido', **{f'D13-{i}':'decidido' for i in range(1,9)},
         **{id_: "decidido" for id_ in ("P12-1", "P12-4", "P12-5", "P12-6", "P12-9")}}
     assert all(f["fuente"] for f in fichas)
