@@ -9,6 +9,21 @@ from copy import deepcopy
 
 _FICHAS = (
     {
+        'id': 'platea_ac7_solucion_a', 'fecha': '2026-11-24', 'estado': 'decidido',
+        'alcance': 'sistema de zapatas y vigas cuyas vigas son todas cortas; todos los proyectos',
+        'contenido': (
+            'Si la fusión AC-7 (vigas con ℓn < 4h en una dirección de §21.4 o §21.5) uniría todas las zapatas en una, '
+            'el programa no funde: entrega el sistema con las vigas cortas NO VERIFICADAS, sin la exigencia sísmica '
+            'de §21.12.3.3, y la entrada ac7_platea con el número de vigas cortas y la parte del lote que cubren las '
+            'zapatas. Explicar que la cimentación trabaja como una losa y que corresponde evaluar una platea, que el '
+            'programa todavía no modela (solución B, planteada, con decisiones pendientes). No presentar ese sistema '
+            'como conforme ni proponer números de platea. Si la fusión es parcial y el sistema fundido despega (por '
+            'ejemplo, muros estructurales en X y albañilería en Y), la planta vuelve a las aisladas: decirlo y '
+            'remitir al proyectista, sin cambiar el sistema declarado.'
+        ),
+        'fuente': 'docs/criterios_diseno_para_agente.md §10; docs/propuesta_platea_solucion_b.md',
+    },
+    {
         'id': 'evaluacion_externa_m1_m10', 'fecha': '2026-11-23', 'estado': 'decidido',
         'alcance': 'mejoras M1 a M10 tras comparar con expedientes y memorias; todos los proyectos',
         'contenido': (

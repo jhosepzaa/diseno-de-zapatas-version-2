@@ -139,3 +139,9 @@ encuentra en el ETABS.» Cambios en archivos de la planta, a revisar y conservar
   `agente/conocimiento.py`: ficha `evaluacion_externa_m1_m10`; `agente/instrucciones.py`: párrafo que la remite;
   `docs/criterios_diseno_para_agente.md` §9. `tests/agente/test_conocimiento.py` cuenta 21 fichas. A conservar al
   recibir `main`.
+- (2026-11-24, decisión del proyectista, solución A) `planta/grupo_zapatas.py`, `planta/total.py` y `planta/motor.py`:
+  si la fusión AC-7 dejaría el sistema con una sola zapata o sin vigas, no se funde. Se entrega el sistema con las
+  vigas cortas NO VERIFICADAS, sin `lateral_system_x/_y` en la petición (marca `vigas_cortas_sin_exigencia_sismica`,
+  campo de planta que no llega al motor), con la traza `*.ac7_platea` (NO VERIFICADO, cobertura del lote) y una nota.
+  `validar_peticion` del grupo devuelve `PLATEA_MOTIVO` en vez del error de validación del motor. Pruebas:
+  `tests/planta/test_ac7_platea.py`. El agente: ficha `platea_ac7_solucion_a` (22 fichas) y `docs/criterios_diseno_para_agente.md` §10. La platea (solución B) queda planteada en `docs/propuesta_platea_solucion_b.md`.

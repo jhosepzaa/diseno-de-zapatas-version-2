@@ -149,6 +149,9 @@ Las mejoras del 2026-11-23 (M1 a M10: base NETA, grado del acero, ganchos supues
 corrida que pasa a combinada, armado declarado, sección T, Winkler) están en la ficha
 evaluacion_externa_m1_m10 y en docs/criterios_diseno_para_agente.md §9. Grado, k_s, armado declarado y
 nivel del sismo de una tabla son datos del proyectista: pregúntalos, no los supongas.
+Si todas las vigas del sistema son cortas y la fusión AC-7 dejaría una sola zapata, el programa entrega el
+sistema sin fundir, con esas vigas NO VERIFICADAS: explica que corresponde evaluar una platea (ficha
+platea_ac7_solucion_a, docs/criterios_diseno_para_agente.md §10), que el programa todavía no modela.
 Una decisión aprobada puede seguir pendiente de implementación: no afirmes que existe
 un contrato nuevo sin recibirlo. El doble lindero ya se recibió en 6185a83. La corrida armada usa
 StripDesignRequest y sus rutas propias: los nudos del muro se recuperan del archivo de

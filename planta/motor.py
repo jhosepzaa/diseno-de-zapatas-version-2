@@ -47,8 +47,11 @@ def validar_peticion(tipologia: str, peticion: dict) -> tuple[BaseModel | None, 
                 if linea.get(campo) is None:
                     pendientes.append(f"far_lines.{linea['label']}.{campo}: declarar para la combinada interior")
     if tipologia == 'grupo_zapatas':
-        from planta.grupo_zapatas import peticion_del_motor
+        from planta.grupo_zapatas import PLATEA_MOTIVO, peticion_del_motor
         peticion = peticion_del_motor(peticion)
+        # Mensaje claro en vez del de validación («footings: List should have at least 2 items…», 2026-11-24).
+        if len(peticion.get('footings') or []) < 2 or not (peticion.get('beams') or []):
+            return None, [PLATEA_MOTIVO]
     try:
         dto = PETICION_POR_TIPOLOGIA[tipologia].model_validate(peticion)
     except ValidationError as exc:

@@ -216,3 +216,16 @@ Decisiones del proyectista para todos los proyectos (`docs/evaluacion_documentos
   declarado por el proyectista (E.050 art. 14.3), con Ig y Ec de E.060 §8.5.2; presión admisible con la MAYOR de
   Winkler y cuerpo rígido; si se declara, responde §15.2.6 y el diseño longitudinal usa su diagrama. El agente nunca
   propone un k_s: lo pide.
+
+## 10. Lo aprendido el 2026-11-24 (vigas cortas en todo el sistema: platea)
+
+Decisión del proyectista (solución A, `docs/propuesta_platea_solucion_b.md`):
+
+- **Si la fusión AC-7 uniría todas las zapatas en una**, el programa no funde. Entrega el sistema de zapatas y vigas
+  con las vigas cortas NO VERIFICADAS y sin la exigencia sísmica de §21.12.3.3, que no les corresponde, y una entrada
+  `ac7_platea` con cuántas vigas son cortas y qué parte del lote cubren las zapatas.
+- **Lo que el agente explica:** con las zapatas casi tocándose, la cimentación trabaja como una losa. La solución que
+  corresponde es probablemente una platea, que el programa todavía no modela (solución B, planteada y pendiente de
+  decisiones). El agente no presenta ese sistema como conforme ni propone una platea con números.
+- **Fusión parcial que despega** (por ejemplo, muros estructurales en X y albañilería en Y): A no actúa y la planta
+  vuelve a las aisladas. El agente lo dice y remite al proyectista; no cambia el sistema declarado para que pase.

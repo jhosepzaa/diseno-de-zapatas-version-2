@@ -32,6 +32,6 @@ def test_leer_contexto_no_escribir_holgura_ni_decisiones():
     sesion = Sesion(_datos(PLANTA))
     antes = copy.deepcopy(sesion.proyecto)
     salida = sesion.ejecutar("leer_proyecto", {})
-    assert len(salida["conocimiento_contextual"]) == 21
+    assert len(salida["conocimiento_contextual"]) == 22
     assert sesion.proyecto == antes
     assert sesion.proyecto["criterios"] == antes["criterios"]

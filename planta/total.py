@@ -230,7 +230,21 @@ def proponer(datos, progreso=None):
             cortas = grupo_zapatas.vigas_cortas(p, ev.resultado.respuesta if ev.resultado else None)
             if not cortas:
                 break
-            base_t5 = grupo_zapatas.fundir(p, base_t5, cortas)
+            fundida = grupo_zapatas.fundir(p, base_t5, cortas)
+            if grupo_zapatas.colapsa(fundida):
+                # Solución A (2026-11-24): fundir dejaría una sola zapata (una platea). No se funde: se entrega el sistema
+                # con las vigas cortas NO VERIFICADAS. Con ℓn < 4h no son elementos de §21.4 ni de §21.5, así que el
+                # sistema se evalúa sin esa exigencia (queda NO VERIFICADA, como sin declarar).
+                base_t5 = dict(base_t5, **{grupo_zapatas.SIN_EXIGENCIA_SISMICA: True})
+                ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
+                ev.traza.append(grupo_zapatas.traza_platea(
+                    p, ev.elegida.fila if ev.elegida else None, cortas, ev.clave))
+                notas.append(f'AC-7 no se aplicó: fundir las {len(cortas)} vigas cortas uniría todas las zapatas en una '
+                             'sola (platea, fuera del alcance). Se entrega el sistema con esas vigas NO VERIFICADAS y sin '
+                             'la exigencia sísmica de §21.12.3.3, que no les corresponde; conviene evaluar una losa de '
+                             'cimentación.')
+                break
+            base_t5 = fundida
             notas.append('Zapatas fundidas en combinadas por vigas cortas (AC-7): ' + '; '.join(m for _, _, m in cortas)[:400])
             ev = evaluar_una('grupo_zapatas', s.miembros, base_t5)
         return ev, notas

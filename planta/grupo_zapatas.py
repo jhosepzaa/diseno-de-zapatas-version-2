@@ -611,14 +611,17 @@ def derivar(proyecto, seleccion: list[str], base: dict) -> dict:
     if plant.get("factored_uplift_declared") or base.get("despegue_en_resistencia"):
         salida["uplift_rejection"] = "SERVICIO"
     # Fase 15 (AC-3): el sistema sismorresistente de cada dirección, dato del proyecto; sin él, NO VERIFICADO.
+    # Solución A (2026-11-24): si la fusión AC-7 colapsaría el sistema, sus vigas cortas no pueden ser elementos de §21.4
+    # ni de §21.5; el sistema se evalúa sin esa exigencia, que queda NO VERIFICADA como sin declarar.
     for eje in ("x", "y"):
-        if getattr(proyecto.terreno, "sistema_" + eje, None):
+        if getattr(proyecto.terreno, "sistema_" + eje, None) and not base.get(SIN_EXIGENCIA_SISMICA):
             salida["lateral_system_" + eje] = getattr(proyecto.terreno, "sistema_" + eje)
     if lote:
         xs, ys = [p[0] for p in lote], [p[1] for p in lote]
         salida.update(lot_x_min_m=L(min(xs)), lot_x_max_m=L(max(xs)), lot_y_min_m=L(min(ys)), lot_y_max_m=L(max(ys)))
     return {**salida, "sistema": copy.deepcopy(sis), "plantilla": copy.deepcopy(plant),
-            **({"despegue_en_resistencia": True} if base.get("despegue_en_resistencia") else {})}
+            **({"despegue_en_resistencia": True} if base.get("despegue_en_resistencia") else {}),
+            **({SIN_EXIGENCIA_SISMICA: True} if base.get(SIN_EXIGENCIA_SISMICA) else {})}
 
 
 def _viga(plant: dict, u: str, declarada: bool) -> dict:
@@ -637,7 +640,7 @@ def _viga(plant: dict, u: str, declarada: bool) -> dict:
     return v
 
 
-CAMPOS_DE_PLANTA = ("sistema", "plantilla", "despegue_en_resistencia")
+CAMPOS_DE_PLANTA = ("sistema", "plantilla", "despegue_en_resistencia", "vigas_cortas_sin_exigencia_sismica")
 MARCA_MURO_PRINCIPAL = " (muro)"   # la carga del muro principal de un núcleo, sobre su propia zapata
 MARCA_COLUMNA_PRINCIPAL = " (columna)"   # ídem, cuando la zapata fundida (AC-7) es la de una columna
 VANO_MINIMO_EN_PERALTES = 4.0      # E.060 §21.5.1.2: ℓn ≥ 4h; AC-7 lo aplica también en §21.4 (decisión del proyectista)
@@ -748,6 +751,52 @@ def fundir(proyecto, base: dict, pares: list[tuple[str, str, str]]) -> dict:
             c["footing"] = cabeza(c["footing"])
     sis.update(zapatas=zapatas, vigas=vigas, cargas=cargas)
     return nueva
+
+
+SIN_EXIGENCIA_SISMICA = "vigas_cortas_sin_exigencia_sismica"  # marca de la base (solución A, 2026-11-24)
+
+PLATEA_MOTIVO = (
+    "El sistema quedaría con una sola zapata y sin vigas: la fusión de vigas cortas (AC-7) une todas las zapatas. "
+    "Eso es una losa de cimentación (platea), que el programa todavía no modela."
+)
+
+
+def colapsa(base: dict) -> bool:
+    """¿La base deja el sistema con menos de dos zapatas o sin vigas? (lo que el motor del grupo no puede resolver)."""
+    sis = base.get("sistema") or {}
+    return len(sis.get("zapatas") or []) < 2 or not (sis.get("vigas") or [])
+
+
+def _area_poligono(puntos) -> float:
+    return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(puntos, puntos[1:] + puntos[:1]))) / 2.0
+
+
+def traza_platea(proyecto, fila: dict | None, cortas: list[tuple[str, str, str]], clave: str) -> CalculationTraceEntry:
+    """Solución A (decisión del proyectista, 2026-11-24): la fusión AC-7 uniría todo el sistema en una sola zapata. No se
+    funde; se entrega el sistema con sus vigas y esta entrada NO VERIFICADA nombra las vigas cortas y cuánto del lote
+    cubren las zapatas, porque la solución que corresponde es probablemente una platea."""
+    lote = lote_si(proyecto)
+    area_lote = _area_poligono(lote) if lote else None
+    area_zap = sum(z["B_m"] * z["L_m"] for z in (fila or {}).get("footings", []) if z.get("B_m") and z.get("L_m"))
+    cobertura = (f"las zapatas cubren {area_zap:.1f} m² de {area_lote:.1f} m² del lote "
+                 f"({100 * area_zap / area_lote:.0f} %)" if area_lote and area_zap else
+                 "no se pudo medir qué parte del lote cubren las zapatas")
+    return CalculationTraceEntry(
+        id=f"{clave}.ac7_platea", scope="proyecto",
+        description="Vigas cortas (AC-7) sin fundir: el sistema funcionaría como una losa de cimentación",
+        equation_symbolic="ℓn < 4h en todas las vigas que unirían las zapatas → una sola zapata (platea)",
+        equation_substituted=f"{len(cortas)} vigas cortas; {cobertura}. " + "; ".join(m for _, _, m in cortas)[:900],
+        result_value=float(len(cortas)), result_unit="vigas cortas",
+        hypotheses=[
+            "Decisión del proyectista (2026-11-24, solución A): si la fusión AC-7 dejaría el sistema en una sola zapata, "
+            "no se funde. Se entrega el sistema de zapatas y vigas, y las vigas cortas quedan NO VERIFICADAS: con "
+            "ℓn < 4h no pueden ser elementos de §21.4 ni de §21.5 (E.060 §21.12.3.3, AC-7).",
+            "Con las zapatas casi tocándose, la cimentación trabaja como una losa: la solución que corresponde es "
+            "probablemente una platea, que el programa todavía no modela (solución B, pendiente de decisión).",
+        ],
+        code_name="E.060", code_reference="§21.12.3.3; §21.5.1.2 (AC-7)",
+        status=CheckStatus.NOT_VERIFIED,
+    )
 
 
 def peticion_del_motor(peticion: dict) -> dict:
