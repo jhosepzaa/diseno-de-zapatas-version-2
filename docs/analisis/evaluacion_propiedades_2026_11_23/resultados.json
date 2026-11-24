@@ -1,0 +1,23 @@
+{
+ "unidades": {
+  "casos": 30,
+  "discrepancias": 0,
+  "detalle": []
+ },
+ "simetria": {
+  "casos": 30,
+  "discrepancias": 0,
+  "detalle": []
+ },
+ "monotonia": {
+  "casos": 30,
+  "discrepancias": 0,
+  "detalle": []
+ },
+ "combinada": {
+  "casos": 5,
+  "sin_diagrama": 0,
+  "simetria_discrepancias": 0,
+  "detalle": []
+ }
+}
