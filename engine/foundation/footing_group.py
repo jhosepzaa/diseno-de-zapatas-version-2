@@ -1073,13 +1073,6 @@ def _fit_initial_geometry(layout: FootingGroupLayout, search: FootingGroupSearch
             return
 
 
-def _clave_resolucion(layout: FootingGroupLayout, geometry: dict) -> tuple:
-    """Lo que cambia entre las resoluciones de UNA poda: las secciones de las vigas y la geometría de las zapatas. Las
-    cargas, el suelo, los materiales y la disposición son los mismos en toda la poda."""
-    return (tuple((b.label, b.a, b.b, b.rigid, b.spec.model_dump_json()) for b in layout.beams),
-            tuple(sorted((k, g.model_dump_json()) for k, g in geometry.items())))
-
-
 def _prune(layout, geo: dict, r, search, kw):
     """Reduce la geometría hallada sin dejar de cumplir. Devuelve (resultado, layout, reducciones aceptadas).
 
@@ -1089,23 +1082,10 @@ def _prune(layout, geo: dict, r, search, kw):
     por = {f.label: f for f in layout.footings}
     estado0 = r.overall_status
     resueltas = aceptadas = 0
-    # Optimización del 2026-11-23: la poda vuelve a probar geometrías que ya rechazó (la resolución es determinista y
-    # el estado de referencia no cambia en toda la poda). Se recuerdan solo las claves rechazadas, que pesan poco; el
-    # contador de resoluciones avanza igual que antes, porque limita la poda (`prune_max_solves`).
-    rechazadas: set = set()
 
     def cumple(lay, g):
         nonlocal resueltas
         resueltas += 1
-        clave = _clave_resolucion(lay, g)
-        if clave in rechazadas:
-            return None
-        x = _cumple(lay, g)
-        if x is None:
-            rechazadas.add(clave)
-        return x
-
-    def _cumple(lay, g):
         if geometry_conflicts(lay, g):
             return None
         try:
