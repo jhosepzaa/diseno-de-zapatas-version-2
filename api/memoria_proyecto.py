@@ -82,6 +82,8 @@ def _resultado(t: dict, u: ReportUnits) -> str:
     v, unidad, ident = t.get("result_value"), t.get("result_unit", ""), t.get("id", "")
     # El motor usa FS = 0 cuando la estabilidad no aplica (sin fuerzas horizontales ni momento):
     # escribir «0» se leería como una falla.
+    if v is None:
+        return "—"
     if unidad == "FS" and v == 0:
         return "No aplica"
     # Las áreas de acero salen en m² en la traza; en obra se escriben en cm².

@@ -15,7 +15,7 @@ export interface TraceEntry {
   description: string;
   equation_symbolic: string;
   equation_substituted: string;
-  result_value: number;
+  result_value: number | null;
   result_unit: string;
   hypotheses: string[];
   governing_combo: string | null;

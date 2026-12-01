@@ -30,7 +30,8 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
   onCerrar: () => void;
 }) {
   const u = borrador.unidades;
-  const [ruta, setRuta] = useState(rutaRecordada);
+  const enlace = new URLSearchParams(location.search); // deep link from PIRQA (?edb=…&auto=1)
+  const [ruta, setRuta] = useState(() => enlace.get("edb") || rutaRecordada());
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lectura, setLectura] = useState<LecturaEtabs | null>(null);
@@ -86,6 +87,12 @@ export default function EtabsPanel({ borrador, onCambio, onCerrar }: {
     setPropEls(await etabsPropuestaElementos(lectura, propLote.lote, u.length));
     setHecho("Lote tomado del contorno del modelo. Las columnas y muros de los cuatro lados se proponen al ras del lindero.");
   });
+
+  // with ?auto=1 the model is read once on open, without pressing "Leer modelo".
+  useEffect(() => {
+    if (enlace.get("auto") === "1" && ruta.trim()) leer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Por defecto se eligen los que no se superponen y no existen ya: el resto lo decide el proyectista.
   useEffect(() => {
