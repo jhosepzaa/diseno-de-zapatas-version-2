@@ -13,6 +13,12 @@ No es un calculador dimensional: cada resultado lleva su ecuación, su sustituci
 numérica, su hipótesis y su referencia normativa, y el programa dice explícitamente qué
 verificó, qué no pudo verificar y por qué.
 
+## Instalación
+
+Para instalar el programa en Windows desde cero (requisitos, clonado, dependencias de Python
+y de la interfaz, ejecución, verificación y solución de problemas), siga el
+**[manual de instalación](INSTALACION.md)**. ETABS 22 y la clave de Anthropic son opcionales.
+
 ## Puesta en marcha
 
 Requisitos: Python 3.11 o superior (validado con 3.14) y Node.js con npm.
