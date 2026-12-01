@@ -12,7 +12,23 @@ import os
 import sys
 from contextlib import contextmanager
 
-CARPETA_ETABS22 = r"C:\Program Files\Computers and Structures\ETABS 22"
+def _carpeta_etabs() -> str:
+    """ETABS install folder: the ETABS_DIR variable wins; otherwise the first standard
+    location that holds ETABSv1.dll (ETABS 22 or 23, default or D:\\etabs)."""
+    if os.environ.get("ETABS_DIR"):
+        return os.environ["ETABS_DIR"]
+    candidatas = [
+        r"C:\Program Files\Computers and Structures\ETABS 22",
+        r"C:\Program Files\Computers and Structures\ETABS 23",
+        r"D:\etabs",
+    ]
+    for c in candidatas:
+        if os.path.isfile(os.path.join(c, "ETABSv1.dll")):
+            return c
+    return candidatas[0]
+
+
+CARPETA_ETABS22 = _carpeta_etabs()
 
 
 def cargar():

@@ -58,7 +58,7 @@ export default function ColumnasPlacas({
   const [sel, setSel] = useState<string | null>(null);
   const [def, setDef] = useState<SeccionPorDefecto>({ col_b: 0.4 / aMetro, col_h: 0.4 / aMetro, placa_L: 1.5 / aMetro, placa_t: 0.25 / aMetro });
   const [capas, setCapas] = useState({ ejes: true, cotas: true, cargas: true });
-  const [etabs, setEtabs] = useState(false);
+  const [etabs, setEtabs] = useState(() => new URLSearchParams(location.search).has("etabs")); // deep link from PIRQA
   const [tabla, setTabla] = useState(false);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [arrastre, setArrastre] = useState<{ id: string; dx: number; dy: number; x: number; y: number } | null>(null);

@@ -76,7 +76,22 @@ def _tabla(m, nombre: str) -> list[dict]:
         return []
     campos, n, datos = list(r[3]), r[4], list(r[5])
     k = len(campos)
-    return [dict(zip(campos, datos[i * k:(i + 1) * k])) for i in range(n)]
+    return [{c: _punto_decimal(v) for c, v in zip(campos, datos[i * k:(i + 1) * k])} for i in range(n)]
+
+
+def _punto_decimal(v):
+    """ETABS writes table numbers with the Windows decimal separator
+    (e.g. "-1,25"); downstream code calls float(), so numeric text gets a decimal point."""
+    if isinstance(v, str):
+        t = v.strip()
+        if "," in t and "." not in t:
+            cand = t.replace(",", ".", 1)
+            try:
+                float(cand)
+                return cand
+            except ValueError:
+                return v
+    return v
 
 
 def _geometria(E, m, lectura: LecturaEtabs):

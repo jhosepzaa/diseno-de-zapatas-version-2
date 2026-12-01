@@ -338,7 +338,7 @@ export default function App() {
 
   // Fase 4: la pestaña visible y el borrador del proyecto en planta, con su historial de
   // deshacer (80 pasos). La pestaña 03 sigue siendo el diseño individual.
-  const [pestana, setPestana] = useState<Pestana>("terreno");
+  const [pestana, setPestana] = useState<Pestana>(() => (new URLSearchParams(location.search).has("etabs") ? "columnas" : "terreno")); // deep link from PIRQA
   // La pestaña 04 se monta la primera vez que se abre y ya no se desmonta.
   const [agenteAbierto, setAgenteAbierto] = useState(false);
   if (pestana === "agente" && !agenteAbierto) setAgenteAbierto(true);
