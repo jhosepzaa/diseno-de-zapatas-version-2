@@ -205,6 +205,8 @@ def test_el_ratio_infinito_llega_como_numero_y_no_rompe_el_JSON():
     assert chk["phi_Mn_at_Pu_kNm"] is None, "No hay capacidad que ofrecer a ese Pu"
     assert chk["demand_ratio"] == -1.0, "El infinito del motor viaja como −1"
     assert chk["axial_cap_ok"] is False
+    traza = [e for e in cuerpo["trace"] if e["id"].startswith("beam_axial_flexure")]
+    assert any(e["result_value"] is None for e in traza), "El infinito de la traza viaja como null"
     assert cuerpo["status"] == CheckStatus.FAIL.value, (
         "Una axial por encima del tope de la ec. 10-2 no puede terminar en PASS"
     )

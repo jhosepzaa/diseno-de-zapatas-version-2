@@ -54,7 +54,7 @@ export function EquationBlock({ entry, defaultOpen }: { entry: TraceEntry; defau
             <div className="eq-label">Resultado</div>
             <div>
               <strong className="mono">
-                {Number.isFinite(entry.result_value) ? entry.result_value.toPrecision(6) : "—"}
+                {entry.result_value != null && Number.isFinite(entry.result_value) ? entry.result_value.toPrecision(6) : "—"}
               </strong>{" "}
               <span className="muted">{entry.result_unit}</span>
             </div>

@@ -392,7 +392,7 @@ class TraceEntryOut(BaseModel):
     description: str
     equation_symbolic: str
     equation_substituted: str
-    result_value: float
+    result_value: float | None  # None when the engine result is not finite (e.g. Pu outside the diagram)
     result_unit: str
     hypotheses: list[str]
     governing_combo: str | None
