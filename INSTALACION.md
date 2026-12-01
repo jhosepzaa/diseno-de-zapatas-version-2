@@ -387,3 +387,10 @@ No es un problema de instalación. Suele faltar un dato (μ con fuerzas horizont
 composición de cargas para la estabilidad o la declaración de rigidez en la conectada); la
 memoria de cálculo indica cuál. Ver la sección «Problemas frecuentes» de la
 [Guía de uso](docs/guia_de_uso.html).
+
+## Uso conjunto con PlacaIA
+
+La app de escritorio PlacaIA (https://github.com/Rainherz/placaia) puede iniciar este programa
+y mostrarlo en su pestaña **Zapatas**. Clona los dos repositorios uno al lado del otro, instala
+este programa como se indica arriba y sigue la sección 4.5 de su `INSTALACION.md`
+("Instalación conjunta con el programa de zapatas").
